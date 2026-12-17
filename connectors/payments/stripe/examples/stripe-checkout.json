@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "StripeCheckout",
+  "description": "Starts a card payment for the signed-in caller: a Stripe PaymentIntent keyed by the step, whose clientSecret the browser confirms with Stripe.js. Ejected as workflows/v1/stripe-checkout/stripe-checkout.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/stripe/checkout",
+      "status": 201,
+      "auth": { "mode": "required" },
+      "idempotency": { "required": true },
+      "rateLimit": { "limit": 10, "per": "1m" },
+      "errors": {
+        "stripe_refused": 422,
+        "stripe_unauthorized": 502,
+        "stripe_not_found": 404,
+        "stripe_rate_limited": 429,
+        "stripe_unreachable": 502,
+        "stripe_maybe_acted": 503
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "intent",
+      "node": "stripe/create-payment-intent@1",
+      "inputs": {
+        "amount": "${request.body.amount}",
+        "currency": "${request.body.currency}",
+        "metadata": { "order": "${request.body.orderId}", "user": "${auth.subject}" }
+      },
+      "connect": { "stripe": "stripe" }
+    }
+  ],
+  "result": { "paymentIntentId": "${intent.paymentIntentId}", "clientSecret": "${intent.clientSecret}", "status": "${intent.status}" }
+}

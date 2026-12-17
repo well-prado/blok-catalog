@@ -1,0 +1,31 @@
+{
+  "id": "firebase/fcm-send@1",
+  "description": "Sends a push notification through Firebase Cloud Messaging (HTTP v1 messages:send) to one device token or to a topic. FCM takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent. A token FCM no longer knows fails with firebase_not_found (UNREGISTERED): delete it. The project and OAuth access token come from the firebase connection (fields projectId, accessToken; optional apiBase).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "token": { "type": "string", "minLength": 1, "description": "A device registration token. Give token or topic, not both." },
+      "topic": { "type": "string", "pattern": "^[a-zA-Z0-9_.~%-]+$", "description": "A topic name, without /topics/." },
+      "notification": {
+        "type": "object",
+        "properties": { "title": { "type": "string" }, "body": { "type": "string" }, "image": { "type": "string" } },
+        "additionalProperties": false
+      },
+      "data": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Key/value pairs for the app; every value a string." }
+    },
+    "oneOf": [{ "required": ["token"] }, { "required": ["topic"] }],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": { "type": "string", "enum": ["sent", "maybe_sent"] },
+      "messageId": { "type": "string", "description": "FCM's message name: projects/<id>/messages/<n>." }
+    },
+    "required": ["status"],
+    "additionalProperties": false
+  },
+  "errors": ["firebase_not_found", "firebase_refused", "firebase_rate_limited", "firebase_unreachable"],
+  "effects": ["firebase.fcm.send"],
+  "connections": { "firebase": { "provider": "firebase" } }
+}

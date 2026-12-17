@@ -1,0 +1,34 @@
+{
+  "id": "gemini/embed@1",
+  "description": "One Gemini embedContent call (POST {apiBase}/models/{model}:embedContent) for one text. The app names the model. Answers the vector, and the tokens it cost when Gemini reports them. The key comes from the gemini connection (apiKey, sent in the x-goog-api-key header; optional apiBase).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string",
+        "pattern": "^(models/)?[A-Za-z0-9._-]+$",
+        "description": "An embedding model id, e.g. gemini-embedding-001; no default."
+      },
+      "text": { "type": "string", "minLength": 1 }
+    },
+    "required": ["model", "text"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "vector": { "type": "array", "items": { "type": "number" } },
+      "usage": {
+        "type": "object",
+        "properties": { "inputTokens": { "type": "integer" } },
+        "required": ["inputTokens"],
+        "additionalProperties": false
+      }
+    },
+    "required": ["vector"],
+    "additionalProperties": false
+  },
+  "errors": ["gemini_refused", "gemini_rate_limited", "gemini_overloaded", "gemini_unreachable"],
+  "effects": ["network"],
+  "connections": { "gemini": { "provider": "gemini" } }
+}

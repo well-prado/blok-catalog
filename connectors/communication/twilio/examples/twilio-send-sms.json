@@ -1,0 +1,28 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "TwilioSendSms",
+  "description": "Sends an SMS for the signed-in caller from a Twilio Messaging Service. Ejected as workflows/v1/twilio-send-sms/twilio-send-sms.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/twilio/sms",
+      "status": 200,
+      "auth": { "mode": "required" },
+      "rateLimit": { "limit": 10, "per": "1m", "by": "subject" },
+      "errors": { "twilio_refused": 422, "twilio_rate_limited": 429, "twilio_unreachable": 502 }
+    }
+  },
+  "steps": [
+    {
+      "name": "sms",
+      "node": "twilio/send-sms@1",
+      "inputs": {
+        "to": "${request.body.to}",
+        "messagingServiceSid": "${request.body.messagingServiceSid}",
+        "body": "${request.body.text}"
+      },
+      "connect": { "twilio": "twilio" }
+    }
+  ]
+}

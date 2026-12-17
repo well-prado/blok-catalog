@@ -1,0 +1,28 @@
+{
+  "id": "notion/update-page@1",
+  "description": "Sets property values of a Notion page, or archives and restores it (PATCH /v1/pages/{id}, Notion-Version 2022-06-28). Setting the same values again changes nothing, so a replayed step is safe.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "pageId": { "type": "string", "minLength": 1 },
+      "properties": { "type": "object", "description": "The property values to set, by property name, in Notion's shape. Others stay as they are." },
+      "archived": { "type": "boolean", "description": "true moves the page to the trash; false restores it." }
+    },
+    "required": ["pageId"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": { "type": "string" },
+      "url": { "type": "string" },
+      "lastEditedTime": { "type": "string" },
+      "archived": { "type": "boolean" }
+    },
+    "required": ["id", "archived"],
+    "additionalProperties": false
+  },
+  "errors": ["notion_unauthorized", "notion_refused", "notion_not_found", "notion_rate_limited", "notion_unreachable"],
+  "effects": ["notion.write"],
+  "connections": { "notion": { "provider": "notion" } }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "redis/set@1",
+  "description": "Sets a string key in Redis (SET), with an optional expiry (EX) and only when absent (NX). A plain set is safe to repeat and runs on every start of its step; with onlyIfAbsent a step that has started before (a crash or timeout after it began) sets nothing and answers status maybe_set, since its earlier start may hold the key. The URL comes from the redis connection (field url).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "key": { "type": "string", "minLength": 1 },
+      "value": { "type": "string" },
+      "ttlSeconds": { "type": "integer", "minimum": 1, "description": "Expire the key after this many seconds; default never." },
+      "onlyIfAbsent": { "type": "boolean", "description": "Set only when the key does not exist (a lock, a first write); default false." }
+    },
+    "required": ["key", "value"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": { "type": "string", "enum": ["set", "not_set", "maybe_set"] }
+    },
+    "required": ["status"],
+    "additionalProperties": false
+  },
+  "errors": ["redis_refused", "redis_unreachable"],
+  "effects": ["redis.write"],
+  "connections": { "redis": { "provider": "redis" } }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "stripe/create-payment-intent@1",
+  "description": "Creates a Stripe PaymentIntent (POST /v1/payment_intents): amount in the currency's minor units (cents), automatic payment methods on unless turned off. The browser confirms it with clientSecret. ctx.stepKey goes as the Idempotency-Key header, so a retried or replayed step answers the same PaymentIntent and never makes a second one.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "amount": { "type": "integer", "minimum": 1, "description": "In the currency's minor units: 4990 is 49.90." },
+      "currency": { "type": "string", "pattern": "^[a-zA-Z]{3}$", "description": "ISO 4217, e.g. usd, brl." },
+      "customer": { "type": "string", "description": "A Stripe customer id (cus_...)." },
+      "description": { "type": "string" },
+      "metadata": { "type": "object", "additionalProperties": { "type": "string" }, "maxProperties": 50 },
+      "automaticPaymentMethods": { "type": "boolean", "default": true }
+    },
+    "required": ["amount", "currency"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "paymentIntentId": { "type": "string" },
+      "status": { "type": "string" },
+      "amount": { "type": "integer" },
+      "currency": { "type": "string" },
+      "clientSecret": { "type": "string" },
+      "customer": { "type": ["string", "null"] }
+    },
+    "required": ["paymentIntentId", "status", "amount", "currency", "clientSecret", "customer"],
+    "additionalProperties": false
+  },
+  "errors": ["stripe_refused", "stripe_unauthorized", "stripe_not_found", "stripe_rate_limited", "stripe_unreachable", "stripe_maybe_acted"],
+  "effects": ["stripe.payment_intent"],
+  "connections": { "stripe": { "provider": "stripe" } }
+}

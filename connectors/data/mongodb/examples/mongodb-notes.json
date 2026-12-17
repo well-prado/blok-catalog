@@ -1,0 +1,28 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "MongodbNotes",
+  "description": "Saves a note for the signed-in caller in MongoDB, once even when the step is replayed. Ejected as workflows/v1/mongodb-notes/mongodb-notes.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/notes",
+      "status": 201,
+      "auth": { "mode": "required" },
+      "rateLimit": { "limit": 30, "per": "1m", "by": "subject" },
+      "errors": { "mongodb_duplicate_key": 409, "mongodb_refused": 422, "mongodb_unreachable": 503 }
+    }
+  },
+  "steps": [
+    {
+      "name": "save",
+      "node": "mongodb/insert-one@1",
+      "inputs": {
+        "collection": "notes",
+        "document": { "owner": "${auth.subject}", "text": "${request.body.text}" },
+        "idempotent": true
+      },
+      "connect": { "mongodb": "mongodb" }
+    }
+  ]
+}

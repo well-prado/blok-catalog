@@ -1,0 +1,49 @@
+{
+  "id": "airtable/create-records@1",
+  "description": "Creates up to 10 records in one call (POST /v0/{baseId}/{table}). Airtable takes no idempotency key: a step that has started before (a crash or timeout after it began) creates nothing and answers status maybe_created. For writes that may repeat, prefer airtable/update-records with fieldsToMergeOn.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "baseId": { "type": "string", "minLength": 1, "description": "The base id, app...." },
+      "table": { "type": "string", "minLength": 1, "description": "The table name or id (tbl...)." },
+      "records": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 10,
+        "items": {
+          "type": "object",
+          "properties": { "fields": { "type": "object", "description": "Cell values by field name." } },
+          "required": ["fields"],
+          "additionalProperties": false
+        }
+      },
+      "typecast": { "type": "boolean", "description": "Let Airtable convert strings to the field types (and add select options)." }
+    },
+    "required": ["baseId", "table", "records"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": { "type": "string", "enum": ["created", "maybe_created"] },
+      "records": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": { "type": "string" },
+            "createdTime": { "type": "string" },
+            "fields": { "description": "The record's cell values by field name, as Airtable returns them (empty cells are left out)." }
+          },
+          "required": ["id", "fields"],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": ["status"],
+    "additionalProperties": false
+  },
+  "errors": ["airtable_unauthorized", "airtable_refused", "airtable_not_found", "airtable_rate_limited", "airtable_unreachable"],
+  "effects": ["airtable.write"],
+  "connections": { "airtable": { "provider": "airtable" } }
+}

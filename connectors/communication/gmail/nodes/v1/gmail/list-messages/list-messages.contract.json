@@ -1,0 +1,34 @@
+{
+  "id": "gmail/list-messages@1",
+  "description": "Lists the ids of the messages in the connected Gmail account that a Gmail search matches (Gmail API users.messages.list), newest first, a page at a time. The OAuth access token comes from the gmail connection (field accessToken; optional apiBase). An expired token answers gmail_unauthorized, so the app can refresh it and retry.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "query": { "type": "string", "description": "Gmail's search box syntax: from:ana@example.com is:unread newer_than:7d. Absent: every message." },
+      "maxResults": { "type": "integer", "minimum": 1, "maximum": 500, "description": "Default 100." },
+      "pageToken": { "type": "string", "description": "The nextPageToken of the page before." }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "messages": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": { "id": { "type": "string" }, "threadId": { "type": "string" } },
+          "required": ["id", "threadId"],
+          "additionalProperties": false
+        }
+      },
+      "nextPageToken": { "type": "string", "description": "Present when there are more: pass it back as pageToken." },
+      "resultSizeEstimate": { "type": "integer", "description": "Gmail's estimate of the total matches." }
+    },
+    "required": ["messages", "resultSizeEstimate"],
+    "additionalProperties": false
+  },
+  "errors": ["gmail_unauthorized", "gmail_refused", "gmail_not_found", "gmail_rate_limited", "gmail_unreachable"],
+  "effects": [],
+  "connections": { "gmail": { "provider": "google" } }
+}

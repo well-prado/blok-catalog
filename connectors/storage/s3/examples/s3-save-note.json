@@ -1,0 +1,34 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "S3SaveNote",
+  "description": "Saves the signed-in caller's note as one object named by their subject, then answers a 15-minute download link. Ejected as workflows/v1/s3-save-note/s3-save-note.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "PUT",
+      "path": "/notes/mine",
+      "status": 200,
+      "auth": { "mode": "required" },
+      "rateLimit": { "limit": 10, "per": "1m", "by": "subject" },
+      "errors": { "s3_refused": 502, "s3_rate_limited": 429, "s3_unreachable": 502 }
+    }
+  },
+  "steps": [
+    {
+      "name": "save",
+      "node": "s3/put-object@1",
+      "inputs": {
+        "key": "${auth.subject}",
+        "text": "${request.body.text}",
+        "contentType": "text/plain;charset=utf-8"
+      },
+      "connect": { "s3": "s3" }
+    },
+    {
+      "name": "link",
+      "node": "s3/presign@1",
+      "inputs": { "key": "${auth.subject}", "method": "GET", "expiresIn": 900 },
+      "connect": { "s3": "s3" }
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "HubSpotLead",
+  "description": "Upserts the lead's contact by email, then opens a deal for it. Ejected as workflows/v1/hubspot-lead/hubspot-lead.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/hubspot/leads",
+      "status": 201,
+      "auth": { "mode": "required" },
+      "rateLimit": { "limit": 10, "per": "1m", "by": "subject" },
+      "errors": {
+        "hubspot_unauthorized": 502,
+        "hubspot_not_found": 502,
+        "hubspot_refused": 422,
+        "hubspot_rate_limited": 429,
+        "hubspot_unreachable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "contact",
+      "node": "hubspot/upsert-contact@1",
+      "inputs": {
+        "email": "${request.body.email}",
+        "properties": { "firstname": "${request.body.firstname}", "lifecyclestage": "lead" }
+      },
+      "connect": { "hubspot": "hubspot" }
+    },
+    {
+      "name": "deal",
+      "node": "hubspot/create-deal@1",
+      "inputs": {
+        "properties": { "dealname": "${request.body.dealname}", "dealstage": "appointmentscheduled" },
+        "contactId": "${contact.id}"
+      },
+      "connect": { "hubspot": "hubspot" }
+    }
+  ]
+}

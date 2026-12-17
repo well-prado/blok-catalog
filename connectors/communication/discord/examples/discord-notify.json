@@ -1,0 +1,26 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "DiscordNotify",
+  "description": "Posts a Discord message through the connection's webhook for the signed-in caller. Ejected as workflows/v1/discord-notify/discord-notify.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/discord/notify",
+      "status": 200,
+      "auth": { "mode": "required" },
+      "rateLimit": { "limit": 10, "per": "1m", "by": "subject" },
+      "errors": { "discord_refused": 422, "discord_rate_limited": 429, "discord_unreachable": 502 }
+    }
+  },
+  "steps": [
+    {
+      "name": "notify",
+      "node": "discord/webhook-send@1",
+      "inputs": {
+        "content": "${request.body.content}"
+      },
+      "connect": { "discord": "discord" }
+    }
+  ]
+}

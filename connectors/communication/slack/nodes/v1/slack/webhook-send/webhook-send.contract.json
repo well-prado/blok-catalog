@@ -1,0 +1,24 @@
+{
+  "id": "slack/webhook-send@1",
+  "description": "Posts a message through a Slack incoming webhook (the channel is fixed by the webhook). The webhook URL comes from the slack connection (field webhookUrl) and never appears in an error. A webhook takes no idempotency key and answers no message id: a step that has started before posts nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "text": { "type": "string", "minLength": 1, "maxLength": 40000, "description": "The message, or the notification fallback when blocks are given." },
+      "blocks": { "type": "array", "maxItems": 50, "items": { "type": "object" }, "description": "Block Kit blocks." }
+    },
+    "required": ["text"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": { "type": "string", "enum": ["sent", "maybe_sent"] }
+    },
+    "required": ["status"],
+    "additionalProperties": false
+  },
+  "errors": ["slack_refused", "slack_rate_limited", "slack_unreachable"],
+  "effects": ["slack.send"],
+  "connections": { "slack": { "provider": "slack" } }
+}

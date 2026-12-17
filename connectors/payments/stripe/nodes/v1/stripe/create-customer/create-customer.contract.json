@@ -1,0 +1,29 @@
+{
+  "id": "stripe/create-customer@1",
+  "description": "Creates a Stripe customer (POST /v1/customers). The secret key comes from the stripe connection (field secretKey; optional apiBase). ctx.stepKey goes as the Idempotency-Key header, so a retried or replayed step answers the customer the first start created and Stripe keeps one.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "email": { "type": "string" },
+      "name": { "type": "string" },
+      "phone": { "type": "string" },
+      "description": { "type": "string" },
+      "metadata": { "type": "object", "additionalProperties": { "type": "string" }, "maxProperties": 50 }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "customerId": { "type": "string" },
+      "email": { "type": ["string", "null"] },
+      "name": { "type": ["string", "null"] },
+      "created": { "type": "integer" }
+    },
+    "required": ["customerId", "email", "name", "created"],
+    "additionalProperties": false
+  },
+  "errors": ["stripe_refused", "stripe_unauthorized", "stripe_not_found", "stripe_rate_limited", "stripe_unreachable", "stripe_maybe_acted"],
+  "effects": ["stripe.customer"],
+  "connections": { "stripe": { "provider": "stripe" } }
+}

@@ -1,0 +1,29 @@
+{
+  "id": "telegram/send-message@1",
+  "description": "Sends a text message with a Telegram bot (Bot API sendMessage). The bot token comes from the telegram connection (field token; optional apiBase for a self-hosted Bot API server). Telegram takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "chatId": { "type": "string", "description": "Numeric chat id, or @channelusername." },
+      "text": { "type": "string", "minLength": 1, "maxLength": 4096 },
+      "parseMode": { "type": "string", "enum": ["HTML", "MarkdownV2", "Markdown"] },
+      "disableNotification": { "type": "boolean" }
+    },
+    "required": ["chatId", "text"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": { "type": "string", "enum": ["sent", "maybe_sent"] },
+      "chatId": { "type": "string" },
+      "messageId": { "type": "integer" },
+      "date": { "type": "integer" }
+    },
+    "required": ["status", "chatId"],
+    "additionalProperties": false
+  },
+  "errors": ["telegram_refused", "telegram_rate_limited", "telegram_unreachable"],
+  "effects": ["telegram.send"],
+  "connections": { "telegram": { "provider": "telegram" } }
+}

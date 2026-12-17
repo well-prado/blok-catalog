@@ -1,0 +1,23 @@
+{
+  "id": "redis/get@1",
+  "description": "Reads a string key from Redis (GET). A missing key answers value null. The URL comes from the redis connection (field url).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "key": { "type": "string", "minLength": 1 }
+    },
+    "required": ["key"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "value": { "type": ["string", "null"] }
+    },
+    "required": ["value"],
+    "additionalProperties": false
+  },
+  "errors": ["redis_refused", "redis_unreachable"],
+  "effects": [],
+  "connections": { "redis": { "provider": "redis" } }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "github/verify-webhook@1",
+  "description": "Checks a GitHub webhook delivery's X-Hub-Signature-256 (HMAC-SHA256 of the raw body under the webhook secret, compared in constant time) against the github connection's webhookSecret field. Throws github_bad_signature when it does not match. It needs the raw body as sent: on an http trigger, whose workflow sees the parsed body, use the trigger's own signature check instead.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "payload": { "type": "string", "description": "The delivery's raw body, byte for byte." },
+      "signature": { "type": "string", "description": "The X-Hub-Signature-256 header: sha256=<hex>." }
+    },
+    "required": ["payload", "signature"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": { "verified": { "type": "boolean", "enum": [true] } },
+    "required": ["verified"],
+    "additionalProperties": false
+  },
+  "errors": ["github_bad_signature"],
+  "effects": [],
+  "connections": { "github": { "provider": "github" } }
+}

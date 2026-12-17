@@ -1,0 +1,189 @@
+// Red before green for every catalog rule: each test breaks one rule in a fixture catalog (the echo connector below,
+// never the live one, so a broken live catalog turns only its own rule red) and sees that rule, and only it, go red.
+// The last test adds the echo folder to a copy of the live catalog and sees no other file change.
+import { afterAll, describe, expect, test } from "bun:test";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { checkCatalog } from "./checks";
+import { buildIndex } from "./index";
+
+const ROOT = join(import.meta.dir, "..");
+const ECHO = "connectors/utility/echo";
+const HANDLER = `${ECHO}/nodes/v1/echo/say/say.ts`;
+const CONTRACT = `${ECHO}/nodes/v1/echo/say/say.contract.json`;
+const ECHO_FILES: Record<string, unknown> = {
+  "connector.json": {
+    name: "echo",
+    version: "0.1.0",
+    category: "utility",
+    description: "Answers the text it is given (a fixture).",
+    keywords: ["echo"],
+    nodes: ["echo/say@1"],
+    connections: {},
+    dependencies: {},
+  },
+  "package.json": { name: "@blok-catalog/echo", private: true, type: "module", dependencies: {} },
+  "README.md": "# echo\n",
+  "nodes/v1/echo/say/say.contract.json": {
+    id: "echo/say@1",
+    description: "Answers the text.",
+    input: { type: "object", properties: { text: { type: "string" } }, required: ["text"] },
+    output: { type: "object", properties: { text: { type: "string" } }, required: ["text"], additionalProperties: false },
+    errors: [],
+    effects: [],
+  },
+  "nodes/v1/echo/say/say.ts": "export default async function execute(input: { text: string }) {\n  return { text: input.text };\n}\n",
+  "fake/server.ts":
+    'import { startFakeHttp } from "../../../../kit/fake-http";\nexport const startFakeEcho = () => startFakeHttp((r) => Response.json(r.body));\n',
+  "tests/say.test.ts":
+    'import { expect, test } from "bun:test";\nimport execute from "../nodes/v1/echo/say/say";\ntest("echo says it", async () => expect(await execute({ text: "hi" })).toEqual({ text: "hi" }));\n',
+  "examples/echo.json": {
+    name: "Echo",
+    version: "1.0.0",
+    trigger: { http: { method: "POST", path: "/echo" } },
+    steps: [{ name: "say", node: "echo/say@1", inputs: { text: "${request.body.text}" } }],
+  },
+};
+
+const temps: string[] = [];
+afterAll(() => temps.forEach((dir) => rmSync(dir, { recursive: true, force: true })));
+const tempDir = () => {
+  const dir = mkdtempSync(join(tmpdir(), "blok-catalog-"));
+  temps.push(dir);
+  return dir;
+};
+const addEcho = (dir: string) => {
+  for (const [file, content] of Object.entries(ECHO_FILES)) {
+    const path = join(dir, ECHO, file);
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, typeof content === "string" ? content : JSON.stringify(content, null, 2));
+  }
+};
+const reindex = (dir: string) => writeFileSync(join(dir, "index.json"), buildIndex(dir));
+// A catalog holding only the echo connector and its index.
+const fixture = () => {
+  const dir = tempDir();
+  addEcho(dir);
+  reindex(dir);
+  return dir;
+};
+const edit = (dir: string, file: string, change: (text: string) => string) =>
+  writeFileSync(join(dir, file), change(readFileSync(join(dir, file), "utf8")));
+const editJson = (dir: string, file: string, change: (json: any) => void) =>
+  edit(dir, file, (text) => {
+    const json = JSON.parse(text);
+    change(json);
+    return JSON.stringify(json, null, 2);
+  });
+const rulesRed = (dir: string): string[] => [...new Set(checkCatalog(dir).map((p) => p.rule))].sort();
+
+test("the fixture breaks no rule", () => {
+  expect(checkCatalog(fixture())).toEqual([]);
+});
+
+// Each broken contract is reindexed, as its author would, so only the contract rule can catch it.
+describe("contract", () => {
+  test.each([
+    ["an open output", (c: any) => delete c.output.additionalProperties, ["contract"]],
+    ["an open object inside the output", (c: any) => (c.output.properties.meta = { type: "object", properties: {} }), ["contract"]],
+    ["no errors", (c: any) => delete c.errors, ["contract"]],
+    ["no effects", (c: any) => delete c.effects, ["contract"]],
+    // The example names the old id, so the manifest rule sees it too.
+    ["an id that is not its folder", (c: any) => (c.id = "echo/shout@1"), ["contract", "manifest"]],
+  ])("%s is red", (_, change, red) => {
+    const dir = fixture();
+    editJson(dir, CONTRACT, change);
+    editJson(dir, `${ECHO}/connector.json`, (m) => (m.nodes = [JSON.parse(readFileSync(join(dir, CONTRACT), "utf8")).id]));
+    reindex(dir);
+    expect(rulesRed(dir)).toEqual(red);
+  });
+});
+
+test.each([
+  ["process.env", "const token = process.env.ECHO_TOKEN;"],
+  ["Bun.env", "const token = Bun.env.ECHO_TOKEN;"],
+  ["process['env']", "const token = process['env'].ECHO_TOKEN;"],
+])("env: a handler reading %s is red", (_, line) => {
+  const dir = fixture();
+  edit(dir, HANDLER, (text) => `${text}\n${line}\n`);
+  expect(rulesRed(dir)).toEqual(["env"]);
+});
+
+test.each([
+  ["a Telegram bot token", `const t = "${"1234567890"}:${"A".repeat(35)}";`],
+  ["an AWS access key", `const k = "AKIA${"Q".repeat(16)}";`],
+  ["a long literal for a secret name", `const apiKey = "${"x".repeat(24)}";`],
+])("secret: %s in a handler is red", (_, line) => {
+  const dir = fixture();
+  edit(dir, HANDLER, (text) => `${text}\n${line}\n`);
+  expect(rulesRed(dir)).toEqual(["secret"]);
+});
+
+test.each([
+  ["a node importing another connector", HANDLER, 'import "../../../../../slack/nodes/v1/slack/post/post";'],
+  ["a node importing kit/ (it is ejected alone)", HANDLER, 'import "../../../../../../../kit/fake-http";'],
+  ["a test importing another connector", `${ECHO}/tests/say.test.ts`, 'import "../../slack/fake/server";'],
+  ["another connector's package", `${ECHO}/fake/server.ts`, 'import "@blok-catalog/slack";'],
+  ["a package not in package.json", HANDLER, 'import "node-telegram-api";'],
+])("imports: %s is red", (_, file, line) => {
+  const dir = fixture();
+  edit(dir, file, (text) => `${line}\n${text}`);
+  expect(rulesRed(dir)).toEqual(["imports"]);
+});
+
+test("imports: the word from in a string is not an import", () => {
+  const dir = fixture();
+  edit(dir, HANDLER, (text) => `${text}\nconst fields = ["from", "to"];\n`);
+  expect(rulesRed(dir)).toEqual([]);
+});
+
+test("index: a connector changed without bun run index is red", () => {
+  const dir = fixture();
+  editJson(dir, `${ECHO}/connector.json`, (m) => (m.description = "Something else."));
+  expect(rulesRed(dir)).toEqual(["index"]);
+});
+
+test.each([
+  ["nodes that are not its contracts", (dir: string) => editJson(dir, `${ECHO}/connector.json`, (m) => (m.nodes = ["echo/other@1"]))],
+  ["no fake", (dir: string) => rmSync(join(dir, ECHO, "fake"), { recursive: true })],
+  ["no tests", (dir: string) => rmSync(join(dir, ECHO, "tests"), { recursive: true })],
+  ["dependencies unlike package.json", (dir: string) => editJson(dir, `${ECHO}/package.json`, (p) => (p.dependencies = { zod: "4.0.0" }))],
+])("manifest: %s is red", (_, change) => {
+  const dir = fixture();
+  change(dir);
+  expect(rulesRed(dir)).toEqual(["manifest"]);
+});
+
+test("adding a whole connector folder to the live catalog changes no other file", () => {
+  const dir = tempDir();
+  cpSync(ROOT, dir, { recursive: true, filter: (src) => !/[/\\](node_modules|\.git)([/\\]|$)/.test(src.slice(ROOT.length)) });
+  symlinkSync(join(ROOT, "node_modules"), join(dir, "node_modules"));
+  // A connector with packages keeps its own node_modules: link those too, or its tests cannot load.
+  for (const own of new Bun.Glob("connectors/*/*/node_modules").scanSync({ cwd: ROOT, onlyFiles: false }))
+    symlinkSync(join(ROOT, own), join(dir, own));
+  const snapshot = () =>
+    Object.fromEntries(
+      [...new Bun.Glob("**/*").scanSync({ cwd: dir, dot: true })]
+        .filter((f) => !f.startsWith("node_modules"))
+        .map((f) => [f, Bun.hash(readFileSync(join(dir, f))).toString()]),
+    );
+  const before = snapshot();
+
+  addEcho(dir);
+  reindex(dir); // the generator, as the author runs it: bun run index
+
+  const after = snapshot();
+  const changed = Object.keys(after).filter((f) => after[f] !== before[f] && !f.startsWith(`${ECHO}/`));
+  expect(changed).toEqual(["index.json"]); // generated, never hand-edited
+  expect(Object.keys(before).filter((f) => !(f in after))).toEqual([]);
+  expect(checkCatalog(dir).filter((p) => p.at.startsWith(ECHO))).toEqual([]);
+  expect(JSON.parse(readFileSync(join(dir, "index.json"), "utf8")).connectors.map((c: any) => c.path)).toContain(ECHO);
+
+  // And the gate's other checks see it with no config edited: tsc takes it in, bun test finds its test.
+  const tsc = Bun.spawnSync([join(dir, "node_modules/.bin/tsc"), "--noEmit", "--listFilesOnly", "-p", dir]);
+  expect(tsc.stdout.toString()).toContain(join(dir, HANDLER));
+  const tests = Bun.spawnSync(["bun", "test", "connectors", "-t", "echo says it"], { cwd: dir });
+  expect(tests.exitCode).toBe(0); // bun test fails when no test matches the name
+  expect(tests.stderr.toString()).toContain(" 1 pass");
+}, 30_000);

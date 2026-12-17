@@ -1,0 +1,30 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "SupabaseMyTodos",
+  "description": "Lists the signed-in caller's open todos from the Supabase todos table, newest first. Ejected as workflows/v1/supabase-my-todos/supabase-my-todos.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "GET",
+      "path": "/todos",
+      "status": 200,
+      "auth": { "mode": "required" },
+      "rateLimit": { "limit": 60, "per": "1m", "by": "subject" },
+      "errors": { "supabase_not_found": 404, "supabase_refused": 422, "supabase_rate_limited": 429, "supabase_unreachable": 502 }
+    }
+  },
+  "steps": [
+    {
+      "name": "list",
+      "node": "supabase/select@1",
+      "inputs": {
+        "table": "todos",
+        "select": "id,title,done",
+        "filters": ["owner=eq.${auth.subject}", "done=eq.false"],
+        "order": "id.desc",
+        "limit": 50
+      },
+      "connect": { "supabase": "supabase" }
+    }
+  ]
+}

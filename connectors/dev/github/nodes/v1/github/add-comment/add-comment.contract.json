@@ -1,0 +1,28 @@
+{
+  "id": "github/add-comment@1",
+  "description": "Comments on an issue or pull request (POST /repos/{owner}/{repo}/issues/{number}/comments). GitHub takes no idempotency key: a step that has started before (a crash or timeout after it began) comments nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "owner": { "type": "string", "minLength": 1 },
+      "repo": { "type": "string", "minLength": 1 },
+      "number": { "type": "integer", "minimum": 1, "description": "The issue or pull request number." },
+      "body": { "type": "string", "minLength": 1 }
+    },
+    "required": ["owner", "repo", "number", "body"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": { "type": "string", "enum": ["created", "maybe_created"] },
+      "commentId": { "type": "integer" },
+      "url": { "type": "string", "description": "The comment's page (html_url)." }
+    },
+    "required": ["status"],
+    "additionalProperties": false
+  },
+  "errors": ["github_unauthorized", "github_refused", "github_not_found", "github_rate_limited", "github_unreachable"],
+  "effects": ["github.write"],
+  "connections": { "github": { "provider": "github" } }
+}

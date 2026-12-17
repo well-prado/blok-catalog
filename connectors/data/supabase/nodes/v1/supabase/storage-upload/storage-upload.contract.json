@@ -1,0 +1,31 @@
+{
+  "id": "supabase/storage-upload@1",
+  "description": "Uploads a file to Supabase Storage (POST /storage/v1/object/<bucket>/<path>) from text or base64 content. With upsert it overwrites, so a replayed step uploads again safely. Without it, a step that has started before uploads again and answers status maybe_uploaded when the object is already there (its first try may have landed). The project URL and key come from the supabase connection (fields url, serviceKey).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "bucket": { "type": "string", "minLength": 1 },
+      "path": { "type": "string", "pattern": "^[^/].*$", "description": "The object's path in the bucket, no leading slash: users/42/avatar.png." },
+      "content": { "type": "string", "description": "The file: text, or base64 when encoding is base64." },
+      "encoding": { "type": "string", "enum": ["text", "base64"], "description": "Default text (sent as UTF-8)." },
+      "contentType": { "type": "string", "minLength": 1, "description": "Default text/plain;charset=UTF-8 for text, application/octet-stream for base64." },
+      "upsert": { "type": "boolean", "description": "true overwrites an object already at the path (x-upsert). Default false: that object is refused." }
+    },
+    "required": ["bucket", "path", "content"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": { "type": "string", "enum": ["uploaded", "maybe_uploaded"] },
+      "bucket": { "type": "string" },
+      "path": { "type": "string" },
+      "id": { "type": "string", "description": "The object's id, when Storage answers it." }
+    },
+    "required": ["status", "bucket", "path"],
+    "additionalProperties": false
+  },
+  "errors": ["supabase_not_found", "supabase_refused", "supabase_rate_limited", "supabase_unreachable"],
+  "effects": ["supabase.storage.write"],
+  "connections": { "supabase": { "provider": "supabase" } }
+}

@@ -1,0 +1,31 @@
+{
+  "id": "supabase/select@1",
+  "description": "Reads rows from a Supabase table through PostgREST (GET /rest/v1/<table>). Filters are PostgREST's column=op.value pairs (done=eq.false, age=gte.18, id=in.(1,2), or=(a.eq.1,b.eq.2)). The project URL and key come from the supabase connection (fields url, serviceKey). It only reads.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "table": { "type": "string", "minLength": 1 },
+      "select": { "type": "string", "minLength": 1, "description": "PostgREST select: the columns to answer, comma-separated. Default *." },
+      "filters": {
+        "type": "array",
+        "items": { "type": "string", "pattern": "^[^=]+=.+$" },
+        "description": "PostgREST filters as column=op.value, each sent as its own query parameter: [\"done=eq.false\", \"id=gte.2\"]."
+      },
+      "order": { "type": "string", "minLength": 1, "description": "PostgREST order: created_at.desc, or a.asc,b.desc." },
+      "limit": { "type": "integer", "minimum": 1 }
+    },
+    "required": ["table"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "rows": { "type": "array", "items": { "description": "One row as PostgREST answers it: its columns are the table's, or the select's." } }
+    },
+    "required": ["rows"],
+    "additionalProperties": false
+  },
+  "errors": ["supabase_not_found", "supabase_refused", "supabase_rate_limited", "supabase_unreachable"],
+  "effects": [],
+  "connections": { "supabase": { "provider": "supabase" } }
+}

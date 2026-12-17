@@ -1,0 +1,21 @@
+{
+  "name": "s3",
+  "version": "0.1.0",
+  "category": "storage",
+  "description": "Put, get, delete and presign objects in any S3-compatible store (AWS S3, Cloudflare R2, MinIO) with Bun's built-in S3 client.",
+  "keywords": ["s3", "object storage", "storage", "bucket", "file", "upload", "download", "presigned url", "r2", "minio", "aws"],
+  "nodes": ["s3/delete-object@1", "s3/get-object@1", "s3/presign@1", "s3/put-object@1"],
+  "connections": {
+    "s3": {
+      "provider": "s3",
+      "fields": {
+        "accessKeyId": "The access key id.",
+        "secretAccessKey": "The secret access key (secret).",
+        "bucket": "The bucket every node of this connection reads and writes.",
+        "region": "Optional. The bucket's region, e.g. eu-west-1; R2 uses auto. Bun's default when absent: us-east-1 on AWS, auto on a custom endpoint.",
+        "endpoint": "Optional. An S3-compatible endpoint: https://<account>.r2.cloudflarestorage.com, a MinIO URL. Default AWS S3."
+      }
+    }
+  },
+  "dependencies": {}
+}

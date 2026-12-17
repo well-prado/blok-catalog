@@ -1,0 +1,19 @@
+{
+  "name": "twilio",
+  "version": "0.1.0",
+  "category": "communication",
+  "description": "Send SMS and verify webhooks through Twilio's Programmable Messaging REST API.",
+  "keywords": ["twilio", "sms", "text message", "phone", "message", "webhook", "notification", "messaging", "otp"],
+  "nodes": ["twilio/send-sms@1", "twilio/verify-webhook@1"],
+  "connections": {
+    "twilio": {
+      "provider": "twilio",
+      "fields": {
+        "accountSid": "The Account SID (AC...) from the Twilio Console.",
+        "authToken": "The account's auth token (secret). It signs the API requests and Twilio's webhooks.",
+        "apiBase": "Optional. Default https://api.twilio.com."
+      }
+    }
+  },
+  "dependencies": {}
+}

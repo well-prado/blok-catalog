@@ -1,0 +1,18 @@
+{
+  "name": "hubspot",
+  "version": "0.1.0",
+  "category": "crm",
+  "description": "Upsert and read contacts and create deals in HubSpot CRM through the CRM v3 API.",
+  "keywords": ["hubspot", "crm", "contact", "deal", "lead", "sales", "marketing", "pipeline", "customer"],
+  "nodes": ["hubspot/create-deal@1", "hubspot/get-contact@1", "hubspot/upsert-contact@1"],
+  "connections": {
+    "hubspot": {
+      "provider": "hubspot",
+      "fields": {
+        "token": "A private app access token (secret) with crm.objects.contacts.read/write and crm.objects.deals.write.",
+        "apiBase": "Optional. Default https://api.hubapi.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

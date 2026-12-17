@@ -1,0 +1,27 @@
+{
+  "id": "firebase/firestore-set@1",
+  "description": "Writes one Cloud Firestore document by its path (REST v1 documents.patch on the (default) database), creating it when missing. Without merge the document becomes data; with merge only the fields in data change, nested maps included. Writing the same data again leaves the same document, so a replayed step writes again safely. The project and OAuth access token come from the firebase connection (fields projectId, accessToken; optional apiBase).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "path": { "type": "string", "pattern": "^[^/]+/[^/]+(/[^/]+/[^/]+)*$", "description": "The document's path: users/ada, or users/ada/orders/42. An even number of segments." },
+      "data": { "type": "object", "minProperties": 1, "description": "The fields as plain JSON: whole numbers are written as integers, other numbers as doubles, strings as strings." },
+      "merge": { "type": "boolean", "description": "true changes only the fields in data (every leaf of a nested map); default false replaces the document." }
+    },
+    "required": ["path", "data"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "path": { "type": "string" },
+      "createTime": { "type": "string" },
+      "updateTime": { "type": "string" }
+    },
+    "required": ["path", "createTime", "updateTime"],
+    "additionalProperties": false
+  },
+  "errors": ["firebase_refused", "firebase_rate_limited", "firebase_unreachable"],
+  "effects": ["firebase.firestore.write"],
+  "connections": { "firebase": { "provider": "firebase" } }
+}

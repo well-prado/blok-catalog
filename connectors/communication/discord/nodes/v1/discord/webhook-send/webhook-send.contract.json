@@ -1,0 +1,27 @@
+{
+  "id": "discord/webhook-send@1",
+  "description": "Posts a message through a Discord webhook (Execute Webhook with wait=true, so it answers the message id). The webhook URL comes from the discord connection (field webhookUrl) and never appears in an error. Discord takes no idempotency key: a step that has started before posts nothing and answers status maybe_sent. Give content, embeds or both.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "content": { "type": "string", "maxLength": 2000 },
+      "username": { "type": "string", "minLength": 1, "maxLength": 80, "description": "Overrides the webhook's name for this message." },
+      "embeds": { "type": "array", "maxItems": 10, "items": { "type": "object" }, "description": "Discord embed objects." }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": { "type": "string", "enum": ["sent", "maybe_sent"] },
+      "messageId": { "type": "string" },
+      "channelId": { "type": "string" },
+      "timestamp": { "type": "string" }
+    },
+    "required": ["status"],
+    "additionalProperties": false
+  },
+  "errors": ["discord_refused", "discord_rate_limited", "discord_unreachable"],
+  "effects": ["discord.send"],
+  "connections": { "discord": { "provider": "discord" } }
+}

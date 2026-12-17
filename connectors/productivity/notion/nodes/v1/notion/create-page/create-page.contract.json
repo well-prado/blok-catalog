@@ -1,0 +1,36 @@
+{
+  "id": "notion/create-page@1",
+  "description": "Creates a page in a Notion database (POST /v1/pages, Notion-Version 2022-06-28). The token comes from the notion connection (field token; optional apiBase). Notion takes no idempotency key: a step that has started before (a crash or timeout after it began) creates nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "databaseId": { "type": "string", "minLength": 1, "description": "The parent database's id." },
+      "properties": {
+        "type": "object",
+        "description": "Property values by property name, in Notion's shape: {\"Name\": {\"title\": [{\"text\": {\"content\": \"Ada\"}}]}}."
+      },
+      "children": {
+        "type": "array",
+        "maxItems": 100,
+        "items": { "type": "object" },
+        "description": "Optional page content: Notion block objects."
+      }
+    },
+    "required": ["databaseId", "properties"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": { "type": "string", "enum": ["created", "maybe_created"] },
+      "id": { "type": "string" },
+      "url": { "type": "string" },
+      "createdTime": { "type": "string" }
+    },
+    "required": ["status"],
+    "additionalProperties": false
+  },
+  "errors": ["notion_unauthorized", "notion_refused", "notion_not_found", "notion_rate_limited", "notion_unreachable"],
+  "effects": ["notion.write"],
+  "connections": { "notion": { "provider": "notion" } }
+}

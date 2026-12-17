@@ -1,0 +1,31 @@
+{
+  "id": "gmail/send@1",
+  "description": "Sends an email from the connected Gmail account (Gmail API users.messages.send): builds the RFC 2822 message (text, html or both as multipart/alternative; cc and reply-to optional) and sends it base64url-encoded. Header fields with a line break are refused (gmail_invalid_message). The OAuth access token comes from the gmail connection (field accessToken; optional apiBase). Gmail takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "to": { "type": "string", "minLength": 3, "pattern": "^[^\\r\\n]+$", "description": "One address, or several separated by commas: ana@example.com, Bruno <bruno@example.com>." },
+      "subject": { "type": "string", "pattern": "^[^\\r\\n]*$" },
+      "text": { "type": "string", "description": "The plain-text body. Give text, html or both." },
+      "html": { "type": "string", "description": "The HTML body." },
+      "cc": { "type": "string", "pattern": "^[^\\r\\n]+$" },
+      "replyTo": { "type": "string", "pattern": "^[^\\r\\n]+$" }
+    },
+    "required": ["to", "subject"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": { "type": "string", "enum": ["sent", "maybe_sent"] },
+      "to": { "type": "string" },
+      "messageId": { "type": "string", "description": "Gmail's message id." },
+      "threadId": { "type": "string" }
+    },
+    "required": ["status", "to"],
+    "additionalProperties": false
+  },
+  "errors": ["gmail_invalid_message", "gmail_unauthorized", "gmail_refused", "gmail_not_found", "gmail_rate_limited", "gmail_unreachable"],
+  "effects": ["gmail.send"],
+  "connections": { "gmail": { "provider": "google" } }
+}

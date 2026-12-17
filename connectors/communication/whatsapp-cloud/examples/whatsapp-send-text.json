@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "WhatsAppSendText",
+  "description": "Sends a WhatsApp text message for the signed-in caller. Ejected as workflows/v1/whatsapp-send-text/whatsapp-send-text.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/whatsapp/send",
+      "status": 200,
+      "auth": { "mode": "required" },
+      "rateLimit": { "limit": 10, "per": "1m", "by": "subject" },
+      "errors": { "whatsapp_refused": 422, "whatsapp_rate_limited": 429, "whatsapp_unreachable": 502 }
+    }
+  },
+  "steps": [
+    {
+      "name": "send",
+      "node": "whatsapp-cloud/send-text@1",
+      "inputs": {
+        "to": "${request.body.to}",
+        "body": "${request.body.text}"
+      },
+      "connect": { "whatsapp": "whatsapp" }
+    }
+  ]
+}

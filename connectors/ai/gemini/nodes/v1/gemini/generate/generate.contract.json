@@ -1,0 +1,48 @@
+{
+  "id": "gemini/generate@1",
+  "description": "One Gemini generateContent call (POST {apiBase}/models/{model}:generateContent). Give a prompt, or contents in the API's shape for a conversation. The app names the model. With jsonSchema the answer is constrained to that schema (responseJsonSchema) and returned parsed as json. A reply cut by maxTokens (finishReason MAX_TOKENS) or stopped for safety is an answer, not an error; a prompt Gemini blocks outright is gemini_refused. The key comes from the gemini connection (apiKey, sent in the x-goog-api-key header; optional apiBase).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string",
+        "pattern": "^((models|tunedModels)/)?[A-Za-z0-9._-]+$",
+        "description": "A Gemini model id, e.g. gemini-3.8-flash (or models/..., tunedModels/...); no default."
+      },
+      "prompt": { "type": "string", "minLength": 1, "description": "One user turn; ignored when contents is given." },
+      "contents": {
+        "type": "array",
+        "minItems": 1,
+        "description": "The conversation as the API takes it: [{role: user | model, parts: [{text}]}].",
+        "items": { "type": "object" }
+      },
+      "systemInstruction": { "type": "string", "description": "The system instruction." },
+      "maxTokens": { "type": "integer", "minimum": 1, "description": "Sent as generationConfig.maxOutputTokens." },
+      "jsonSchema": { "type": "object", "description": "A JSON Schema the answer must fit (generationConfig.responseJsonSchema)." }
+    },
+    "required": ["model"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "text": { "type": "string", "description": "The reply's text parts, joined (thought parts left out)." },
+      "json": { "description": "The reply parsed, when jsonSchema was given and the reply is whole JSON." },
+      "finishReason": { "type": "string", "description": "STOP, MAX_TOKENS (cut), SAFETY, RECITATION, ..." },
+      "usage": {
+        "type": "object",
+        "properties": {
+          "inputTokens": { "type": "integer" },
+          "outputTokens": { "type": "integer", "description": "Reply tokens plus thinking tokens: what is billed as output." }
+        },
+        "required": ["inputTokens", "outputTokens"],
+        "additionalProperties": false
+      }
+    },
+    "required": ["text", "finishReason", "usage"],
+    "additionalProperties": false
+  },
+  "errors": ["gemini_refused", "gemini_rate_limited", "gemini_overloaded", "gemini_unreachable"],
+  "effects": ["network"],
+  "connections": { "gemini": { "provider": "gemini" } }
+}

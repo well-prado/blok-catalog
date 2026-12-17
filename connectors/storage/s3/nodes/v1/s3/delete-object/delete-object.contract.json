@@ -1,0 +1,23 @@
+{
+  "id": "s3/delete-object@1",
+  "description": "Deletes an object from the s3 connection's bucket. Deleting a key that is not there succeeds too (S3 answers the same), so a replayed step is harmless.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "key": { "type": "string", "minLength": 1, "maxLength": 1024 }
+    },
+    "required": ["key"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "key": { "type": "string" }
+    },
+    "required": ["key"],
+    "additionalProperties": false
+  },
+  "errors": ["s3_refused", "s3_rate_limited", "s3_unreachable"],
+  "effects": ["s3.delete"],
+  "connections": { "s3": { "provider": "s3" } }
+}

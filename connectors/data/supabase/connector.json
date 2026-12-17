@@ -1,0 +1,18 @@
+{
+  "name": "supabase",
+  "version": "0.1.0",
+  "category": "data",
+  "description": "Read and write a Supabase project's tables through PostgREST, and upload files to its Storage, over plain HTTP.",
+  "keywords": ["supabase", "postgres", "postgrest", "database", "table", "rows", "select", "insert", "upsert", "storage", "upload", "file", "bucket"],
+  "nodes": ["supabase/insert@1", "supabase/select@1", "supabase/storage-upload@1", "supabase/upsert@1"],
+  "connections": {
+    "supabase": {
+      "provider": "supabase",
+      "fields": {
+        "url": "The project URL, https://<ref>.supabase.co (a self-hosted Supabase, or the fake, in tests).",
+        "serviceKey": "The service_role key (secret). It bypasses Row Level Security: keep it on the server. An anon key works where RLS policies allow."
+      }
+    }
+  },
+  "dependencies": {}
+}

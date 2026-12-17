@@ -1,0 +1,148 @@
+// The catalog's static rules, run by `bun run gate`. Each problem names its rule, so a test can break one rule at a
+// time and see that rule, and only it, go red (scripts/checks.test.ts).
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join, normalize, relative } from "node:path";
+import { buildIndex, findConnectors, readJson, type Found } from "./index";
+
+export const RULES = {
+  manifest: "connector.json matches its folders; package.json, README.md, fake/, tests/ and examples/ are there",
+  contract: "closed output, errors and effects declared, id matches its folder, handler next to it",
+  env: "handlers never read process.env or Bun.env (secrets come only from ctx.connections)",
+  secret: "no likely hard-coded secret",
+  imports: "a connector imports only its own files (its fake and tests may also import kit/)",
+  index: "index.json matches the folders (bun run index)",
+} as const;
+export type Rule = keyof typeof RULES;
+export type Problem = { rule: Rule; at: string; message: string };
+
+const SECRETS: [string, RegExp][] = [
+  ["a Telegram bot token", /\b\d{8,10}:[A-Za-z0-9_-]{35}\b/],
+  ["a Stripe live key", /\b[rs]k_live_[0-9A-Za-z]{16,}/],
+  ["an OpenAI key", /\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}/],
+  ["a Slack token", /\bxox[abposr]-[A-Za-z0-9-]{10,}/],
+  ["an AWS access key", /\bAKIA[0-9A-Z]{16}\b/],
+  ["a GitHub token", /\bgh[pousr]_[A-Za-z0-9]{36}\b/],
+  ["a Google API key", /\bAIza[0-9A-Za-z_-]{35}\b/],
+  ["a private key", /-----BEGIN [A-Z ]*PRIVATE KEY-----/],
+];
+// Handlers only: a long literal assigned to a secret-sounding name. Fakes and tests hold short fake values.
+const SECRET_LITERAL = /\b(?:api[_-]?key|secret|token|password|passwd)\b["']?\s*[:=]\s*["'`][^"'`\s]{20,}["'`]/i;
+const ENV = /\b(?:process|Bun)\s*\.\s*env\b|\bprocess\s*\[\s*["']env["']\s*\]|\bimport\.meta\.env\b/;
+// shortcut: a regex, not a parser; a computed specifier (import(name)) is not seen. Upgrade to Bun.Transpiler's scanImports if one slips by.
+// `from` right after a quote is a word in a string ("from", "to"), not an import.
+const IMPORT = /(?:(?<!["'])\bfrom\s*|\bimport\s*\(\s*|\bimport\s+|\brequire\s*\(\s*)["']([^"']+)["']/g;
+const CODE = /\.(?:[cm]?[jt]sx?)$/;
+
+// Every object in an output schema says additionalProperties: false, nested ones and array items included.
+function closed(schema: any): boolean {
+  if (!schema || typeof schema !== "object") return true;
+  if (schema.type === "object" || schema.properties) {
+    return schema.additionalProperties === false && Object.values(schema.properties ?? {}).every(closed);
+  }
+  return schema.type === "array" ? closed(schema.items) : true;
+}
+
+const isStrings = (v: unknown) => Array.isArray(v) && v.every((s) => typeof s === "string");
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+const files = (root: string, dir: string, pattern = "**/*") =>
+  (existsSync(join(root, dir)) ? [...new Bun.Glob(pattern).scanSync({ cwd: join(root, dir) })] : [])
+    .filter((f) => !f.startsWith("node_modules/") && !f.includes("/node_modules/"))
+    .sort()
+    .map((f) => join(dir, f));
+
+function checkManifest(root: string, c: Found, add: (r: Rule, at: string, m: string) => void) {
+  const at = join(c.dir, "connector.json");
+  const m = c.manifest;
+  if (!m) return add("manifest", c.dir, "no connector.json: the folder is not a connector");
+  if (m.name !== c.name || m.category !== c.category)
+    add("manifest", at, `name/category must be its folders: "${c.name}" in "${c.category}"`);
+  for (const k of ["version", "description"]) if (typeof m[k] !== "string" || !m[k]) add("manifest", at, `no ${k}`);
+  if (!isStrings(m.keywords) || !m.keywords.length) add("manifest", at, "keywords must be a non-empty list of words");
+  const ids = c.contracts.map((x) => x.contract.id).sort();
+  if (!ids.length) add("manifest", c.dir, "no node: nodes/v1/<connector>/<node>/<node>.contract.json");
+  if (!same([...(m.nodes ?? [])].sort(), ids)) add("manifest", at, `nodes must list its contracts: ${JSON.stringify(ids)}`);
+  const pkgPath = join(root, c.dir, "package.json");
+  const pkg = existsSync(pkgPath) ? readJson(pkgPath) : null;
+  if (!pkg) add("manifest", c.dir, "no package.json");
+  else if (!same(m.dependencies ?? {}, pkg.dependencies ?? {}))
+    add("manifest", at, "dependencies must equal package.json dependencies");
+  for (const x of c.contracts)
+    for (const handle of Object.keys(x.contract.connections ?? {}))
+      if (!m.connections?.[handle]) add("manifest", at, `connection "${handle}" (${x.contract.id}) is not described`);
+  if (!existsSync(join(root, c.dir, "README.md"))) add("manifest", c.dir, "no README.md");
+  if (!files(root, join(c.dir, "fake"), "**/*.ts").length) add("manifest", c.dir, "no fake/: a fake of the service");
+  if (!files(root, join(c.dir, "tests"), "**/*.test.ts").length) add("manifest", c.dir, "no tests/*.test.ts");
+  const examples = files(root, join(c.dir, "examples"), "**/*.json");
+  if (!examples.length) add("manifest", c.dir, "no examples/*.json workflow");
+  for (const e of examples) {
+    const text = readFileSync(join(root, e), "utf8");
+    try {
+      JSON.parse(text);
+    } catch {
+      add("manifest", e, "not JSON");
+    }
+    if (!ids.some((id) => text.includes(`"${id}"`))) add("manifest", e, "uses none of the connector's nodes");
+  }
+}
+
+function checkContract(root: string, c: Found, file: string, k: any, add: (r: Rule, at: string, m: string) => void) {
+  const [, major, conn, node, base] = /nodes\/v(\d+)\/([^/]+)\/([^/]+)\/([^/]+)\.contract\.json$/.exec(file) ?? [];
+  if (base !== node || conn !== c.name || k.id !== `${conn}/${node}@${major}`)
+    add("contract", file, `id must be "${c.name}/${node}@${major}" at nodes/v${major}/${c.name}/${node}/${node}.contract.json`);
+  if (!existsSync(join(root, dirname(file), `${node}.ts`))) add("contract", file, `no handler ${node}.ts next to it`);
+  if (!k.output || !closed(k.output)) add("contract", file, 'output is not closed: every object needs "additionalProperties": false');
+  if (!isStrings(k.errors)) add("contract", file, 'no "errors": list the business error codes it throws');
+  if (!isStrings(k.effects)) add("contract", file, 'no "effects": list what it changes outside its output');
+}
+
+function checkSources(root: string, c: Found, add: (r: Rule, at: string, m: string) => void) {
+  const pkgPath = join(root, c.dir, "package.json");
+  const pkg = existsSync(pkgPath) ? readJson(pkgPath) : {};
+  for (const file of files(root, c.dir)) {
+    const text = readFileSync(join(root, file), "utf8");
+    const inNodes = file.startsWith(join(c.dir, "nodes") + "/");
+    for (const [what, re] of SECRETS) if (re.test(text)) add("secret", file, `looks like ${what}`);
+    if (inNodes && SECRET_LITERAL.test(text)) add("secret", file, "a long literal assigned to a secret-sounding name");
+    if (!CODE.test(file)) continue;
+    if (inNodes && ENV.test(text)) add("env", file, "reads the environment: take secrets from ctx.connections");
+    const deps = { ...pkg.dependencies, ...(inNodes ? {} : pkg.devDependencies) };
+    for (const [, spec] of text.matchAll(IMPORT)) {
+      const problem = importProblem(c.dir, file, spec!, inNodes, deps);
+      if (problem) add("imports", file, `imports "${spec}": ${problem}`);
+    }
+  }
+}
+
+function importProblem(dir: string, file: string, spec: string, inNodes: boolean, deps: Record<string, string>) {
+  if (spec.startsWith("/")) return "an absolute path";
+  if (spec.startsWith(".")) {
+    const to = normalize(join(dirname(file), spec));
+    const own = (base: string) => !relative(base, to).startsWith("..");
+    if (inNodes) return own(join(dir, "nodes")) ? null : "a node may import only files under its connector's nodes/ (it is ejected alone)";
+    return own(dir) || own("kit") ? null : "outside its connector (only kit/ is shared)";
+  }
+  if (spec === "bun" || /^(?:node|bun):/.test(spec)) return null;
+  if (spec.startsWith("@blok-catalog/")) return "another connector's package";
+  const pkgName = spec.startsWith("@") ? spec.split("/").slice(0, 2).join("/") : spec.split("/")[0]!;
+  return pkgName in deps ? null : `"${pkgName}" is not in its package.json ${inNodes ? "dependencies" : "(dev)dependencies"}`;
+}
+
+export function checkCatalog(root: string): Problem[] {
+  const problems: Problem[] = [];
+  const add = (rule: Rule, at: string, message: string) => void problems.push({ rule, at, message });
+  let found: Found[];
+  try {
+    found = findConnectors(root);
+  } catch (e) {
+    return [{ rule: "manifest", at: "connectors", message: `cannot read: ${(e as Error).message}` }];
+  }
+  for (const c of found) {
+    checkManifest(root, c, add);
+    for (const { file, contract } of c.contracts) checkContract(root, c, file, contract, add);
+    checkSources(root, c, add);
+  }
+  const indexPath = join(root, "index.json");
+  if (!existsSync(indexPath) || readFileSync(indexPath, "utf8") !== buildIndex(root))
+    add("index", "index.json", "out of date: run bun run index");
+  return problems;
+}

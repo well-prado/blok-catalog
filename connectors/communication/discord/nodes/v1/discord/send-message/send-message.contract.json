@@ -1,0 +1,28 @@
+{
+  "id": "discord/send-message@1",
+  "description": "Posts a message to a Discord channel with a bot (Create Message, POST /channels/{id}/messages). The bot token comes from the discord connection (field botToken; optional apiBase). Discord keeps no idempotency key past a few minutes: a step that has started before posts nothing and answers status maybe_sent. Give content, embeds or both.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "channelId": { "type": "string", "pattern": "^[0-9]+$", "description": "The channel's id (a snowflake)." },
+      "content": { "type": "string", "maxLength": 2000 },
+      "embeds": { "type": "array", "maxItems": 10, "items": { "type": "object" }, "description": "Discord embed objects." }
+    },
+    "required": ["channelId"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": { "type": "string", "enum": ["sent", "maybe_sent"] },
+      "channelId": { "type": "string" },
+      "messageId": { "type": "string" },
+      "timestamp": { "type": "string" }
+    },
+    "required": ["status", "channelId"],
+    "additionalProperties": false
+  },
+  "errors": ["discord_refused", "discord_rate_limited", "discord_unreachable"],
+  "effects": ["discord.send"],
+  "connections": { "discord": { "provider": "discord" } }
+}

@@ -1,0 +1,29 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "ResendSendEmail",
+  "description": "Sends an email through Resend for the signed-in caller. Ejected as workflows/v1/resend-send-email/resend-send-email.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/resend/send",
+      "status": 200,
+      "auth": { "mode": "required" },
+      "rateLimit": { "limit": 10, "per": "1m", "by": "subject" },
+      "errors": { "resend_refused": 422, "resend_rate_limited": 429, "resend_unreachable": 502 }
+    }
+  },
+  "steps": [
+    {
+      "name": "send",
+      "node": "resend/send-email@1",
+      "inputs": {
+        "from": "App <hello@example.com>",
+        "to": "${request.body.to}",
+        "subject": "${request.body.subject}",
+        "text": "${request.body.text}"
+      },
+      "connect": { "resend": "resend" }
+    }
+  ]
+}

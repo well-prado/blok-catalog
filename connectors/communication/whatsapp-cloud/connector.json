@@ -1,0 +1,20 @@
+{
+  "name": "whatsapp-cloud",
+  "version": "0.1.0",
+  "category": "communication",
+  "description": "Send WhatsApp text and template messages, mark messages read and verify webhooks through Meta's WhatsApp Business Cloud API.",
+  "keywords": ["whatsapp", "meta", "cloud api", "business", "chat", "message", "template", "webhook", "notification", "messaging"],
+  "nodes": ["whatsapp-cloud/mark-read@1", "whatsapp-cloud/send-template@1", "whatsapp-cloud/send-text@1", "whatsapp-cloud/verify-webhook@1"],
+  "connections": {
+    "whatsapp": {
+      "provider": "whatsapp-cloud",
+      "fields": {
+        "accessToken": "A system user access token with whatsapp_business_messaging (secret). Needed to send and mark read.",
+        "phoneNumberId": "The business phone number's id (WhatsApp Manager > API Setup), not the number itself. Needed to send and mark read.",
+        "appSecret": "The Meta app's secret (App settings > Basic) (secret). Needed only by verify-webhook.",
+        "apiBase": "Optional. The Graph API base with its version; default https://graph.facebook.com/v27.0."
+      }
+    }
+  },
+  "dependencies": {}
+}

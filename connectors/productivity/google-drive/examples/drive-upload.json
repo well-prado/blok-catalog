@@ -1,0 +1,36 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "DriveUpload",
+  "description": "Uploads a text or base64 file to Google Drive for the signed-in caller. Ejected as workflows/v1/drive-upload/drive-upload.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/drive/files",
+      "status": 200,
+      "auth": { "mode": "required" },
+      "rateLimit": { "limit": 10, "per": "1m", "by": "subject" },
+      "errors": {
+        "google_drive_refused": 422,
+        "google_drive_not_found": 404,
+        "google_drive_rate_limited": 429,
+        "google_drive_unauthorized": 502,
+        "google_drive_unreachable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "upload",
+      "node": "google-drive/upload-file@1",
+      "inputs": {
+        "name": "${request.body.name}",
+        "mimeType": "${request.body.mimeType}",
+        "content": "${request.body.content}",
+        "encoding": "${request.body.encoding}",
+        "parentId": "${request.body.parentId}"
+      },
+      "connect": { "drive": "google" }
+    }
+  ]
+}

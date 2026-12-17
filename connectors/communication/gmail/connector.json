@@ -1,0 +1,18 @@
+{
+  "name": "gmail",
+  "version": "0.1.0",
+  "category": "communication",
+  "description": "Send email and search messages in a Gmail account through the Gmail API, with an OAuth access token the app obtains.",
+  "keywords": ["gmail", "google", "email", "mail", "send", "inbox", "smtp", "message", "notification"],
+  "nodes": ["gmail/list-messages@1", "gmail/send@1"],
+  "connections": {
+    "gmail": {
+      "provider": "google",
+      "fields": {
+        "accessToken": "A Google OAuth 2.0 access token with gmail.send (to send) and gmail.readonly (to list with a query) (secret). The app mints and refreshes it.",
+        "apiBase": "Optional. Default https://gmail.googleapis.com."
+      }
+    }
+  },
+  "dependencies": {}
+}

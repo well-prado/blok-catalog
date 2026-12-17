@@ -1,0 +1,32 @@
+{
+  "id": "stripe/refund@1",
+  "description": "Refunds a Stripe payment (POST /v1/refunds) by PaymentIntent or charge; amount in minor units, the whole rest when absent. ctx.stepKey goes as the Idempotency-Key header, so a retried or replayed step answers the same refund and never refunds twice.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "paymentIntent": { "type": "string", "description": "pi_... (give this or charge)." },
+      "charge": { "type": "string", "description": "ch_... (give this or paymentIntent)." },
+      "amount": { "type": "integer", "minimum": 1, "description": "Minor units; the whole unrefunded amount when absent." },
+      "reason": { "type": "string", "enum": ["duplicate", "fraudulent", "requested_by_customer"] },
+      "metadata": { "type": "object", "additionalProperties": { "type": "string" }, "maxProperties": 50 }
+    },
+    "oneOf": [{ "required": ["paymentIntent"] }, { "required": ["charge"] }],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "refundId": { "type": "string" },
+      "status": { "type": "string" },
+      "amount": { "type": "integer" },
+      "currency": { "type": "string" },
+      "paymentIntent": { "type": ["string", "null"] },
+      "charge": { "type": ["string", "null"] }
+    },
+    "required": ["refundId", "status", "amount", "currency", "paymentIntent", "charge"],
+    "additionalProperties": false
+  },
+  "errors": ["stripe_refused", "stripe_unauthorized", "stripe_not_found", "stripe_rate_limited", "stripe_unreachable", "stripe_maybe_acted"],
+  "effects": ["stripe.refund"],
+  "connections": { "stripe": { "provider": "stripe" } }
+}

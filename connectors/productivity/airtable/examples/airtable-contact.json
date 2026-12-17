@@ -1,0 +1,35 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "AirtableContact",
+  "description": "Upserts a contact row by Email, so a repeated call never adds a duplicate. Ejected as workflows/v1/airtable-contact/airtable-contact.json; set baseId and table to yours.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/airtable/contacts",
+      "status": 200,
+      "auth": { "mode": "required" },
+      "rateLimit": { "limit": 10, "per": "1m", "by": "subject" },
+      "errors": {
+        "airtable_unauthorized": 502,
+        "airtable_not_found": 502,
+        "airtable_refused": 422,
+        "airtable_rate_limited": 429,
+        "airtable_unreachable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "upsert",
+      "node": "airtable/update-records@1",
+      "inputs": {
+        "baseId": "appYourBase00000",
+        "table": "Contacts",
+        "records": [{ "fields": { "Email": "${request.body.email}", "Name": "${request.body.name}" } }],
+        "fieldsToMergeOn": ["Email"]
+      },
+      "connect": { "airtable": "airtable" }
+    }
+  ]
+}

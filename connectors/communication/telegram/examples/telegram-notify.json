@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "TelegramNotify",
+  "description": "Sends a Telegram message for the signed-in caller. Ejected as workflows/v1/telegram-notify/telegram-notify.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/telegram/notify",
+      "status": 200,
+      "auth": { "mode": "required" },
+      "rateLimit": { "limit": 10, "per": "1m", "by": "subject" },
+      "errors": { "telegram_refused": 422, "telegram_rate_limited": 429, "telegram_unreachable": 502 }
+    }
+  },
+  "steps": [
+    {
+      "name": "send",
+      "node": "telegram/send-message@1",
+      "inputs": {
+        "chatId": "${request.body.chatId}",
+        "text": "${request.body.text}"
+      },
+      "connect": { "telegram": "telegram" }
+    }
+  ]
+}

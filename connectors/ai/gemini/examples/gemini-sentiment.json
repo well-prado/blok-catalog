@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "GeminiSentiment",
+  "description": "Classifies a signed-in caller's text with Gemini structured output. Ejected as workflows/v1/gemini-sentiment/gemini-sentiment.json; pick the model your project serves.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/ai/gemini/sentiment",
+      "status": 200,
+      "auth": { "mode": "required" },
+      "rateLimit": { "limit": 10, "per": "1m", "by": "subject" },
+      "errors": { "gemini_refused": 422, "gemini_rate_limited": 429, "gemini_overloaded": 503, "gemini_unreachable": 502 }
+    }
+  },
+  "steps": [
+    {
+      "name": "classify",
+      "node": "gemini/generate@1",
+      "inputs": {
+        "model": "gemini-3.8-flash",
+        "systemInstruction": "Classify the sentiment of the user's text.",
+        "prompt": "${request.body.text}",
+        "maxTokens": 200,
+        "jsonSchema": {
+          "type": "object",
+          "properties": {
+            "sentiment": { "type": "string", "enum": ["positive", "neutral", "negative"] },
+            "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+          },
+          "required": ["sentiment", "confidence"]
+        }
+      },
+      "connect": { "gemini": "gemini" }
+    }
+  ]
+}

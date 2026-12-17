@@ -1,0 +1,41 @@
+{
+  "id": "airtable/list-records@1",
+  "description": "Lists one page of a table's records (GET /v0/{baseId}/{table}), optionally through a view and a filterByFormula. Pass the answer's offset back for the next page. Reads only.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "baseId": { "type": "string", "minLength": 1, "description": "The base id, app...." },
+      "table": { "type": "string", "minLength": 1, "description": "The table name or id (tbl...)." },
+      "filterByFormula": { "type": "string", "description": "An Airtable formula; a record is kept when it is truthy, e.g. {Email} = 'ada@example.com'." },
+      "view": { "type": "string", "description": "A view name or id: its filters and order apply." },
+      "pageSize": { "type": "integer", "minimum": 1, "maximum": 100 },
+      "offset": { "type": "string", "description": "A previous answer's offset." }
+    },
+    "required": ["baseId", "table"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "records": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": { "type": "string" },
+            "createdTime": { "type": "string" },
+            "fields": { "description": "The record's cell values by field name, as Airtable returns them (empty cells are left out)." }
+          },
+          "required": ["id", "fields"],
+          "additionalProperties": false
+        }
+      },
+      "offset": { "type": ["string", "null"], "description": "null on the last page." }
+    },
+    "required": ["records", "offset"],
+    "additionalProperties": false
+  },
+  "errors": ["airtable_unauthorized", "airtable_refused", "airtable_not_found", "airtable_rate_limited", "airtable_unreachable"],
+  "effects": [],
+  "connections": { "airtable": { "provider": "airtable" } }
+}

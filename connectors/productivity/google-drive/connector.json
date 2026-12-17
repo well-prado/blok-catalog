@@ -1,0 +1,18 @@
+{
+  "name": "google-drive",
+  "version": "0.1.0",
+  "category": "productivity",
+  "description": "List, upload and download Google Drive files through the Drive API v3, with an OAuth access token the app obtains.",
+  "keywords": ["google", "drive", "google-drive", "files", "upload", "download", "storage", "folder", "documents"],
+  "nodes": ["google-drive/download-file@1", "google-drive/list-files@1", "google-drive/upload-file@1"],
+  "connections": {
+    "drive": {
+      "provider": "google",
+      "fields": {
+        "accessToken": "A Google OAuth 2.0 access token with a Drive scope, e.g. drive.file (secret). The app mints and refreshes it.",
+        "apiBase": "Optional. Default https://www.googleapis.com."
+      }
+    }
+  },
+  "dependencies": {}
+}

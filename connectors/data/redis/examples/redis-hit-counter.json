@@ -1,0 +1,23 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "RedisHitCounter",
+  "description": "Counts the signed-in caller's hits in a one-minute Redis window (INCR with a 60 s expiry on the first hit). Ejected as workflows/v1/redis-hit-counter/redis-hit-counter.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/hits",
+      "status": 200,
+      "auth": { "mode": "required" },
+      "errors": { "redis_refused": 422, "redis_unreachable": 503 }
+    }
+  },
+  "steps": [
+    {
+      "name": "count",
+      "node": "redis/incr@1",
+      "inputs": { "key": "hits:${auth.subject}", "ttlSeconds": 60 },
+      "connect": { "redis": "redis" }
+    }
+  ]
+}

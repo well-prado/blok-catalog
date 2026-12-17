@@ -1,0 +1,33 @@
+{
+  "id": "whatsapp-cloud/send-template@1",
+  "description": "Sends an approved WhatsApp message template through the WhatsApp Business Cloud API (POST /<phoneNumberId>/messages): the only kind of message that may open a conversation. The access token and phone number id come from the whatsapp connection (optional apiBase, default https://graph.facebook.com/v27.0). sent means Meta accepted it: delivery arrives later as a status webhook. The Cloud API takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "to": { "type": "string", "minLength": 1, "description": "The recipient's phone number in international format (e.g. +5511999990000) or WhatsApp id." },
+      "name": { "type": "string", "minLength": 1, "description": "The template's name, as approved in WhatsApp Manager." },
+      "language": { "type": "string", "minLength": 2, "description": "The template language code it was approved in, e.g. en_US or pt_BR." },
+      "components": {
+        "type": "array",
+        "description": "The template's parameters, in the Cloud API's shape: [{\"type\": \"body\", \"parameters\": [{\"type\": \"text\", \"text\": \"Ana\"}]}].",
+        "items": { "type": "object" }
+      }
+    },
+    "required": ["to", "name", "language"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": { "type": "string", "enum": ["sent", "maybe_sent"] },
+      "to": { "type": "string" },
+      "waId": { "type": "string", "description": "The recipient's WhatsApp id, as Meta resolved it." },
+      "messageId": { "type": "string", "description": "The wamid: status webhooks and replies refer to it." }
+    },
+    "required": ["status", "to"],
+    "additionalProperties": false
+  },
+  "errors": ["whatsapp_refused", "whatsapp_rate_limited", "whatsapp_unreachable"],
+  "effects": ["whatsapp.send"],
+  "connections": { "whatsapp": { "provider": "whatsapp-cloud" } }
+}

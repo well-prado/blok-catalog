@@ -1,0 +1,19 @@
+{
+  "name": "slack",
+  "version": "0.1.0",
+  "category": "communication",
+  "description": "Post and update Slack messages with a bot (Web API), or post through an incoming webhook.",
+  "keywords": ["slack", "bot", "chat", "message", "notification", "messaging", "alert", "webhook", "channel", "thread"],
+  "nodes": ["slack/send-message@1", "slack/update-message@1", "slack/webhook-send@1"],
+  "connections": {
+    "slack": {
+      "provider": "slack",
+      "fields": {
+        "botToken": "The bot's OAuth token (xoxb-…) with chat:write (secret). Needed by send-message and update-message.",
+        "webhookUrl": "Optional. An incoming-webhook URL (secret: whoever holds it can post). Needed by webhook-send.",
+        "apiBase": "Optional. The Web API base; default https://slack.com/api."
+      }
+    }
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,29 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "SmtpSendEmail",
+  "description": "Sends an email through the app's SMTP server for the signed-in caller. Ejected as workflows/v1/smtp-send-email/smtp-send-email.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/smtp/send",
+      "status": 200,
+      "auth": { "mode": "required" },
+      "rateLimit": { "limit": 10, "per": "1m", "by": "subject" },
+      "errors": { "smtp_refused": 422, "smtp_rate_limited": 429, "smtp_unreachable": 502 }
+    }
+  },
+  "steps": [
+    {
+      "name": "send",
+      "node": "smtp/send-email@1",
+      "inputs": {
+        "from": "App <hello@example.com>",
+        "to": "${request.body.to}",
+        "subject": "${request.body.subject}",
+        "text": "${request.body.text}"
+      },
+      "connect": { "smtp": "smtp" }
+    }
+  ]
+}

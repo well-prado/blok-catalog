@@ -1,0 +1,44 @@
+{
+  "id": "notion/query-database@1",
+  "description": "Lists the pages of a Notion database, one page of results at a time (POST /v1/databases/{id}/query, Notion-Version 2022-06-28). Pass nextCursor back as startCursor for the next page. Reads only.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "databaseId": { "type": "string", "minLength": 1 },
+      "filter": { "type": "object", "description": "A Notion filter object, e.g. {\"property\": \"Status\", \"select\": {\"equals\": \"Open\"}}." },
+      "sorts": { "type": "array", "items": { "type": "object" }, "description": "Notion sort objects, e.g. [{\"property\": \"Score\", \"direction\": \"descending\"}]." },
+      "pageSize": { "type": "integer", "minimum": 1, "maximum": 100 },
+      "startCursor": { "type": "string", "description": "A previous answer's nextCursor." }
+    },
+    "required": ["databaseId"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "results": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": { "type": "string" },
+            "url": { "type": "string" },
+            "createdTime": { "type": "string" },
+            "lastEditedTime": { "type": "string" },
+            "archived": { "type": "boolean" },
+            "properties": { "description": "The page's property values by property name, as Notion returns them." }
+          },
+          "required": ["id", "properties"],
+          "additionalProperties": false
+        }
+      },
+      "nextCursor": { "type": ["string", "null"] },
+      "hasMore": { "type": "boolean" }
+    },
+    "required": ["results", "nextCursor", "hasMore"],
+    "additionalProperties": false
+  },
+  "errors": ["notion_unauthorized", "notion_refused", "notion_not_found", "notion_rate_limited", "notion_unreachable"],
+  "effects": [],
+  "connections": { "notion": { "provider": "notion" } }
+}

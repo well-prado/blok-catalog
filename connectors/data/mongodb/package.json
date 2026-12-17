@@ -1,0 +1,12 @@
+{
+  "name": "@blok-catalog/mongodb",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun test",
+    "fake": "bun fake/server.ts"
+  },
+  "dependencies": {
+    "mongodb": "7.10.1"
+  }
+}

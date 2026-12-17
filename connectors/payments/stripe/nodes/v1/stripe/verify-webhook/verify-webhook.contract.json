@@ -1,0 +1,31 @@
+{
+  "id": "stripe/verify-webhook@1",
+  "description": "Checks a Stripe webhook's Stripe-Signature header against the stripe connection's webhookSecret: the timestamp within toleranceSeconds (300 by default) and an HMAC-SHA256 v1 signature of `<t>.<payload>`, compared in constant time. payload is the request body exactly as it arrived. Answers the event's id, type and object id; changes nothing.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "payload": { "type": "string", "description": "The raw request body, byte for byte." },
+      "signature": { "type": ["string", "null"], "description": "The Stripe-Signature header." },
+      "toleranceSeconds": { "type": "integer", "minimum": 1, "default": 300 }
+    },
+    "required": ["payload", "signature"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "verified": { "type": "boolean", "const": true },
+      "eventId": { "type": ["string", "null"] },
+      "type": { "type": ["string", "null"] },
+      "created": { "type": ["integer", "null"] },
+      "livemode": { "type": ["boolean", "null"] },
+      "objectId": { "type": ["string", "null"] }
+    },
+    "required": ["verified", "eventId", "type", "created", "livemode", "objectId"],
+    "additionalProperties": false
+  },
+  "errors": ["stripe_bad_signature"],
+  "effects": [],
+  "idempotent": true,
+  "connections": { "stripe": { "provider": "stripe" } }
+}

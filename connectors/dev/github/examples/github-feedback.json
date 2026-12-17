@@ -1,0 +1,36 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "GitHubFeedback",
+  "description": "Opens a GitHub issue from a signed-in user's feedback. Ejected as workflows/v1/github-feedback/github-feedback.json; set owner and repo to yours.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/feedback",
+      "status": 201,
+      "auth": { "mode": "required" },
+      "rateLimit": { "limit": 10, "per": "1m", "by": "subject" },
+      "errors": {
+        "github_unauthorized": 502,
+        "github_not_found": 502,
+        "github_refused": 422,
+        "github_rate_limited": 429,
+        "github_unreachable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "issue",
+      "node": "github/create-issue@1",
+      "inputs": {
+        "owner": "your-org",
+        "repo": "your-repo",
+        "title": "${request.body.title}",
+        "body": "${request.body.text}",
+        "labels": ["feedback"]
+      },
+      "connect": { "github": "github" }
+    }
+  ]
+}

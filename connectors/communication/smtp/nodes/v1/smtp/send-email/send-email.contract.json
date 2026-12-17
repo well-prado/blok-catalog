@@ -1,0 +1,37 @@
+{
+  "id": "smtp/send-email@1",
+  "description": "Sends an email through an SMTP server with nodemailer. Host and login come from the smtp connection (host, port, user, password, secure). SMTP takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "from": { "type": "string", "minLength": 1, "description": "hello@example.com or \"Name <hello@example.com>\"." },
+      "to": {
+        "anyOf": [
+          { "type": "string", "minLength": 1 },
+          { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+        ],
+        "description": "One address (or a comma-separated list), or a list of addresses."
+      },
+      "subject": { "type": "string", "minLength": 1 },
+      "text": { "type": "string" },
+      "html": { "type": "string", "description": "Give text, html or both." },
+      "replyTo": { "type": "string" }
+    },
+    "required": ["from", "to", "subject"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": { "type": "string", "enum": ["sent", "maybe_sent"] },
+      "messageId": { "type": "string", "description": "The Message-ID header the email went out with." },
+      "accepted": { "type": "array", "items": { "type": "string" }, "description": "Recipients the server took." },
+      "rejected": { "type": "array", "items": { "type": "string" }, "description": "Recipients the server refused while taking the others." }
+    },
+    "required": ["status"],
+    "additionalProperties": false
+  },
+  "errors": ["smtp_refused", "smtp_rate_limited", "smtp_unreachable"],
+  "effects": ["smtp.send"],
+  "connections": { "smtp": { "provider": "smtp" } }
+}

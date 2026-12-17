@@ -1,0 +1,34 @@
+{
+  "id": "github/dispatch-workflow@1",
+  "description": "Starts a GitHub Actions workflow that has a workflow_dispatch trigger (POST /repos/{owner}/{repo}/actions/workflows/{workflow}/dispatches). GitHub takes no idempotency key: a step that has started before (a crash or timeout after it began) starts nothing and answers status maybe_dispatched.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "owner": { "type": "string", "minLength": 1 },
+      "repo": { "type": "string", "minLength": 1 },
+      "workflow": { "type": "string", "minLength": 1, "description": "The workflow file name (deploy.yml) or its numeric id." },
+      "ref": { "type": "string", "minLength": 1, "description": "The branch or tag to run on." },
+      "inputs": {
+        "type": "object",
+        "maxProperties": 25,
+        "additionalProperties": { "type": "string" },
+        "description": "Values for the workflow's declared workflow_dispatch inputs."
+      }
+    },
+    "required": ["owner", "repo", "workflow", "ref"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": { "type": "string", "enum": ["dispatched", "maybe_dispatched"] },
+      "workflow": { "type": "string" },
+      "ref": { "type": "string" }
+    },
+    "required": ["status", "workflow", "ref"],
+    "additionalProperties": false
+  },
+  "errors": ["github_unauthorized", "github_refused", "github_not_found", "github_rate_limited", "github_unreachable"],
+  "effects": ["github.dispatch"],
+  "connections": { "github": { "provider": "github" } }
+}

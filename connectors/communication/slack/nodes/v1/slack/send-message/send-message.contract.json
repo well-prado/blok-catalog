@@ -1,0 +1,28 @@
+{
+  "id": "slack/send-message@1",
+  "description": "Posts a message to a Slack channel, DM or thread with a bot (Web API chat.postMessage). The bot token comes from the slack connection (field botToken; optional apiBase). Slack takes no idempotency key: a step that has started before (a crash or timeout after it began) posts nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "channel": { "type": "string", "minLength": 1, "description": "Channel, DM or group id (C…, D…, G…), or #channel-name." },
+      "text": { "type": "string", "minLength": 1, "maxLength": 40000, "description": "The message, or the notification fallback when blocks are given." },
+      "blocks": { "type": "array", "maxItems": 50, "items": { "type": "object" }, "description": "Block Kit blocks." },
+      "threadTs": { "type": "string", "description": "The ts of the parent message, to reply in its thread." }
+    },
+    "required": ["channel", "text"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": { "type": "string", "enum": ["sent", "maybe_sent"] },
+      "channel": { "type": "string", "description": "The channel id Slack posted to (a #name resolves to its id)." },
+      "ts": { "type": "string", "description": "The message's timestamp id: pass it to slack/update-message@1 or as a threadTs." }
+    },
+    "required": ["status", "channel"],
+    "additionalProperties": false
+  },
+  "errors": ["slack_refused", "slack_rate_limited", "slack_unreachable"],
+  "effects": ["slack.send"],
+  "connections": { "slack": { "provider": "slack" } }
+}

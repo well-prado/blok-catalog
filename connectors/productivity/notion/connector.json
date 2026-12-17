@@ -1,0 +1,18 @@
+{
+  "name": "notion",
+  "version": "0.1.0",
+  "category": "productivity",
+  "description": "Create, query and update pages in Notion databases through the Notion REST API.",
+  "keywords": ["notion", "database", "page", "notes", "wiki", "crm", "tasks", "docs", "productivity"],
+  "nodes": ["notion/create-page@1", "notion/query-database@1", "notion/update-page@1"],
+  "connections": {
+    "notion": {
+      "provider": "notion",
+      "fields": {
+        "token": "An internal integration token (secret). Share each database with the integration.",
+        "apiBase": "Optional. Default https://api.notion.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

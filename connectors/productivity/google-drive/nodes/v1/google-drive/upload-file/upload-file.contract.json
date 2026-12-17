@@ -1,0 +1,30 @@
+{
+  "id": "google-drive/upload-file@1",
+  "description": "Uploads a file to Google Drive (Drive API v3 files.create, multipart upload, up to 5 MB), from text or base64 content, optionally into a folder. The OAuth access token comes from the drive connection (field accessToken; optional apiBase). Drive takes no idempotency key: a step that has started before (a crash or timeout after it began) uploads nothing and answers status maybe_uploaded.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "name": { "type": "string", "minLength": 1 },
+      "mimeType": { "type": "string", "minLength": 1, "pattern": "^[^\\r\\n]+$", "description": "The file's type, e.g. text/csv or application/pdf." },
+      "content": { "type": "string", "description": "The file's content: text, or its bytes in base64 (encoding: base64)." },
+      "encoding": { "type": "string", "enum": ["text", "base64"], "default": "text" },
+      "parentId": { "type": "string", "minLength": 1, "description": "The folder to put it in. Absent: the root of My Drive." }
+    },
+    "required": ["name", "mimeType", "content"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": { "type": "string", "enum": ["uploaded", "maybe_uploaded"] },
+      "fileId": { "type": "string" },
+      "name": { "type": "string" },
+      "mimeType": { "type": "string" }
+    },
+    "required": ["status", "name"],
+    "additionalProperties": false
+  },
+  "errors": ["google_drive_unauthorized", "google_drive_refused", "google_drive_not_found", "google_drive_rate_limited", "google_drive_unreachable"],
+  "effects": ["drive.upload"],
+  "connections": { "drive": { "provider": "google" } }
+}

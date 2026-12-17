@@ -1,0 +1,19 @@
+{
+  "name": "github",
+  "version": "0.1.0",
+  "category": "dev",
+  "description": "Open issues, comment, start GitHub Actions workflows and verify webhook signatures through the GitHub REST API.",
+  "keywords": ["github", "git", "issue", "comment", "actions", "workflow", "ci", "webhook", "devops", "repository"],
+  "nodes": ["github/add-comment@1", "github/create-issue@1", "github/dispatch-workflow@1", "github/verify-webhook@1"],
+  "connections": {
+    "github": {
+      "provider": "github",
+      "fields": {
+        "token": "A fine-grained personal access token or GitHub App installation token (secret): Issues write for issues and comments, Actions write for dispatch-workflow.",
+        "webhookSecret": "The webhook's secret (secret), for github/verify-webhook only.",
+        "apiBase": "Optional. Default https://api.github.com (GitHub Enterprise Server: https://<host>/api/v3); the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

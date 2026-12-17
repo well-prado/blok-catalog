@@ -1,0 +1,27 @@
+{
+  "id": "slack/update-message@1",
+  "description": "Replaces the text (and blocks) of a message the bot posted (Web API chat.update). The bot token comes from the slack connection (field botToken; optional apiBase). Setting a message to the same content twice changes nothing, so a replayed step simply updates again.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "channel": { "type": "string", "minLength": 1, "description": "The channel id the message is in." },
+      "ts": { "type": "string", "minLength": 1, "description": "The message's ts, as slack/send-message@1 answered it." },
+      "text": { "type": "string", "minLength": 1, "maxLength": 40000 },
+      "blocks": { "type": "array", "maxItems": 50, "items": { "type": "object" } }
+    },
+    "required": ["channel", "ts", "text"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "channel": { "type": "string" },
+      "ts": { "type": "string" }
+    },
+    "required": ["channel", "ts"],
+    "additionalProperties": false
+  },
+  "errors": ["slack_refused", "slack_rate_limited", "slack_unreachable"],
+  "effects": ["slack.update"],
+  "connections": { "slack": { "provider": "slack" } }
+}

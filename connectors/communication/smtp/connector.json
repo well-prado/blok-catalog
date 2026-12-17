@@ -1,0 +1,23 @@
+{
+  "name": "smtp",
+  "version": "0.1.0",
+  "category": "communication",
+  "description": "Send email through any SMTP server (your provider's relay, Gmail, SES, Postmark, a company mail server) with nodemailer.",
+  "keywords": ["smtp", "email", "mail", "send email", "nodemailer", "relay", "notification"],
+  "nodes": ["smtp/send-email@1"],
+  "connections": {
+    "smtp": {
+      "provider": "smtp",
+      "fields": {
+        "host": "The SMTP server's host name.",
+        "port": "Optional. Default 465 when secure, else 587.",
+        "user": "Optional. The login; leave it out for a relay that takes no AUTH.",
+        "password": "The login's password (secret).",
+        "secure": "Optional. true for TLS from the first byte (port 465); false (default) upgrades with STARTTLS when the server offers it."
+      }
+    }
+  },
+  "dependencies": {
+    "nodemailer": "10.6.7"
+  }
+}

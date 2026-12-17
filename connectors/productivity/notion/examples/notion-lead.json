@@ -1,0 +1,36 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "NotionLead",
+  "description": "Adds a lead to a Notion database for the signed-in caller. Ejected as workflows/v1/notion-lead/notion-lead.json; set databaseId to your database's id.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/notion/leads",
+      "status": 201,
+      "auth": { "mode": "required" },
+      "rateLimit": { "limit": 10, "per": "1m", "by": "subject" },
+      "errors": {
+        "notion_unauthorized": 502,
+        "notion_not_found": 502,
+        "notion_refused": 422,
+        "notion_rate_limited": 429,
+        "notion_unreachable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "page",
+      "node": "notion/create-page@1",
+      "inputs": {
+        "databaseId": "d9824bdc84454327be8b5b47500af6ce",
+        "properties": {
+          "Name": { "title": [{ "text": { "content": "${request.body.name}" } }] },
+          "Status": { "select": { "name": "New" } }
+        }
+      },
+      "connect": { "notion": "notion" }
+    }
+  ]
+}

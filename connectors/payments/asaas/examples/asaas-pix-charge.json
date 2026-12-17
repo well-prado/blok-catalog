@@ -1,0 +1,50 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "AsaasPixCharge",
+  "description": "Charges the signed-in caller by Pix with Asaas: the customer, then the charge, each carrying its step key as externalReference so a replayed step finds what it made. Ejected as workflows/v1/asaas-pix-charge/asaas-pix-charge.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/asaas/pix",
+      "status": 201,
+      "auth": { "mode": "required" },
+      "idempotency": { "required": true },
+      "rateLimit": { "limit": 10, "per": "1m" },
+      "errors": {
+        "asaas_refused": 422,
+        "asaas_unauthorized": 502,
+        "asaas_not_found": 404,
+        "asaas_rate_limited": 429,
+        "asaas_unreachable": 502,
+        "asaas_maybe_acted": 503
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "customer",
+      "node": "asaas/create-customer@1",
+      "inputs": {
+        "name": "${request.body.name}",
+        "cpfCnpj": "${request.body.cpfCnpj}",
+        "email": "${request.body.email}",
+        "notificationDisabled": true
+      },
+      "connect": { "asaas": "asaas" }
+    },
+    {
+      "name": "charge",
+      "node": "asaas/create-charge@1",
+      "inputs": {
+        "customer": "${customer.customerId}",
+        "billingType": "PIX",
+        "value": "${request.body.value}",
+        "dueDate": "${request.body.dueDate}",
+        "description": "${request.body.description}"
+      },
+      "connect": { "asaas": "asaas" }
+    }
+  ],
+  "result": { "chargeId": "${charge.chargeId}", "status": "${charge.status}", "invoiceUrl": "${charge.invoiceUrl}" }
+}

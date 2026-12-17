@@ -1,0 +1,27 @@
+{
+  "id": "supabase/insert@1",
+  "description": "Inserts rows into a Supabase table through PostgREST (POST /rest/v1/<table>), in one statement: all land or none do. PostgREST takes no idempotency key, so a step that has started before (a crash or timeout after it began) inserts nothing and answers status maybe_inserted; use supabase/upsert@1 with a key for a write that must land exactly once. The project URL and key come from the supabase connection (fields url, serviceKey).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "table": { "type": "string", "minLength": 1 },
+      "rows": { "type": "array", "minItems": 1, "items": { "type": "object" }, "description": "The rows, each with the same columns." },
+      "returning": { "type": "boolean", "description": "true answers the inserted rows as stored (Prefer: return=representation). Default false." }
+    },
+    "required": ["table", "rows"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": { "type": "string", "enum": ["inserted", "maybe_inserted"] },
+      "count": { "type": "integer", "description": "How many rows were inserted." },
+      "rows": { "type": "array", "items": { "description": "One row as PostgREST answers it: its columns are the table's, or the select's." } }
+    },
+    "required": ["status"],
+    "additionalProperties": false
+  },
+  "errors": ["supabase_not_found", "supabase_refused", "supabase_rate_limited", "supabase_unreachable"],
+  "effects": ["supabase.write"],
+  "connections": { "supabase": { "provider": "supabase" } }
+}

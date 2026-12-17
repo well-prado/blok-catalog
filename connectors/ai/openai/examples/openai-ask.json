@@ -1,0 +1,31 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "OpenAIAsk",
+  "description": "Answers a signed-in caller's question with OpenAI chat. Ejected as workflows/v1/openai-ask/openai-ask.json; pick the model your account serves.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/ai/openai/ask",
+      "status": 200,
+      "auth": { "mode": "required" },
+      "rateLimit": { "limit": 10, "per": "1m", "by": "subject" },
+      "errors": { "openai_refused": 422, "openai_rate_limited": 429, "openai_overloaded": 503, "openai_unreachable": 502 }
+    }
+  },
+  "steps": [
+    {
+      "name": "ask",
+      "node": "openai/chat@1",
+      "inputs": {
+        "model": "gpt-6-luna",
+        "messages": [
+          { "role": "system", "content": "Answer in at most three sentences." },
+          { "role": "user", "content": "${request.body.question}" }
+        ],
+        "maxTokens": 400
+      },
+      "connect": { "openai": "openai" }
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "mongodb/find@1",
+  "description": "Finds documents in a MongoDB collection (find with filter, projection, sort and limit). The filter, projection and sort are MongoDB Extended JSON ({\"$oid\": hex} for an ObjectId, {\"$date\": ISO} for a date); the documents come back in relaxed Extended JSON. The connection string comes from the mongodb connection (fields uri and database).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "collection": { "type": "string", "minLength": 1 },
+      "filter": { "type": "object", "description": "A query filter in Extended JSON; default {} (every document)." },
+      "projection": { "type": "object", "description": "Fields to return (1) or leave out (0)." },
+      "sort": { "type": "object", "description": "Fields to 1 (ascending) or -1 (descending), in order." },
+      "limit": { "type": "integer", "minimum": 1, "maximum": 1000, "description": "At most this many documents; default 100." }
+    },
+    "required": ["collection"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "docs": {
+        "type": "array",
+        "items": { "description": "A document in relaxed Extended JSON: an ObjectId is {\"$oid\": hex}, a date {\"$date\": ISO}." }
+      }
+    },
+    "required": ["docs"],
+    "additionalProperties": false
+  },
+  "errors": ["mongodb_refused", "mongodb_unreachable"],
+  "effects": [],
+  "connections": { "mongodb": { "provider": "mongodb" } }
+}

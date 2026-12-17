@@ -1,0 +1,29 @@
+{
+  "id": "hubspot/upsert-contact@1",
+  "description": "Creates or updates the contact with this email (POST /crm/v3/objects/contacts/batch/upsert, idProperty email). The token comes from the hubspot connection (field token; optional apiBase). Upserting the same values again leaves the same contact, so a replayed step is safe.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "email": { "type": "string", "minLength": 3 },
+      "properties": {
+        "type": "object",
+        "description": "Contact property values by internal name, e.g. {\"firstname\": \"Ada\", \"lifecyclestage\": \"lead\"}."
+      }
+    },
+    "required": ["email"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": { "type": "string", "enum": ["created", "updated"] },
+      "id": { "type": "string" },
+      "email": { "type": "string" }
+    },
+    "required": ["status", "id", "email"],
+    "additionalProperties": false
+  },
+  "errors": ["hubspot_unauthorized", "hubspot_refused", "hubspot_not_found", "hubspot_rate_limited", "hubspot_unreachable"],
+  "effects": ["hubspot.write"],
+  "connections": { "hubspot": { "provider": "hubspot" } }
+}

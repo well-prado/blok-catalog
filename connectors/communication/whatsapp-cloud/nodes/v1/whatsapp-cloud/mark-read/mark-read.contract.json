@@ -1,0 +1,24 @@
+{
+  "id": "whatsapp-cloud/mark-read@1",
+  "description": "Marks an incoming WhatsApp message (and the ones before it) as read, so the sender sees blue ticks (Cloud API POST /<phoneNumberId>/messages with status read). The access token and phone number id come from the whatsapp connection. Marking a message read twice changes nothing, so a step that runs again simply marks it again.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "messageId": { "type": "string", "minLength": 1, "description": "The wamid of the incoming message, from its webhook." }
+    },
+    "required": ["messageId"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": { "type": "string", "enum": ["read"] },
+      "messageId": { "type": "string" }
+    },
+    "required": ["status", "messageId"],
+    "additionalProperties": false
+  },
+  "errors": ["whatsapp_refused", "whatsapp_rate_limited", "whatsapp_unreachable"],
+  "effects": ["whatsapp.read"],
+  "connections": { "whatsapp": { "provider": "whatsapp-cloud" } }
+}

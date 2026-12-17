@@ -1,0 +1,19 @@
+{
+  "name": "firebase",
+  "version": "0.1.0",
+  "category": "data",
+  "description": "Read and write Cloud Firestore documents and send push notifications with Firebase Cloud Messaging, over Google's REST APIs.",
+  "keywords": ["firebase", "firestore", "document", "nosql", "database", "fcm", "push", "notification", "messaging", "google"],
+  "nodes": ["firebase/fcm-send@1", "firebase/firestore-get@1", "firebase/firestore-set@1"],
+  "connections": {
+    "firebase": {
+      "provider": "firebase",
+      "fields": {
+        "projectId": "The Firebase (Google Cloud) project id.",
+        "accessToken": "An OAuth 2 access token (secret) with the datastore and firebase.messaging scopes. The app mints and refreshes it (it lasts about an hour); this connector does not.",
+        "apiBase": "Optional. One base URL for both Firestore and FCM: the Firestore emulator, or the fake. Default https://firestore.googleapis.com and https://fcm.googleapis.com."
+      }
+    }
+  },
+  "dependencies": {}
+}

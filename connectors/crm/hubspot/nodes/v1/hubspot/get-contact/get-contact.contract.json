@@ -1,0 +1,29 @@
+{
+  "id": "hubspot/get-contact@1",
+  "description": "Reads one contact by its id or by email (GET /crm/v3/objects/contacts/{id}, idProperty email). An unknown contact is hubspot_not_found. Reads only.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "id": { "type": "string", "minLength": 1, "description": "The contact id; wins over email when both are given." },
+      "email": { "type": "string", "minLength": 3 },
+      "properties": { "type": "array", "items": { "type": "string" }, "description": "The properties to return; HubSpot's default set when absent." }
+    },
+    "anyOf": [{ "required": ["id"] }, { "required": ["email"] }],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": { "type": "string" },
+      "properties": { "description": "Property values by internal name, as HubSpot returns them (strings or null)." },
+      "createdAt": { "type": "string" },
+      "updatedAt": { "type": "string" },
+      "archived": { "type": "boolean" }
+    },
+    "required": ["id", "properties"],
+    "additionalProperties": false
+  },
+  "errors": ["hubspot_unauthorized", "hubspot_refused", "hubspot_not_found", "hubspot_rate_limited", "hubspot_unreachable"],
+  "effects": [],
+  "connections": { "hubspot": { "provider": "hubspot" } }
+}

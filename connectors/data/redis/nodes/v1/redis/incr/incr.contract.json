@@ -1,0 +1,25 @@
+{
+  "id": "redis/incr@1",
+  "description": "Adds 1 to an integer key in Redis (INCR; a missing key starts at 0) and answers the new value. With ttlSeconds the key expires that many seconds after it was created (a rate-limit window); later increments keep that expiry. Redis takes no idempotency key: a step that has started before (a crash or timeout after it began) adds nothing and answers status maybe_incremented. The URL comes from the redis connection (field url).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "key": { "type": "string", "minLength": 1 },
+      "ttlSeconds": { "type": "integer", "minimum": 1, "description": "Expiry set when the key has none (it was just created); default never." }
+    },
+    "required": ["key"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": { "type": "string", "enum": ["incremented", "maybe_incremented"] },
+      "value": { "type": "integer" }
+    },
+    "required": ["status"],
+    "additionalProperties": false
+  },
+  "errors": ["redis_refused", "redis_unreachable"],
+  "effects": ["redis.write"],
+  "connections": { "redis": { "provider": "redis" } }
+}

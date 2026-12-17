@@ -1,0 +1,22 @@
+{
+  "id": "asaas/verify-webhook@1",
+  "description": "Compares an Asaas webhook's asaas-access-token header, in constant time, with the asaas connection's webhookToken. Changes nothing.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "token": { "type": ["string", "null"], "description": "The asaas-access-token header." }
+    },
+    "required": ["token"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": { "verified": { "type": "boolean", "const": true } },
+    "required": ["verified"],
+    "additionalProperties": false
+  },
+  "errors": ["asaas_bad_signature"],
+  "effects": [],
+  "idempotent": true,
+  "connections": { "asaas": { "provider": "asaas" } }
+}

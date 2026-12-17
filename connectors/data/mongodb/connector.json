@@ -1,0 +1,18 @@
+{
+  "name": "mongodb",
+  "version": "0.1.0",
+  "category": "data",
+  "description": "Find, insert and update documents in a MongoDB database with the official driver.",
+  "keywords": ["mongodb", "mongo", "database", "nosql", "document", "collection", "find", "insert", "update", "upsert"],
+  "nodes": ["mongodb/find@1", "mongodb/insert-one@1", "mongodb/update-one@1"],
+  "connections": {
+    "mongodb": {
+      "provider": "mongodb",
+      "fields": {
+        "uri": "A MongoDB connection string, mongodb:// or mongodb+srv://, with its user and password (secret).",
+        "database": "The database the nodes work in."
+      }
+    }
+  },
+  "dependencies": { "mongodb": "7.10.1" }
+}

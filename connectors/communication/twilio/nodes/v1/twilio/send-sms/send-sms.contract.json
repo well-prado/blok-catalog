@@ -1,0 +1,29 @@
+{
+  "id": "twilio/send-sms@1",
+  "description": "Sends an SMS through Twilio's Programmable Messaging REST API (POST /2010-04-01/Accounts/<AccountSid>/Messages.json, Basic auth, form-encoded). Account SID and auth token come from the twilio connection (optional apiBase, default https://api.twilio.com). Give from (a Twilio number or sender id) or messagingServiceSid. sent means Twilio accepted it (twilioStatus queued or accepted): delivery arrives later on the status callback. Twilio takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "to": { "type": "string", "minLength": 1, "description": "The recipient in E.164, e.g. +5511999990000." },
+      "from": { "type": "string", "minLength": 1, "description": "A Twilio phone number in E.164, or an alphanumeric sender id. Give it or messagingServiceSid." },
+      "messagingServiceSid": { "type": "string", "minLength": 1, "description": "A Messaging Service (MG...) that picks the sender. Give it or from." },
+      "body": { "type": "string", "minLength": 1, "maxLength": 1600 }
+    },
+    "required": ["to", "body"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": { "type": "string", "enum": ["sent", "maybe_sent"] },
+      "to": { "type": "string" },
+      "sid": { "type": "string", "description": "The Message SID (SM...): status callbacks refer to it." },
+      "twilioStatus": { "type": "string", "description": "Twilio's own status when it answered: queued, or accepted through a messaging service." }
+    },
+    "required": ["status", "to"],
+    "additionalProperties": false
+  },
+  "errors": ["twilio_refused", "twilio_rate_limited", "twilio_unreachable"],
+  "effects": ["twilio.send"],
+  "connections": { "twilio": { "provider": "twilio" } }
+}

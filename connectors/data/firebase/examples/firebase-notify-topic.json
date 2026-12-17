@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "FirebaseNotifyTopic",
+  "description": "Sends a push notification to every device subscribed to an FCM topic, for a signed-in caller. Ejected as workflows/v1/firebase-notify-topic/firebase-notify-topic.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/notify/topic",
+      "status": 200,
+      "auth": { "mode": "required" },
+      "rateLimit": { "limit": 10, "per": "1m", "by": "subject" },
+      "errors": { "firebase_not_found": 404, "firebase_refused": 422, "firebase_rate_limited": 429, "firebase_unreachable": 502 }
+    }
+  },
+  "steps": [
+    {
+      "name": "push",
+      "node": "firebase/fcm-send@1",
+      "inputs": {
+        "topic": "${request.body.topic}",
+        "notification": { "title": "${request.body.title}", "body": "${request.body.body}" }
+      },
+      "connect": { "firebase": "firebase" }
+    }
+  ]
+}

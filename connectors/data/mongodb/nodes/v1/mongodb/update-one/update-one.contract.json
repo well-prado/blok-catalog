@@ -1,0 +1,29 @@
+{
+  "id": "mongodb/update-one@1",
+  "description": "Updates the first document a filter matches in a MongoDB collection (updateOne), or inserts one with upsert. The filter and update are MongoDB Extended JSON; the update uses operators ($set, $inc, ...). MongoDB takes no idempotency key: a step that has started before (a crash or timeout after it began) changes nothing and answers status maybe_applied. The connection string comes from the mongodb connection (fields uri and database).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "collection": { "type": "string", "minLength": 1 },
+      "filter": { "type": "object", "description": "A query filter in Extended JSON." },
+      "update": { "type": "object", "description": "Update operators in Extended JSON, such as {\"$set\": {...}}." },
+      "upsert": { "type": "boolean", "description": "Insert a document when none matches; default false." }
+    },
+    "required": ["collection", "filter", "update"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": { "type": "string", "enum": ["applied", "maybe_applied"] },
+      "matched": { "type": "integer" },
+      "modified": { "type": "integer" },
+      "upsertedId": { "description": "The inserted document's _id when the upsert inserted one, in relaxed Extended JSON." }
+    },
+    "required": ["status"],
+    "additionalProperties": false
+  },
+  "errors": ["mongodb_duplicate_key", "mongodb_refused", "mongodb_unreachable"],
+  "effects": ["mongodb.write"],
+  "connections": { "mongodb": { "provider": "mongodb" } }
+}

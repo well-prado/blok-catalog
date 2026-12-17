@@ -1,0 +1,34 @@
+{
+  "id": "resend/send-email@1",
+  "description": "Sends an email through the Resend API (POST /emails). The API key comes from the resend connection (field apiKey; optional apiBase). The step's key travels as Resend's Idempotency-Key, so a replayed step gets the first send's id and no second email (Resend keeps keys 24 hours).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "from": { "type": "string", "minLength": 1, "description": "A sender on a domain verified in Resend: hello@example.com or \"Name <hello@example.com>\"." },
+      "to": {
+        "anyOf": [
+          { "type": "string", "minLength": 1 },
+          { "type": "array", "items": { "type": "string" }, "minItems": 1, "maxItems": 50 }
+        ],
+        "description": "One address or up to 50."
+      },
+      "subject": { "type": "string", "minLength": 1 },
+      "html": { "type": "string" },
+      "text": { "type": "string", "description": "Plain text body; give html, text or both." },
+      "replyTo": { "type": "string" }
+    },
+    "required": ["from", "to", "subject"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": { "type": "string", "description": "Resend's id for the email." }
+    },
+    "required": ["id"],
+    "additionalProperties": false
+  },
+  "errors": ["resend_refused", "resend_rate_limited", "resend_unreachable"],
+  "effects": ["resend.send"],
+  "connections": { "resend": { "provider": "resend" } }
+}

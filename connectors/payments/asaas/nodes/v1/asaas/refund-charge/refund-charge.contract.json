@@ -1,0 +1,39 @@
+{
+  "id": "asaas/refund-charge@1",
+  "description": "Refunds a paid Asaas charge (POST /v3/payments/{id}/refund), all of what is left or value reais; answers the charge after it. Asaas takes no idempotency key: the refund's description is ctx.stepKey when none is given, and a step that has started before never sends again: it reads the charge and answers it when a refund carrying that description is there (Asaas keeps it on Pix refunds), else fails with asaas_maybe_acted.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "chargeId": { "type": "string" },
+      "value": { "type": "number", "exclusiveMinimum": 0, "description": "Reais, decimal; all that is left when absent." },
+      "description": { "type": "string", "description": "ctx.stepKey when absent." }
+    },
+    "required": ["chargeId"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "chargeId": { "type": "string" },
+      "customer": { "type": "string" },
+      "billingType": { "type": "string" },
+      "status": { "type": "string", "description": "Asaas status: PENDING, CONFIRMED, RECEIVED, OVERDUE, REFUNDED, REFUND_REQUESTED, ..." },
+      "value": { "type": "number", "description": "Reais, decimal (49.9 is R$ 49,90)." },
+      "netValue": { "type": ["number", "null"] },
+      "dueDate": { "type": "string" },
+      "externalReference": { "type": ["string", "null"] },
+      "description": { "type": ["string", "null"] },
+      "invoiceUrl": { "type": ["string", "null"] },
+      "bankSlipUrl": { "type": ["string", "null"] },
+      "paid": { "type": "boolean", "description": "Confirmed or received (read from its dates)." },
+      "deleted": { "type": "boolean" },
+      "refundedValue": { "type": "number", "description": "Reais refunded so far (its refunds not CANCELLED)." }
+    },
+    "required": ["chargeId", "customer", "billingType", "status", "value", "netValue", "dueDate", "externalReference", "description", "invoiceUrl", "bankSlipUrl", "paid", "deleted", "refundedValue"],
+    "additionalProperties": false
+  },
+  "errors": ["asaas_refused", "asaas_unauthorized", "asaas_not_found", "asaas_rate_limited", "asaas_unreachable", "asaas_maybe_acted"],
+  "effects": ["asaas.refund"],
+  "timeoutMs": 60000,
+  "connections": { "asaas": { "provider": "asaas" } }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "openai/embed@1",
+  "description": "OpenAI Embeddings (POST {apiBase}/embeddings) for one text or a list, or the same call on an OpenAI-compatible provider through apiBase. The app names the model. Answers one vector per text, in the order given. The key comes from the openai connection (apiKey; optional apiBase and organization).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "model": { "type": "string", "minLength": 1, "description": "The embedding model id; no default." },
+      "input": {
+        "type": ["string", "array"],
+        "minLength": 1,
+        "minItems": 1,
+        "items": { "type": "string", "minLength": 1 },
+        "description": "One text, or a list of texts."
+      }
+    },
+    "required": ["model", "input"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "vectors": {
+        "type": "array",
+        "items": { "type": "array", "items": { "type": "number" } },
+        "description": "One vector per text, in input order."
+      },
+      "usage": {
+        "type": "object",
+        "properties": { "inputTokens": { "type": "integer" } },
+        "required": ["inputTokens"],
+        "additionalProperties": false
+      }
+    },
+    "required": ["vectors", "usage"],
+    "additionalProperties": false
+  },
+  "errors": ["openai_refused", "openai_rate_limited", "openai_overloaded", "openai_unreachable"],
+  "effects": ["network"],
+  "connections": { "openai": { "provider": "openai" } }
+}
