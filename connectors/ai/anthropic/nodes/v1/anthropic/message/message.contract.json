@@ -43,6 +43,7 @@
     "additionalProperties": false
   },
   "errors": ["anthropic_refused", "anthropic_rate_limited", "anthropic_overloaded", "anthropic_unreachable"],
+  "retryable": ["anthropic_rate_limited", "anthropic_overloaded", "anthropic_unreachable"],
   "effects": ["network"],
   "connections": { "anthropic": { "provider": "anthropic" } }
 }

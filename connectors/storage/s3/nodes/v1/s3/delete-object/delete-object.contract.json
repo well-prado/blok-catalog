@@ -18,6 +18,7 @@
     "additionalProperties": false
   },
   "errors": ["s3_refused", "s3_rate_limited", "s3_unreachable"],
+  "retryable": ["s3_rate_limited", "s3_unreachable"],
   "effects": ["s3.delete"],
   "connections": { "s3": { "provider": "s3" } }
 }

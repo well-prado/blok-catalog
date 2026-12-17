@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "InboundNotify",
+  "description": "Posts a queued webhook event to the Slack channel in BLOK_PUBLIC_SLACK_CHANNEL. The run is durable: while Slack is unreachable or rate limited it retries with backoff, and slack/send-message@1 never posts twice on a replay.",
+  "version": "1.0.0",
+  "trigger": { "queue": { "name": "inbound-notify", "concurrency": 4 } },
+  "steps": [
+    {
+      "name": "post",
+      "node": "slack/send-message@1",
+      "inputs": { "channel": "${env.BLOK_PUBLIC_SLACK_CHANNEL}", "text": "${request.body.text}" },
+      "connect": { "slack": "slack" }
+    }
+  ]
+}

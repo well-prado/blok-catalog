@@ -24,6 +24,7 @@
     "additionalProperties": false
   },
   "errors": ["hubspot_unauthorized", "hubspot_refused", "hubspot_not_found", "hubspot_rate_limited", "hubspot_unreachable"],
+  "retryable": ["hubspot_rate_limited", "hubspot_unreachable"],
   "effects": [],
   "connections": { "hubspot": { "provider": "hubspot" } }
 }

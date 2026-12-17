@@ -1,0 +1,70 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "NotesGet",
+  "description": "Reads one of the signed-in user's notes; 404 when it is not theirs or not there.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "GET",
+      "path": "/notes/:id",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "errors": {
+        "sql_expect_failed": 404
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "note",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "notes/get",
+        "params": {
+          "id": "${request.params.id}",
+          "owner": "${auth.subject}"
+        },
+        "expect": 1
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "body": {
+                  "type": "string"
+                },
+                "updated_at": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "body",
+                "updated_at"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "rows"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "result": "${note.rows.0}"
+}

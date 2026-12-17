@@ -24,6 +24,7 @@
     "additionalProperties": false
   },
   "errors": ["twilio_refused", "twilio_rate_limited", "twilio_unreachable"],
+  "retryable": ["twilio_rate_limited", "twilio_unreachable"],
   "effects": ["twilio.send"],
   "connections": { "twilio": { "provider": "twilio" } }
 }

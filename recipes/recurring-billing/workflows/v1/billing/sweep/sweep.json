@@ -1,0 +1,80 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "BillingSweep",
+  "description": "Every hour: claims each active subscription due today or before, moves its next due date a month on and queues one charge job per claimed due date, all in one transaction (a failure claims and queues nothing).",
+  "version": "1.0.0",
+  "trigger": {
+    "cron": {
+      "schedule": "0 * * * *",
+      "timezone": "America/Sao_Paulo"
+    }
+  },
+  "steps": [
+    {
+      "transaction": "claim",
+      "steps": [
+        {
+          "name": "due",
+          "node": "db/write@1",
+          "inputs": {
+            "query": "billing/claim-due"
+          },
+          "output": {
+            "type": "object",
+            "properties": {
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "subscription_id": {
+                      "type": "string"
+                    },
+                    "due_date": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "subscription_id",
+                    "due_date"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "rowsAffected": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "rows"
+            ],
+            "additionalProperties": true
+          }
+        },
+        {
+          "name": "advanced",
+          "node": "db/write@1",
+          "inputs": {
+            "query": "billing/advance-due"
+          }
+        },
+        {
+          "name": "queued",
+          "node": "queue/enqueue@1",
+          "each": "${due.rows}",
+          "inputs": {
+            "queue": "billing-charge",
+            "id": "charge:${item.subscription_id}:${item.due_date}",
+            "payload": {
+              "subscriptionId": "${item.subscription_id}",
+              "dueDate": "${item.due_date}"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "result": {
+    "claimed": "${due.rowsAffected}"
+  }
+}

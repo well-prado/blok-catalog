@@ -28,6 +28,7 @@
     "additionalProperties": false
   },
   "errors": ["whatsapp_refused", "whatsapp_rate_limited", "whatsapp_unreachable"],
+  "retryable": ["whatsapp_rate_limited", "whatsapp_unreachable"],
   "effects": ["whatsapp.send"],
   "connections": { "whatsapp": { "provider": "whatsapp-cloud" } }
 }

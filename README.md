@@ -1,7 +1,8 @@
 # blok-catalog
 
 The catalog of BLOK connectors: ready, tested nodes for outside services (Telegram, Slack, MongoDB, S3, OpenAI, …)
-that an app receives as ejected code and an AI agent finds by searching `index.json`. The generic pieces
+that an app receives as ejected code and an AI agent finds by searching `index.json`, and recipes: whole features
+(a CRUD API, recurring billing) wired from those nodes and the core's. The generic pieces
 (`db/query`, `http/request`, `data/map`, …) live in the BLOK core, not here.
 
 ```bash
@@ -21,7 +22,13 @@ connectors/<category>/<connector>/       one folder per connector; it owns every
   tests/                                 bun test against the fake
   examples/                              a workflow JSON that uses the node
   README.md
+recipes/<recipe>/                        one folder per recipe; it owns every file in it
+  recipe.json                            name, version, description, keywords, connectors, blocks, setup
+  workflows/ queries/ migrations/ templates/   what is ejected into an app (a migration gets the app's next number)
+  tests/                                 bun test of the recipe ejected into a fresh app, under blokctl dev
+  README.md
 kit/fake-http.ts                         the shared fake-server helper (free port, scripted answers, recorded requests)
+kit/blok-app.ts                          a recipe's test app: blokctl init, add recipe, connections, check, dev
 scripts/index.ts                         generates index.json; scripts/checks.ts the rules; scripts/gate.ts runs it all
 index.json                               generated: never edit it by hand
 ```
@@ -44,6 +51,21 @@ thrown as an `Error` with `.code` set to one of the contract's `errors`. Secrets
 service should take that service's base URL as an optional connection field, as Telegram's `apiBase` does: the tests
 point it at the fake.
 
+## Recipes
+
+`blokctl add recipe <name>` ejects a recipe into an app, after the connectors and `@blok` blocks it names, and
+prints its setup steps. `blokctl catalog search` finds recipes with the connectors.
+
+| Recipe | What it is |
+|---|---|
+| `crud-api` | A JSON API over one table, each row owned by the signed-in user |
+| `webhook-to-slack` | A signed webhook answered at once and posted to Slack from a queue |
+| `signup-with-team` | Sign-up that creates the user and their first team in one transaction |
+| `recurring-billing` | Monthly Pix or boleto subscriptions on Asaas: sweep, charge jobs, webhook |
+
+A recipe holds no node code: when one needs a node, that node belongs in a connector or the core. Its tests need a
+`blokctl` with `add recipe` (`BLOKCTL=<path>`, else the one on PATH) and skip without one.
+
 ## What "validated" means
 
 A connector is in the catalog only when `bun run gate` passes with it:
@@ -58,6 +80,8 @@ A connector is in the catalog only when `bun run gate` passes with it:
 - **An idempotency key on writes.** A node with an effect passes `ctx.stepKey` as the service's idempotency key.
   When the service takes none (Telegram), it acts only when `ctx.stepStarts` is 1 and otherwise answers a
   `maybe_sent`-style output its contract declares, so a replayed step never acts twice unseen.
+- **Passing errors retried.** An error that means nothing was done (`*_unreachable`, `*_rate_limited`,
+  `*_overloaded`) is listed in the contract's `retryable`, so a durable run tries the step again instead of failing.
 - **Secrets only via connections.** No handler reads `process.env` or `Bun.env`; no file holds something that looks
   like a real key; no error message carries a token.
 - **Its own files only.** A node imports only files under its connector's `nodes/` (it is ejected alone) and the

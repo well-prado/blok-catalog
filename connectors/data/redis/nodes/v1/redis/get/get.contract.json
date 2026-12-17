@@ -18,6 +18,7 @@
     "additionalProperties": false
   },
   "errors": ["redis_refused", "redis_unreachable"],
+  "retryable": ["redis_unreachable"],
   "effects": [],
   "connections": { "redis": { "provider": "redis" } }
 }

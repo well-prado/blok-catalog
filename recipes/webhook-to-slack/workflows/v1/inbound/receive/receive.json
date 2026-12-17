@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "InboundReceive",
+  "description": "Checks the HMAC-SHA256 signature (x-signature: sha256=<hex> of the raw body, keyed by INBOUND_WEBHOOK_SECRET) and queues the event for inboundNotify. A sender that retries the same event id queues it once.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/webhooks/inbound",
+      "status": 202,
+      "signature": { "scheme": "hmac", "secret": "INBOUND_WEBHOOK_SECRET", "header": "x-signature", "prefix": "sha256=" },
+      "rateLimit": { "limit": 120, "per": "1m" }
+    }
+  },
+  "steps": [
+    {
+      "name": "queued",
+      "node": "queue/enqueue@1",
+      "inputs": {
+        "queue": "inbound-notify",
+        "id": "inbound:${request.body.id}",
+        "payload": { "id": "${request.body.id}", "text": "${request.body.text}" }
+      }
+    }
+  ],
+  "result": { "accepted": "${request.body.id}", "queued": "${queued.enqueued}" }
+}

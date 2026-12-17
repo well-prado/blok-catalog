@@ -1,0 +1,13 @@
+{
+  "name": "recurring-billing",
+  "version": "1.0.0",
+  "description": "Monthly Pix or boleto subscriptions on Asaas: an hourly sweep claims the due ones and queues one charge job each, the job creates the Asaas charge once however often it is retried, and Asaas's webhook keeps each charge's status.",
+  "keywords": ["billing", "subscription", "recurring", "monthly", "charge", "invoice", "asaas", "pix", "boleto", "cron", "queue", "payments"],
+  "connectors": ["asaas"],
+  "blocks": [],
+  "setup": [
+    "blokctl connection add asaas --name asaas --field apiKey=<$aact_... key> --field webhookToken=<32+ characters> (add --field apiBase=https://api-sandbox.asaas.com/v3 for a sandbox key)",
+    "In Asaas, point the payment webhook at https://<your host>/webhooks/asaas with the same webhookToken",
+    "The sweep and the charge jobs run under blokctl serve --workers (or blokctl dev --workers)"
+  ]
+}

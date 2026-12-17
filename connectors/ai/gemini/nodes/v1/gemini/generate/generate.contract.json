@@ -43,6 +43,7 @@
     "additionalProperties": false
   },
   "errors": ["gemini_refused", "gemini_rate_limited", "gemini_overloaded", "gemini_unreachable"],
+  "retryable": ["gemini_rate_limited", "gemini_overloaded", "gemini_unreachable"],
   "effects": ["network"],
   "connections": { "gemini": { "provider": "gemini" } }
 }

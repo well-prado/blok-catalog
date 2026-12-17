@@ -1,0 +1,143 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "BillingSubscription",
+  "description": "One of the caller's subscriptions with its latest charges (24 at most); 404 when it is not theirs or not there.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "GET",
+      "path": "/subscriptions/:id",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "errors": {
+        "sql_expect_failed": 404
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "sub",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "billing/subscription",
+        "params": {
+          "id": "${request.params.id}",
+          "owner": "${auth.subject}"
+        },
+        "expect": 1
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "customer": {
+                  "type": "string"
+                },
+                "billingType": {
+                  "type": "string"
+                },
+                "valueCents": {
+                  "type": "integer"
+                },
+                "dayOfMonth": {
+                  "type": "integer"
+                },
+                "nextDue": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "customer",
+                "billingType",
+                "valueCents",
+                "dayOfMonth",
+                "nextDue",
+                "status"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "rowsAffected": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rows"
+        ],
+        "additionalProperties": true
+      }
+    },
+    {
+      "name": "charges",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "billing/charges",
+        "params": {
+          "id": "${request.params.id}"
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "dueDate": {
+                  "type": "string"
+                },
+                "chargeId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "status": {
+                  "type": "string"
+                },
+                "invoiceUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "dueDate",
+                "chargeId",
+                "status",
+                "invoiceUrl"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "rowsAffected": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rows"
+        ],
+        "additionalProperties": true
+      }
+    }
+  ],
+  "result": {
+    "subscription": "${sub.rows.0}",
+    "charges": "${charges.rows}"
+  }
+}

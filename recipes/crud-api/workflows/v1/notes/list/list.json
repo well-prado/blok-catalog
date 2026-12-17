@@ -1,0 +1,16 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "NotesList",
+  "description": "Lists the signed-in user's notes, newest first (at most 100).",
+  "version": "1.0.0",
+  "trigger": { "http": { "method": "GET", "path": "/notes", "status": 200, "auth": { "mode": "required" } } },
+  "steps": [
+    {
+      "name": "notes",
+      "node": "db/query@1",
+      "inputs": { "query": "notes/list", "params": { "owner": "${auth.subject}" } },
+      "output": { "type": "object", "properties": { "rows": { "type": "array", "items": { "type": "object", "properties": { "id": { "type": "string" }, "title": { "type": "string" }, "body": { "type": "string" }, "updated_at": { "type": "string" } }, "required": ["id", "title", "body", "updated_at"], "additionalProperties": false } } }, "required": ["rows"], "additionalProperties": false }
+    }
+  ],
+  "result": { "notes": "${notes.rows}" }
+}

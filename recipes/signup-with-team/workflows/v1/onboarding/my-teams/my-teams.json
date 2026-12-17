@@ -1,0 +1,31 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "OnboardingMyTeams",
+  "description": "The signed-in user's teams, with their role in each.",
+  "version": "1.0.0",
+  "trigger": { "http": { "method": "GET", "path": "/me/teams", "status": 200, "auth": { "mode": "required" } } },
+  "steps": [
+    {
+      "name": "teams",
+      "node": "db/query@1",
+      "inputs": { "query": "teams/mine", "params": { "user": "${auth.subject}" } },
+      "output": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": { "id": { "type": "string" }, "name": { "type": "string" }, "slug": { "type": "string" }, "role": { "type": "string" } },
+              "required": ["id", "name", "slug", "role"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["rows"],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "result": { "teams": "${teams.rows}" }
+}

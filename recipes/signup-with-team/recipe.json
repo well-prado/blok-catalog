@@ -1,0 +1,11 @@
+{
+  "name": "signup-with-team",
+  "version": "1.0.0",
+  "description": "Sign-up that creates the user and their first team in one transaction, and a route listing the caller's teams with their role; login and refresh come from @blok/auth.",
+  "keywords": ["signup", "login", "auth", "teams", "tenant", "multi-tenant", "workspace", "onboarding", "saas"],
+  "connectors": [],
+  "blocks": ["@blok/auth", "@blok/teams"],
+  "setup": [
+    "In production `blokctl serve` signs tokens with BLOK_JWT_SECRET; `blokctl dev` answers dev: tokens."
+  ]
+}

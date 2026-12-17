@@ -23,6 +23,7 @@
     "additionalProperties": false
   },
   "errors": ["notion_unauthorized", "notion_refused", "notion_not_found", "notion_rate_limited", "notion_unreachable"],
+  "retryable": ["notion_rate_limited", "notion_unreachable"],
   "effects": ["notion.write"],
   "connections": { "notion": { "provider": "notion" } }
 }

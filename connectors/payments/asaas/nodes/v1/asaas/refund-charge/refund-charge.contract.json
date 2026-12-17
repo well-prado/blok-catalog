@@ -33,6 +33,7 @@
     "additionalProperties": false
   },
   "errors": ["asaas_refused", "asaas_unauthorized", "asaas_not_found", "asaas_rate_limited", "asaas_unreachable", "asaas_maybe_acted"],
+  "retryable": ["asaas_rate_limited", "asaas_unreachable"],
   "effects": ["asaas.refund"],
   "timeoutMs": 60000,
   "connections": { "asaas": { "provider": "asaas" } }

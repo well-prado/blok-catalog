@@ -1,0 +1,98 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "BillingCharge",
+  "description": "One charge job: creates the Asaas charge of a subscription's due date and records it. The charge carries externalReference sub:<id>:<due date>, so a retried job finds the charge it made instead of making another.",
+  "version": "1.0.0",
+  "trigger": {
+    "queue": {
+      "name": "billing-charge",
+      "concurrency": 4
+    }
+  },
+  "steps": [
+    {
+      "name": "bill",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "billing/charge-details",
+        "params": {
+          "subscription": "${request.body.subscriptionId}",
+          "due": "${request.body.dueDate}"
+        },
+        "expect": 1
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "customer": {
+                  "type": "string"
+                },
+                "billing_type": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "number"
+                },
+                "due_date": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "customer",
+                "billing_type",
+                "value",
+                "due_date"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "rowsAffected": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rows"
+        ],
+        "additionalProperties": true
+      }
+    },
+    {
+      "name": "charge",
+      "node": "asaas/create-charge@1",
+      "inputs": {
+        "customer": "${bill.rows.0.customer}",
+        "billingType": "${bill.rows.0.billing_type}",
+        "value": "${bill.rows.0.value}",
+        "dueDate": "${bill.rows.0.due_date}",
+        "description": "Subscription ${request.body.subscriptionId}, due ${request.body.dueDate}",
+        "externalReference": "sub:${request.body.subscriptionId}:${request.body.dueDate}"
+      },
+      "connect": {
+        "asaas": "asaas"
+      }
+    },
+    {
+      "name": "recorded",
+      "node": "db/write@1",
+      "inputs": {
+        "query": "billing/record-charge",
+        "params": {
+          "subscription": "${request.body.subscriptionId}",
+          "due": "${request.body.dueDate}",
+          "charge": "${charge.chargeId}",
+          "status": "${charge.status}",
+          "invoiceUrl": "${charge.invoiceUrl}"
+        },
+        "expect": 1
+      }
+    }
+  ],
+  "result": {
+    "chargeId": "${charge.chargeId}"
+  }
+}

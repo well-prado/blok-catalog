@@ -1,16 +1,18 @@
 // The catalog's static rules, run by `bun run gate`. Each problem names its rule, so a test can break one rule at a
 // time and see that rule, and only it, go red (scripts/checks.test.ts).
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, normalize, relative } from "node:path";
-import { buildIndex, findConnectors, readJson, type Found } from "./index";
+import { buildIndex, findConnectors, findRecipes, readJson, RECIPE_PARTS, type Found, type Recipe } from "./index";
 
 export const RULES = {
   manifest: "connector.json matches its folders; package.json, README.md, fake/, tests/ and examples/ are there",
-  contract: "closed output, errors and effects declared, id matches its folder, handler next to it",
+  contract:
+    "closed output, errors and effects declared, id matches its folder, handler next to it; an outage or rate-limit error is retryable",
   env: "handlers never read process.env or Bun.env (secrets come only from ctx.connections)",
   secret: "no likely hard-coded secret",
   imports: "a connector imports only its own files (its fake and tests may also import kit/)",
   index: "index.json matches the folders (bun run index)",
+  recipe: "recipe.json matches its folder and names catalog connectors and @blok blocks; it holds only app files, a README and tests",
 } as const;
 export type Rule = keyof typeof RULES;
 export type Problem = { rule: Rule; at: string; message: string };
@@ -93,6 +95,14 @@ function checkContract(root: string, c: Found, file: string, k: any, add: (r: Ru
   if (!k.output || !closed(k.output)) add("contract", file, 'output is not closed: every object needs "additionalProperties": false');
   if (!isStrings(k.errors)) add("contract", file, 'no "errors": list the business error codes it throws');
   if (!isStrings(k.effects)) add("contract", file, 'no "effects": list what it changes outside its output');
+  // Nothing was done, so a durable run may try again (blokctl retries a declared error only when it is listed here).
+  const passing = (isStrings(k.errors) ? k.errors : []).filter((e: string) => /_(unreachable|rate_limited|overloaded)$/.test(e));
+  const retryable = k.retryable ?? [];
+  if (!isStrings(retryable)) add("contract", file, '"retryable" must be a list of error codes');
+  else {
+    for (const e of retryable) if (!k.errors?.includes(e)) add("contract", file, `retryable "${e}" is not one of its errors`);
+    for (const e of passing) if (!retryable.includes(e)) add("contract", file, `"${e}" means nothing was done: list it in "retryable"`);
+  }
 }
 
 function checkSources(root: string, c: Found, add: (r: Rule, at: string, m: string) => void) {
@@ -127,6 +137,31 @@ function importProblem(dir: string, file: string, spec: string, inNodes: boolean
   return pkgName in deps ? null : `"${pkgName}" is not in its package.json ${inNodes ? "dependencies" : "(dev)dependencies"}`;
 }
 
+const BLOCKS = new Set(["@blok/auth", "@blok/billing", "@blok/notifications", "@blok/storage", "@blok/queue", "@blok/mail", "@blok/webhooks", "@blok/teams"]);
+
+function checkRecipe(root: string, r: Recipe, connectors: Set<string>, add: (r: Rule, at: string, m: string) => void) {
+  const at = join(r.dir, "recipe.json");
+  const m = r.manifest;
+  if (!m) return add("recipe", r.dir, "no recipe.json: the folder is not a recipe");
+  if (m.name !== r.name) add("recipe", at, `name must be its folder: "${r.name}"`);
+  for (const k of ["version", "description"]) if (typeof m[k] !== "string" || !m[k]) add("recipe", at, `no ${k}`);
+  if (!isStrings(m.keywords) || !m.keywords.length) add("recipe", at, "keywords must be a non-empty list of words");
+  for (const k of ["connectors", "blocks", "setup"]) if (m[k] !== undefined && !isStrings(m[k])) add("recipe", at, `${k} must be a list of strings`);
+  for (const c of m.connectors ?? []) if (!connectors.has(c)) add("recipe", at, `needs connector "${c}", which the catalog does not have`);
+  for (const b of m.blocks ?? []) if (!BLOCKS.has(b)) add("recipe", at, `needs block "${b}", which is not an official @blok block`);
+  const allowed = new Set(["recipe.json", "README.md", "tests", ...RECIPE_PARTS]);
+  for (const entry of readdirSync(join(root, r.dir)))
+    if (!allowed.has(entry)) add("recipe", join(r.dir, entry), "a recipe holds only recipe.json, README.md, tests/ and app files");
+  for (const need of ["README.md", "tests"]) if (!existsSync(join(root, r.dir, need))) add("recipe", r.dir, `no ${need}`);
+  for (const file of files(root, r.dir, "workflows/**/*.json")) {
+    const depth = file.split("/").length - r.dir.split("/").length - 1;
+    const want = `${"../".repeat(depth)}.blok/project-workflow.schema.json`;
+    if (readJson(join(root, file)).$schema !== want) add("recipe", file, `$schema must be "${want}"`);
+  }
+  for (const file of files(root, r.dir, "migrations/*"))
+    if (/^\d/.test(file.split("/").pop() ?? "")) add("recipe", file, "name a migration without a number: blokctl add recipe numbers it after the app's");
+}
+
 export function checkCatalog(root: string): Problem[] {
   const problems: Problem[] = [];
   const add = (rule: Rule, at: string, message: string) => void problems.push({ rule, at, message });
@@ -141,6 +176,8 @@ export function checkCatalog(root: string): Problem[] {
     for (const { file, contract } of c.contracts) checkContract(root, c, file, contract, add);
     checkSources(root, c, add);
   }
+  const names = new Set(found.map((c) => c.manifest?.name).filter(Boolean));
+  for (const r of findRecipes(root)) checkRecipe(root, r, names, add);
   const indexPath = join(root, "index.json");
   if (!existsSync(indexPath) || readFileSync(indexPath, "utf8") !== buildIndex(root))
     add("index", "index.json", "out of date: run bun run index");

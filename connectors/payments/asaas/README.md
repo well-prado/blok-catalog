@@ -33,6 +33,10 @@ and the buyer's `remoteIp`. `dueDate` is `YYYY-MM-DD`, Brasília time, not befor
 
 `verify-webhook` throws only `asaas_bad_signature`.
 
+`asaas_rate_limited` and `asaas_unreachable` are `retryable` in every contract: nothing was done, so a durable run
+(a queue job, a run with effects) tries the step again with backoff. `create-charge` also lists `asaas_maybe_acted`,
+since its retry looks the charge up by `externalReference` first and never sends a card charge twice (below).
+
 ## Charging twice
 
 Asaas takes no idempotency key. So, as the owner's HybridPay gateway does against the same API:

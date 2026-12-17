@@ -29,6 +29,7 @@
     "additionalProperties": false
   },
   "errors": ["resend_refused", "resend_rate_limited", "resend_unreachable"],
+  "retryable": ["resend_rate_limited", "resend_unreachable"],
   "effects": ["resend.send"],
   "connections": { "resend": { "provider": "resend" } }
 }

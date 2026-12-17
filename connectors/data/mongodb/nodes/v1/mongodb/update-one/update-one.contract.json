@@ -24,6 +24,7 @@
     "additionalProperties": false
   },
   "errors": ["mongodb_duplicate_key", "mongodb_refused", "mongodb_unreachable"],
+  "retryable": ["mongodb_unreachable"],
   "effects": ["mongodb.write"],
   "connections": { "mongodb": { "provider": "mongodb" } }
 }

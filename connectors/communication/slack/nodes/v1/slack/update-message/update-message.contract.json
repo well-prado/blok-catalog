@@ -22,6 +22,7 @@
     "additionalProperties": false
   },
   "errors": ["slack_refused", "slack_rate_limited", "slack_unreachable"],
+  "retryable": ["slack_rate_limited", "slack_unreachable"],
   "effects": ["slack.update"],
   "connections": { "slack": { "provider": "slack" } }
 }

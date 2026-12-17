@@ -26,6 +26,7 @@
     "additionalProperties": false
   },
   "errors": ["github_unauthorized", "github_refused", "github_not_found", "github_rate_limited", "github_unreachable"],
+  "retryable": ["github_rate_limited", "github_unreachable"],
   "effects": ["github.write"],
   "connections": { "github": { "provider": "github" } }
 }

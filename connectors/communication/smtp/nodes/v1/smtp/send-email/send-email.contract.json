@@ -32,6 +32,7 @@
     "additionalProperties": false
   },
   "errors": ["smtp_refused", "smtp_rate_limited", "smtp_unreachable"],
+  "retryable": ["smtp_rate_limited", "smtp_unreachable"],
   "effects": ["smtp.send"],
   "connections": { "smtp": { "provider": "smtp" } }
 }

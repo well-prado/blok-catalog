@@ -1,0 +1,94 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "BillingSubscribe",
+  "description": "Creates a monthly subscription under an id the client picks (a retry writes the same one), its first charge due today, or changes the plan of the caller's own; 400 for a value under R$ 5,00, a day past 28 or a billing type other than PIX or BOLETO, 404 when another user owns the id.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "PUT",
+      "path": "/subscriptions/:id",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "errors": {
+        "sql_constraint_failed": 400,
+        "sql_expect_failed": 404
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m"
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "sub",
+      "node": "db/write@1",
+      "inputs": {
+        "query": "billing/subscribe",
+        "params": {
+          "id": "${request.params.id}",
+          "owner": "${auth.subject}",
+          "customer": "${request.body.customer}",
+          "billingType": "${request.body.billingType}",
+          "valueCents": "${request.body.valueCents}",
+          "dayOfMonth": "${request.body.dayOfMonth}"
+        },
+        "expect": 1
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "customer": {
+                  "type": "string"
+                },
+                "billingType": {
+                  "type": "string"
+                },
+                "valueCents": {
+                  "type": "integer"
+                },
+                "dayOfMonth": {
+                  "type": "integer"
+                },
+                "nextDue": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "customer",
+                "billingType",
+                "valueCents",
+                "dayOfMonth",
+                "nextDue",
+                "status"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "rowsAffected": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rows"
+        ],
+        "additionalProperties": true
+      }
+    }
+  ],
+  "result": "${sub.rows.0}"
+}

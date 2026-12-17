@@ -24,6 +24,7 @@
     "additionalProperties": false
   },
   "errors": ["telegram_refused", "telegram_rate_limited", "telegram_unreachable"],
+  "retryable": ["telegram_rate_limited", "telegram_unreachable"],
   "effects": ["telegram.send"],
   "connections": { "telegram": { "provider": "telegram" } }
 }

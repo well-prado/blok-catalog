@@ -23,6 +23,7 @@
     "additionalProperties": false
   },
   "errors": ["discord_refused", "discord_rate_limited", "discord_unreachable"],
+  "retryable": ["discord_rate_limited", "discord_unreachable"],
   "effects": ["discord.send"],
   "connections": { "discord": { "provider": "discord" } }
 }

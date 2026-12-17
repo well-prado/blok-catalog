@@ -40,6 +40,7 @@
     "additionalProperties": false
   },
   "errors": ["asaas_refused", "asaas_unauthorized", "asaas_not_found", "asaas_rate_limited", "asaas_unreachable", "asaas_maybe_acted"],
+  "retryable": ["asaas_rate_limited", "asaas_unreachable", "asaas_maybe_acted"],
   "effects": ["asaas.charge"],
   "timeoutMs": 75000,
   "connections": { "asaas": { "provider": "asaas" } }

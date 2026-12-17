@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "NotesDelete",
+  "description": "Deletes one of the signed-in user's notes; 404 when it is not theirs or not there.",
+  "version": "1.0.0",
+  "trigger": { "http": { "method": "DELETE", "path": "/notes/:id", "status": 200, "auth": { "mode": "required" }, "errors": { "sql_expect_failed": 404 } } },
+  "steps": [
+    {
+      "name": "gone",
+      "node": "db/write@1",
+      "inputs": { "query": "notes/delete", "params": { "id": "${request.params.id}", "owner": "${auth.subject}" }, "expect": 1 }
+    }
+  ],
+  "result": { "deleted": "${request.params.id}" }
+}

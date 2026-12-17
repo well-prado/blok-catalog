@@ -46,6 +46,14 @@ const ECHO_FILES: Record<string, unknown> = {
   },
 };
 
+const PING = "recipes/ping";
+const PING_FILES: Record<string, unknown> = {
+  "recipe.json": { name: "ping", version: "1.0.0", description: "Echoes a ping (a fixture).", keywords: ["ping"], connectors: ["echo"], blocks: ["@blok/auth"] },
+  "README.md": "# ping\n",
+  "tests/ping.test.ts": "// a fixture\n",
+  "workflows/v1/ping/ping.json": { $schema: "../../../.blok/project-workflow.schema.json", name: "Ping", steps: [] },
+};
+
 const temps: string[] = [];
 afterAll(() => temps.forEach((dir) => rmSync(dir, { recursive: true, force: true })));
 const tempDir = () => {
@@ -54,14 +62,15 @@ const tempDir = () => {
   return dir;
 };
 const addEcho = (dir: string) => {
-  for (const [file, content] of Object.entries(ECHO_FILES)) {
-    const path = join(dir, ECHO, file);
+  const files = [...Object.entries(ECHO_FILES).map(([f, c]) => [join(ECHO, f), c] as const), ...Object.entries(PING_FILES).map(([f, c]) => [join(PING, f), c] as const)];
+  for (const [file, content] of files) {
+    const path = join(dir, file);
     mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, typeof content === "string" ? content : JSON.stringify(content, null, 2));
   }
 };
 const reindex = (dir: string) => writeFileSync(join(dir, "index.json"), buildIndex(dir));
-// A catalog holding only the echo connector and its index.
+// A catalog holding only the echo connector, the ping recipe that uses it, and its index.
 const fixture = () => {
   const dir = tempDir();
   addEcho(dir);
@@ -89,6 +98,8 @@ describe("contract", () => {
     ["an open object inside the output", (c: any) => (c.output.properties.meta = { type: "object", properties: {} }), ["contract"]],
     ["no errors", (c: any) => delete c.errors, ["contract"]],
     ["no effects", (c: any) => delete c.effects, ["contract"]],
+    ["an outage error that is not retryable", (c: any) => (c.errors = ["echo_unreachable"]), ["contract"]],
+    ["a retryable code it does not declare", (c: any) => (c.retryable = ["echo_down"]), ["contract"]],
     // The example names the old id, so the manifest rule sees it too.
     ["an id that is not its folder", (c: any) => (c.id = "echo/shout@1"), ["contract", "manifest"]],
   ])("%s is red", (_, change, red) => {
@@ -138,6 +149,23 @@ test("imports: the word from in a string is not an import", () => {
   expect(rulesRed(dir)).toEqual([]);
 });
 
+describe("recipe", () => {
+  const RECIPE = `${PING}/recipe.json`;
+  test.each([
+    ["a name that is not its folder", (d: string) => editJson(d, RECIPE, (m) => (m.name = "pong"))],
+    ["a connector the catalog does not have", (d: string) => editJson(d, RECIPE, (m) => (m.connectors = ["nope"]))],
+    ["a block that is not an official @blok block", (d: string) => editJson(d, RECIPE, (m) => (m.blocks = ["@blok/nope"]))],
+    ["node code in the recipe", (d: string) => writeFileSync(join(d, PING, "handler.ts"), "export default 1;\n")],
+    ["a workflow $schema at the wrong depth", (d: string) => editJson(d, `${PING}/workflows/v1/ping/ping.json`, (w) => (w.$schema = "../../.blok/project-workflow.schema.json"))],
+    ["no README", (d: string) => rmSync(join(d, PING, "README.md"))],
+  ])("%s is red", (_, change) => {
+    const dir = fixture();
+    change(dir);
+    reindex(dir);
+    expect(rulesRed(dir)).toEqual(["recipe"]);
+  });
+});
+
 test("index: a connector changed without bun run index is red", () => {
   const dir = fixture();
   editJson(dir, `${ECHO}/connector.json`, (m) => (m.description = "Something else."));
@@ -155,7 +183,7 @@ test.each([
   expect(rulesRed(dir)).toEqual(["manifest"]);
 });
 
-test("adding a whole connector folder to the live catalog changes no other file", () => {
+test("adding a whole connector folder and a recipe folder to the live catalog changes no other file", () => {
   const dir = tempDir();
   cpSync(ROOT, dir, { recursive: true, filter: (src) => !/[/\\](node_modules|\.git)([/\\]|$)/.test(src.slice(ROOT.length)) });
   symlinkSync(join(ROOT, "node_modules"), join(dir, "node_modules"));
@@ -174,11 +202,14 @@ test("adding a whole connector folder to the live catalog changes no other file"
   reindex(dir); // the generator, as the author runs it: bun run index
 
   const after = snapshot();
-  const changed = Object.keys(after).filter((f) => after[f] !== before[f] && !f.startsWith(`${ECHO}/`));
+  const ours = (f: string) => f.startsWith(`${ECHO}/`) || f.startsWith(`${PING}/`);
+  const changed = Object.keys(after).filter((f) => after[f] !== before[f] && !ours(f));
   expect(changed).toEqual(["index.json"]); // generated, never hand-edited
   expect(Object.keys(before).filter((f) => !(f in after))).toEqual([]);
-  expect(checkCatalog(dir).filter((p) => p.at.startsWith(ECHO))).toEqual([]);
-  expect(JSON.parse(readFileSync(join(dir, "index.json"), "utf8")).connectors.map((c: any) => c.path)).toContain(ECHO);
+  expect(checkCatalog(dir).filter((p) => p.at.startsWith(ECHO) || p.at.startsWith(PING))).toEqual([]);
+  const index = JSON.parse(readFileSync(join(dir, "index.json"), "utf8"));
+  expect(index.connectors.map((c: any) => c.path)).toContain(ECHO);
+  expect(index.recipes.map((r: any) => r.path)).toContain(PING);
 
   // And the gate's other checks see it with no config edited: tsc takes it in, bun test finds its test.
   const tsc = Bun.spawnSync([join(dir, "node_modules/.bin/tsc"), "--noEmit", "--listFilesOnly", "-p", dir]);

@@ -32,6 +32,7 @@
     "additionalProperties": false
   },
   "errors": ["asaas_refused", "asaas_unauthorized", "asaas_not_found", "asaas_rate_limited", "asaas_unreachable"],
+  "retryable": ["asaas_rate_limited", "asaas_unreachable"],
   "effects": [],
   "idempotent": true,
   "connections": { "asaas": { "provider": "asaas" } }

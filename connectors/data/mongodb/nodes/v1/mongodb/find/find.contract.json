@@ -25,6 +25,7 @@
     "additionalProperties": false
   },
   "errors": ["mongodb_refused", "mongodb_unreachable"],
+  "retryable": ["mongodb_unreachable"],
   "effects": [],
   "connections": { "mongodb": { "provider": "mongodb" } }
 }

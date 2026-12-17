@@ -24,6 +24,7 @@
     "additionalProperties": false
   },
   "errors": ["stripe_refused", "stripe_unauthorized", "stripe_not_found", "stripe_rate_limited", "stripe_unreachable", "stripe_maybe_acted"],
+  "retryable": ["stripe_rate_limited", "stripe_unreachable"],
   "effects": ["stripe.customer"],
   "connections": { "stripe": { "provider": "stripe" } }
 }

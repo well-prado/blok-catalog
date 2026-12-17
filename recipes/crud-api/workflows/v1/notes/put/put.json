@@ -1,0 +1,77 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "NotesPut",
+  "description": "Creates or replaces a note under an id the client picks (a retry writes the same note); 400 without a title, 404 when another user owns that id.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "PUT",
+      "path": "/notes/:id",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "errors": {
+        "sql_constraint_failed": 400,
+        "sql_expect_failed": 404
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "note",
+      "node": "db/write@1",
+      "inputs": {
+        "query": "notes/put",
+        "params": {
+          "id": "${request.params.id}",
+          "owner": "${auth.subject}",
+          "title": "${request.body.title}",
+          "body": "${request.body.body}"
+        },
+        "expect": 1
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "body": {
+                  "type": "string"
+                },
+                "updated_at": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "body",
+                "updated_at"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "rowsAffected": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rows",
+          "rowsAffected"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "result": "${note.rows.0}"
+}

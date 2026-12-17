@@ -22,6 +22,7 @@
     "additionalProperties": false
   },
   "errors": ["supabase_not_found", "supabase_refused", "supabase_rate_limited", "supabase_unreachable"],
+  "retryable": ["supabase_rate_limited", "supabase_unreachable"],
   "effects": ["supabase.write"],
   "connections": { "supabase": { "provider": "supabase" } }
 }

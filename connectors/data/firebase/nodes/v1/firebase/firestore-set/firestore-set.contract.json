@@ -22,6 +22,7 @@
     "additionalProperties": false
   },
   "errors": ["firebase_refused", "firebase_rate_limited", "firebase_unreachable"],
+  "retryable": ["firebase_rate_limited", "firebase_unreachable"],
   "effects": ["firebase.firestore.write"],
   "connections": { "firebase": { "provider": "firebase" } }
 }

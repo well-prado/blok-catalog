@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "BillingAsaasWebhook",
+  "description": "Asaas's payment webhook: checks its asaas-access-token header against the connection's webhookToken (401 otherwise) and keeps the charge's status (RECEIVED, CONFIRMED, OVERDUE, REFUNDED, ...).",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/webhooks/asaas",
+      "status": 200,
+      "errors": {
+        "asaas_bad_signature": 401
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "verified",
+      "node": "asaas/verify-webhook@1",
+      "inputs": {
+        "token": "${request.headers.asaas-access-token}"
+      },
+      "connect": {
+        "asaas": "asaas"
+      }
+    },
+    {
+      "name": "updated",
+      "node": "db/write@1",
+      "inputs": {
+        "query": "billing/charge-status",
+        "params": {
+          "charge": "${request.body.payment.id}",
+          "status": "${request.body.payment.status}"
+        }
+      }
+    }
+  ],
+  "result": {
+    "received": true
+  }
+}

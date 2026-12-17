@@ -35,6 +35,7 @@
     "additionalProperties": false
   },
   "errors": ["google_drive_unauthorized", "google_drive_refused", "google_drive_not_found", "google_drive_rate_limited", "google_drive_unreachable"],
+  "retryable": ["google_drive_rate_limited", "google_drive_unreachable"],
   "effects": [],
   "connections": { "drive": { "provider": "google" } }
 }

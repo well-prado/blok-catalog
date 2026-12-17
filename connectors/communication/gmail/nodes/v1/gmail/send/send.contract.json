@@ -26,6 +26,7 @@
     "additionalProperties": false
   },
   "errors": ["gmail_invalid_message", "gmail_unauthorized", "gmail_refused", "gmail_not_found", "gmail_rate_limited", "gmail_unreachable"],
+  "retryable": ["gmail_rate_limited", "gmail_unreachable"],
   "effects": ["gmail.send"],
   "connections": { "gmail": { "provider": "google" } }
 }

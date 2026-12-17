@@ -34,6 +34,7 @@
     "additionalProperties": false
   },
   "errors": ["google_sheets_unauthorized", "google_sheets_refused", "google_sheets_not_found", "google_sheets_rate_limited", "google_sheets_unreachable"],
+  "retryable": ["google_sheets_rate_limited", "google_sheets_unreachable"],
   "effects": ["sheets.update"],
   "connections": { "sheets": { "provider": "google" } }
 }

@@ -35,6 +35,7 @@
     "additionalProperties": false
   },
   "errors": ["openai_refused", "openai_rate_limited", "openai_overloaded", "openai_unreachable"],
+  "retryable": ["openai_rate_limited", "openai_overloaded", "openai_unreachable"],
   "effects": ["network"],
   "connections": { "openai": { "provider": "openai" } }
 }

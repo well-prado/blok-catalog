@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "OnboardingSignup",
+  "description": "Creates the user and their first team in one transaction (a failure keeps neither) and answers a session. An email already signed up is a 409: it signs in at /auth/login.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/signup",
+      "status": 201,
+      "rateLimit": { "limit": 10, "per": "1m" },
+      "errors": { "sql_expect_failed": 409, "invalid_credentials": 401 }
+    }
+  },
+  "steps": [
+    {
+      "name": "taken",
+      "node": "db/query@1",
+      "inputs": { "query": "auth/user-by-email", "params": { "email": "${request.body.email}" }, "expect": 0 }
+    },
+    {
+      "transaction": "signup",
+      "steps": [
+        {
+          "name": "session",
+          "node": "auth/verify-credentials@1",
+          "inputs": { "email": "${request.body.email}", "password": "${request.body.password}", "allowSignup": true },
+          "connect": { "jwt": "jwt" }
+        },
+        {
+          "name": "team",
+          "node": "teams/create@1",
+          "inputs": { "ownerId": "${session.userId}", "name": "${request.body.team}" }
+        }
+      ]
+    }
+  ],
+  "result": {
+    "userId": "${session.userId}",
+    "token": "${session.token}",
+    "expiresIn": "${session.expiresIn}",
+    "refreshToken": "${session.refreshToken}",
+    "team": { "id": "${team.teamId}", "name": "${team.name}" }
+  }
+}

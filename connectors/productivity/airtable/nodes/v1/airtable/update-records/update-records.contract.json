@@ -55,6 +55,7 @@
     "additionalProperties": false
   },
   "errors": ["airtable_unauthorized", "airtable_refused", "airtable_not_found", "airtable_rate_limited", "airtable_unreachable"],
+  "retryable": ["airtable_rate_limited", "airtable_unreachable"],
   "effects": ["airtable.write"],
   "connections": { "airtable": { "provider": "airtable" } }
 }
