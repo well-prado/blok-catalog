@@ -2,7 +2,7 @@
 // time and see that rule, and only it, go red (scripts/checks.test.ts).
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, normalize, relative } from "node:path";
-import { buildIndex, findConnectors, findRecipes, readJson, RECIPE_PARTS, type Found, type Recipe } from "./index";
+import { buildIndex, buildNodesMd, findConnectors, findNodes, findRecipes, readJson, RECIPE_PARTS, type Found, type NodePack, type Recipe } from "./index";
 
 export const RULES = {
   manifest: "connector.json matches its folders; package.json, README.md, fake/, tests/ and examples/ are there",
@@ -11,7 +11,8 @@ export const RULES = {
   env: "handlers never read process.env or Bun.env (secrets come only from ctx.connections)",
   secret: "no likely hard-coded secret",
   imports: "a connector imports only its own files (its fake and tests may also import kit/)",
-  index: "index.json matches the folders (bun run index)",
+  index: "index.json and NODES.md match the folders (bun run index)",
+  node: "a single node (nodes/<family>/<name>/): node.json matches it; a closed contract with errors and effects; a handler, its <name>.test.json, README.md and CHANGELOG.md",
   recipe: "recipe.json matches its folder and names catalog connectors and @blok blocks; it holds only app files, a README and tests",
 } as const;
 export type Rule = keyof typeof RULES;
@@ -137,6 +138,58 @@ function importProblem(dir: string, file: string, spec: string, inNodes: boolean
   return pkgName in deps ? null : `"${pkgName}" is not in its package.json ${inNodes ? "dependencies" : "(dev)dependencies"}`;
 }
 
+function checkNodePack(root: string, p: NodePack, add: (r: Rule, at: string, m: string) => void) {
+  const at = join(p.dir, "node.json");
+  const m = p.manifest;
+  if (!m) return add("node", p.dir, "no node.json: publish it with blokctl node publish");
+  const ids = p.contracts.map((c) => c.contract.id);
+  if (!/^\d+$/.test(String(m.id ?? "").split("@")[1] ?? "") || m.name !== `${p.family}/${p.name}` || !String(m.id).startsWith(`${m.name}@`))
+    add("node", at, `id must be "${p.family}/${p.name}@<major>" and name "${p.family}/${p.name}"`);
+  if (!ids.length || ids.some((id) => id !== m.id)) add("node", at, `its folder must hold exactly the node ${m.id}: found ${JSON.stringify(ids)}`);
+  const major = String(m.id ?? "").split("@")[1];
+  if (typeof m.version !== "string" || m.version.split(".")[0] !== major || !/^\d+\.\d+\.\d+$/.test(m.version))
+    add("node", at, `version must be <major>.x.y with major ${major}`);
+  if (!isStrings(m.keywords) || !m.keywords.length) add("node", at, "keywords must be a non-empty list of words");
+  for (const need of ["README.md", "CHANGELOG.md"]) if (!existsSync(join(root, p.dir, need))) add("node", p.dir, `no ${need}`);
+  for (const { file, contract: k } of p.contracts) {
+    const folder = dirname(file);
+    if (!same(m.description, k.description)) add("node", at, "description must be the contract's");
+    if (!k.output || !closed(k.output)) add("node", file, 'output is not closed: every object needs "additionalProperties": false');
+    if (!isStrings(k.errors)) add("node", file, 'no "errors": list the business error codes it throws');
+    if (!isStrings(k.effects)) add("node", file, 'no "effects": list what it changes outside its output');
+    const code = files(root, folder).filter((f) => CODE.test(f) && !/\.test\./.test(f));
+    if (!code.length) add("node", file, "no handler next to it");
+    if (!existsSync(join(root, folder, `${p.name}.test.json`))) add("node", file, `no ${p.name}.test.json next to it: a catalog node is a tested node`);
+    const listed = [...(m.files ?? [])].sort();
+    const there = files(root, folder).map((f) => relative(folder, f));
+    if (!same(listed, there)) add("node", at, `files must list its folder: ${JSON.stringify(there)}`);
+  }
+}
+
+// A single node may import only files in its own folder and the packages node.json names.
+function checkNodeSources(root: string, p: NodePack, add: (r: Rule, at: string, m: string) => void) {
+  const deps = p.manifest?.dependencies ?? {};
+  for (const file of files(root, p.dir)) {
+    const text = readFileSync(join(root, file), "utf8");
+    for (const [what, re] of SECRETS) if (re.test(text)) add("secret", file, `looks like ${what}`);
+    if (!CODE.test(file)) continue;
+    if (SECRET_LITERAL.test(text)) add("secret", file, "a long literal assigned to a secret-sounding name");
+    if (ENV.test(text)) add("env", file, "reads the environment: take secrets from ctx.connections");
+    for (const [, spec] of text.matchAll(IMPORT)) {
+      let problem: string | null = null;
+      if (spec!.startsWith("/")) problem = "an absolute path";
+      else if (spec!.startsWith(".")) {
+        const to = normalize(join(dirname(file), spec!));
+        problem = relative(dirname(file), to).startsWith("..") ? "outside the node's folder (it is ejected alone)" : null;
+      } else if (spec !== "bun" && !/^(?:node|bun):/.test(spec!)) {
+        const pkgName = spec!.startsWith("@") ? spec!.split("/").slice(0, 2).join("/") : spec!.split("/")[0]!;
+        problem = pkgName in deps ? null : `"${pkgName}" is not in node.json dependencies`;
+      }
+      if (problem) add("imports", file, `imports "${spec}": ${problem}`);
+    }
+  }
+}
+
 const BLOCKS = new Set(["@blok/auth", "@blok/billing", "@blok/notifications", "@blok/storage", "@blok/queue", "@blok/mail", "@blok/webhooks", "@blok/teams"]);
 
 function checkRecipe(root: string, r: Recipe, connectors: Set<string>, add: (r: Rule, at: string, m: string) => void) {
@@ -178,8 +231,16 @@ export function checkCatalog(root: string): Problem[] {
   }
   const names = new Set(found.map((c) => c.manifest?.name).filter(Boolean));
   for (const r of findRecipes(root)) checkRecipe(root, r, names, add);
+  for (const p of findNodes(root)) {
+    checkNodePack(root, p, add);
+    checkNodeSources(root, p, add);
+  }
   const indexPath = join(root, "index.json");
-  if (!existsSync(indexPath) || readFileSync(indexPath, "utf8") !== buildIndex(root))
+  const index = buildIndex(root);
+  if (!existsSync(indexPath) || readFileSync(indexPath, "utf8") !== index)
     add("index", "index.json", "out of date: run bun run index");
+  const mdPath = join(root, "NODES.md");
+  if (!existsSync(mdPath) || readFileSync(mdPath, "utf8") !== buildNodesMd(index))
+    add("index", "NODES.md", "out of date: run bun run index");
   return problems;
 }

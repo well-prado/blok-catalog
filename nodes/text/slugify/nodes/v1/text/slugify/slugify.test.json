@@ -1,0 +1,10 @@
+{
+  "node": "text/slugify@1",
+  "cases": [
+    { "name": "accents and spaces", "input": { "text": "  Olá, Mundo! Ação  " }, "expect": { "output": { "slug": "ola-mundo-acao" } } },
+    { "name": "underscore separator", "input": { "text": "Café com Pão", "separator": "_" }, "expect": { "output": { "slug": "cafe_com_pao" } } },
+    { "name": "cut at a word", "input": { "text": "The quick brown fox", "maxLength": 12 }, "expect": { "output": { "slug": "the-quick" } } },
+    { "name": "one long word is cut", "input": { "text": "Supercalifragilistic", "maxLength": 5 }, "expect": { "output": { "slug": "super" } } },
+    { "name": "nothing left", "input": { "text": "!!! ???" }, "expect": { "error": "empty_slug" } }
+  ]
+}

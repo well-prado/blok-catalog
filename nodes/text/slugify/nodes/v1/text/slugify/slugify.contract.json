@@ -1,0 +1,22 @@
+{
+  "id": "text/slugify@1",
+  "description": "Turns a title into a URL slug: lowercase ASCII words joined by dashes, accents removed, at most maxLength characters (cut at a dash). Answers empty_slug when nothing is left.",
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["text"],
+    "properties": {
+      "text": { "type": "string" },
+      "separator": { "type": "string", "enum": ["-", "_"] },
+      "maxLength": { "type": "integer", "minimum": 1 }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["slug"],
+    "properties": { "slug": { "type": "string" } }
+  },
+  "errors": ["empty_slug"],
+  "effects": []
+}
