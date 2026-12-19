@@ -1,13 +1,14 @@
 # blok-catalog
 
 The catalog of BLOK connectors: ready, tested nodes for outside services (Telegram, Slack, MongoDB, S3, OpenAI, …)
-that an app receives as ejected code and an AI agent finds by searching `index.json`, and recipes: whole features
-(a CRUD API, recurring billing) wired from those nodes and the core's. The generic pieces
+that an app receives as ejected code and an AI agent finds by searching `index.json`; single nodes, each tested and
+self-contained, that any app adds one at a time; and recipes: whole features (a CRUD API, recurring billing) wired
+from those nodes and the core's. `NODES.md` lists every node, one section each: what agents and the Brain read. The generic pieces
 (`db/query`, `http/request`, `data/map`, …) live in the BLOK core, not here.
 
 ```bash
 bun run gate      # installs from the lockfiles, then every check below; red on any failure
-bun run index     # regenerates index.json from the folders
+bun run index     # regenerates index.json and NODES.md from the folders
 bun test          # every test: the connectors', kit/'s and scripts/'
 ```
 
@@ -27,10 +28,14 @@ recipes/<recipe>/                        one folder per recipe; it owns every fi
   workflows/ queries/ migrations/ templates/   what is ejected into an app (a migration gets the app's next number)
   tests/                                 bun test of the recipe ejected into a fresh app, under blokctl dev
   README.md
+nodes/<family>/<name>/                    one folder per single node, written by `blokctl node publish`
+  node.json                              id, name, version, description, keywords, effects, errors, connections, dependencies, files
+  README.md, CHANGELOG.md
+  nodes/v<major>/<family>/<name>/        what `blokctl node add` ejects: contract, handler, <name>.test.json
 kit/fake-http.ts                         the shared fake-server helper (free port, scripted answers, recorded requests)
 kit/blok-app.ts                          a recipe's test app: blokctl init, add recipe, connections, check, dev
 scripts/index.ts                         generates index.json; scripts/checks.ts the rules; scripts/gate.ts runs it all
-index.json                               generated: never edit it by hand
+index.json, NODES.md                     generated: never edit them by hand
 ```
 
 There is no central list. A connector exists because its folder does: `scripts/index.ts`, `tsconfig.json`
@@ -50,6 +55,24 @@ thrown as an `Error` with `.code` set to one of the contract's `errors`. Secrets
 `ctx.connections.<handle>.<field>`, bound in the app with `blokctl connection add`. A connector that talks to a
 service should take that service's base URL as an optional connection field, as Telegram's `apiBase` does: the tests
 point it at the fake.
+
+## Single nodes
+
+A node that is not tied to one outside service (a slug, a CPF check, a money split) is published on its own:
+
+```bash
+blokctl node publish text/slugify@1 --to ~/Projects/blok-catalog --keywords slug,url --message "What changed."
+bun run gate                                   # in the catalog; then commit, tag text/slugify@1.0.0, open a PR
+blokctl node search slug                       # in any app (--json for agents)
+blokctl node add text/slugify@1                # ejects nodes/v1/text/slugify/, pinned in blok.lock under nodes
+```
+
+`node publish` refuses, with every reason, a node whose output is an open object, that declares no `errors` or
+`effects`, has no `<name>.test.json` beside it, reads `process.env`, or imports from outside its folder. A new version
+stays inside the id's major (`1.x.y` for `@1`); a breaking change is a new id (`@2`). `blokctl node add` also takes one
+node of a connector (`slack/post-message@1`) with its `lib/` helpers and nothing else. `scripts/node-cases.test.ts`
+runs each single node's `<name>.test.json` cases in `bun test`; cases that need the database or a connection run in
+an app with `blokctl test`.
 
 ## Recipes
 

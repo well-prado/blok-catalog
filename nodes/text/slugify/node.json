@@ -1,0 +1,26 @@
+{
+  "connections": {},
+  "dependencies": {},
+  "description": "Turns a title into a URL slug: lowercase ASCII words joined by dashes, accents removed, at most maxLength characters (cut at a dash). Answers empty_slug when nothing is left.",
+  "effects": [],
+  "errors": [
+    "empty_slug"
+  ],
+  "files": [
+    "slugify.contract.json",
+    "slugify.test.json",
+    "slugify.ts"
+  ],
+  "id": "text/slugify@1",
+  "keywords": [
+    "permalink",
+    "seo",
+    "slug",
+    "slugify",
+    "text",
+    "title",
+    "url"
+  ],
+  "name": "text/slugify",
+  "version": "1.0.0"
+}

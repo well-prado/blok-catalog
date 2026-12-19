@@ -6,7 +6,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writ
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { checkCatalog } from "./checks";
-import { buildIndex } from "./index";
+import { buildIndex, buildNodesMd } from "./index";
 
 const ROOT = join(import.meta.dir, "..");
 const ECHO = "connectors/utility/echo";
@@ -69,7 +69,11 @@ const addEcho = (dir: string) => {
     writeFileSync(path, typeof content === "string" ? content : JSON.stringify(content, null, 2));
   }
 };
-const reindex = (dir: string) => writeFileSync(join(dir, "index.json"), buildIndex(dir));
+const reindex = (dir: string) => {
+  const index = buildIndex(dir);
+  writeFileSync(join(dir, "index.json"), index);
+  writeFileSync(join(dir, "NODES.md"), buildNodesMd(index));
+};
 // A catalog holding only the echo connector, the ping recipe that uses it, and its index.
 const fixture = () => {
   const dir = tempDir();
@@ -166,6 +170,60 @@ describe("recipe", () => {
   });
 });
 
+// A single node, as `blokctl node publish` writes it.
+const SHOUT = "nodes/util/shout";
+const SHOUT_NODE = `${SHOUT}/nodes/v1/util/shout`;
+const SHOUT_FILES: Record<string, unknown> = {
+  "node.json": {
+    id: "util/shout@1", name: "util/shout", version: "1.0.0", description: "Answers the text in capitals.",
+    keywords: ["shout"], effects: [], errors: [], connections: {}, dependencies: {},
+    files: ["shout.contract.json", "shout.test.json", "shout.ts"],
+  },
+  "README.md": "# util/shout@1\n",
+  "CHANGELOG.md": "# Changelog\n\n## 1.0.0\n",
+  "nodes/v1/util/shout/shout.contract.json": {
+    id: "util/shout@1", description: "Answers the text in capitals.",
+    input: { type: "object", properties: { text: { type: "string" } }, required: ["text"] },
+    output: { type: "object", properties: { text: { type: "string" } }, required: ["text"], additionalProperties: false },
+    errors: [], effects: [],
+  },
+  "nodes/v1/util/shout/shout.ts": "export default async function execute(input: { text: string }) {\n  return { text: input.text.toUpperCase() };\n}\n",
+  "nodes/v1/util/shout/shout.test.json": { node: "util/shout@1", cases: [{ name: "caps", input: { text: "hi" }, expect: { output: { text: "HI" } } }] },
+};
+const withShout = () => {
+  const dir = fixture();
+  for (const [file, content] of Object.entries(SHOUT_FILES)) {
+    const path = join(dir, SHOUT, file);
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, typeof content === "string" ? content : JSON.stringify(content, null, 2));
+  }
+  reindex(dir);
+  return dir;
+};
+
+describe("node", () => {
+  test("a published node breaks no rule", () => expect(checkCatalog(withShout())).toEqual([]));
+  test.each([
+    ["no test cases next to it", (d: string) => rmSync(join(d, SHOUT_NODE, "shout.test.json")), ["node"]],
+    ["no CHANGELOG", (d: string) => rmSync(join(d, SHOUT, "CHANGELOG.md")), ["node"]],
+    ["an open output", (d: string) => editJson(d, `${SHOUT_NODE}/shout.contract.json`, (c) => delete c.output.additionalProperties), ["node"]],
+    ["a version outside its major", (d: string) => editJson(d, `${SHOUT}/node.json`, (m) => (m.version = "2.0.0")), ["node"]],
+    ["an import from outside its folder", (d: string) => edit(d, `${SHOUT_NODE}/shout.ts`, (t) => `import "../../../../../../../kit/fake-http";\n${t}`), ["imports"]],
+    ["a package node.json does not name", (d: string) => edit(d, `${SHOUT_NODE}/shout.ts`, (t) => `import "left-pad";\n${t}`), ["imports"]],
+    ["process.env", (d: string) => edit(d, `${SHOUT_NODE}/shout.ts`, (t) => `${t}\nconst k = process.env.KEY;\n`), ["env"]],
+  ])("%s is red", (_, change, red) => {
+    const dir = withShout();
+    change(dir);
+    reindex(dir);
+    expect(rulesRed(dir)).toEqual(red);
+  });
+  test("index: NODES.md edited by hand is red", () => {
+    const dir = withShout();
+    edit(dir, "NODES.md", (t) => `${t}\nmore\n`);
+    expect(rulesRed(dir)).toEqual(["index"]);
+  });
+});
+
 test("index: a connector changed without bun run index is red", () => {
   const dir = fixture();
   editJson(dir, `${ECHO}/connector.json`, (m) => (m.description = "Something else."));
@@ -204,7 +262,7 @@ test("adding a whole connector folder and a recipe folder to the live catalog ch
   const after = snapshot();
   const ours = (f: string) => f.startsWith(`${ECHO}/`) || f.startsWith(`${PING}/`);
   const changed = Object.keys(after).filter((f) => after[f] !== before[f] && !ours(f));
-  expect(changed).toEqual(["index.json"]); // generated, never hand-edited
+  expect(changed.sort()).toEqual(["NODES.md", "index.json"]); // generated, never hand-edited
   expect(Object.keys(before).filter((f) => !(f in after))).toEqual([]);
   expect(checkCatalog(dir).filter((p) => p.at.startsWith(ECHO) || p.at.startsWith(PING))).toEqual([]);
   const index = JSON.parse(readFileSync(join(dir, "index.json"), "utf8"));
