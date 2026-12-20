@@ -30,6 +30,141 @@
               "provider": "anthropic"
             }
           },
+          "description": "Counts the input tokens a Claude Messages request would use (POST {apiBase}/v1/messages/count_tokens, anthropic-version 2023-06-01): the same model, system, messages and tools anthropic/message@2 takes. Free; changes nothing. The key comes from the anthropic connection (apiKey; optional apiBase).",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "anthropic/count-tokens@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "messages": {
+                "description": "The conversation. Portable form: {role, content}; an assistant turn with toolCalls; a {role: tool, toolCallId, content} answer per call.",
+                "items": {
+                  "properties": {
+                    "content": {
+                      "description": "A string, or the API's list of content blocks (an assistant turn may be a previous answer's message.content)."
+                    },
+                    "isError": {
+                      "description": "On a tool message: the tool failed.",
+                      "type": "boolean"
+                    },
+                    "role": {
+                      "enum": [
+                        "user",
+                        "assistant",
+                        "tool"
+                      ],
+                      "type": "string"
+                    },
+                    "toolCallId": {
+                      "description": "On a tool message: the id of the call it answers.",
+                      "type": "string"
+                    },
+                    "toolCalls": {
+                      "description": "On an assistant message: the tool calls it made (a previous answer's toolCalls).",
+                      "items": {
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "input": {},
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "role"
+                  ],
+                  "type": "object"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "model": {
+                "description": "A Claude model id; counts differ by model. No default.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "system": {
+                "type": "string"
+              },
+              "timeoutMs": {
+                "description": "Give up after this long (default 60000): timeout.",
+                "maximum": 600000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "tools": {
+                "description": "Tools the model may call: {name, description?, inputSchema, strict?} (other fields, such as an MCP tool's title or annotations, are ignored). A call comes back in toolCalls (stopReason tool_use).",
+                "items": {
+                  "properties": {
+                    "description": {
+                      "type": "string"
+                    },
+                    "inputSchema": {
+                      "description": "The JSON Schema of its arguments.",
+                      "type": "object"
+                    },
+                    "name": {
+                      "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+                      "type": "string"
+                    },
+                    "strict": {
+                      "description": "Ask the provider to keep the arguments valid against inputSchema.",
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "inputSchema"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "model",
+              "messages"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "inputTokens": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "inputTokens"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "anthropic": {
+              "provider": "anthropic"
+            }
+          },
           "description": "One Claude Messages API call (POST {apiBase}/v1/messages, anthropic-version 2026-10-21); implements llm/chat@1. The app names the model and maxTokens. Answers the reply's text blocks joined, the stop reason and token usage. A reply cut by maxTokens (stopReason max_tokens) or declined (stopReason refusal) is an answer, not an error. The key comes from the anthropic connection (apiKey; optional apiBase). Errors are the common codes: rate_limited and upstream_unavailable (429, 5xx, 529 overloaded, no answer) are retryable.",
           "effects": [
             "network"
@@ -140,10 +275,713 @@
             ],
             "type": "object"
           }
+        },
+        {
+          "connections": {
+            "anthropic": {
+              "provider": "anthropic"
+            }
+          },
+          "description": "One Claude Messages API call (POST {apiBase}/v1/messages, anthropic-version 2023-06-01) with tool use, structured output and prompt caching. The app names model and maxTokens; no defaults. tool_use blocks come back as toolCalls; schema becomes output_config.format json_schema (constrained decoding, no forced tool) and the parsed reply comes back as json; cacheSystem marks the system prompt cache_control ephemeral. A reply cut by maxTokens (stopReason max_tokens) or declined (stopReason refusal) is an answer. message is the reply's content blocks, to append as is for the next turn (thinking blocks included). The key comes from the anthropic connection (apiKey; optional apiBase).",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "anthropic/message@2",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "cacheSystem": {
+                "description": "Cache the system prompt (and the tools before it): cache_control ephemeral on the system block.",
+                "type": "boolean"
+              },
+              "effort": {
+                "description": "output_config.effort; the model's default when absent.",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "xhigh",
+                  "max"
+                ],
+                "type": "string"
+              },
+              "maxTokens": {
+                "description": "The most tokens the reply may use.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "messages": {
+                "description": "The conversation. Portable form: {role, content}; an assistant turn with toolCalls; a {role: tool, toolCallId, content} answer per call.",
+                "items": {
+                  "properties": {
+                    "content": {
+                      "description": "A string, or the API's list of content blocks (an assistant turn may be a previous answer's message.content)."
+                    },
+                    "isError": {
+                      "description": "On a tool message: the tool failed.",
+                      "type": "boolean"
+                    },
+                    "role": {
+                      "enum": [
+                        "user",
+                        "assistant",
+                        "tool"
+                      ],
+                      "type": "string"
+                    },
+                    "toolCallId": {
+                      "description": "On a tool message: the id of the call it answers.",
+                      "type": "string"
+                    },
+                    "toolCalls": {
+                      "description": "On an assistant message: the tool calls it made (a previous answer's toolCalls).",
+                      "items": {
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "input": {},
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "role"
+                  ],
+                  "type": "object"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "model": {
+                "description": "A Claude model id, e.g. claude-opus-5-5; no default.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "schema": {
+                "description": "A JSON Schema the reply must fit; the parsed reply comes back as json.",
+                "type": "object"
+              },
+              "stopSequences": {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 8,
+                "type": "array"
+              },
+              "system": {
+                "description": "The system prompt.",
+                "type": "string"
+              },
+              "temperature": {
+                "maximum": 2,
+                "minimum": 0,
+                "type": "number"
+              },
+              "timeoutMs": {
+                "description": "Give up after this long (default 300000): timeout.",
+                "maximum": 900000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "toolChoice": {
+                "description": "auto (default), none, required (call some tool), or {name} (call that tool).",
+                "oneOf": [
+                  {
+                    "enum": [
+                      "auto",
+                      "none",
+                      "required"
+                    ],
+                    "type": "string"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "name"
+                    ],
+                    "type": "object"
+                  }
+                ]
+              },
+              "tools": {
+                "description": "Tools the model may call: {name, description?, inputSchema, strict?} (other fields, such as an MCP tool's title or annotations, are ignored). A call comes back in toolCalls (stopReason tool_use).",
+                "items": {
+                  "properties": {
+                    "description": {
+                      "type": "string"
+                    },
+                    "inputSchema": {
+                      "description": "The JSON Schema of its arguments.",
+                      "type": "object"
+                    },
+                    "name": {
+                      "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+                      "type": "string"
+                    },
+                    "strict": {
+                      "description": "Ask the provider to keep the arguments valid against inputSchema.",
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "inputSchema"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "model",
+              "messages",
+              "maxTokens"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "json": {
+                "description": "The reply parsed, when schema was given and the reply is whole JSON."
+              },
+              "message": {
+                "additionalProperties": false,
+                "description": "The reply as the API gave it: append it to messages for the next turn (it keeps thinking and tool_use blocks).",
+                "properties": {
+                  "content": {
+                    "items": {},
+                    "type": "array"
+                  },
+                  "role": {
+                    "enum": [
+                      "assistant"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "role",
+                  "content"
+                ],
+                "type": "object"
+              },
+              "refusalCategory": {
+                "description": "stop_details.category, when stopReason is refusal and the API names one.",
+                "type": "string"
+              },
+              "stopReason": {
+                "description": "end_turn, tool_use, max_tokens (cut), stop_sequence, refusal, or the provider's own word.",
+                "type": "string"
+              },
+              "text": {
+                "description": "The reply's text.",
+                "type": "string"
+              },
+              "toolCalls": {
+                "description": "The tools the model asked to call, when stopReason is tool_use.",
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "input": {
+                      "description": "The arguments, parsed."
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "input"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "usage": {
+                "additionalProperties": false,
+                "properties": {
+                  "cacheRead": {
+                    "description": "Input tokens read from the cache.",
+                    "type": "integer"
+                  },
+                  "cacheWrite": {
+                    "description": "Input tokens written to the cache.",
+                    "type": "integer"
+                  },
+                  "input": {
+                    "description": "Input tokens, cached ones included.",
+                    "type": "integer"
+                  },
+                  "output": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "input",
+                  "output"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "text",
+              "stopReason",
+              "message",
+              "usage"
+            ],
+            "type": "object"
+          }
         }
       ],
       "path": "connectors/ai/anthropic",
-      "version": "0.2.0"
+      "version": "0.3.0"
+    },
+    {
+      "category": "ai",
+      "connections": {
+        "azure-openai": {
+          "fields": {
+            "apiKey": "The resource's key (secret). Sent only in the api-key header.",
+            "apiVersion": "Optional. The api-version query value; default 2025-04-01-preview.",
+            "endpoint": "The resource's endpoint, e.g. https://my-resource.openai.azure.com (also where tests point the fake)."
+          },
+          "provider": "azure-openai"
+        }
+      },
+      "dependencies": {},
+      "description": "Chat (tools, structured output) and embeddings on your Azure OpenAI deployments, as llm/chat@1 and llm/embed@1.",
+      "keywords": [
+        "azure",
+        "openai",
+        "azure-openai",
+        "gpt",
+        "llm",
+        "ai",
+        "chat",
+        "embeddings",
+        "tools",
+        "structured-output"
+      ],
+      "name": "azure-openai",
+      "nodes": [
+        {
+          "connections": {
+            "azure-openai": {
+              "provider": "azure-openai"
+            }
+          },
+          "description": "One Azure OpenAI Chat Completions call (POST {endpoint}/openai/deployments/{deployment}/chat/completions?api-version=..., header api-key). model is the deployment name (deployment overrides it). Tools come back as toolCalls; schema becomes a strict json_schema response_format and the parsed reply comes back as json. A reply cut by maxTokens (stopReason max_tokens) or withheld by the content filter (stopReason refusal) is an answer; a prompt the content filter blocks is provider_rejected. The key comes from the azure-openai connection (endpoint, apiKey, optional apiVersion).",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "azure-openai/chat@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "apiVersion": {
+                "description": "The api-version query value; default the connection's apiVersion, else 2025-04-01-preview.",
+                "type": "string"
+              },
+              "deployment": {
+                "description": "The deployment to call when it differs from model.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxTokens": {
+                "description": "The most tokens the reply may use.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "messages": {
+                "description": "The conversation. Portable form: {role, content}; an assistant turn with toolCalls; a {role: tool, toolCallId, content} answer per call.",
+                "items": {
+                  "properties": {
+                    "content": {
+                      "description": "A string, or the API's list of content parts."
+                    },
+                    "isError": {
+                      "description": "On a tool message: the tool failed.",
+                      "type": "boolean"
+                    },
+                    "role": {
+                      "enum": [
+                        "system",
+                        "user",
+                        "assistant",
+                        "tool"
+                      ],
+                      "type": "string"
+                    },
+                    "toolCallId": {
+                      "description": "On a tool message: the id of the call it answers.",
+                      "type": "string"
+                    },
+                    "toolCalls": {
+                      "description": "On an assistant message: the tool calls it made (a previous answer's toolCalls).",
+                      "items": {
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "input": {},
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "role"
+                  ],
+                  "type": "object"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "model": {
+                "description": "The deployment name on your Azure OpenAI resource; no default.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "schema": {
+                "description": "A JSON Schema the reply must fit; the parsed reply comes back as json.",
+                "type": "object"
+              },
+              "schemaName": {
+                "description": "The json_schema name (default output).",
+                "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+                "type": "string"
+              },
+              "system": {
+                "description": "The system prompt.",
+                "type": "string"
+              },
+              "temperature": {
+                "maximum": 2,
+                "minimum": 0,
+                "type": "number"
+              },
+              "timeoutMs": {
+                "description": "Give up after this long (default 300000): timeout.",
+                "maximum": 900000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "toolChoice": {
+                "description": "auto (default), none, required (call some tool), or {name} (call that tool).",
+                "oneOf": [
+                  {
+                    "enum": [
+                      "auto",
+                      "none",
+                      "required"
+                    ],
+                    "type": "string"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "name"
+                    ],
+                    "type": "object"
+                  }
+                ]
+              },
+              "tools": {
+                "description": "Tools the model may call: {name, description?, inputSchema, strict?} (other fields, such as an MCP tool's title or annotations, are ignored). A call comes back in toolCalls (stopReason tool_use).",
+                "items": {
+                  "properties": {
+                    "description": {
+                      "type": "string"
+                    },
+                    "inputSchema": {
+                      "description": "The JSON Schema of its arguments.",
+                      "type": "object"
+                    },
+                    "name": {
+                      "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+                      "type": "string"
+                    },
+                    "strict": {
+                      "description": "Ask the provider to keep the arguments valid against inputSchema.",
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "inputSchema"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "model",
+              "messages"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "json": {
+                "description": "The reply parsed, when schema was given and the reply is whole JSON."
+              },
+              "message": {
+                "additionalProperties": false,
+                "description": "The reply as a message to append to messages for the next turn.",
+                "properties": {
+                  "content": {
+                    "type": "string"
+                  },
+                  "role": {
+                    "enum": [
+                      "assistant"
+                    ],
+                    "type": "string"
+                  },
+                  "toolCalls": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "input": {
+                          "description": "The arguments, parsed."
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "input"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "role",
+                  "content"
+                ],
+                "type": "object"
+              },
+              "refusal": {
+                "description": "The model's refusal message, when it declined.",
+                "type": "string"
+              },
+              "stopReason": {
+                "description": "end_turn, tool_use, max_tokens (cut), stop_sequence, refusal, or the provider's own word.",
+                "type": "string"
+              },
+              "text": {
+                "description": "The reply's text.",
+                "type": "string"
+              },
+              "toolCalls": {
+                "description": "The tools the model asked to call, when stopReason is tool_use.",
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "input": {
+                      "description": "The arguments, parsed."
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "input"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "usage": {
+                "additionalProperties": false,
+                "properties": {
+                  "input": {
+                    "description": "Input tokens, cached ones included.",
+                    "type": "integer"
+                  },
+                  "output": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "input",
+                  "output"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "text",
+              "stopReason",
+              "message",
+              "usage"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "azure-openai": {
+              "provider": "azure-openai"
+            }
+          },
+          "description": "Azure OpenAI Embeddings (POST {endpoint}/openai/deployments/{deployment}/embeddings?api-version=..., header api-key) for a list of texts. model is the deployment name (deployment overrides it). Answers one vector per text, in input order. The key comes from the azure-openai connection (endpoint, apiKey, optional apiVersion).",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "azure-openai/embed@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "apiVersion": {
+                "description": "The api-version query value; default the connection's apiVersion, else 2025-04-01-preview.",
+                "type": "string"
+              },
+              "deployment": {
+                "description": "The deployment to call when it differs from model.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "dimensions": {
+                "description": "Shorter vectors (text-embedding-3 models only).",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "inputs": {
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 2048,
+                "minItems": 1,
+                "type": "array"
+              },
+              "model": {
+                "description": "The embedding deployment name; no default.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "timeoutMs": {
+                "description": "Give up after this long (default 60000): timeout.",
+                "maximum": 600000,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "model",
+              "inputs"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "usage": {
+                "additionalProperties": false,
+                "properties": {
+                  "input": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "input"
+                ],
+                "type": "object"
+              },
+              "vectors": {
+                "description": "One vector per text, in input order.",
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "vectors",
+              "usage"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/ai/azure-openai",
+      "version": "0.1.0"
     },
     {
       "category": "ai",
@@ -444,6 +1282,214 @@
     {
       "category": "ai",
       "connections": {
+        "mcp": {
+          "fields": {
+            "token": "Optional (secret). Sent as Authorization: Bearer <token>.",
+            "url": "The server's Streamable HTTP endpoint, e.g. https://mcp.example.com/mcp."
+          },
+          "provider": "mcp"
+        }
+      },
+      "dependencies": {},
+      "description": "A Model Context Protocol client over Streamable HTTP: list a remote MCP server's tools and call one, so a workflow (or a model through llm/chat@1 tools) can use any MCP server.",
+      "keywords": [
+        "mcp",
+        "model-context-protocol",
+        "tools",
+        "agent",
+        "llm",
+        "ai",
+        "json-rpc",
+        "streamable-http"
+      ],
+      "name": "mcp",
+      "nodes": [
+        {
+          "connections": {
+            "mcp": {
+              "provider": "mcp"
+            }
+          },
+          "description": "Calls one tool on an MCP server over Streamable HTTP (initialize, notifications/initialized, tools/call, then the session is closed). A tool that fails answers isError true with its content (an answer, not an error); a JSON-RPC error is invalid_input, or not_found for an unknown tool. MCP takes no idempotency key: a step that has started before calls nothing and answers status maybe_called, unless repeatable says the tool is safe to call twice. The server comes from the mcp connection (url; optional token, sent as Bearer).",
+          "effects": [
+            "mcp.call"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "mcp/call-tool@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "arguments": {
+                "description": "The tool's arguments (its inputSchema).",
+                "type": "object"
+              },
+              "name": {
+                "description": "The tool's name, as mcp/list-tools@1 gives it.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "repeatable": {
+                "description": "The tool is safe to call again (read-only or idempotent): a restarted step calls it again instead of answering maybe_called.",
+                "type": "boolean"
+              },
+              "timeoutMs": {
+                "description": "One budget for the whole exchange (default 60000): timeout.",
+                "maximum": 600000,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "content": {
+                "description": "The tool's content blocks (text, image, audio, resource_link, resource) as the server gave them.",
+                "items": {},
+                "type": "array"
+              },
+              "isError": {
+                "description": "The tool ran and failed: content says why.",
+                "type": "boolean"
+              },
+              "status": {
+                "enum": [
+                  "called",
+                  "maybe_called"
+                ],
+                "type": "string"
+              },
+              "structuredContent": {
+                "description": "The tool's structured result, when it gives one."
+              },
+              "text": {
+                "description": "The text blocks of content, joined by newlines.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "isError",
+              "text",
+              "content"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "mcp": {
+              "provider": "mcp"
+            }
+          },
+          "description": "Lists the tools an MCP server offers, over Streamable HTTP (JSON-RPC 2.0 by POST: initialize, notifications/initialized, tools/list for every page, then the session is closed). Each tool's {name, description, inputSchema} is the shape llm/chat@1 nodes take in tools. The server comes from the mcp connection (url; optional token, sent as Bearer).",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "mcp/list-tools@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "timeoutMs": {
+                "description": "One budget for the whole exchange (default 60000): timeout.",
+                "maximum": 600000,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "protocolVersion": {
+                "description": "The MCP version the server agreed to.",
+                "type": "string"
+              },
+              "server": {
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "version": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "version"
+                ],
+                "type": "object"
+              },
+              "tools": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "annotations": {
+                      "description": "The server's hints: readOnlyHint, destructiveHint, idempotentHint, openWorldHint."
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "inputSchema": {
+                      "description": "The JSON Schema of its arguments."
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "outputSchema": {
+                      "description": "The JSON Schema of its structuredContent, when the server gives one."
+                    },
+                    "title": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "inputSchema"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "tools",
+              "server",
+              "protocolVersion"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/ai/mcp",
+      "version": "0.1.0"
+    },
+    {
+      "category": "ai",
+      "connections": {
         "openai": {
           "fields": {
             "apiBase": "Optional. Base URL up to /v1; default https://api.openai.com/v1. Point it at an OpenAI-compatible provider.",
@@ -723,6 +1769,331 @@
       ],
       "path": "connectors/ai/openai",
       "version": "0.2.0"
+    },
+    {
+      "category": "ai",
+      "connections": {
+        "openrouter": {
+          "fields": {
+            "apiBase": "Optional. Base URL; default https://openrouter.ai/api/v1.",
+            "apiKey": "The OpenRouter API key (secret). Sent only as a Bearer token.",
+            "referer": "Optional. Your site's URL, sent as HTTP-Referer for OpenRouter's app rankings.",
+            "title": "Optional. Your app's name, sent as X-Title."
+          },
+          "provider": "openrouter"
+        }
+      },
+      "dependencies": {},
+      "description": "Chat with any model OpenRouter routes (Claude, GPT, Llama, Gemini, ...) through one key, as llm/chat@1 with tools and structured output.",
+      "keywords": [
+        "openrouter",
+        "llm",
+        "ai",
+        "chat",
+        "router",
+        "models",
+        "tools",
+        "structured-output",
+        "fallback"
+      ],
+      "name": "openrouter",
+      "nodes": [
+        {
+          "connections": {
+            "openrouter": {
+              "provider": "openrouter"
+            }
+          },
+          "description": "One OpenRouter Chat Completions call (POST {apiBase}/chat/completions, default https://openrouter.ai/api/v1): any model OpenRouter routes (anthropic/claude-opus-5-5, openai/..., meta-llama/...). Tools come back as toolCalls; schema becomes a strict json_schema response_format and the parsed reply comes back as json. Out of credits is quota_exceeded, a moderation block provider_rejected. The key comes from the openrouter connection (apiKey; optional apiBase, referer, title).",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "openrouter/chat@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "maxTokens": {
+                "description": "The most tokens the reply may use.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "messages": {
+                "description": "The conversation. Portable form: {role, content}; an assistant turn with toolCalls; a {role: tool, toolCallId, content} answer per call.",
+                "items": {
+                  "properties": {
+                    "content": {
+                      "description": "A string, or the API's list of content parts."
+                    },
+                    "isError": {
+                      "description": "On a tool message: the tool failed.",
+                      "type": "boolean"
+                    },
+                    "role": {
+                      "enum": [
+                        "system",
+                        "user",
+                        "assistant",
+                        "tool"
+                      ],
+                      "type": "string"
+                    },
+                    "toolCallId": {
+                      "description": "On a tool message: the id of the call it answers.",
+                      "type": "string"
+                    },
+                    "toolCalls": {
+                      "description": "On an assistant message: the tool calls it made (a previous answer's toolCalls).",
+                      "items": {
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "input": {},
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "role"
+                  ],
+                  "type": "object"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "model": {
+                "description": "An OpenRouter model id (vendor/model); no default.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "models": {
+                "description": "Fallback models OpenRouter tries in order when model fails.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "schema": {
+                "description": "A JSON Schema the reply must fit; the parsed reply comes back as json.",
+                "type": "object"
+              },
+              "schemaName": {
+                "description": "The json_schema name (default output).",
+                "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+                "type": "string"
+              },
+              "system": {
+                "description": "The system prompt.",
+                "type": "string"
+              },
+              "temperature": {
+                "maximum": 2,
+                "minimum": 0,
+                "type": "number"
+              },
+              "timeoutMs": {
+                "description": "Give up after this long (default 300000): timeout.",
+                "maximum": 900000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "toolChoice": {
+                "description": "auto (default), none, required (call some tool), or {name} (call that tool).",
+                "oneOf": [
+                  {
+                    "enum": [
+                      "auto",
+                      "none",
+                      "required"
+                    ],
+                    "type": "string"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "name"
+                    ],
+                    "type": "object"
+                  }
+                ]
+              },
+              "tools": {
+                "description": "Tools the model may call: {name, description?, inputSchema, strict?} (other fields, such as an MCP tool's title or annotations, are ignored). A call comes back in toolCalls (stopReason tool_use).",
+                "items": {
+                  "properties": {
+                    "description": {
+                      "type": "string"
+                    },
+                    "inputSchema": {
+                      "description": "The JSON Schema of its arguments.",
+                      "type": "object"
+                    },
+                    "name": {
+                      "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+                      "type": "string"
+                    },
+                    "strict": {
+                      "description": "Ask the provider to keep the arguments valid against inputSchema.",
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "inputSchema"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "model",
+              "messages"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "json": {
+                "description": "The reply parsed, when schema was given and the reply is whole JSON."
+              },
+              "message": {
+                "additionalProperties": false,
+                "description": "The reply as a message to append to messages for the next turn.",
+                "properties": {
+                  "content": {
+                    "type": "string"
+                  },
+                  "role": {
+                    "enum": [
+                      "assistant"
+                    ],
+                    "type": "string"
+                  },
+                  "toolCalls": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "input": {
+                          "description": "The arguments, parsed."
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "input"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "role",
+                  "content"
+                ],
+                "type": "object"
+              },
+              "model": {
+                "description": "The model that answered (a fallback, or the one OpenRouter picked).",
+                "type": "string"
+              },
+              "refusal": {
+                "description": "The model's refusal message, when it declined.",
+                "type": "string"
+              },
+              "stopReason": {
+                "description": "end_turn, tool_use, max_tokens (cut), stop_sequence, refusal, or the provider's own word.",
+                "type": "string"
+              },
+              "text": {
+                "description": "The reply's text.",
+                "type": "string"
+              },
+              "toolCalls": {
+                "description": "The tools the model asked to call, when stopReason is tool_use.",
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "input": {
+                      "description": "The arguments, parsed."
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "input"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "usage": {
+                "additionalProperties": false,
+                "properties": {
+                  "input": {
+                    "description": "Input tokens, cached ones included.",
+                    "type": "integer"
+                  },
+                  "output": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "input",
+                  "output"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "text",
+              "stopReason",
+              "message",
+              "usage"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/ai/openrouter",
+      "version": "0.1.0"
     },
     {
       "category": "communication",
@@ -5291,6 +6662,267 @@
       "version": "0.2.0"
     },
     {
+      "category": "documents",
+      "connections": {
+        "gotenberg": {
+          "fields": {
+            "password": "Optional. Basic-auth password (secret).",
+            "url": "The Gotenberg service's base URL, e.g. http://gotenberg:3000 (self-hosted; it plays the part of apiBase).",
+            "username": "Optional. Basic-auth user, when Gotenberg runs with --api-enable-basic-auth."
+          },
+          "provider": "gotenberg"
+        }
+      },
+      "dependencies": {},
+      "description": "HTML to PDF with a self-hosted Gotenberg (Chromium): invoices, reports and contracts designed in HTML and CSS.",
+      "keywords": [
+        "gotenberg",
+        "pdf",
+        "html",
+        "chromium",
+        "document",
+        "render",
+        "convert",
+        "invoice",
+        "report"
+      ],
+      "name": "gotenberg",
+      "nodes": [
+        {
+          "connections": {
+            "gotenberg": {
+              "provider": "gotenberg"
+            }
+          },
+          "description": "Renders an HTML page to PDF with a self-hosted Gotenberg (Chromium): POST /forms/chromium/convert/html with html as index.html, optional headerHtml/footerHtml and assets (images, CSS, fonts the page links to by file name). Paper as a preset (A4, Letter, ...) or paperWidth/paperHeight, margins (a number is inches, or a string with in, mm, cm, pt or px), landscape, printBackground, scale, pageRanges, waitDelay. The url and an optional basic-auth username/password come from the gotenberg connection. Answers the PDF as contentBase64 with its size in bytes and pageCount. The conversion changes nothing outside its answer, so a timeout is retried.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout",
+            "gotenberg_too_large"
+          ],
+          "id": "gotenberg/html-to-pdf@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "assets": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "contentBase64": {
+                      "maxLength": 6990508,
+                      "type": "string"
+                    },
+                    "contentType": {
+                      "type": "string"
+                    },
+                    "filename": {
+                      "description": "The name the page links to (<img src=\"logo.png\">), no path.",
+                      "maxLength": 200,
+                      "minLength": 1,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "filename",
+                    "contentBase64"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              "emulatedMediaType": {
+                "enum": [
+                  "print",
+                  "screen"
+                ],
+                "type": "string"
+              },
+              "footerHtml": {
+                "description": "A full HTML document repeated at the bottom of every page.",
+                "maxLength": 1048576,
+                "type": "string"
+              },
+              "headerHtml": {
+                "description": "A full HTML document repeated at the top of every page (Chromium's header template: pageNumber and totalPages classes).",
+                "maxLength": 1048576,
+                "type": "string"
+              },
+              "html": {
+                "description": "The page, sent as index.html.",
+                "maxLength": 5242880,
+                "minLength": 1,
+                "type": "string"
+              },
+              "landscape": {
+                "type": "boolean"
+              },
+              "marginBottom": {
+                "oneOf": [
+                  {
+                    "description": "Inches.",
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  {
+                    "description": "A length with its unit: 210mm, 1cm, 0.5in.",
+                    "pattern": "^\\d+(\\.\\d+)?(in|mm|cm|pt|px)?$",
+                    "type": "string"
+                  }
+                ]
+              },
+              "marginLeft": {
+                "oneOf": [
+                  {
+                    "description": "Inches.",
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  {
+                    "description": "A length with its unit: 210mm, 1cm, 0.5in.",
+                    "pattern": "^\\d+(\\.\\d+)?(in|mm|cm|pt|px)?$",
+                    "type": "string"
+                  }
+                ]
+              },
+              "marginRight": {
+                "oneOf": [
+                  {
+                    "description": "Inches.",
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  {
+                    "description": "A length with its unit: 210mm, 1cm, 0.5in.",
+                    "pattern": "^\\d+(\\.\\d+)?(in|mm|cm|pt|px)?$",
+                    "type": "string"
+                  }
+                ]
+              },
+              "marginTop": {
+                "oneOf": [
+                  {
+                    "description": "Inches.",
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  {
+                    "description": "A length with its unit: 210mm, 1cm, 0.5in.",
+                    "pattern": "^\\d+(\\.\\d+)?(in|mm|cm|pt|px)?$",
+                    "type": "string"
+                  }
+                ]
+              },
+              "pageRanges": {
+                "description": "Pages to keep, e.g. 1-5, 8.",
+                "pattern": "^\\s*\\d+(\\s*-\\s*\\d+)?(\\s*,\\s*\\d+(\\s*-\\s*\\d+)?)*\\s*$",
+                "type": "string"
+              },
+              "paper": {
+                "description": "A paper size; paperWidth/paperHeight win when given. Gotenberg's default is Letter.",
+                "enum": [
+                  "A3",
+                  "A4",
+                  "A5",
+                  "Letter",
+                  "Legal",
+                  "Tabloid"
+                ],
+                "type": "string"
+              },
+              "paperHeight": {
+                "oneOf": [
+                  {
+                    "description": "Inches.",
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  {
+                    "description": "A length with its unit: 210mm, 1cm, 0.5in.",
+                    "pattern": "^\\d+(\\.\\d+)?(in|mm|cm|pt|px)?$",
+                    "type": "string"
+                  }
+                ]
+              },
+              "paperWidth": {
+                "oneOf": [
+                  {
+                    "description": "Inches.",
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  {
+                    "description": "A length with its unit: 210mm, 1cm, 0.5in.",
+                    "pattern": "^\\d+(\\.\\d+)?(in|mm|cm|pt|px)?$",
+                    "type": "string"
+                  }
+                ]
+              },
+              "preferCssPageSize": {
+                "description": "The page's CSS @page size wins over paper.",
+                "type": "boolean"
+              },
+              "printBackground": {
+                "description": "Print background colors and images (off by default, as in Chrome's print).",
+                "type": "boolean"
+              },
+              "scale": {
+                "maximum": 2,
+                "minimum": 0.1,
+                "type": "number"
+              },
+              "waitDelay": {
+                "description": "Wait before printing, for scripts that draw the page: 500ms, 2s.",
+                "pattern": "^\\d+(\\.\\d+)?(ms|s)$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "html"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "contentBase64": {
+                "description": "The PDF.",
+                "maxLength": 6990508,
+                "type": "string"
+              },
+              "pageCount": {
+                "description": "When the PDF's page tree can be read (always, for Chromium's PDFs).",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "size": {
+                "description": "The PDF's size in bytes.",
+                "type": "integer"
+              },
+              "trace": {
+                "description": "Gotenberg-Trace: the id Gotenberg logged the conversion under.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "contentBase64",
+              "size"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/documents/gotenberg",
+      "version": "0.1.0"
+    },
+    {
       "category": "identity",
       "connections": {
         "github-oauth": {
@@ -6211,267 +7843,6 @@
         }
       ],
       "path": "connectors/observability/sentry",
-      "version": "0.1.0"
-    },
-    {
-      "category": "documents",
-      "connections": {
-        "gotenberg": {
-          "fields": {
-            "password": "Optional. Basic-auth password (secret).",
-            "url": "The Gotenberg service's base URL, e.g. http://gotenberg:3000 (self-hosted; it plays the part of apiBase).",
-            "username": "Optional. Basic-auth user, when Gotenberg runs with --api-enable-basic-auth."
-          },
-          "provider": "gotenberg"
-        }
-      },
-      "dependencies": {},
-      "description": "HTML to PDF with a self-hosted Gotenberg (Chromium): invoices, reports and contracts designed in HTML and CSS.",
-      "keywords": [
-        "gotenberg",
-        "pdf",
-        "html",
-        "chromium",
-        "document",
-        "render",
-        "convert",
-        "invoice",
-        "report"
-      ],
-      "name": "gotenberg",
-      "nodes": [
-        {
-          "connections": {
-            "gotenberg": {
-              "provider": "gotenberg"
-            }
-          },
-          "description": "Renders an HTML page to PDF with a self-hosted Gotenberg (Chromium): POST /forms/chromium/convert/html with html as index.html, optional headerHtml/footerHtml and assets (images, CSS, fonts the page links to by file name). Paper as a preset (A4, Letter, ...) or paperWidth/paperHeight, margins (a number is inches, or a string with in, mm, cm, pt or px), landscape, printBackground, scale, pageRanges, waitDelay. The url and an optional basic-auth username/password come from the gotenberg connection. Answers the PDF as contentBase64 with its size in bytes and pageCount. The conversion changes nothing outside its answer, so a timeout is retried.",
-          "effects": [],
-          "errors": [
-            "invalid_input",
-            "unauthorized",
-            "forbidden",
-            "not_found",
-            "conflict",
-            "rate_limited",
-            "upstream_unavailable",
-            "timeout",
-            "gotenberg_too_large"
-          ],
-          "id": "gotenberg/html-to-pdf@1",
-          "input": {
-            "additionalProperties": false,
-            "properties": {
-              "assets": {
-                "items": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "contentBase64": {
-                      "maxLength": 6990508,
-                      "type": "string"
-                    },
-                    "contentType": {
-                      "type": "string"
-                    },
-                    "filename": {
-                      "description": "The name the page links to (<img src=\"logo.png\">), no path.",
-                      "maxLength": 200,
-                      "minLength": 1,
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "filename",
-                    "contentBase64"
-                  ],
-                  "type": "object"
-                },
-                "maxItems": 50,
-                "type": "array"
-              },
-              "emulatedMediaType": {
-                "enum": [
-                  "print",
-                  "screen"
-                ],
-                "type": "string"
-              },
-              "footerHtml": {
-                "description": "A full HTML document repeated at the bottom of every page.",
-                "maxLength": 1048576,
-                "type": "string"
-              },
-              "headerHtml": {
-                "description": "A full HTML document repeated at the top of every page (Chromium's header template: pageNumber and totalPages classes).",
-                "maxLength": 1048576,
-                "type": "string"
-              },
-              "html": {
-                "description": "The page, sent as index.html.",
-                "maxLength": 5242880,
-                "minLength": 1,
-                "type": "string"
-              },
-              "landscape": {
-                "type": "boolean"
-              },
-              "marginBottom": {
-                "oneOf": [
-                  {
-                    "description": "Inches.",
-                    "minimum": 0,
-                    "type": "number"
-                  },
-                  {
-                    "description": "A length with its unit: 210mm, 1cm, 0.5in.",
-                    "pattern": "^\\d+(\\.\\d+)?(in|mm|cm|pt|px)?$",
-                    "type": "string"
-                  }
-                ]
-              },
-              "marginLeft": {
-                "oneOf": [
-                  {
-                    "description": "Inches.",
-                    "minimum": 0,
-                    "type": "number"
-                  },
-                  {
-                    "description": "A length with its unit: 210mm, 1cm, 0.5in.",
-                    "pattern": "^\\d+(\\.\\d+)?(in|mm|cm|pt|px)?$",
-                    "type": "string"
-                  }
-                ]
-              },
-              "marginRight": {
-                "oneOf": [
-                  {
-                    "description": "Inches.",
-                    "minimum": 0,
-                    "type": "number"
-                  },
-                  {
-                    "description": "A length with its unit: 210mm, 1cm, 0.5in.",
-                    "pattern": "^\\d+(\\.\\d+)?(in|mm|cm|pt|px)?$",
-                    "type": "string"
-                  }
-                ]
-              },
-              "marginTop": {
-                "oneOf": [
-                  {
-                    "description": "Inches.",
-                    "minimum": 0,
-                    "type": "number"
-                  },
-                  {
-                    "description": "A length with its unit: 210mm, 1cm, 0.5in.",
-                    "pattern": "^\\d+(\\.\\d+)?(in|mm|cm|pt|px)?$",
-                    "type": "string"
-                  }
-                ]
-              },
-              "pageRanges": {
-                "description": "Pages to keep, e.g. 1-5, 8.",
-                "pattern": "^\\s*\\d+(\\s*-\\s*\\d+)?(\\s*,\\s*\\d+(\\s*-\\s*\\d+)?)*\\s*$",
-                "type": "string"
-              },
-              "paper": {
-                "description": "A paper size; paperWidth/paperHeight win when given. Gotenberg's default is Letter.",
-                "enum": [
-                  "A3",
-                  "A4",
-                  "A5",
-                  "Letter",
-                  "Legal",
-                  "Tabloid"
-                ],
-                "type": "string"
-              },
-              "paperHeight": {
-                "oneOf": [
-                  {
-                    "description": "Inches.",
-                    "minimum": 0,
-                    "type": "number"
-                  },
-                  {
-                    "description": "A length with its unit: 210mm, 1cm, 0.5in.",
-                    "pattern": "^\\d+(\\.\\d+)?(in|mm|cm|pt|px)?$",
-                    "type": "string"
-                  }
-                ]
-              },
-              "paperWidth": {
-                "oneOf": [
-                  {
-                    "description": "Inches.",
-                    "minimum": 0,
-                    "type": "number"
-                  },
-                  {
-                    "description": "A length with its unit: 210mm, 1cm, 0.5in.",
-                    "pattern": "^\\d+(\\.\\d+)?(in|mm|cm|pt|px)?$",
-                    "type": "string"
-                  }
-                ]
-              },
-              "preferCssPageSize": {
-                "description": "The page's CSS @page size wins over paper.",
-                "type": "boolean"
-              },
-              "printBackground": {
-                "description": "Print background colors and images (off by default, as in Chrome's print).",
-                "type": "boolean"
-              },
-              "scale": {
-                "maximum": 2,
-                "minimum": 0.1,
-                "type": "number"
-              },
-              "waitDelay": {
-                "description": "Wait before printing, for scripts that draw the page: 500ms, 2s.",
-                "pattern": "^\\d+(\\.\\d+)?(ms|s)$",
-                "type": "string"
-              }
-            },
-            "required": [
-              "html"
-            ],
-            "type": "object"
-          },
-          "output": {
-            "additionalProperties": false,
-            "properties": {
-              "contentBase64": {
-                "description": "The PDF.",
-                "maxLength": 6990508,
-                "type": "string"
-              },
-              "pageCount": {
-                "description": "When the PDF's page tree can be read (always, for Chromium's PDFs).",
-                "minimum": 1,
-                "type": "integer"
-              },
-              "size": {
-                "description": "The PDF's size in bytes.",
-                "type": "integer"
-              },
-              "trace": {
-                "description": "Gotenberg-Trace: the id Gotenberg logged the conversion under.",
-                "type": "string"
-              }
-            },
-            "required": [
-              "contentBase64",
-              "size"
-            ],
-            "type": "object"
-          }
-        }
-      ],
-      "path": "connectors/documents/gotenberg",
       "version": "0.1.0"
     },
     {
@@ -8809,6 +10180,355 @@
       "version": "0.2.0"
     },
     {
+      "category": "security",
+      "connections": {
+        "hcaptcha": {
+          "fields": {
+            "apiBase": "Optional. Base URL; default https://api.hcaptcha.com.",
+            "secret": "The account's secret key from the hCaptcha dashboard (secret). Sent only in the request body."
+          },
+          "provider": "hcaptcha"
+        }
+      },
+      "dependencies": {},
+      "description": "Check hCaptcha tokens from forms with siteverify, with the Enterprise risk score (implements captcha/verify@1).",
+      "keywords": [
+        "hcaptcha",
+        "captcha",
+        "bot",
+        "spam",
+        "form",
+        "siteverify",
+        "privacy",
+        "security"
+      ],
+      "name": "hcaptcha",
+      "nodes": [
+        {
+          "connections": {
+            "hcaptcha": {
+              "provider": "hcaptcha"
+            }
+          },
+          "description": "Checks an hCaptcha token from a form with siteverify (POST {apiBase}/siteverify). A refused token is an answer, ok false with hCaptcha's error-codes in reasons; so is an Enterprise risk score over maxScore (score-above-threshold). A wrong secret, or one that is not the sitekey's, is unauthorized. The secret comes from the hcaptcha connection (field secret; optional apiBase).",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "hcaptcha/verify@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "hostname": {
+                "description": "The site's hostname; a token solved elsewhere answers ok false (hostname-mismatch).",
+                "type": "string"
+              },
+              "maxScore": {
+                "description": "Enterprise only: the highest risk score that passes (hCaptcha's score grows with the risk); a higher one answers ok false (score-above-threshold). An answer with no score is not checked.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "remoteIp": {
+                "description": "The visitor's IP (${request.ip}).",
+                "type": "string"
+              },
+              "sitekey": {
+                "description": "The site key the widget used; hCaptcha then checks the token was made for it.",
+                "type": "string"
+              },
+              "token": {
+                "description": "The h-captcha-response the widget put in the form.",
+                "maxLength": 8192,
+                "type": "string"
+              }
+            },
+            "required": [
+              "token"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "challengeTs": {
+                "description": "When the challenge was solved (ISO 8601).",
+                "type": "string"
+              },
+              "hostname": {
+                "type": "string"
+              },
+              "ok": {
+                "type": "boolean"
+              },
+              "provider": {
+                "enum": [
+                  "hcaptcha"
+                ],
+                "type": "string"
+              },
+              "reasons": {
+                "description": "Why ok is false: hCaptcha's error-codes, score-above-threshold, hostname-mismatch. Empty when ok.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "score": {
+                "description": "Enterprise only: the risk score, 0.0 (low risk) to 1.0 (high risk). Note it runs the other way from reCAPTCHA's.",
+                "type": "number"
+              }
+            },
+            "required": [
+              "ok",
+              "provider",
+              "reasons"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/security/hcaptcha",
+      "version": "0.1.0"
+    },
+    {
+      "category": "security",
+      "connections": {
+        "recaptcha": {
+          "fields": {
+            "apiBase": "Optional. Base URL; default https://www.google.com (https://www.recaptcha.net where google.com is blocked).",
+            "secret": "The site's secret key from the reCAPTCHA admin console (secret). Sent only in the request body."
+          },
+          "provider": "recaptcha"
+        }
+      },
+      "dependencies": {},
+      "description": "Check Google reCAPTCHA tokens (v3 score and action, or v2) from forms with siteverify (implements captcha/verify@1).",
+      "keywords": [
+        "recaptcha",
+        "google",
+        "captcha",
+        "bot",
+        "spam",
+        "score",
+        "form",
+        "siteverify",
+        "security"
+      ],
+      "name": "recaptcha",
+      "nodes": [
+        {
+          "connections": {
+            "recaptcha": {
+              "provider": "recaptcha"
+            }
+          },
+          "description": "Checks a Google reCAPTCHA token from a form (v3 with score and action, or v2) with siteverify (POST {apiBase}/recaptcha/api/siteverify). A refused token is an answer, ok false with Google's error-codes in reasons; so is a v3 score under minScore (score-below-threshold) and a token made for another action (action-mismatch). A wrong secret is unauthorized. The secret comes from the recaptcha connection (field secret; optional apiBase).",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "recaptcha/verify@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "description": "The action the v3 token was made for; the same as expectedAction (expectedAction wins when both are set).",
+                "type": "string"
+              },
+              "expectedAction": {
+                "description": "The action the v3 token must carry; another one answers ok false (action-mismatch).",
+                "type": "string"
+              },
+              "hostname": {
+                "description": "The site's hostname; a token solved elsewhere answers ok false (hostname-mismatch).",
+                "type": "string"
+              },
+              "minScore": {
+                "description": "The lowest v3 score that passes (1.0 is very likely a human); a lower one answers ok false (score-below-threshold). A v2 answer has no score and is not checked.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "remoteIp": {
+                "description": "The visitor's IP (${request.ip}).",
+                "type": "string"
+              },
+              "token": {
+                "description": "The g-recaptcha-response (v2) or the token grecaptcha.execute gave (v3).",
+                "maxLength": 4096,
+                "type": "string"
+              }
+            },
+            "required": [
+              "token"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "type": "string"
+              },
+              "challengeTs": {
+                "description": "When the challenge was made (ISO 8601).",
+                "type": "string"
+              },
+              "hostname": {
+                "type": "string"
+              },
+              "ok": {
+                "type": "boolean"
+              },
+              "provider": {
+                "enum": [
+                  "recaptcha"
+                ],
+                "type": "string"
+              },
+              "reasons": {
+                "description": "Why ok is false: Google's error-codes, score-below-threshold, action-mismatch, hostname-mismatch. Empty when ok.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "score": {
+                "description": "v3 only: 0.0 (likely a bot) to 1.0 (likely a human).",
+                "type": "number"
+              }
+            },
+            "required": [
+              "ok",
+              "provider",
+              "reasons"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/security/recaptcha",
+      "version": "0.1.0"
+    },
+    {
+      "category": "security",
+      "connections": {
+        "turnstile": {
+          "fields": {
+            "apiBase": "Optional. Base URL; default https://challenges.cloudflare.com.",
+            "secret": "The widget's secret key from the Cloudflare dashboard (secret). Sent only in the request body."
+          },
+          "provider": "turnstile"
+        }
+      },
+      "dependencies": {},
+      "description": "Check Cloudflare Turnstile captcha tokens from forms with Siteverify (implements captcha/verify@1).",
+      "keywords": [
+        "turnstile",
+        "cloudflare",
+        "captcha",
+        "bot",
+        "spam",
+        "form",
+        "siteverify",
+        "security"
+      ],
+      "name": "turnstile",
+      "nodes": [
+        {
+          "connections": {
+            "turnstile": {
+              "provider": "turnstile"
+            }
+          },
+          "description": "Checks a Cloudflare Turnstile token from a form (POST {apiBase}/turnstile/v0/siteverify). A refused token is an answer, ok false with Turnstile's error-codes in reasons (and action-mismatch or hostname-mismatch when the token was made for another action or site), never an error. A wrong secret is unauthorized. ctx.stepKey goes as Siteverify's idempotency_key, so a retried step gets the same verdict for the same token. The secret comes from the turnstile connection (field secret; optional apiBase).",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "turnstile/verify@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "description": "The action the widget was rendered with; another one answers ok false (action-mismatch).",
+                "type": "string"
+              },
+              "hostname": {
+                "description": "The site's hostname; a token solved elsewhere answers ok false (hostname-mismatch).",
+                "type": "string"
+              },
+              "remoteIp": {
+                "description": "The visitor's IP (${request.ip}).",
+                "type": "string"
+              },
+              "token": {
+                "description": "The cf-turnstile-response the widget put in the form.",
+                "maxLength": 2048,
+                "type": "string"
+              }
+            },
+            "required": [
+              "token"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "type": "string"
+              },
+              "challengeTs": {
+                "description": "When the challenge was solved (ISO 8601).",
+                "type": "string"
+              },
+              "hostname": {
+                "type": "string"
+              },
+              "ok": {
+                "type": "boolean"
+              },
+              "provider": {
+                "enum": [
+                  "turnstile"
+                ],
+                "type": "string"
+              },
+              "reasons": {
+                "description": "Why ok is false: Turnstile's error-codes, action-mismatch, hostname-mismatch. Empty when ok.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "ok",
+              "provider",
+              "reasons"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/security/turnstile",
+      "version": "0.1.0"
+    },
+    {
       "category": "storage",
       "connections": {
         "azure-blob": {
@@ -9433,355 +11153,6 @@
         }
       ],
       "path": "connectors/storage/gcs",
-      "version": "0.1.0"
-    },
-    {
-      "category": "security",
-      "connections": {
-        "hcaptcha": {
-          "fields": {
-            "apiBase": "Optional. Base URL; default https://api.hcaptcha.com.",
-            "secret": "The account's secret key from the hCaptcha dashboard (secret). Sent only in the request body."
-          },
-          "provider": "hcaptcha"
-        }
-      },
-      "dependencies": {},
-      "description": "Check hCaptcha tokens from forms with siteverify, with the Enterprise risk score (implements captcha/verify@1).",
-      "keywords": [
-        "hcaptcha",
-        "captcha",
-        "bot",
-        "spam",
-        "form",
-        "siteverify",
-        "privacy",
-        "security"
-      ],
-      "name": "hcaptcha",
-      "nodes": [
-        {
-          "connections": {
-            "hcaptcha": {
-              "provider": "hcaptcha"
-            }
-          },
-          "description": "Checks an hCaptcha token from a form with siteverify (POST {apiBase}/siteverify). A refused token is an answer, ok false with hCaptcha's error-codes in reasons; so is an Enterprise risk score over maxScore (score-above-threshold). A wrong secret, or one that is not the sitekey's, is unauthorized. The secret comes from the hcaptcha connection (field secret; optional apiBase).",
-          "effects": [],
-          "errors": [
-            "invalid_input",
-            "unauthorized",
-            "rate_limited",
-            "upstream_unavailable",
-            "timeout"
-          ],
-          "id": "hcaptcha/verify@1",
-          "input": {
-            "additionalProperties": false,
-            "properties": {
-              "hostname": {
-                "description": "The site's hostname; a token solved elsewhere answers ok false (hostname-mismatch).",
-                "type": "string"
-              },
-              "maxScore": {
-                "description": "Enterprise only: the highest risk score that passes (hCaptcha's score grows with the risk); a higher one answers ok false (score-above-threshold). An answer with no score is not checked.",
-                "maximum": 1,
-                "minimum": 0,
-                "type": "number"
-              },
-              "remoteIp": {
-                "description": "The visitor's IP (${request.ip}).",
-                "type": "string"
-              },
-              "sitekey": {
-                "description": "The site key the widget used; hCaptcha then checks the token was made for it.",
-                "type": "string"
-              },
-              "token": {
-                "description": "The h-captcha-response the widget put in the form.",
-                "maxLength": 8192,
-                "type": "string"
-              }
-            },
-            "required": [
-              "token"
-            ],
-            "type": "object"
-          },
-          "output": {
-            "additionalProperties": false,
-            "properties": {
-              "challengeTs": {
-                "description": "When the challenge was solved (ISO 8601).",
-                "type": "string"
-              },
-              "hostname": {
-                "type": "string"
-              },
-              "ok": {
-                "type": "boolean"
-              },
-              "provider": {
-                "enum": [
-                  "hcaptcha"
-                ],
-                "type": "string"
-              },
-              "reasons": {
-                "description": "Why ok is false: hCaptcha's error-codes, score-above-threshold, hostname-mismatch. Empty when ok.",
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              "score": {
-                "description": "Enterprise only: the risk score, 0.0 (low risk) to 1.0 (high risk). Note it runs the other way from reCAPTCHA's.",
-                "type": "number"
-              }
-            },
-            "required": [
-              "ok",
-              "provider",
-              "reasons"
-            ],
-            "type": "object"
-          }
-        }
-      ],
-      "path": "connectors/security/hcaptcha",
-      "version": "0.1.0"
-    },
-    {
-      "category": "security",
-      "connections": {
-        "recaptcha": {
-          "fields": {
-            "apiBase": "Optional. Base URL; default https://www.google.com (https://www.recaptcha.net where google.com is blocked).",
-            "secret": "The site's secret key from the reCAPTCHA admin console (secret). Sent only in the request body."
-          },
-          "provider": "recaptcha"
-        }
-      },
-      "dependencies": {},
-      "description": "Check Google reCAPTCHA tokens (v3 score and action, or v2) from forms with siteverify (implements captcha/verify@1).",
-      "keywords": [
-        "recaptcha",
-        "google",
-        "captcha",
-        "bot",
-        "spam",
-        "score",
-        "form",
-        "siteverify",
-        "security"
-      ],
-      "name": "recaptcha",
-      "nodes": [
-        {
-          "connections": {
-            "recaptcha": {
-              "provider": "recaptcha"
-            }
-          },
-          "description": "Checks a Google reCAPTCHA token from a form (v3 with score and action, or v2) with siteverify (POST {apiBase}/recaptcha/api/siteverify). A refused token is an answer, ok false with Google's error-codes in reasons; so is a v3 score under minScore (score-below-threshold) and a token made for another action (action-mismatch). A wrong secret is unauthorized. The secret comes from the recaptcha connection (field secret; optional apiBase).",
-          "effects": [],
-          "errors": [
-            "invalid_input",
-            "unauthorized",
-            "rate_limited",
-            "upstream_unavailable",
-            "timeout"
-          ],
-          "id": "recaptcha/verify@1",
-          "input": {
-            "additionalProperties": false,
-            "properties": {
-              "action": {
-                "description": "The action the v3 token was made for; the same as expectedAction (expectedAction wins when both are set).",
-                "type": "string"
-              },
-              "expectedAction": {
-                "description": "The action the v3 token must carry; another one answers ok false (action-mismatch).",
-                "type": "string"
-              },
-              "hostname": {
-                "description": "The site's hostname; a token solved elsewhere answers ok false (hostname-mismatch).",
-                "type": "string"
-              },
-              "minScore": {
-                "description": "The lowest v3 score that passes (1.0 is very likely a human); a lower one answers ok false (score-below-threshold). A v2 answer has no score and is not checked.",
-                "maximum": 1,
-                "minimum": 0,
-                "type": "number"
-              },
-              "remoteIp": {
-                "description": "The visitor's IP (${request.ip}).",
-                "type": "string"
-              },
-              "token": {
-                "description": "The g-recaptcha-response (v2) or the token grecaptcha.execute gave (v3).",
-                "maxLength": 4096,
-                "type": "string"
-              }
-            },
-            "required": [
-              "token"
-            ],
-            "type": "object"
-          },
-          "output": {
-            "additionalProperties": false,
-            "properties": {
-              "action": {
-                "type": "string"
-              },
-              "challengeTs": {
-                "description": "When the challenge was made (ISO 8601).",
-                "type": "string"
-              },
-              "hostname": {
-                "type": "string"
-              },
-              "ok": {
-                "type": "boolean"
-              },
-              "provider": {
-                "enum": [
-                  "recaptcha"
-                ],
-                "type": "string"
-              },
-              "reasons": {
-                "description": "Why ok is false: Google's error-codes, score-below-threshold, action-mismatch, hostname-mismatch. Empty when ok.",
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              "score": {
-                "description": "v3 only: 0.0 (likely a bot) to 1.0 (likely a human).",
-                "type": "number"
-              }
-            },
-            "required": [
-              "ok",
-              "provider",
-              "reasons"
-            ],
-            "type": "object"
-          }
-        }
-      ],
-      "path": "connectors/security/recaptcha",
-      "version": "0.1.0"
-    },
-    {
-      "category": "security",
-      "connections": {
-        "turnstile": {
-          "fields": {
-            "apiBase": "Optional. Base URL; default https://challenges.cloudflare.com.",
-            "secret": "The widget's secret key from the Cloudflare dashboard (secret). Sent only in the request body."
-          },
-          "provider": "turnstile"
-        }
-      },
-      "dependencies": {},
-      "description": "Check Cloudflare Turnstile captcha tokens from forms with Siteverify (implements captcha/verify@1).",
-      "keywords": [
-        "turnstile",
-        "cloudflare",
-        "captcha",
-        "bot",
-        "spam",
-        "form",
-        "siteverify",
-        "security"
-      ],
-      "name": "turnstile",
-      "nodes": [
-        {
-          "connections": {
-            "turnstile": {
-              "provider": "turnstile"
-            }
-          },
-          "description": "Checks a Cloudflare Turnstile token from a form (POST {apiBase}/turnstile/v0/siteverify). A refused token is an answer, ok false with Turnstile's error-codes in reasons (and action-mismatch or hostname-mismatch when the token was made for another action or site), never an error. A wrong secret is unauthorized. ctx.stepKey goes as Siteverify's idempotency_key, so a retried step gets the same verdict for the same token. The secret comes from the turnstile connection (field secret; optional apiBase).",
-          "effects": [],
-          "errors": [
-            "invalid_input",
-            "unauthorized",
-            "rate_limited",
-            "upstream_unavailable",
-            "timeout"
-          ],
-          "id": "turnstile/verify@1",
-          "input": {
-            "additionalProperties": false,
-            "properties": {
-              "action": {
-                "description": "The action the widget was rendered with; another one answers ok false (action-mismatch).",
-                "type": "string"
-              },
-              "hostname": {
-                "description": "The site's hostname; a token solved elsewhere answers ok false (hostname-mismatch).",
-                "type": "string"
-              },
-              "remoteIp": {
-                "description": "The visitor's IP (${request.ip}).",
-                "type": "string"
-              },
-              "token": {
-                "description": "The cf-turnstile-response the widget put in the form.",
-                "maxLength": 2048,
-                "type": "string"
-              }
-            },
-            "required": [
-              "token"
-            ],
-            "type": "object"
-          },
-          "output": {
-            "additionalProperties": false,
-            "properties": {
-              "action": {
-                "type": "string"
-              },
-              "challengeTs": {
-                "description": "When the challenge was solved (ISO 8601).",
-                "type": "string"
-              },
-              "hostname": {
-                "type": "string"
-              },
-              "ok": {
-                "type": "boolean"
-              },
-              "provider": {
-                "enum": [
-                  "turnstile"
-                ],
-                "type": "string"
-              },
-              "reasons": {
-                "description": "Why ok is false: Turnstile's error-codes, action-mismatch, hostname-mismatch. Empty when ok.",
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            },
-            "required": [
-              "ok",
-              "provider",
-              "reasons"
-            ],
-            "type": "object"
-          }
-        }
-      ],
-      "path": "connectors/security/turnstile",
       "version": "0.1.0"
     },
     {

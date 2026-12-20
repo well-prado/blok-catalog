@@ -72,7 +72,7 @@ Counts the input tokens a Claude Messages request would use (POST {apiBase}/v1/m
 - Effects: none
 - Connections: `anthropic`
 - Add: `blokctl node add anthropic/count-tokens@1`
-- Version: 0.1.0 (connector anthropic)
+- Version: 0.3.0 (connector anthropic)
 
 ## anthropic/message@1
 
@@ -84,7 +84,7 @@ One Claude Messages API call (POST {apiBase}/v1/messages, anthropic-version 2026
 - Effects: `network`
 - Connections: `anthropic`
 - Add: `blokctl node add anthropic/message@1`
-- Version: 0.2.0 (connector anthropic)
+- Version: 0.3.0 (connector anthropic)
 
 ## anthropic/message@2
 
@@ -96,7 +96,7 @@ One Claude Messages API call (POST {apiBase}/v1/messages, anthropic-version 2023
 - Effects: none
 - Connections: `anthropic`
 - Add: `blokctl node add anthropic/message@2`
-- Version: 0.1.0 (connector anthropic)
+- Version: 0.3.0 (connector anthropic)
 
 ## azure-openai/chat@1
 
@@ -746,6 +746,18 @@ Checks a GitHub webhook delivery's X-Hub-Signature-256 (HMAC-SHA256 of the raw b
 - Add: `blokctl node add github/verify-webhook@1`
 - Version: 0.2.0 (connector github)
 
+## gotenberg/html-to-pdf@1
+
+Renders an HTML page to PDF with a self-hosted Gotenberg (Chromium): POST /forms/chromium/convert/html with html as index.html, optional headerHtml/footerHtml and assets (images, CSS, fonts the page links to by file name). Paper as a preset (A4, Letter, ...) or paperWidth/paperHeight, margins (a number is inches, or a string with in, mm, cm, pt or px), landscape, printBackground, scale, pageRanges, waitDelay. The url and an optional basic-auth username/password come from the gotenberg connection. Answers the PDF as contentBase64 with its size in bytes and pageCount. The conversion changes nothing outside its answer, so a timeout is retried.
+
+- Input: `assets` array, `emulatedMediaType` string, `footerHtml` string, `headerHtml` string, `html` string (required), `landscape` boolean, `marginBottom` any, `marginLeft` any, `marginRight` any, `marginTop` any, `pageRanges` string, `paper` string, `paperHeight` any, `paperWidth` any, `preferCssPageSize` boolean, `printBackground` boolean, `scale` number, `waitDelay` string
+- Output: `contentBase64` string (required), `pageCount` integer, `size` integer (required), `trace` string
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `rate_limited`, `upstream_unavailable`, `timeout`, `gotenberg_too_large`
+- Effects: none
+- Connections: `gotenberg`
+- Add: `blokctl node add gotenberg/html-to-pdf@1`
+- Version: 0.1.0 (connector gotenberg)
+
 ## github-oauth/authorize-url@1
 
 Makes the URL that sends a user to sign in with GitHub (an OAuth App, or a GitHub App's user authorization), with PKCE S256 and the caller's state. Made here, without a request. With no codeVerifier in the input it makes one and answers it: keep it with the state for github-oauth/exchange-code@1.
@@ -853,18 +865,6 @@ Reports an error to Sentry as one event through the envelope endpoint (POST {api
 - Connections: `sentry`
 - Add: `blokctl node add sentry/capture@1`
 - Version: 0.1.0 (connector sentry)
-
-## gotenberg/html-to-pdf@1
-
-Renders an HTML page to PDF with a self-hosted Gotenberg (Chromium): POST /forms/chromium/convert/html with html as index.html, optional headerHtml/footerHtml and assets (images, CSS, fonts the page links to by file name). Paper as a preset (A4, Letter, ...) or paperWidth/paperHeight, margins (a number is inches, or a string with in, mm, cm, pt or px), landscape, printBackground, scale, pageRanges, waitDelay. The url and an optional basic-auth username/password come from the gotenberg connection. Answers the PDF as contentBase64 with its size in bytes and pageCount. The conversion changes nothing outside its answer, so a timeout is retried.
-
-- Input: `assets` array, `emulatedMediaType` string, `footerHtml` string, `headerHtml` string, `html` string (required), `landscape` boolean, `marginBottom` any, `marginLeft` any, `marginRight` any, `marginTop` any, `pageRanges` string, `paper` string, `paperHeight` any, `paperWidth` any, `preferCssPageSize` boolean, `printBackground` boolean, `scale` number, `waitDelay` string
-- Output: `contentBase64` string (required), `pageCount` integer, `size` integer (required), `trace` string
-- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `rate_limited`, `upstream_unavailable`, `timeout`, `gotenberg_too_large`
-- Effects: none
-- Connections: `gotenberg`
-- Add: `blokctl node add gotenberg/html-to-pdf@1`
-- Version: 0.1.0 (connector gotenberg)
 
 ## asaas/create-charge@1
 
@@ -1118,6 +1118,42 @@ Sets property values of a Notion page, or archives and restores it (PATCH /v1/pa
 - Add: `blokctl node add notion/update-page@1`
 - Version: 0.2.0 (connector notion)
 
+## hcaptcha/verify@1
+
+Checks an hCaptcha token from a form with siteverify (POST {apiBase}/siteverify). A refused token is an answer, ok false with hCaptcha's error-codes in reasons; so is an Enterprise risk score over maxScore (score-above-threshold). A wrong secret, or one that is not the sitekey's, is unauthorized. The secret comes from the hcaptcha connection (field secret; optional apiBase).
+
+- Input: `hostname` string, `maxScore` number, `remoteIp` string, `sitekey` string, `token` string (required)
+- Output: `challengeTs` string, `hostname` string, `ok` boolean (required), `provider` string (required), `reasons` array (required), `score` number
+- Errors: `invalid_input`, `unauthorized`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `hcaptcha`
+- Add: `blokctl node add hcaptcha/verify@1`
+- Version: 0.1.0 (connector hcaptcha)
+
+## recaptcha/verify@1
+
+Checks a Google reCAPTCHA token from a form (v3 with score and action, or v2) with siteverify (POST {apiBase}/recaptcha/api/siteverify). A refused token is an answer, ok false with Google's error-codes in reasons; so is a v3 score under minScore (score-below-threshold) and a token made for another action (action-mismatch). A wrong secret is unauthorized. The secret comes from the recaptcha connection (field secret; optional apiBase).
+
+- Input: `action` string, `expectedAction` string, `hostname` string, `minScore` number, `remoteIp` string, `token` string (required)
+- Output: `action` string, `challengeTs` string, `hostname` string, `ok` boolean (required), `provider` string (required), `reasons` array (required), `score` number
+- Errors: `invalid_input`, `unauthorized`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `recaptcha`
+- Add: `blokctl node add recaptcha/verify@1`
+- Version: 0.1.0 (connector recaptcha)
+
+## turnstile/verify@1
+
+Checks a Cloudflare Turnstile token from a form (POST {apiBase}/turnstile/v0/siteverify). A refused token is an answer, ok false with Turnstile's error-codes in reasons (and action-mismatch or hostname-mismatch when the token was made for another action or site), never an error. A wrong secret is unauthorized. ctx.stepKey goes as Siteverify's idempotency_key, so a retried step gets the same verdict for the same token. The secret comes from the turnstile connection (field secret; optional apiBase).
+
+- Input: `action` string, `hostname` string, `remoteIp` string, `token` string (required)
+- Output: `action` string, `challengeTs` string, `hostname` string, `ok` boolean (required), `provider` string (required), `reasons` array (required)
+- Errors: `invalid_input`, `unauthorized`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `turnstile`
+- Add: `blokctl node add turnstile/verify@1`
+- Version: 0.1.0 (connector turnstile)
+
 ## azure-blob/delete@1
 
 Deletes a blob of the azure-blob connection's container (Delete Blob, its snapshots included). A blob that is not there answers deleted: false, so a replayed step answers without an error.
@@ -1213,42 +1249,6 @@ Uploads an object into the gcs connection's bucket (JSON API, uploadType=media),
 - Connections: `gcs`
 - Add: `blokctl node add gcs/put@1`
 - Version: 0.1.0 (connector gcs)
-
-## hcaptcha/verify@1
-
-Checks an hCaptcha token from a form with siteverify (POST {apiBase}/siteverify). A refused token is an answer, ok false with hCaptcha's error-codes in reasons; so is an Enterprise risk score over maxScore (score-above-threshold). A wrong secret, or one that is not the sitekey's, is unauthorized. The secret comes from the hcaptcha connection (field secret; optional apiBase).
-
-- Input: `hostname` string, `maxScore` number, `remoteIp` string, `sitekey` string, `token` string (required)
-- Output: `challengeTs` string, `hostname` string, `ok` boolean (required), `provider` string (required), `reasons` array (required), `score` number
-- Errors: `invalid_input`, `unauthorized`, `rate_limited`, `upstream_unavailable`, `timeout`
-- Effects: none
-- Connections: `hcaptcha`
-- Add: `blokctl node add hcaptcha/verify@1`
-- Version: 0.1.0 (connector hcaptcha)
-
-## recaptcha/verify@1
-
-Checks a Google reCAPTCHA token from a form (v3 with score and action, or v2) with siteverify (POST {apiBase}/recaptcha/api/siteverify). A refused token is an answer, ok false with Google's error-codes in reasons; so is a v3 score under minScore (score-below-threshold) and a token made for another action (action-mismatch). A wrong secret is unauthorized. The secret comes from the recaptcha connection (field secret; optional apiBase).
-
-- Input: `action` string, `expectedAction` string, `hostname` string, `minScore` number, `remoteIp` string, `token` string (required)
-- Output: `action` string, `challengeTs` string, `hostname` string, `ok` boolean (required), `provider` string (required), `reasons` array (required), `score` number
-- Errors: `invalid_input`, `unauthorized`, `rate_limited`, `upstream_unavailable`, `timeout`
-- Effects: none
-- Connections: `recaptcha`
-- Add: `blokctl node add recaptcha/verify@1`
-- Version: 0.1.0 (connector recaptcha)
-
-## turnstile/verify@1
-
-Checks a Cloudflare Turnstile token from a form (POST {apiBase}/turnstile/v0/siteverify). A refused token is an answer, ok false with Turnstile's error-codes in reasons (and action-mismatch or hostname-mismatch when the token was made for another action or site), never an error. A wrong secret is unauthorized. ctx.stepKey goes as Siteverify's idempotency_key, so a retried step gets the same verdict for the same token. The secret comes from the turnstile connection (field secret; optional apiBase).
-
-- Input: `action` string, `hostname` string, `remoteIp` string, `token` string (required)
-- Output: `action` string, `challengeTs` string, `hostname` string, `ok` boolean (required), `provider` string (required), `reasons` array (required)
-- Errors: `invalid_input`, `unauthorized`, `rate_limited`, `upstream_unavailable`, `timeout`
-- Effects: none
-- Connections: `turnstile`
-- Add: `blokctl node add turnstile/verify@1`
-- Version: 0.1.0 (connector turnstile)
 
 ## s3/delete-object@1
 
