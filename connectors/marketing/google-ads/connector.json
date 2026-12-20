@@ -1,0 +1,27 @@
+{
+  "name": "google-ads",
+  "version": "0.1.0",
+  "category": "marketing",
+  "description": "Report sales to Google Ads from the server as offline click conversions (uploadClickConversions by gclid, gbraid or wbraid, with hashed email/phone), so ad blockers cannot drop them; a resend of the same conversion is answered as a duplicate.",
+  "keywords": ["google-ads", "google", "adwords", "gclid", "conversions", "conversion", "offline-conversions", "enhanced-conversions", "ads", "attribution", "server-side", "tracking", "marketing", "purchase"],
+  "nodes": ["google-ads/upload-conversion@1"],
+  "connections": {
+    "googleAds": {
+      "provider": "google-ads",
+      "fields": {
+        "developerToken": "The Google Ads API developer token (API Center of the manager account) (secret). Sent in the developer-token header.",
+        "customerId": "The Google Ads account the conversion belongs to, with or without dashes.",
+        "loginCustomerId": "Optional. The manager account id, when access to customerId goes through a manager.",
+        "conversionAction": "The conversion action's resource name, customers/<id>/conversionActions/<id> (an upload-clicks action). An input conversionAction wins.",
+        "accessToken": "Optional. A ready OAuth access token (scope adwords); otherwise clientId, clientSecret and refreshToken (secret).",
+        "clientId": "Optional. OAuth client id, used with clientSecret and refreshToken to get access tokens.",
+        "clientSecret": "Optional. OAuth client secret (secret).",
+        "refreshToken": "Optional. OAuth refresh token with the adwords scope (secret).",
+        "apiVersion": "Optional. The Google Ads API version; default v26.",
+        "timeoutMs": "Optional. How long to wait for Google; default 10000.",
+        "apiBase": "Optional. Default https://googleads.googleapis.com; when set, the token endpoint is <apiBase>/token too (default https://oauth2.googleapis.com/token)."
+      }
+    }
+  },
+  "dependencies": {}
+}

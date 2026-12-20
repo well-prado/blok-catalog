@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "GoogleAdsConversion",
+  "description": "Reports a sale of the signed-in caller to Google Ads from the server, by the gclid of the ad click. Ejected as workflows/v1/google-ads-conversion/google-ads-conversion.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/conversions/google-ads",
+      "status": 202,
+      "auth": { "mode": "required" },
+      "rateLimit": { "limit": 60, "per": "1m", "by": "subject" },
+      "errors": {
+        "invalid_input": 400,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 502,
+        "provider_rejected": 422,
+        "quota_exceeded": 503,
+        "rate_limited": 429,
+        "upstream_unavailable": 503,
+        "timeout": 504
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "ads",
+      "node": "google-ads/upload-conversion@1",
+      "inputs": {
+        "event": "purchase",
+        "eventId": "${request.body.orderId}",
+        "valueCents": "${request.body.valueCents}",
+        "currency": "${request.body.currency}",
+        "eventTime": "${request.body.paidAt}",
+        "user": { "email": "${request.body.email}" },
+        "click": { "gclid": "${request.body.gclid}" }
+      },
+      "connect": { "googleAds": "googleAds" }
+    }
+  ],
+  "result": { "accepted": "${ads.accepted}", "status": "${ads.status}", "provider": "${ads.provider}" }
+}

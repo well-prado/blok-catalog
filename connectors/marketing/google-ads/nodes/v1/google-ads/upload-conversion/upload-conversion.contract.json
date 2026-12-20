@@ -1,0 +1,234 @@
+{
+  "id": "google-ads/upload-conversion@1",
+  "implements": "conversion/send@1",
+  "description": "Reports an offline click conversion to Google Ads from the server (REST customers/{customerId}:uploadClickConversions, partialFailure true) by gclid (or gbraid/wbraid), with orderId = eventId and hashed email/phone as enhanced-conversion identifiers. Google refuses a second upload of the same click, conversion time and action (CLICK_CONVERSION_ALREADY_EXISTS), answered here as accepted with status duplicate: with eventTime set, sending twice is safe; without it a replayed step answers maybe_sent instead of sending again. Since 2026-06-15 Google accepts these uploads only from developer tokens that already used them (else forbidden); new integrations go to the Data Manager API. Connection googleAds: developerToken, customerId, loginCustomerId?, conversionAction, and accessToken or clientId + clientSecret + refreshToken; optional apiVersion, apiBase.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "event": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100,
+        "description": "The event: a common name (purchase, lead, sign_up, add_to_cart, begin_checkout, add_payment_info, view_item, search, subscribe, contact) is mapped onto the provider's standard event; any other name is sent as given."
+      },
+      "eventId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "description": "Your id for this conversion (an order id): the provider's dedupe key, also against the browser pixel when the pixel sends the same id."
+      },
+      "valueCents": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0,
+        "description": "The value in integer cents; needs currency."
+      },
+      "currency": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^[A-Z]{3}$",
+        "description": "ISO 4217, e.g. BRL."
+      },
+      "eventTime": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 1000000000,
+        "description": "When it happened, Unix seconds; default now."
+      },
+      "user": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "emailHash": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[A-Fa-f0-9]{64}$",
+            "description": "SHA-256 hex of the normalised email (trimmed, lowercased)."
+          },
+          "phoneHash": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[A-Fa-f0-9]{64}$",
+            "description": "SHA-256 hex of the normalised phone, in the provider's own normal form (see README)."
+          },
+          "ip": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 45
+          },
+          "userAgent": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1000
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 320,
+            "description": "Plain email: normalised and hashed here, never sent in clear."
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 40,
+            "description": "Plain phone with country code: normalised and hashed here, never sent in clear."
+          }
+        },
+        "additionalProperties": false
+      },
+      "click": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "fbclid": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500
+          },
+          "gclid": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500
+          },
+          "ttclid": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500
+          },
+          "gbraid": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500
+          },
+          "wbraid": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500
+          }
+        },
+        "additionalProperties": false
+      },
+      "conversionAction": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^customers/\\d+/conversionActions/\\d+$",
+        "description": "Overrides the connection's conversionAction resource name."
+      },
+      "validateOnly": {
+        "type": [
+          "boolean",
+          "null"
+        ],
+        "description": "Google checks the upload and records nothing."
+      }
+    },
+    "required": [
+      "event",
+      "eventId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "accepted": {
+        "type": "boolean"
+      },
+      "provider": {
+        "type": "string",
+        "const": "google-ads"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "duplicate",
+          "validated",
+          "maybe_sent"
+        ]
+      },
+      "conversionAction": {
+        "type": "string"
+      },
+      "conversionDateTime": {
+        "type": "string"
+      },
+      "jobId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "accepted",
+      "provider",
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "google-ads.conversion"
+  ],
+  "connections": {
+    "googleAds": {
+      "provider": "google-ads"
+    }
+  },
+  "reuse": {
+    "checked": [
+      "http/request@1",
+      "crypto/hash@1",
+      "blokctl node search conversion",
+      "blokctl catalog search google-ads"
+    ],
+    "why": "It also trades an OAuth refresh token for access tokens and caches them. One conversion/send@1 step: it normalises and SHA-256 hashes user data the provider's own way, maps the common event names, maps the provider's error answers (some arrive as HTTP 200) onto the common codes and decides when a resend is safe (dedupe key, else maybe_sent); http/request@1 plus crypto/hash@1 steps cannot do that in one closed contract."
+  }
+}
