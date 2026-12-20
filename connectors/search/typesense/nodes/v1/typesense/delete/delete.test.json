@@ -1,0 +1,22 @@
+{
+  "node": "typesense/delete@1",
+  "connections": { "typesense": { "apiKey": "fake-typesense-key", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    {
+      "name": "an id holding a backtick is invalid_input",
+      "input": { "index": "products", "ids": ["a`b"] },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "no apiKey in the connection is unauthorized",
+      "input": { "index": "products", "ids": ["1"] },
+      "connections": { "typesense": { "apiBase": "http://127.0.0.1:1" } },
+      "expect": { "error": "unauthorized" }
+    },
+    {
+      "name": "nothing listening is upstream_unavailable",
+      "input": { "index": "products", "ids": ["1"] },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

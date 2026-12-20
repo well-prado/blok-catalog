@@ -1,0 +1,124 @@
+{
+  "id": "algolia/search@1",
+  "implements": "search/query@1",
+  "description": "Searches an Algolia index (POST /1/indexes/{index}/query) with a query, filters (Algolia syntax, e.g. brand:acme AND price < 10) and facet counts. Answers the records without Algolia's highlight and ranking extras, total (nbHits) and a cursor for the next page while there is one. Reads only. The app id and key come from the algolia connection (fields appId and apiKey; apiBase optional).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "index": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The index name."
+      },
+      "q": {
+        "type": "string",
+        "description": "The query; empty matches every record."
+      },
+      "filter": {
+        "type": "string",
+        "description": "Algolia filters, e.g. brand:acme AND price < 10."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000,
+        "description": "Hits per page; default 20."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "The cursor a previous search answered, for its next page."
+      },
+      "facets": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Attributes for faceting to count values of."
+      }
+    },
+    "required": [
+      "index"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "hits": {
+        "type": "array",
+        "items": {
+          "description": "A record as stored, with its objectID."
+        }
+      },
+      "total": {
+        "type": "integer",
+        "description": "How many records matched (nbHits)."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Pass it back for the next page; absent on the last."
+      },
+      "facets": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "field": {
+              "type": "string"
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "string"
+                  },
+                  "count": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "value",
+                  "count"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "field",
+            "values"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "hits",
+      "total"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "quota_exceeded",
+    "not_found",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [],
+  "connections": {
+    "algolia": {
+      "provider": "algolia"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "node": "meilisearch/delete@1",
+  "connections": { "meilisearch": { "apiKey": "fake-meili-key", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    {
+      "name": "an index uid Meilisearch refuses is invalid_input",
+      "input": { "index": "bad/name", "ids": ["1"] },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "no apiKey in the connection is unauthorized",
+      "input": { "index": "products", "ids": ["1"] },
+      "connections": { "meilisearch": { "apiBase": "http://127.0.0.1:1" } },
+      "expect": { "error": "unauthorized" }
+    },
+    {
+      "name": "nothing listening is upstream_unavailable",
+      "input": { "index": "products", "ids": ["1"] },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

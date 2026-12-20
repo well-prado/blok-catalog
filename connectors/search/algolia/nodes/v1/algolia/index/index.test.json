@@ -1,0 +1,22 @@
+{
+  "node": "algolia/index@1",
+  "connections": { "algolia": { "appId": "FAKEAPP123", "apiKey": "fake-algolia-key", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    {
+      "name": "a document with neither objectID nor id is invalid_input",
+      "input": { "index": "products", "documents": [{ "title": "no id" }] },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "no apiKey in the connection is unauthorized",
+      "input": { "index": "products", "documents": [{ "objectID": "1", "title": "Red shoes" }] },
+      "connections": { "algolia": { "appId": "FAKEAPP123", "apiBase": "http://127.0.0.1:1" } },
+      "expect": { "error": "unauthorized" }
+    },
+    {
+      "name": "nothing listening is upstream_unavailable",
+      "input": { "index": "products", "documents": [{ "objectID": "1", "title": "Red shoes" }] },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}
