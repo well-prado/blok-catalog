@@ -1,0 +1,29 @@
+{
+  "name": "mailgun",
+  "version": "0.1.0",
+  "category": "communication",
+  "description": "Send transactional e-mail through Mailgun in the US or EU region; implements email/send@1.",
+  "keywords": [
+    "mailgun",
+    "email",
+    "mail",
+    "transactional email",
+    "send email",
+    "notification"
+  ],
+  "nodes": [
+    "mailgun/send-email@1"
+  ],
+  "connections": {
+    "mailgun": {
+      "provider": "mailgun",
+      "fields": {
+        "apiKey": "A Mailgun API key (or domain sending key) (secret).",
+        "domain": "The sending domain, e.g. mg.example.com.",
+        "region": "Optional. us (api.mailgun.net, the default) or eu (api.eu.mailgun.net), where the domain was created.",
+        "apiBase": "Optional. Another base URL; wins over region. The tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

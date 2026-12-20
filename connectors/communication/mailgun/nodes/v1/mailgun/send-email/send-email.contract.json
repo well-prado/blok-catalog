@@ -1,0 +1,143 @@
+{
+  "id": "mailgun/send-email@1",
+  "implements": "email/send@1",
+  "description": "Sends one e-mail through Mailgun (POST /v3/<domain>/messages, multipart form, basic auth api:<key>) in the US (api.mailgun.net) or EU (api.eu.mailgun.net) region the mailgun connection names (apiKey, domain, region?, apiBase?). Mailgun takes no idempotency key, so the node sends only on the step's first start and answers status maybe_sent, without sending, when the step started before.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "to": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 3
+        },
+        "minItems": 1,
+        "maxItems": 50,
+        "description": "Recipients: \"a@example.com\" or \"Name <a@example.com>\"."
+      },
+      "from": {
+        "type": "string",
+        "minLength": 3,
+        "description": "A sender the provider has verified: hello@example.com or \"App <hello@example.com>\"."
+      },
+      "subject": {
+        "type": "string",
+        "minLength": 1
+      },
+      "html": {
+        "type": "string"
+      },
+      "text": {
+        "type": "string",
+        "description": "Plain-text body; give html, text or both."
+      },
+      "replyTo": {
+        "type": "string"
+      },
+      "cc": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 50
+      },
+      "bcc": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 50
+      },
+      "attachments": {
+        "type": "array",
+        "maxItems": 10,
+        "items": {
+          "type": "object",
+          "properties": {
+            "filename": {
+              "type": "string",
+              "minLength": 1
+            },
+            "contentBase64": {
+              "type": "string",
+              "maxLength": 6990508,
+              "description": "The file's bytes in base64 (5 MB of data at most)."
+            },
+            "storageKey": {
+              "type": "string",
+              "description": "Not supported by this node alone: answers invalid_input. Read the file with a storage/* node first and pass contentBase64."
+            },
+            "contentType": {
+              "type": "string",
+              "description": "Default application/octet-stream."
+            }
+          },
+          "required": [
+            "filename"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "tags": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "description": "Sent as Mailgun user variables (v:<key>): key to value."
+      }
+    },
+    "required": [
+      "to",
+      "from",
+      "subject"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ],
+        "description": "maybe_sent: the step started before (a retry or a replay), so it sent nothing this time; the first start may have sent the e-mail."
+      },
+      "id": {
+        "type": "string",
+        "description": "Mailgun's message id, without the angle brackets. Empty when status is maybe_sent."
+      },
+      "provider": {
+        "const": "mailgun"
+      }
+    },
+    "required": [
+      "status",
+      "id",
+      "provider"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "email.send"
+  ],
+  "connections": {
+    "mailgun": {
+      "provider": "mailgun"
+    }
+  }
+}

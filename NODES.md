@@ -122,6 +122,30 @@ Sends an email from the connected Gmail account (Gmail API users.messages.send):
 - Add: `blokctl node add gmail/send@1`
 - Version: 0.2.0 (connector gmail)
 
+## mailgun/send-email@1
+
+Sends one e-mail through Mailgun (POST /v3/<domain>/messages, multipart form, basic auth api:<key>) in the US (api.mailgun.net) or EU (api.eu.mailgun.net) region the mailgun connection names (apiKey, domain, region?, apiBase?). Mailgun takes no idempotency key, so the node sends only on the step's first start and answers status maybe_sent, without sending, when the step started before.
+
+- Input: `attachments` array, `bcc` array, `cc` array, `from` string (required), `html` string, `replyTo` string, `subject` string (required), `tags` object, `text` string, `to` array (required)
+- Output: `id` string (required), `provider` any (required), `status` any (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `email.send`
+- Connections: `mailgun`
+- Add: `blokctl node add mailgun/send-email@1`
+- Version: 0.1.0 (connector mailgun)
+
+## postmark/send-email@1
+
+Sends one e-mail through Postmark (POST /email) with the server token in X-Postmark-Server-Token, on an optional message stream. The token comes from the postmark connection (serverToken, apiBase?). Postmark takes no idempotency key, so the node sends only on the step's first start and answers status maybe_sent, without sending, when the step started before.
+
+- Input: `attachments` array, `bcc` array, `cc` array, `from` string (required), `html` string, `messageStream` string, `replyTo` string, `subject` string (required), `tags` object, `text` string, `to` array (required)
+- Output: `id` string (required), `provider` any (required), `status` any (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `email.send`
+- Connections: `postmark`
+- Add: `blokctl node add postmark/send-email@1`
+- Version: 0.1.0 (connector postmark)
+
 ## resend/send-email@1
 
 Sends an email through the Resend API (POST /emails). The API key comes from the resend connection (field apiKey; optional apiBase). The step's key travels as Resend's Idempotency-Key, so a replayed step gets the first send's id and no second email (Resend keeps keys 24 hours); that is why timeout is retryable here. Errors: invalid_input (400/422, a bad field), unauthorized (missing or invalid API key), forbidden (a restricted key, an unverified sender domain), conflict (the same step key with another email), quota_exceeded (the daily or monthly quota), rate_limited (429), upstream_unavailable (5xx, connection refused), timeout (no answer in time).
@@ -133,6 +157,30 @@ Sends an email through the Resend API (POST /emails). The API key comes from the
 - Connections: `resend`
 - Add: `blokctl node add resend/send-email@1`
 - Version: 0.2.0 (connector resend)
+
+## sendgrid/send-email@1
+
+Sends one e-mail through SendGrid v3 (POST /v3/mail/send); SendGrid answers 202 and the id in the X-Message-Id header. The API key comes from the sendgrid connection (apiKey, apiBase?). SendGrid takes no idempotency key, so the node sends only on the step's first start and answers status maybe_sent, without sending, when the step started before.
+
+- Input: `attachments` array, `bcc` array, `cc` array, `from` string (required), `html` string, `replyTo` string, `subject` string (required), `tags` object, `text` string, `to` array (required)
+- Output: `id` string (required), `provider` any (required), `status` any (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `email.send`
+- Connections: `sendgrid`
+- Add: `blokctl node add sendgrid/send-email@1`
+- Version: 0.1.0 (connector sendgrid)
+
+## ses/send-email@1
+
+Sends one e-mail through Amazon SES v2 (POST /v2/email/outbound-emails), signed with AWS Signature V4 (no SDK). Keys come from the ses connection (accessKeyId, secretAccessKey, region, sessionToken?, apiBase?). SES takes no idempotency key, so the node sends only on the step's first start and answers status maybe_sent, without sending, when the step started before.
+
+- Input: `attachments` array, `bcc` array, `cc` array, `configurationSetName` string, `from` string (required), `html` string, `replyTo` string, `subject` string (required), `tags` object, `text` string, `to` array (required)
+- Output: `id` string (required), `provider` any (required), `status` any (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `email.send`
+- Connections: `ses`
+- Add: `blokctl node add ses/send-email@1`
+- Version: 0.1.0 (connector ses)
 
 ## slack/send-message@1
 

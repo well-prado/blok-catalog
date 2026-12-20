@@ -1,0 +1,28 @@
+{
+  "name": "sendgrid",
+  "version": "0.1.0",
+  "category": "communication",
+  "description": "Send transactional e-mail through the SendGrid v3 Mail Send API; implements email/send@1.",
+  "keywords": [
+    "sendgrid",
+    "twilio sendgrid",
+    "email",
+    "mail",
+    "transactional email",
+    "send email",
+    "notification"
+  ],
+  "nodes": [
+    "sendgrid/send-email@1"
+  ],
+  "connections": {
+    "sendgrid": {
+      "provider": "sendgrid",
+      "fields": {
+        "apiKey": "A SendGrid API key with Mail Send access (secret).",
+        "apiBase": "Optional. Another base URL; default https://api.sendgrid.com (an EU-pinned subuser uses https://api.eu.sendgrid.com). The tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

@@ -1178,6 +1178,343 @@
     {
       "category": "communication",
       "connections": {
+        "mailgun": {
+          "fields": {
+            "apiBase": "Optional. Another base URL; wins over region. The tests point it at the fake.",
+            "apiKey": "A Mailgun API key (or domain sending key) (secret).",
+            "domain": "The sending domain, e.g. mg.example.com.",
+            "region": "Optional. us (api.mailgun.net, the default) or eu (api.eu.mailgun.net), where the domain was created."
+          },
+          "provider": "mailgun"
+        }
+      },
+      "dependencies": {},
+      "description": "Send transactional e-mail through Mailgun in the US or EU region; implements email/send@1.",
+      "keywords": [
+        "mailgun",
+        "email",
+        "mail",
+        "transactional email",
+        "send email",
+        "notification"
+      ],
+      "name": "mailgun",
+      "nodes": [
+        {
+          "connections": {
+            "mailgun": {
+              "provider": "mailgun"
+            }
+          },
+          "description": "Sends one e-mail through Mailgun (POST /v3/<domain>/messages, multipart form, basic auth api:<key>) in the US (api.mailgun.net) or EU (api.eu.mailgun.net) region the mailgun connection names (apiKey, domain, region?, apiBase?). Mailgun takes no idempotency key, so the node sends only on the step's first start and answers status maybe_sent, without sending, when the step started before.",
+          "effects": [
+            "email.send"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "mailgun/send-email@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "attachments": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "contentBase64": {
+                      "description": "The file's bytes in base64 (5 MB of data at most).",
+                      "maxLength": 6990508,
+                      "type": "string"
+                    },
+                    "contentType": {
+                      "description": "Default application/octet-stream.",
+                      "type": "string"
+                    },
+                    "filename": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "storageKey": {
+                      "description": "Not supported by this node alone: answers invalid_input. Read the file with a storage/* node first and pass contentBase64.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "filename"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 10,
+                "type": "array"
+              },
+              "bcc": {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              "cc": {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              "from": {
+                "description": "A sender the provider has verified: hello@example.com or \"App <hello@example.com>\".",
+                "minLength": 3,
+                "type": "string"
+              },
+              "html": {
+                "type": "string"
+              },
+              "replyTo": {
+                "type": "string"
+              },
+              "subject": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "tags": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Sent as Mailgun user variables (v:<key>): key to value.",
+                "type": "object"
+              },
+              "text": {
+                "description": "Plain-text body; give html, text or both.",
+                "type": "string"
+              },
+              "to": {
+                "description": "Recipients: \"a@example.com\" or \"Name <a@example.com>\".",
+                "items": {
+                  "minLength": 3,
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "to",
+              "from",
+              "subject"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "description": "Mailgun's message id, without the angle brackets. Empty when status is maybe_sent.",
+                "type": "string"
+              },
+              "provider": {
+                "const": "mailgun"
+              },
+              "status": {
+                "description": "maybe_sent: the step started before (a retry or a replay), so it sent nothing this time; the first start may have sent the e-mail.",
+                "enum": [
+                  "sent",
+                  "maybe_sent"
+                ]
+              }
+            },
+            "required": [
+              "status",
+              "id",
+              "provider"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/communication/mailgun",
+      "version": "0.1.0"
+    },
+    {
+      "category": "communication",
+      "connections": {
+        "postmark": {
+          "fields": {
+            "apiBase": "Optional. Another base URL; default https://api.postmarkapp.com. The tests point it at the fake.",
+            "serverToken": "A Postmark Server API token (secret)."
+          },
+          "provider": "postmark"
+        }
+      },
+      "dependencies": {},
+      "description": "Send transactional e-mail through Postmark, on an optional message stream; implements email/send@1.",
+      "keywords": [
+        "postmark",
+        "email",
+        "mail",
+        "transactional email",
+        "send email",
+        "message stream",
+        "notification"
+      ],
+      "name": "postmark",
+      "nodes": [
+        {
+          "connections": {
+            "postmark": {
+              "provider": "postmark"
+            }
+          },
+          "description": "Sends one e-mail through Postmark (POST /email) with the server token in X-Postmark-Server-Token, on an optional message stream. The token comes from the postmark connection (serverToken, apiBase?). Postmark takes no idempotency key, so the node sends only on the step's first start and answers status maybe_sent, without sending, when the step started before.",
+          "effects": [
+            "email.send"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "postmark/send-email@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "attachments": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "contentBase64": {
+                      "description": "The file's bytes in base64 (5 MB of data at most).",
+                      "maxLength": 6990508,
+                      "type": "string"
+                    },
+                    "contentType": {
+                      "description": "Default application/octet-stream.",
+                      "type": "string"
+                    },
+                    "filename": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "storageKey": {
+                      "description": "Not supported by this node alone: answers invalid_input. Read the file with a storage/* node first and pass contentBase64.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "filename"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 10,
+                "type": "array"
+              },
+              "bcc": {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              "cc": {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              "from": {
+                "description": "A sender the provider has verified: hello@example.com or \"App <hello@example.com>\".",
+                "minLength": 3,
+                "type": "string"
+              },
+              "html": {
+                "type": "string"
+              },
+              "messageStream": {
+                "description": "The Postmark message stream id; default the server's outbound (transactional) stream.",
+                "type": "string"
+              },
+              "replyTo": {
+                "type": "string"
+              },
+              "subject": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "tags": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Sent as Postmark Metadata: key to value.",
+                "type": "object"
+              },
+              "text": {
+                "description": "Plain-text body; give html, text or both.",
+                "type": "string"
+              },
+              "to": {
+                "description": "Recipients: \"a@example.com\" or \"Name <a@example.com>\".",
+                "items": {
+                  "minLength": 3,
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "to",
+              "from",
+              "subject"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "description": "Postmark's MessageID. Empty when status is maybe_sent.",
+                "type": "string"
+              },
+              "provider": {
+                "const": "postmark"
+              },
+              "status": {
+                "description": "maybe_sent: the step started before (a retry or a replay), so it sent nothing this time; the first start may have sent the e-mail.",
+                "enum": [
+                  "sent",
+                  "maybe_sent"
+                ]
+              }
+            },
+            "required": [
+              "status",
+              "id",
+              "provider"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/communication/postmark",
+      "version": "0.1.0"
+    },
+    {
+      "category": "communication",
+      "connections": {
         "resend": {
           "fields": {
             "apiBase": "Optional. Another base URL for the API; default https://api.resend.com. The tests point it at the fake.",
@@ -1306,6 +1643,346 @@
       ],
       "path": "connectors/communication/resend",
       "version": "0.2.0"
+    },
+    {
+      "category": "communication",
+      "connections": {
+        "sendgrid": {
+          "fields": {
+            "apiBase": "Optional. Another base URL; default https://api.sendgrid.com (an EU-pinned subuser uses https://api.eu.sendgrid.com). The tests point it at the fake.",
+            "apiKey": "A SendGrid API key with Mail Send access (secret)."
+          },
+          "provider": "sendgrid"
+        }
+      },
+      "dependencies": {},
+      "description": "Send transactional e-mail through the SendGrid v3 Mail Send API; implements email/send@1.",
+      "keywords": [
+        "sendgrid",
+        "twilio sendgrid",
+        "email",
+        "mail",
+        "transactional email",
+        "send email",
+        "notification"
+      ],
+      "name": "sendgrid",
+      "nodes": [
+        {
+          "connections": {
+            "sendgrid": {
+              "provider": "sendgrid"
+            }
+          },
+          "description": "Sends one e-mail through SendGrid v3 (POST /v3/mail/send); SendGrid answers 202 and the id in the X-Message-Id header. The API key comes from the sendgrid connection (apiKey, apiBase?). SendGrid takes no idempotency key, so the node sends only on the step's first start and answers status maybe_sent, without sending, when the step started before.",
+          "effects": [
+            "email.send"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "sendgrid/send-email@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "attachments": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "contentBase64": {
+                      "description": "The file's bytes in base64 (5 MB of data at most).",
+                      "maxLength": 6990508,
+                      "type": "string"
+                    },
+                    "contentType": {
+                      "description": "Default application/octet-stream.",
+                      "type": "string"
+                    },
+                    "filename": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "storageKey": {
+                      "description": "Not supported by this node alone: answers invalid_input. Read the file with a storage/* node first and pass contentBase64.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "filename"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 10,
+                "type": "array"
+              },
+              "bcc": {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              "cc": {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              "from": {
+                "description": "A sender the provider has verified: hello@example.com or \"App <hello@example.com>\".",
+                "minLength": 3,
+                "type": "string"
+              },
+              "html": {
+                "type": "string"
+              },
+              "replyTo": {
+                "type": "string"
+              },
+              "subject": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "tags": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Sent as SendGrid custom_args: key to value.",
+                "type": "object"
+              },
+              "text": {
+                "description": "Plain-text body; give html, text or both.",
+                "type": "string"
+              },
+              "to": {
+                "description": "Recipients: \"a@example.com\" or \"Name <a@example.com>\".",
+                "items": {
+                  "minLength": 3,
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "to",
+              "from",
+              "subject"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "description": "SendGrid's X-Message-Id. Empty when status is maybe_sent.",
+                "type": "string"
+              },
+              "provider": {
+                "const": "sendgrid"
+              },
+              "status": {
+                "description": "maybe_sent: the step started before (a retry or a replay), so it sent nothing this time; the first start may have sent the e-mail.",
+                "enum": [
+                  "sent",
+                  "maybe_sent"
+                ]
+              }
+            },
+            "required": [
+              "status",
+              "id",
+              "provider"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/communication/sendgrid",
+      "version": "0.1.0"
+    },
+    {
+      "category": "communication",
+      "connections": {
+        "ses": {
+          "fields": {
+            "accessKeyId": "An IAM access key id allowed ses:SendEmail.",
+            "apiBase": "Optional. Another base URL; default https://email.<region>.amazonaws.com. The tests point it at the fake.",
+            "region": "The SES region, e.g. us-east-1 or sa-east-1.",
+            "secretAccessKey": "Its secret access key (secret).",
+            "sessionToken": "Optional. The session token of temporary credentials (STS) (secret)."
+          },
+          "provider": "aws-ses"
+        }
+      },
+      "dependencies": {},
+      "description": "Send transactional e-mail through Amazon SES v2, signed with AWS Signature V4 (no SDK); implements email/send@1.",
+      "keywords": [
+        "ses",
+        "aws",
+        "amazon ses",
+        "email",
+        "mail",
+        "transactional email",
+        "send email",
+        "notification"
+      ],
+      "name": "ses",
+      "nodes": [
+        {
+          "connections": {
+            "ses": {
+              "provider": "aws-ses"
+            }
+          },
+          "description": "Sends one e-mail through Amazon SES v2 (POST /v2/email/outbound-emails), signed with AWS Signature V4 (no SDK). Keys come from the ses connection (accessKeyId, secretAccessKey, region, sessionToken?, apiBase?). SES takes no idempotency key, so the node sends only on the step's first start and answers status maybe_sent, without sending, when the step started before.",
+          "effects": [
+            "email.send"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "ses/send-email@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "attachments": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "contentBase64": {
+                      "description": "The file's bytes in base64 (5 MB of data at most).",
+                      "maxLength": 6990508,
+                      "type": "string"
+                    },
+                    "contentType": {
+                      "description": "Default application/octet-stream.",
+                      "type": "string"
+                    },
+                    "filename": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "storageKey": {
+                      "description": "Not supported by this node alone: answers invalid_input. Read the file with a storage/* node first and pass contentBase64.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "filename"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 10,
+                "type": "array"
+              },
+              "bcc": {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              "cc": {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              "configurationSetName": {
+                "description": "An SES configuration set for this send (event publishing, IP pool).",
+                "type": "string"
+              },
+              "from": {
+                "description": "A sender the provider has verified: hello@example.com or \"App <hello@example.com>\".",
+                "minLength": 3,
+                "type": "string"
+              },
+              "html": {
+                "type": "string"
+              },
+              "replyTo": {
+                "type": "string"
+              },
+              "subject": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "tags": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Message tags (SES EmailTags): name to value, ASCII letters, digits, _ and - only.",
+                "type": "object"
+              },
+              "text": {
+                "description": "Plain-text body; give html, text or both.",
+                "type": "string"
+              },
+              "to": {
+                "description": "Recipients: \"a@example.com\" or \"Name <a@example.com>\".",
+                "items": {
+                  "minLength": 3,
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "to",
+              "from",
+              "subject"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "description": "SES's MessageId. Empty when status is maybe_sent.",
+                "type": "string"
+              },
+              "provider": {
+                "const": "ses"
+              },
+              "status": {
+                "description": "maybe_sent: the step started before (a retry or a replay), so it sent nothing this time; the first start may have sent the e-mail.",
+                "enum": [
+                  "sent",
+                  "maybe_sent"
+                ]
+              }
+            },
+            "required": [
+              "status",
+              "id",
+              "provider"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/communication/ses",
+      "version": "0.1.0"
     },
     {
       "category": "communication",
