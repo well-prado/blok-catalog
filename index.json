@@ -28912,6 +28912,52 @@
       "version": "1.0.0"
     },
     {
+      "blocks": [
+        "@blok/auth"
+      ],
+      "connectors": [
+        "oidc"
+      ],
+      "description": "Sign in with Google (or any OpenID Connect provider) by the authorization code flow with PKCE: oidc/authorize-url@1 and oidc/exchange-code@1, state, nonce and verifier kept in the database and spent once with once/claim@1, the user found or made by the provider account or its verified e-mail, and an @blok/auth session (access token and refresh token) set as cookies.",
+      "files": [
+        "migrations/oidc_logins.sql",
+        "queries/login-google/flow-save.sql",
+        "queries/login-google/flow-spend.sql",
+        "queries/login-google/flow.sql",
+        "queries/login-google/link.sql",
+        "queries/login-google/session.sql",
+        "queries/login-google/user-one.sql",
+        "queries/login-google/user.sql",
+        "workflows/v1/login-google/callback/callback.json",
+        "workflows/v1/login-google/renew/renew.json",
+        "workflows/v1/login-google/start/start.json"
+      ],
+      "keywords": [
+        "login",
+        "signin",
+        "sso",
+        "google",
+        "oidc",
+        "openid",
+        "oauth",
+        "pkce",
+        "social login",
+        "microsoft",
+        "apple",
+        "keycloak",
+        "auth",
+        "session"
+      ],
+      "name": "login-with-google",
+      "path": "recipes/login-with-google",
+      "setup": [
+        "blokctl connection add oidc --name google --field preset=google --field clientId=<id> --field clientSecret=<secret>",
+        "In Google Cloud, add https://<your host>/auth/google/callback to the OAuth client's authorized redirect URIs, and set BLOK_PUBLIC_URL=https://<your host>",
+        "blokctl serve signs the session with BLOK_JWT_SECRET (its jwt connection); under blokctl dev set BLOK_JWT_SECRET and blokctl connection add jwt --name jwt --field secret=<the same value>"
+      ],
+      "version": "1.0.0"
+    },
+    {
       "blocks": [],
       "connectors": [
         "asaas"
