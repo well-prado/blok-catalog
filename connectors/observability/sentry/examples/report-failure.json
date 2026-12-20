@@ -1,0 +1,34 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "ReportFailure",
+  "description": "Reports a failure that a job hands in to Sentry, tagged with the job's name. Ejected as workflows/v1/report-failure/report-failure.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/internal/report-failure",
+      "status": 202,
+      "auth": { "mode": "required" },
+      "rateLimit": { "limit": 60, "per": "1m", "by": "subject" },
+      "errors": { "invalid_input": 400, "unauthorized": 500, "forbidden": 500, "quota_exceeded": 503, "rate_limited": 503, "upstream_unavailable": 502, "timeout": 504 }
+    }
+  },
+  "steps": [
+    {
+      "name": "report",
+      "node": "sentry/capture@1",
+      "inputs": {
+        "error": {
+          "type": "${request.body.type}",
+          "message": "${request.body.message}",
+          "stack": "${request.body.stack}"
+        },
+        "tags": { "job": "${request.body.job}" },
+        "user": { "id": "${auth.subject}" },
+        "environment": "${env.BLOK_PUBLIC_ENVIRONMENT}"
+      },
+      "connect": { "sentry": "sentry" }
+    }
+  ],
+  "result": { "eventId": "${report.id}" }
+}

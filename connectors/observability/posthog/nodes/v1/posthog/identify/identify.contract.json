@@ -1,0 +1,28 @@
+{
+  "id": "posthog/identify@1",
+  "description": "Sets a person's properties in PostHog with an $identify event (set as $set, setOnce as $set_once), POST {apiBase}/i/v0/e/. With anonymousId it also merges that anonymous visitor's events into the person. The event's uuid is ctx.stepKey turned into a UUID, so a retried step records one event. The key comes from the posthog connection (field apiKey; optional host or apiBase).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "distinctId": { "type": "string", "minLength": 1, "description": "The person's id in the app." },
+      "set": { "type": "object", "description": "Properties to set, overwriting older values ($set)." },
+      "setOnce": { "type": "object", "description": "Properties to set only when the person has none yet ($set_once)." },
+      "anonymousId": { "type": "string", "description": "The anonymous distinct id the visitor had before signing in ($anon_distinct_id)." }
+    },
+    "required": ["distinctId"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "accepted": { "type": "boolean", "const": true },
+      "uuid": { "type": "string", "description": "The $identify event's uuid." }
+    },
+    "required": ["accepted", "uuid"],
+    "additionalProperties": false
+  },
+  "errors": ["invalid_input", "unauthorized", "forbidden", "rate_limited", "upstream_unavailable", "timeout"],
+  "retryable": ["rate_limited", "upstream_unavailable", "timeout"],
+  "effects": ["analytics.identify"],
+  "connections": { "posthog": { "provider": "posthog" } }
+}

@@ -1,0 +1,22 @@
+{
+  "node": "posthog/flag@1",
+  "connections": { "posthog": { "apiKey": "phc_fakeprojectkey", "apiBase": "http://127.0.0.1:9" } },
+  "cases": [
+    {
+      "name": "an empty key: invalid_input",
+      "input": { "key": "", "distinctId": "u_1" },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "no apiKey in the connection: unauthorized",
+      "input": { "key": "new-checkout", "distinctId": "u_1" },
+      "connections": { "posthog": {} },
+      "expect": { "error": "unauthorized" }
+    },
+    {
+      "name": "PostHog down: upstream_unavailable",
+      "input": { "key": "new-checkout", "distinctId": "u_1" },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

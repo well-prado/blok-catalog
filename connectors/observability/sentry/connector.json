@@ -1,0 +1,18 @@
+{
+  "name": "sentry",
+  "version": "0.1.0",
+  "category": "observability",
+  "description": "Report errors to Sentry through the envelope API, with the BLOK run's context (implements error/capture@1).",
+  "keywords": ["sentry", "error", "exception", "crash", "monitoring", "observability", "alert", "bug"],
+  "nodes": ["sentry/capture@1"],
+  "connections": {
+    "sentry": {
+      "provider": "sentry",
+      "fields": {
+        "dsn": "The project's DSN, https://<public key>@<host>/<project id> (Settings > Client Keys). Its public key goes only in the X-Sentry-Auth header.",
+        "apiBase": "Optional. Where envelopes go instead of the DSN's host (a relay, or the fake in tests)."
+      }
+    }
+  },
+  "dependencies": {}
+}

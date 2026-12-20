@@ -1,0 +1,29 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "ContactCaptcha",
+  "description": "Checks the hCaptcha token of a contact form for the site's sitekey. Ejected as workflows/v1/contact-captcha/contact-captcha.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/contact/captcha",
+      "status": 200,
+      "auth": { "mode": "optional" },
+      "rateLimit": { "limit": 20, "per": "1m" },
+      "errors": { "unauthorized": 500, "invalid_input": 400, "rate_limited": 503, "upstream_unavailable": 503, "timeout": 503 }
+    }
+  },
+  "steps": [
+    {
+      "name": "captcha",
+      "node": "hcaptcha/verify@1",
+      "inputs": {
+        "token": "${request.body.captchaToken}",
+        "remoteIp": "${request.ip}",
+        "sitekey": "${env.BLOK_PUBLIC_HCAPTCHA_SITEKEY}"
+      },
+      "connect": { "hcaptcha": "hcaptcha" }
+    }
+  ],
+  "result": { "human": "${captcha.ok}", "reasons": "${captcha.reasons}" }
+}

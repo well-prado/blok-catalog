@@ -1,0 +1,27 @@
+{
+  "node": "recaptcha/verify@1",
+  "connections": { "recaptcha": { "secret": "fake-secret", "apiBase": "http://127.0.0.1:9" } },
+  "cases": [
+    {
+      "name": "an empty token is refused without a call",
+      "input": { "token": "" },
+      "expect": { "output": { "ok": false, "provider": "recaptcha", "reasons": ["missing-input-response"] } }
+    },
+    {
+      "name": "a minScore outside 0..1: invalid_input",
+      "input": { "token": "a-token", "minScore": 5 },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "no secret in the connection: unauthorized",
+      "input": { "token": "a-token" },
+      "connections": { "recaptcha": {} },
+      "expect": { "error": "unauthorized" }
+    },
+    {
+      "name": "siteverify down: upstream_unavailable",
+      "input": { "token": "a-token" },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "posthog/flag@1",
+  "description": "Evaluates one PostHog feature flag for a distinctId (POST {apiBase}/flags?v=2, asking for that flag only) and answers whether it is on, its variant (multivariate flags) and its payload. A flag the project does not have, or one that is off, answers enabled false. personProperties and groupProperties let PostHog evaluate without waiting for ingested data. A read: a lost answer is upstream_unavailable. The key comes from the posthog connection (field apiKey; optional host or apiBase).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "key": { "type": "string", "minLength": 1, "description": "The flag's key." },
+      "distinctId": { "type": "string", "minLength": 1 },
+      "groups": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Group type to group key, for group-based flags." },
+      "personProperties": { "type": "object" },
+      "groupProperties": { "type": "object", "additionalProperties": { "type": "object" } }
+    },
+    "required": ["key", "distinctId"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "key": { "type": "string" },
+      "enabled": { "type": "boolean" },
+      "variant": { "type": ["string", "null"], "description": "The variant of a multivariate flag; null for a boolean flag or one that is off." },
+      "payload": { "type": "string", "description": "The flag's payload as PostHog stores it (JSON text)." },
+      "reason": { "type": "string", "description": "PostHog's reason code (condition_match, no_condition_match, ...)." }
+    },
+    "required": ["key", "enabled", "variant"],
+    "additionalProperties": false
+  },
+  "errors": ["invalid_input", "unauthorized", "forbidden", "quota_exceeded", "rate_limited", "upstream_unavailable"],
+  "retryable": ["rate_limited", "upstream_unavailable"],
+  "effects": [],
+  "connections": { "posthog": { "provider": "posthog" } }
+}

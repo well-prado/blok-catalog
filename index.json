@@ -5181,6 +5181,398 @@
       "version": "0.1.0"
     },
     {
+      "category": "observability",
+      "connections": {
+        "posthog": {
+          "fields": {
+            "apiBase": "Optional. Overrides host (the fake in tests).",
+            "apiKey": "The project API key (phc_..., Project settings). Sent only in the request body.",
+            "host": "Optional. The PostHog instance; default https://us.i.posthog.com (https://eu.i.posthog.com for EU Cloud, or a self-hosted URL)."
+          },
+          "provider": "posthog"
+        }
+      },
+      "dependencies": {},
+      "description": "Product analytics with PostHog: record events (implements analytics/track@1), identify people and evaluate feature flags.",
+      "keywords": [
+        "posthog",
+        "analytics",
+        "event",
+        "track",
+        "product",
+        "identify",
+        "feature-flag",
+        "flag",
+        "experiment",
+        "ab-test"
+      ],
+      "name": "posthog",
+      "nodes": [
+        {
+          "connections": {
+            "posthog": {
+              "provider": "posthog"
+            }
+          },
+          "description": "Records one product event in PostHog (POST {apiBase}/i/v0/e/ with the project key). The event's uuid is ctx.stepKey turned into a UUID, which PostHog deduplicates on, so a retried step records one event. groups adds the event to group analytics ($groups). The key comes from the posthog connection (field apiKey; optional host or apiBase).",
+          "effects": [
+            "analytics.track"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "posthog/capture@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "distinctId": {
+                "description": "Who did it: the user's id, or an anonymous id.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "event": {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              "groups": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Group type to group key, { \"company\": \"acme\" }.",
+                "type": "object"
+              },
+              "properties": {
+                "description": "The event's properties.",
+                "type": "object"
+              },
+              "timestamp": {
+                "description": "When it happened (ISO 8601); default when PostHog receives it.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "event",
+              "distinctId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "accepted": {
+                "const": true,
+                "type": "boolean"
+              },
+              "uuid": {
+                "description": "The event's uuid.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "accepted",
+              "uuid"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "posthog": {
+              "provider": "posthog"
+            }
+          },
+          "description": "Evaluates one PostHog feature flag for a distinctId (POST {apiBase}/flags?v=2, asking for that flag only) and answers whether it is on, its variant (multivariate flags) and its payload. A flag the project does not have, or one that is off, answers enabled false. personProperties and groupProperties let PostHog evaluate without waiting for ingested data. A read: a lost answer is upstream_unavailable. The key comes from the posthog connection (field apiKey; optional host or apiBase).",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "posthog/flag@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "distinctId": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "groupProperties": {
+                "additionalProperties": {
+                  "type": "object"
+                },
+                "type": "object"
+              },
+              "groups": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Group type to group key, for group-based flags.",
+                "type": "object"
+              },
+              "key": {
+                "description": "The flag's key.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "personProperties": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "key",
+              "distinctId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "key": {
+                "type": "string"
+              },
+              "payload": {
+                "description": "The flag's payload as PostHog stores it (JSON text).",
+                "type": "string"
+              },
+              "reason": {
+                "description": "PostHog's reason code (condition_match, no_condition_match, ...).",
+                "type": "string"
+              },
+              "variant": {
+                "description": "The variant of a multivariate flag; null for a boolean flag or one that is off.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "key",
+              "enabled",
+              "variant"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "posthog": {
+              "provider": "posthog"
+            }
+          },
+          "description": "Sets a person's properties in PostHog with an $identify event (set as $set, setOnce as $set_once), POST {apiBase}/i/v0/e/. With anonymousId it also merges that anonymous visitor's events into the person. The event's uuid is ctx.stepKey turned into a UUID, so a retried step records one event. The key comes from the posthog connection (field apiKey; optional host or apiBase).",
+          "effects": [
+            "analytics.identify"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "posthog/identify@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "anonymousId": {
+                "description": "The anonymous distinct id the visitor had before signing in ($anon_distinct_id).",
+                "type": "string"
+              },
+              "distinctId": {
+                "description": "The person's id in the app.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "set": {
+                "description": "Properties to set, overwriting older values ($set).",
+                "type": "object"
+              },
+              "setOnce": {
+                "description": "Properties to set only when the person has none yet ($set_once).",
+                "type": "object"
+              }
+            },
+            "required": [
+              "distinctId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "accepted": {
+                "const": true,
+                "type": "boolean"
+              },
+              "uuid": {
+                "description": "The $identify event's uuid.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "accepted",
+              "uuid"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/observability/posthog",
+      "version": "0.1.0"
+    },
+    {
+      "category": "observability",
+      "connections": {
+        "sentry": {
+          "fields": {
+            "apiBase": "Optional. Where envelopes go instead of the DSN's host (a relay, or the fake in tests).",
+            "dsn": "The project's DSN, https://<public key>@<host>/<project id> (Settings > Client Keys). Its public key goes only in the X-Sentry-Auth header."
+          },
+          "provider": "sentry"
+        }
+      },
+      "dependencies": {},
+      "description": "Report errors to Sentry through the envelope API, with the BLOK run's context (implements error/capture@1).",
+      "keywords": [
+        "sentry",
+        "error",
+        "exception",
+        "crash",
+        "monitoring",
+        "observability",
+        "alert",
+        "bug"
+      ],
+      "name": "sentry",
+      "nodes": [
+        {
+          "connections": {
+            "sentry": {
+              "provider": "sentry"
+            }
+          },
+          "description": "Reports an error to Sentry as one event through the envelope endpoint (POST {apiBase or the DSN's host}/api/<project>/envelope/, authenticated by X-Sentry-Auth with the DSN's public key). The run's context goes with it: runId in tags (blok.run_id), stepKey and attempt in extra (blok.step_key, blok.attempt). A V8 stack becomes Sentry frames; any other stack goes in extra.stack. The event_id is ctx.stepKey hashed (32 hex), so a retried step sends the same id and Sentry keeps one event. The DSN comes from the sentry connection (field dsn; optional apiBase).",
+          "effects": [
+            "sentry.event"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "sentry/capture@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "environment": {
+                "type": "string"
+              },
+              "error": {
+                "additionalProperties": false,
+                "properties": {
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "stack": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "description": "The exception's class name (TypeError); default Error.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "message"
+                ],
+                "type": "object"
+              },
+              "extra": {
+                "description": "Any other data shown with the event.",
+                "type": "object"
+              },
+              "fingerprint": {
+                "description": "How Sentry groups this event into an issue.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "level": {
+                "description": "Default error.",
+                "enum": [
+                  "fatal",
+                  "error",
+                  "warning",
+                  "info",
+                  "debug"
+                ],
+                "type": "string"
+              },
+              "release": {
+                "type": "string"
+              },
+              "tags": {
+                "additionalProperties": {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                "description": "Indexed, searchable tags.",
+                "type": "object"
+              },
+              "user": {
+                "description": "Sentry's user interface: id, email, username, ip_address.",
+                "type": "object"
+              }
+            },
+            "required": [
+              "error"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "accepted": {
+                "const": true,
+                "type": "boolean"
+              },
+              "id": {
+                "description": "The event_id, to find the event in Sentry.",
+                "pattern": "^[0-9a-f]{32}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "accepted",
+              "id"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/observability/sentry",
+      "version": "0.1.0"
+    },
+    {
       "category": "payments",
       "connections": {
         "asaas": {
@@ -8139,6 +8531,355 @@
         }
       ],
       "path": "connectors/storage/gcs",
+      "version": "0.1.0"
+    },
+    {
+      "category": "security",
+      "connections": {
+        "hcaptcha": {
+          "fields": {
+            "apiBase": "Optional. Base URL; default https://api.hcaptcha.com.",
+            "secret": "The account's secret key from the hCaptcha dashboard (secret). Sent only in the request body."
+          },
+          "provider": "hcaptcha"
+        }
+      },
+      "dependencies": {},
+      "description": "Check hCaptcha tokens from forms with siteverify, with the Enterprise risk score (implements captcha/verify@1).",
+      "keywords": [
+        "hcaptcha",
+        "captcha",
+        "bot",
+        "spam",
+        "form",
+        "siteverify",
+        "privacy",
+        "security"
+      ],
+      "name": "hcaptcha",
+      "nodes": [
+        {
+          "connections": {
+            "hcaptcha": {
+              "provider": "hcaptcha"
+            }
+          },
+          "description": "Checks an hCaptcha token from a form with siteverify (POST {apiBase}/siteverify). A refused token is an answer, ok false with hCaptcha's error-codes in reasons; so is an Enterprise risk score over maxScore (score-above-threshold). A wrong secret, or one that is not the sitekey's, is unauthorized. The secret comes from the hcaptcha connection (field secret; optional apiBase).",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "hcaptcha/verify@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "hostname": {
+                "description": "The site's hostname; a token solved elsewhere answers ok false (hostname-mismatch).",
+                "type": "string"
+              },
+              "maxScore": {
+                "description": "Enterprise only: the highest risk score that passes (hCaptcha's score grows with the risk); a higher one answers ok false (score-above-threshold). An answer with no score is not checked.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "remoteIp": {
+                "description": "The visitor's IP (${request.ip}).",
+                "type": "string"
+              },
+              "sitekey": {
+                "description": "The site key the widget used; hCaptcha then checks the token was made for it.",
+                "type": "string"
+              },
+              "token": {
+                "description": "The h-captcha-response the widget put in the form.",
+                "maxLength": 8192,
+                "type": "string"
+              }
+            },
+            "required": [
+              "token"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "challengeTs": {
+                "description": "When the challenge was solved (ISO 8601).",
+                "type": "string"
+              },
+              "hostname": {
+                "type": "string"
+              },
+              "ok": {
+                "type": "boolean"
+              },
+              "provider": {
+                "enum": [
+                  "hcaptcha"
+                ],
+                "type": "string"
+              },
+              "reasons": {
+                "description": "Why ok is false: hCaptcha's error-codes, score-above-threshold, hostname-mismatch. Empty when ok.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "score": {
+                "description": "Enterprise only: the risk score, 0.0 (low risk) to 1.0 (high risk). Note it runs the other way from reCAPTCHA's.",
+                "type": "number"
+              }
+            },
+            "required": [
+              "ok",
+              "provider",
+              "reasons"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/security/hcaptcha",
+      "version": "0.1.0"
+    },
+    {
+      "category": "security",
+      "connections": {
+        "recaptcha": {
+          "fields": {
+            "apiBase": "Optional. Base URL; default https://www.google.com (https://www.recaptcha.net where google.com is blocked).",
+            "secret": "The site's secret key from the reCAPTCHA admin console (secret). Sent only in the request body."
+          },
+          "provider": "recaptcha"
+        }
+      },
+      "dependencies": {},
+      "description": "Check Google reCAPTCHA tokens (v3 score and action, or v2) from forms with siteverify (implements captcha/verify@1).",
+      "keywords": [
+        "recaptcha",
+        "google",
+        "captcha",
+        "bot",
+        "spam",
+        "score",
+        "form",
+        "siteverify",
+        "security"
+      ],
+      "name": "recaptcha",
+      "nodes": [
+        {
+          "connections": {
+            "recaptcha": {
+              "provider": "recaptcha"
+            }
+          },
+          "description": "Checks a Google reCAPTCHA token from a form (v3 with score and action, or v2) with siteverify (POST {apiBase}/recaptcha/api/siteverify). A refused token is an answer, ok false with Google's error-codes in reasons; so is a v3 score under minScore (score-below-threshold) and a token made for another action (action-mismatch). A wrong secret is unauthorized. The secret comes from the recaptcha connection (field secret; optional apiBase).",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "recaptcha/verify@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "description": "The action the v3 token was made for; the same as expectedAction (expectedAction wins when both are set).",
+                "type": "string"
+              },
+              "expectedAction": {
+                "description": "The action the v3 token must carry; another one answers ok false (action-mismatch).",
+                "type": "string"
+              },
+              "hostname": {
+                "description": "The site's hostname; a token solved elsewhere answers ok false (hostname-mismatch).",
+                "type": "string"
+              },
+              "minScore": {
+                "description": "The lowest v3 score that passes (1.0 is very likely a human); a lower one answers ok false (score-below-threshold). A v2 answer has no score and is not checked.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "remoteIp": {
+                "description": "The visitor's IP (${request.ip}).",
+                "type": "string"
+              },
+              "token": {
+                "description": "The g-recaptcha-response (v2) or the token grecaptcha.execute gave (v3).",
+                "maxLength": 4096,
+                "type": "string"
+              }
+            },
+            "required": [
+              "token"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "type": "string"
+              },
+              "challengeTs": {
+                "description": "When the challenge was made (ISO 8601).",
+                "type": "string"
+              },
+              "hostname": {
+                "type": "string"
+              },
+              "ok": {
+                "type": "boolean"
+              },
+              "provider": {
+                "enum": [
+                  "recaptcha"
+                ],
+                "type": "string"
+              },
+              "reasons": {
+                "description": "Why ok is false: Google's error-codes, score-below-threshold, action-mismatch, hostname-mismatch. Empty when ok.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "score": {
+                "description": "v3 only: 0.0 (likely a bot) to 1.0 (likely a human).",
+                "type": "number"
+              }
+            },
+            "required": [
+              "ok",
+              "provider",
+              "reasons"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/security/recaptcha",
+      "version": "0.1.0"
+    },
+    {
+      "category": "security",
+      "connections": {
+        "turnstile": {
+          "fields": {
+            "apiBase": "Optional. Base URL; default https://challenges.cloudflare.com.",
+            "secret": "The widget's secret key from the Cloudflare dashboard (secret). Sent only in the request body."
+          },
+          "provider": "turnstile"
+        }
+      },
+      "dependencies": {},
+      "description": "Check Cloudflare Turnstile captcha tokens from forms with Siteverify (implements captcha/verify@1).",
+      "keywords": [
+        "turnstile",
+        "cloudflare",
+        "captcha",
+        "bot",
+        "spam",
+        "form",
+        "siteverify",
+        "security"
+      ],
+      "name": "turnstile",
+      "nodes": [
+        {
+          "connections": {
+            "turnstile": {
+              "provider": "turnstile"
+            }
+          },
+          "description": "Checks a Cloudflare Turnstile token from a form (POST {apiBase}/turnstile/v0/siteverify). A refused token is an answer, ok false with Turnstile's error-codes in reasons (and action-mismatch or hostname-mismatch when the token was made for another action or site), never an error. A wrong secret is unauthorized. ctx.stepKey goes as Siteverify's idempotency_key, so a retried step gets the same verdict for the same token. The secret comes from the turnstile connection (field secret; optional apiBase).",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "turnstile/verify@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "description": "The action the widget was rendered with; another one answers ok false (action-mismatch).",
+                "type": "string"
+              },
+              "hostname": {
+                "description": "The site's hostname; a token solved elsewhere answers ok false (hostname-mismatch).",
+                "type": "string"
+              },
+              "remoteIp": {
+                "description": "The visitor's IP (${request.ip}).",
+                "type": "string"
+              },
+              "token": {
+                "description": "The cf-turnstile-response the widget put in the form.",
+                "maxLength": 2048,
+                "type": "string"
+              }
+            },
+            "required": [
+              "token"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "type": "string"
+              },
+              "challengeTs": {
+                "description": "When the challenge was solved (ISO 8601).",
+                "type": "string"
+              },
+              "hostname": {
+                "type": "string"
+              },
+              "ok": {
+                "type": "boolean"
+              },
+              "provider": {
+                "enum": [
+                  "turnstile"
+                ],
+                "type": "string"
+              },
+              "reasons": {
+                "description": "Why ok is false: Turnstile's error-codes, action-mismatch, hostname-mismatch. Empty when ok.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "ok",
+              "provider",
+              "reasons"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/security/turnstile",
       "version": "0.1.0"
     },
     {
