@@ -28744,6 +28744,49 @@
     {
       "blocks": [],
       "connectors": [
+        "s3"
+      ],
+      "description": "A CSV export of the signed-in user's rows, built in a queue: csv/write@1 writes it (formulas escaped, a BOM for Excel), s3/put-object@1 stores it, the report's status can be polled, and once it is ready a presigned download link that expires in 10 minutes.",
+      "files": [
+        "migrations/reports.sql",
+        "queries/reports/failed.sql",
+        "queries/reports/job.sql",
+        "queries/reports/mine.sql",
+        "queries/reports/queue.sql",
+        "queries/reports/ready.sql",
+        "queries/reports/rows.sql",
+        "queries/reports/running.sql",
+        "workflows/v1/reports/build/build.json",
+        "workflows/v1/reports/one/one.json",
+        "workflows/v1/reports/request/request.json"
+      ],
+      "keywords": [
+        "csv",
+        "report",
+        "relatorio",
+        "export",
+        "exportar",
+        "download",
+        "spreadsheet",
+        "planilha",
+        "excel",
+        "queue",
+        "s3",
+        "presigned url",
+        "storage"
+      ],
+      "name": "csv-report",
+      "path": "recipes/csv-report",
+      "setup": [
+        "blokctl connection add s3 --name s3 --field accessKeyId=<id> --field secretAccessKey=<secret> --field bucket=<bucket> --field region=<region> (add --field endpoint=<url> for R2 or MinIO)",
+        "Point queries/reports/rows.sql at your own table (it reads the example table entries)",
+        "The reports are built from a queue: run blokctl serve --workers (or blokctl dev --workers)"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "blocks": [],
+      "connectors": [
         "plane",
         "sentry"
       ],

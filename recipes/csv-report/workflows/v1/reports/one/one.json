@@ -1,0 +1,110 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "ReportOne",
+  "description": "One of the signed-in user's reports: status (queued, running, ready, failed), rowCount; once it is ready, a download link that works for 10 minutes (s3/presign@1 GET). Someone else's report is a 404.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "GET",
+      "path": "/reports/:id",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "errors": {
+        "sql_expect_failed": 404,
+        "invalid_input": 500,
+        "unauthorized": 500
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "report",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "reports/mine",
+        "params": {
+          "id": "${request.params.id}",
+          "owner": "${auth.subject}"
+        },
+        "expect": 1
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "rowCount": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "key": {
+                  "type": "string"
+                },
+                "createdAt": {
+                  "type": "string"
+                },
+                "readyAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "status",
+                "rowCount",
+                "key",
+                "createdAt",
+                "readyAt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "rowsAffected": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rows"
+        ],
+        "additionalProperties": true
+      }
+    },
+    {
+      "name": "link",
+      "node": "s3/presign@1",
+      "inputs": {
+        "key": "${report.rows.0.key}",
+        "method": "GET",
+        "expiresIn": 600
+      },
+      "connect": {
+        "s3": "s3"
+      },
+      "if": "${report.rows.0.status} == ready"
+    }
+  ],
+  "result": {
+    "id": "${report.rows.0.id}",
+    "status": "${report.rows.0.status}",
+    "rowCount": "${report.rows.0.rowCount}",
+    "createdAt": "${report.rows.0.createdAt}",
+    "readyAt": "${report.rows.0.readyAt}",
+    "downloadUrl": "${link.url}",
+    "downloadExpiresAt": "${link.expiresAt}"
+  }
+}
