@@ -1,0 +1,30 @@
+{
+  "id": "azure-blob/put@1",
+  "implements": "storage/put@1",
+  "description": "Uploads an object as a block blob (Put Blob) into the azure-blob connection's container, from text (body) or base64 (contentBase64): give exactly one, 5 MB at most. Writing the same bytes to the same key again leaves the same blob, so a replayed step needs no idempotency key.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "key": { "type": "string", "minLength": 1, "maxLength": 1024, "description": "The blob name, e.g. invoices/2026/42.pdf." },
+      "contentBase64": { "type": "string", "maxLength": 6990508, "pattern": "^[A-Za-z0-9+/]*={0,2}$", "description": "The bytes as base64 (5 MB of data at most)." },
+      "body": { "type": "string", "maxLength": 5242880, "description": "The bytes as text, stored as UTF-8 (5 MB at most)." },
+      "contentType": { "type": "string", "description": "The blob's Content-Type. Default text/plain; charset=utf-8 for body, application/octet-stream for contentBase64." }
+    },
+    "required": ["key"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "key": { "type": "string" },
+      "size": { "type": "integer", "description": "Bytes written." },
+      "etag": { "type": "string", "description": "The blob's ETag." }
+    },
+    "required": ["key", "size"],
+    "additionalProperties": false
+  },
+  "errors": ["invalid_input", "unauthorized", "forbidden", "not_found", "rate_limited", "upstream_unavailable", "timeout"],
+  "retryable": ["rate_limited", "upstream_unavailable"],
+  "effects": ["storage.write"],
+  "connections": { "azure-blob": { "provider": "azure-blob" } }
+}

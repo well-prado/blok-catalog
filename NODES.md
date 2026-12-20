@@ -758,6 +758,102 @@ Sets property values of a Notion page, or archives and restores it (PATCH /v1/pa
 - Add: `blokctl node add notion/update-page@1`
 - Version: 0.1.0 (connector notion)
 
+## azure-blob/delete@1
+
+Deletes a blob of the azure-blob connection's container (Delete Blob, its snapshots included). A blob that is not there answers deleted: false, so a replayed step answers without an error.
+
+- Input: `key` string (required)
+- Output: `deleted` boolean (required), `key` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `storage.delete`
+- Connections: `azure-blob`
+- Add: `blokctl node add azure-blob/delete@1`
+- Version: 0.1.0 (connector azure-blob)
+
+## azure-blob/get@1
+
+Downloads a blob of the azure-blob connection's container (Get Blob) as base64, 5 MB at most: a bigger blob answers azure_blob_too_large without being read (hand it out with azure-blob/presign@1).
+
+- Input: `key` string (required)
+- Output: `contentBase64` string (required), `contentType` string, `etag` string, `key` string (required), `size` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`, `azure_blob_too_large`
+- Effects: none
+- Connections: `azure-blob`
+- Add: `blokctl node add azure-blob/get@1`
+- Version: 0.1.0 (connector azure-blob)
+
+## azure-blob/presign@1
+
+Makes a time-limited URL to read (GET) or write (PUT) one blob of the azure-blob connection's container. With accountKey it signs a service SAS here (HMAC-SHA256, no request); with only sasToken it answers the blob URL with that token, expiring when the token does. A PUT must send the headers it answers (x-ms-blob-type: BlockBlob).
+
+- Input: `contentType` string, `expiresIn` integer, `key` string (required), `method` string
+- Output: `expiresAt` string (required), `headers` object, `method` string (required), `url` string (required)
+- Errors: `invalid_input`, `unauthorized`
+- Effects: none
+- Connections: `azure-blob`
+- Add: `blokctl node add azure-blob/presign@1`
+- Version: 0.1.0 (connector azure-blob)
+
+## azure-blob/put@1
+
+Uploads an object as a block blob (Put Blob) into the azure-blob connection's container, from text (body) or base64 (contentBase64): give exactly one, 5 MB at most. Writing the same bytes to the same key again leaves the same blob, so a replayed step needs no idempotency key.
+
+- Input: `body` string, `contentBase64` string, `contentType` string, `key` string (required)
+- Output: `etag` string, `key` string (required), `size` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `storage.write`
+- Connections: `azure-blob`
+- Add: `blokctl node add azure-blob/put@1`
+- Version: 0.1.0 (connector azure-blob)
+
+## gcs/delete@1
+
+Deletes an object of the gcs connection's bucket (JSON API). An object that is not there answers deleted: false, so a replayed step answers without an error; a bucket that is not there is not_found.
+
+- Input: `key` string (required)
+- Output: `deleted` boolean (required), `key` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `storage.delete`
+- Connections: `gcs`
+- Add: `blokctl node add gcs/delete@1`
+- Version: 0.1.0 (connector gcs)
+
+## gcs/get@1
+
+Downloads an object of the gcs connection's bucket (JSON API, alt=media) as base64, 5 MB at most: a bigger object answers gcs_too_large without being read (hand it out with gcs/presign@1).
+
+- Input: `key` string (required)
+- Output: `contentBase64` string (required), `contentType` string, `generation` string, `key` string (required), `size` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`, `gcs_too_large`
+- Effects: none
+- Connections: `gcs`
+- Add: `blokctl node add gcs/get@1`
+- Version: 0.1.0 (connector gcs)
+
+## gcs/presign@1
+
+Makes a V4 signed URL to read (GET) or write (PUT) one object of the gcs connection's bucket, signed here with the service account's RSA private key (no request). A connection with only an accessToken cannot sign and answers unauthorized. A PUT with contentType must send the headers it answers.
+
+- Input: `contentType` string, `expiresIn` integer, `key` string (required), `method` string
+- Output: `expiresAt` string (required), `headers` object, `method` string (required), `url` string (required)
+- Errors: `invalid_input`, `unauthorized`
+- Effects: none
+- Connections: `gcs`
+- Add: `blokctl node add gcs/presign@1`
+- Version: 0.1.0 (connector gcs)
+
+## gcs/put@1
+
+Uploads an object into the gcs connection's bucket (JSON API, uploadType=media), from text (body) or base64 (contentBase64): give exactly one, 5 MB at most. Writing the same bytes to the same name again leaves the same object, so a replayed step needs no idempotency key.
+
+- Input: `body` string, `contentBase64` string, `contentType` string, `key` string (required)
+- Output: `etag` string, `generation` string, `key` string (required), `size` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `storage.write`
+- Connections: `gcs`
+- Add: `blokctl node add gcs/put@1`
+- Version: 0.1.0 (connector gcs)
+
 ## s3/delete-object@1
 
 Deletes an object from the s3 connection's bucket. Deleting a key that is not there succeeds too (S3 answers the same), so a replayed step is harmless.

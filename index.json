@@ -5536,6 +5536,633 @@
     {
       "category": "storage",
       "connections": {
+        "azure-blob": {
+          "fields": {
+            "accountKey": "Optional. One of the account's access keys (base64; secret): requests are signed with Shared Key and presign signs a service SAS. Give it or sasToken.",
+            "accountName": "The storage account name.",
+            "apiBase": "Optional. The blob endpoint; default https://<accountName>.blob.core.windows.net. Azurite: http://127.0.0.1:10000/<accountName>.",
+            "container": "The container every node of this connection reads and writes.",
+            "sasToken": "Optional. A SAS token (account or container SAS, with or without the leading ?; secret) sent on every request instead of a key; presign hands it out as is.",
+            "timeoutMs": "Optional. How long a request may take, in milliseconds; default 30000."
+          },
+          "provider": "azure-blob"
+        }
+      },
+      "dependencies": {},
+      "description": "Put, get, delete and presign (service SAS) blobs in an Azure Blob Storage container, over the REST API with Shared Key or a SAS token. Implements storage/put, get, delete and presign.",
+      "keywords": [
+        "azure",
+        "blob",
+        "azure blob storage",
+        "object storage",
+        "storage",
+        "container",
+        "file",
+        "upload",
+        "download",
+        "sas",
+        "presigned url",
+        "microsoft"
+      ],
+      "name": "azure-blob",
+      "nodes": [
+        {
+          "connections": {
+            "azure-blob": {
+              "provider": "azure-blob"
+            }
+          },
+          "description": "Deletes a blob of the azure-blob connection's container (Delete Blob, its snapshots included). A blob that is not there answers deleted: false, so a replayed step answers without an error.",
+          "effects": [
+            "storage.delete"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "azure-blob/delete@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "key": {
+                "description": "The blob name.",
+                "maxLength": 1024,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "deleted": {
+                "description": "false when there was no such blob.",
+                "type": "boolean"
+              },
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key",
+              "deleted"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "azure-blob": {
+              "provider": "azure-blob"
+            }
+          },
+          "description": "Downloads a blob of the azure-blob connection's container (Get Blob) as base64, 5 MB at most: a bigger blob answers azure_blob_too_large without being read (hand it out with azure-blob/presign@1).",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout",
+            "azure_blob_too_large"
+          ],
+          "id": "azure-blob/get@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "key": {
+                "description": "The blob name.",
+                "maxLength": 1024,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "contentBase64": {
+                "description": "The bytes as base64.",
+                "maxLength": 6990508,
+                "type": "string"
+              },
+              "contentType": {
+                "type": "string"
+              },
+              "etag": {
+                "type": "string"
+              },
+              "key": {
+                "type": "string"
+              },
+              "size": {
+                "description": "Bytes read.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "key",
+              "contentBase64",
+              "size"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "azure-blob": {
+              "provider": "azure-blob"
+            }
+          },
+          "description": "Makes a time-limited URL to read (GET) or write (PUT) one blob of the azure-blob connection's container. With accountKey it signs a service SAS here (HMAC-SHA256, no request); with only sasToken it answers the blob URL with that token, expiring when the token does. A PUT must send the headers it answers (x-ms-blob-type: BlockBlob).",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized"
+          ],
+          "id": "azure-blob/presign@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "contentType": {
+                "description": "GET: the Content-Type the download answers with (rsct). PUT: answered in headers for the uploader to send.",
+                "type": "string"
+              },
+              "expiresIn": {
+                "description": "Seconds the URL works. Default 3600. Ignored with a sasToken connection.",
+                "maximum": 604800,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "key": {
+                "description": "The blob name.",
+                "maxLength": 1024,
+                "minLength": 1,
+                "type": "string"
+              },
+              "method": {
+                "description": "Default GET.",
+                "enum": [
+                  "GET",
+                  "PUT"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "expiresAt": {
+                "description": "ISO 8601.",
+                "type": "string"
+              },
+              "headers": {
+                "additionalProperties": false,
+                "description": "PUT only: headers the uploader must send.",
+                "properties": {
+                  "content-type": {
+                    "type": "string"
+                  },
+                  "x-ms-blob-type": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "method": {
+                "enum": [
+                  "GET",
+                  "PUT"
+                ],
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "url",
+              "method",
+              "expiresAt"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "azure-blob": {
+              "provider": "azure-blob"
+            }
+          },
+          "description": "Uploads an object as a block blob (Put Blob) into the azure-blob connection's container, from text (body) or base64 (contentBase64): give exactly one, 5 MB at most. Writing the same bytes to the same key again leaves the same blob, so a replayed step needs no idempotency key.",
+          "effects": [
+            "storage.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "azure-blob/put@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "body": {
+                "description": "The bytes as text, stored as UTF-8 (5 MB at most).",
+                "maxLength": 5242880,
+                "type": "string"
+              },
+              "contentBase64": {
+                "description": "The bytes as base64 (5 MB of data at most).",
+                "maxLength": 6990508,
+                "pattern": "^[A-Za-z0-9+/]*={0,2}$",
+                "type": "string"
+              },
+              "contentType": {
+                "description": "The blob's Content-Type. Default text/plain; charset=utf-8 for body, application/octet-stream for contentBase64.",
+                "type": "string"
+              },
+              "key": {
+                "description": "The blob name, e.g. invoices/2026/42.pdf.",
+                "maxLength": 1024,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "etag": {
+                "description": "The blob's ETag.",
+                "type": "string"
+              },
+              "key": {
+                "type": "string"
+              },
+              "size": {
+                "description": "Bytes written.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "key",
+              "size"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/storage/azure-blob",
+      "version": "0.1.0"
+    },
+    {
+      "category": "storage",
+      "connections": {
+        "gcs": {
+          "fields": {
+            "accessToken": "Optional. An OAuth 2.0 access token with a devstorage scope (secret), sent as is; it cannot sign presigned URLs.",
+            "apiBase": "Optional. The Cloud Storage endpoint; default https://storage.googleapis.com.",
+            "bucket": "The bucket every node of this connection reads and writes.",
+            "serviceAccountJson": "Optional. The service account's JSON key file, as one string (secret): its client_email and private_key sign a JWT traded for an access token, and presign signs V4 URLs with it. Give it or accessToken.",
+            "timeoutMs": "Optional. How long a request may take, in milliseconds; default 30000.",
+            "tokenUri": "Optional. Where the JWT is traded; default the key file's token_uri, else https://oauth2.googleapis.com/token."
+          },
+          "provider": "gcs"
+        }
+      },
+      "dependencies": {},
+      "description": "Put, get, delete and presign (V4 signed URL) objects in a Google Cloud Storage bucket, over the JSON API with a service account or an access token. Implements storage/put, get, delete and presign.",
+      "keywords": [
+        "gcs",
+        "google cloud storage",
+        "google cloud",
+        "gcp",
+        "object storage",
+        "storage",
+        "bucket",
+        "file",
+        "upload",
+        "download",
+        "signed url",
+        "presigned url"
+      ],
+      "name": "gcs",
+      "nodes": [
+        {
+          "connections": {
+            "gcs": {
+              "provider": "gcs"
+            }
+          },
+          "description": "Deletes an object of the gcs connection's bucket (JSON API). An object that is not there answers deleted: false, so a replayed step answers without an error; a bucket that is not there is not_found.",
+          "effects": [
+            "storage.delete"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "gcs/delete@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "key": {
+                "description": "The object name.",
+                "maxLength": 1024,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "deleted": {
+                "description": "false when there was no such object.",
+                "type": "boolean"
+              },
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key",
+              "deleted"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "gcs": {
+              "provider": "gcs"
+            }
+          },
+          "description": "Downloads an object of the gcs connection's bucket (JSON API, alt=media) as base64, 5 MB at most: a bigger object answers gcs_too_large without being read (hand it out with gcs/presign@1).",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout",
+            "gcs_too_large"
+          ],
+          "id": "gcs/get@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "key": {
+                "description": "The object name.",
+                "maxLength": 1024,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "contentBase64": {
+                "description": "The bytes as base64.",
+                "maxLength": 6990508,
+                "type": "string"
+              },
+              "contentType": {
+                "type": "string"
+              },
+              "generation": {
+                "description": "The object's generation number.",
+                "type": "string"
+              },
+              "key": {
+                "type": "string"
+              },
+              "size": {
+                "description": "Bytes read.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "key",
+              "contentBase64",
+              "size"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "gcs": {
+              "provider": "gcs"
+            }
+          },
+          "description": "Makes a V4 signed URL to read (GET) or write (PUT) one object of the gcs connection's bucket, signed here with the service account's RSA private key (no request). A connection with only an accessToken cannot sign and answers unauthorized. A PUT with contentType must send the headers it answers.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized"
+          ],
+          "id": "gcs/presign@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "contentType": {
+                "description": "PUT only: signed as the Content-Type the uploader must send (answered in headers).",
+                "type": "string"
+              },
+              "expiresIn": {
+                "description": "Seconds the URL works, at most 604800 (7 days). Default 3600.",
+                "maximum": 604800,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "key": {
+                "description": "The object name.",
+                "maxLength": 1024,
+                "minLength": 1,
+                "type": "string"
+              },
+              "method": {
+                "description": "Default GET.",
+                "enum": [
+                  "GET",
+                  "PUT"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "expiresAt": {
+                "description": "ISO 8601.",
+                "type": "string"
+              },
+              "headers": {
+                "additionalProperties": false,
+                "description": "PUT with contentType only: headers the uploader must send.",
+                "properties": {
+                  "content-type": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "content-type"
+                ],
+                "type": "object"
+              },
+              "method": {
+                "enum": [
+                  "GET",
+                  "PUT"
+                ],
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "url",
+              "method",
+              "expiresAt"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "gcs": {
+              "provider": "gcs"
+            }
+          },
+          "description": "Uploads an object into the gcs connection's bucket (JSON API, uploadType=media), from text (body) or base64 (contentBase64): give exactly one, 5 MB at most. Writing the same bytes to the same name again leaves the same object, so a replayed step needs no idempotency key.",
+          "effects": [
+            "storage.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "gcs/put@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "body": {
+                "description": "The bytes as text, stored as UTF-8 (5 MB at most).",
+                "maxLength": 5242880,
+                "type": "string"
+              },
+              "contentBase64": {
+                "description": "The bytes as base64 (5 MB of data at most).",
+                "maxLength": 6990508,
+                "pattern": "^[A-Za-z0-9+/]*={0,2}$",
+                "type": "string"
+              },
+              "contentType": {
+                "description": "The object's Content-Type. Default text/plain; charset=utf-8 for body, application/octet-stream for contentBase64.",
+                "type": "string"
+              },
+              "key": {
+                "description": "The object name, e.g. invoices/2026/42.pdf (1024 bytes at most).",
+                "maxLength": 1024,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "etag": {
+                "description": "The object's ETag.",
+                "type": "string"
+              },
+              "generation": {
+                "description": "The object's generation number.",
+                "type": "string"
+              },
+              "key": {
+                "type": "string"
+              },
+              "size": {
+                "description": "Bytes written.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "key",
+              "size"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/storage/gcs",
+      "version": "0.1.0"
+    },
+    {
+      "category": "storage",
+      "connections": {
         "s3": {
           "fields": {
             "accessKeyId": "The access key id.",
