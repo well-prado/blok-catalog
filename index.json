@@ -28867,6 +28867,51 @@
       "version": "1.0.0"
     },
     {
+      "blocks": [
+        "@blok/auth"
+      ],
+      "connectors": [
+        "resend"
+      ],
+      "description": "Passwordless sign-in by a 6-digit code sent by e-mail: otp/code@1 makes the code and its keyed hash, crypto/hmac-verify@1 checks it, limit/check@1 caps sends and attempts, once/claim@1 spends it once, and the session is an @blok/auth session (the same access token, a refresh token POST /auth/refresh renews) for the user in @blok/auth's user table.",
+      "files": [
+        "migrations/login_codes.sql",
+        "queries/login-code/open.sql",
+        "queries/login-code/save.sql",
+        "queries/login-code/session.sql",
+        "queries/login-code/spend.sql",
+        "queries/login-code/supersede.sql",
+        "queries/login-code/user.sql",
+        "templates/login-code.html",
+        "workflows/v1/login-code/send/send.json",
+        "workflows/v1/login-code/verify/verify.json"
+      ],
+      "keywords": [
+        "login",
+        "signin",
+        "passwordless",
+        "magic code",
+        "otp",
+        "one-time code",
+        "codigo",
+        "email",
+        "auth",
+        "session",
+        "jwt",
+        "resend"
+      ],
+      "name": "login-with-code",
+      "path": "recipes/login-with-code",
+      "setup": [
+        "blokctl connection add secret --name otp --field secret=$(openssl rand -base64 48) (the key the codes are hashed with)",
+        "blokctl connection add resend --name resend --field apiKey=<re_...>",
+        "Set BLOK_PUBLIC_LOGIN_FROM (e.g. App <login@example.com>, a domain verified in Resend)",
+        "blokctl serve signs the session with BLOK_JWT_SECRET (its jwt connection); under blokctl dev set BLOK_JWT_SECRET and blokctl connection add jwt --name jwt --field secret=<the same value>",
+        "Add \"code\" to blok.json \"redact\" so the codes never show in logs or the Studio"
+      ],
+      "version": "1.0.0"
+    },
+    {
       "blocks": [],
       "connectors": [
         "asaas"
