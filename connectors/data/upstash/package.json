@@ -1,0 +1,10 @@
+{
+  "name": "@blok-catalog/upstash",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun test",
+    "fake": "bun fake/server.ts"
+  },
+  "dependencies": {}
+}
