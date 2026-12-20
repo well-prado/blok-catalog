@@ -1,0 +1,301 @@
+{
+  "id": "focusnfe/issue-nfse@1",
+  "implements": "fiscal/issue@1",
+  "description": "Issues an NFS-e with Focus NFe (POST /v2/nfse?ref=). Issuing is queued: the output is status processing and the workflow polls focusnfe/get@1 until authorized or rejected. The ref (input, else derived from ctx.stepKey) is Focus's idempotency key: a replayed step reads the note first and a ref already sent answers that note, so one step never issues two notes. amountCents is sent as an exact decimal.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "ref": {
+        "type": "string",
+        "description": "Focus NFe's ref for this note (your id, 1-64 of A-Z a-z 0-9 . _ -). Derived from ctx.stepKey when absent, so a retried step names the same note.",
+        "pattern": "^[A-Za-z0-9._-]{1,64}$"
+      },
+      "amountCents": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Total in centavos (4990 is R$ 49,90); sent to the provider as an exact decimal."
+      },
+      "service": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "Discriminação: what was provided.",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "serviceCode": {
+            "type": "string",
+            "description": "Item of the LC 116 list (item_lista_servico / cityServiceCode as the city takes it), e.g. 0107.",
+            "minLength": 1
+          },
+          "municipalTaxCode": {
+            "type": "string",
+            "description": "Código tributário do município, when the city asks for one."
+          },
+          "issRate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "ISS rate in percent (5 is 5%), when the city asks for one."
+          },
+          "issWithheld": {
+            "type": "boolean",
+            "description": "ISS retido pelo tomador. Default false."
+          }
+        },
+        "required": [
+          "description",
+          "serviceCode"
+        ],
+        "additionalProperties": false
+      },
+      "customer": {
+        "type": "object",
+        "description": "The tomador / destinatário.",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Nome or razão social.",
+            "minLength": 1,
+            "maxLength": 115
+          },
+          "document": {
+            "type": "string",
+            "description": "CPF (11 digits) or CNPJ (14 digits), digits only.",
+            "pattern": "^(\\d{11}|\\d{14})$"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "address": {
+            "type": "object",
+            "properties": {
+              "street": {
+                "type": "string",
+                "description": "Logradouro."
+              },
+              "number": {
+                "type": "string",
+                "description": "Número (\"S/N\" when none)."
+              },
+              "complement": {
+                "type": "string"
+              },
+              "district": {
+                "type": "string",
+                "description": "Bairro."
+              },
+              "cityCode": {
+                "type": "string",
+                "description": "IBGE code of the city, 7 digits.",
+                "pattern": "^\\d{7}$"
+              },
+              "city": {
+                "type": "string",
+                "description": "City name (NF-e needs it)."
+              },
+              "state": {
+                "type": "string",
+                "description": "UF, two capital letters.",
+                "pattern": "^[A-Z]{2}$"
+              },
+              "postalCode": {
+                "type": "string",
+                "description": "CEP, 8 digits.",
+                "pattern": "^\\d{8}$"
+              }
+            },
+            "required": [
+              "street",
+              "number",
+              "district",
+              "cityCode",
+              "state",
+              "postalCode"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "name",
+          "document"
+        ],
+        "additionalProperties": false
+      },
+      "municipalCode": {
+        "type": "string",
+        "description": "IBGE code (7 digits) of the issuer's city; the connection's when absent.",
+        "pattern": "^\\d{7}$"
+      },
+      "issuer": {
+        "type": "object",
+        "description": "The issuing company; the connection's cnpj, inscricaoMunicipal and codigoMunicipio when absent.",
+        "properties": {
+          "cnpj": {
+            "type": "string",
+            "description": "CNPJ, 14 digits.",
+            "pattern": "^\\d{14}$"
+          },
+          "municipalRegistration": {
+            "type": "string",
+            "description": "Inscrição municipal (NFS-e)."
+          },
+          "municipalCode": {
+            "type": "string",
+            "description": "IBGE code (7 digits) of the issuer's city; the connection's when absent.",
+            "pattern": "^\\d{7}$"
+          }
+        },
+        "required": [
+          "cnpj"
+        ],
+        "additionalProperties": false
+      },
+      "issuedAt": {
+        "type": "string",
+        "description": "data_emissao, ISO 8601; now when absent.",
+        "format": "date-time"
+      },
+      "simplesNacional": {
+        "type": "boolean",
+        "description": "optante_simples_nacional. Default false."
+      },
+      "natureOfOperation": {
+        "type": "string",
+        "enum": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ],
+        "description": "natureza_operacao (1 = tributação no município). Default 1."
+      }
+    },
+    "required": [
+      "amountCents",
+      "service",
+      "customer"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "The invoice id to pass to get and cancel."
+      },
+      "kind": {
+        "type": "string",
+        "enum": [
+          "nfse",
+          "nfe"
+        ]
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "processing",
+          "authorized",
+          "rejected",
+          "cancelling",
+          "cancelled",
+          "maybe_sent"
+        ],
+        "description": "processing: queued at the provider, poll get; authorized; rejected (messages say why; fix and issue with a new ref); cancelling; cancelled; maybe_sent (issue only: a replayed step that could not tell whether the first start sent it, nothing sent now: poll get with the id)."
+      },
+      "providerStatus": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The provider's own status word."
+      },
+      "number": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Número da nota, once authorized."
+      },
+      "verificationCode": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Código de verificação (NFS-e)."
+      },
+      "accessKey": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Chave de acesso (NF-e, 44 digits)."
+      },
+      "pdfUrl": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "DANFSE / DANFE PDF, once authorized."
+      },
+      "xmlUrl": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The authorized XML."
+      },
+      "messages": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "The provider's messages (why it was rejected)."
+      }
+    },
+    "required": [
+      "id",
+      "kind",
+      "status",
+      "providerStatus",
+      "number",
+      "verificationCode",
+      "accessKey",
+      "pdfUrl",
+      "xmlUrl",
+      "messages"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "focusnfe.invoice"
+  ],
+  "connections": {
+    "focusnfe": {
+      "provider": "focusnfe"
+    }
+  },
+  "uses": {
+    "modules": [
+      "focusnfe/lib@1"
+    ]
+  }
+}

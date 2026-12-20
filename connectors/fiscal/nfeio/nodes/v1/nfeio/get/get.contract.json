@@ -1,0 +1,142 @@
+{
+  "id": "nfeio/get@1",
+  "implements": "fiscal/get@1",
+  "description": "Reads an NFS-e from NFE.io (GET /v1/companies/:companyId/serviceinvoices/:id, or .../external/:externalId for an id external:<externalId>): its status, number, check code and, once issued, the PDF and XML download addresses NFE.io redirects to. Changes nothing.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "The NFE.io invoice id, or external:<externalId> (what a maybe_sent issue answers).",
+        "pattern": "^[A-Za-z0-9:._-]{1,80}$"
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "The invoice id to pass to get and cancel."
+      },
+      "kind": {
+        "type": "string",
+        "enum": [
+          "nfse",
+          "nfe"
+        ]
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "processing",
+          "authorized",
+          "rejected",
+          "cancelling",
+          "cancelled",
+          "maybe_sent"
+        ],
+        "description": "processing: queued at the provider, poll get; authorized; rejected (messages say why; fix and issue with a new ref); cancelling; cancelled; maybe_sent (issue only: a replayed step that could not tell whether the first start sent it, nothing sent now: poll get with the id)."
+      },
+      "providerStatus": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The provider's own status word."
+      },
+      "number": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Número da nota, once authorized."
+      },
+      "verificationCode": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Código de verificação (NFS-e)."
+      },
+      "accessKey": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Chave de acesso (NF-e, 44 digits)."
+      },
+      "pdfUrl": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "DANFSE / DANFE PDF, once authorized."
+      },
+      "xmlUrl": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The authorized XML."
+      },
+      "messages": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "The provider's messages (why it was rejected)."
+      },
+      "externalId": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The externalId the invoice carries."
+      }
+    },
+    "required": [
+      "id",
+      "kind",
+      "status",
+      "providerStatus",
+      "number",
+      "verificationCode",
+      "accessKey",
+      "pdfUrl",
+      "xmlUrl",
+      "messages",
+      "externalId"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [],
+  "idempotent": true,
+  "connections": {
+    "nfeio": {
+      "provider": "nfeio"
+    }
+  },
+  "uses": {
+    "modules": [
+      "nfeio/lib@1"
+    ]
+  }
+}

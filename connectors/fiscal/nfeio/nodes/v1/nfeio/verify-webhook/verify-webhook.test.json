@@ -1,0 +1,81 @@
+{
+  "node": "nfeio/verify-webhook@1",
+  "connections": {
+    "nfeio": {
+      "apiKey": "fake-nfeio-key",
+      "companyId": "co_fake",
+      "webhookSecret": "fake-nfeio-webhook-secret-for-tests-01",
+      "apiBase": "http://127.0.0.1:1"
+    }
+  },
+  "cases": [
+    {
+      "name": "a signature made with the secret over the raw body verifies (header in any case)",
+      "input": {
+        "headers": {
+          "X-Hub-Signature": "sha1=72157A360F55A8AA1D5F3E046B045AE57DEFA5ED"
+        },
+        "rawBody": "{\"id\":\"inv_1\",\"flowStatus\":\"Issued\"}"
+      },
+      "expect": {
+        "output": {
+          "valid": true
+        }
+      }
+    },
+    {
+      "name": "the lower-case hex form verifies too",
+      "input": {
+        "headers": {
+          "x-hub-signature": "sha1=72157a360f55a8aa1d5f3e046b045ae57defa5ed"
+        },
+        "rawBody": "{\"id\":\"inv_1\",\"flowStatus\":\"Issued\"}"
+      },
+      "expect": {
+        "output": {
+          "valid": true
+        }
+      }
+    },
+    {
+      "name": "a changed body is invalid_signature",
+      "input": {
+        "headers": {
+          "x-hub-signature": "sha1=72157A360F55A8AA1D5F3E046B045AE57DEFA5ED"
+        },
+        "rawBody": "{\"id\":\"inv_1\",\"flowStatus\":\"Cancelled\"}"
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "a missing header is invalid_signature",
+      "input": {
+        "headers": {},
+        "rawBody": "{\"id\":\"inv_1\",\"flowStatus\":\"Issued\"}"
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "no webhookSecret in the connection is unauthorized",
+      "input": {
+        "headers": {
+          "x-hub-signature": "sha1=72157A360F55A8AA1D5F3E046B045AE57DEFA5ED"
+        },
+        "rawBody": "{\"id\":\"inv_1\",\"flowStatus\":\"Issued\"}"
+      },
+      "connections": {
+        "nfeio": {
+          "apiKey": "fake-nfeio-key",
+          "companyId": "co_fake"
+        }
+      },
+      "expect": {
+        "error": "unauthorized"
+      }
+    }
+  ]
+}

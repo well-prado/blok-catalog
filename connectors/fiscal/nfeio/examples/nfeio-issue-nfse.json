@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "NfeioIssueNfse",
+  "description": "Issues an NFS-e for an order the signed-in caller paid, with NFE.io; the order id is the invoice's externalId, so a replayed step reads it back instead of issuing twice. NFE.io queues it: poll nfeio/get@1 with the answered id until authorized. Ejected as workflows/v1/nfeio-issue-nfse/nfeio-issue-nfse.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/fiscal/nfeio/nfse",
+      "status": 202,
+      "auth": { "mode": "required" },
+      "idempotency": { "required": true },
+      "rateLimit": { "limit": 10, "per": "1m" },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "rate_limited": 429,
+        "upstream_unavailable": 503,
+        "timeout": 504
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "nfse",
+      "node": "nfeio/issue-nfse@1",
+      "inputs": {
+        "externalId": "${request.body.orderId}",
+        "amountCents": "${request.body.amountCents}",
+        "service": {
+          "description": "${request.body.description}",
+          "serviceCode": "${request.body.serviceCode}"
+        },
+        "customer": {
+          "name": "${request.body.customer.name}",
+          "document": "${request.body.customer.document}",
+          "email": "${request.body.customer.email}"
+        }
+      },
+      "connect": { "nfeio": "nfeio" }
+    }
+  ],
+  "result": { "id": "${nfse.id}", "status": "${nfse.status}" }
+}
