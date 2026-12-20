@@ -1,0 +1,21 @@
+{
+  "node": "gmail/send@1",
+  "connections": { "gmail": { "accessToken": "ya29.fake", "apiBase": "http://127.0.0.1:9" } },
+  "cases": [
+    {
+      "name": "a line break in a header: invalid_input, nothing sent",
+      "input": { "to": "ana@example.com\r\nBcc: everyone@example.com", "subject": "Hi", "text": "x" },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "neither text nor html: invalid_input",
+      "input": { "to": "ana@example.com", "subject": "Hi" },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "Gmail unreachable: upstream_unavailable",
+      "input": { "to": ["ana@example.com"], "from": "me@example.com", "subject": "Hi", "text": "x" },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

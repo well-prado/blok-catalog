@@ -2,15 +2,50 @@
 
 Sends SMS and verifies webhooks through Twilio's Programmable Messaging REST API, over plain `fetch`.
 
-| Node | What it does | Errors | Effects |
-|---|---|---|---|
-| `twilio/send-sms@1` | `POST /2010-04-01/Accounts/<sid>/Messages.json`, Basic auth, form-encoded: `{to, from? \| messagingServiceSid?, body}` → `{status: "sent", to, sid, twilioStatus}` | `twilio_refused`, `twilio_rate_limited`, `twilio_unreachable` | `twilio.send` |
-| `twilio/verify-webhook@1` | Checks `X-Twilio-Signature` for a URL and its POST parameters: `{url, params?, signature}` → `{status: "valid"}` | `twilio_bad_signature` | none |
+| Node | What it does | Effects |
+|---|---|---|
+| `twilio/send-sms@1` | `POST /2010-04-01/Accounts/<sid>/Messages.json`, Basic auth, form-encoded: `{to, from? \| sender? \| messagingServiceSid?, body? \| text?}` → `{status: "sent", to, sid, twilioStatus, id, provider: "twilio"}`. Implements `sms/send@1` | `twilio.send` |
+| `twilio/verify-webhook@1` | Checks `X-Twilio-Signature` for a URL and its POST parameters: `{url, params?, signature}` → `{status: "valid"}`; else `invalid_signature` | none |
 
-- `twilio_refused`: a 4xx in Twilio's words and code (`Invalid 'To' Phone Number: ... (Twilio 21211)`, 21603 for
-  neither `from` nor `messagingServiceSid`, 21610 for a recipient who replied STOP, 20003 for wrong credentials).
-- `twilio_rate_limited`: HTTP 429 (Twilio 20429).
-- `twilio_unreachable`: no answer, a dropped connection, a 5xx. The message may have gone out.
+`send-sms` answers the catalog's common error codes (`STANDARD.md`), in Twilio's words and code:
+
+- `invalid_input`: neither `body` nor `text`, or no sender (refused before any request); a 400 such as `Invalid 'To'
+  Phone Number: ... (Twilio 21211)`.
+- `unauthorized`: 401 / 20003, wrong credentials.
+- `forbidden`: 403; 21408 (region not enabled), 21608 (a trial account to an unverified number), 20005/20008.
+- `not_found`: 404; `conflict`: 409.
+- `provider_rejected`: Twilio will not deliver: 21610 (the recipient replied STOP), 21612, 21614, 300xx.
+- `rate_limited` (retryable): HTTP 429 / 20429.
+- `upstream_unavailable` (retryable): a refused or dropped connection, a 5xx. The message may have gone out.
+- `timeout`: no answer in 10 s. The message may have gone out.
+
+It implements `sms/send@1` (`interfaces/sms/send@1.json`): `text` and `sender` are that interface's names for `body`
+and `from` (Twilio's own names win when both are given), and `id` is the Message SID (empty when `maybe_sent`). To fit
+the interface, `body` is no longer required on its own: a step must give `body` or `text`, which the node checks.
+
+## Example step
+
+```json
+{
+  "name": "sms",
+  "node": "twilio/send-sms@1",
+  "inputs": { "to": "${request.body.phone}", "from": "+15557654321", "body": "Your code is ${code.value}" },
+  "connect": { "twilio": "twilio" }
+}
+```
+
+```json
+{
+  "name": "verify",
+  "node": "twilio/verify-webhook@1",
+  "inputs": {
+    "url": "https://app.example.com/twilio/sms",
+    "params": "${request.body}",
+    "signature": "${request.headers.x-twilio-signature}"
+  },
+  "connect": { "twilio": "twilio" }
+}
+```
 
 `sent` means Twilio accepted it (`twilioStatus` `queued`, or `accepted` through a Messaging Service). Delivery arrives
 later on the status callback, with the same `sid`.
@@ -58,3 +93,16 @@ does, with WebCrypto.
 bun test             # from this folder, against the fake
 bun run fake         # the fake alone: prints the apiBase, account sid and auth token to bind
 ```
+
+Each contract has a `<node>.test.json` beside it with the cases `blokctl test` runs without network (missing fields,
+a known HMAC-SHA1 vector, a tampered one, the outage).
+
+## Changelog
+
+- 0.2.0: catalog standard v1. Errors are the common codes: `twilio_refused` became `invalid_input`/`unauthorized`/
+  `forbidden`/`not_found`/`conflict`/`provider_rejected` by Twilio's status and code, `twilio_rate_limited` became
+  `rate_limited`, `twilio_unreachable` became `upstream_unavailable`, `twilio_bad_signature` became
+  `invalid_signature`, and no answer in time is `timeout`. `send-sms` implements `sms/send@1`: new optional `text`
+  and `sender` (aliases of `body` and `from`), `body` no longer required alone (`body` or `text` is), the output adds
+  `id` and `provider`; a missing body or sender is refused before any request. `<node>.test.json` files.
+- 0.1.0: `twilio/send-sms@1`, `twilio/verify-webhook@1`.

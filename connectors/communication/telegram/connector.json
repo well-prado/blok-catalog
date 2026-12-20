@@ -1,6 +1,6 @@
 {
   "name": "telegram",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "category": "communication",
   "description": "Send messages with a Telegram bot through the Bot API.",
   "keywords": ["telegram", "bot", "chat", "message", "notification", "messaging", "alert"],

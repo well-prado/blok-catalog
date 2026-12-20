@@ -16,7 +16,7 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
   // A SHA-1 MAC is 20 bytes: exactly 28 base64 characters (Node's decoder would ignore anything after the padding).
   const header = /^[A-Za-z0-9+/]{27}=$/.exec(String(input.signature ?? "").trim())?.[0];
   if (!header || !timingSafeEqual(Buffer.from(header, "base64"), expected)) {
-    throw Object.assign(new Error("the X-Twilio-Signature does not match this URL and these parameters"), { code: "twilio_bad_signature" });
+    throw Object.assign(new Error("the X-Twilio-Signature does not match this URL and these parameters"), { code: "invalid_signature" });
   }
   return { status: "valid" };
 }

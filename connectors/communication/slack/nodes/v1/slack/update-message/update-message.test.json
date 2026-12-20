@@ -1,0 +1,8 @@
+{
+  "node": "slack/update-message@1",
+  "connections": { "slack": { "botToken": "fake-slack-bot-token", "apiBase": "http://127.0.0.1:9" } },
+  "cases": [
+    { "name": "blank text: invalid_input", "input": { "channel": "C0TEAM", "ts": "1700000000.000001", "text": "" }, "expect": { "error": "invalid_input" } },
+    { "name": "Slack unreachable: upstream_unavailable", "input": { "channel": "C0TEAM", "ts": "1700000000.000001", "text": "x" }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

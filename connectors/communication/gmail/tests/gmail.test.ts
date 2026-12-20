@@ -41,7 +41,7 @@ describe("send", () => {
       { to: "ana@example.com", subject: "Hello", text: "Hi Ana", cc: "bruno@example.com", replyTo: "support@example.com" },
       ctx(),
     );
-    expect(out).toEqual({ status: "sent", to: "ana@example.com", messageId: "sent-1", threadId: "sent-thread-1" });
+    expect(out).toEqual({ status: "sent", to: "ana@example.com", messageId: "sent-1", threadId: "sent-thread-1", id: "sent-1", provider: "gmail" });
     fitsContract(out, sendContract);
     expect(fake.requests).toHaveLength(1);
     const r = fake.requests[0]!;
@@ -73,21 +73,51 @@ describe("send", () => {
     expect(m.parts[0]!.text).toBe("Até já ✓");
   });
 
-  test.each(["to", "cc", "replyTo", "subject"])("a line break in %s is refused before anything is sent", async (field) => {
+  test.each(["to", "cc", "bcc", "replyTo", "from", "subject"])("a line break in %s is refused before anything is sent", async (field) => {
     const input: any = { to: "ana@example.com", subject: "Hi", text: "x", [field]: "ana@example.com\r\nBcc: everyone@example.com" };
     const e = await failure(send(input, ctx()), sendContract);
-    expect(e.code).toBe("gmail_invalid_message");
+    expect(e.code).toBe("invalid_input");
     expect(fake.requests).toHaveLength(0);
   });
 
-  test("neither text nor html: gmail_invalid_message, nothing sent", async () => {
-    expect((await failure(send({ to: "ana@example.com", subject: "Hi" }, ctx()), sendContract)).code).toBe("gmail_invalid_message");
+  test("neither text nor html: invalid_input, nothing sent", async () => {
+    expect((await failure(send({ to: "ana@example.com", subject: "Hi" }, ctx()), sendContract)).code).toBe("invalid_input");
     expect(fake.requests).toHaveLength(0);
+  });
+
+  test("email/send@1's shape: lists for to, cc and bcc, and a send-as From header", async () => {
+    const out = await send(
+      { to: ["ana@example.com", "bia@example.com"], cc: ["c@example.com"], bcc: ["b@example.com"], from: "Shop <shop@example.com>", subject: "Hi", text: "x" },
+      ctx(),
+    );
+    expect(out).toMatchObject({ status: "sent", to: "ana@example.com, bia@example.com", id: "sent-1", provider: "gmail" });
+    expect(sentRaw().headers).toMatchObject({ to: "ana@example.com, bia@example.com", cc: "c@example.com", bcc: "b@example.com", from: "Shop <shop@example.com>" });
+  });
+
+  test("a line break inside one list entry is refused too", async () => {
+    const e = await failure(send({ to: ["ana@example.com", "x\r\nBcc: all@example.com"], subject: "Hi", text: "x" }, ctx()), sendContract);
+    expect(e.code).toBe("invalid_input");
+    expect(fake.requests).toHaveLength(0);
+  });
+
+  test("fits email/send@1", async () => {
+    const iface = await Bun.file(new URL("../../../../interfaces/email/send@1.json", import.meta.url)).json();
+    expect(sendContract.implements).toBe("email/send@1");
+    for (const f of iface.input.required) expect(Object.keys(sendContract.input.properties)).toContain(f);
+    for (const f of sendContract.input.required) expect(Object.keys(iface.input.properties)).toContain(f);
+    for (const f of iface.output.required) expect(sendContract.output.required).toContain(f);
+  });
+
+  test("the daily sending limit (403 dailyLimitExceeded): quota_exceeded, not retried", async () => {
+    fake.script({ path: "/gmail/v1/users/me/messages/send", status: 403, body: { error: { code: 403, message: "Daily Limit Exceeded", errors: [{ reason: "dailyLimitExceeded" }] } } });
+    const e = await failure(send({ to: "ana@example.com", subject: "Hi", text: "x" }, ctx()), sendContract);
+    expect(e.code).toBe("quota_exceeded");
+    expect(sendContract.retryable).not.toContain("quota_exceeded");
   });
 
   test("a step that started before sends nothing and answers maybe_sent", async () => {
     const out = await send({ to: "ana@example.com", subject: "Hi", text: "x" }, ctx({ stepStarts: 2, attempt: 2 }));
-    expect(out).toEqual({ status: "maybe_sent", to: "ana@example.com" });
+    expect(out).toEqual({ status: "maybe_sent", to: "ana@example.com", id: "", provider: "gmail" });
     fitsContract(out, sendContract);
     expect(fake.requests).toHaveLength(0);
   });
@@ -96,15 +126,15 @@ describe("send", () => {
     expect((await send({ to: "ana@example.com", subject: "Hi", text: "x" }, ctx({ stepStarts: null, stepKey: null }))).status).toBe("sent");
   });
 
-  test("an address Gmail cannot read: gmail_refused, in Gmail's words", async () => {
+  test("an address Gmail cannot read (400): invalid_input, in Gmail's words", async () => {
     const e = await failure(send({ to: "not-an-address", subject: "Hi", text: "x" }, ctx()), sendContract);
-    expect(e).toMatchObject({ code: "gmail_refused", message: "Invalid To header" });
+    expect(e).toMatchObject({ code: "invalid_input", message: "Invalid To header" });
   });
 
   test("a 5xx says the message may have been sent", async () => {
     fake.script({ path: "/gmail/v1/users/me/messages/send", status: 503 });
     const e = await failure(send({ to: "ana@example.com", subject: "Hi", text: "x" }, ctx()), sendContract);
-    expect(e.code).toBe("gmail_unreachable");
+    expect(e.code).toBe("upstream_unavailable");
     expect(e.message).toContain("may have been sent");
   });
 });
@@ -141,43 +171,43 @@ const nodes = [
 ];
 
 describe.each(nodes)("$name errors", ({ contract, path, run }) => {
-  test("an expired token: gmail_unauthorized, and the message does not carry it", async () => {
+  test("an expired token: unauthorized, and the message does not carry it", async () => {
     const e = await failure(run(withToken("ya29.expired-token")), contract, "ya29.expired-token");
-    expect(e.code).toBe("gmail_unauthorized");
+    expect(e.code).toBe("unauthorized");
   });
 
-  test("a token without the scope: gmail_refused", async () => {
+  test("a token without the scope (403): forbidden", async () => {
     const e = await failure(run(withToken(NO_SCOPE_TOKEN)), contract, NO_SCOPE_TOKEN);
-    expect(e).toMatchObject({ code: "gmail_refused", message: "Request had insufficient authentication scopes." });
+    expect(e).toMatchObject({ code: "forbidden", message: "Request had insufficient authentication scopes." });
   });
 
-  test("a 404: gmail_not_found", async () => {
+  test("a 404: not_found", async () => {
     fake.script({ path, status: 404, body: { error: { code: 404, message: "Requested entity was not found.", status: "NOT_FOUND" } } });
-    expect((await failure(run(ctx()), contract)).code).toBe("gmail_not_found");
+    expect((await failure(run(ctx()), contract)).code).toBe("not_found");
   });
 
-  test("429: gmail_rate_limited", async () => {
+  test("429: rate_limited", async () => {
     fake.script({ path, status: 429, body: { error: { code: 429, message: "User-rate limit exceeded.", errors: [{ reason: "rateLimitExceeded" }] } } });
-    expect((await failure(run(ctx()), contract)).code).toBe("gmail_rate_limited");
+    expect((await failure(run(ctx()), contract)).code).toBe("rate_limited");
   });
 
   test("403 rateLimitExceeded is a rate limit too, not a refusal", async () => {
     fake.script({ path, status: 403, body: { error: { code: 403, message: "User-rate limit exceeded.", errors: [{ domain: "usageLimits", reason: "rateLimitExceeded" }] } } });
-    expect((await failure(run(ctx()), contract)).code).toBe("gmail_rate_limited");
+    expect((await failure(run(ctx()), contract)).code).toBe("rate_limited");
   });
 
-  test("a 5xx: gmail_unreachable", async () => {
+  test("a 5xx: upstream_unavailable", async () => {
     fake.script({ path, status: 500 });
-    expect((await failure(run(ctx()), contract)).code).toBe("gmail_unreachable");
+    expect((await failure(run(ctx()), contract)).code).toBe("upstream_unavailable");
   });
 
-  test("a dropped connection: gmail_unreachable", async () => {
+  test("a dropped connection: upstream_unavailable", async () => {
     fake.script({ path, drop: true, times: 2 });
-    expect((await failure(run(ctx()), contract)).code).toBe("gmail_unreachable");
+    expect((await failure(run(ctx()), contract)).code).toBe("upstream_unavailable");
   });
 
-  test("nothing listening: gmail_unreachable", async () => {
-    expect((await failure(run(withToken(FAKE_TOKEN, "http://127.0.0.1:1")), contract)).code).toBe("gmail_unreachable");
+  test("nothing listening: upstream_unavailable", async () => {
+    expect((await failure(run(withToken(FAKE_TOKEN, "http://127.0.0.1:1")), contract)).code).toBe("upstream_unavailable");
   });
 
   test("no accessToken in the connection: a configuration error, nothing sent", async () => {

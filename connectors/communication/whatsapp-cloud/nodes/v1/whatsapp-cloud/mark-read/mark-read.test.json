@@ -1,0 +1,8 @@
+{
+  "node": "whatsapp-cloud/mark-read@1",
+  "connections": { "whatsapp": { "accessToken": "fake-wa", "phoneNumberId": "100000000000001", "apiBase": "http://127.0.0.1:9/v27.0" } },
+  "cases": [
+    { "name": "no message id: invalid_input", "input": { "messageId": "" }, "expect": { "error": "invalid_input" } },
+    { "name": "the Cloud API unreachable: upstream_unavailable", "input": { "messageId": "wamid.IN1" }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

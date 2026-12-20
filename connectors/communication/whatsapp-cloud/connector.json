@@ -1,6 +1,6 @@
 {
   "name": "whatsapp-cloud",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "category": "communication",
   "description": "Send WhatsApp text and template messages, mark messages read and verify webhooks through Meta's WhatsApp Business Cloud API.",
   "keywords": ["whatsapp", "meta", "cloud api", "business", "chat", "message", "template", "webhook", "notification", "messaging"],

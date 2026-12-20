@@ -3,18 +3,68 @@
 Sends WhatsApp messages, marks them read and verifies webhooks through Meta's WhatsApp Business Cloud API (Graph
 API `POST /<phoneNumberId>/messages`), over plain `fetch`.
 
-| Node | What it does | Errors | Effects |
-|---|---|---|---|
-| `whatsapp-cloud/send-text@1` | A text message: `{to, body, previewUrl?}` → `{status: "sent", to, waId, messageId}`. Reaches only someone who wrote in the last 24 hours | `whatsapp_refused`, `whatsapp_rate_limited`, `whatsapp_unreachable` | `whatsapp.send` |
-| `whatsapp-cloud/send-template@1` | An approved template: `{to, name, language, components?}` → `{status: "sent", to, waId, messageId}`. The only way to open a conversation | same | `whatsapp.send` |
-| `whatsapp-cloud/mark-read@1` | Marks an incoming message read: `{messageId}` → `{status: "read", messageId}` | same | `whatsapp.read` |
-| `whatsapp-cloud/verify-webhook@1` | Checks `X-Hub-Signature-256` against the raw body: `{body, signature}` → `{status: "valid"}` | `whatsapp_bad_signature` | none |
+| Node | What it does | Effects |
+|---|---|---|
+| `whatsapp-cloud/send-text@1` | A text message: `{to, body, previewUrl?}` → `{status: "sent", to, waId, messageId}`. Reaches only someone who wrote in the last 24 hours | `whatsapp.send` |
+| `whatsapp-cloud/send-template@1` | An approved template: `{to, name, language, components?}` → `{status: "sent", to, waId, messageId}`. The only way to open a conversation | `whatsapp.send` |
+| `whatsapp-cloud/mark-read@1` | Marks an incoming message read: `{messageId}` → `{status: "read", messageId}` | `whatsapp.read` |
+| `whatsapp-cloud/verify-webhook@1` | Checks `X-Hub-Signature-256` against the raw body: `{body, signature}` → `{status: "valid"}`; else `invalid_signature` | none |
 
-- `whatsapp_refused`: a 4xx in Meta's words (`(#131030) Recipient phone number not in allowed list: ...`, `(#132001)
-  Template name does not exist in the translation`, a bad token, an unknown phone number id).
-- `whatsapp_rate_limited`: HTTP 429, or one of Meta's throttling codes (4, 80007, 130429, 131048, 131056), which
-  mostly arrive as HTTP 400.
-- `whatsapp_unreachable`: no answer, a dropped connection, a 5xx. For a send, the message may have gone out.
+The three nodes that call the Cloud API answer the catalog's common error codes (`STANDARD.md`), picked by Graph's
+HTTP status and error code (`nodes/v1/whatsapp-cloud/lib/graph.ts`), in Meta's words:
+
+| code | Graph says |
+|---|---|
+| `invalid_input` | #100, #131008, #131009, #132000 and any other 4xx: a bad or missing parameter. A blank `to`, `body`, template `name`/`language` or `messageId` is refused before any request |
+| `unauthorized` | 401, #190: a wrong or expired token (Graph quotes a malformed token; the nodes cut it out) |
+| `forbidden` | 403, #3, #10, #200–#299: a permission the token lacks |
+| `not_found` | 404, #132001 (`Template name does not exist in the translation`), an unknown phone number id (#100, subcode 33) |
+| `provider_rejected` | Meta's rules: #131030 (recipient not in the allowed list), #131047 (the 24-hour window closed), #131026, #131049–#131051, #368, #131042 (billing) |
+| `conflict` | 409 |
+| `rate_limited` (retryable) | 429, or a throttling code (#4, #80007, #130429, #131048, #131056), which mostly arrive as HTTP 400 |
+| `upstream_unavailable` (retryable) | a refused or dropped connection, a 5xx, #1, #2, #131000, #131016. For a send, the message may have gone out |
+| `timeout` | no answer in 10 s. For a send the message may have gone out; retryable for `mark-read`, which is idempotent |
+
+None declares `chat/post@1` or `sms/send@1`: the sends require `to` (and `body`, or a template), which those
+interfaces do not have in that shape.
+
+## Example step
+
+```json
+{
+  "name": "reply",
+  "node": "whatsapp-cloud/send-text@1",
+  "inputs": { "to": "${request.body.phone}", "body": "Your order ${order.id} shipped" },
+  "connect": { "whatsapp": "whatsapp" }
+}
+```
+
+```json
+{
+  "name": "open",
+  "node": "whatsapp-cloud/send-template@1",
+  "inputs": {
+    "to": "${request.body.phone}",
+    "name": "order_update",
+    "language": "pt_BR",
+    "components": [{ "type": "body", "parameters": [{ "type": "text", "text": "${order.id}" }] }]
+  },
+  "connect": { "whatsapp": "whatsapp" }
+}
+```
+
+```json
+{ "name": "seen", "node": "whatsapp-cloud/mark-read@1", "inputs": { "messageId": "${event.messageId}" }, "connect": { "whatsapp": "whatsapp" } }
+```
+
+```json
+{
+  "name": "verify",
+  "node": "whatsapp-cloud/verify-webhook@1",
+  "inputs": { "body": "${job.rawBody}", "signature": "${job.signature}" },
+  "connect": { "whatsapp": "whatsapp" }
+}
+```
 
 `sent` means Meta accepted the message. Whether it was delivered (or failed, e.g. outside the 24-hour window) arrives
 later as a status webhook carrying the same `messageId`.
@@ -65,3 +115,16 @@ scripts 429, throttling codes, 5xx or a dropped connection. `signWebhook` signs 
 bun test             # from this folder, against the fake
 bun run fake         # the fake alone: prints the apiBase, token and phone number id to bind
 ```
+
+Each contract has a `<node>.test.json` beside it with the cases `blokctl test` runs without network (blank fields, a
+signature computed for a known body, the outage).
+
+## Changelog
+
+- 0.2.0: catalog standard v1. Errors are the common codes: `whatsapp_refused` became `invalid_input`/`unauthorized`/
+  `forbidden`/`not_found`/`conflict`/`provider_rejected` by Graph's status and code, `whatsapp_rate_limited` became
+  `rate_limited`, `whatsapp_unreachable` became `upstream_unavailable`, `whatsapp_bad_signature` became
+  `invalid_signature`, and no answer in time is `timeout`. The three API nodes share `lib/graph.ts` instead of a copy
+  each. Blank required fields are refused before any request. `<node>.test.json` files.
+- 0.1.0: `whatsapp-cloud/send-text@1`, `whatsapp-cloud/send-template@1`, `whatsapp-cloud/mark-read@1`,
+  `whatsapp-cloud/verify-webhook@1`.

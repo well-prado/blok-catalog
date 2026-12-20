@@ -758,14 +758,19 @@
               "provider": "discord"
             }
           },
-          "description": "Posts a message to a Discord channel with a bot (Create Message, POST /channels/{id}/messages). The bot token comes from the discord connection (field botToken; optional apiBase). Discord keeps no idempotency key past a few minutes: a step that has started before posts nothing and answers status maybe_sent. Give content, embeds or both.",
+          "description": "Posts a message to a Discord channel with a bot (Create Message, POST /channels/{id}/messages). The bot token comes from the discord connection (field botToken; optional apiBase). Discord keeps no idempotency key past a few minutes: a step that has started before posts nothing and answers status maybe_sent. Give content, embeds or both. Not chat/post@1: it requires channelId, which that interface does not have. Errors (by Discord's HTTP status): invalid_input (400, e.g. Invalid Form Body 50035; nothing to send), unauthorized (401: a wrong token), forbidden (403: Missing Permissions/Access), not_found (404: Unknown Channel, Unknown Webhook), conflict (409), rate_limited (429, with Discord's retry_after), upstream_unavailable (5xx, connection refused), timeout (no answer in time: the message may have been sent).",
           "effects": [
             "discord.send"
           ],
           "errors": [
-            "discord_refused",
-            "discord_rate_limited",
-            "discord_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
           ],
           "id": "discord/send-message@1",
           "input": {
@@ -827,14 +832,19 @@
               "provider": "discord"
             }
           },
-          "description": "Posts a message through a Discord webhook (Execute Webhook with wait=true, so it answers the message id). The webhook URL comes from the discord connection (field webhookUrl) and never appears in an error. Discord takes no idempotency key: a step that has started before posts nothing and answers status maybe_sent. Give content, embeds or both.",
+          "description": "Posts a message through a Discord webhook (Execute Webhook with wait=true, so it answers the message id). The webhook URL comes from the discord connection (field webhookUrl) and never appears in an error. Discord takes no idempotency key: a step that has started before posts nothing and answers status maybe_sent. Give content, embeds or both. It implements chat/post@1 (text is an alias of content, threadId posts in a thread). Errors (by Discord's HTTP status): invalid_input (400, e.g. Invalid Form Body 50035; nothing to send), unauthorized (401: a wrong token), forbidden (403: Missing Permissions/Access), not_found (404: Unknown Channel, Unknown Webhook), conflict (409), rate_limited (429, with Discord's retry_after), upstream_unavailable (5xx, connection refused), timeout (no answer in time: the message may have been sent).",
           "effects": [
             "discord.send"
           ],
           "errors": [
-            "discord_refused",
-            "discord_rate_limited",
-            "discord_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
           ],
           "id": "discord/webhook-send@1",
           "input": {
@@ -852,6 +862,16 @@
                 "maxItems": 10,
                 "type": "array"
               },
+              "text": {
+                "description": "chat/post@1's name for content (content wins when both are given).",
+                "maxLength": 2000,
+                "type": "string"
+              },
+              "threadId": {
+                "description": "Post in this thread of the webhook's channel (Discord's thread_id).",
+                "pattern": "^[0-9]+$",
+                "type": "string"
+              },
               "username": {
                 "description": "Overrides the webhook's name for this message.",
                 "maxLength": 80,
@@ -867,7 +887,17 @@
               "channelId": {
                 "type": "string"
               },
+              "id": {
+                "description": "The message id (chat/post@1's id); empty when maybe_sent.",
+                "type": "string"
+              },
               "messageId": {
+                "type": "string"
+              },
+              "provider": {
+                "enum": [
+                  "discord"
+                ],
                 "type": "string"
               },
               "status": {
@@ -882,14 +912,16 @@
               }
             },
             "required": [
-              "status"
+              "status",
+              "id",
+              "provider"
             ],
             "type": "object"
           }
         }
       ],
       "path": "connectors/communication/discord",
-      "version": "0.1.0"
+      "version": "0.2.0"
     },
     {
       "category": "communication",
@@ -923,14 +955,18 @@
               "provider": "google"
             }
           },
-          "description": "Lists the ids of the messages in the connected Gmail account that a Gmail search matches (Gmail API users.messages.list), newest first, a page at a time. The OAuth access token comes from the gmail connection (field accessToken; optional apiBase). An expired token answers gmail_unauthorized, so the app can refresh it and retry.",
+          "description": "Lists the ids of the messages in the connected Gmail account that a Gmail search matches (Gmail API users.messages.list), newest first, a page at a time. The OAuth access token comes from the gmail connection (field accessToken; optional apiBase). An expired token answers unauthorized, so the app can refresh it and retry. Errors: invalid_input (400, a query Gmail cannot read), unauthorized (401), forbidden (403: a token without gmail.readonly), not_found (404), conflict (409), quota_exceeded (403 dailyLimitExceeded), rate_limited (429, or a 403 rateLimitExceeded), upstream_unavailable (5xx, connection refused), timeout (no answer in time; a read, so safe to retry).",
           "effects": [],
           "errors": [
-            "gmail_unauthorized",
-            "gmail_refused",
-            "gmail_not_found",
-            "gmail_rate_limited",
-            "gmail_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
           ],
           "id": "gmail/list-messages@1",
           "input": {
@@ -997,23 +1033,58 @@
               "provider": "google"
             }
           },
-          "description": "Sends an email from the connected Gmail account (Gmail API users.messages.send): builds the RFC 2822 message (text, html or both as multipart/alternative; cc and reply-to optional) and sends it base64url-encoded. Header fields with a line break are refused (gmail_invalid_message). The OAuth access token comes from the gmail connection (field accessToken; optional apiBase). Gmail takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent.",
+          "description": "Sends an email from the connected Gmail account (Gmail API users.messages.send): builds the RFC 2822 message (text, html or both as multipart/alternative; cc, bcc, reply-to and a send-as from optional) and sends it base64url-encoded. It implements email/send@1. Header fields with a line break, an empty to, or neither text nor html are refused before sending (invalid_input). The OAuth access token comes from the gmail connection (field accessToken; optional apiBase). Gmail takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent. Errors: invalid_input (400, e.g. Invalid To header), unauthorized (401: the token expired or was revoked; refresh it), forbidden (403: a token without the gmail.send scope), not_found (404), conflict (409), quota_exceeded (403 dailyLimitExceeded: the account's daily limit), rate_limited (429, or a 403 rateLimitExceeded), upstream_unavailable (5xx, connection refused), timeout (no answer in time: the message may have been sent).",
           "effects": [
             "gmail.send"
           ],
           "errors": [
-            "gmail_invalid_message",
-            "gmail_unauthorized",
-            "gmail_refused",
-            "gmail_not_found",
-            "gmail_rate_limited",
-            "gmail_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
           ],
           "id": "gmail/send@1",
           "input": {
             "additionalProperties": false,
             "properties": {
+              "bcc": {
+                "anyOf": [
+                  {
+                    "pattern": "^[^\\r\\n]+$",
+                    "type": "string"
+                  },
+                  {
+                    "items": {
+                      "pattern": "^[^\\r\\n]+$",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                ],
+                "description": "Blind copies: Gmail delivers to them and strips the header."
+              },
               "cc": {
+                "anyOf": [
+                  {
+                    "pattern": "^[^\\r\\n]+$",
+                    "type": "string"
+                  },
+                  {
+                    "items": {
+                      "pattern": "^[^\\r\\n]+$",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                ]
+              },
+              "from": {
+                "description": "The From header: the account's address or one of its send-as aliases (Gmail rewrites any other). Absent: the account's address.",
                 "pattern": "^[^\\r\\n]+$",
                 "type": "string"
               },
@@ -1034,10 +1105,23 @@
                 "type": "string"
               },
               "to": {
-                "description": "One address, or several separated by commas: ana@example.com, Bruno <bruno@example.com>.",
-                "minLength": 3,
-                "pattern": "^[^\\r\\n]+$",
-                "type": "string"
+                "anyOf": [
+                  {
+                    "minLength": 3,
+                    "pattern": "^[^\\r\\n]+$",
+                    "type": "string"
+                  },
+                  {
+                    "items": {
+                      "minLength": 3,
+                      "pattern": "^[^\\r\\n]+$",
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                ],
+                "description": "One address, several separated by commas (ana@example.com, Bruno <bruno@example.com>), or a list of addresses."
               }
             },
             "required": [
@@ -1049,8 +1133,18 @@
           "output": {
             "additionalProperties": false,
             "properties": {
+              "id": {
+                "description": "Gmail's message id (email/send@1's id); empty when maybe_sent.",
+                "type": "string"
+              },
               "messageId": {
                 "description": "Gmail's message id.",
+                "type": "string"
+              },
+              "provider": {
+                "enum": [
+                  "gmail"
+                ],
                 "type": "string"
               },
               "status": {
@@ -1064,19 +1158,22 @@
                 "type": "string"
               },
               "to": {
+                "description": "The recipients, as one comma-separated line.",
                 "type": "string"
               }
             },
             "required": [
               "status",
-              "to"
+              "to",
+              "id",
+              "provider"
             ],
             "type": "object"
           }
         }
       ],
       "path": "connectors/communication/gmail",
-      "version": "0.1.0"
+      "version": "0.2.0"
     },
     {
       "category": "communication",
@@ -1107,19 +1204,40 @@
               "provider": "resend"
             }
           },
-          "description": "Sends an email through the Resend API (POST /emails). The API key comes from the resend connection (field apiKey; optional apiBase). The step's key travels as Resend's Idempotency-Key, so a replayed step gets the first send's id and no second email (Resend keeps keys 24 hours).",
+          "description": "Sends an email through the Resend API (POST /emails). The API key comes from the resend connection (field apiKey; optional apiBase). The step's key travels as Resend's Idempotency-Key, so a replayed step gets the first send's id and no second email (Resend keeps keys 24 hours); that is why timeout is retryable here. Errors: invalid_input (400/422, a bad field), unauthorized (missing or invalid API key), forbidden (a restricted key, an unverified sender domain), conflict (the same step key with another email), quota_exceeded (the daily or monthly quota), rate_limited (429), upstream_unavailable (5xx, connection refused), timeout (no answer in time).",
           "effects": [
             "resend.send"
           ],
           "errors": [
-            "resend_refused",
-            "resend_rate_limited",
-            "resend_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "conflict",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
           ],
           "id": "resend/send-email@1",
           "input": {
             "additionalProperties": false,
             "properties": {
+              "bcc": {
+                "description": "Blind copy recipients.",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              "cc": {
+                "description": "Copy recipients.",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
               "from": {
                 "description": "A sender on a domain verified in Resend: hello@example.com or \"Name <hello@example.com>\".",
                 "minLength": 1,
@@ -1170,17 +1288,24 @@
               "id": {
                 "description": "Resend's id for the email.",
                 "type": "string"
+              },
+              "provider": {
+                "enum": [
+                  "resend"
+                ],
+                "type": "string"
               }
             },
             "required": [
-              "id"
+              "id",
+              "provider"
             ],
             "type": "object"
           }
         }
       ],
       "path": "connectors/communication/resend",
-      "version": "0.1.0"
+      "version": "0.2.0"
     },
     {
       "category": "communication",
@@ -1216,14 +1341,20 @@
               "provider": "slack"
             }
           },
-          "description": "Posts a message to a Slack channel, DM or thread with a bot (Web API chat.postMessage). The bot token comes from the slack connection (field botToken; optional apiBase). Slack takes no idempotency key: a step that has started before (a crash or timeout after it began) posts nothing and answers status maybe_sent.",
+          "description": "Posts a message to a Slack channel, DM or thread with a bot (Web API chat.postMessage). The bot token comes from the slack connection (field botToken; optional apiBase). Slack takes no idempotency key: a step that has started before (a crash or timeout after it began) posts nothing and answers status maybe_sent. It implements chat/post@1. Errors (Slack's error word decides): invalid_input (no_text, msg_too_long, invalid_blocks, invalid_payload), unauthorized (not_authed, invalid_auth, token_revoked; a webhook's no_service), forbidden (missing_scope, not_in_channel, restricted_action, action_prohibited), not_found (channel_not_found, message_not_found), conflict (is_archived, channel_is_archived, edit_window_closed), provider_rejected (any other refusal), rate_limited (429 or rate_limited), upstream_unavailable (5xx, internal_error, connection refused), timeout (no answer in time).",
           "effects": [
             "slack.send"
           ],
           "errors": [
-            "slack_refused",
-            "slack_rate_limited",
-            "slack_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
           ],
           "id": "slack/send-message@1",
           "input": {
@@ -1248,6 +1379,10 @@
                 "minLength": 1,
                 "type": "string"
               },
+              "threadId": {
+                "description": "chat/post@1's name for threadTs (threadTs wins when both are given).",
+                "type": "string"
+              },
               "threadTs": {
                 "description": "The ts of the parent message, to reply in its thread.",
                 "type": "string"
@@ -1266,6 +1401,16 @@
                 "description": "The channel id Slack posted to (a #name resolves to its id).",
                 "type": "string"
               },
+              "id": {
+                "description": "The message's ts (chat/post@1's id); empty when maybe_sent.",
+                "type": "string"
+              },
+              "provider": {
+                "enum": [
+                  "slack"
+                ],
+                "type": "string"
+              },
               "status": {
                 "enum": [
                   "sent",
@@ -1280,7 +1425,9 @@
             },
             "required": [
               "status",
-              "channel"
+              "channel",
+              "id",
+              "provider"
             ],
             "type": "object"
           }
@@ -1291,14 +1438,20 @@
               "provider": "slack"
             }
           },
-          "description": "Replaces the text (and blocks) of a message the bot posted (Web API chat.update). The bot token comes from the slack connection (field botToken; optional apiBase). Setting a message to the same content twice changes nothing, so a replayed step simply updates again.",
+          "description": "Replaces the text (and blocks) of a message the bot posted (Web API chat.update). The bot token comes from the slack connection (field botToken; optional apiBase). Setting a message to the same content twice changes nothing, so a replayed step simply updates again. Because an update is idempotent, timeout is retryable. Errors (Slack's error word decides): invalid_input (no_text, msg_too_long, invalid_blocks, invalid_payload), unauthorized (not_authed, invalid_auth, token_revoked; a webhook's no_service), forbidden (missing_scope, not_in_channel, restricted_action, action_prohibited), not_found (channel_not_found, message_not_found), conflict (is_archived, channel_is_archived, edit_window_closed), provider_rejected (any other refusal), rate_limited (429 or rate_limited), upstream_unavailable (5xx, internal_error, connection refused), timeout (no answer in time).",
           "effects": [
             "slack.update"
           ],
           "errors": [
-            "slack_refused",
-            "slack_rate_limited",
-            "slack_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
           ],
           "id": "slack/update-message@1",
           "input": {
@@ -1357,14 +1510,20 @@
               "provider": "slack"
             }
           },
-          "description": "Posts a message through a Slack incoming webhook (the channel is fixed by the webhook). The webhook URL comes from the slack connection (field webhookUrl) and never appears in an error. A webhook takes no idempotency key and answers no message id: a step that has started before posts nothing and answers status maybe_sent.",
+          "description": "Posts a message through a Slack incoming webhook (the channel is fixed by the webhook). The webhook URL comes from the slack connection (field webhookUrl) and never appears in an error. A webhook takes no idempotency key and answers no message id: a step that has started before posts nothing and answers status maybe_sent. Not chat/post@1: a webhook answers no message id. Errors (Slack's error word decides): invalid_input (no_text, msg_too_long, invalid_blocks, invalid_payload), unauthorized (not_authed, invalid_auth, token_revoked; a webhook's no_service), forbidden (missing_scope, not_in_channel, restricted_action, action_prohibited), not_found (channel_not_found, message_not_found), conflict (is_archived, channel_is_archived, edit_window_closed), provider_rejected (any other refusal), rate_limited (429 or rate_limited), upstream_unavailable (5xx, internal_error, connection refused), timeout (no answer in time).",
           "effects": [
             "slack.send"
           ],
           "errors": [
-            "slack_refused",
-            "slack_rate_limited",
-            "slack_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
           ],
           "id": "slack/webhook-send@1",
           "input": {
@@ -1409,7 +1568,7 @@
         }
       ],
       "path": "connectors/communication/slack",
-      "version": "0.1.0"
+      "version": "0.2.0"
     },
     {
       "category": "communication",
@@ -1446,19 +1605,51 @@
               "provider": "smtp"
             }
           },
-          "description": "Sends an email through an SMTP server with nodemailer. Host and login come from the smtp connection (host, port, user, password, secure). SMTP takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent.",
+          "description": "Sends an email through an SMTP server with nodemailer. It implements email/send@1. Host and login come from the smtp connection (host, port, user, password, secure). SMTP takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent. Errors, by the server's reply code: unauthorized (530, 534, 535: a login missing or refused), forbidden (a 5.7.x policy refusal, e.g. relay denied), invalid_input (501, 553, 555: a malformed address; an empty to or from), provider_rejected (550 mailbox unknown, 552, 554 and other 5xx), rate_limited (450/451/452 with \"too many\" or \"try again later\"), upstream_unavailable (421 and any other 4xx; a refused or closed connection, a TLS failure; the email may have been sent), timeout (no answer in time: the email may have been sent).",
           "effects": [
             "smtp.send"
           ],
           "errors": [
-            "smtp_refused",
-            "smtp_rate_limited",
-            "smtp_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
           ],
           "id": "smtp/send-email@1",
           "input": {
             "additionalProperties": false,
             "properties": {
+              "bcc": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                ],
+                "description": "Blind copy recipients."
+              },
+              "cc": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                ],
+                "description": "Copy recipients: one address, a comma-separated list or a list."
+              },
               "from": {
                 "description": "hello@example.com or \"Name <hello@example.com>\".",
                 "minLength": 1,
@@ -1512,8 +1703,18 @@
                 },
                 "type": "array"
               },
+              "id": {
+                "description": "The Message-ID (email/send@1's id); empty when maybe_sent.",
+                "type": "string"
+              },
               "messageId": {
                 "description": "The Message-ID header the email went out with.",
+                "type": "string"
+              },
+              "provider": {
+                "enum": [
+                  "smtp"
+                ],
                 "type": "string"
               },
               "rejected": {
@@ -1532,14 +1733,16 @@
               }
             },
             "required": [
-              "status"
+              "status",
+              "id",
+              "provider"
             ],
             "type": "object"
           }
         }
       ],
       "path": "connectors/communication/smtp",
-      "version": "0.1.0"
+      "version": "0.2.0"
     },
     {
       "category": "communication",
@@ -1571,14 +1774,19 @@
               "provider": "telegram"
             }
           },
-          "description": "Sends a text message with a Telegram bot (Bot API sendMessage). The bot token comes from the telegram connection (field token; optional apiBase for a self-hosted Bot API server). Telegram takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent.",
+          "description": "Sends a text message with a Telegram bot (Bot API sendMessage). The bot token comes from the telegram connection (field token; optional apiBase for a self-hosted Bot API server). Telegram takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent. Errors: invalid_input (400), unauthorized (401, a wrong token), forbidden (403, the bot was blocked or is not in the chat), not_found (chat not found), conflict (409), rate_limited (429, with Telegram's retry_after), upstream_unavailable (5xx, connection refused), timeout (no answer in time: the message may have been sent). Not chat/post@1: it requires chatId, which that interface does not have.",
           "effects": [
             "telegram.send"
           ],
           "errors": [
-            "telegram_refused",
-            "telegram_rate_limited",
-            "telegram_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
           ],
           "id": "telegram/send-message@1",
           "input": {
@@ -1640,7 +1848,7 @@
         }
       ],
       "path": "connectors/communication/telegram",
-      "version": "0.1.0"
+      "version": "0.2.0"
     },
     {
       "category": "communication",
@@ -1675,20 +1883,27 @@
               "provider": "twilio"
             }
           },
-          "description": "Sends an SMS through Twilio's Programmable Messaging REST API (POST /2010-04-01/Accounts/<AccountSid>/Messages.json, Basic auth, form-encoded). Account SID and auth token come from the twilio connection (optional apiBase, default https://api.twilio.com). Give from (a Twilio number or sender id) or messagingServiceSid. sent means Twilio accepted it (twilioStatus queued or accepted): delivery arrives later on the status callback. Twilio takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent.",
+          "description": "Sends an SMS through Twilio's Programmable Messaging REST API (POST /2010-04-01/Accounts/<AccountSid>/Messages.json, Basic auth, form-encoded). It implements sms/send@1: text and sender are that interface's names for body and from. Account SID and auth token come from the twilio connection (optional apiBase, default https://api.twilio.com). Give body (or text), and from (or sender) or messagingServiceSid; a missing one is refused before sending (invalid_input). sent means Twilio accepted it (twilioStatus queued or accepted): delivery arrives later on the status callback. Twilio takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent. Errors: invalid_input (400, e.g. 21211 invalid number), unauthorized (401/20003), forbidden (403; 21408 region not enabled, 21608 trial to an unverified number), not_found (404), provider_rejected (21610 the recipient replied STOP, 21612, 21614 and other undeliverable routes), conflict (409), rate_limited (429/20429), upstream_unavailable (5xx, connection refused), timeout (no answer in time: the message may have been sent).",
           "effects": [
             "twilio.send"
           ],
           "errors": [
-            "twilio_refused",
-            "twilio_rate_limited",
-            "twilio_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
           ],
           "id": "twilio/send-sms@1",
           "input": {
             "additionalProperties": false,
             "properties": {
               "body": {
+                "description": "The message. Give it or text.",
                 "maxLength": 1600,
                 "minLength": 1,
                 "type": "string"
@@ -1703,6 +1918,17 @@
                 "minLength": 1,
                 "type": "string"
               },
+              "sender": {
+                "description": "sms/send@1's name for from (from wins when both are given).",
+                "minLength": 1,
+                "type": "string"
+              },
+              "text": {
+                "description": "sms/send@1's name for body (body wins when both are given).",
+                "maxLength": 1600,
+                "minLength": 1,
+                "type": "string"
+              },
               "to": {
                 "description": "The recipient in E.164, e.g. +5511999990000.",
                 "minLength": 1,
@@ -1710,14 +1936,23 @@
               }
             },
             "required": [
-              "to",
-              "body"
+              "to"
             ],
             "type": "object"
           },
           "output": {
             "additionalProperties": false,
             "properties": {
+              "id": {
+                "description": "The Message SID (sms/send@1's id); empty when maybe_sent.",
+                "type": "string"
+              },
+              "provider": {
+                "enum": [
+                  "twilio"
+                ],
+                "type": "string"
+              },
               "sid": {
                 "description": "The Message SID (SM...): status callbacks refer to it.",
                 "type": "string"
@@ -1739,7 +1974,9 @@
             },
             "required": [
               "status",
-              "to"
+              "to",
+              "id",
+              "provider"
             ],
             "type": "object"
           }
@@ -1750,10 +1987,10 @@
               "provider": "twilio"
             }
           },
-          "description": "Checks that a webhook really comes from Twilio: X-Twilio-Signature must be the base64 HMAC-SHA1, keyed by the auth token, of the full URL Twilio called (query string included) followed by every POST parameter's name and value sorted by name, compared in constant time. The auth token comes from the twilio connection. Fails with twilio_bad_signature; changes nothing.",
+          "description": "Checks that a webhook really comes from Twilio: X-Twilio-Signature must be the base64 HMAC-SHA1, keyed by the auth token, of the full URL Twilio called (query string included) followed by every POST parameter's name and value sorted by name, compared in constant time. The auth token comes from the twilio connection. Fails with invalid_signature; changes nothing.",
           "effects": [],
           "errors": [
-            "twilio_bad_signature"
+            "invalid_signature"
           ],
           "id": "twilio/verify-webhook@1",
           "input": {
@@ -1800,7 +2037,7 @@
         }
       ],
       "path": "connectors/communication/twilio",
-      "version": "0.1.0"
+      "version": "0.2.0"
     },
     {
       "category": "communication",
@@ -1837,14 +2074,20 @@
               "provider": "whatsapp-cloud"
             }
           },
-          "description": "Marks an incoming WhatsApp message (and the ones before it) as read, so the sender sees blue ticks (Cloud API POST /<phoneNumberId>/messages with status read). The access token and phone number id come from the whatsapp connection. Marking a message read twice changes nothing, so a step that runs again simply marks it again.",
+          "description": "Marks an incoming WhatsApp message (and the ones before it) as read, so the sender sees blue ticks (Cloud API POST /<phoneNumberId>/messages with status read). The access token and phone number id come from the whatsapp connection. Marking a message read twice changes nothing, so a step that runs again simply marks it again. A read receipt is idempotent, so timeout is retryable. Errors (by Graph's HTTP status and error code): invalid_input (#100, #131008, #131009 and other 4xx: a bad parameter), unauthorized (401, #190: a wrong or expired token), forbidden (403, #10, #200-#299: a permission missing), not_found (404, #132001 template not found, an unknown phone number id), provider_rejected (Meta's rules: #131030 recipient not allowed, #131047 the 24-hour window closed, #131026 undeliverable, #368 blocked, #131042 billing), conflict (409), rate_limited (429, or a throttling code: #4, #80007, #130429, #131048, #131056), upstream_unavailable (5xx, #131000, #131016, connection refused), timeout (no answer in time).",
           "effects": [
             "whatsapp.read"
           ],
           "errors": [
-            "whatsapp_refused",
-            "whatsapp_rate_limited",
-            "whatsapp_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
           ],
           "id": "whatsapp-cloud/mark-read@1",
           "input": {
@@ -1887,14 +2130,20 @@
               "provider": "whatsapp-cloud"
             }
           },
-          "description": "Sends an approved WhatsApp message template through the WhatsApp Business Cloud API (POST /<phoneNumberId>/messages): the only kind of message that may open a conversation. The access token and phone number id come from the whatsapp connection (optional apiBase, default https://graph.facebook.com/v27.0). sent means Meta accepted it: delivery arrives later as a status webhook. The Cloud API takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent.",
+          "description": "Sends an approved WhatsApp message template through the WhatsApp Business Cloud API (POST /<phoneNumberId>/messages): the only kind of message that may open a conversation. The access token and phone number id come from the whatsapp connection (optional apiBase, default https://graph.facebook.com/v27.0). sent means Meta accepted it: delivery arrives later as a status webhook. The Cloud API takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent. A send that fails with upstream_unavailable or timeout may have gone out. Errors (by Graph's HTTP status and error code): invalid_input (#100, #131008, #131009 and other 4xx: a bad parameter), unauthorized (401, #190: a wrong or expired token), forbidden (403, #10, #200-#299: a permission missing), not_found (404, #132001 template not found, an unknown phone number id), provider_rejected (Meta's rules: #131030 recipient not allowed, #131047 the 24-hour window closed, #131026 undeliverable, #368 blocked, #131042 billing), conflict (409), rate_limited (429, or a throttling code: #4, #80007, #130429, #131048, #131056), upstream_unavailable (5xx, #131000, #131016, connection refused), timeout (no answer in time).",
           "effects": [
             "whatsapp.send"
           ],
           "errors": [
-            "whatsapp_refused",
-            "whatsapp_rate_limited",
-            "whatsapp_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
           ],
           "id": "whatsapp-cloud/send-template@1",
           "input": {
@@ -1965,14 +2214,20 @@
               "provider": "whatsapp-cloud"
             }
           },
-          "description": "Sends a WhatsApp text message through the WhatsApp Business Cloud API (POST /<phoneNumberId>/messages). The access token and phone number id come from the whatsapp connection (optional apiBase, default https://graph.facebook.com/v27.0). Free-form text reaches only someone who wrote to the number in the last 24 hours; otherwise send a template. sent means Meta accepted it: delivery arrives later as a status webhook. The Cloud API takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent.",
+          "description": "Sends a WhatsApp text message through the WhatsApp Business Cloud API (POST /<phoneNumberId>/messages). The access token and phone number id come from the whatsapp connection (optional apiBase, default https://graph.facebook.com/v27.0). Free-form text reaches only someone who wrote to the number in the last 24 hours; otherwise send a template. sent means Meta accepted it: delivery arrives later as a status webhook. The Cloud API takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent. A send that fails with upstream_unavailable or timeout may have gone out. Errors (by Graph's HTTP status and error code): invalid_input (#100, #131008, #131009 and other 4xx: a bad parameter), unauthorized (401, #190: a wrong or expired token), forbidden (403, #10, #200-#299: a permission missing), not_found (404, #132001 template not found, an unknown phone number id), provider_rejected (Meta's rules: #131030 recipient not allowed, #131047 the 24-hour window closed, #131026 undeliverable, #368 blocked, #131042 billing), conflict (409), rate_limited (429, or a throttling code: #4, #80007, #130429, #131048, #131056), upstream_unavailable (5xx, #131000, #131016, connection refused), timeout (no answer in time).",
           "effects": [
             "whatsapp.send"
           ],
           "errors": [
-            "whatsapp_refused",
-            "whatsapp_rate_limited",
-            "whatsapp_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
           ],
           "id": "whatsapp-cloud/send-text@1",
           "input": {
@@ -2034,10 +2289,10 @@
               "provider": "whatsapp-cloud"
             }
           },
-          "description": "Checks that a webhook really comes from Meta: the X-Hub-Signature-256 header must be sha256=<hex HMAC-SHA256 of the raw body, keyed by the app secret>, compared in constant time. The app secret comes from the whatsapp connection (field appSecret). The body must be the raw text exactly as it arrived; a re-serialized JSON object will not match. Fails with whatsapp_bad_signature; changes nothing.",
+          "description": "Checks that a webhook really comes from Meta: the X-Hub-Signature-256 header must be sha256=<hex HMAC-SHA256 of the raw body, keyed by the app secret>, compared in constant time. The app secret comes from the whatsapp connection (field appSecret). The body must be the raw text exactly as it arrived; a re-serialized JSON object will not match. Fails with invalid_signature; changes nothing.",
           "effects": [],
           "errors": [
-            "whatsapp_bad_signature"
+            "invalid_signature"
           ],
           "id": "whatsapp-cloud/verify-webhook@1",
           "input": {
@@ -2076,7 +2331,7 @@
         }
       ],
       "path": "connectors/communication/whatsapp-cloud",
-      "version": "0.1.0"
+      "version": "0.2.0"
     },
     {
       "category": "crm",
