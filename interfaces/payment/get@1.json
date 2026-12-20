@@ -1,0 +1,80 @@
+{
+  "$comment": "A family interface: a provider node says \"implements\": \"payment/get@1\" in its contract (STANDARD.md).",
+  "id": "payment/get@1",
+  "description": "Reads a charge's status.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string"
+      },
+      "provider": {
+        "type": "string"
+      },
+      "pix": {
+        "type": "object",
+        "properties": {
+          "copyPaste": {
+            "type": "string"
+          },
+          "qrCode": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "copyPaste"
+        ],
+        "additionalProperties": false
+      },
+      "boleto": {
+        "type": "object",
+        "properties": {
+          "line": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "checkoutUrl": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "status",
+      "provider"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout",
+    "not_found"
+  ]
+}

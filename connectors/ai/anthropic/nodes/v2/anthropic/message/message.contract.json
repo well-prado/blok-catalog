@@ -1,0 +1,294 @@
+{
+  "id": "anthropic/message@2",
+  "implements": "llm/chat@1",
+  "description": "One Claude Messages API call (POST {apiBase}/v1/messages, anthropic-version 2023-06-01) with tool use, structured output and prompt caching. The app names model and maxTokens; no defaults. tool_use blocks come back as toolCalls; schema becomes output_config.format json_schema (constrained decoding, no forced tool) and the parsed reply comes back as json; cacheSystem marks the system prompt cache_control ephemeral. A reply cut by maxTokens (stopReason max_tokens) or declined (stopReason refusal) is an answer. message is the reply's content blocks, to append as is for the next turn (thinking blocks included). The key comes from the anthropic connection (apiKey; optional apiBase).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A Claude model id, e.g. claude-opus-5-5; no default."
+      },
+      "system": {
+        "type": "string",
+        "description": "The system prompt."
+      },
+      "messages": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "properties": {
+            "role": {
+              "type": "string",
+              "enum": [
+                "user",
+                "assistant",
+                "tool"
+              ]
+            },
+            "content": {
+              "description": "A string, or the API's list of content blocks (an assistant turn may be a previous answer's message.content)."
+            },
+            "toolCalls": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "input": {}
+                },
+                "required": [
+                  "id",
+                  "name"
+                ]
+              },
+              "description": "On an assistant message: the tool calls it made (a previous answer's toolCalls)."
+            },
+            "toolCallId": {
+              "type": "string",
+              "description": "On a tool message: the id of the call it answers."
+            },
+            "isError": {
+              "type": "boolean",
+              "description": "On a tool message: the tool failed."
+            }
+          },
+          "required": [
+            "role"
+          ]
+        },
+        "description": "The conversation. Portable form: {role, content}; an assistant turn with toolCalls; a {role: tool, toolCallId, content} answer per call."
+      },
+      "maxTokens": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "The most tokens the reply may use."
+      },
+      "temperature": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 2
+      },
+      "schema": {
+        "type": "object",
+        "description": "A JSON Schema the reply must fit; the parsed reply comes back as json."
+      },
+      "tools": {
+        "type": "array",
+        "description": "Tools the model may call: {name, description?, inputSchema, strict?} (other fields, such as an MCP tool's title or annotations, are ignored). A call comes back in toolCalls (stopReason tool_use).",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+            },
+            "description": {
+              "type": "string"
+            },
+            "inputSchema": {
+              "type": "object",
+              "description": "The JSON Schema of its arguments."
+            },
+            "strict": {
+              "type": "boolean",
+              "description": "Ask the provider to keep the arguments valid against inputSchema."
+            }
+          },
+          "required": [
+            "name",
+            "inputSchema"
+          ]
+        }
+      },
+      "toolChoice": {
+        "description": "auto (default), none, required (call some tool), or {name} (call that tool).",
+        "oneOf": [
+          {
+            "type": "string",
+            "enum": [
+              "auto",
+              "none",
+              "required"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "cacheSystem": {
+        "type": "boolean",
+        "description": "Cache the system prompt (and the tools before it): cache_control ephemeral on the system block."
+      },
+      "effort": {
+        "type": "string",
+        "enum": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "description": "output_config.effort; the model's default when absent."
+      },
+      "stopSequences": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 8
+      },
+      "timeoutMs": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 900000,
+        "description": "Give up after this long (default 300000): timeout."
+      }
+    },
+    "required": [
+      "model",
+      "messages",
+      "maxTokens"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "description": "The reply's text."
+      },
+      "json": {
+        "description": "The reply parsed, when schema was given and the reply is whole JSON."
+      },
+      "toolCalls": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "input": {
+              "description": "The arguments, parsed."
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        "description": "The tools the model asked to call, when stopReason is tool_use."
+      },
+      "stopReason": {
+        "type": "string",
+        "description": "end_turn, tool_use, max_tokens (cut), stop_sequence, refusal, or the provider's own word."
+      },
+      "refusalCategory": {
+        "type": "string",
+        "description": "stop_details.category, when stopReason is refusal and the API names one."
+      },
+      "message": {
+        "type": "object",
+        "description": "The reply as the API gave it: append it to messages for the next turn (it keeps thinking and tool_use blocks).",
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "assistant"
+            ]
+          },
+          "content": {
+            "type": "array",
+            "items": {}
+          }
+        },
+        "required": [
+          "role",
+          "content"
+        ],
+        "additionalProperties": false
+      },
+      "usage": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "integer",
+            "description": "Input tokens, cached ones included."
+          },
+          "output": {
+            "type": "integer"
+          },
+          "cacheRead": {
+            "type": "integer",
+            "description": "Input tokens read from the cache."
+          },
+          "cacheWrite": {
+            "type": "integer",
+            "description": "Input tokens written to the cache."
+          }
+        },
+        "required": [
+          "input",
+          "output"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "text",
+      "stopReason",
+      "message",
+      "usage"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "anthropic": {
+      "provider": "anthropic"
+    }
+  },
+  "uses": {
+    "modules": [
+      "anthropic/lib@1"
+    ]
+  }
+}

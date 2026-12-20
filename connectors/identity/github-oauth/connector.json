@@ -1,0 +1,20 @@
+{
+  "name": "github-oauth",
+  "version": "0.1.0",
+  "category": "identity",
+  "description": "Sign users in with GitHub (an OAuth App, or a GitHub App's user authorization): the login URL with PKCE, and the code exchange answering the user's id, login and primary verified e-mail.",
+  "keywords": ["github", "oauth", "login", "sign-in", "sso", "identity", "pkce", "social-login"],
+  "nodes": ["github-oauth/authorize-url@1", "github-oauth/exchange-code@1"],
+  "connections": {
+    "github-oauth": {
+      "provider": "github-oauth",
+      "fields": {
+        "clientId": "The OAuth App's (or GitHub App's) client id.",
+        "clientSecret": "The client secret (secret); exchange-code needs it.",
+        "apiBase": "Optional. The REST API; default https://api.github.com (GitHub Enterprise Server: https://<host>/api/v3).",
+        "webBase": "Optional. Where users sign in and codes are traded; default https://github.com (Enterprise Server: https://<host>)."
+      }
+    }
+  },
+  "dependencies": {}
+}

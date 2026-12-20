@@ -1,7 +1,7 @@
 // google-sheets/append-rows@1: appends rows after the table in a range (spreadsheets.values.append).
 // Sheets takes no idempotency key, so a step that has started before (ctx.stepStarts > 1: a crash or timeout after
 // it began) appends nothing and answers maybe_appended.
-import { sheets, valuesPath, type Cell, type SheetsCtx } from "../sheets.ts";
+import { sheets, valuesPath, type Cell, type SheetsCtx } from "../lib/sheets.ts";
 
 type Input = { spreadsheetId: string; range: string; rows: Cell[][]; valueInputOption?: "RAW" | "USER_ENTERED" };
 type Output = {

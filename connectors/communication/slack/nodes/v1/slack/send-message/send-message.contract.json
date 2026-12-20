@@ -1,29 +1,107 @@
 {
   "id": "slack/send-message@1",
-  "description": "Posts a message to a Slack channel, DM or thread with a bot (Web API chat.postMessage). The bot token comes from the slack connection (field botToken; optional apiBase). Slack takes no idempotency key: a step that has started before (a crash or timeout after it began) posts nothing and answers status maybe_sent.",
+  "description": "Posts a message to a Slack channel, DM or thread with a bot (Web API chat.postMessage). The bot token comes from the slack connection (field botToken; optional apiBase). Slack takes no idempotency key: a step that has started before (a crash or timeout after it began) posts nothing and answers status maybe_sent. It implements chat/post@1. Errors (Slack's error word decides): invalid_input (no_text, msg_too_long, invalid_blocks, invalid_payload), unauthorized (not_authed, invalid_auth, token_revoked; a webhook's no_service), forbidden (missing_scope, not_in_channel, restricted_action, action_prohibited), not_found (channel_not_found, message_not_found), conflict (is_archived, channel_is_archived, edit_window_closed), provider_rejected (any other refusal), rate_limited (429 or rate_limited), upstream_unavailable (5xx, internal_error, connection refused), timeout (no answer in time).",
+  "implements": "chat/post@1",
   "input": {
     "type": "object",
     "properties": {
-      "channel": { "type": "string", "minLength": 1, "description": "Channel, DM or group id (C…, D…, G…), or #channel-name." },
-      "text": { "type": "string", "minLength": 1, "maxLength": 40000, "description": "The message, or the notification fallback when blocks are given." },
-      "blocks": { "type": "array", "maxItems": 50, "items": { "type": "object" }, "description": "Block Kit blocks." },
-      "threadTs": { "type": "string", "description": "The ts of the parent message, to reply in its thread." }
+      "channel": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Channel, DM or group id (C…, D…, G…), or #channel-name."
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40000,
+        "description": "The message, or the notification fallback when blocks are given."
+      },
+      "blocks": {
+        "type": "array",
+        "maxItems": 50,
+        "items": {
+          "type": "object"
+        },
+        "description": "Block Kit blocks."
+      },
+      "threadTs": {
+        "type": "string",
+        "description": "The ts of the parent message, to reply in its thread."
+      },
+      "threadId": {
+        "type": "string",
+        "description": "chat/post@1's name for threadTs (threadTs wins when both are given)."
+      }
     },
-    "required": ["channel", "text"],
+    "required": [
+      "channel",
+      "text"
+    ],
     "additionalProperties": false
   },
   "output": {
     "type": "object",
     "properties": {
-      "status": { "type": "string", "enum": ["sent", "maybe_sent"] },
-      "channel": { "type": "string", "description": "The channel id Slack posted to (a #name resolves to its id)." },
-      "ts": { "type": "string", "description": "The message's timestamp id: pass it to slack/update-message@1 or as a threadTs." }
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      },
+      "channel": {
+        "type": "string",
+        "description": "The channel id Slack posted to (a #name resolves to its id)."
+      },
+      "ts": {
+        "type": "string",
+        "description": "The message's timestamp id: pass it to slack/update-message@1 or as a threadTs."
+      },
+      "id": {
+        "type": "string",
+        "description": "The message's ts (chat/post@1's id); empty when maybe_sent."
+      },
+      "provider": {
+        "type": "string",
+        "enum": [
+          "slack"
+        ]
+      }
     },
-    "required": ["status", "channel"],
+    "required": [
+      "status",
+      "channel",
+      "id",
+      "provider"
+    ],
     "additionalProperties": false
   },
-  "errors": ["slack_refused", "slack_rate_limited", "slack_unreachable"],
-  "retryable": ["slack_rate_limited", "slack_unreachable"],
-  "effects": ["slack.send"],
-  "connections": { "slack": { "provider": "slack" } }
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "slack.send"
+  ],
+  "connections": {
+    "slack": {
+      "provider": "slack"
+    }
+  },
+  "uses": {
+    "modules": [
+      "slack/lib@1"
+    ]
+  }
 }

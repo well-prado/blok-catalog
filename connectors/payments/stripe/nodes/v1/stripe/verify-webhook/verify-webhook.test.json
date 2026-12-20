@@ -1,0 +1,91 @@
+{
+  "node": "stripe/verify-webhook@1",
+  "connections": {
+    "stripe": {
+      "secretKey": "sk_test_fake",
+      "webhookSecret": "whsec_fake_catalog_secret"
+    }
+  },
+  "cases": [
+    {
+      "name": "a signed event (signature computed with webhookSecret at t=1766000000; the wide tolerance keeps the fixed timestamp valid)",
+      "input": {
+        "payload": "{\"id\":\"evt_1\",\"object\":\"event\",\"type\":\"payment_intent.succeeded\",\"created\":1766000000,\"livemode\":false,\"data\":{\"object\":{\"id\":\"pi_1\",\"object\":\"payment_intent\"}}}",
+        "signature": "t=1766000000,v1=072d69e375e0a4f339030e7722fb28fba049df8ca6aefe9ef54a41093d1a29f3",
+        "toleranceSeconds": 2000000000
+      },
+      "expect": {
+        "output": {
+          "verified": true,
+          "valid": true,
+          "eventId": "evt_1",
+          "type": "payment_intent.succeeded",
+          "objectId": "pi_1"
+        }
+      }
+    },
+    {
+      "name": "the same event as headers and rawBody",
+      "input": {
+        "headers": {
+          "stripe-signature": "t=1766000000,v1=072d69e375e0a4f339030e7722fb28fba049df8ca6aefe9ef54a41093d1a29f3"
+        },
+        "rawBody": "{\"id\":\"evt_1\",\"object\":\"event\",\"type\":\"payment_intent.succeeded\",\"created\":1766000000,\"livemode\":false,\"data\":{\"object\":{\"id\":\"pi_1\",\"object\":\"payment_intent\"}}}",
+        "toleranceSeconds": 2000000000
+      },
+      "expect": {
+        "output": {
+          "valid": true,
+          "eventId": "evt_1"
+        }
+      }
+    },
+    {
+      "name": "a changed body: invalid_signature",
+      "input": {
+        "payload": "{\"id\":\"evt_2\",\"object\":\"event\",\"type\":\"payment_intent.succeeded\",\"created\":1766000000,\"livemode\":false,\"data\":{\"object\":{\"id\":\"pi_1\",\"object\":\"payment_intent\"}}}",
+        "signature": "t=1766000000,v1=072d69e375e0a4f339030e7722fb28fba049df8ca6aefe9ef54a41093d1a29f3",
+        "toleranceSeconds": 2000000000
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "the fixed timestamp is outside the default 300 s tolerance: invalid_signature",
+      "input": {
+        "payload": "{\"id\":\"evt_1\",\"object\":\"event\",\"type\":\"payment_intent.succeeded\",\"created\":1766000000,\"livemode\":false,\"data\":{\"object\":{\"id\":\"pi_1\",\"object\":\"payment_intent\"}}}",
+        "signature": "t=1766000000,v1=072d69e375e0a4f339030e7722fb28fba049df8ca6aefe9ef54a41093d1a29f3"
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "no header: invalid_signature",
+      "input": {
+        "payload": "{\"id\":\"evt_1\",\"object\":\"event\",\"type\":\"payment_intent.succeeded\",\"created\":1766000000,\"livemode\":false,\"data\":{\"object\":{\"id\":\"pi_1\",\"object\":\"payment_intent\"}}}",
+        "signature": null
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "no webhookSecret on the connection: unauthorized",
+      "input": {
+        "payload": "{\"id\":\"evt_1\",\"object\":\"event\",\"type\":\"payment_intent.succeeded\",\"created\":1766000000,\"livemode\":false,\"data\":{\"object\":{\"id\":\"pi_1\",\"object\":\"payment_intent\"}}}",
+        "signature": "t=1766000000,v1=072d69e375e0a4f339030e7722fb28fba049df8ca6aefe9ef54a41093d1a29f3",
+        "toleranceSeconds": 2000000000
+      },
+      "connections": {
+        "stripe": {
+          "secretKey": "sk_test_fake"
+        }
+      },
+      "expect": {
+        "error": "unauthorized"
+      }
+    }
+  ]
+}

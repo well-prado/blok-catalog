@@ -1,0 +1,8 @@
+{
+  "node": "smtp/send-email@1",
+  "connections": { "smtp": { "host": "127.0.0.1", "port": "9", "secure": "false" } },
+  "cases": [
+    { "name": "no recipient: invalid_input, nothing sent", "input": { "from": "hello@example.com", "to": [], "subject": "Hi", "text": "x" }, "expect": { "error": "invalid_input" } },
+    { "name": "nothing listening on the server's port: upstream_unavailable", "input": { "from": "hello@example.com", "to": "ana@example.com", "subject": "Hi", "text": "x" }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

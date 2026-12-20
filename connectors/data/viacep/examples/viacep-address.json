@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "ViaCepAddress",
+  "description": "Fills an address form from a CEP. Ejected as workflows/v1/viacep-address/viacep-address.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "GET",
+      "path": "/address/:cep",
+      "status": 200,
+      "rateLimit": { "limit": 30, "per": "1m" },
+      "errors": { "invalid_input": 400, "not_found": 404, "rate_limited": 429, "upstream_unavailable": 502 }
+    }
+  },
+  "steps": [
+    {
+      "name": "address",
+      "node": "viacep/lookup@1",
+      "inputs": { "cep": "${request.params.cep}" }
+    }
+  ]
+}

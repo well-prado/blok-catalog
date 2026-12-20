@@ -1,33 +1,98 @@
 {
   "id": "asaas/create-customer@1",
-  "description": "Creates an Asaas customer (POST /v3/customers). The API key comes from the asaas connection (field apiKey; optional apiBase, the sandbox or production). Asaas takes no idempotency key: externalReference is ctx.stepKey when none is given, and a step that has started before first looks the customer up by it, so a replay answers the one it made.",
+  "description": "Creates an Asaas customer (POST /v3/customers). The API key comes from the asaas connection (field apiKey; optional apiBase, the sandbox or production). Asaas takes no idempotency key: externalReference is ctx.stepKey when none is given, and a step that has started before first looks the customer up by it, so a replay answers the one it made. Errors are the common codes: rate_limited and upstream_unavailable (429, a 5xx, a request that never left) are retryable; timeout (no answer: it may have acted) is not, since Asaas takes no idempotency key.",
   "input": {
     "type": "object",
     "properties": {
-      "name": { "type": "string", "minLength": 1 },
-      "cpfCnpj": { "type": "string", "description": "CPF or CNPJ, with or without punctuation." },
-      "email": { "type": "string" },
-      "mobilePhone": { "type": "string" },
-      "externalReference": { "type": "string", "description": "Your id for this customer; ctx.stepKey when absent." },
-      "notificationDisabled": { "type": "boolean", "description": "true turns off Asaas's own e-mails and SMS to the customer." }
+      "name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "cpfCnpj": {
+        "type": "string",
+        "description": "CPF or CNPJ, with or without punctuation."
+      },
+      "email": {
+        "type": "string"
+      },
+      "mobilePhone": {
+        "type": "string"
+      },
+      "externalReference": {
+        "type": "string",
+        "description": "Your id for this customer; ctx.stepKey when absent."
+      },
+      "notificationDisabled": {
+        "type": "boolean",
+        "description": "true turns off Asaas's own e-mails and SMS to the customer."
+      }
     },
-    "required": ["name", "cpfCnpj"],
+    "required": [
+      "name",
+      "cpfCnpj"
+    ],
     "additionalProperties": false
   },
   "output": {
     "type": "object",
     "properties": {
-      "customerId": { "type": "string" },
-      "name": { "type": "string" },
-      "cpfCnpj": { "type": "string" },
-      "email": { "type": ["string", "null"] },
-      "externalReference": { "type": ["string", "null"] }
+      "customerId": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "cpfCnpj": {
+        "type": "string"
+      },
+      "email": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "externalReference": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
     },
-    "required": ["customerId", "name", "cpfCnpj", "email", "externalReference"],
+    "required": [
+      "customerId",
+      "name",
+      "cpfCnpj",
+      "email",
+      "externalReference"
+    ],
     "additionalProperties": false
   },
-  "errors": ["asaas_refused", "asaas_unauthorized", "asaas_not_found", "asaas_rate_limited", "asaas_unreachable", "asaas_maybe_acted"],
-  "retryable": ["asaas_rate_limited", "asaas_unreachable"],
-  "effects": ["asaas.customer"],
-  "connections": { "asaas": { "provider": "asaas" } }
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "asaas.customer"
+  ],
+  "connections": {
+    "asaas": {
+      "provider": "asaas"
+    }
+  },
+  "uses": {
+    "modules": [
+      "asaas/lib@1"
+    ]
+  }
 }

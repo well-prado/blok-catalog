@@ -1,0 +1,51 @@
+{
+  "$comment": "A family interface: a provider node says \"implements\": \"captcha/verify@1\" in its contract (STANDARD.md).",
+  "id": "captcha/verify@1",
+  "description": "Checks a captcha token from a form.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "token": {
+        "type": "string"
+      },
+      "remoteIp": {
+        "type": "string"
+      },
+      "action": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "token"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "ok": {
+        "type": "boolean"
+      },
+      "score": {
+        "type": "number"
+      },
+      "action": {
+        "type": "string"
+      },
+      "provider": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "ok",
+      "provider"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "unauthorized",
+    "upstream_unavailable",
+    "timeout",
+    "invalid_input"
+  ]
+}

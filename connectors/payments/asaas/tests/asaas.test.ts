@@ -29,10 +29,12 @@ const ctx = (over: Record<string, unknown> = {}) => ({
 });
 const replay = (over: Record<string, unknown> = {}) => ctx({ attempt: 2, stepStarts: 2, ...over });
 
-async function failure(p: Promise<unknown>, contract: { errors: string[] }) {
+// The thrown error, checked for a code its contract declares, retryable as it says, and never carrying a secret.
+async function failure(p: Promise<unknown>, contract: { errors: string[]; retryable?: string[] }) {
   const e: any = await p.then(() => null, (e) => e);
   expect(e).toBeInstanceOf(Error);
   expect(contract.errors).toContain(e.code);
+  expect(e.retryable).toBe((contract.retryable ?? []).includes(e.code));
   for (const secret of [FAKE_KEY, WEBHOOK_TOKEN]) expect(String(e.message)).not.toContain(secret);
   return e as Error & { code: string };
 }
@@ -74,9 +76,9 @@ describe("asaas/create-customer@1", () => {
     expect(fake.customers.size).toBe(1);
   });
 
-  test("an invalid CPF: asaas_refused, in Asaas's words", async () => {
+  test("an invalid CPF: invalid_input, in Asaas's words", async () => {
     const e = await failure(createCustomer({ name: "Ana", cpfCnpj: "123" }, ctx()), customerContract);
-    expect(e).toMatchObject({ code: "asaas_refused", message: "O CPF/CNPJ informado é inválido." });
+    expect(e).toMatchObject({ code: "invalid_input", message: "O CPF/CNPJ informado é inválido." });
   });
 });
 
@@ -86,6 +88,7 @@ describe("asaas/create-charge@1", () => {
     const out = await createCharge(pix(cus, { description: "Pedido 42" }), ctx());
     expect(out).toMatchObject({ customer: cus, billingType: "PIX", status: "PENDING", value: 49.9, dueDate: DUE, externalReference: "run_1:charge", description: "Pedido 42", paid: false, deleted: false, refundedValue: 0, bankSlipUrl: null });
     expect(out.chargeId).toStartWith("pay_");
+    expect(out).toMatchObject({ id: out.chargeId, provider: "asaas" });
     expect(out.invoiceUrl).toContain(out.chargeId);
     fitsContract(out, chargeContract);
     expect(posts()).toHaveLength(1);
@@ -112,7 +115,8 @@ describe("asaas/create-charge@1", () => {
     const cus = await customer();
     fake.loseNextAnswer(); // the first start reaches Asaas, which creates the charge; the answer is lost
     const e = await failure(createCharge(card(cus), ctx()), chargeContract);
-    expect(e.code).toBe("asaas_maybe_acted");
+    expect(e.code).toBe("timeout");
+    expect(chargeContract.retryable).not.toContain("timeout"); // Asaas takes no idempotency key
     expect(fake.payments.size).toBe(1);
 
     const again = await createCharge(card(cus), replay());
@@ -121,10 +125,10 @@ describe("asaas/create-charge@1", () => {
     expect(posts()).toHaveLength(1); // the replay only looked it up
   });
 
-  test("a replayed card charge that Asaas does not list: asaas_maybe_acted, nothing sent", async () => {
+  test("a replayed card charge that Asaas does not list: timeout, nothing sent", async () => {
     const cus = await customer();
     const e = await failure(createCharge(card(cus), replay()), chargeContract);
-    expect(e.code).toBe("asaas_maybe_acted");
+    expect(e.code).toBe("timeout");
     expect(posts()).toHaveLength(0);
     expect(fake.payments.size).toBe(0);
   });
@@ -135,17 +139,17 @@ describe("asaas/create-charge@1", () => {
     expect(posts()).toHaveLength(1);
   });
 
-  test("a declined card: asaas_refused, after looking that Asaas kept no charge", async () => {
+  test("a declined card: provider_rejected, after looking that Asaas kept no charge", async () => {
     const cus = await customer();
     const e = await failure(createCharge({ ...card(cus), creditCardToken: CARD_DECLINED }, ctx()), chargeContract);
-    expect(e.code).toBe("asaas_refused");
+    expect(e.code).toBe("provider_rejected");
     expect(e.message).toContain("Transação não autorizada");
     expect(fake.requestsTo("/v3/payments", "GET")).toHaveLength(1);
   });
 
-  test("a due date in the past: asaas_refused", async () => {
+  test("a due date in the past: invalid_input", async () => {
     const e = await failure(createCharge(pix(await customer(), { dueDate: "2020-01-01" }), ctx()), chargeContract);
-    expect(e).toMatchObject({ code: "asaas_refused", message: "Não é permitido data de vencimento inferior a hoje." });
+    expect(e).toMatchObject({ code: "invalid_input", message: "Não é permitido data de vencimento inferior a hoje." });
   });
 });
 
@@ -162,17 +166,27 @@ describe("asaas/get-charge@1", () => {
     expect(await getCharge({ externalReference: "order_42" }, ctx())).toEqual(made);
   });
 
-  test("an unknown id: asaas_not_found", async () => {
-    expect((await failure(getCharge({ chargeId: "pay_missing" }, ctx()), getContract)).code).toBe("asaas_not_found");
+  test("payment/get@1 names: id as chargeId", async () => {
+    const made = await createCharge(pix(await customer()), ctx());
+    expect(await getCharge({ id: made.id }, ctx())).toEqual(made);
   });
 
-  test("an externalReference nobody used: asaas_not_found", async () => {
-    expect((await failure(getCharge({ externalReference: "nope" }, ctx()), getContract)).code).toBe("asaas_not_found");
+  test("neither an id nor an externalReference: invalid_input, nothing sent", async () => {
+    expect((await failure(getCharge({}, ctx()), getContract)).code).toBe("invalid_input");
+    expect(fake.requests).toHaveLength(0);
   });
 
-  test("a dropped read: asaas_unreachable, never maybe_acted", async () => {
+  test("an unknown id: not_found", async () => {
+    expect((await failure(getCharge({ chargeId: "pay_missing" }, ctx()), getContract)).code).toBe("not_found");
+  });
+
+  test("an externalReference nobody used: not_found", async () => {
+    expect((await failure(getCharge({ externalReference: "nope" }, ctx()), getContract)).code).toBe("not_found");
+  });
+
+  test("a dropped read: upstream_unavailable, never timeout", async () => {
     fake.script({ method: "GET", path: "/v3/payments/*", drop: true, times: 2 }); // Bun's fetch may resend a GET once
-    expect((await failure(getCharge({ chargeId: "pay_1" }, ctx()), getContract)).code).toBe("asaas_unreachable");
+    expect((await failure(getCharge({ chargeId: "pay_1" }, ctx()), getContract)).code).toBe("upstream_unavailable");
   });
 });
 
@@ -199,65 +213,71 @@ describe("asaas/refund-charge@1", () => {
     expect(fake.requests[0]!.body).toEqual({ value: 10.5, description: "devolução" });
   });
 
+  test("payment/refund@1 names: id and amountCents (centavos) as chargeId and value", async () => {
+    const id = await paidPix();
+    const out = await refundCharge({ id, amountCents: 1050 }, ctx({ stepKey: "run_1:refund" }));
+    expect(out).toMatchObject({ id, provider: "asaas", status: "RECEIVED", refundedValue: 10.5 });
+    expect(fake.requests[0]!.body).toEqual({ value: 10.5, description: "run_1:refund" });
+  });
+
   test("a replayed refund that Asaas shows by its description answers it and sends nothing", async () => {
     const id = await paidPix();
     fake.loseNextAnswer();
-    expect((await failure(refundCharge({ chargeId: id }, ctx()), refundContract)).code).toBe("asaas_maybe_acted");
+    expect((await failure(refundCharge({ chargeId: id }, ctx()), refundContract)).code).toBe("timeout");
     const again = await refundCharge({ chargeId: id }, replay());
     expect(again).toMatchObject({ chargeId: id, status: "REFUNDED", refundedValue: 49.9 });
     expect(fake.requestsTo("/v3/payments/*/refund", "POST")).toHaveLength(1);
   });
 
-  test("a replayed refund Asaas does not show: asaas_maybe_acted, nothing sent", async () => {
+  test("a replayed refund Asaas does not show: timeout, nothing sent", async () => {
     const id = await paidPix();
     const e = await failure(refundCharge({ chargeId: id }, replay()), refundContract);
-    expect(e.code).toBe("asaas_maybe_acted");
+    expect(e.code).toBe("timeout");
     expect(fake.requestsTo("/v3/payments/*/refund", "POST")).toHaveLength(0);
   });
 
-  test("an unpaid charge: asaas_refused", async () => {
+  test("an unpaid charge: provider_rejected (Asaas's invalid_action)", async () => {
     const c = await createCharge(pix(await customer()), ctx());
-    expect((await failure(refundCharge({ chargeId: c.chargeId }, ctx()), refundContract)).code).toBe("asaas_refused");
+    expect((await failure(refundCharge({ chargeId: c.chargeId }, ctx()), refundContract)).code).toBe("provider_rejected");
   });
 
-  test("an unknown charge: asaas_not_found", async () => {
-    expect((await failure(refundCharge({ chargeId: "pay_missing" }, ctx()), refundContract)).code).toBe("asaas_not_found");
+  test("an unknown charge: not_found", async () => {
+    expect((await failure(refundCharge({ chargeId: "pay_missing" }, ctx()), refundContract)).code).toBe("not_found");
   });
 });
 
 describe("errors", () => {
   const create = async (c = ctx()) => createCharge(pix("cus_000000000001"), c);
 
-  test("a wrong key: asaas_unauthorized, and the message does not carry it", async () => {
+  test("a wrong key: unauthorized, and the message does not carry it", async () => {
     const e = await failure(create(ctx({ connections: conn({ apiKey: "$aact_wrong_key" }) })), chargeContract);
-    expect(e.code).toBe("asaas_unauthorized");
+    expect(e.code).toBe("unauthorized");
     expect(e.message).not.toContain("wrong_key");
   });
 
-  test("429: asaas_rate_limited", async () => {
+  test("429: rate_limited", async () => {
     fake.script({ method: "POST", path: "/v3/payments", status: 429 });
-    expect((await failure(create(), chargeContract)).code).toBe("asaas_rate_limited");
+    expect((await failure(create(), chargeContract)).code).toBe("rate_limited");
   });
 
-  test("a 5xx: asaas_maybe_acted", async () => {
+  test("a 5xx: upstream_unavailable (retryable: a retried step looks it up before sending)", async () => {
     fake.script({ method: "POST", path: "/v3/payments", status: 500, body: { errors: [{ code: "unknow.error", description: "Ocorreu um erro desconhecido. Por favor, tente novamente." }] } });
-    expect((await failure(create(), chargeContract)).code).toBe("asaas_maybe_acted");
+    expect((await failure(create(), chargeContract)).code).toBe("upstream_unavailable");
   });
 
-  test("a dropped connection after the request left: asaas_maybe_acted", async () => {
+  test("a dropped connection after the request left: timeout, not retryable", async () => {
     fake.script({ method: "POST", path: "/v3/payments", drop: true });
-    expect((await failure(create(), chargeContract)).code).toBe("asaas_maybe_acted");
+    expect((await failure(create(), chargeContract)).code).toBe("timeout");
   });
 
-  test("nothing listening: asaas_unreachable, after trying again (a request that never left cannot charge)", async () => {
+  test("nothing listening: upstream_unavailable, after trying again (a request that never left cannot charge)", async () => {
     const e = await failure(create(ctx({ connections: conn({ apiBase: "http://127.0.0.1:1/v3" }) })), chargeContract);
-    expect(e.code).toBe("asaas_unreachable");
+    expect(e.code).toBe("upstream_unavailable");
   });
 
-  test("no apiKey in the connection: a configuration error, nothing sent", async () => {
-    const e: any = await create(ctx({ connections: { asaas: { apiBase: `${fake.url}/v3` } } })).catch((e) => e);
-    expect(e).toBeInstanceOf(Error);
-    expect(e.code).toBeUndefined();
+  test("no apiKey in the connection: unauthorized, nothing sent", async () => {
+    const e = await failure(create(ctx({ connections: { asaas: { apiBase: `${fake.url}/v3` } } })), chargeContract);
+    expect(e.code).toBe("unauthorized");
     expect(fake.requests).toHaveLength(0);
   });
 });
@@ -265,20 +285,27 @@ describe("errors", () => {
 describe("asaas/verify-webhook@1", () => {
   test("the right asaas-access-token: verified, no request made", async () => {
     const out = await verifyWebhook({ token: WEBHOOK_TOKEN }, ctx());
-    expect(out).toEqual({ verified: true });
+    expect(out).toEqual({ verified: true, valid: true, event: null });
     fitsContract(out, webhookContract);
     expect(fake.requests).toHaveLength(0);
   });
 
   for (const [what, token] of [["a wrong token", "wrong"], ["a longer token", `${WEBHOOK_TOKEN}x`], ["an empty token", ""], ["no header", null]] as const) {
-    test(`${what}: asaas_bad_signature`, async () => {
-      expect((await failure(verifyWebhook({ token }, ctx()), webhookContract)).code).toBe("asaas_bad_signature");
+    test(`${what}: invalid_signature`, async () => {
+      expect((await failure(verifyWebhook({ token }, ctx()), webhookContract)).code).toBe("invalid_signature");
     });
   }
 
-  test("no webhookToken in the connection: a configuration error", async () => {
-    const e: any = await verifyWebhook({ token: WEBHOOK_TOKEN }, ctx({ connections: { asaas: { apiKey: FAKE_KEY } } })).catch((e) => e);
-    expect(e).toBeInstanceOf(Error);
-    expect(e.code).toBeUndefined();
+  test("payment/verify-webhook@1 names: the token from headers (any case), rawBody as the event", async () => {
+    const body = JSON.stringify({ event: "PAYMENT_RECEIVED", payment: { id: "pay_1", status: "RECEIVED" } });
+    const out = await verifyWebhook({ headers: { "Asaas-Access-Token": WEBHOOK_TOKEN }, rawBody: body }, ctx());
+    expect(out).toEqual({ verified: true, valid: true, event: JSON.parse(body) });
+    const e = await failure(verifyWebhook({ headers: { "asaas-access-token": "wrong" }, rawBody: body }, ctx()), webhookContract);
+    expect(e.code).toBe("invalid_signature");
+  });
+
+  test("no webhookToken in the connection: unauthorized", async () => {
+    const e = await failure(verifyWebhook({ token: WEBHOOK_TOKEN }, ctx({ connections: { asaas: { apiKey: FAKE_KEY } } })), webhookContract);
+    expect(e.code).toBe("unauthorized");
   });
 });

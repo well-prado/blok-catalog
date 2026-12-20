@@ -1,28 +1,86 @@
 {
   "id": "s3/put-object@1",
-  "description": "Writes an object to the s3 connection's bucket (AWS S3, R2, MinIO or any S3-compatible store), from text or base64 (give one). Writing the same bytes to the same key again leaves the same object, so a replayed step needs no idempotency key.",
+  "description": "Writes an object to the s3 connection's bucket (AWS S3, R2, MinIO or any S3-compatible store), from text or body (UTF-8) or base64 or contentBase64 (give one); implements storage/put@1. Writing the same bytes to the same key again leaves the same object, so a replayed step needs no idempotency key. Errors are the common codes: a wrong key or secret is unauthorized, AccessDenied forbidden, a missing bucket not_found, SlowDown rate_limited, a 5xx or no answer upstream_unavailable (those two retryable).",
+  "implements": "storage/put@1",
   "input": {
     "type": "object",
     "properties": {
-      "key": { "type": "string", "minLength": 1, "maxLength": 1024, "description": "The object key, e.g. invoices/2026/42.pdf." },
-      "text": { "type": "string", "description": "The body as text (stored as UTF-8)." },
-      "base64": { "type": "string", "pattern": "^[A-Za-z0-9+/]*={0,2}$", "description": "The body as base64, for binary objects." },
-      "contentType": { "type": "string", "description": "Stored as the object's Content-Type. Default text/plain;charset=utf-8 for text, application/octet-stream for base64." }
+      "key": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1024,
+        "description": "The object key, e.g. invoices/2026/42.pdf."
+      },
+      "text": {
+        "type": "string",
+        "description": "The body as text (stored as UTF-8)."
+      },
+      "body": {
+        "type": "string",
+        "description": "The same as text (the storage/put@1 name); text wins."
+      },
+      "base64": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9+/]*={0,2}$",
+        "description": "The body as base64, for binary objects."
+      },
+      "contentBase64": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9+/]*={0,2}$",
+        "maxLength": 7000000,
+        "description": "The same as base64 (the storage/put@1 name), at most 5 MB of data; base64 wins."
+      },
+      "contentType": {
+        "type": "string",
+        "description": "Stored as the object's Content-Type. Default text/plain;charset=utf-8 for text, application/octet-stream for base64."
+      }
     },
-    "required": ["key"],
+    "required": [
+      "key"
+    ],
     "additionalProperties": false
   },
   "output": {
     "type": "object",
     "properties": {
-      "key": { "type": "string" },
-      "size": { "type": "integer", "description": "Bytes written." }
+      "key": {
+        "type": "string"
+      },
+      "size": {
+        "type": "integer",
+        "description": "Bytes written."
+      }
     },
-    "required": ["key", "size"],
+    "required": [
+      "key",
+      "size"
+    ],
     "additionalProperties": false
   },
-  "errors": ["s3_refused", "s3_rate_limited", "s3_unreachable"],
-  "retryable": ["s3_rate_limited", "s3_unreachable"],
-  "effects": ["s3.write"],
-  "connections": { "s3": { "provider": "s3" } }
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "s3.write"
+  ],
+  "connections": {
+    "s3": {
+      "provider": "s3"
+    }
+  },
+  "uses": {
+    "modules": [
+      "s3/lib@1"
+    ]
+  }
 }

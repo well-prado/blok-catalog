@@ -1,11 +1,19 @@
 {
   "id": "anthropic/message@1",
-  "description": "One Claude Messages API call (POST {apiBase}/v1/messages, anthropic-version 2026-10-21). The app names the model and maxTokens. Answers the reply's text blocks joined, the stop reason and token usage. A reply cut by maxTokens (stopReason max_tokens) or declined (stopReason refusal) is an answer, not an error. The key comes from the anthropic connection (apiKey; optional apiBase).",
+  "description": "One Claude Messages API call (POST {apiBase}/v1/messages, anthropic-version 2026-10-21); implements llm/chat@1. The app names the model and maxTokens. Answers the reply's text blocks joined, the stop reason and token usage. A reply cut by maxTokens (stopReason max_tokens) or declined (stopReason refusal) is an answer, not an error. The key comes from the anthropic connection (apiKey; optional apiBase). Errors are the common codes: rate_limited and upstream_unavailable (429, 5xx, 529 overloaded, no answer) are retryable.",
+  "implements": "llm/chat@1",
   "input": {
     "type": "object",
     "properties": {
-      "model": { "type": "string", "minLength": 1, "description": "A Claude model id, e.g. claude-opus-5-5; no default." },
-      "system": { "type": "string", "description": "The system prompt." },
+      "model": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A Claude model id, e.g. claude-opus-5-5; no default."
+      },
+      "system": {
+        "type": "string",
+        "description": "The system prompt."
+      },
       "messages": {
         "type": "array",
         "minItems": 1,
@@ -13,37 +21,102 @@
         "items": {
           "type": "object",
           "properties": {
-            "role": { "type": "string", "enum": ["user", "assistant"] },
-            "content": { "description": "A string, or the API's list of content blocks." }
+            "role": {
+              "type": "string",
+              "enum": [
+                "user",
+                "assistant"
+              ]
+            },
+            "content": {
+              "description": "A string, or the API's list of content blocks."
+            }
           },
-          "required": ["role", "content"]
+          "required": [
+            "role",
+            "content"
+          ]
         }
       },
-      "maxTokens": { "type": "integer", "minimum": 1, "description": "The most tokens the reply may use (max_tokens)." }
+      "maxTokens": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "The most tokens the reply may use (max_tokens)."
+      }
     },
-    "required": ["model", "messages", "maxTokens"],
+    "required": [
+      "model",
+      "messages",
+      "maxTokens"
+    ],
     "additionalProperties": false
   },
   "output": {
     "type": "object",
     "properties": {
-      "text": { "type": "string", "description": "The reply's text blocks, joined." },
-      "stopReason": { "type": "string", "description": "end_turn, max_tokens (cut), stop_sequence, refusal, model_context_window_exceeded, pause_turn." },
+      "text": {
+        "type": "string",
+        "description": "The reply's text blocks, joined."
+      },
+      "stopReason": {
+        "type": "string",
+        "description": "end_turn, max_tokens (cut), stop_sequence, refusal, model_context_window_exceeded, pause_turn."
+      },
       "usage": {
         "type": "object",
         "properties": {
-          "inputTokens": { "type": "integer" },
-          "outputTokens": { "type": "integer" }
+          "inputTokens": {
+            "type": "integer"
+          },
+          "outputTokens": {
+            "type": "integer"
+          },
+          "input": {
+            "type": "integer",
+            "description": "inputTokens again, as llm/chat@1 names it."
+          },
+          "output": {
+            "type": "integer",
+            "description": "outputTokens again, as llm/chat@1 names it."
+          }
         },
-        "required": ["inputTokens", "outputTokens"],
+        "required": [
+          "inputTokens",
+          "outputTokens",
+          "input",
+          "output"
+        ],
         "additionalProperties": false
       }
     },
-    "required": ["text", "stopReason", "usage"],
+    "required": [
+      "text",
+      "stopReason",
+      "usage"
+    ],
     "additionalProperties": false
   },
-  "errors": ["anthropic_refused", "anthropic_rate_limited", "anthropic_overloaded", "anthropic_unreachable"],
-  "retryable": ["anthropic_rate_limited", "anthropic_overloaded", "anthropic_unreachable"],
-  "effects": ["network"],
-  "connections": { "anthropic": { "provider": "anthropic" } }
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "network"
+  ],
+  "connections": {
+    "anthropic": {
+      "provider": "anthropic"
+    }
+  }
 }

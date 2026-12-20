@@ -11,9 +11,10 @@ Creates, queries and updates pages in Notion databases through the Notion REST A
 `properties`, `filter`, `sorts` and `children` are Notion's own JSON shapes, passed through unchanged; a page's
 `properties` come back as Notion returns them.
 
-Errors, the same on every node: `notion_unauthorized` (401: a wrong or revoked token), `notion_not_found` (404: an
-unknown id, or a database or page not shared with the integration), `notion_refused` (400 validation, 403, 409
-conflict), `notion_rate_limited` (429, with Notion's `Retry-After`), `notion_unreachable` (no answer, a dropped
+Errors, the same on every node, are the catalog's common codes (STANDARD.md), the message in Notion's words:
+`invalid_input` (400 validation, 422), `unauthorized` (401: a wrong or revoked token), `forbidden` (403), `not_found`
+(404: an unknown id, or a database or page not shared with the integration), `conflict` (409), `provider_rejected`
+(any other 4xx), `rate_limited` (429, with Notion's `Retry-After`), `upstream_unavailable` (no answer, a dropped
 connection, a 5xx).
 
 ## Connection
@@ -31,8 +32,22 @@ blokctl connection add notion --name notion --field token=<integration token>
 
 Notion takes no idempotency key on page creation. So `create-page` creates only when `ctx.stepStarts` is 1; a step that
 has started before (a crash or timeout after it began) creates nothing and answers `{"status": "maybe_created"}`, and
-`notion_unreachable` says the page may have been created. Query the database to see whether it was. `update-page` sets
+`upstream_unavailable` says the page may have been created. Query the database to see whether it was. `update-page` sets
 values, so running it again leaves the same page: it always acts.
+
+## Steps
+
+```json
+{ "name": "leads", "node": "notion/query-database@1", "inputs": { "databaseId": "<database id>", "filter": { "property": "Status", "select": { "equals": "New" } }, "pageSize": 20 }, "connect": { "notion": "notion" } }
+```
+
+```json
+{ "name": "lead", "node": "notion/create-page@1", "inputs": { "databaseId": "<database id>", "properties": { "Name": { "title": [{ "text": { "content": "${request.body.name}" } }] } } }, "connect": { "notion": "notion" } }
+```
+
+```json
+{ "name": "close", "node": "notion/update-page@1", "inputs": { "pageId": "${lead.id}", "archived": true }, "connect": { "notion": "notion" } }
+```
 
 ## Use it
 
@@ -51,3 +66,11 @@ The fake forwards `filter` and `sorts` without evaluating them.
 bun test             # from this folder, against the fake
 bun run fake         # the fake alone: prints its URL, token and database id
 ```
+
+## Changelog
+
+- 0.2.0: catalog standard v1. Common error codes: `notion_refused` is now `invalid_input`, `forbidden`, `conflict`
+  or `provider_rejected` by HTTP status; `notion_unauthorized`, `notion_not_found`, `notion_rate_limited` and
+  `notion_unreachable` are `unauthorized`, `not_found`, `rate_limited` and `upstream_unavailable`. A
+  `<node>.test.json` beside each contract.
+- 0.1.0: first release.

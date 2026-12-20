@@ -48,26 +48,26 @@ test("outside a run (stepStarts null) it creates", async () => {
   });
 });
 
-test("a database the integration cannot see: notion_not_found", async () => {
+test("a database the integration cannot see: not_found", async () => {
   const e = await failure(execute({ databaseId: "0000", properties: name }, ctx()), contract, FAKE_TOKEN);
-  expect(e.code).toBe("notion_not_found");
+  expect(e.code).toBe("not_found");
   expect(e.message).toContain("Could not find database");
 });
 
-test("an unknown property: notion_refused, in Notion's words", async () => {
+test("an unknown property: invalid_input, in Notion's words", async () => {
   const e = await failure(execute({ databaseId: FAKE_DB, properties: { Nope: {} } }, ctx()), contract, FAKE_TOKEN);
-  expect(e).toMatchObject({ code: "notion_refused", message: "Nope is not a property that exists." });
+  expect(e).toMatchObject({ code: "invalid_input", message: "Nope is not a property that exists." });
 });
 
-test("a 409 conflict: notion_refused", async () => {
+test("a 409 conflict: conflict", async () => {
   fake.script({ path: "/v1/pages", status: 409, body: { object: "error", status: 409, code: "conflict_error", message: "Conflict occurred while saving. Please try again." } });
   const e = await failure(execute({ databaseId: FAKE_DB, properties: name }, ctx()), contract, FAKE_TOKEN);
-  expect(e.code).toBe("notion_refused");
+  expect(e.code).toBe("conflict");
 });
 
-test("a dropped connection: notion_unreachable, and the page may have been created", async () => {
+test("a dropped connection: upstream_unavailable, and the page may have been created", async () => {
   fake.script({ path: "/v1/pages", drop: true });
   const e = await failure(execute({ databaseId: FAKE_DB, properties: name }, ctx()), contract, FAKE_TOKEN);
-  expect(e.code).toBe("notion_unreachable");
+  expect(e.code).toBe("upstream_unavailable");
   expect(e.message).toContain("may have been created");
 });

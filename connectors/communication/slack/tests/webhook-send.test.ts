@@ -52,33 +52,38 @@ test("no webhookUrl, or one that is not a URL: a configuration error that does n
 });
 
 describe("errors", () => {
-  test("a removed or wrong webhook: slack_refused, in Slack's words, without the URL", async () => {
+  test("a removed or wrong webhook: unauthorized, in Slack's words, without the URL", async () => {
     const wrong = { slack: { webhookUrl: `${fake.url}/services/T0FAKE/B0FAKE/wrong${SECRET}` } };
     const e = await failure(execute({ text: "hi" }, ctx({ connections: wrong })));
-    expect(e).toMatchObject({ code: "slack_refused", message: "no_service" });
+    expect(e).toMatchObject({ code: "unauthorized", message: "no_service" });
   });
 
-  test("429 with Retry-After: slack_rate_limited, with the wait", async () => {
+  test("an archived channel: conflict", async () => {
+    fake.script({ path: "/services/*/*/*", status: 410, body: "channel_is_archived" });
+    expect((await failure(execute({ text: "hi" }, ctx()))).code).toBe("conflict");
+  });
+
+  test("429 with Retry-After: rate_limited, with the wait", async () => {
     fake.limitNext(1);
     const e = await failure(execute({ text: "hi" }, ctx()));
-    expect(e.code).toBe("slack_rate_limited");
+    expect(e.code).toBe("rate_limited");
     expect(e.message).toContain("retry after 1 s");
   });
 
-  test("a 5xx: slack_unreachable, the message may have been sent", async () => {
+  test("a 5xx: upstream_unavailable, the message may have been sent", async () => {
     fake.script({ path: FAKE_WEBHOOK_PATH, status: 500 });
     const e = await failure(execute({ text: "hi" }, ctx()));
-    expect(e.code).toBe("slack_unreachable");
+    expect(e.code).toBe("upstream_unavailable");
     expect(e.message).toContain("may have been sent");
   });
 
-  test("a dropped connection: slack_unreachable", async () => {
+  test("a dropped connection: upstream_unavailable", async () => {
     fake.script({ path: FAKE_WEBHOOK_PATH, drop: true });
-    expect((await failure(execute({ text: "hi" }, ctx()))).code).toBe("slack_unreachable");
+    expect((await failure(execute({ text: "hi" }, ctx()))).code).toBe("upstream_unavailable");
   });
 
-  test("nothing listening: slack_unreachable, without the URL", async () => {
+  test("nothing listening: upstream_unavailable, without the URL", async () => {
     const down = { slack: { webhookUrl: `http://127.0.0.1:1/services/T0FAKE/B0FAKE/${SECRET}` } };
-    expect((await failure(execute({ text: "hi" }, ctx({ connections: down })))).code).toBe("slack_unreachable");
+    expect((await failure(execute({ text: "hi" }, ctx({ connections: down })))).code).toBe("upstream_unavailable");
   });
 });

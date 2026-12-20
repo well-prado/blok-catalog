@@ -1,0 +1,20 @@
+{
+  "node": "brasilapi/cnpj@1",
+  "cases": [
+    { "name": "a CNPJ with a wrong check digit is refused before any request", "input": { "cnpj": "19.131.243/0001-98" }, "expect": { "error": "invalid_input" } },
+    { "name": "a CNPJ with 13 digits is refused", "input": { "cnpj": "1913124300019" }, "expect": { "error": "invalid_input" } },
+    { "name": "all digits the same is refused", "input": { "cnpj": "11.111.111/1111-11" }, "expect": { "error": "invalid_input" } },
+    {
+      "name": "BrasilAPI down: upstream_unavailable",
+      "input": { "cnpj": "19.131.243/0001-97" },
+      "connections": { "brasilapi": { "apiBase": "http://127.0.0.1:9" } },
+      "expect": { "error": "upstream_unavailable" }
+    },
+    {
+      "name": "an alphanumeric CNPJ passes the local check (and reaches the closed port)",
+      "input": { "cnpj": "12.ABC.345/01DE-35" },
+      "connections": { "brasilapi": { "apiBase": "http://127.0.0.1:9" } },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

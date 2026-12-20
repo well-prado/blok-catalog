@@ -1,0 +1,74 @@
+{
+  "$comment": "A family interface: a provider node says \"implements\": \"push/send@1\" in its contract (STANDARD.md).",
+  "id": "push/send@1",
+  "description": "Sends a push notification to device tokens.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "tokens": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "title": {
+        "type": "string"
+      },
+      "body": {
+        "type": "string"
+      },
+      "data": {
+        "type": "object"
+      },
+      "badge": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "tokens",
+      "title",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "sent": {
+        "type": "integer"
+      },
+      "failed": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "token": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "token",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "sent",
+      "failed"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ]
+}

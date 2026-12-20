@@ -1,5 +1,5 @@
 // google-drive/list-files@1: lists the files a Drive search query matches (files.list), a page at a time.
-import { drive, json, type DriveCtx } from "../drive.ts";
+import { drive, json, type DriveCtx } from "../lib/drive.ts";
 
 type Input = { query?: string; pageSize?: number; pageToken?: string };
 type File = { id: string; name: string; mimeType: string; size?: string; modifiedTime?: string; parents?: string[] };

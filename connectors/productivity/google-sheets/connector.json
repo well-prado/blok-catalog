@@ -1,6 +1,6 @@
 {
   "name": "google-sheets",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "category": "productivity",
   "description": "Read, append and update rows in Google Sheets through the Sheets API v4, with an OAuth access token the app obtains.",
   "keywords": ["google", "sheets", "spreadsheet", "google-sheets", "rows", "table", "csv", "append", "gsheets"],

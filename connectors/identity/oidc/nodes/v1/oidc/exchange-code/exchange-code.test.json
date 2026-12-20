@@ -1,0 +1,19 @@
+{
+  "node": "oidc/exchange-code@1",
+  "connections": { "oidc": { "issuer": "http://127.0.0.1:9", "clientId": "app-client", "clientSecret": "fake" } },
+  "cases": [
+    { "name": "an empty code", "input": { "code": "", "redirectUri": "https://app.example.com/cb" }, "expect": { "error": "invalid_input" } },
+    { "name": "a relative redirectUri", "input": { "code": "c", "redirectUri": "cb" }, "expect": { "error": "invalid_input" } },
+    {
+      "name": "discovery: nothing listening at the issuer",
+      "input": { "code": "c", "redirectUri": "https://app.example.com/cb" },
+      "expect": { "error": "upstream_unavailable" }
+    },
+    {
+      "name": "explicit endpoints: nothing listening at the JWKS, the code never sent",
+      "input": { "code": "c", "redirectUri": "https://app.example.com/cb" },
+      "connections": { "oidc": { "issuer": "https://idp.example.com", "clientId": "app-client", "tokenEndpoint": "http://127.0.0.1:9/token", "jwksUri": "http://127.0.0.1:9/jwks" } },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

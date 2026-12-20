@@ -1,0 +1,27 @@
+{
+  "node": "whatsapp-cloud/verify-webhook@1",
+  "connections": { "whatsapp": { "appSecret": "app-secret" } },
+  "cases": [
+    {
+      "name": "the signature Meta computes for this body is valid",
+      "input": {
+        "body": "{\"object\":\"whatsapp_business_account\",\"entry\":[]}",
+        "signature": "sha256=d3e4f9da0ce6c71ab3dba55929b8eeeee2455349e534924ead19f98d143e904f"
+      },
+      "expect": { "output": { "status": "valid" } }
+    },
+    {
+      "name": "a body changed after signing: invalid_signature",
+      "input": {
+        "body": "{\"object\":\"whatsapp_business_account\",\"entry\":[{}]}",
+        "signature": "sha256=d3e4f9da0ce6c71ab3dba55929b8eeeee2455349e534924ead19f98d143e904f"
+      },
+      "expect": { "error": "invalid_signature" }
+    },
+    {
+      "name": "a header without the sha256= prefix: invalid_signature",
+      "input": { "body": "{}", "signature": "d3e4f9da0ce6c71ab3dba55929b8eeeee2455349e534924ead19f98d143e904f" },
+      "expect": { "error": "invalid_signature" }
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "MailgunSendEmail",
+  "description": "Sends a transactional e-mail through mailgun for the signed-in caller. Ejected as workflows/v1/mailgun-send-email/mailgun-send-email.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/mailgun/send",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "quota_exceeded": 503,
+        "rate_limited": 429,
+        "upstream_unavailable": 502,
+        "timeout": 504,
+        "not_found": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "send",
+      "node": "mailgun/send-email@1",
+      "inputs": {
+        "from": "App <hello@example.com>",
+        "to": [
+          "${request.body.to}"
+        ],
+        "subject": "${request.body.subject}",
+        "text": "${request.body.text}",
+        "tags": {
+          "flow": "contact"
+        }
+      },
+      "connect": {
+        "mailgun": "mailgun"
+      }
+    }
+  ]
+}

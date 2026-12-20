@@ -2,7 +2,7 @@
 // kit/fake-http.ts; it keeps the kit's habits: a free port on 127.0.0.1, every email recorded, reset() and stop().
 // Run alone: bun fake/server.ts   (prints host, port, user and password to bind as the smtp connection)
 // Replies follow RFC 5321 and it asks for AUTH PLAIN before MAIL. Recipients script what real servers do: REJECTED gets
-// 550 at RCPT, BUSY 451 (try later), and an email to DROPPED is taken whole, then the connection closes before the
+// 550 at RCPT, BUSY 451 (try later), RELAY_DENIED 550 5.7.1, BAD_SYNTAX 553, CLOSING 421, and an email to DROPPED is taken whole, then the connection closes before the
 // 250: it may have arrived.
 
 export const FAKE_USER = "blok";
@@ -10,6 +10,9 @@ export const FAKE_PASSWORD = "fake-smtp-password";
 export const REJECTED = "nobody@fake.test";
 export const BUSY = "busy@fake.test";
 export const DROPPED = "drop@fake.test";
+export const RELAY_DENIED = "relay@elsewhere.test"; // 550 5.7.1: a policy refusal
+export const BAD_SYNTAX = "bad-syntax@fake.test"; // 553 5.1.3: an address the server cannot read
+export const CLOSING = "closing@fake.test"; // 421 4.3.2: the server is going away
 
 export type Received = { from: string; to: string[]; data: string; user: string | null };
 type Session = { buf: string; inData: boolean; user: string | null; from: string; to: string[]; lines: string[] };
@@ -36,6 +39,9 @@ function command(s: Session, line: string): string {
     const to = address(line);
     if (to === REJECTED) return `550 5.1.1 <${to}>: Recipient address rejected: User unknown`;
     if (to === BUSY) return `451 4.7.1 <${to}>: Too many messages, try again later`;
+    if (to === RELAY_DENIED) return `550 5.7.1 <${to}>: Relay access denied`;
+    if (to === BAD_SYNTAX) return `553 5.1.3 <${to}>: Bad recipient address syntax`;
+    if (to === CLOSING) return "421 4.3.2 Service not available, closing transmission channel";
     s.to.push(to);
     return "250 2.1.5 Ok";
   }

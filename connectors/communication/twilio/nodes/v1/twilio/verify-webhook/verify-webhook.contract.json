@@ -1,29 +1,54 @@
 {
   "id": "twilio/verify-webhook@1",
-  "description": "Checks that a webhook really comes from Twilio: X-Twilio-Signature must be the base64 HMAC-SHA1, keyed by the auth token, of the full URL Twilio called (query string included) followed by every POST parameter's name and value sorted by name, compared in constant time. The auth token comes from the twilio connection. Fails with twilio_bad_signature; changes nothing.",
+  "description": "Checks that a webhook really comes from Twilio: X-Twilio-Signature must be the base64 HMAC-SHA1, keyed by the auth token, of the full URL Twilio called (query string included) followed by every POST parameter's name and value sorted by name, compared in constant time. The auth token comes from the twilio connection. Fails with invalid_signature; changes nothing.",
   "input": {
     "type": "object",
     "properties": {
-      "url": { "type": "string", "minLength": 1, "description": "The exact URL configured in Twilio, scheme, host, port and query string included (what Twilio called, not what a proxy forwarded)." },
+      "url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The exact URL configured in Twilio, scheme, host, port and query string included (what Twilio called, not what a proxy forwarded)."
+      },
       "params": {
         "type": "object",
         "description": "The form-encoded POST parameters, as parsed (request.body); empty or absent for a GET webhook.",
-        "additionalProperties": { "type": "string" }
+        "additionalProperties": {
+          "type": "string"
+        }
       },
-      "signature": { "type": "string", "description": "The X-Twilio-Signature header." }
+      "signature": {
+        "type": "string",
+        "description": "The X-Twilio-Signature header."
+      }
     },
-    "required": ["url", "signature"],
+    "required": [
+      "url",
+      "signature"
+    ],
     "additionalProperties": false
   },
   "output": {
     "type": "object",
     "properties": {
-      "status": { "type": "string", "enum": ["valid"] }
+      "status": {
+        "type": "string",
+        "enum": [
+          "valid"
+        ]
+      }
     },
-    "required": ["status"],
+    "required": [
+      "status"
+    ],
     "additionalProperties": false
   },
-  "errors": ["twilio_bad_signature"],
+  "errors": [
+    "invalid_signature"
+  ],
   "effects": [],
-  "connections": { "twilio": { "provider": "twilio" } }
+  "connections": {
+    "twilio": {
+      "provider": "twilio"
+    }
+  }
 }

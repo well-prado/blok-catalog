@@ -1,0 +1,54 @@
+{
+  "$comment": "A family interface: a provider node says \"implements\": \"storage/put@1\" in its contract (STANDARD.md).",
+  "id": "storage/put@1",
+  "description": "Stores an object under a key.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "key": {
+        "type": "string"
+      },
+      "contentBase64": {
+        "type": "string"
+      },
+      "body": {
+        "type": "string"
+      },
+      "contentType": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "key"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "key": {
+        "type": "string"
+      },
+      "size": {
+        "type": "integer"
+      },
+      "etag": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "key",
+      "size"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout",
+    "not_found"
+  ]
+}

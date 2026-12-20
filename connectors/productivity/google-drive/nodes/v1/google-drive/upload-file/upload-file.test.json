@@ -1,0 +1,8 @@
+{
+  "node": "google-drive/upload-file@1",
+  "connections": { "drive": { "accessToken": "fake-drive-token", "apiBase": "http://127.0.0.1:9" } },
+  "cases": [
+    { "name": "a mimeType of two lines: invalid_input, nothing sent", "input": { "name": "a.txt", "mimeType": "text/plain\r\nX-Evil: 1", "content": "hi" }, "expect": { "error": "invalid_input" } },
+    { "name": "nothing listening: upstream_unavailable", "input": { "name": "a.txt", "mimeType": "text/plain", "content": "hi" }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

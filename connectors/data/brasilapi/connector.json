@@ -1,0 +1,17 @@
+{
+  "name": "brasilapi",
+  "version": "0.1.0",
+  "category": "data",
+  "description": "Brazilian public data from BrasilAPI: postal codes (CEP) with coordinates, companies by CNPJ, the bank list and national holidays. No key needed.",
+  "keywords": ["brasilapi", "brazil", "brasil", "cep", "cnpj", "address", "zipcode", "company", "receita", "banks", "bancos", "ispb", "holidays", "feriados"],
+  "nodes": ["brasilapi/banks@1", "brasilapi/cep@1", "brasilapi/cnpj@1", "brasilapi/holidays@1"],
+  "connections": {
+    "brasilapi": {
+      "provider": "brasilapi",
+      "fields": {
+        "apiBase": "Optional. A BrasilAPI mirror or the fake; default https://brasilapi.com.br. The whole connection is optional: without it the nodes call the public API."
+      }
+    }
+  },
+  "dependencies": {}
+}

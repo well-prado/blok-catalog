@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "AzureOpenAIClassify",
+  "description": "Classifies a signed-in caller's message with an Azure OpenAI deployment and a JSON schema. Ejected as workflows/v1/azure-openai-classify/azure-openai-classify.json; model is your deployment name.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/ai/azure/classify",
+      "status": 200,
+      "auth": { "mode": "required" },
+      "rateLimit": { "limit": 10, "per": "1m", "by": "subject" },
+      "errors": {
+        "invalid_input": 422,
+        "provider_rejected": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 502,
+        "quota_exceeded": 503,
+        "rate_limited": 429,
+        "upstream_unavailable": 502,
+        "timeout": 504
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "classify",
+      "node": "azure-openai/chat@1",
+      "inputs": {
+        "model": "gpt-chat",
+        "system": "Classify the customer's message.",
+        "messages": [{ "role": "user", "content": "${request.body.message}" }],
+        "maxTokens": 200,
+        "schema": {
+          "type": "object",
+          "properties": { "topic": { "type": "string", "enum": ["billing", "bug", "other"] }, "urgent": { "type": "boolean" } },
+          "required": ["topic", "urgent"],
+          "additionalProperties": false
+        }
+      },
+      "connect": { "azure-openai": "azure-openai" }
+    }
+  ],
+  "result": "${classify.json}"
+}

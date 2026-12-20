@@ -24,7 +24,8 @@ const ECHO_FILES: Record<string, unknown> = {
     dependencies: {},
   },
   "package.json": { name: "@blok-catalog/echo", private: true, type: "module", dependencies: {} },
-  "README.md": "# echo\n",
+  "README.md": "# echo\n\n`echo/say@1`:\n\n```json\n{ \"name\": \"say\", \"node\": \"echo/say@1\", \"inputs\": { \"text\": \"hi\" } }\n```\n\n## Changelog\n\n- 0.1.0: first.\n",
+  "nodes/v1/echo/say/say.test.json": { node: "echo/say@1", cases: [{ name: "says it", input: { text: "hi" }, expect: { output: { text: "hi" } } }] },
   "nodes/v1/echo/say/say.contract.json": {
     id: "echo/say@1",
     description: "Answers the text.",
@@ -102,16 +103,83 @@ describe("contract", () => {
     ["an open object inside the output", (c: any) => (c.output.properties.meta = { type: "object", properties: {} }), ["contract"]],
     ["no errors", (c: any) => delete c.errors, ["contract"]],
     ["no effects", (c: any) => delete c.effects, ["contract"]],
-    ["an outage error that is not retryable", (c: any) => (c.errors = ["echo_unreachable"]), ["contract"]],
+    // echo_unreachable also renames upstream_unavailable, which the standard refuses.
+    ["an outage error that is not retryable", (c: any) => (c.errors = ["echo_unreachable"]), ["contract", "standard"]],
     ["a retryable code it does not declare", (c: any) => (c.retryable = ["echo_down"]), ["contract"]],
-    // The example names the old id, so the manifest rule sees it too.
-    ["an id that is not its folder", (c: any) => (c.id = "echo/shout@1"), ["contract", "manifest"]],
+    // The example and the test.json name the old id, so the manifest and standard rules see it too.
+    ["an id that is not its folder", (c: any) => (c.id = "echo/shout@1"), ["contract", "manifest", "standard"]],
   ])("%s is red", (_, change, red) => {
     const dir = fixture();
     editJson(dir, CONTRACT, change);
     editJson(dir, `${ECHO}/connector.json`, (m) => (m.nodes = [JSON.parse(readFileSync(join(dir, CONTRACT), "utf8")).id]));
     reindex(dir);
     expect(rulesRed(dir)).toEqual(red);
+  });
+});
+
+// STANDARD.md: each broken rule turns only the standard rule red.
+const SHOUT_IFACE = "interfaces/echo/shout@1.json";
+const iface = {
+  id: "echo/shout@1",
+  input: { type: "object", properties: { text: { type: "string" }, loud: { type: "boolean" } }, required: ["text"] },
+  output: { type: "object", properties: { text: { type: "string" } }, required: ["text"], additionalProperties: false },
+  errors: ["rate_limited"],
+};
+describe("standard", () => {
+  const withIface = () => {
+    const dir = fixture();
+    mkdirSync(join(dir, "interfaces/echo"), { recursive: true });
+    writeFileSync(join(dir, SHOUT_IFACE), JSON.stringify(iface));
+    return dir;
+  };
+  test("a node that implements its interface is green", () => {
+    const dir = withIface();
+    editJson(dir, CONTRACT, (c) => (c.implements = "echo/shout@1"));
+    reindex(dir);
+    expect(checkCatalog(dir)).toEqual([]);
+  });
+  test("common and prefixed errors are green", () => {
+    const dir = fixture();
+    editJson(dir, CONTRACT, (c) => {
+      c.errors = ["invalid_input", "rate_limited", "upstream_unavailable", "echo_too_loud"];
+      c.retryable = ["rate_limited", "upstream_unavailable"];
+    });
+    reindex(dir);
+    expect(checkCatalog(dir)).toEqual([]);
+  });
+  test.each([
+    ["an error that is neither common nor prefixed", (c: any) => (c.errors = ["went_wrong"])],
+    ["a prefixed error renaming a common one", (c: any) => ((c.errors = ["echo_refused"]))],
+    ["rate_limited not retryable", (c: any) => (c.errors = ["rate_limited"])],
+    ["a const BLOK would not check", (c: any) => (c.input.properties.text = { const: "hi" })],
+    ["implements an interface that does not exist", (c: any) => (c.implements = "echo/whisper@1")],
+    ["implements without taking a required input", (c: any) => {
+      c.implements = "echo/shout@1";
+      c.input.properties = { words: { type: "string" } };
+      c.input.required = ["words"];
+    }],
+    ["implements without answering a required output", (c: any) => {
+      c.implements = "echo/shout@1";
+      c.output.required = [];
+    }],
+  ])("%s is red", (_, change) => {
+    const dir = withIface();
+    editJson(dir, CONTRACT, change);
+    reindex(dir);
+    expect(rulesRed(dir)).toEqual(["standard"]);
+  });
+  test.each([
+    ["no test.json", (dir: string) => rmSync(join(dir, ECHO, "nodes/v1/echo/say/say.test.json"))],
+    ["a case expecting an undeclared error", (dir: string) =>
+      editJson(dir, `${ECHO}/nodes/v1/echo/say/say.test.json`, (t) => (t.cases[0].expect = { error: "nope" }))],
+    ["a README without the node", (dir: string) => edit(dir, `${ECHO}/README.md`, (t) => t.replaceAll("echo/say@1", "x"))],
+    ["a README without a changelog", (dir: string) => edit(dir, `${ECHO}/README.md`, (t) => t.replace("## Changelog", "## Notes"))],
+    ["an interface whose id is not its path", (dir: string) =>
+      writeFileSync(join(dir, SHOUT_IFACE), JSON.stringify({ ...iface, id: "echo/yell@1" }))],
+  ])("%s is red", (_, change) => {
+    const dir = withIface();
+    change(dir);
+    expect(rulesRed(dir)).toEqual(["standard"]);
   });
 });
 

@@ -4,28 +4,93 @@
   "input": {
     "type": "object",
     "properties": {
-      "name": { "type": "string", "minLength": 1 },
-      "mimeType": { "type": "string", "minLength": 1, "pattern": "^[^\\r\\n]+$", "description": "The file's type, e.g. text/csv or application/pdf." },
-      "content": { "type": "string", "description": "The file's content: text, or its bytes in base64 (encoding: base64)." },
-      "encoding": { "type": "string", "enum": ["text", "base64"], "default": "text" },
-      "parentId": { "type": "string", "minLength": 1, "description": "The folder to put it in. Absent: the root of My Drive." }
+      "name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "mimeType": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^[^\\r\\n]+$",
+        "description": "The file's type, e.g. text/csv or application/pdf."
+      },
+      "content": {
+        "type": "string",
+        "description": "The file's content: text, or its bytes in base64 (encoding: base64)."
+      },
+      "encoding": {
+        "type": "string",
+        "enum": [
+          "text",
+          "base64"
+        ],
+        "default": "text"
+      },
+      "parentId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The folder to put it in. Absent: the root of My Drive."
+      }
     },
-    "required": ["name", "mimeType", "content"],
+    "required": [
+      "name",
+      "mimeType",
+      "content"
+    ],
     "additionalProperties": false
   },
   "output": {
     "type": "object",
     "properties": {
-      "status": { "type": "string", "enum": ["uploaded", "maybe_uploaded"] },
-      "fileId": { "type": "string" },
-      "name": { "type": "string" },
-      "mimeType": { "type": "string" }
+      "status": {
+        "type": "string",
+        "enum": [
+          "uploaded",
+          "maybe_uploaded"
+        ]
+      },
+      "fileId": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "mimeType": {
+        "type": "string"
+      }
     },
-    "required": ["status", "name"],
+    "required": [
+      "status",
+      "name"
+    ],
     "additionalProperties": false
   },
-  "errors": ["google_drive_unauthorized", "google_drive_refused", "google_drive_not_found", "google_drive_rate_limited", "google_drive_unreachable"],
-  "retryable": ["google_drive_rate_limited", "google_drive_unreachable"],
-  "effects": ["drive.upload"],
-  "connections": { "drive": { "provider": "google" } }
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "drive.upload"
+  ],
+  "connections": {
+    "drive": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "google-drive/lib@1"
+    ]
+  }
 }

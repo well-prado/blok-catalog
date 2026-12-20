@@ -51,37 +51,37 @@ test("outside a run (stepStarts null) it inserts", async () => {
 });
 
 describe("errors", () => {
-  test("a duplicate key: supabase_refused, and no row of the batch lands", async () => {
+  test("a duplicate key: conflict, and no row of the batch lands", async () => {
     const e = await fail(execute({ table: "todos", rows: [{ id: 9, title: "new" }, { id: 1, title: "dup" }] }, ctx()));
-    expect(e.code).toBe("supabase_refused");
+    expect(e.code).toBe("conflict");
     expect(e.message).toContain("duplicate key value violates unique constraint");
     expect(fake.table("todos")).toHaveLength(3);
   });
 
-  test("an unknown column: supabase_refused", async () => {
+  test("an unknown column: invalid_input", async () => {
     const e = await fail(execute({ table: "todos", rows: [{ title: "x", colour: "red" }] }, ctx()));
-    expect(e).toMatchObject({ code: "supabase_refused" });
+    expect(e).toMatchObject({ code: "invalid_input" });
     expect(e.message).toContain("'colour' column");
   });
 
-  test("an unknown table: supabase_not_found", async () => {
-    expect((await fail(execute({ table: "nope", rows }, ctx()))).code).toBe("supabase_not_found");
+  test("an unknown table: not_found", async () => {
+    expect((await fail(execute({ table: "nope", rows }, ctx()))).code).toBe("not_found");
   });
 
-  test("429: supabase_rate_limited", async () => {
+  test("429: rate_limited", async () => {
     fake.script({ path: "/rest/v1/todos", status: 429 });
-    expect((await fail(execute({ table: "todos", rows }, ctx()))).code).toBe("supabase_rate_limited");
+    expect((await fail(execute({ table: "todos", rows }, ctx()))).code).toBe("rate_limited");
   });
 
-  test("a 5xx: supabase_unreachable, the rows may have been inserted", async () => {
+  test("a 5xx: upstream_unavailable, the rows may have been inserted", async () => {
     fake.script({ path: "/rest/v1/todos", status: 500, body: { message: "boom" } });
     const e = await fail(execute({ table: "todos", rows }, ctx()));
-    expect(e.code).toBe("supabase_unreachable");
+    expect(e.code).toBe("upstream_unavailable");
     expect(e.message).toContain("may have");
   });
 
-  test("a dropped connection: supabase_unreachable", async () => {
+  test("a dropped connection: upstream_unavailable", async () => {
     fake.script({ path: "/rest/v1/todos", drop: true });
-    expect((await fail(execute({ table: "todos", rows }, ctx()))).code).toBe("supabase_unreachable");
+    expect((await fail(execute({ table: "todos", rows }, ctx()))).code).toBe("upstream_unavailable");
   });
 });

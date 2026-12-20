@@ -11,12 +11,15 @@
       "auth": { "mode": "required" },
       "rateLimit": { "limit": 10, "per": "1m", "by": "subject" },
       "errors": {
-        "gmail_invalid_message": 400,
-        "gmail_refused": 422,
-        "gmail_not_found": 502,
-        "gmail_rate_limited": 429,
-        "gmail_unauthorized": 502,
-        "gmail_unreachable": 502
+        "invalid_input": 400,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 502,
+        "conflict": 409,
+        "quota_exceeded": 503,
+        "rate_limited": 429,
+        "upstream_unavailable": 502,
+        "timeout": 504
       }
     }
   },

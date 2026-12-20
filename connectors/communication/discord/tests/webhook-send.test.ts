@@ -49,6 +49,8 @@ test("posts once with wait=true and answers the message id", async () => {
     messageId: expect.stringMatching(/^\d+$/),
     channelId: FAKE_WEBHOOK_CHANNEL,
     timestamp: FAKE_TIMESTAMP,
+    id: out.messageId!,
+    provider: "discord",
   });
   fitsContract(out);
   expect(fake.requests).toHaveLength(1);
@@ -65,7 +67,7 @@ test("a webhook URL with its own query (a thread) keeps it, and gains wait=true"
 
 test("a step that started before posts nothing and answers maybe_sent", async () => {
   const out = await execute({ content: "hi" }, ctx({ stepStarts: 2, attempt: 2 }));
-  expect(out).toEqual({ status: "maybe_sent" });
+  expect(out).toEqual({ status: "maybe_sent", id: "", provider: "discord" });
   fitsContract(out);
   expect(fake.requests).toHaveLength(0);
 });
@@ -80,45 +82,72 @@ test("no webhookUrl, or one that is not a URL: a configuration error that does n
   expect(fake.requests).toHaveLength(0);
 });
 
+test("chat/post@1's fields: text is the content, threadId the thread", async () => {
+  const out = await execute({ text: "hi", threadId: "88" }, ctx());
+  expect(out).toMatchObject({ status: "sent", provider: "discord" });
+  expect(fake.requests[0]!.body).toMatchObject({ content: "hi" });
+  expect(fake.requests[0]!.query.get("thread_id")).toBe("88");
+});
+
+test("fits chat/post@1", async () => {
+  const iface = await Bun.file(new URL("../../../../interfaces/chat/post@1.json", import.meta.url)).json();
+  expect(contract.implements).toBe("chat/post@1");
+  for (const f of iface.input.required) expect(Object.keys(contract.input.properties)).toContain(f);
+  for (const f of iface.output.required) expect(contract.output.required).toContain(f);
+});
+
 describe("errors", () => {
-  test("an empty message: discord_refused, in Discord's words", async () => {
-    const e = await failure(execute({}, ctx()));
-    expect(e).toMatchObject({ code: "discord_refused", message: "Cannot send an empty message (code 50006)" });
+  test("an empty message: invalid_input before any request", async () => {
+    expect((await failure(execute({}, ctx()))).code).toBe("invalid_input");
+    expect(fake.requests).toHaveLength(0);
   });
 
-  test("a wrong webhook token: discord_refused, and the message does not carry it", async () => {
+  test("Discord's own empty-message refusal (400): invalid_input, in its words", async () => {
+    fake.script({ path: HOOK_PATH, status: 400, body: { message: "Cannot send an empty message", code: 50006 } });
+    expect(await failure(execute({ content: "hi" }, ctx()))).toMatchObject({
+      code: "invalid_input",
+      message: "Cannot send an empty message (code 50006)",
+    });
+  });
+
+  test("a deleted webhook (404 Unknown Webhook): not_found", async () => {
+    const gone = hook(`${fake.url}/api/webhooks/1100000000000000999/${FAKE_WEBHOOK_TOKEN}`);
+    expect((await failure(execute({ content: "hi" }, ctx({ connections: gone })))).code).toBe("not_found");
+  });
+
+  test("a wrong webhook token (401): unauthorized, and the message does not carry it", async () => {
     const e = await failure(
       execute({ content: "hi" }, ctx({ connections: hook(`${fake.url}/api/webhooks/${FAKE_WEBHOOK_ID}/wrong-hook-token`) })),
     );
-    expect(e).toMatchObject({ code: "discord_refused", message: "Invalid Webhook Token (code 50027)" });
+    expect(e).toMatchObject({ code: "unauthorized", message: "Invalid Webhook Token (code 50027)" });
     expect(e.message).not.toContain("wrong-hook-token");
   });
 
-  test("429: discord_rate_limited, with Discord's retry_after", async () => {
+  test("429: rate_limited, with Discord's retry_after", async () => {
     fake.script({
       path: HOOK_PATH,
       status: 429,
       body: { message: "You are being rate limited.", retry_after: 1.5, global: false },
     });
     const e = await failure(execute({ content: "hi" }, ctx()));
-    expect(e.code).toBe("discord_rate_limited");
+    expect(e.code).toBe("rate_limited");
     expect(e.message).toContain("retry after 1.5 s");
   });
 
-  test("a 5xx: discord_unreachable, the message may have been sent", async () => {
+  test("a 5xx: upstream_unavailable, the message may have been sent", async () => {
     fake.script({ path: HOOK_PATH, status: 502 });
     const e = await failure(execute({ content: "hi" }, ctx()));
-    expect(e.code).toBe("discord_unreachable");
+    expect(e.code).toBe("upstream_unavailable");
     expect(e.message).toContain("may have been sent");
   });
 
-  test("a dropped connection: discord_unreachable", async () => {
+  test("a dropped connection: upstream_unavailable", async () => {
     fake.script({ path: HOOK_PATH, drop: true });
-    expect((await failure(execute({ content: "hi" }, ctx()))).code).toBe("discord_unreachable");
+    expect((await failure(execute({ content: "hi" }, ctx()))).code).toBe("upstream_unavailable");
   });
 
-  test("nothing listening: discord_unreachable, without the URL", async () => {
+  test("nothing listening: upstream_unavailable, without the URL", async () => {
     const down = hook(`http://127.0.0.1:1${HOOK_PATH}`);
-    expect((await failure(execute({ content: "hi" }, ctx({ connections: down })))).code).toBe("discord_unreachable");
+    expect((await failure(execute({ content: "hi" }, ctx({ connections: down })))).code).toBe("upstream_unavailable");
   });
 });

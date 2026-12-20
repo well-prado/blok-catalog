@@ -20,8 +20,8 @@
     "required": ["path", "data", "createTime", "updateTime"],
     "additionalProperties": false
   },
-  "errors": ["firebase_not_found", "firebase_refused", "firebase_rate_limited", "firebase_unreachable"],
-  "retryable": ["firebase_rate_limited", "firebase_unreachable"],
+  "errors": ["invalid_input", "unauthorized", "forbidden", "not_found", "provider_rejected", "rate_limited", "upstream_unavailable"],
+  "retryable": ["rate_limited", "upstream_unavailable"],
   "effects": [],
   "connections": { "firebase": { "provider": "firebase" } }
 }

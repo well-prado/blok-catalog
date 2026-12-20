@@ -1,0 +1,7 @@
+{
+  "node": "mcp/list-tools@1",
+  "connections": { "mcp": { "url": "http://127.0.0.1:9/mcp", "token": "fake-mcp-token" } },
+  "cases": [
+    { "name": "the server is down: upstream_unavailable", "input": {}, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

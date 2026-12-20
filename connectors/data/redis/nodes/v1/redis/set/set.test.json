@@ -1,0 +1,11 @@
+{
+  "node": "redis/set@1",
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable at once",
+      "input": { "key": "lock", "value": "v", "ttlSeconds": 30, "onlyIfAbsent": true },
+      "connections": { "redis": { "url": "redis://127.0.0.1:9" } },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

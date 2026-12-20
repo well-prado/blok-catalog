@@ -1,0 +1,35 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "CheckoutFlag",
+  "description": "Tells the signed-in user's page which checkout to show (the new-checkout flag) and records that the checkout was opened. Ejected as workflows/v1/checkout-flag/checkout-flag.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/checkout/open",
+      "status": 200,
+      "auth": { "mode": "required" },
+      "rateLimit": { "limit": 60, "per": "1m", "by": "subject" },
+      "errors": { "invalid_input": 400, "unauthorized": 500, "forbidden": 500, "quota_exceeded": 503, "rate_limited": 503, "upstream_unavailable": 502, "timeout": 504 }
+    }
+  },
+  "steps": [
+    {
+      "name": "flag",
+      "node": "posthog/flag@1",
+      "inputs": { "key": "new-checkout", "distinctId": "${auth.subject}" },
+      "connect": { "posthog": "posthog" }
+    },
+    {
+      "name": "track",
+      "node": "posthog/capture@1",
+      "inputs": {
+        "event": "checkout_opened",
+        "distinctId": "${auth.subject}",
+        "properties": { "$feature/new-checkout": "${flag.enabled}" }
+      },
+      "connect": { "posthog": "posthog" }
+    }
+  ],
+  "result": { "newCheckout": "${flag.enabled}", "variant": "${flag.variant}" }
+}

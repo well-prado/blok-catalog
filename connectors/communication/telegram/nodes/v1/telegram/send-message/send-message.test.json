@@ -1,0 +1,8 @@
+{
+  "node": "telegram/send-message@1",
+  "connections": { "telegram": { "token": "123:fake-token", "apiBase": "http://127.0.0.1:9" } },
+  "cases": [
+    { "name": "blank text: invalid_input, nothing sent", "input": { "chatId": "42", "text": "   " }, "expect": { "error": "invalid_input" } },
+    { "name": "Telegram unreachable: upstream_unavailable", "input": { "chatId": "42", "text": "hi" }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

@@ -25,31 +25,31 @@ const nodes = [
 
 for (const n of nodes)
   describe(n.name, () => {
-    test("a wrong token: airtable_unauthorized, and the message does not carry it", async () => {
+    test("a wrong token: unauthorized, and the message does not carry it", async () => {
       const e = await failure(n.run(ctx(conn({ token: "pat-wrong-token" }))), n.contract, FAKE_TOKEN);
-      expect(e).toMatchObject({ code: "airtable_unauthorized", message: "Authentication required" });
+      expect(e).toMatchObject({ code: "unauthorized", message: "Authentication required" });
       expect(e.message).not.toContain("wrong-token");
     });
 
-    test("429: airtable_rate_limited, with Airtable's documented 30 s wait", async () => {
+    test("429: rate_limited, with Airtable's documented 30 s wait", async () => {
       fake.limit();
       const e = await failure(n.run(ctx()), n.contract, FAKE_TOKEN);
-      expect(e.code).toBe("airtable_rate_limited");
+      expect(e.code).toBe("rate_limited");
       expect(e.message).toBe("Rate limit exceeded. Please try again later (retry after 30 s)");
     });
 
-    test("a 5xx: airtable_unreachable", async () => {
+    test("a 5xx: upstream_unavailable", async () => {
       fake.script({ path: "/v0/*/*", status: 503 });
-      expect((await failure(n.run(ctx()), n.contract, FAKE_TOKEN)).code).toBe("airtable_unreachable");
+      expect((await failure(n.run(ctx()), n.contract, FAKE_TOKEN)).code).toBe("upstream_unavailable");
     });
 
-    test("a dropped connection: airtable_unreachable", async () => {
+    test("a dropped connection: upstream_unavailable", async () => {
       fake.script({ path: "/v0/*/*", drop: true, times: 2 });
-      expect((await failure(n.run(ctx()), n.contract, FAKE_TOKEN)).code).toBe("airtable_unreachable");
+      expect((await failure(n.run(ctx()), n.contract, FAKE_TOKEN)).code).toBe("upstream_unavailable");
     });
 
-    test("nothing listening: airtable_unreachable", async () => {
-      expect((await failure(n.run(ctx(conn({ apiBase: "http://127.0.0.1:1" }))), n.contract, FAKE_TOKEN)).code).toBe("airtable_unreachable");
+    test("nothing listening: upstream_unavailable", async () => {
+      expect((await failure(n.run(ctx(conn({ apiBase: "http://127.0.0.1:1" }))), n.contract, FAKE_TOKEN)).code).toBe("upstream_unavailable");
     });
 
     test("no token in the connection: a configuration error, nothing sent", async () => {
@@ -58,4 +58,16 @@ for (const n of nodes)
       expect(e.code).toBeUndefined();
       expect(fake.requests).toHaveLength(0);
     });
+  });
+
+// Each refused HTTP status answers its common code (STANDARD.md).
+const REFUSED = [[400, "invalid_input"], [422, "invalid_input"], [403, "forbidden"], [404, "not_found"], [409, "conflict"], [410, "provider_rejected"]] as const;
+for (const n of nodes)
+  test(`${n.name}: each refused status answers its common code`, async () => {
+    for (const [status, code] of REFUSED) {
+      fake.reset();
+      fake.script({ path: "/v0/*/*", status, body: { error: { type: "X", message: `said ${status}` } }, times: 2 });
+      const e = await failure(n.run(ctx()), n.contract, FAKE_TOKEN);
+      expect([status, e.code]).toEqual([status, code]);
+    }
   });

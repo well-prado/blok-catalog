@@ -1,0 +1,75 @@
+{
+  "id": "gcs/get@1",
+  "implements": "storage/get@1",
+  "description": "Downloads an object of the gcs connection's bucket (JSON API, alt=media) as base64, 5 MB at most: a bigger object answers gcs_too_large without being read (hand it out with gcs/presign@1).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "key": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1024,
+        "description": "The object name."
+      }
+    },
+    "required": [
+      "key"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "key": {
+        "type": "string"
+      },
+      "contentBase64": {
+        "type": "string",
+        "maxLength": 6990508,
+        "description": "The bytes as base64."
+      },
+      "contentType": {
+        "type": "string"
+      },
+      "size": {
+        "type": "integer",
+        "description": "Bytes read."
+      },
+      "generation": {
+        "type": "string",
+        "description": "The object's generation number."
+      }
+    },
+    "required": [
+      "key",
+      "contentBase64",
+      "size"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout",
+    "gcs_too_large"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "gcs": {
+      "provider": "gcs"
+    }
+  },
+  "uses": {
+    "modules": [
+      "gcs/lib@1"
+    ]
+  }
+}

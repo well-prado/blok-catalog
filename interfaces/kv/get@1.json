@@ -1,0 +1,34 @@
+{
+  "$comment": "A family interface: a provider node says \"implements\": \"kv/get@1\" in its contract (STANDARD.md).",
+  "id": "kv/get@1",
+  "description": "Reads a value by key.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "key": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "key"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "found": {
+        "type": "boolean"
+      },
+      "value": {}
+    },
+    "required": [
+      "found"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "upstream_unavailable",
+    "unauthorized"
+  ]
+}

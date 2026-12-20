@@ -1,26 +1,71 @@
 {
   "id": "redis/incr@1",
-  "description": "Adds 1 to an integer key in Redis (INCR; a missing key starts at 0) and answers the new value. With ttlSeconds the key expires that many seconds after it was created (a rate-limit window); later increments keep that expiry. Redis takes no idempotency key: a step that has started before (a crash or timeout after it began) adds nothing and answers status maybe_incremented. The URL comes from the redis connection (field url).",
+  "implements": "kv/incr@1",
+  "description": "Adds by (default 1) to an integer key in Redis (INCRBY; a missing key starts at 0) and answers the new value. With ttlSeconds the key expires that many seconds after it was created (a rate-limit window); later increments keep that expiry. Redis takes no idempotency key: a step that has started before (a crash or timeout after it began) adds nothing and answers status maybe_incremented with the counter's current value. A key that is not an integer fails with conflict. The URL comes from the redis connection (field url).",
   "input": {
     "type": "object",
     "properties": {
-      "key": { "type": "string", "minLength": 1 },
-      "ttlSeconds": { "type": "integer", "minimum": 1, "description": "Expiry set when the key has none (it was just created); default never." }
+      "key": {
+        "type": "string",
+        "minLength": 1
+      },
+      "by": {
+        "type": "integer",
+        "description": "How much to add (negative subtracts); default 1."
+      },
+      "ttlSeconds": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Expiry set when the key has none (it was just created); default never."
+      }
     },
-    "required": ["key"],
+    "required": [
+      "key"
+    ],
     "additionalProperties": false
   },
   "output": {
     "type": "object",
     "properties": {
-      "status": { "type": "string", "enum": ["incremented", "maybe_incremented"] },
-      "value": { "type": "integer" }
+      "status": {
+        "type": "string",
+        "enum": [
+          "incremented",
+          "maybe_incremented"
+        ]
+      },
+      "value": {
+        "type": "integer",
+        "description": "The new value; with maybe_incremented, the value read now."
+      }
     },
-    "required": ["status"],
+    "required": [
+      "status",
+      "value"
+    ],
     "additionalProperties": false
   },
-  "errors": ["redis_refused", "redis_unreachable"],
-  "retryable": ["redis_unreachable"],
-  "effects": ["redis.write"],
-  "connections": { "redis": { "provider": "redis" } }
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "conflict",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "redis.write"
+  ],
+  "connections": {
+    "redis": {
+      "provider": "redis"
+    }
+  },
+  "uses": {
+    "modules": [
+      "redis/lib@1"
+    ]
+  }
 }

@@ -1,0 +1,47 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "InvoicePdf",
+  "description": "Renders an invoice page to PDF with Gotenberg for the signed-in caller. Ejected as workflows/v1/invoice-pdf/invoice-pdf.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/invoices/pdf",
+      "status": 200,
+      "auth": { "mode": "required" },
+      "rateLimit": { "limit": 20, "per": "1m", "by": "subject" },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 502,
+        "conflict": 409,
+        "rate_limited": 429,
+        "upstream_unavailable": 503,
+        "timeout": 504,
+        "gotenberg_too_large": 413
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "page",
+      "node": "render/template@1",
+      "inputs": { "template": "invoice.html", "data": "${request.body}" }
+    },
+    {
+      "name": "pdf",
+      "node": "gotenberg/html-to-pdf@1",
+      "inputs": {
+        "html": "${page.text}",
+        "paper": "A4",
+        "marginTop": "1.5cm",
+        "marginBottom": "1.5cm",
+        "printBackground": true,
+        "footerHtml": "<html><body style=\"font-size:8px;text-align:center;width:100%\"><span class=\"pageNumber\"></span> / <span class=\"totalPages\"></span></body></html>"
+      },
+      "connect": { "gotenberg": "gotenberg" }
+    }
+  ],
+  "result": { "contentBase64": "${pdf.contentBase64}", "pageCount": "${pdf.pageCount}" }
+}

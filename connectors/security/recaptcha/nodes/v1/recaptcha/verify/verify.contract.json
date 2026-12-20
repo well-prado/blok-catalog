@@ -1,0 +1,36 @@
+{
+  "id": "recaptcha/verify@1",
+  "implements": "captcha/verify@1",
+  "description": "Checks a Google reCAPTCHA token from a form (v3 with score and action, or v2) with siteverify (POST {apiBase}/recaptcha/api/siteverify). A refused token is an answer, ok false with Google's error-codes in reasons; so is a v3 score under minScore (score-below-threshold) and a token made for another action (action-mismatch). A wrong secret is unauthorized. The secret comes from the recaptcha connection (field secret; optional apiBase).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "token": { "type": "string", "maxLength": 4096, "description": "The g-recaptcha-response (v2) or the token grecaptcha.execute gave (v3)." },
+      "remoteIp": { "type": "string", "description": "The visitor's IP (${request.ip})." },
+      "action": { "type": "string", "description": "The action the v3 token was made for; the same as expectedAction (expectedAction wins when both are set)." },
+      "expectedAction": { "type": "string", "description": "The action the v3 token must carry; another one answers ok false (action-mismatch)." },
+      "minScore": { "type": "number", "minimum": 0, "maximum": 1, "description": "The lowest v3 score that passes (1.0 is very likely a human); a lower one answers ok false (score-below-threshold). A v2 answer has no score and is not checked." },
+      "hostname": { "type": "string", "description": "The site's hostname; a token solved elsewhere answers ok false (hostname-mismatch)." }
+    },
+    "required": ["token"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "ok": { "type": "boolean" },
+      "provider": { "type": "string", "enum": ["recaptcha"] },
+      "score": { "type": "number", "description": "v3 only: 0.0 (likely a bot) to 1.0 (likely a human)." },
+      "action": { "type": "string" },
+      "hostname": { "type": "string" },
+      "challengeTs": { "type": "string", "description": "When the challenge was made (ISO 8601)." },
+      "reasons": { "type": "array", "items": { "type": "string" }, "description": "Why ok is false: Google's error-codes, score-below-threshold, action-mismatch, hostname-mismatch. Empty when ok." }
+    },
+    "required": ["ok", "provider", "reasons"],
+    "additionalProperties": false
+  },
+  "errors": ["invalid_input", "unauthorized", "rate_limited", "upstream_unavailable", "timeout"],
+  "retryable": ["rate_limited", "upstream_unavailable"],
+  "effects": [],
+  "connections": { "recaptcha": { "provider": "recaptcha" } }
+}

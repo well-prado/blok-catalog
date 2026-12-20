@@ -1,34 +1,106 @@
 {
   "id": "stripe/create-payment-intent@1",
-  "description": "Creates a Stripe PaymentIntent (POST /v1/payment_intents): amount in the currency's minor units (cents), automatic payment methods on unless turned off. The browser confirms it with clientSecret. ctx.stepKey goes as the Idempotency-Key header, so a retried or replayed step answers the same PaymentIntent and never makes a second one.",
+  "description": "Creates a Stripe PaymentIntent (POST /v1/payment_intents): amount in the currency's minor units (cents), automatic payment methods on unless turned off. The browser confirms it with clientSecret. ctx.stepKey goes as the Idempotency-Key header, so a retried or replayed step answers the same PaymentIntent and never makes a second one. Errors are the common codes; rate_limited, upstream_unavailable and timeout (Stripe may have acted) are retryable, since the same key replays the first answer.",
   "input": {
     "type": "object",
     "properties": {
-      "amount": { "type": "integer", "minimum": 1, "description": "In the currency's minor units: 4990 is 49.90." },
-      "currency": { "type": "string", "pattern": "^[a-zA-Z]{3}$", "description": "ISO 4217, e.g. usd, brl." },
-      "customer": { "type": "string", "description": "A Stripe customer id (cus_...)." },
-      "description": { "type": "string" },
-      "metadata": { "type": "object", "additionalProperties": { "type": "string" }, "maxProperties": 50 },
-      "automaticPaymentMethods": { "type": "boolean", "default": true }
+      "amount": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "In the currency's minor units: 4990 is 49.90."
+      },
+      "currency": {
+        "type": "string",
+        "pattern": "^[a-zA-Z]{3}$",
+        "description": "ISO 4217, e.g. usd, brl."
+      },
+      "customer": {
+        "type": "string",
+        "description": "A Stripe customer id (cus_...)."
+      },
+      "description": {
+        "type": "string"
+      },
+      "metadata": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "maxProperties": 50
+      },
+      "automaticPaymentMethods": {
+        "type": "boolean",
+        "default": true
+      }
     },
-    "required": ["amount", "currency"],
+    "required": [
+      "amount",
+      "currency"
+    ],
     "additionalProperties": false
   },
   "output": {
     "type": "object",
     "properties": {
-      "paymentIntentId": { "type": "string" },
-      "status": { "type": "string" },
-      "amount": { "type": "integer" },
-      "currency": { "type": "string" },
-      "clientSecret": { "type": "string" },
-      "customer": { "type": ["string", "null"] }
+      "paymentIntentId": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string"
+      },
+      "amount": {
+        "type": "integer"
+      },
+      "currency": {
+        "type": "string"
+      },
+      "clientSecret": {
+        "type": "string"
+      },
+      "customer": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
     },
-    "required": ["paymentIntentId", "status", "amount", "currency", "clientSecret", "customer"],
+    "required": [
+      "paymentIntentId",
+      "status",
+      "amount",
+      "currency",
+      "clientSecret",
+      "customer"
+    ],
     "additionalProperties": false
   },
-  "errors": ["stripe_refused", "stripe_unauthorized", "stripe_not_found", "stripe_rate_limited", "stripe_unreachable", "stripe_maybe_acted"],
-  "retryable": ["stripe_rate_limited", "stripe_unreachable"],
-  "effects": ["stripe.payment_intent"],
-  "connections": { "stripe": { "provider": "stripe" } }
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "stripe.payment_intent"
+  ],
+  "connections": {
+    "stripe": {
+      "provider": "stripe"
+    }
+  },
+  "uses": {
+    "modules": [
+      "stripe/lib@1"
+    ]
+  }
 }

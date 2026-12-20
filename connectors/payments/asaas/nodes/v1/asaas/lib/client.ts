@@ -1,7 +1,8 @@
 // The one place the asaas nodes talk HTTP to Asaas (API v3). `call` and `list` never throw for an outside failure: they
 // say whether Asaas acted, refused, was busy, never got the request, or may have acted; `raise` turns that into the
-// contract's codes. Asaas takes no idempotency key, so the nodes that write look before they send again (each says how).
-// Never put the key or a request body in an error message.
+// common codes (STANDARD.md). Asaas takes no idempotency key, so the nodes that write look before they send again (each
+// says how), and `timeout` (it may have acted) is never retryable. Never put the key or a request body in an error
+// message.
 
 export type Ctx = {
   stepKey?: string | null;
@@ -21,12 +22,13 @@ const NEVER_LEFT = new Set(["ECONNREFUSED", "ConnectionRefused", "ENOTFOUND", "E
 const TIMEOUT_MS = 30_000;
 const label = (e: any) => (e?.name === "TimeoutError" ? "timeout" : String(e?.code ?? e?.name ?? e));
 
-export const fail = (code: string, message: string) => Object.assign(new Error(message), { code });
+const RETRYABLE = new Set(["rate_limited", "upstream_unavailable"]);
+export const fail = (code: string, message: string) => Object.assign(new Error(message), { code, retryable: RETRYABLE.has(code) });
 export const errorText = (body: any) => (body?.errors ?? []).map((e: any) => e?.description).filter(Boolean).join(" | ");
 
 export function asaas(ctx: Ctx) {
   const conn = ctx.connections?.asaas;
-  if (!conn?.apiKey) throw new Error("the asaas connection has no apiKey field");
+  if (!conn?.apiKey) throw fail("unauthorized", "the asaas connection has no apiKey field");
   const base = (conn.apiBase ?? "https://api.asaas.com/v3").replace(/\/+$/, "");
   const apiKey = conn.apiKey;
 
@@ -85,26 +87,36 @@ export function asaas(ctx: Ctx) {
   return { call, list, byReference };
 }
 
-// A failed Res as the contract's error. `write`: whether the request could have changed something at Asaas.
+// A failed Res as a common code. `write`: whether the request could have changed something at Asaas. A 5xx is
+// upstream_unavailable even on a write: a retried step looks before it sends again (each node says how).
 export function raise(r: Res, write: boolean): never {
-  if (r.kind === "busy") throw fail("asaas_rate_limited", "Asaas answered 429 (too many requests); nothing was done");
-  if (r.kind === "not_sent") throw fail("asaas_unreachable", `Asaas could not be reached (${r.error}); nothing was sent`);
+  if (r.kind === "busy") throw fail("rate_limited", "Asaas answered 429 (too many requests); nothing was done");
+  if (r.kind === "not_sent") throw fail("upstream_unavailable", `Asaas could not be reached (${r.error}); nothing was sent`);
+  if (r.kind === "lost" && r.status !== undefined && r.status >= 500)
+    throw fail("upstream_unavailable", `Asaas answered HTTP ${r.status}${write ? "; it may have acted: a retried step looks it up before sending again" : ""}`);
   if (r.kind === "ok" || r.kind === "lost") {
     const error = r.kind === "ok" ? "an answer without an id" : r.error;
-    if (write) throw fail("asaas_maybe_acted", `Asaas did not answer (${error}); it may have acted: read it with asaas/get-charge before sending again`);
-    throw fail("asaas_unreachable", `Asaas did not answer (${error})`);
+    if (write) throw fail("timeout", `Asaas did not answer (${error}); it may have acted: read it with asaas/get-charge before sending again`);
+    throw fail("upstream_unavailable", `Asaas did not answer (${error})`);
   }
-  if (r.status === 401 || r.status === 403) throw fail("asaas_unauthorized", `Asaas refused the API key (HTTP ${r.status})`);
-  if (r.status === 404) throw fail("asaas_not_found", errorText(r.body) || "Asaas has no such object (HTTP 404)");
-  throw fail("asaas_refused", errorText(r.body) || `HTTP ${r.status}`);
+  const said = errorText(r.body);
+  if (r.status === 401) throw fail("unauthorized", `Asaas refused the API key (HTTP ${r.status})`);
+  if (r.status === 403) throw fail("forbidden", said || `Asaas refused this key the request (HTTP ${r.status})`);
+  if (r.status === 404) throw fail("not_found", said || "Asaas has no such object (HTTP 404)");
+  if (r.status === 409) throw fail("conflict", said || "HTTP 409");
+  // invalid_action is Asaas's word for a business refusal: a declined card, a charge that cannot be refunded.
+  if ((r.body?.errors ?? []).some((e: any) => e?.code === "invalid_action")) throw fail("provider_rejected", said);
+  throw fail("invalid_input", said || `HTTP ${r.status}`);
 }
 
 const reais = (x: unknown) => Math.round(Number(x) * 100) / 100;
 
-// The charge as the nodes answer it. Paid is read from its dates; refundedValue from its refunds not CANCELLED.
+// The charge as the nodes answer it (id and provider as the payment/* interfaces name them). Paid is read from its dates; refundedValue from its refunds not CANCELLED.
 export function toCharge(p: any) {
   return {
+    id: String(p.id),
     chargeId: String(p.id),
+    provider: "asaas" as const,
     customer: String(p.customer),
     billingType: String(p.billingType),
     status: String(p.status),

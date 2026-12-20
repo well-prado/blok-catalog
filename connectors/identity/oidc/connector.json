@@ -1,0 +1,27 @@
+{
+  "name": "oidc",
+  "version": "0.1.0",
+  "category": "identity",
+  "description": "Sign users in with any OpenID Connect provider (Google, Microsoft, Apple or your own issuer): the login URL with PKCE, the code exchange with the id_token checked against the issuer's keys, and token refresh.",
+  "keywords": ["oidc", "openid", "oauth", "login", "sign-in", "sso", "google", "microsoft", "entra", "azure-ad", "apple", "identity", "pkce", "jwt"],
+  "nodes": ["oidc/authorize-url@1", "oidc/exchange-code@1", "oidc/refresh@1"],
+  "connections": {
+    "oidc": {
+      "provider": "oidc",
+      "fields": {
+        "issuer": "The issuer URL (its /.well-known/openid-configuration is read); also the base a test or self-hosted provider points elsewhere. Give this or preset.",
+        "preset": "Optional instead of issuer: google (https://accounts.google.com), microsoft (https://login.microsoftonline.com/<tenant>/v2.0) or apple (https://appleid.apple.com).",
+        "tenant": "Optional, preset microsoft: a tenant id or domain, or common (default), organizations, consumers.",
+        "clientId": "The OAuth client id (Apple: the Services ID).",
+        "clientSecret": "Optional (secret): the client secret; none for a public client that uses PKCE alone. Not for Apple.",
+        "teamId": "Apple only: the Apple Developer team id (the client secret JWT's iss).",
+        "keyId": "Apple only: the Sign in with Apple key's id (the JWT's kid).",
+        "privateKey": "Apple only (secret): the .p8 key's text (PKCS#8 PEM, or its base64 body); signs an ES256 client secret for each call.",
+        "authorizationEndpoint": "Optional: skips discovery for authorize-url.",
+        "tokenEndpoint": "Optional: with jwksUri, skips discovery for exchange-code and refresh.",
+        "jwksUri": "Optional: the issuer's JWKS URL, with tokenEndpoint."
+      }
+    }
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,42 @@
+{
+  "id": "sentry/capture@1",
+  "implements": "error/capture@1",
+  "description": "Reports an error to Sentry as one event through the envelope endpoint (POST {apiBase or the DSN's host}/api/<project>/envelope/, authenticated by X-Sentry-Auth with the DSN's public key). The run's context goes with it: runId in tags (blok.run_id), stepKey and attempt in extra (blok.step_key, blok.attempt). A V8 stack becomes Sentry frames; any other stack goes in extra.stack. The event_id is ctx.stepKey hashed (32 hex), so a retried step sends the same id and Sentry keeps one event. The DSN comes from the sentry connection (field dsn; optional apiBase).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "error": {
+        "type": "object",
+        "properties": {
+          "type": { "type": "string", "description": "The exception's class name (TypeError); default Error." },
+          "message": { "type": "string", "minLength": 1 },
+          "stack": { "type": "string" }
+        },
+        "required": ["message"],
+        "additionalProperties": false
+      },
+      "level": { "type": "string", "enum": ["fatal", "error", "warning", "info", "debug"], "description": "Default error." },
+      "tags": { "type": "object", "additionalProperties": { "type": "string", "maxLength": 200 }, "description": "Indexed, searchable tags." },
+      "extra": { "type": "object", "description": "Any other data shown with the event." },
+      "user": { "type": "object", "description": "Sentry's user interface: id, email, username, ip_address." },
+      "environment": { "type": "string" },
+      "release": { "type": "string" },
+      "fingerprint": { "type": "array", "items": { "type": "string" }, "description": "How Sentry groups this event into an issue." }
+    },
+    "required": ["error"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "accepted": { "type": "boolean", "enum": [true] },
+      "id": { "type": "string", "pattern": "^[0-9a-f]{32}$", "description": "The event_id, to find the event in Sentry." }
+    },
+    "required": ["accepted", "id"],
+    "additionalProperties": false
+  },
+  "errors": ["invalid_input", "unauthorized", "forbidden", "quota_exceeded", "rate_limited", "upstream_unavailable", "timeout"],
+  "retryable": ["rate_limited", "upstream_unavailable", "timeout"],
+  "effects": ["sentry.event"],
+  "connections": { "sentry": { "provider": "sentry" } }
+}
