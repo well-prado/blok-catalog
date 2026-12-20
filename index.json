@@ -28917,6 +28917,52 @@
     {
       "blocks": [],
       "connectors": [
+        "openai",
+        "qdrant",
+        "anthropic"
+      ],
+      "description": "Questions answered from your own PDFs (RAG): a signed-in user uploads a PDF, its text is chunked, embedded with OpenAI and stored in Qdrant under its owner; a question is embedded, its closest chunks found among the asker's documents only, and Claude answers from them, with the sources.",
+      "files": [
+        "migrations/rag_documents.sql",
+        "queries/rag/add.sql",
+        "queries/rag/mine.sql",
+        "queries/rag/ready.sql",
+        "templates/rag-question.txt",
+        "workflows/v1/rag/ask/ask.json",
+        "workflows/v1/rag/documents/documents.json",
+        "workflows/v1/rag/index-chunk/index-chunk.json",
+        "workflows/v1/rag/ingest/ingest.json"
+      ],
+      "keywords": [
+        "rag",
+        "retrieval",
+        "embeddings",
+        "vector",
+        "semantic-search",
+        "qdrant",
+        "openai",
+        "anthropic",
+        "claude",
+        "llm",
+        "pdf",
+        "documents",
+        "question-answering",
+        "chunk"
+      ],
+      "name": "rag",
+      "path": "recipes/rag",
+      "setup": [
+        "blokctl node add pdf/extract-text@1 (the PDF text extraction this recipe's ingest uses: a single catalog node, not a connector)",
+        "blokctl connection add openai --name openai --field apiKey=<sk-...>",
+        "blokctl connection add qdrant --name qdrant --field apiBase=https://<cluster>.cloud.qdrant.io:6333 --field apiKey=<key>",
+        "blokctl connection add anthropic --name anthropic --field apiKey=<sk-ant-...>",
+        "Create a Qdrant collection with 1536-dimension cosine vectors (text-embedding-3-small) and a keyword index on owner, and set BLOK_PUBLIC_RAG_COLLECTION to its name"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "blocks": [],
+      "connectors": [
         "asaas"
       ],
       "description": "Monthly Pix or boleto subscriptions on Asaas: an hourly sweep claims the due ones and queues one charge job each, the job creates the Asaas charge once however often it is retried, and Asaas's webhook keeps each charge's status.",

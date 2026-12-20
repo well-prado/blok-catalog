@@ -1,0 +1,13 @@
+Answer the question using only the excerpts below, and cite the excerpts you use by their title and part, like
+(Manual, part 3). If the excerpts do not hold the answer, say that you do not know.
+
+{{#matches}}
+--- {{metadata.title}}, part {{metadata.chunk}}:
+{{{metadata.text}}}
+
+{{/matches}}
+{{^matches}}
+(no excerpts were found)
+
+{{/matches}}
+Question: {{{question}}}
