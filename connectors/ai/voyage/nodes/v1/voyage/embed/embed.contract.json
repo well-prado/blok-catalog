@@ -1,0 +1,101 @@
+{
+  "id": "voyage/embed@1",
+  "implements": "llm/embed@1",
+  "description": "Voyage AI embeddings (POST /v1/embeddings) for a list of texts: one vector per text, in input order. inputType query or document makes Voyage add its retrieval prompt (embed chunks as document, questions as query); dimensions sets output_dimension on models that take it. The app names the model (e.g. voyage-3.5). The key comes from the voyage connection (apiKey; optional apiBase).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The embedding model id; no default."
+      },
+      "inputs": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 1000,
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "The texts to embed."
+      },
+      "dimensions": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Voyage's output_dimension (256, 512, 1024 or 2048 on models that take it); default the model's."
+      },
+      "inputType": {
+        "type": "string",
+        "enum": [
+          "query",
+          "document"
+        ],
+        "description": "Default none: the text is embedded as is."
+      },
+      "truncation": {
+        "type": "boolean",
+        "description": "false: Voyage refuses a text over the model's context instead of cutting it; default true."
+      }
+    },
+    "required": [
+      "model",
+      "inputs"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "vectors": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "description": "One vector per text, in input order."
+      },
+      "usage": {
+        "type": "object",
+        "properties": {
+          "inputTokens": {
+            "type": "integer",
+            "description": "The tokens Voyage counted (usage.total_tokens)."
+          }
+        },
+        "required": [
+          "inputTokens"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "vectors",
+      "usage"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "network"
+  ],
+  "connections": {
+    "voyage": {
+      "provider": "voyage"
+    }
+  }
+}

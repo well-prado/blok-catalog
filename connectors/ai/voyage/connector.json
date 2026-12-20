@@ -1,0 +1,18 @@
+{
+  "name": "voyage",
+  "version": "0.1.0",
+  "category": "ai",
+  "description": "Embed texts and rerank search results with Voyage AI: retrieval embeddings (query or document) and rerankers.",
+  "keywords": ["voyage", "voyageai", "embedding", "embeddings", "rerank", "reranker", "rag", "vector", "ai"],
+  "nodes": ["voyage/embed@1", "voyage/rerank@1"],
+  "connections": {
+    "voyage": {
+      "provider": "voyage",
+      "fields": {
+        "apiKey": "The Voyage AI API key (secret); sent as a bearer token.",
+        "apiBase": "Optional. Default https://api.voyageai.com (the nodes add /v1/embeddings and /v1/rerank)."
+      }
+    }
+  },
+  "dependencies": {}
+}

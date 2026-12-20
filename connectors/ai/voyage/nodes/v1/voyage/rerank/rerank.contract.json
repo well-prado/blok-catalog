@@ -1,0 +1,108 @@
+{
+  "id": "voyage/rerank@1",
+  "description": "Ranks documents by relevance to a query with a Voyage AI reranker (POST /v1/rerank). Answers each kept document's index in the input list and its relevance score, best first: all of them, or the topN best. The app names the model (e.g. rerank-2.5). The key comes from the voyage connection (apiKey; optional apiBase).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The reranker model id; no default."
+      },
+      "query": {
+        "type": "string",
+        "minLength": 1
+      },
+      "documents": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 1000,
+        "items": {
+          "type": "string"
+        },
+        "description": "The texts to rank."
+      },
+      "topN": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Answer only the best this many (Voyage's top_k); default all."
+      },
+      "truncation": {
+        "type": "boolean",
+        "description": "false: Voyage refuses a text over the model's context instead of cutting it; default true."
+      }
+    },
+    "required": [
+      "model",
+      "query",
+      "documents"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "results": {
+        "type": "array",
+        "description": "Best first.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "index": {
+              "type": "integer",
+              "description": "The document's position in documents."
+            },
+            "score": {
+              "type": "number",
+              "description": "Voyage's relevance_score."
+            }
+          },
+          "required": [
+            "index",
+            "score"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "usage": {
+        "type": "object",
+        "properties": {
+          "inputTokens": {
+            "type": "integer",
+            "description": "The tokens Voyage counted (usage.total_tokens)."
+          }
+        },
+        "required": [
+          "inputTokens"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "results",
+      "usage"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "network"
+  ],
+  "connections": {
+    "voyage": {
+      "provider": "voyage"
+    }
+  }
+}

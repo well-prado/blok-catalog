@@ -1,0 +1,22 @@
+{
+  "node": "pinecone/upsert@1",
+  "connections": { "pinecone": { "apiKey": "fake-pinecone-key", "indexHost": "http://127.0.0.1:1" } },
+  "cases": [
+    {
+      "name": "no items: invalid_input, nothing sent",
+      "input": { "items": [] },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "no apiKey in the connection: unauthorized",
+      "input": { "items": [{ "id": "doc-1#0", "vector": [1, 0, 0] }] },
+      "connections": { "pinecone": { "indexHost": "http://127.0.0.1:1" } },
+      "expect": { "error": "unauthorized" }
+    },
+    {
+      "name": "nothing listening at indexHost: upstream_unavailable",
+      "input": { "namespace": "kb", "items": [{ "id": "doc-1#0", "vector": [1, 0, 0], "metadata": { "source": "a.md" } }] },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

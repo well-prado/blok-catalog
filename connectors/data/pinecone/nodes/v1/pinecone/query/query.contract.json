@@ -1,0 +1,105 @@
+{
+  "id": "pinecone/query@1",
+  "implements": "vector/query@1",
+  "description": "Finds the topK vectors nearest a vector in a Pinecone index (POST {indexHost}/query, API version 2025-10), in a namespace (namespace, or collection as the vector/query@1 interface names it) or the default one, optionally only those whose metadata equals a filter (a list value matches any of its values). Answers each match's id, score and metadata. Reads only. The key and the index host come from the pinecone connection (apiKey, indexHost).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "collection": {
+        "type": "string",
+        "description": "The vector/* interfaces' name for the namespace: the same as namespace (give one, or both equal)."
+      },
+      "namespace": {
+        "type": "string",
+        "description": "The Pinecone namespace; default the index's default namespace."
+      },
+      "vector": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "number"
+        }
+      },
+      "topK": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000
+      },
+      "filter": {
+        "description": "Every key must equal its value in the vector's metadata; a list value matches when any of its values is there.",
+        "type": "object",
+        "additionalProperties": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "array"
+          ],
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "required": [
+      "vector",
+      "topK"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "matches": {
+        "type": "array",
+        "description": "Best first.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "score": {
+              "type": "number"
+            },
+            "metadata": {
+              "description": "The vector's metadata; {} when it has none. Each value is a string, a finite number, a boolean or a list of strings (Pinecone's metadata types)."
+            }
+          },
+          "required": [
+            "id",
+            "score",
+            "metadata"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "matches"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [],
+  "connections": {
+    "pinecone": {
+      "provider": "pinecone"
+    }
+  }
+}
