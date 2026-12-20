@@ -1,0 +1,9 @@
+{
+  "node": "azure-keyvault/decrypt@1",
+  "connections": { "keyvault": { "tenantId": "00000000-0000-0000-0000-000000000001", "clientId": "fake-client-id", "clientSecret": "fake-client-secret", "vaultUrl": "http://127.0.0.1:1", "authBase": "http://127.0.0.1:1" } },
+  "cases": [
+    { "name": "ciphertext that is not base64 is refused before any call", "input": { "key": "data-key", "ciphertextBase64": "%%%%" }, "expect": { "error": "invalid_input" } },
+    { "name": "a key name with a slash is refused before any call", "input": { "key": "keys/x", "ciphertextBase64": "aGVsbG8=" }, "expect": { "error": "invalid_input" } },
+    { "name": "nothing listening: upstream_unavailable", "input": { "key": "data-key", "version": "0123456789abcdef0123456789abcdef", "ciphertextBase64": "aGVsbG8=" }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

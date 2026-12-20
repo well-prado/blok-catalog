@@ -1,0 +1,9 @@
+{
+  "node": "azure-keyvault/encrypt@1",
+  "connections": { "keyvault": { "tenantId": "00000000-0000-0000-0000-000000000001", "clientId": "fake-client-id", "clientSecret": "fake-client-secret", "vaultUrl": "http://127.0.0.1:1", "authBase": "http://127.0.0.1:1" } },
+  "cases": [
+    { "name": "plaintext that is not base64 is refused before any call", "input": { "key": "data-key", "plaintextBase64": "not base64!" }, "expect": { "error": "invalid_input" } },
+    { "name": "a key version that is not an id is refused before any call", "input": { "key": "data-key", "version": "v1.0", "plaintextBase64": "aGVsbG8=" }, "expect": { "error": "invalid_input" } },
+    { "name": "nothing listening: upstream_unavailable", "input": { "key": "data-key", "plaintextBase64": "aGVsbG8=" }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

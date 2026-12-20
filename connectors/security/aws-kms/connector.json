@@ -1,0 +1,21 @@
+{
+  "name": "aws-kms",
+  "version": "0.1.0",
+  "category": "security",
+  "description": "Encrypt and decrypt with AWS KMS keys through the KMS JSON API, signed with a hand-written SigV4 (no SDK).",
+  "keywords": ["aws", "kms", "key management", "encryption", "decrypt", "envelope encryption", "data key", "sigv4", "security", "secrets"],
+  "nodes": ["aws-kms/decrypt@1", "aws-kms/encrypt@1"],
+  "connections": {
+    "kms": {
+      "provider": "aws",
+      "fields": {
+        "accessKeyId": "The IAM access key id.",
+        "secretAccessKey": "The IAM secret access key (secret). It only signs requests; it is never sent.",
+        "sessionToken": "Optional. The session token of temporary credentials (STS, an assumed role) (secret).",
+        "region": "The key's region, e.g. us-east-1.",
+        "apiBase": "Optional. Default https://kms.<region>.amazonaws.com (a VPC endpoint, or the fake in the tests)."
+      }
+    }
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,9 @@
+{
+  "node": "brevo/send-email@1",
+  "connections": { "brevo": { "apiKey": "fake-brevo-api-key", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    { "name": "neither html nor text is refused before any call", "input": { "to": ["ana@example.com"], "from": "Loja <loja@example.com>", "subject": "Oi" }, "expect": { "error": "invalid_input" } },
+    { "name": "a sender that is not an e-mail is refused before any call", "input": { "to": ["ana@example.com"], "from": "Loja", "subject": "Oi", "text": "oi" }, "expect": { "error": "invalid_input" } },
+    { "name": "nothing listening: upstream_unavailable", "input": { "to": ["ana@example.com"], "from": "loja@example.com", "subject": "Oi", "text": "oi" }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

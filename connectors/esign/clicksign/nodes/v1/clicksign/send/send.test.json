@@ -1,0 +1,42 @@
+{
+  "node": "clicksign/send@1",
+  "connections": {
+    "clicksign": {
+      "accessToken": "fake-clicksign-access-token",
+      "apiBase": "http://127.0.0.1:1"
+    }
+  },
+  "cases": [
+    {
+      "name": "no signers is refused before calling",
+      "input": {
+        "document": {
+          "filename": "contrato.pdf",
+          "contentBase64": "JVBERi0xLjQgZmFrZQ=="
+        },
+        "signers": []
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "Clicksign unreachable: upstream_unavailable",
+      "input": {
+        "document": {
+          "filename": "contrato.pdf",
+          "contentBase64": "JVBERi0xLjQgZmFrZQ=="
+        },
+        "signers": [
+          {
+            "name": "Ana",
+            "email": "ana@example.com"
+          }
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

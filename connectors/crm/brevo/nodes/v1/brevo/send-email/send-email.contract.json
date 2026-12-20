@@ -1,0 +1,46 @@
+{
+  "id": "brevo/send-email@1",
+  "implements": "email/send@1",
+  "description": "Sends a transactional e-mail through Brevo (POST /v3/smtp/email). The API key comes from the brevo connection (field apiKey; optional apiBase). The step's key travels as Brevo's idempotencyKey, so a step retried within Brevo's 15-minute window sends the e-mail once.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "to": { "type": "array", "items": { "type": "string", "minLength": 3 }, "minItems": 1, "maxItems": 50, "description": "ana@example.com or \"Ana <ana@example.com>\"." },
+      "from": { "type": "string", "minLength": 3, "description": "A sender verified in Brevo: hello@example.com or \"Name <hello@example.com>\"." },
+      "subject": { "type": "string", "minLength": 1, "maxLength": 998 },
+      "html": { "type": "string" },
+      "text": { "type": "string", "description": "Plain text body; give html, text or both." },
+      "replyTo": { "type": "string" },
+      "attachments": {
+        "type": "array",
+        "maxItems": 20,
+        "items": {
+          "type": "object",
+          "properties": {
+            "filename": { "type": "string", "minLength": 1, "maxLength": 255 },
+            "contentBase64": { "type": "string", "maxLength": 7000000 }
+          },
+          "required": ["filename", "contentBase64"],
+          "additionalProperties": false
+        }
+      },
+      "tags": { "type": "array", "items": { "type": "string", "minLength": 1 }, "maxItems": 10 }
+    },
+    "required": ["to", "from", "subject"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": { "type": "string", "description": "Brevo's messageId, <...@smtp-relay.mailin.fr>." },
+      "provider": { "type": "string", "enum": ["brevo"] }
+    },
+    "required": ["id", "provider"],
+    "additionalProperties": false
+  },
+  "errors": ["invalid_input", "unauthorized", "forbidden", "provider_rejected", "quota_exceeded", "rate_limited", "upstream_unavailable", "timeout"],
+  "retryable": ["rate_limited", "upstream_unavailable", "timeout"],
+  "effects": ["brevo.send"],
+  "uses": { "modules": ["brevo/lib@1"] },
+  "connections": { "brevo": { "provider": "brevo" } }
+}

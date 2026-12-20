@@ -1,0 +1,61 @@
+{
+  "node": "docusign/send@1",
+  "connections": {
+    "docusign": {
+      "accessToken": "fake-docusign-token",
+      "accountId": "a1b2c3d4-0000-4000-8000-000000000001",
+      "apiBase": "http://127.0.0.1:1"
+    }
+  },
+  "cases": [
+    {
+      "name": "no signers is refused before calling",
+      "input": {
+        "document": {
+          "filename": "contrato.pdf",
+          "contentBase64": "JVBERi0xLjQgZmFrZQ=="
+        },
+        "signers": []
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "a filename without extension is refused before calling",
+      "input": {
+        "document": {
+          "filename": "contrato",
+          "contentBase64": "JVBERi0xLjQgZmFrZQ=="
+        },
+        "signers": [
+          {
+            "name": "Ana",
+            "email": "ana@example.com"
+          }
+        ]
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "DocuSign unreachable: upstream_unavailable",
+      "input": {
+        "document": {
+          "filename": "contrato.pdf",
+          "contentBase64": "JVBERi0xLjQgZmFrZQ=="
+        },
+        "signers": [
+          {
+            "name": "Ana",
+            "email": "ana@example.com"
+          }
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

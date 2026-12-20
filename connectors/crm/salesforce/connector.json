@@ -1,0 +1,20 @@
+{
+  "name": "salesforce",
+  "version": "0.1.0",
+  "category": "crm",
+  "description": "Upsert Salesforce records by external id and run SOQL queries through the REST API.",
+  "keywords": ["salesforce", "crm", "sobject", "soql", "lead", "contact", "account", "opportunity", "upsert", "query"],
+  "nodes": ["salesforce/query@1", "salesforce/upsert@1"],
+  "connections": {
+    "salesforce": {
+      "provider": "salesforce",
+      "fields": {
+        "instanceUrl": "The org's instance URL, e.g. https://acme.my.salesforce.com (the instance_url of the OAuth token answer).",
+        "accessToken": "An OAuth access token (secret), from a Connected App flow (client credentials or JWT bearer). It expires: refresh it outside the step.",
+        "apiVersion": "Optional. The REST API version, e.g. v62.0 (the default).",
+        "apiBase": "Optional. Overrides instanceUrl as the base (the tests point it at the fake)."
+      }
+    }
+  },
+  "dependencies": {}
+}

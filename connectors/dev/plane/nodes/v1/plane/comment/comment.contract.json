@@ -1,0 +1,112 @@
+{
+  "id": "plane/comment@1",
+  "description": "Comments on a Plane work item through the public API v1 (POST /api/v1/workspaces/{slug}/projects/{project_id}/issues/{issue_id}/comments/), from plain text or HTML. Authenticates with the plane connection (apiKey, X-API-Key; apiBase for a self-hosted Plane). The comment carries external_id (externalId, else ctx.stepKey) and external_source (default blok): Plane refuses the same pair twice with a 409, which the node answers as status existing, so a retry never comments twice.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "workspaceSlug": {
+        "type": "string",
+        "minLength": 1
+      },
+      "projectId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "issueId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "text": {
+        "type": "string",
+        "maxLength": 100000,
+        "description": "Plain text; sent as escaped HTML paragraphs."
+      },
+      "commentHtml": {
+        "type": "string",
+        "maxLength": 200000,
+        "description": "HTML; wins over text."
+      },
+      "access": {
+        "type": "string",
+        "enum": [
+          "INTERNAL",
+          "EXTERNAL"
+        ]
+      },
+      "externalId": {
+        "type": "string",
+        "maxLength": 255,
+        "description": "Your id for the comment; default ctx.stepKey."
+      },
+      "externalSource": {
+        "type": "string",
+        "maxLength": 255,
+        "description": "Default blok."
+      }
+    },
+    "required": [
+      "workspaceSlug",
+      "projectId",
+      "issueId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "existing"
+        ]
+      },
+      "id": {
+        "type": "string"
+      },
+      "externalId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "plane.write"
+  ],
+  "connections": {
+    "plane": {
+      "provider": "plane"
+    }
+  },
+  "uses": {
+    "modules": [
+      "plane/lib@1"
+    ]
+  },
+  "reuse": {
+    "checked": [
+      "http/request@1",
+      "data/map@1",
+      "blokctl catalog search"
+    ],
+    "why": "A catalog connector node: it sends ctx.stepKey as Plane's external_id and answers Plane's 409 as the existing comment, which http/request@1 would report as a failure."
+  }
+}

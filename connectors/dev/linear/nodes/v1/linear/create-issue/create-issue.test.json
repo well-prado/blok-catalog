@@ -1,0 +1,9 @@
+{
+  "node": "linear/create-issue@1",
+  "connections": { "linear": { "apiKey": "lin_api_fake", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    { "name": "an empty title is refused before any call", "input": { "teamId": "9cfb482a-81e3-4154-b5b9-2c805e70a02d", "title": " " }, "expect": { "error": "invalid_input" } },
+    { "name": "a due date that is not YYYY-MM-DD is refused", "input": { "teamId": "9cfb482a-81e3-4154-b5b9-2c805e70a02d", "title": "Bug", "dueDate": "20/12/2026" }, "expect": { "error": "invalid_input" } },
+    { "name": "nothing listening: upstream_unavailable", "input": { "teamId": "9cfb482a-81e3-4154-b5b9-2c805e70a02d", "title": "Checkout fails on Safari" }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

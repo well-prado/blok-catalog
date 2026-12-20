@@ -1,0 +1,56 @@
+{
+  "id": "clicksign/verify-webhook@1",
+  "description": "Checks that a Clicksign webhook really comes from Clicksign: the Content-Hmac header must be sha256=<hex HMAC-SHA256 of the raw body, keyed by the webhook's HMAC secret> (the clicksign connection's webhookSecret), compared in constant time. payload is the body exactly as it arrived. Answers valid false (and nothing else) when it does not verify; when it does, the event name (event.name: sign, close, auto_close, refusal, deadline, ...) and the parsed body. Changes nothing.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "payload": {
+        "type": "string",
+        "description": "The webhook's raw body, byte for byte as it arrived (UTF-8)."
+      },
+      "signature": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The Content-Hmac header: sha256=<64 hex digits>."
+      }
+    },
+    "required": [
+      "payload",
+      "signature"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "valid": {
+        "type": "boolean"
+      },
+      "event": {
+        "type": "string",
+        "description": "Clicksign's event.name."
+      },
+      "payload": {
+        "description": "The whole body, parsed, as Clicksign sent it."
+      }
+    },
+    "required": [
+      "valid"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [],
+  "effects": [],
+  "connections": {
+    "clicksign": {
+      "provider": "clicksign"
+    }
+  },
+  "uses": {
+    "modules": [
+      "clicksign/lib@1"
+    ]
+  }
+}

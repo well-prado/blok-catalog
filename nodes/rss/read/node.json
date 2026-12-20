@@ -1,0 +1,36 @@
+{
+  "connections": {},
+  "dependencies": {},
+  "description": "Reads an RSS 2.0, RSS 1.0 (RDF) or Atom feed from an http or https URL and answers its title and newest items as {title, link, published, summary, id}, link absolute, published in ISO 8601, summary plain text of at most 500 characters. Refuses URLs whose host resolves to a loopback, private, link-local or cloud metadata address, at every redirect too (SSRF); never expands a DTD entity. At most limit items (default 20), maxBytes read and timeoutMs in all. Or give xml (and baseUrl) to parse a feed you already have, with no network.",
+  "effects": [
+    "web.read"
+  ],
+  "errors": [
+    "invalid_input",
+    "forbidden",
+    "not_found",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "files": [
+    "read.contract.json",
+    "read.test.json",
+    "read.ts"
+  ],
+  "id": "rss/read@1",
+  "keywords": [
+    "atom",
+    "blog",
+    "feed",
+    "news",
+    "podcast",
+    "read",
+    "rss",
+    "syndication",
+    "xml"
+  ],
+  "name": "rss/read",
+  "version": "1.0.0"
+}

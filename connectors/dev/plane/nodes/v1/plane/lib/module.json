@@ -1,0 +1,1 @@
+{ "id": "plane/lib@1", "description": "The plane nodes' HTTP client for the Plane API v1, its errors and the text-to-HTML helper.", "uses": { "packages": {} } }

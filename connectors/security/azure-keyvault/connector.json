@@ -1,0 +1,22 @@
+{
+  "name": "azure-keyvault",
+  "version": "0.1.0",
+  "category": "security",
+  "description": "Read secrets and encrypt or decrypt with RSA keys in Azure Key Vault, signed in by a service principal's client credentials.",
+  "keywords": ["azure", "key vault", "keyvault", "secret", "secrets", "encryption", "decrypt", "kms", "envelope encryption", "rsa", "security"],
+  "nodes": ["azure-keyvault/decrypt@1", "azure-keyvault/encrypt@1", "azure-keyvault/get-secret@1"],
+  "connections": {
+    "keyvault": {
+      "provider": "azure-keyvault",
+      "fields": {
+        "tenantId": "The Microsoft Entra tenant id (or domain) of the service principal.",
+        "clientId": "The service principal's application (client) id.",
+        "clientSecret": "The service principal's client secret (secret).",
+        "vaultUrl": "The vault, e.g. https://acme-prod.vault.azure.net.",
+        "authBase": "Optional. The token authority; default https://login.microsoftonline.com (the tests point it at the fake).",
+        "apiBase": "Optional. Overrides vaultUrl as the base (the tests point it at the fake)."
+      }
+    }
+  },
+  "dependencies": {}
+}

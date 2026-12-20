@@ -1,0 +1,86 @@
+{
+  "id": "image/info@1",
+  "description": "Reads a PNG, JPEG, WebP or GIF image's format, width, height and size from its header, with no package and no decoding, and whether it carries EXIF or text metadata. With stripMetadata it also answers the same image without that metadata (EXIF with any GPS position, XMP, PNG text chunks), its pixels untouched. Answers invalid_input for anything else.",
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "contentBase64"
+    ],
+    "properties": {
+      "contentBase64": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 7000000,
+        "description": "The image bytes in base64 (a data: URI is taken too); at most 5 MB."
+      },
+      "stripMetadata": {
+        "type": "boolean",
+        "description": "Also answer contentBase64 without EXIF, XMP and text metadata. Default false."
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "format",
+      "mimeType",
+      "width",
+      "height",
+      "bytes",
+      "hasMetadata"
+    ],
+    "properties": {
+      "format": {
+        "type": "string",
+        "enum": [
+          "png",
+          "jpeg",
+          "webp",
+          "gif"
+        ]
+      },
+      "mimeType": {
+        "type": "string"
+      },
+      "width": {
+        "type": "integer"
+      },
+      "height": {
+        "type": "integer"
+      },
+      "bytes": {
+        "type": "integer",
+        "description": "The size of the image given."
+      },
+      "animated": {
+        "type": "boolean",
+        "description": "GIF with more than one frame, animated WebP, or APNG."
+      },
+      "hasMetadata": {
+        "type": "boolean",
+        "description": "It carries EXIF, XMP or PNG text metadata."
+      },
+      "contentBase64": {
+        "type": "string",
+        "description": "With stripMetadata: the image without its metadata."
+      },
+      "strippedBytes": {
+        "type": "integer",
+        "description": "With stripMetadata: the size after stripping."
+      }
+    }
+  },
+  "errors": [
+    "invalid_input"
+  ],
+  "effects": [],
+  "reuse": {
+    "checked": [
+      "encode/base64@1",
+      "blokctl node search image size"
+    ],
+    "why": "No built-in or catalog node reads image headers; this one parses PNG, JPEG, WebP and GIF headers with no package."
+  }
+}

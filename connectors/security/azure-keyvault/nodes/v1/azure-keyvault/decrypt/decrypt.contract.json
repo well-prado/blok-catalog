@@ -1,0 +1,31 @@
+{
+  "id": "azure-keyvault/decrypt@1",
+  "description": "Decrypts with an Azure Key Vault RSA key what azure-keyvault/encrypt@1 produced (POST {vaultUrl}/keys/{key}/{version}/decrypt?api-version=7.4; RSA-OAEP-256 by default). Pass the keyVersion encrypt answered. The token comes from the keyvault connection by client credentials (fields tenantId, clientId, clientSecret, vaultUrl; authBase and apiBase optional). The plaintext is the output field value: it goes into the run's journal, and BLOK's log redaction does not hide value unless blok.json redact names it. Changes nothing in the vault.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "key": { "type": "string", "minLength": 1, "maxLength": 127, "description": "The key's name." },
+      "version": { "type": "string", "minLength": 1, "maxLength": 64, "description": "The key version that encrypted (encrypt's keyVersion); the current one when absent." },
+      "algorithm": { "type": "string", "enum": ["RSA-OAEP-256", "RSA-OAEP", "RSA1_5"], "description": "The one encrypt used; default RSA-OAEP-256." },
+      "ciphertextBase64": { "type": "string", "minLength": 4, "maxLength": 1400, "description": "encrypt's ciphertextBase64." }
+    },
+    "required": ["key", "ciphertextBase64"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "kid": { "type": "string" },
+      "keyVersion": { "type": ["string", "null"] },
+      "algorithm": { "type": "string" },
+      "value": { "type": "string", "description": "The plaintext, standard base64. Sensitive: it is journaled with the run." }
+    },
+    "required": ["kid", "keyVersion", "algorithm", "value"],
+    "additionalProperties": false
+  },
+  "errors": ["invalid_input", "unauthorized", "forbidden", "not_found", "provider_rejected", "rate_limited", "upstream_unavailable", "timeout"],
+  "retryable": ["rate_limited", "upstream_unavailable", "timeout"],
+  "effects": ["azure-keyvault.read"],
+  "uses": { "modules": ["azure-keyvault/lib@1"] },
+  "connections": { "keyvault": { "provider": "azure-keyvault" } }
+}

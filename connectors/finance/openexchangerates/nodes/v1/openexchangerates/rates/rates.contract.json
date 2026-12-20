@@ -1,0 +1,39 @@
+{
+  "id": "openexchangerates/rates@1",
+  "description": "The latest exchange rates from Open Exchange Rates (GET /api/latest.json): how much of each currency one unit of base buys. Each rate is a decimal string exactly as Open Exchange Rates published it (never a binary float), ready for money/convert; with one symbol, rate holds it alone. The App ID comes from the openexchangerates connection (field appId; optional apiBase). A read: nothing changes there.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "base": { "type": "string", "pattern": "^[A-Za-z]{3}$", "description": "The base currency; default USD (another base needs a paid plan)." },
+      "symbols": { "type": "array", "minItems": 1, "maxItems": 200, "items": { "type": "string", "pattern": "^[A-Za-z]{3}$" }, "description": "Only these currencies, e.g. [\"BRL\"]; all of them when left out." }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "base": { "type": "string" },
+      "timestamp": { "type": "integer", "description": "When the rates were published, in Unix seconds." },
+      "date": { "type": "string", "description": "The same moment as an ISO 8601 UTC time." },
+      "rates": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "currency": { "type": "string" },
+            "rate": { "type": "string", "description": "A plain decimal string, e.g. \"5.4321\": units of currency for one unit of base." }
+          },
+          "required": ["currency", "rate"],
+          "additionalProperties": false
+        }
+      },
+      "rate": { "type": "string", "description": "The one rate, when exactly one symbol was asked for." }
+    },
+    "required": ["base", "timestamp", "date", "rates"],
+    "additionalProperties": false
+  },
+  "errors": ["invalid_input", "unauthorized", "forbidden", "quota_exceeded", "rate_limited", "upstream_unavailable", "timeout"],
+  "retryable": ["rate_limited", "upstream_unavailable", "timeout"],
+  "effects": ["openexchangerates.read"],
+  "connections": { "openexchangerates": { "provider": "openexchangerates" } }
+}

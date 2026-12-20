@@ -1,0 +1,9 @@
+{
+  "node": "mapbox/geocode@1",
+  "connections": { "mapbox": { "accessToken": "pk.fake-mapbox-token", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    { "name": "neither address nor point is refused before sending", "input": { "language": "pt" }, "expect": { "error": "invalid_input" } },
+    { "name": "lat without lng is refused before sending", "input": { "lat": -23.56 }, "expect": { "error": "invalid_input" } },
+    { "name": "nothing listening at apiBase", "input": { "address": "Avenida Paulista 1578" }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "node": "google-maps/distance@1",
+  "connections": { "googleMaps": { "apiKey": "fake-maps-key", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    { "name": "a place with neither address nor point is refused", "input": { "origins": [{}], "destinations": [{ "address": "Ibirapuera" }] }, "expect": { "error": "invalid_input" } },
+    { "name": "trafficAware on WALK is refused", "input": { "origins": [{ "address": "a" }], "destinations": [{ "address": "b" }], "travelMode": "WALK", "trafficAware": true }, "expect": { "error": "invalid_input" } },
+    { "name": "nothing listening at apiBase", "input": { "origins": [{ "address": "a" }], "destinations": [{ "address": "b" }] }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

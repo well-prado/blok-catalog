@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "DocusignContract",
+  "description": "Sends a PDF contract for signature with DocuSign, for the signed-in caller. Ejected as workflows/v1/docusign-contract/docusign-contract.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/contracts/docusign",
+      "status": 201,
+      "auth": { "mode": "required" },
+      "rateLimit": { "limit": 10, "per": "1m", "by": "subject" },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "rate_limited": 429,
+        "upstream_unavailable": 502,
+        "timeout": 504
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "send",
+      "node": "docusign/send@1",
+      "inputs": {
+        "document": { "filename": "${request.body.filename}", "contentBase64": "${request.body.contentBase64}" },
+        "signers": "${request.body.signers}",
+        "name": "${request.body.name}",
+        "message": "${request.body.message}"
+      },
+      "connect": { "docusign": "docusign" }
+    }
+  ]
+}

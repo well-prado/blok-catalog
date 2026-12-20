@@ -1,0 +1,172 @@
+{
+  "id": "correios/quote@1",
+  "description": "Price and delivery time of Correios services (SEDEX 03220 and PAC 03298 by default) for one object between two CEPs, through the Correios CWS API with the posting card's contract prices: GET /preco/v1/nacional/{coProduto} and GET /prazo/v1/nacional/{coProduto}, joined into {serviceId, carrier, service, priceCents, currency, deliveryDays}, or {.., error} when Correios cannot quote that service for this object. Weight in grams, sizes in centimetres, money in integer cents. The token comes from the correios connection (user, accessCode, postingCard) and is kept until it expires. A read.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "from": {
+        "type": "object",
+        "properties": {
+          "postalCode": {
+            "type": "string",
+            "description": "CEP, 8 digits (a dash is fine)."
+          }
+        },
+        "required": [
+          "postalCode"
+        ],
+        "additionalProperties": false
+      },
+      "to": {
+        "type": "object",
+        "properties": {
+          "postalCode": {
+            "type": "string",
+            "description": "CEP, 8 digits (a dash is fine)."
+          }
+        },
+        "required": [
+          "postalCode"
+        ],
+        "additionalProperties": false
+      },
+      "weightGrams": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 30000
+      },
+      "heightCm": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "maximum": 200
+      },
+      "widthCm": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "maximum": 200
+      },
+      "lengthCm": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "maximum": 200
+      },
+      "objectType": {
+        "type": "string",
+        "enum": [
+          "envelope",
+          "package",
+          "roll"
+        ],
+        "description": "Default package."
+      },
+      "services": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^\\d{5}$"
+        },
+        "minItems": 1,
+        "maxItems": 10,
+        "description": "Product codes of the contract; default 03220 (SEDEX) and 03298 (PAC)."
+      }
+    },
+    "required": [
+      "from",
+      "to",
+      "weightGrams",
+      "heightCm",
+      "widthCm",
+      "lengthCm"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "quotes": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "serviceId": {
+              "type": "string",
+              "description": "The product code."
+            },
+            "carrier": {
+              "type": "string",
+              "enum": [
+                "Correios"
+              ]
+            },
+            "service": {
+              "type": "string"
+            },
+            "priceCents": {
+              "type": "integer"
+            },
+            "currency": {
+              "type": "string",
+              "enum": [
+                "BRL"
+              ]
+            },
+            "deliveryDays": {
+              "type": "integer",
+              "description": "Business days."
+            },
+            "error": {
+              "type": "string",
+              "description": "Why Correios cannot quote this service; no price then."
+            }
+          },
+          "required": [
+            "serviceId",
+            "carrier",
+            "service",
+            "currency"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "quotes"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "correios.read"
+  ],
+  "connections": {
+    "correios": {
+      "provider": "correios"
+    }
+  },
+  "uses": {
+    "modules": [
+      "correios/lib@1"
+    ]
+  },
+  "reuse": {
+    "checked": [
+      "http/request@1",
+      "data/map@1",
+      "blokctl catalog search"
+    ],
+    "why": "A catalog connector node: every Correios call needs a token made from the posting card and kept until it expires, and the price (\"1.019,90\") and delivery time come from two calls per service, joined in integer cents."
+  }
+}

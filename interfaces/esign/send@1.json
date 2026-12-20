@@ -1,0 +1,99 @@
+{
+  "$comment": "A family interface: a provider node says \"implements\": \"esign/send@1\" in its contract (STANDARD.md).",
+  "id": "esign/send@1",
+  "description": "Sends one document for electronic signature to a list of signers.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "document": {
+        "type": "object",
+        "properties": {
+          "filename": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "description": "The file's name with its extension, e.g. contrato.pdf."
+          },
+          "contentBase64": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 7000000,
+            "description": "The file's bytes in base64 (at most about 5 MB)."
+          }
+        },
+        "required": [
+          "filename",
+          "contentBase64"
+        ],
+        "additionalProperties": false,
+        "description": "The document to sign. Only contentBase64 for now: a storageKey has no reader in the core yet."
+      },
+      "signers": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 50,
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "email": {
+              "type": "string",
+              "minLength": 3
+            },
+            "phone": {
+              "type": "string",
+              "description": "E.164, e.g. +5511999998888."
+            }
+          },
+          "required": [
+            "name",
+            "email"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "name": {
+        "type": "string"
+      },
+      "message": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "document",
+      "signers"
+    ]
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "envelopeId": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string"
+      },
+      "providerStatus": {
+        "type": "string"
+      },
+      "signUrl": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ]
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ]
+}

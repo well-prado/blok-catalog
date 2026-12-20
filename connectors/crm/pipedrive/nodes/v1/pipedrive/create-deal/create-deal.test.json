@@ -1,0 +1,9 @@
+{
+  "node": "pipedrive/create-deal@1",
+  "connections": { "pipedrive": { "apiToken": "fake-pipedrive-token", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    { "name": "a currency that is not ISO 4217 is refused before any call", "input": { "title": "Website", "currency": "reais" }, "expect": { "error": "invalid_input" } },
+    { "name": "a blank title is refused before any call", "input": { "title": "   " }, "expect": { "error": "invalid_input" } },
+    { "name": "nothing listening: upstream_unavailable", "input": { "title": "Website", "value": 5000, "currency": "BRL" }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

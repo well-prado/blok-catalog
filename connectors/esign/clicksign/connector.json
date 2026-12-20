@@ -1,0 +1,19 @@
+{
+  "name": "clicksign",
+  "version": "0.1.0",
+  "category": "esign",
+  "description": "Send documents for electronic signature with Clicksign (API v3 envelopes), read an envelope's status, and verify Clicksign webhooks. Implements esign/send@1 and esign/status@1.",
+  "keywords": ["clicksign", "esign", "e-signature", "assinatura", "assinatura-eletronica", "signature", "sign", "contract", "contrato", "envelope", "document", "webhook", "brasil"],
+  "nodes": ["clicksign/send@1", "clicksign/status@1", "clicksign/verify-webhook@1"],
+  "connections": {
+    "clicksign": {
+      "provider": "clicksign",
+      "fields": {
+        "accessToken": "The account's API access token, from Settings → API (secret). For send and status.",
+        "webhookSecret": "The webhook's HMAC SHA256 secret, shown where the webhook is set up (secret). For verify-webhook.",
+        "apiBase": "Optional. Default https://app.clicksign.com; https://sandbox.clicksign.com for the sandbox."
+      }
+    }
+  },
+  "dependencies": {}
+}

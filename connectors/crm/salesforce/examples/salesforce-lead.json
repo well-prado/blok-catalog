@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "SalesforceLead",
+  "description": "Upserts a Salesforce Lead keyed by the caller's e-mail (an External ID field Email__c), then reads it back with SOQL. Ejected as workflows/v1/salesforce-lead/salesforce-lead.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/crm/salesforce/lead",
+      "status": 200,
+      "auth": { "mode": "required" },
+      "rateLimit": { "limit": 30, "per": "1m", "by": "subject" },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "quota_exceeded": 503,
+        "rate_limited": 429,
+        "upstream_unavailable": 502,
+        "timeout": 504
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "lead",
+      "node": "salesforce/upsert@1",
+      "inputs": {
+        "sobject": "Lead",
+        "externalIdField": "Email__c",
+        "externalId": "${request.body.email}",
+        "fields": {
+          "LastName": "${request.body.lastName}",
+          "Company": "${request.body.company}",
+          "LeadSource": "Web"
+        }
+      },
+      "connect": { "salesforce": "salesforce" }
+    },
+    {
+      "name": "read",
+      "node": "salesforce/query@1",
+      "inputs": {
+        "soql": "SELECT Id, Name, Status FROM Lead WHERE Id = '${lead.id}'"
+      },
+      "connect": { "salesforce": "salesforce" }
+    }
+  ]
+}

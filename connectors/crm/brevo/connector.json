@@ -1,0 +1,18 @@
+{
+  "name": "brevo",
+  "version": "0.1.0",
+  "category": "crm",
+  "description": "Add contacts to lists and send transactional e-mail through Brevo (formerly Sendinblue).",
+  "keywords": ["brevo", "sendinblue", "email", "transactional email", "marketing", "newsletter", "contact", "list", "crm"],
+  "nodes": ["brevo/add-contact@1", "brevo/send-email@1"],
+  "connections": {
+    "brevo": {
+      "provider": "brevo",
+      "fields": {
+        "apiKey": "A Brevo API key, xkeysib-... (secret). Sent in the api-key header.",
+        "apiBase": "Optional. Default https://api.brevo.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

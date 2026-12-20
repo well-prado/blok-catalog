@@ -1,0 +1,38 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "ZendeskTicket",
+  "description": "Opens a Zendesk ticket for the signed-in caller. Ejected as workflows/v1/zendesk-ticket/zendesk-ticket.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/support/tickets",
+      "status": 201,
+      "auth": { "mode": "required" },
+      "rateLimit": { "limit": 10, "per": "1m", "by": "subject" },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 502,
+        "conflict": 409,
+        "rate_limited": 429,
+        "upstream_unavailable": 503,
+        "timeout": 504
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "ticket",
+      "node": "zendesk/create-ticket@1",
+      "inputs": {
+        "subject": "${request.body.subject}",
+        "body": "${request.body.message}",
+        "requester": { "email": "${request.body.email}" },
+        "tags": ["blok"]
+      },
+      "connect": { "zendesk": "zendesk" }
+    }
+  ]
+}

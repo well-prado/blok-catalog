@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "CalendarSchedule",
+  "description": "Books a meeting with a Google Meet link on a Google Calendar for the signed-in caller; a retried request finds the event it already made. Ejected as workflows/v1/calendar-schedule/calendar-schedule.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/calendar/meetings",
+      "status": 201,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "quota_exceeded": 503,
+        "rate_limited": 429,
+        "upstream_unavailable": 502,
+        "timeout": 504
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "book",
+      "node": "google-calendar/create-event@1",
+      "inputs": {
+        "calendarId": "${request.body.calendarId}",
+        "summary": "${request.body.summary}",
+        "start": {
+          "dateTime": "${request.body.start}"
+        },
+        "end": {
+          "dateTime": "${request.body.end}"
+        },
+        "attendees": "${request.body.attendees}",
+        "meet": true,
+        "sendUpdates": "all"
+      },
+      "connect": {
+        "calendar": "google"
+      }
+    }
+  ]
+}

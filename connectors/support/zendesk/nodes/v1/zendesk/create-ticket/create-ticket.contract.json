@@ -1,0 +1,141 @@
+{
+  "id": "zendesk/create-ticket@1",
+  "description": "Opens a Zendesk Support ticket (POST /api/v2/tickets.json) with its first comment, requester, priority, type and tags. Credentials come from the zendesk connection (subdomain, plus email and apiToken, or oauthToken). The node sends ctx.stepKey as Zendesk's Idempotency-Key, so a retried or replayed step returns the same ticket (replayed: true) instead of opening a second one.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "subject": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1000
+      },
+      "body": {
+        "type": "string",
+        "maxLength": 65000,
+        "description": "The first comment, plain text."
+      },
+      "htmlBody": {
+        "type": "string",
+        "maxLength": 65000,
+        "description": "The first comment as HTML; wins over body."
+      },
+      "requester": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "additionalProperties": false
+      },
+      "priority": {
+        "type": "string",
+        "enum": [
+          "urgent",
+          "high",
+          "normal",
+          "low"
+        ]
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "problem",
+          "incident",
+          "question",
+          "task"
+        ]
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "maxItems": 50
+      },
+      "externalId": {
+        "type": "string",
+        "maxLength": 255,
+        "description": "Your own id for the ticket (Zendesk external_id)."
+      }
+    },
+    "required": [
+      "subject"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created"
+        ]
+      },
+      "ticketId": {
+        "type": "integer"
+      },
+      "ticketStatus": {
+        "type": "string",
+        "description": "Zendesk's ticket status: new, open, pending, ..."
+      },
+      "url": {
+        "type": "string",
+        "description": "The ticket in the agent workspace."
+      },
+      "replayed": {
+        "type": "boolean",
+        "description": "true when Zendesk answered an earlier request with this step key."
+      }
+    },
+    "required": [
+      "status",
+      "ticketId",
+      "ticketStatus",
+      "url",
+      "replayed"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "zendesk.write"
+  ],
+  "connections": {
+    "zendesk": {
+      "provider": "zendesk"
+    }
+  },
+  "reuse": {
+    "checked": [
+      "http/request@1",
+      "data/map@1",
+      "blokctl catalog search"
+    ],
+    "why": "A catalog connector node: http/request@1 would send the POST but not map Zendesk's answers to the common error codes, read the x-idempotency-lookup replay, or build the ticket body from typed input."
+  }
+}
