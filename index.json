@@ -28703,6 +28703,50 @@
       "version": "1.0.0"
     },
     {
+      "blocks": [],
+      "connectors": [
+        "gotenberg",
+        "clicksign"
+      ],
+      "description": "B2B onboarding with a signed contract: a signed-in customer sends its company and signer, the app prints the contract to PDF with Gotenberg and sends it for signature with Clicksign, keeps the envelope in a table, and Clicksign's signed webhook marks the onboarding signed and the account active.",
+      "files": [
+        "migrations/onboardings.sql",
+        "queries/onboarding/claim.sql",
+        "queries/onboarding/envelope-event.sql",
+        "queries/onboarding/mine.sql",
+        "queries/onboarding/release.sql",
+        "queries/onboarding/sent.sql",
+        "templates/onboarding-contract.html",
+        "workflows/v1/onboarding/clicksign-webhook/clicksign-webhook.json",
+        "workflows/v1/onboarding/start/start.json",
+        "workflows/v1/onboarding/status/status.json"
+      ],
+      "keywords": [
+        "onboarding",
+        "b2b",
+        "contract",
+        "contrato",
+        "esign",
+        "e-signature",
+        "assinatura",
+        "clicksign",
+        "pdf",
+        "gotenberg",
+        "webhook",
+        "kyc",
+        "cnpj"
+      ],
+      "name": "signed-onboarding",
+      "path": "recipes/signed-onboarding",
+      "setup": [
+        "blokctl connection add gotenberg --name gotenberg --field url=http://<your gotenberg>:3000 (docker run -p 3000:3000 gotenberg/gotenberg:8)",
+        "blokctl connection add clicksign --name clicksign --field accessToken=<token> (add --field apiBase=https://sandbox.clicksign.com for the sandbox)",
+        "In Clicksign, point a webhook at https://<your host>/webhooks/clicksign and set its HMAC SHA256 secret as CLICKSIGN_WEBHOOK_SECRET in the app's environment",
+        "Retries of a send that hit a Clicksign outage run under blokctl serve --workers (or blokctl dev --workers)"
+      ],
+      "version": "1.0.0"
+    },
+    {
       "blocks": [
         "@blok/auth",
         "@blok/teams"

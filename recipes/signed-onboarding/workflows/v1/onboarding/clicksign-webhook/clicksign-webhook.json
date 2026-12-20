@@ -1,0 +1,26 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "OnboardingClicksignWebhook",
+  "description": "Clicksign's webhook: the trigger checks Content-Hmac (sha256=<hex HMAC-SHA256 of the raw body>, keyed by CLICKSIGN_WEBHOOK_SECRET; 401 otherwise), then the envelope's event moves its onboarding: close or auto_close marks it signed and the account active, refusal declined, deadline expired, cancel canceled. Any other event, or an envelope this app did not send, is answered 200 and changes nothing, so Clicksign stops resending it.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/webhooks/clicksign",
+      "status": 200,
+      "signature": { "scheme": "hmac", "secret": "CLICKSIGN_WEBHOOK_SECRET", "header": "content-hmac", "prefix": "sha256=" },
+      "rateLimit": { "limit": 300, "per": "1m", "by": "ip" }
+    }
+  },
+  "steps": [
+    {
+      "name": "moved",
+      "node": "db/write@1",
+      "inputs": {
+        "query": "onboarding/envelope-event",
+        "params": { "event": "${request.body.event.name}", "envelope": "${request.body.envelope.key}" }
+      }
+    }
+  ],
+  "result": { "received": true, "event": "${request.body.event.name}", "changed": "${moved.rowsAffected}" }
+}

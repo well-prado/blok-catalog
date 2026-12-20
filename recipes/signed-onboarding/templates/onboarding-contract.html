@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Contrato de prestação de serviços</title>
+<style>
+  body { font-family: Helvetica, Arial, sans-serif; font-size: 11pt; line-height: 1.5; color: #111; }
+  h1 { font-size: 16pt; margin-bottom: 4pt; }
+  .parties td { padding: 2pt 12pt 2pt 0; vertical-align: top; }
+  .sign { margin-top: 48pt; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Contrato de prestação de serviços</h1>
+  <p>Emitido em {{date}}.</p>
+  <table class="parties">
+    <tr><td><strong>Contratante</strong></td><td>{{company.name}}, CNPJ {{company.document}}</td></tr>
+    <tr><td><strong>Representante</strong></td><td>{{signer.name}} ({{signer.email}})</td></tr>
+  </table>
+  <p>Edit <code>templates/onboarding-contract.html</code> with your own terms: this text is a placeholder.</p>
+  <p class="sign">Assinado eletronicamente por {{signer.name}}, em nome de {{company.name}}.</p>
+</div>
+</body>
+</html>
