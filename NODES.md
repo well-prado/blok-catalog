@@ -26,6 +26,42 @@ One Claude Messages API call (POST {apiBase}/v1/messages, anthropic-version 2026
 - Add: `blokctl node add anthropic/message@1`
 - Version: 0.1.0 (connector anthropic)
 
+## cohere/rerank@1
+
+Ranks documents by relevance to a query with a Cohere Rerank model (API v2, POST /v2/rerank). Answers each kept document's index in the input list and its relevance score, best first: all of them, or the topN best. The app names the model (e.g. rerank-v3.5). The key comes from the cohere connection (apiKey; optional apiBase).
+
+- Input: `documents` array (required), `maxTokensPerDoc` integer, `model` string (required), `query` string (required), `topN` integer
+- Output: `results` array (required), `usage` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `network`
+- Connections: `cohere`
+- Add: `blokctl node add cohere/rerank@1`
+- Version: 0.1.0 (connector cohere)
+
+## deepgram/transcribe@1
+
+Transcribes recorded audio to text with Deepgram's pre-recorded API (POST /v1/listen): a WhatsApp voice note, a call, a meeting. Give the audio either as contentBase64 (at most 5 MB, with its contentType, e.g. audio/ogg) or as a public https url Deepgram fetches itself; audioBase64 is the audio/transcribe@1 name of contentBase64. Answers the transcript, its segments (one per utterance, with the speaker when diarize is on) and the audio's duration. The key comes from the deepgram connection (apiKey; optional apiBase). Sends no message and changes nothing: a retry only costs another paid transcription.
+
+- Input: `audioBase64` string, `contentBase64` string, `contentType` string, `diarize` boolean, `language` string, `model` string, `smartFormat` boolean, `url` string
+- Output: `durationSeconds` number (required), `segments` array, `text` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `deepgram.transcribe`
+- Connections: `deepgram`
+- Add: `blokctl node add deepgram/transcribe@1`
+- Version: 0.1.0 (connector deepgram)
+
+## elevenlabs/speak@1
+
+Reads text aloud with ElevenLabs text-to-speech (POST /v1/text-to-speech/:voice): an answer in voice, e.g. a WhatsApp voice reply (outputFormat opus_48000_64 for a voice note, mp3_44100_128 by default). Answers the audio as contentBase64 (at most 5 MB; longer audio is refused) with its contentType and the characters billed. The key comes from the elevenlabs connection (apiKey; optional apiBase). Sends no message and changes nothing: a retry only costs another paid synthesis.
+
+- Input: `languageCode` string, `model` string, `outputFormat` string, `text` string (required), `voice` string (required), `voiceSettings` object
+- Output: `characters` integer (required), `contentBase64` string (required), `contentType` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `elevenlabs.synthesize`
+- Connections: `elevenlabs`
+- Add: `blokctl node add elevenlabs/speak@1`
+- Version: 0.1.0 (connector elevenlabs)
+
 ## gemini/embed@1
 
 One Gemini embedContent call (POST {apiBase}/models/{model}:embedContent) for one text. The app names the model. Answers the vector, and the tokens it cost when Gemini reports them. The key comes from the gemini connection (apiKey, sent in the x-goog-api-key header; optional apiBase).
@@ -74,6 +110,42 @@ OpenAI Embeddings (POST {apiBase}/embeddings) for one text or a list, or the sam
 - Add: `blokctl node add openai/embed@1`
 - Version: 0.1.0 (connector openai)
 
+## voyage/embed@1
+
+Voyage AI embeddings (POST /v1/embeddings) for a list of texts: one vector per text, in input order. inputType query or document makes Voyage add its retrieval prompt (embed chunks as document, questions as query); dimensions sets output_dimension on models that take it. The app names the model (e.g. voyage-3.5). The key comes from the voyage connection (apiKey; optional apiBase).
+
+- Input: `dimensions` integer, `inputType` string, `inputs` array (required), `model` string (required), `truncation` boolean
+- Output: `usage` object (required), `vectors` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `network`
+- Connections: `voyage`
+- Add: `blokctl node add voyage/embed@1`
+- Version: 0.1.0 (connector voyage)
+
+## voyage/rerank@1
+
+Ranks documents by relevance to a query with a Voyage AI reranker (POST /v1/rerank). Answers each kept document's index in the input list and its relevance score, best first: all of them, or the topN best. The app names the model (e.g. rerank-2.5). The key comes from the voyage connection (apiKey; optional apiBase).
+
+- Input: `documents` array (required), `model` string (required), `query` string (required), `topN` integer, `truncation` boolean
+- Output: `results` array (required), `usage` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `network`
+- Connections: `voyage`
+- Add: `blokctl node add voyage/rerank@1`
+- Version: 0.1.0 (connector voyage)
+
+## apns/send@1
+
+Sends an alert push notification to iOS/macOS devices through Apple Push Notification service (HTTP/2 provider API, one request per device token, provider token signed ES256 from the .p8 key and reused for 50 minutes). The apns connection holds teamId, keyId, privateKey (.p8), bundleId, environment (production or sandbox) and an optional apiBase. Answers how many were sent and, per failed token, a reason: expired (410 Unregistered: forget the token), invalid_token (BadDeviceToken, DeviceTokenNotForTopic, not hex) or the error code that stopped it. Throws only when nothing was sent and no failure was the token's own. APNs takes no idempotency key: each notification carries an apns-id and an apns-collapse-id derived from the step key, and a step that has started before sends nothing and answers status maybe_sent.
+
+- Input: `badge` integer, `body` string (required), `data` object, `title` string (required), `tokens` array (required)
+- Output: `failed` array (required), `sent` integer (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `apns.send`
+- Connections: `apns`
+- Add: `blokctl node add apns/send@1`
+- Version: 0.1.0 (connector apns)
+
 ## discord/send-message@1
 
 Posts a message to a Discord channel with a bot (Create Message, POST /channels/{id}/messages). The bot token comes from the discord connection (field botToken; optional apiBase). Discord keeps no idempotency key past a few minutes: a step that has started before posts nothing and answers status maybe_sent. Give content, embeds or both.
@@ -98,6 +170,18 @@ Posts a message through a Discord webhook (Execute Webhook with wait=true, so it
 - Add: `blokctl node add discord/webhook-send@1`
 - Version: 0.1.0 (connector discord)
 
+## expo/send@1
+
+Sends a push notification to Expo push tokens (ExponentPushToken[..]) through the Expo push API, in batches of 100. The expo connection holds an optional accessToken (when the project turns on enhanced push security) and an optional apiBase. Answers how many Expo accepted, the ticket id per accepted token (to read its receipt later) and, per failed token, a reason: expired (DeviceNotRegistered: forget the token), invalid_token (not an Expo push token), Expo's ticket error (MessageTooBig, MessageRateExceeded, MismatchSenderId, InvalidCredentials) or the error code that stopped its batch. Throws only when nothing was sent and no failure was the token's own. Expo takes no idempotency key: a step that has started before sends nothing and answers status maybe_sent.
+
+- Input: `badge` integer, `body` string (required), `data` object, `title` string (required), `tokens` array (required)
+- Output: `failed` array (required), `sent` integer (required), `status` string (required), `tickets` array
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `expo.send`
+- Connections: `expo`
+- Add: `blokctl node add expo/send@1`
+- Version: 0.1.0 (connector expo)
+
 ## gmail/list-messages@1
 
 Lists the ids of the messages in the connected Gmail account that a Gmail search matches (Gmail API users.messages.list), newest first, a page at a time. The OAuth access token comes from the gmail connection (field accessToken; optional apiBase). An expired token answers gmail_unauthorized, so the app can refresh it and retry.
@@ -121,6 +205,30 @@ Sends an email from the connected Gmail account (Gmail API users.messages.send):
 - Connections: `gmail`
 - Add: `blokctl node add gmail/send@1`
 - Version: 0.1.0 (connector gmail)
+
+## msteams/webhook-send@1
+
+Posts a message into a Microsoft Teams channel through its webhook URL: a Teams Workflows 'post to a channel when a webhook request is received' URL (answers 202) or a legacy incoming webhook (answers 200 "1"). Sends one Adaptive Card message: a TextBlock of text, or blocks as the card's body (text its fallback), or a whole card. The URL comes from the msteams connection (field webhookUrl, https; it carries its own signature and never appears in an error). The URL picks the channel, so channel is ignored; a webhook cannot reply in a thread, so threadId is refused. Teams answers no message id: id is the step key (a fresh uuid outside a run). Teams takes no idempotency key: a step that has started before (a crash or timeout after it began) posts nothing and answers status maybe_sent with the same id.
+
+- Input: `blocks` array, `card` object, `channel` string, `text` string (required), `threadId` string
+- Output: `id` string (required), `provider` string (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `msteams.send`
+- Connections: `msteams`
+- Add: `blokctl node add msteams/webhook-send@1`
+- Version: 0.1.0 (connector msteams)
+
+## onesignal/send@1
+
+Sends a push notification through OneSignal (POST /notifications, channel push) to subscription ids (tokens, up to 20,000) or, instead, to segments by name. The onesignal connection holds appId, apiKey (the App API key) and an optional apiBase. The request carries an idempotency_key, a UUID derived from the step key, so a retried or replayed step never sends twice: OneSignal answers the first notification again. Answers status sent, the notification id, how many subscription ids it took and, per failed id, a reason: expired (unsubscribed: invalid_player_ids). With segments, sent is 0: OneSignal does not say how many devices a segment reaches.
+
+- Input: `badge` integer, `body` string (required), `data` object, `segments` array, `title` string (required), `tokens` array (required)
+- Output: `failed` array (required), `id` string, `sent` integer (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `onesignal.send`
+- Connections: `onesignal`
+- Add: `blokctl node add onesignal/send@1`
+- Version: 0.1.0 (connector onesignal)
 
 ## resend/send-email@1
 
@@ -182,6 +290,18 @@ Sends an email through an SMTP server with nodemailer. Host and login come from 
 - Add: `blokctl node add smtp/send-email@1`
 - Version: 0.1.0 (connector smtp)
 
+## sns/send-sms@1
+
+Sends an SMS through Amazon SNS (Query API Action=Publish with PhoneNumber, POST https://sns.<region>.amazonaws.com/), signed with AWS Signature Version 4 written by hand (no SDK). Credentials and region come from the sns connection (accessKeyId, secretAccessKey, optional sessionToken, region; optional apiBase). sender, smsType and originationNumber go as the AWS.SNS.SMS.SenderID, AWS.SNS.SMS.SMSType and AWS.MM.SMS.OriginationNumber message attributes. sent means SNS accepted it (its MessageId); delivery shows in SNS's delivery status logs. SNS takes no idempotency key for an SMS: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent, with the step key as id.
+
+- Input: `originationNumber` string, `sender` string, `smsType` string, `text` string (required), `to` string (required)
+- Output: `id` string (required), `provider` string (required), `status` string (required), `to` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `sns.send`
+- Connections: `sns`
+- Add: `blokctl node add sns/send-sms@1`
+- Version: 0.1.0 (connector sns)
+
 ## telegram/send-message@1
 
 Sends a text message with a Telegram bot (Bot API sendMessage). The bot token comes from the telegram connection (field token; optional apiBase for a self-hosted Bot API server). Telegram takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent.
@@ -217,6 +337,30 @@ Checks that a webhook really comes from Twilio: X-Twilio-Signature must be the b
 - Connections: `twilio`
 - Add: `blokctl node add twilio/verify-webhook@1`
 - Version: 0.1.0 (connector twilio)
+
+## vonage/send-sms@1
+
+Sends an SMS through Vonage's SMS API (POST https://rest.nexmo.com/sms/json, form-encoded with api_key and api_secret). Key and secret come from the vonage connection (optional apiBase). sender is a number or an alphanumeric sender id and is required by Vonage. Text outside ASCII goes as type unicode. Vonage answers a status per message part: each documented code maps to a common error. sent means Vonage accepted every part (id is the first part's message-id; delivery receipts arrive later, carrying client-ref = the step key). Vonage takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent, with the step key as id.
+
+- Input: `sender` string, `text` string (required), `to` string (required)
+- Output: `id` string (required), `parts` integer, `provider` string (required), `status` string (required), `to` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `vonage.send`
+- Connections: `vonage`
+- Add: `blokctl node add vonage/send-sms@1`
+- Version: 0.1.0 (connector vonage)
+
+## webpush/send@1
+
+Sends a notification to browser push subscriptions with the Web Push protocol: the payload ({title, body, data, badge} as JSON) encrypted for each subscription with aes128gcm (RFC 8291) and each request signed with VAPID (RFC 8292). A token is a PushSubscription's JSON string ({endpoint, keys: {p256dh, auth}}), as the browser's subscription.toJSON() gives it. The webpush connection holds vapidPublicKey, vapidPrivateKey (base64url) and subject (mailto: or https:). Only https endpoints on a host name are reached, never an IP address or localhost, and redirects are not followed (connection field insecureEndpoints=true lifts that, for tests). Answers how many push services accepted and, per failed token, a reason: expired (404/410: the subscription is gone, delete it), invalid_token (not a usable subscription) or the error code its push service answered. Throws only when nothing was sent and no failure was the token's own. Push services take no idempotency key: each message carries a Topic from the step key, and a step that has started before sends nothing and answers status maybe_sent.
+
+- Input: `badge` integer, `body` string (required), `data` object, `title` string (required), `tokens` array (required)
+- Output: `failed` array (required), `sent` integer (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `webpush.send`
+- Connections: `webpush`
+- Add: `blokctl node add webpush/send@1`
+- Version: 0.1.0 (connector webpush)
 
 ## whatsapp-cloud/mark-read@1
 
@@ -265,6 +409,30 @@ Checks that a webhook really comes from Meta: the X-Hub-Signature-256 header mus
 - Connections: `whatsapp`
 - Add: `blokctl node add whatsapp-cloud/verify-webhook@1`
 - Version: 0.1.0 (connector whatsapp-cloud)
+
+## zenvia/send-sms@1
+
+Sends an SMS through Zenvia API v2 (POST /v2/channels/sms/messages, X-API-TOKEN header). The token comes from the zenvia connection (field token; optional apiBase, default https://api.zenvia.com/v2). sender is the account's SMS sender id (keyword) and is required by Zenvia. sent means Zenvia accepted it (its message id): delivery arrives later on Zenvia's status webhook. Zenvia takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent, with the step key as id.
+
+- Input: `sender` string, `text` string (required), `to` string (required)
+- Output: `id` string (required), `provider` string (required), `status` string (required), `timestamp` string, `to` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `zenvia.send`
+- Connections: `zenvia`
+- Add: `blokctl node add zenvia/send-sms@1`
+- Version: 0.1.0 (connector zenvia)
+
+## zenvia/send-whatsapp@1
+
+Sends an approved WhatsApp template message through Zenvia API v2 (POST /v2/channels/whatsapp/messages, content type template with templateId and fields). The token comes from the zenvia connection (field token; optional apiBase, default https://api.zenvia.com/v2). sender is the account's WhatsApp number. sent means Zenvia accepted it: delivery and reads arrive later on Zenvia's status webhook. Zenvia takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent, with the step key as id.
+
+- Input: `fields` object, `sender` string (required), `templateId` string (required), `to` string (required)
+- Output: `id` string (required), `provider` string (required), `status` string (required), `timestamp` string, `to` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `zenvia.send`
+- Connections: `zenvia`
+- Add: `blokctl node add zenvia/send-whatsapp@1`
+- Version: 0.1.0 (connector zenvia)
 
 ## hubspot/create-deal@1
 
@@ -374,6 +542,54 @@ Updates the first document a filter matches in a MongoDB collection (updateOne),
 - Add: `blokctl node add mongodb/update-one@1`
 - Version: 0.1.0 (connector mongodb)
 
+## pinecone/query@1
+
+Finds the topK vectors nearest a vector in a Pinecone index (POST {indexHost}/query, API version 2025-10), in a namespace (namespace, or collection as the vector/query@1 interface names it) or the default one, optionally only those whose metadata equals a filter (a list value matches any of its values). Answers each match's id, score and metadata. Reads only. The key and the index host come from the pinecone connection (apiKey, indexHost).
+
+- Input: `collection` string, `filter` object, `namespace` string, `topK` integer (required), `vector` array (required)
+- Output: `matches` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `pinecone`
+- Add: `blokctl node add pinecone/query@1`
+- Version: 0.1.0 (connector pinecone)
+
+## pinecone/upsert@1
+
+Writes items (id, vector, metadata) into a Pinecone index (POST {indexHost}/vectors/upsert, API version 2025-10), in a namespace (namespace, or collection as the vector/upsert@1 interface names it) or the default one. Idempotent by id: the same id overwrites its vector. Metadata values are strings, finite numbers, booleans or lists of strings. The key and the index host come from the pinecone connection (apiKey, indexHost).
+
+- Input: `collection` string, `items` array (required), `namespace` string
+- Output: `upserted` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `pinecone.write`
+- Connections: `pinecone`
+- Add: `blokctl node add pinecone/upsert@1`
+- Version: 0.1.0 (connector pinecone)
+
+## qdrant/query@1
+
+Finds the topK points nearest a vector in a Qdrant collection (REST POST /collections/{collection}/points/query), optionally only those whose metadata equals a filter (a list value matches any of its values). Answers each match's string id (as qdrant/upsert@1 wrote it; else Qdrant's id as a string), score and metadata (payload values that are strings, finite numbers, booleans or lists of strings). Reads only. The URL and optional API key come from the qdrant connection (apiBase, apiKey).
+
+- Input: `collection` string (required), `filter` object, `scoreThreshold` number, `topK` integer (required), `using` string, `vector` array (required)
+- Output: `matches` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `qdrant`
+- Add: `blokctl node add qdrant/query@1`
+- Version: 0.1.0 (connector qdrant)
+
+## qdrant/upsert@1
+
+Writes items (string id, vector, metadata) as points into a Qdrant collection (REST PUT /collections/{collection}/points?wait=true, answered once the write is applied). Idempotent by id: the same id overwrites its point. A string id that is not a UUID maps to a fixed version 5 UUID (Qdrant takes only integers and UUIDs) and is kept in the payload as _blokId, which qdrant/query@1 answers as the id. Metadata values are strings, finite numbers, booleans or lists of strings. The URL and optional API key come from the qdrant connection (apiBase, apiKey).
+
+- Input: `collection` string (required), `items` array (required), `using` string
+- Output: `upserted` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `qdrant.write`
+- Connections: `qdrant`
+- Add: `blokctl node add qdrant/upsert@1`
+- Version: 0.1.0 (connector qdrant)
+
 ## redis/get@1
 
 Reads a string key from Redis (GET). A missing key answers value null. The URL comes from the redis connection (field url).
@@ -458,6 +674,42 @@ Inserts rows into a Supabase table or updates the ones whose conflict columns ma
 - Add: `blokctl node add supabase/upsert@1`
 - Version: 0.1.0 (connector supabase)
 
+## upstash/get@1
+
+Reads a string key from Upstash Redis over its REST API (GET). A missing key answers found false and no value. Reads only. The REST URL and token come from the upstash connection (fields url and token).
+
+- Input: `key` string (required)
+- Output: `found` boolean (required), `value` string
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `upstash`
+- Add: `blokctl node add upstash/get@1`
+- Version: 0.1.0 (connector upstash)
+
+## upstash/incr@1
+
+Adds by (default 1) to an integer key in Upstash Redis over its REST API (INCRBY; a missing key starts at 0) and answers the new value. With ttlSeconds the key expires that many seconds after its first increment (a rate-limit window); later increments keep that expiry. INCRBY and the expiry run in one EVAL. INCRBY is not idempotent: a step that runs again (a retry after upstream_unavailable) adds again, and a timeout is not retried since the increment may have landed. The REST URL and token come from the upstash connection (fields url and token).
+
+- Input: `by` integer, `key` string (required), `ttlSeconds` integer
+- Output: `found` boolean (required), `value` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `upstash.write`
+- Connections: `upstash`
+- Add: `blokctl node add upstash/incr@1`
+- Version: 0.1.0 (connector upstash)
+
+## upstash/set@1
+
+Sets a string key in Upstash Redis over its REST API (SET), with an expiry (EX) when ttlSeconds is given. Setting the same value again leaves the same state, so a repeated step is safe. Answers ok and the value the key now holds. The REST URL and token come from the upstash connection (fields url and token).
+
+- Input: `key` string (required), `ttlSeconds` integer, `value` string (required)
+- Output: `found` boolean (required), `ok` boolean (required), `status` string (required), `value` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `upstash.write`
+- Connections: `upstash`
+- Add: `blokctl node add upstash/set@1`
+- Version: 0.1.0 (connector upstash)
+
 ## github/add-comment@1
 
 Comments on an issue or pull request (POST /repos/{owner}/{repo}/issues/{number}/comments). GitHub takes no idempotency key: a step that has started before (a crash or timeout after it began) comments nothing and answers status maybe_created.
@@ -505,6 +757,150 @@ Checks a GitHub webhook delivery's X-Hub-Signature-256 (HMAC-SHA256 of the raw b
 - Connections: `github`
 - Add: `blokctl node add github/verify-webhook@1`
 - Version: 0.1.0 (connector github)
+
+## focusnfe/cancel@1
+
+Cancels an authorized note at Focus NFe (DELETE /v2/nfse/:ref or /v2/nfe/:ref with the justificativa, 15 to 255 characters); Focus answers at once. A note already cancelled answers cancelled, so a retried step is safe. A refusal by the city hall or SEFAZ (a closed cancellation window) is provider_rejected; a note not authorized is conflict.
+
+- Input: `id` string (required), `kind` string, `reason` string (required)
+- Output: `id` string (required), `messages` array (required), `providerStatus` ["string","null"] (required), `status` string (required), `xmlUrl` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `focusnfe.cancel`
+- Connections: `focusnfe`
+- Add: `blokctl node add focusnfe/cancel@1`
+- Version: 0.1.0 (connector focusnfe)
+
+## focusnfe/get@1
+
+Reads a note from Focus NFe (GET /v2/nfse/:ref or /v2/nfe/:ref): its status, number, verification code or access key, PDF and XML URLs, and the rejection messages. Changes nothing.
+
+- Input: `id` string (required), `kind` string
+- Output: `accessKey` ["string","null"] (required), `id` string (required), `kind` string (required), `messages` array (required), `number` ["string","null"] (required), `pdfUrl` ["string","null"] (required), `providerStatus` ["string","null"] (required), `status` string (required), `verificationCode` ["string","null"] (required), `xmlUrl` ["string","null"] (required)
+- Errors: `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `focusnfe`
+- Add: `blokctl node add focusnfe/get@1`
+- Version: 0.1.0 (connector focusnfe)
+
+## focusnfe/issue-nfe@1
+
+Issues an NF-e (products) with Focus NFe (POST /v2/nfe?ref=). amountCents must equal the sum of the items (quantity x unitPriceCents), checked before sending. Issuing is queued: the output is status processing and the workflow polls focusnfe/get@1 with kind nfe. The ref (input, else derived from ctx.stepKey) is Focus's idempotency key: a replayed step reads the note first, so one step never issues two notes.
+
+- Input: `amountCents` integer (required), `customer` object (required), `finalConsumer` boolean, `issuedAt` string, `issuer` object, `items` array (required), `municipalCode` string, `natureOfOperation` string, `ref` string
+- Output: `accessKey` ["string","null"] (required), `id` string (required), `kind` string (required), `messages` array (required), `number` ["string","null"] (required), `pdfUrl` ["string","null"] (required), `providerStatus` ["string","null"] (required), `status` string (required), `verificationCode` ["string","null"] (required), `xmlUrl` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `focusnfe.invoice`
+- Connections: `focusnfe`
+- Add: `blokctl node add focusnfe/issue-nfe@1`
+- Version: 0.1.0 (connector focusnfe)
+
+## focusnfe/issue-nfse@1
+
+Issues an NFS-e with Focus NFe (POST /v2/nfse?ref=). Issuing is queued: the output is status processing and the workflow polls focusnfe/get@1 until authorized or rejected. The ref (input, else derived from ctx.stepKey) is Focus's idempotency key: a replayed step reads the note first and a ref already sent answers that note, so one step never issues two notes. amountCents is sent as an exact decimal.
+
+- Input: `amountCents` integer (required), `customer` object (required), `issuedAt` string, `issuer` object, `municipalCode` string, `natureOfOperation` string, `ref` string, `service` object (required), `simplesNacional` boolean
+- Output: `accessKey` ["string","null"] (required), `id` string (required), `kind` string (required), `messages` array (required), `number` ["string","null"] (required), `pdfUrl` ["string","null"] (required), `providerStatus` ["string","null"] (required), `status` string (required), `verificationCode` ["string","null"] (required), `xmlUrl` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `focusnfe.invoice`
+- Connections: `focusnfe`
+- Add: `blokctl node add focusnfe/issue-nfse@1`
+- Version: 0.1.0 (connector focusnfe)
+
+## nfeio/cancel@1
+
+Asks NFE.io to cancel an issued NFS-e (DELETE /v1/companies/:companyId/serviceinvoices/:id). Cancelling is queued: the output is status cancelling (poll nfeio/get@1) or cancelled. NFE.io v1 takes no justificativa: reason is accepted for fiscal/cancel@1 and not sent. A replayed step reads the invoice first and sends nothing when it is already cancelling or cancelled.
+
+- Input: `id` string (required), `reason` string
+- Output: `id` string (required), `messages` array (required), `providerStatus` ["string","null"] (required), `status` string (required), `xmlUrl` ["string","null"] (required)
+- Errors: `unauthorized`, `forbidden`, `not_found`, `conflict`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `nfeio.cancel`
+- Connections: `nfeio`
+- Add: `blokctl node add nfeio/cancel@1`
+- Version: 0.1.0 (connector nfeio)
+
+## nfeio/get@1
+
+Reads an NFS-e from NFE.io (GET /v1/companies/:companyId/serviceinvoices/:id, or .../external/:externalId for an id external:<externalId>): its status, number, check code and, once issued, the PDF and XML download addresses NFE.io redirects to. Changes nothing.
+
+- Input: `id` string (required)
+- Output: `accessKey` ["string","null"] (required), `externalId` ["string","null"] (required), `id` string (required), `kind` string (required), `messages` array (required), `number` ["string","null"] (required), `pdfUrl` ["string","null"] (required), `providerStatus` ["string","null"] (required), `status` string (required), `verificationCode` ["string","null"] (required), `xmlUrl` ["string","null"] (required)
+- Errors: `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `nfeio`
+- Add: `blokctl node add nfeio/get@1`
+- Version: 0.1.0 (connector nfeio)
+
+## nfeio/issue-nfse@1
+
+Issues an NFS-e with NFE.io (POST /v1/companies/:companyId/serviceinvoices). Issuing is queued: the output is status processing and the workflow polls nfeio/get@1. The invoice carries externalId (input, else derived from ctx.stepKey); NFE.io takes no idempotency key, so a step that has started before sends nothing: it reads the invoice by externalId and answers it, or answers status maybe_sent with an id get can still resolve. amountCents is sent as an exact decimal.
+
+- Input: `amountCents` integer (required), `customer` object (required), `externalId` string, `issuedAt` string, `municipalCode` string, `service` object (required)
+- Output: `accessKey` ["string","null"] (required), `externalId` ["string","null"] (required), `id` string (required), `kind` string (required), `messages` array (required), `number` ["string","null"] (required), `pdfUrl` ["string","null"] (required), `providerStatus` ["string","null"] (required), `status` string (required), `verificationCode` ["string","null"] (required), `xmlUrl` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `nfeio.invoice`
+- Connections: `nfeio`
+- Add: `blokctl node add nfeio/issue-nfse@1`
+- Version: 0.1.0 (connector nfeio)
+
+## nfeio/verify-webhook@1
+
+Checks an NFE.io webhook's X-Hub-Signature header (read from headers in any case: sha1= and the HMAC-SHA1 of rawBody with the nfeio connection's webhookSecret, hex, any case) in constant time; a bad or missing signature is invalid_signature. NFE.io signs no timestamp: deduplicate by the X-Hook-Id header. Changes nothing.
+
+- Input: `headers` object (required), `rawBody` string (required)
+- Output: `valid` boolean (required)
+- Errors: `invalid_signature`, `unauthorized`
+- Effects: none
+- Connections: `nfeio`
+- Add: `blokctl node add nfeio/verify-webhook@1`
+- Version: 0.1.0 (connector nfeio)
+
+## ga4/send-event@1
+
+Sends an event (a purchase) to Google Analytics 4 from the server through the Measurement Protocol (POST /mp/collect with measurement_id and api_secret; value in currency units, transaction_id = eventId). The Measurement Protocol answers 2xx even to a malformed event or a wrong api_secret, so accepted: true means only that Google received it: set validate true to send it to /debug/mp/collect instead, which records nothing and answers its validation messages. GA4 drops a purchase whose transaction_id it has seen, so a purchase is safe to send twice; any other event is sent only on a step's first start (a replayed step answers maybe_sent). Connection ga4: measurementId, apiSecret, optional apiBase.
+
+- Input: `click` ["object","null"], `clientId` ["string","null"], `currency` ["string","null"], `event` string (required), `eventId` string (required), `eventTime` ["integer","null"], `user` ["object","null"], `userId` ["string","null"], `validate` ["boolean","null"], `valueCents` ["integer","null"]
+- Output: `accepted` boolean (required), `eventName` string (required), `provider` string (required), `status` string (required), `validationMessages` array
+- Errors: `invalid_input`, `unauthorized`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `ga4.event`
+- Connections: `ga4`
+- Add: `blokctl node add ga4/send-event@1`
+- Version: 0.1.0 (connector ga4)
+
+## google-ads/upload-conversion@1
+
+Reports an offline click conversion to Google Ads from the server (REST customers/{customerId}:uploadClickConversions, partialFailure true) by gclid (or gbraid/wbraid), with orderId = eventId and hashed email/phone as enhanced-conversion identifiers. Google refuses a second upload of the same click, conversion time and action (CLICK_CONVERSION_ALREADY_EXISTS), answered here as accepted with status duplicate: with eventTime set, sending twice is safe; without it a replayed step answers maybe_sent instead of sending again. Since 2026-06-15 Google accepts these uploads only from developer tokens that already used them (else forbidden); new integrations go to the Data Manager API. Connection googleAds: developerToken, customerId, loginCustomerId?, conversionAction, and accessToken or clientId + clientSecret + refreshToken; optional apiVersion, apiBase.
+
+- Input: `click` ["object","null"], `conversionAction` ["string","null"], `currency` ["string","null"], `event` string (required), `eventId` string (required), `eventTime` ["integer","null"], `user` ["object","null"], `validateOnly` ["boolean","null"], `valueCents` ["integer","null"]
+- Output: `accepted` boolean (required), `conversionAction` string, `conversionDateTime` string, `jobId` string, `provider` string (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `google-ads.conversion`
+- Connections: `googleAds`
+- Add: `blokctl node add google-ads/upload-conversion@1`
+- Version: 0.1.0 (connector google-ads)
+
+## meta-capi/send-event@1
+
+Reports a conversion (a sale, a lead) to Meta from the server through the Conversions API (POST graph.facebook.com/<version>/<pixelId>/events), so ad blockers cannot drop it. user_data is SHA-256 hashed (plain email/phone are normalised and hashed here; already-hashed values pass through), fbc is built from fbclid, and event_id is eventId: Meta counts an event_name + event_id pair once within 48 hours, against the browser pixel too, so sending the same eventId twice is safe. Connection metaCapi: pixelId, accessToken, optional apiVersion, apiBase, testEventCode.
+
+- Input: `actionSource` ["string","null"], `click` ["object","null"], `currency` ["string","null"], `event` string (required), `eventId` string (required), `eventSourceUrl` ["string","null"], `eventTime` ["integer","null"], `testEventCode` ["string","null"], `user` ["object","null"], `valueCents` ["integer","null"]
+- Output: `accepted` boolean (required), `eventName` string (required), `eventsReceived` integer, `fbtraceId` string, `provider` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `meta.conversion`
+- Connections: `metaCapi`
+- Add: `blokctl node add meta-capi/send-event@1`
+- Version: 0.1.0 (connector meta-capi)
+
+## tiktok/send-event@1
+
+Reports a conversion to TikTok from the server through Events API 2.0 (POST business-api.tiktok.com/open_api/v1.3/event/track/, event_source web). Email, phone and externalId are SHA-256 hashed (plain values normalised and hashed here), ttclid ties it to the ad click, event_id is eventId: TikTok dedupes an event with the same event_id (also against the pixel), so sending twice is safe. Connection tiktok: pixelCode, accessToken, optional apiBase, testEventCode.
+
+- Input: `click` ["object","null"], `currency` ["string","null"], `event` string (required), `eventId` string (required), `eventSourceUrl` ["string","null"], `eventTime` ["integer","null"], `testEventCode` ["string","null"], `user` ["object","null"], `valueCents` ["integer","null"]
+- Output: `accepted` boolean (required), `eventName` string (required), `provider` string (required), `requestId` string
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `tiktok.conversion`
+- Connections: `tiktok`
+- Add: `blokctl node add tiktok/send-event@1`
+- Version: 0.1.0 (connector tiktok)
 
 ## asaas/create-charge@1
 
@@ -565,6 +961,198 @@ Compares an Asaas webhook's asaas-access-token header, in constant time, with th
 - Connections: `asaas`
 - Add: `blokctl node add asaas/verify-webhook@1`
 - Version: 0.1.0 (connector asaas)
+
+## efi/pix-create-charge@1
+
+Creates an immediate Pix charge with Efí (PUT /v2/cob/:txid, valor.original converted exactly from cents) and reads its QR code (GET /v2/loc/:id/qrcode); answers the charge in the payment/* shape with the copy-paste code and the QR image. Method pix only. The txid is derived from ctx.stepKey (or given), so a step that has started before reads that txid first and a PUT that finds it taken reads it back: a retry never makes a second charge. A txid naming a charge of another amount is conflict. OAuth2 client_credentials over mTLS with the account's certificate.
+
+- Input: `amountCents` integer (required), `currency` string (required), `customer` object, `description` string, `expiresInSeconds` integer, `method` string (required), `txid` string
+- Output: `amountCents` integer (required), `currency` string (required), `endToEndId` ["string","null"] (required), `id` string (required), `method` string (required), `paidCents` integer (required), `pix` object (required), `provider` string (required), `providerStatus` string (required), `refundedCents` integer (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `efi.charge`
+- Connections: `efi`
+- Add: `blokctl node add efi/pix-create-charge@1`
+- Version: 0.1.0 (connector efi)
+
+## efi/pix-get@1
+
+Reads an immediate Pix charge from Efí by its txid (GET /v2/cob/:txid) and answers it in the payment/* shape, with what was received and refunded. Only reads.
+
+- Input: `id` string (required)
+- Output: `amountCents` integer (required), `currency` string (required), `endToEndId` ["string","null"] (required), `id` string (required), `method` string (required), `paidCents` integer (required), `pix` object (required), `provider` string (required), `providerStatus` string (required), `refundedCents` integer (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `efi`
+- Add: `blokctl node add efi/pix-get@1`
+- Version: 0.1.0 (connector efi)
+
+## efi/pix-refund@1
+
+Refunds a received Pix with Efí (a devolução: PUT /v2/pix/:e2eId/devolucao/:id), all that is left or amountCents; give the charge's txid (id) or the Pix's endToEndId. The devolução id is derived from ctx.stepKey: the Pix is read first and a devolução already carrying that id is answered without sending, and a PUT that finds the id taken reads it back, so a retry never refunds twice. An amount above what is left is invalid_input before sending; a refund Efí does not carry out (NAO_REALIZADO) is provider_rejected.
+
+- Input: `amountCents` integer, `endToEndId` string, `id` string
+- Output: `amountCents` integer (required), `endToEndId` string (required), `id` ["string","null"] (required), `provider` string (required), `refund` object (required), `refundedCents` integer (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `efi.refund`
+- Connections: `efi`
+- Add: `blokctl node add efi/pix-refund@1`
+- Version: 0.1.0 (connector efi)
+
+## efi/verify-webhook@1
+
+Verifies an Efí Pix webhook call: the hmac registered with the webhook URL (the hmac input, from ${request.query.hmac}, or else an x-efi-hmac header a proxy forwards) must equal the connection's webhookHmac (constant-time compare; a mismatch is invalid_signature), and with confirm (default true) each Pix the callback names is read again (GET /v2/pix/:e2eId) and answered from that read, never from rawBody. Efí's registration test ({"evento": "teste_webhook"}) is answered with no payments. The mTLS check of Efí's client certificate belongs to the server in front of the app (README). Changes nothing.
+
+- Input: `confirm` boolean, `headers` object (required), `hmac` ["string","null"], `rawBody` ["string","object"] (required)
+- Output: `confirmed` boolean (required), `event` object (required), `payments` array (required), `valid` boolean (required)
+- Errors: `invalid_input`, `invalid_signature`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `efi`
+- Add: `blokctl node add efi/verify-webhook@1`
+- Version: 0.1.0 (connector efi)
+
+## paddle/cancel-subscription@1
+
+Cancels a Paddle Billing subscription (POST /subscriptions/{id}/cancel): effectiveFrom next_billing_period (the default: a scheduled cancel, the customer keeps access until the period ends) or immediately. Answers the subscription as Paddle left it. Paddle takes no idempotency key: a step that has started before reads the subscription first and, when it already is as asked (canceled, or a cancel scheduled), answers it without sending again. A subscription already canceled, or with another change pending, is conflict.
+
+- Input: `effectiveFrom` string, `id` string (required)
+- Output: `canceledAt` ["string","null"] (required), `currency` ["string","null"] (required), `currentPeriod` ["object","null"] (required), `customerId` ["string","null"] (required), `id` string (required), `items` array (required), `nextBilledAt` ["string","null"] (required), `scheduledChange` ["object","null"] (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `paddle.subscription`
+- Connections: `paddle`
+- Add: `blokctl node add paddle/cancel-subscription@1`
+- Version: 0.1.0 (connector paddle)
+
+## paddle/create-transaction@1
+
+Creates a Paddle Billing transaction (POST /transactions) for catalog prices, Paddle as merchant of record: items with priceId and quantity, customer optional. Answers its id, status (draft, or ready with customerId and addressId), the checkout url the buyer pays at and the total in minor units. Paddle takes no idempotency key, so the step key is stored in custom_data.blok_step_key and a step that has started before looks for that transaction first: found, it is answered (outcome found); a full read that shows none sends again; a read too long to finish sends nothing and answers outcome maybe_sent.
+
+- Input: `addressId` string, `checkoutUrl` string, `currency` string, `customerId` string, `discountId` string, `items` array (required), `reference` string
+- Output: `checkoutUrl` ["string","null"] (required), `currency` ["string","null"] (required), `customerId` ["string","null"] (required), `id` ["string","null"] (required), `outcome` string (required), `status` ["string","null"] (required), `totalCents` ["integer","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `paddle.transaction`
+- Connections: `paddle`
+- Add: `blokctl node add paddle/create-transaction@1`
+- Version: 0.1.0 (connector paddle)
+
+## paddle/get-subscription@1
+
+Reads a Paddle Billing subscription (GET /subscriptions/{id}): its status, customer, next billing date, current period, items and any scheduled change (a cancel at the period's end shows here). The API key comes from the paddle connection (apiKey; optional sandbox, apiBase). Changes nothing.
+
+- Input: `id` string (required)
+- Output: `canceledAt` ["string","null"] (required), `currency` ["string","null"] (required), `currentPeriod` ["object","null"] (required), `customerId` ["string","null"] (required), `id` string (required), `items` array (required), `nextBilledAt` ["string","null"] (required), `scheduledChange` ["object","null"] (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `paddle`
+- Add: `blokctl node add paddle/get-subscription@1`
+- Version: 0.1.0 (connector paddle)
+
+## paddle/verify-webhook@1
+
+Checks a Paddle Billing webhook's Paddle-Signature header (ts=<unix>;h1=<hex>, read from headers in any case) against the paddle connection's webhookSecret: an HMAC-SHA256 of `<ts>:<rawBody>` equal, in constant time, to any h1, and ts within toleranceSeconds (300) of now; otherwise invalid_signature. rawBody is the request body exactly as it arrived. Answers valid: true with the event (null when the body is not JSON), its id, type, time and the id of the entity it is about; changes nothing.
+
+- Input: `headers` object (required), `rawBody` string (required), `toleranceSeconds` integer
+- Output: `event` any (required), `eventId` ["string","null"], `notificationId` ["string","null"], `objectId` ["string","null"], `occurredAt` ["string","null"], `type` ["string","null"], `valid` boolean (required)
+- Errors: `invalid_signature`, `unauthorized`
+- Effects: none
+- Connections: `paddle`
+- Add: `blokctl node add paddle/verify-webhook@1`
+- Version: 0.1.0 (connector paddle)
+
+## pagarme/create-order@1
+
+Creates a Pagar.me order (POST /core/v5/orders) with one charge by Pix, boleto or card token, amount in cents, and answers the charge in the payment/* shape (Pix copy-paste and QR, boleto line and URL). ctx.stepKey is sent as Idempotency-Key and the order code is yours or derived from ctx.stepKey: a step that has started before lists orders by that code first and answers the one it finds, never a second order. A refused card is provider_rejected. Pix needs customer email and phone; boleto needs customer address.
+
+- Input: `amountCents` integer (required), `cardToken` string, `code` string, `currency` string (required), `customer` object (required), `description` string, `dueDate` string, `expiresInSeconds` integer, `installments` integer, `method` string (required), `statementDescriptor` string
+- Output: `amountCents` integer (required), `boleto` ["object","null"] (required), `card` ["object","null"] (required), `code` ["string","null"] (required), `currency` string (required), `id` string (required), `method` string (required), `orderId` ["string","null"] (required), `paidCents` integer (required), `pix` ["object","null"] (required), `provider` string (required), `providerStatus` string (required), `refundedCents` integer (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `pagarme.charge`
+- Connections: `pagarme`
+- Add: `blokctl node add pagarme/create-order@1`
+- Version: 0.1.0 (connector pagarme)
+
+## pagarme/get-charge@1
+
+Reads a Pagar.me charge (GET /core/v5/charges/{id}) and answers it in the payment/* shape. Only reads: the way to settle a timeout or check a payment.
+
+- Input: `id` string (required)
+- Output: `amountCents` integer (required), `boleto` ["object","null"] (required), `card` ["object","null"] (required), `code` ["string","null"] (required), `currency` string (required), `id` string (required), `method` string (required), `orderId` ["string","null"] (required), `paidCents` integer (required), `pix` ["object","null"] (required), `provider` string (required), `providerStatus` string (required), `refundedCents` integer (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `pagarme`
+- Add: `blokctl node add pagarme/get-charge@1`
+- Version: 0.1.0 (connector pagarme)
+
+## pagarme/refund@1
+
+Refunds (estorno) a paid Pagar.me charge, or cancels an unpaid one: DELETE /core/v5/charges/{id}, all that is left or amountCents. ctx.stepKey is sent as Idempotency-Key. The charge is read first: an amount above what is left is invalid_input before anything is sent, and a step that has started before whose charge is already fully canceled answers it without sending again. Answers the charge after it.
+
+- Input: `amountCents` integer, `id` string (required)
+- Output: `amountCents` integer (required), `boleto` ["object","null"] (required), `card` ["object","null"] (required), `code` ["string","null"] (required), `currency` string (required), `id` string (required), `method` string (required), `orderId` ["string","null"] (required), `paidCents` integer (required), `pix` ["object","null"] (required), `provider` string (required), `providerStatus` string (required), `refundedCents` integer (required), `requestedCents` integer (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `pagarme.refund`
+- Connections: `pagarme`
+- Add: `blokctl node add pagarme/refund@1`
+- Version: 0.1.0 (connector pagarme)
+
+## pagarme/verify-webhook@1
+
+Verifies a Pagar.me v5 webhook, which carries no signature: headers.authorization must hold the Basic auth user and password set on the webhook (webhookUser/webhookPassword on the connection, constant-time compare; a mismatch is invalid_signature), and with confirm (default true) the charge or order the event names is read again from Pagar.me and answered from that read, never from rawBody. With confirm false the credentials are required and the body is answered as is (confirmed false). Changes nothing.
+
+- Input: `confirm` boolean, `headers` object (required), `rawBody` ["string","object"] (required)
+- Output: `confirmed` boolean (required), `event` object (required), `hookId` ["string","null"] (required), `payments` array (required), `valid` boolean (required)
+- Errors: `invalid_input`, `invalid_signature`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `pagarme`
+- Add: `blokctl node add pagarme/verify-webhook@1`
+- Version: 0.1.0 (connector pagarme)
+
+## paypal/capture-order@1
+
+Captures the payment of a PayPal order the buyer approved (Orders v2, POST /v2/checkout/orders/{id}/capture): this is the step that moves the money. Answers the order status and the capture's id, status and amount in minor units. A capture PayPal declines (INSTRUMENT_DECLINED, or a capture DECLINED) is provider_rejected; an order not approved yet or already captured is conflict. ctx.stepKey goes as PayPal-Request-Id, so a retried or replayed step answers the first capture and never captures twice.
+
+- Input: `orderId` string (required)
+- Output: `amountCents` ["integer","null"] (required), `captureId` string (required), `captureStatus` string (required), `currency` ["string","null"] (required), `orderId` string (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `paypal.capture`
+- Connections: `paypal`
+- Add: `blokctl node add paypal/capture-order@1`
+- Version: 0.1.0 (connector paypal)
+
+## paypal/create-order@1
+
+Creates a PayPal checkout order (Orders v2, POST /v2/checkout/orders) with intent CAPTURE: amountCents in the currency's minor units becomes PayPal's decimal string exactly (JPY whole yen; HUF and TWD must be whole units, PayPal takes no decimals there). Answers the order id, its status and the link the buyer opens to approve it; nothing is charged until paypal/capture-order@1. The OAuth2 token comes from the paypal connection (clientId, clientSecret; optional sandbox, apiBase) and is cached per connection. ctx.stepKey goes as PayPal-Request-Id, so a retried or replayed step answers the same order.
+
+- Input: `amountCents` integer (required), `brandName` string, `cancelUrl` string, `currency` string (required), `customId` string, `description` string, `invoiceId` string, `referenceId` string, `returnUrl` string
+- Output: `amountCents` integer (required), `approveUrl` ["string","null"] (required), `currency` string (required), `id` string (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `paypal.order`
+- Connections: `paypal`
+- Add: `blokctl node add paypal/create-order@1`
+- Version: 0.1.0 (connector paypal)
+
+## paypal/refund@1
+
+Refunds a captured PayPal payment (Payments v2, POST /v2/payments/captures/{id}/refund): id is the capture id paypal/capture-order@1 answered. Without amountCents it refunds what is left; with it (and currency, the capture's) a part, minor units turned into PayPal's decimal string exactly. ctx.stepKey goes as PayPal-Request-Id, so a retried or replayed step answers the first refund and never refunds twice.
+
+- Input: `amountCents` integer, `currency` string, `id` string (required), `invoiceId` string, `noteToPayer` string
+- Output: `amountCents` ["integer","null"] (required), `captureId` string (required), `currency` ["string","null"] (required), `id` string (required), `provider` string (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `paypal.refund`
+- Connections: `paypal`
+- Add: `blokctl node add paypal/refund@1`
+- Version: 0.1.0 (connector paypal)
+
+## paypal/verify-webhook@1
+
+Checks that a webhook came from PayPal: asks PayPal (POST /v1/notifications/verify-webhook-signature) with the PAYPAL-TRANSMISSION-ID, -TIME, -SIG, PAYPAL-CERT-URL and PAYPAL-AUTH-ALGO headers (read from headers in any case), the paypal connection's webhookId and the event exactly as it arrived (rawBody). A transmission time further than toleranceSeconds (300) from now, a missing header or a FAILURE answer is invalid_signature; no webhookId in the connection is unauthorized. Answers valid: true with the event, its id, type and resource id; changes nothing.
+
+- Input: `headers` object (required), `rawBody` string (required), `toleranceSeconds` integer
+- Output: `createdAt` ["string","null"], `event` any (required), `eventId` ["string","null"], `resourceId` ["string","null"], `type` ["string","null"], `valid` boolean (required)
+- Errors: `invalid_input`, `invalid_signature`, `unauthorized`, `forbidden`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `paypal`
+- Add: `blokctl node add paypal/verify-webhook@1`
+- Version: 0.1.0 (connector paypal)
 
 ## stripe/create-customer@1
 
@@ -757,6 +1345,114 @@ Sets property values of a Notion page, or archives and restores it (PATCH /v1/pa
 - Connections: `notion`
 - Add: `blokctl node add notion/update-page@1`
 - Version: 0.1.0 (connector notion)
+
+## algolia/delete@1
+
+Deletes records from an Algolia index by objectID with one batch of deleteObject (POST /1/indexes/{index}/batch). Asynchronous: the node answers the task id. An id that is not there is no error, so a repeated delete is safe. The app id and key come from the algolia connection (fields appId and apiKey; apiBase optional).
+
+- Input: `ids` array (required), `index` string (required)
+- Output: `count` integer (required), `status` string (required), `taskId` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `quota_exceeded`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `algolia.write`
+- Connections: `algolia`
+- Add: `blokctl node add algolia/delete@1`
+- Version: 0.1.0 (connector algolia)
+
+## algolia/index@1
+
+Saves records in an Algolia index with one batch of updateObject (POST /1/indexes/{index}/batch): each document replaces the record with its objectID, or adds it; a missing index is created. A document without objectID takes it from idField (default id). Algolia indexes asynchronously: the node answers the task id. Saving the same records again is safe. The app id and key come from the algolia connection (fields appId and apiKey; apiBase optional).
+
+- Input: `documents` array (required), `idField` string, `index` string (required)
+- Output: `count` integer (required), `status` string (required), `taskId` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `quota_exceeded`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `algolia.write`
+- Connections: `algolia`
+- Add: `blokctl node add algolia/index@1`
+- Version: 0.1.0 (connector algolia)
+
+## algolia/search@1
+
+Searches an Algolia index (POST /1/indexes/{index}/query) with a query, filters (Algolia syntax, e.g. brand:acme AND price < 10) and facet counts. Answers the records without Algolia's highlight and ranking extras, total (nbHits) and a cursor for the next page while there is one. Reads only. The app id and key come from the algolia connection (fields appId and apiKey; apiBase optional).
+
+- Input: `cursor` string, `facets` array, `filter` string, `index` string (required), `limit` integer, `q` string
+- Output: `cursor` string, `facets` array, `hits` array (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `quota_exceeded`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `algolia`
+- Add: `blokctl node add algolia/search@1`
+- Version: 0.1.0 (connector algolia)
+
+## meilisearch/delete@1
+
+Deletes documents from a Meilisearch index by id (POST /indexes/{index}/documents/delete-batch). Asynchronous: the node answers the enqueued task id. An id that is not there is no error, so a repeated delete is safe. The key and server URL come from the meilisearch connection (fields apiKey and apiBase).
+
+- Input: `ids` array (required), `index` string (required)
+- Output: `count` integer (required), `enqueuedAt` string, `status` string (required), `taskId` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `meilisearch.write`
+- Connections: `meilisearch`
+- Add: `blokctl node add meilisearch/delete@1`
+- Version: 0.1.0 (connector meilisearch)
+
+## meilisearch/index@1
+
+Adds or replaces documents in a Meilisearch index (POST /indexes/{index}/documents), or updates them field by field with mode update (PUT). Meilisearch indexes asynchronously: the node answers the enqueued task id, and the documents are searchable once that task succeeds; a missing index is created. Sending the same documents again is safe (they replace themselves by primary key). The key and server URL come from the meilisearch connection (fields apiKey and apiBase).
+
+- Input: `documents` array (required), `index` string (required), `mode` string, `primaryKey` string
+- Output: `count` integer (required), `enqueuedAt` string, `status` string (required), `taskId` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `meilisearch.write`
+- Connections: `meilisearch`
+- Add: `blokctl node add meilisearch/index@1`
+- Version: 0.1.0 (connector meilisearch)
+
+## meilisearch/search@1
+
+Searches a Meilisearch index (POST /indexes/{index}/search) with a query, a filter expression (Meilisearch syntax, on filterable attributes), sort and facet counts. Answers the hits as stored, total (Meilisearch's estimate) and a cursor for the next page while there is one. Reads only. The key and server URL come from the meilisearch connection (fields apiKey and apiBase).
+
+- Input: `cursor` string, `facets` array, `filter` string, `index` string (required), `limit` integer, `q` string, `sort` array
+- Output: `cursor` string, `facets` array, `hits` array (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `meilisearch`
+- Add: `blokctl node add meilisearch/search@1`
+- Version: 0.1.0 (connector meilisearch)
+
+## typesense/delete@1
+
+Deletes documents from a Typesense collection by id (DELETE /collections/{index}/documents?filter_by=id:[...]). Synchronous: answers how many documents went; an id that is not there is no error, so a repeated delete is safe. The key and cluster URL come from the typesense connection (fields apiKey and apiBase).
+
+- Input: `ids` array (required), `index` string (required)
+- Output: `count` integer (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `typesense.write`
+- Connections: `typesense`
+- Add: `blokctl node add typesense/delete@1`
+- Version: 0.1.0 (connector typesense)
+
+## typesense/index@1
+
+Imports documents into a Typesense collection (POST /collections/{index}/documents/import, one JSON document per line) with action upsert by default (create, update and emplace too). Typesense indexes synchronously: the node answers how many documents were indexed and, by position, each one Typesense refused (a field the schema requires missing, say); when every document is refused it fails with invalid_input. An upsert by id is safe to repeat. A numeric id is sent as a string. The key and cluster URL come from the typesense connection (fields apiKey and apiBase).
+
+- Input: `action` string, `documents` array (required), `index` string (required)
+- Output: `count` integer (required), `failed` array (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `typesense.write`
+- Connections: `typesense`
+- Add: `blokctl node add typesense/index@1`
+- Version: 0.1.0 (connector typesense)
+
+## typesense/search@1
+
+Searches a Typesense collection (GET /collections/{index}/documents/search) with a query over queryBy fields, a filter_by expression (Typesense syntax), sort_by and facet counts. Typesense requires queryBy (the node fails with invalid_input without it, nothing sent); an empty q matches every document. Answers the documents as stored, total (found) and a cursor for the next page while there is one. Reads only. The key and cluster URL come from the typesense connection (fields apiKey and apiBase).
+
+- Input: `cursor` string, `facets` array, `filter` string, `index` string (required), `limit` integer, `q` string, `queryBy` string, `sort` string
+- Output: `cursor` string, `facets` array, `hits` array (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `typesense`
+- Add: `blokctl node add typesense/search@1`
+- Version: 0.1.0 (connector typesense)
 
 ## s3/delete-object@1
 
