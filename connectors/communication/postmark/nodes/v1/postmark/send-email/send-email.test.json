@@ -1,0 +1,107 @@
+{
+  "node": "postmark/send-email@1",
+  "connections": {
+    "postmark": {
+      "serverToken": "fake-postmark-server-token",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "the service down: upstream_unavailable",
+      "input": {
+        "to": [
+          "ana@example.com"
+        ],
+        "from": "App <hello@example.com>",
+        "subject": "Hi",
+        "text": "Hello"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    },
+    {
+      "name": "no credential in the connection: unauthorized, nothing sent",
+      "input": {
+        "to": [
+          "ana@example.com"
+        ],
+        "from": "App <hello@example.com>",
+        "subject": "Hi",
+        "text": "Hello"
+      },
+      "connections": {
+        "postmark": {}
+      },
+      "expect": {
+        "error": "unauthorized"
+      }
+    },
+    {
+      "name": "neither html nor text: invalid_input",
+      "input": {
+        "to": [
+          "ana@example.com"
+        ],
+        "from": "App <hello@example.com>",
+        "subject": "Hi"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "no recipient: invalid_input",
+      "input": {
+        "to": [],
+        "from": "App <hello@example.com>",
+        "subject": "Hi",
+        "text": "Hello"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "an attachment by storageKey is not supported: invalid_input",
+      "input": {
+        "to": [
+          "ana@example.com"
+        ],
+        "from": "App <hello@example.com>",
+        "subject": "Hi",
+        "text": "Hello",
+        "attachments": [
+          {
+            "filename": "a.pdf",
+            "storageKey": "docs/a.pdf"
+          }
+        ]
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "an attachment that is not base64: invalid_input",
+      "input": {
+        "to": [
+          "ana@example.com"
+        ],
+        "from": "App <hello@example.com>",
+        "subject": "Hi",
+        "text": "Hello",
+        "attachments": [
+          {
+            "filename": "a.txt",
+            "contentBase64": "not base64!"
+          }
+        ]
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}
