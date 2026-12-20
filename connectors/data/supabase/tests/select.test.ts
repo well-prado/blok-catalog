@@ -63,43 +63,43 @@ test("no serviceKey in the connection: a configuration error, nothing sent", asy
 });
 
 describe("errors", () => {
-  test("an unknown table: supabase_not_found, in PostgREST's words", async () => {
+  test("an unknown table: not_found, in PostgREST's words", async () => {
     const e = await fail(execute({ table: "nope" }, ctx()));
-    expect(e.code).toBe("supabase_not_found");
+    expect(e.code).toBe("not_found");
     expect(e.message).toContain("Could not find the table 'public.nope'");
   });
 
-  test("a filter PostgREST cannot parse: supabase_refused", async () => {
+  test("a filter PostgREST cannot parse: invalid_input", async () => {
     const e = await fail(execute({ table: "todos", filters: ["id=equals.1"] }, ctx()));
-    expect(e.code).toBe("supabase_refused");
+    expect(e.code).toBe("invalid_input");
     expect(e.message).toContain("failed to parse filter");
   });
 
-  test("a wrong key: supabase_refused, and the message does not carry it", async () => {
+  test("a wrong key: unauthorized, and the message does not carry it", async () => {
     const wrong = { supabase: { url: fake.url, serviceKey: "wrong-key-123" } };
     const e = await fail(execute({ table: "todos" }, ctx({ connections: wrong })), "wrong-key-123");
-    expect(e).toMatchObject({ code: "supabase_refused" });
+    expect(e).toMatchObject({ code: "unauthorized" });
     expect(e.message).toContain("Invalid API key");
   });
 
-  test("429: supabase_rate_limited", async () => {
+  test("429: rate_limited", async () => {
     fake.script({ path: "/rest/v1/todos", status: 429, body: { message: "Too many requests" } });
     const e = await fail(execute({ table: "todos" }, ctx()));
-    expect(e.code).toBe("supabase_rate_limited");
+    expect(e.code).toBe("rate_limited");
   });
 
-  test("a 5xx: supabase_unreachable", async () => {
+  test("a 5xx: upstream_unavailable", async () => {
     fake.script({ path: "/rest/v1/todos", status: 503, body: { message: "upstream connect error" } });
-    expect((await fail(execute({ table: "todos" }, ctx()))).code).toBe("supabase_unreachable");
+    expect((await fail(execute({ table: "todos" }, ctx()))).code).toBe("upstream_unavailable");
   });
 
-  test("a dropped connection: supabase_unreachable", async () => {
+  test("a dropped connection: upstream_unavailable", async () => {
     fake.script({ path: "/rest/v1/todos", drop: true, times: 2 }); // Bun's fetch may resend a GET once
-    expect((await fail(execute({ table: "todos" }, ctx()))).code).toBe("supabase_unreachable");
+    expect((await fail(execute({ table: "todos" }, ctx()))).code).toBe("upstream_unavailable");
   });
 
-  test("nothing listening: supabase_unreachable", async () => {
+  test("nothing listening: upstream_unavailable", async () => {
     const down = { supabase: { url: "http://127.0.0.1:1", serviceKey: FAKE_KEY } };
-    expect((await fail(execute({ table: "todos" }, ctx({ connections: down })))).code).toBe("supabase_unreachable");
+    expect((await fail(execute({ table: "todos" }, ctx({ connections: down })))).code).toBe("upstream_unavailable");
   });
 });

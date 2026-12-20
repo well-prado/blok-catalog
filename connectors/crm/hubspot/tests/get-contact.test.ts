@@ -36,12 +36,12 @@ test("reads a contact by email (idProperty=email) with the asked properties, uns
   expect(Object.fromEntries(req.query)).toEqual({ idProperty: "email", properties: "phone,company" });
 });
 
-test("an unknown contact: hubspot_not_found", async () => {
-  expect((await failure(execute({ email: "nobody@example.com" }, ctx), contract, FAKE_TOKEN)).code).toBe("hubspot_not_found");
-  expect((await failure(execute({ id: "999" }, ctx), contract, FAKE_TOKEN)).code).toBe("hubspot_not_found");
+test("an unknown contact: not_found", async () => {
+  expect((await failure(execute({ email: "nobody@example.com" }, ctx), contract, FAKE_TOKEN)).code).toBe("not_found");
+  expect((await failure(execute({ id: "999" }, ctx), contract, FAKE_TOKEN)).code).toBe("not_found");
 });
 
-test("a 403 for a missing scope: hubspot_refused", async () => {
+test("a 403 for a missing scope: forbidden", async () => {
   fake.script({ path: "/crm/v3/objects/contacts/*", status: 403, body: { status: "error", category: "MISSING_SCOPES", message: "This app hasn't been granted all required scopes" } });
-  expect((await failure(execute({ id: "101" }, ctx), contract, FAKE_TOKEN)).code).toBe("hubspot_refused");
+  expect((await failure(execute({ id: "101" }, ctx), contract, FAKE_TOKEN)).code).toBe("forbidden");
 });

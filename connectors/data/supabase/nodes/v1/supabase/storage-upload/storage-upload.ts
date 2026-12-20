@@ -19,13 +19,22 @@ const BASE64 = /^[A-Za-z0-9+/_-]*={0,2}$/; // base64 or base64url, whitespace re
 
 const fail = (code: string, message: string) => Object.assign(new Error(message), { code });
 
+// A refused request's HTTP status as the catalog's common code (STANDARD.md).
+const refusedCode = (status: number) =>
+  status === 400 || status === 422 ? "invalid_input"
+  : status === 401 ? "unauthorized"
+  : status === 403 ? "forbidden"
+  : status === 404 ? "not_found"
+  : status === 409 || status === 412 ? "conflict"
+  : "provider_rejected";
+
 export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
   const conn = ctx.connections?.supabase;
   if (!conn?.url || !conn.serviceKey) throw new Error("the supabase connection needs its url and serviceKey fields");
   const base64 = input.encoding === "base64";
   const packed = base64 ? input.content.replace(/\s+/g, "") : "";
   if (base64 && (!BASE64.test(packed) || packed.length % 4 === 1))
-    throw fail("supabase_refused", "content is not base64; nothing was uploaded");
+    throw fail("invalid_input", "content is not base64; nothing was uploaded");
 
   const { bucket, path } = input;
   const target = `${encodeURIComponent(bucket)}/${path.split("/").map(encodeURIComponent).join("/")}`;
@@ -45,7 +54,7 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
     });
     text = await res.text();
   } catch (e: any) {
-    throw fail("supabase_unreachable", `Supabase did not answer (${e?.code ?? e?.name}); the file may have been uploaded`);
+    throw fail("upstream_unavailable", `Supabase did not answer (${e?.code ?? e?.name}); the file may have been uploaded`);
   }
   let body: any = null;
   try {
@@ -57,8 +66,8 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
   const status = res.status === 400 && /^\d{3}$/.test(String(body?.statusCode)) ? Number(body.statusCode) : res.status;
   if (status === 409 && (ctx.stepStarts ?? 1) > 1) return { status: "maybe_uploaded", bucket, path };
   const said = body?.message ?? body?.error ?? `HTTP ${status}`;
-  if (status === 404) throw fail("supabase_not_found", said);
-  if (status === 429) throw fail("supabase_rate_limited", `${said} (retry after ${res.headers.get("retry-after") ?? "?"} s)`);
-  if (status >= 400 && status < 500) throw fail("supabase_refused", said);
-  throw fail("supabase_unreachable", `${said}; the file may have been uploaded`);
+  if (status === 404) throw fail("not_found", said);
+  if (status === 429) throw fail("rate_limited", `${said} (retry after ${res.headers.get("retry-after") ?? "?"} s)`);
+  if (status < 500) throw fail(refusedCode(status), said);
+  throw fail("upstream_unavailable", `${said}; the file may have been uploaded`);
 }

@@ -65,9 +65,9 @@ describe("read-rows", () => {
     expect(out).toEqual({ range: "Sheet1!A10:C12", rows: [], records: [] });
   });
 
-  test("a tab that does not exist: google_sheets_refused, in Google's words", async () => {
+  test("a tab that does not exist: invalid_input, in Google's words", async () => {
     const e = await failure(readRows({ spreadsheetId: SHEET_ID, range: "Nope!A1:B2" }, ctx()), readContract);
-    expect(e).toMatchObject({ code: "google_sheets_refused", message: "Unable to parse range: Nope!A1:B2" });
+    expect(e).toMatchObject({ code: "invalid_input", message: "Unable to parse range: Nope!A1:B2" });
   });
 });
 
@@ -102,7 +102,7 @@ describe("append-rows", () => {
   test("a 5xx says the rows may have been appended", async () => {
     fake.script({ path: "/v4/spreadsheets/*/values/*", status: 503, body: { error: { code: 503, message: "The service is currently unavailable.", status: "UNAVAILABLE" } } });
     const e = await failure(appendRows({ spreadsheetId: SHEET_ID, range: "Sheet1", rows: [["x"]] }, ctx()), appendContract);
-    expect(e.code).toBe("google_sheets_unreachable");
+    expect(e.code).toBe("upstream_unavailable");
     expect(e.message).toContain("may have been appended");
   });
 });
@@ -125,9 +125,9 @@ describe("update-range", () => {
     expect(fake.sheets().Sheet1[1]).toEqual(["Ana", "ana@new.example.com", "pro"]);
   });
 
-  test("more values than the range holds: google_sheets_refused", async () => {
+  test("more values than the range holds: invalid_input", async () => {
     const e = await failure(updateRange({ spreadsheetId: SHEET_ID, range: "Sheet1!A1:A1", rows: [["a", "b"]] }, ctx()), updateContract);
-    expect(e.code).toBe("google_sheets_refused");
+    expect(e.code).toBe("invalid_input");
   });
 });
 
@@ -139,39 +139,39 @@ const nodes = [
 ];
 
 describe.each(nodes)("$name errors", ({ contract, run }) => {
-  test("an expired token: google_sheets_unauthorized, and the message does not carry it", async () => {
+  test("an expired token: unauthorized, and the message does not carry it", async () => {
     const e = await failure(run(withToken("ya29.expired-token")), contract, "ya29.expired-token");
-    expect(e.code).toBe("google_sheets_unauthorized");
+    expect(e.code).toBe("unauthorized");
   });
 
-  test("a token without the scope: google_sheets_refused", async () => {
+  test("a token without the scope: forbidden", async () => {
     const e = await failure(run(withToken(NO_SCOPE_TOKEN)), contract, NO_SCOPE_TOKEN);
-    expect(e).toMatchObject({ code: "google_sheets_refused", message: "Request had insufficient authentication scopes." });
+    expect(e).toMatchObject({ code: "forbidden", message: "Request had insufficient authentication scopes." });
   });
 
-  test("an unknown spreadsheet: google_sheets_not_found", async () => {
-    expect((await failure(run(ctx(), "missing-sheet"), contract)).code).toBe("google_sheets_not_found");
+  test("an unknown spreadsheet: not_found", async () => {
+    expect((await failure(run(ctx(), "missing-sheet"), contract)).code).toBe("not_found");
   });
 
-  test("429: google_sheets_rate_limited, in Google's words", async () => {
+  test("429: rate_limited, in Google's words", async () => {
     fake.script({ path: "/v4/spreadsheets/*/values/*", status: 429, body: { error: { code: 429, message: "Quota exceeded for quota metric 'Requests'.", status: "RESOURCE_EXHAUSTED" } } });
     const e = await failure(run(ctx()), contract);
-    expect(e.code).toBe("google_sheets_rate_limited");
+    expect(e.code).toBe("rate_limited");
     expect(e.message).toContain("Quota exceeded");
   });
 
-  test("a 5xx: google_sheets_unreachable", async () => {
+  test("a 5xx: upstream_unavailable", async () => {
     fake.script({ path: "/v4/spreadsheets/*/values/*", status: 500 });
-    expect((await failure(run(ctx()), contract)).code).toBe("google_sheets_unreachable");
+    expect((await failure(run(ctx()), contract)).code).toBe("upstream_unavailable");
   });
 
-  test("a dropped connection: google_sheets_unreachable", async () => {
+  test("a dropped connection: upstream_unavailable", async () => {
     fake.script({ path: "/v4/spreadsheets/*/values/*", drop: true, times: 2 });
-    expect((await failure(run(ctx()), contract)).code).toBe("google_sheets_unreachable");
+    expect((await failure(run(ctx()), contract)).code).toBe("upstream_unavailable");
   });
 
-  test("nothing listening: google_sheets_unreachable", async () => {
-    expect((await failure(run(withToken(FAKE_TOKEN, "http://127.0.0.1:1")), contract)).code).toBe("google_sheets_unreachable");
+  test("nothing listening: upstream_unavailable", async () => {
+    expect((await failure(run(withToken(FAKE_TOKEN, "http://127.0.0.1:1")), contract)).code).toBe("upstream_unavailable");
   });
 
   test("no accessToken in the connection: a configuration error, nothing sent", async () => {
@@ -181,3 +181,15 @@ describe.each(nodes)("$name errors", ({ contract, run }) => {
     expect(fake.requests).toHaveLength(0);
   });
 });
+
+// Each refused HTTP status answers its common code (STANDARD.md), in Google's words.
+const REFUSED = [[400, "invalid_input"], [403, "forbidden"], [404, "not_found"], [409, "conflict"], [410, "provider_rejected"]] as const;
+for (const { name, contract, run } of nodes)
+  test(`${name}: each refused status answers its common code`, async () => {
+    for (const [status, code] of REFUSED) {
+      fake.reset();
+      fake.script({ path: "/v4/spreadsheets/*/values/*", status, body: { error: { code: status, message: `said ${status}` } }, times: 2 });
+      const e = await failure(run(ctx()), contract);
+      expect([status, e.code, e.message]).toEqual([status, code, `said ${status}`]);
+    }
+  });

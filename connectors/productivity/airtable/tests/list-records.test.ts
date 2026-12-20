@@ -41,17 +41,17 @@ test("sends filterByFormula and view, and a table name with spaces is encoded", 
   expect(fake.requests[1]!.path).toBe(`/v0/${FAKE_BASE}/My%20Table`);
 });
 
-test("an invalid formula: airtable_refused, in Airtable's words", async () => {
+test("an invalid formula: invalid_input, in Airtable's words", async () => {
   const e = await failure(execute({ ...at, filterByFormula: "NOPE(" }, ctx), contract, FAKE_TOKEN);
-  expect(e).toMatchObject({ code: "airtable_refused", message: "The formula for filtering records is invalid" });
+  expect(e).toMatchObject({ code: "invalid_input", message: "The formula for filtering records is invalid" });
 });
 
-test("an unknown base or table (403 INVALID_PERMISSIONS_OR_MODEL_NOT_FOUND): airtable_not_found", async () => {
-  expect((await failure(execute({ ...at, table: "Nope" }, ctx), contract, FAKE_TOKEN)).code).toBe("airtable_not_found");
-  expect((await failure(execute({ ...at, baseId: "appNOPE" }, ctx), contract, FAKE_TOKEN)).code).toBe("airtable_not_found");
+test("an unknown base or table (403 INVALID_PERMISSIONS_OR_MODEL_NOT_FOUND): not_found", async () => {
+  expect((await failure(execute({ ...at, table: "Nope" }, ctx), contract, FAKE_TOKEN)).code).toBe("not_found");
+  expect((await failure(execute({ ...at, baseId: "appNOPE" }, ctx), contract, FAKE_TOKEN)).code).toBe("not_found");
 });
 
-test("a 403 for missing permissions: airtable_refused", async () => {
+test("a 403 for missing permissions: forbidden", async () => {
   fake.script({ path: "/v0/*/*", status: 403, body: { error: { type: "INVALID_PERMISSIONS", message: "You are not permitted to perform this operation" } } });
-  expect((await failure(execute(at, ctx), contract, FAKE_TOKEN)).code).toBe("airtable_refused");
+  expect((await failure(execute(at, ctx), contract, FAKE_TOKEN)).code).toBe("forbidden");
 });

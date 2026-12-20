@@ -37,14 +37,14 @@ test("archives and restores a page", async () => {
   expect(await execute({ pageId: id, archived: false }, ctx())).toMatchObject({ archived: false });
 });
 
-test("editing an archived page: notion_refused", async () => {
+test("editing an archived page: invalid_input", async () => {
   const id = await newPage();
   await execute({ pageId: id, archived: true }, ctx());
   const e = await failure(execute({ pageId: id, properties: open }, ctx()), contract, FAKE_TOKEN);
-  expect(e.code).toBe("notion_refused");
+  expect(e.code).toBe("invalid_input");
   expect(e.message).toContain("archived");
 });
 
-test("an unknown page: notion_not_found", async () => {
-  expect((await failure(execute({ pageId: "nope", properties: open }, ctx()), contract, FAKE_TOKEN)).code).toBe("notion_not_found");
+test("an unknown page: not_found", async () => {
+  expect((await failure(execute({ pageId: "nope", properties: open }, ctx()), contract, FAKE_TOKEN)).code).toBe("not_found");
 });

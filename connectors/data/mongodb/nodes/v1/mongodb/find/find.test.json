@@ -1,0 +1,11 @@
+{
+  "node": "mongodb/find@1",
+  "cases": [
+    {
+      "name": "no server in time: upstream_unavailable",
+      "input": { "collection": "notes", "filter": { "owner": "ada" }, "limit": 10 },
+      "connections": { "mongodb": { "uri": "mongodb://127.0.0.1:9/?serverSelectionTimeoutMS=300", "database": "app" } },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

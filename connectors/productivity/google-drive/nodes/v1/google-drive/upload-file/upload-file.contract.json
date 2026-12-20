@@ -24,8 +24,8 @@
     "required": ["status", "name"],
     "additionalProperties": false
   },
-  "errors": ["google_drive_unauthorized", "google_drive_refused", "google_drive_not_found", "google_drive_rate_limited", "google_drive_unreachable"],
-  "retryable": ["google_drive_rate_limited", "google_drive_unreachable"],
+  "errors": ["invalid_input", "unauthorized", "forbidden", "not_found", "conflict", "provider_rejected", "quota_exceeded", "rate_limited", "upstream_unavailable"],
+  "retryable": ["rate_limited", "upstream_unavailable"],
   "effects": ["drive.upload"],
   "connections": { "drive": { "provider": "google" } }
 }

@@ -82,22 +82,22 @@ describe("mongodb/find@1", () => {
     expect(await find({ collection: fresh() }, ctx())).toEqual({ docs: [] });
   });
 
-  test("an unknown operator: mongodb_refused, in MongoDB's words", async () => {
+  test("an unknown operator: invalid_input, in MongoDB's words", async () => {
     const e = await failure(find({ collection: fresh(), filter: { $bad: 1 } }, ctx()), findContract);
-    expect(e.code).toBe("mongodb_refused");
+    expect(e.code).toBe("invalid_input");
     expect(e.message).toContain("unknown top level operator");
   });
 
-  test("a wrong password: mongodb_refused, and the message does not carry it", async () => {
+  test("a wrong password: unauthorized, and the message does not carry it", async () => {
     const wrong = { mongodb: { uri: mongo.uri.replace(PASSWORD, "secret-pw"), database: mongo.database } };
     const e = await failure(find({ collection: fresh() }, ctx({ connections: wrong })), findContract);
-    expect(e).toMatchObject({ code: "mongodb_refused", message: "Authentication failed." });
+    expect(e).toMatchObject({ code: "unauthorized", message: "Authentication failed." });
   });
 
-  test("nothing listening: mongodb_unreachable, and the message does not carry the uri", async () => {
+  test("nothing listening: upstream_unavailable, and the message does not carry the uri", async () => {
     const down = { mongodb: { uri: "mongodb://blok:secret-pw@127.0.0.1:1/", database: "x" } };
     const e = await failure(find({ collection: "c" }, ctx({ connections: down })), findContract);
-    expect(e.code).toBe("mongodb_unreachable");
+    expect(e.code).toBe("upstream_unavailable");
     expect(e.message).not.toContain("127.0.0.1:1");
   }, 15_000);
 
@@ -159,25 +159,25 @@ describe("mongodb/insert-one@1", () => {
     expect(await col(c).countDocuments()).toBe(0);
   });
 
-  test("a taken unique key: mongodb_duplicate_key", async () => {
+  test("a taken unique key: conflict", async () => {
     const c = fresh();
     await col(c).createIndex({ email: 1 }, { unique: true });
     await col(c).insertOne({ email: "a@x" });
     const e = await failure(insertOne({ collection: c, document: { email: "a@x" }, idempotent: true }, ctx()), insertContract);
-    expect(e.code).toBe("mongodb_duplicate_key");
+    expect(e.code).toBe("conflict");
     expect(e.message).toContain("email_1");
   });
 
-  test("a document the collection's validator refuses: mongodb_refused", async () => {
+  test("a document the collection's validator refuses: invalid_input", async () => {
     const c = fresh();
     await client.db(mongo.database).createCollection(c, { validator: { $jsonSchema: { required: ["name"] } } });
     const e = await failure(insertOne({ collection: c, document: { other: 1 } }, ctx()), insertContract);
-    expect(e).toMatchObject({ code: "mongodb_refused", message: "Document failed validation" });
+    expect(e).toMatchObject({ code: "invalid_input", message: "Document failed validation" });
   });
 
-  test("Extended JSON it cannot read: mongodb_refused", async () => {
+  test("Extended JSON it cannot read: invalid_input", async () => {
     const e = await failure(insertOne({ collection: fresh(), document: { _id: { $oid: "not-hex" } } }, ctx()), insertContract);
-    expect(e.code).toBe("mongodb_refused");
+    expect(e.code).toBe("invalid_input");
   });
 });
 
@@ -217,19 +217,19 @@ describe("mongodb/update-one@1", () => {
     expect((await col(c).findOne({ name: "ana" })).n).toBe(1);
   });
 
-  test("a replacement document instead of operators: mongodb_refused", async () => {
+  test("a replacement document instead of operators: invalid_input", async () => {
     const e = await failure(updateOne({ collection: fresh(), filter: {}, update: { name: "x" } }, ctx()), updateContract);
-    expect(e).toMatchObject({ code: "mongodb_refused", message: "Update document requires atomic operators" });
+    expect(e).toMatchObject({ code: "invalid_input", message: "Update document requires atomic operators" });
   });
 
-  test("$inc on a string: mongodb_refused", async () => {
+  test("$inc on a string: invalid_input", async () => {
     const c = fresh();
     await col(c).insertOne({ name: "ana" });
     const e = await failure(updateOne({ collection: c, filter: {}, update: { $inc: { name: 1 } } }, ctx()), updateContract);
-    expect(e.code).toBe("mongodb_refused");
+    expect(e.code).toBe("invalid_input");
   });
 
-  test("an upsert onto a taken unique key: mongodb_duplicate_key", async () => {
+  test("an upsert onto a taken unique key: conflict", async () => {
     const c = fresh();
     await col(c).createIndex({ email: 1 }, { unique: true });
     await col(c).insertOne({ email: "a@x", name: "ana" });
@@ -237,6 +237,6 @@ describe("mongodb/update-one@1", () => {
       updateOne({ collection: c, filter: { name: "bia" }, update: { $set: { email: "a@x" } }, upsert: true }, ctx()),
       updateContract,
     );
-    expect(e.code).toBe("mongodb_duplicate_key");
+    expect(e.code).toBe("conflict");
   });
 });

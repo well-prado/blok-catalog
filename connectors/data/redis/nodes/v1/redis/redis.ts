@@ -31,11 +31,19 @@ export function client(ctx: Ctx) {
 
 const coded = (code: string, message: string) => Object.assign(new Error(message), { code });
 
-// A Redis failure as a declared error code. Anything else (a bug) is rethrown as it is: an unexpected 500.
+// A Redis failure as a common error code (STANDARD.md). Anything else (a bug) is rethrown as it is: an unexpected 500.
 export function failure(e: any): Error {
   const code = typeof e?.code === "string" ? e.code : "";
-  if (code === "ERR_REDIS_AUTHENTICATION_FAILED") return coded("redis_refused", e.message);
-  if (code === "ERR_REDIS_SERVER_ERROR") return coded(TRANSIENT.test(e.message) ? "redis_unreachable" : "redis_refused", e.message);
-  if (code.startsWith("ERR_REDIS_")) return coded("redis_unreachable", `Redis did not answer (${code})`);
+  const said = String(e?.message ?? "");
+  if (code === "ERR_REDIS_AUTHENTICATION_FAILED") return coded("unauthorized", said);
+  if (code === "ERR_REDIS_SERVER_ERROR") {
+    if (TRANSIENT.test(said)) return coded("upstream_unavailable", said);
+    if (/^(NOAUTH|WRONGPASS)\b/.test(said)) return coded("unauthorized", said);
+    if (/^NOPERM\b/.test(said)) return coded("forbidden", said);
+    // The key holds another type, or a value INCR cannot add to: the key's state does not allow it.
+    if (/^WRONGTYPE\b|not an integer|overflow/.test(said)) return coded("conflict", said);
+    return coded("invalid_input", said);
+  }
+  if (code.startsWith("ERR_REDIS_")) return coded("upstream_unavailable", `Redis did not answer (${code})`);
   return e;
 }

@@ -54,8 +54,8 @@
     "required": ["records", "createdRecords", "updatedRecords"],
     "additionalProperties": false
   },
-  "errors": ["airtable_unauthorized", "airtable_refused", "airtable_not_found", "airtable_rate_limited", "airtable_unreachable"],
-  "retryable": ["airtable_rate_limited", "airtable_unreachable"],
+  "errors": ["invalid_input", "unauthorized", "forbidden", "not_found", "conflict", "provider_rejected", "rate_limited", "upstream_unavailable"],
+  "retryable": ["rate_limited", "upstream_unavailable"],
   "effects": ["airtable.write"],
   "connections": { "airtable": { "provider": "airtable" } }
 }

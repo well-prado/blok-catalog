@@ -10,7 +10,7 @@
       "status": 201,
       "auth": { "mode": "required" },
       "rateLimit": { "limit": 30, "per": "1m", "by": "subject" },
-      "errors": { "mongodb_duplicate_key": 409, "mongodb_refused": 422, "mongodb_unreachable": 503 }
+      "errors": { "conflict": 409, "invalid_input": 422, "unauthorized": 502, "forbidden": 502, "upstream_unavailable": 503 }
     }
   },
   "steps": [

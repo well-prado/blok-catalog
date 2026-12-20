@@ -33,28 +33,28 @@ test("the same email again updates the same contact: a replayed step creates no 
   expect(fake.contacts.get("101")!.properties).toMatchObject({ firstname: "Ada", lastname: "Lovelace" });
 });
 
-test("an invalid email: hubspot_refused (400 VALIDATION_ERROR), in HubSpot's words", async () => {
+test("an invalid email: invalid_input (400 VALIDATION_ERROR), in HubSpot's words", async () => {
   const e = await failure(execute({ email: "not-an-email" }, ctx()), contract, FAKE_TOKEN);
-  expect(e.code).toBe("hubspot_refused");
+  expect(e.code).toBe("invalid_input");
   expect(e.message).toContain("INVALID_EMAIL");
 });
 
-test("an unknown property: hubspot_refused", async () => {
+test("an unknown property: invalid_input", async () => {
   const e = await failure(execute({ email: "ada@example.com", properties: { nope: "1" } }, ctx()), contract, FAKE_TOKEN);
-  expect(e.code).toBe("hubspot_refused");
+  expect(e.code).toBe("invalid_input");
   expect(e.message).toContain("PROPERTY_DOESNT_EXIST");
 });
 
-test("a 207 with the input in errors: hubspot_refused with its message", async () => {
+test("a 207 with the input in errors: invalid_input with its message", async () => {
   fake.script({
     path: "/crm/v3/objects/contacts/batch/upsert",
     status: 207,
     body: { status: "COMPLETE", results: [], numErrors: 1, errors: [{ status: "error", category: "VALIDATION_ERROR", message: "Contact is locked" }] },
   });
-  expect(await failure(execute({ email: "ada@example.com" }, ctx()), contract, FAKE_TOKEN)).toMatchObject({ code: "hubspot_refused", message: "Contact is locked" });
+  expect(await failure(execute({ email: "ada@example.com" }, ctx()), contract, FAKE_TOKEN)).toMatchObject({ code: "invalid_input", message: "Contact is locked" });
 });
 
-test("a 409 conflict: hubspot_refused", async () => {
+test("a 409 conflict: conflict", async () => {
   fake.script({ path: "/crm/v3/objects/contacts/batch/upsert", status: 409, body: { status: "error", category: "CONFLICT", message: "Contact already exists" } });
-  expect((await failure(execute({ email: "ada@example.com" }, ctx()), contract, FAKE_TOKEN)).code).toBe("hubspot_refused");
+  expect((await failure(execute({ email: "ada@example.com" }, ctx()), contract, FAKE_TOKEN)).code).toBe("conflict");
 });

@@ -23,31 +23,31 @@ const nodes = [
 
 for (const n of nodes)
   describe(n.name, () => {
-    test("a wrong token: hubspot_unauthorized, and the message does not carry it", async () => {
+    test("a wrong token: unauthorized, and the message does not carry it", async () => {
       const e = await failure(n.run(ctx(conn({ token: "wrong-hubspot-token" }))), n.contract, FAKE_TOKEN);
-      expect(e.code).toBe("hubspot_unauthorized");
+      expect(e.code).toBe("unauthorized");
       expect(e.message).toStartWith("Authentication credentials not found");
       expect(e.message).not.toContain("wrong-hubspot-token");
     });
 
-    test("429: hubspot_rate_limited, naming HubSpot's limit", async () => {
+    test("429: rate_limited, naming HubSpot's limit", async () => {
       fake.limit();
       const e = await failure(n.run(ctx()), n.contract, FAKE_TOKEN);
-      expect(e).toMatchObject({ code: "hubspot_rate_limited", message: "You have reached your secondly limit." });
+      expect(e).toMatchObject({ code: "rate_limited", message: "You have reached your secondly limit." });
     });
 
-    test("a 5xx: hubspot_unreachable", async () => {
+    test("a 5xx: upstream_unavailable", async () => {
       fake.script({ path: n.path, status: 502 });
-      expect((await failure(n.run(ctx()), n.contract, FAKE_TOKEN)).code).toBe("hubspot_unreachable");
+      expect((await failure(n.run(ctx()), n.contract, FAKE_TOKEN)).code).toBe("upstream_unavailable");
     });
 
-    test("a dropped connection: hubspot_unreachable", async () => {
+    test("a dropped connection: upstream_unavailable", async () => {
       fake.script({ path: n.path, drop: true, times: 2 });
-      expect((await failure(n.run(ctx()), n.contract, FAKE_TOKEN)).code).toBe("hubspot_unreachable");
+      expect((await failure(n.run(ctx()), n.contract, FAKE_TOKEN)).code).toBe("upstream_unavailable");
     });
 
-    test("nothing listening: hubspot_unreachable", async () => {
-      expect((await failure(n.run(ctx(conn({ apiBase: "http://127.0.0.1:1" }))), n.contract, FAKE_TOKEN)).code).toBe("hubspot_unreachable");
+    test("nothing listening: upstream_unavailable", async () => {
+      expect((await failure(n.run(ctx(conn({ apiBase: "http://127.0.0.1:1" }))), n.contract, FAKE_TOKEN)).code).toBe("upstream_unavailable");
     });
 
     test("no token in the connection: a configuration error, nothing sent", async () => {
@@ -56,4 +56,16 @@ for (const n of nodes)
       expect(e.code).toBeUndefined();
       expect(fake.requests).toHaveLength(0);
     });
+  });
+
+// Each refused HTTP status answers its common code (STANDARD.md).
+const REFUSED = [[400, "invalid_input"], [422, "invalid_input"], [403, "forbidden"], [404, "not_found"], [409, "conflict"], [410, "provider_rejected"]] as const;
+for (const n of nodes)
+  test(`${n.name}: each refused status answers its common code`, async () => {
+    for (const [status, code] of REFUSED) {
+      fake.reset();
+      fake.script({ path: n.path, status, body: { message: `said ${status}` }, times: 2 });
+      const e = await failure(n.run(ctx()), n.contract, FAKE_TOKEN);
+      expect([status, e.code]).toEqual([status, code]);
+    }
   });

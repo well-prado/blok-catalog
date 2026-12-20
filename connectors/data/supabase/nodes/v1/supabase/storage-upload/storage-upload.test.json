@@ -1,0 +1,8 @@
+{
+  "node": "supabase/storage-upload@1",
+  "connections": { "supabase": { "url": "http://127.0.0.1:9", "serviceKey": "fake-service-key" } },
+  "cases": [
+    { "name": "content that is not base64: invalid_input, nothing sent", "input": { "bucket": "avatars", "path": "users/42/a.png", "content": "not base64!", "encoding": "base64" }, "expect": { "error": "invalid_input" } },
+    { "name": "nothing listening: upstream_unavailable", "input": { "bucket": "avatars", "path": "users/42/note.txt", "content": "hello" }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

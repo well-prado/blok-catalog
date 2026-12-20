@@ -23,6 +23,15 @@ const TIMEOUT_MS = 10_000;
 
 const fail = (code: string, message: string) => Object.assign(new Error(message), { code });
 
+// A refused request's HTTP status as the catalog's common code (STANDARD.md).
+const refusedCode = (status: number) =>
+  status === 400 || status === 422 ? "invalid_input"
+  : status === 401 ? "unauthorized"
+  : status === 403 ? "forbidden"
+  : status === 404 ? "not_found"
+  : status === 409 || status === 412 ? "conflict"
+  : "provider_rejected";
+
 // One HubSpot API call. A failure becomes a declared code; no message carries the token.
 async function hubspot(conn: Conn, method: string, path: string, body?: unknown, maybe = ""): Promise<any> {
   let res: Response;
@@ -36,7 +45,7 @@ async function hubspot(conn: Conn, method: string, path: string, body?: unknown,
     });
     text = await res.text();
   } catch (e: any) {
-    throw fail("hubspot_unreachable", `HubSpot did not answer (${e?.code ?? e?.name})${maybe}`);
+    throw fail("upstream_unavailable", `HubSpot did not answer (${e?.code ?? e?.name})${maybe}`);
   }
   let data: any = null;
   try {
@@ -44,9 +53,9 @@ async function hubspot(conn: Conn, method: string, path: string, body?: unknown,
   } catch {}
   if (res.ok) return data;
   const said = typeof data?.message === "string" ? data.message : `HTTP ${res.status}`;
-  if (res.status === 401) throw fail("hubspot_unauthorized", said);
-  if (res.status === 404) throw fail("hubspot_not_found", said);
-  if (res.status === 429) throw fail("hubspot_rate_limited", said); // HubSpot's message names the limit hit
-  if (res.status < 500) throw fail("hubspot_refused", said);
-  throw fail("hubspot_unreachable", `${said}${maybe}`);
+  if (res.status === 401) throw fail("unauthorized", said);
+  if (res.status === 404) throw fail("not_found", said);
+  if (res.status === 429) throw fail("rate_limited", said); // HubSpot's message names the limit hit
+  if (res.status < 500) throw fail(refusedCode(res.status), said);
+  throw fail("upstream_unavailable", `${said}${maybe}`);
 }

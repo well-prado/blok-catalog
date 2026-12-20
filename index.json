@@ -1933,11 +1933,14 @@
             "hubspot.write"
           ],
           "errors": [
-            "hubspot_unauthorized",
-            "hubspot_refused",
-            "hubspot_not_found",
-            "hubspot_rate_limited",
-            "hubspot_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
           ],
           "id": "hubspot/create-deal@1",
           "input": {
@@ -1995,14 +1998,17 @@
               "provider": "hubspot"
             }
           },
-          "description": "Reads one contact by its id or by email (GET /crm/v3/objects/contacts/{id}, idProperty email). An unknown contact is hubspot_not_found. Reads only.",
+          "description": "Reads one contact by its id or by email (GET /crm/v3/objects/contacts/{id}, idProperty email). An unknown contact is not_found. Reads only.",
           "effects": [],
           "errors": [
-            "hubspot_unauthorized",
-            "hubspot_refused",
-            "hubspot_not_found",
-            "hubspot_rate_limited",
-            "hubspot_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
           ],
           "id": "hubspot/get-contact@1",
           "input": {
@@ -2076,11 +2082,14 @@
             "hubspot.write"
           ],
           "errors": [
-            "hubspot_unauthorized",
-            "hubspot_refused",
-            "hubspot_not_found",
-            "hubspot_rate_limited",
-            "hubspot_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
           ],
           "id": "hubspot/upsert-contact@1",
           "input": {
@@ -2127,7 +2136,7 @@
         }
       ],
       "path": "connectors/crm/hubspot",
-      "version": "0.1.0"
+      "version": "0.2.0"
     },
     {
       "category": "data",
@@ -2163,15 +2172,18 @@
               "provider": "firebase"
             }
           },
-          "description": "Sends a push notification through Firebase Cloud Messaging (HTTP v1 messages:send) to one device token or to a topic. FCM takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent. A token FCM no longer knows fails with firebase_not_found (UNREGISTERED): delete it. The project and OAuth access token come from the firebase connection (fields projectId, accessToken; optional apiBase).",
+          "description": "Sends a push notification through Firebase Cloud Messaging (HTTP v1 messages:send) to one device token, a topic, or a list of tokens (one request each). FCM takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent. With token, a token FCM no longer knows fails with not_found (UNREGISTERED): delete it; with tokens, each token FCM refuses is in failed with its reason, and any other failure stops the batch. The project and OAuth access token come from the firebase connection (fields projectId, accessToken; optional apiBase).",
           "effects": [
             "firebase.fcm.send"
           ],
           "errors": [
-            "firebase_not_found",
-            "firebase_refused",
-            "firebase_rate_limited",
-            "firebase_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
           ],
           "id": "firebase/fcm-send@1",
           "input": {
@@ -2186,9 +2198,23 @@
                 "required": [
                   "topic"
                 ]
+              },
+              {
+                "required": [
+                  "tokens"
+                ]
               }
             ],
             "properties": {
+              "badge": {
+                "description": "The app icon's badge count (APNs badge, Android notification_count).",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "body": {
+                "description": "The notification body (push/send@1); notification.body wins.",
+                "type": "string"
+              },
               "data": {
                 "additionalProperties": {
                   "type": "string"
@@ -2211,10 +2237,24 @@
                 },
                 "type": "object"
               },
+              "title": {
+                "description": "The notification title (push/send@1); notification.title wins.",
+                "type": "string"
+              },
               "token": {
-                "description": "A device registration token. Give token or topic, not both.",
+                "description": "A device registration token. Give one of token, topic or tokens.",
                 "minLength": 1,
                 "type": "string"
+              },
+              "tokens": {
+                "description": "Device registration tokens, one request each; the answer counts sent and lists failed.",
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 500,
+                "minItems": 1,
+                "type": "array"
               },
               "topic": {
                 "description": "A topic name, without /topics/.",
@@ -2227,9 +2267,33 @@
           "output": {
             "additionalProperties": false,
             "properties": {
+              "failed": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "reason": {
+                      "description": "FCM's errorCode, such as UNREGISTERED.",
+                      "type": "string"
+                    },
+                    "token": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "token",
+                    "reason"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
               "messageId": {
-                "description": "FCM's message name: projects/<id>/messages/<n>.",
+                "description": "FCM's message name: projects/<id>/messages/<n> (token or topic).",
                 "type": "string"
+              },
+              "sent": {
+                "description": "Messages FCM accepted (0 with maybe_sent).",
+                "type": "integer"
               },
               "status": {
                 "enum": [
@@ -2240,7 +2304,9 @@
               }
             },
             "required": [
-              "status"
+              "status",
+              "sent",
+              "failed"
             ],
             "type": "object"
           }
@@ -2254,10 +2320,13 @@
           "description": "Reads one Cloud Firestore document by its path (REST v1 documents.get on the (default) database) and answers its fields as plain JSON. The project and OAuth access token come from the firebase connection (fields projectId, accessToken; optional apiBase). It only reads.",
           "effects": [],
           "errors": [
-            "firebase_not_found",
-            "firebase_refused",
-            "firebase_rate_limited",
-            "firebase_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
           ],
           "id": "firebase/firestore-get@1",
           "input": {
@@ -2310,9 +2379,14 @@
             "firebase.firestore.write"
           ],
           "errors": [
-            "firebase_refused",
-            "firebase_rate_limited",
-            "firebase_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
           ],
           "id": "firebase/firestore-set@1",
           "input": {
@@ -2362,7 +2436,7 @@
         }
       ],
       "path": "connectors/data/firebase",
-      "version": "0.1.0"
+      "version": "0.2.0"
     },
     {
       "category": "data",
@@ -2399,11 +2473,13 @@
               "provider": "mongodb"
             }
           },
-          "description": "Finds documents in a MongoDB collection (find with filter, projection, sort and limit). The filter, projection and sort are MongoDB Extended JSON ({\"$oid\": hex} for an ObjectId, {\"$date\": ISO} for a date); the documents come back in relaxed Extended JSON. The connection string comes from the mongodb connection (fields uri and database).",
+          "description": "Finds documents in a MongoDB collection (find with filter, projection, sort and limit). The filter, projection and sort are MongoDB Extended JSON ({\"$oid\": hex} for an ObjectId, {\"$date\": ISO} for a date); the documents come back in relaxed Extended JSON. The connection string comes from the mongodb connection (fields uri and database). A refused query or document fails with invalid_input, a wrong password with unauthorized, a user without the right with forbidden, no server in time with upstream_unavailable.",
           "effects": [],
           "errors": [
-            "mongodb_refused",
-            "mongodb_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "upstream_unavailable"
           ],
           "id": "mongodb/find@1",
           "input": {
@@ -2459,14 +2535,16 @@
               "provider": "mongodb"
             }
           },
-          "description": "Inserts one document into a MongoDB collection (insertOne). The document is MongoDB Extended JSON. With idempotent true and no _id, the step key is the _id, so a replayed step inserts nothing twice and answers inserted again. Otherwise a step that has started before (a crash or timeout after it began) inserts nothing and answers status maybe_inserted. The connection string comes from the mongodb connection (fields uri and database).",
+          "description": "Inserts one document into a MongoDB collection (insertOne). The document is MongoDB Extended JSON. With idempotent true and no _id, the step key is the _id, so a replayed step inserts nothing twice and answers inserted again. Otherwise a step that has started before (a crash or timeout after it began) inserts nothing and answers status maybe_inserted. The connection string comes from the mongodb connection (fields uri and database). A duplicate unique key fails with conflict; a refused query or document fails with invalid_input, a wrong password with unauthorized, a user without the right with forbidden, no server in time with upstream_unavailable.",
           "effects": [
             "mongodb.write"
           ],
           "errors": [
-            "mongodb_duplicate_key",
-            "mongodb_refused",
-            "mongodb_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "conflict",
+            "upstream_unavailable"
           ],
           "id": "mongodb/insert-one@1",
           "input": {
@@ -2517,14 +2595,16 @@
               "provider": "mongodb"
             }
           },
-          "description": "Updates the first document a filter matches in a MongoDB collection (updateOne), or inserts one with upsert. The filter and update are MongoDB Extended JSON; the update uses operators ($set, $inc, ...). MongoDB takes no idempotency key: a step that has started before (a crash or timeout after it began) changes nothing and answers status maybe_applied. The connection string comes from the mongodb connection (fields uri and database).",
+          "description": "Updates the first document a filter matches in a MongoDB collection (updateOne), or inserts one with upsert. The filter and update are MongoDB Extended JSON; the update uses operators ($set, $inc, ...). MongoDB takes no idempotency key: a step that has started before (a crash or timeout after it began) changes nothing and answers status maybe_applied. The connection string comes from the mongodb connection (fields uri and database). A duplicate unique key fails with conflict; a refused query or document fails with invalid_input, a wrong password with unauthorized, a user without the right with forbidden, no server in time with upstream_unavailable.",
           "effects": [
             "mongodb.write"
           ],
           "errors": [
-            "mongodb_duplicate_key",
-            "mongodb_refused",
-            "mongodb_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "conflict",
+            "upstream_unavailable"
           ],
           "id": "mongodb/update-one@1",
           "input": {
@@ -2582,7 +2662,7 @@
         }
       ],
       "path": "connectors/data/mongodb",
-      "version": "0.1.0"
+      "version": "0.2.0"
     },
     {
       "category": "data",
@@ -2615,11 +2695,14 @@
               "provider": "redis"
             }
           },
-          "description": "Reads a string key from Redis (GET). A missing key answers value null. The URL comes from the redis connection (field url).",
+          "description": "Reads a string key from Redis (GET). A missing key answers found false and value null. The URL comes from the redis connection (field url). A key holding another type (a list) fails with conflict; a wrong password with unauthorized; a server that does not answer, or answers LOADING/BUSY, with upstream_unavailable.",
           "effects": [],
           "errors": [
-            "redis_refused",
-            "redis_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "conflict",
+            "upstream_unavailable"
           ],
           "id": "redis/get@1",
           "input": {
@@ -2638,6 +2721,10 @@
           "output": {
             "additionalProperties": false,
             "properties": {
+              "found": {
+                "description": "Whether the key exists.",
+                "type": "boolean"
+              },
               "value": {
                 "type": [
                   "string",
@@ -2646,6 +2733,7 @@
               }
             },
             "required": [
+              "found",
               "value"
             ],
             "type": "object"
@@ -2657,18 +2745,25 @@
               "provider": "redis"
             }
           },
-          "description": "Adds 1 to an integer key in Redis (INCR; a missing key starts at 0) and answers the new value. With ttlSeconds the key expires that many seconds after it was created (a rate-limit window); later increments keep that expiry. Redis takes no idempotency key: a step that has started before (a crash or timeout after it began) adds nothing and answers status maybe_incremented. The URL comes from the redis connection (field url).",
+          "description": "Adds by (default 1) to an integer key in Redis (INCRBY; a missing key starts at 0) and answers the new value. With ttlSeconds the key expires that many seconds after it was created (a rate-limit window); later increments keep that expiry. Redis takes no idempotency key: a step that has started before (a crash or timeout after it began) adds nothing and answers status maybe_incremented with the counter's current value. A key that is not an integer fails with conflict. The URL comes from the redis connection (field url).",
           "effects": [
             "redis.write"
           ],
           "errors": [
-            "redis_refused",
-            "redis_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "conflict",
+            "upstream_unavailable"
           ],
           "id": "redis/incr@1",
           "input": {
             "additionalProperties": false,
             "properties": {
+              "by": {
+                "description": "How much to add (negative subtracts); default 1.",
+                "type": "integer"
+              },
               "key": {
                 "minLength": 1,
                 "type": "string"
@@ -2695,11 +2790,13 @@
                 "type": "string"
               },
               "value": {
+                "description": "The new value; with maybe_incremented, the value read now.",
                 "type": "integer"
               }
             },
             "required": [
-              "status"
+              "status",
+              "value"
             ],
             "type": "object"
           }
@@ -2710,13 +2807,15 @@
               "provider": "redis"
             }
           },
-          "description": "Sets a string key in Redis (SET), with an optional expiry (EX) and only when absent (NX). A plain set is safe to repeat and runs on every start of its step; with onlyIfAbsent a step that has started before (a crash or timeout after it began) sets nothing and answers status maybe_set, since its earlier start may hold the key. The URL comes from the redis connection (field url).",
+          "description": "Sets a string key in Redis (SET), with an optional expiry (EX) and only when absent (NX). A plain set is safe to repeat and runs on every start of its step; with onlyIfAbsent a step that has started before (a crash or timeout after it began) sets nothing and answers status maybe_set, since its earlier start may hold the key. ok is true only when this call set the key. The URL comes from the redis connection (field url).",
           "effects": [
             "redis.write"
           ],
           "errors": [
-            "redis_refused",
-            "redis_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "upstream_unavailable"
           ],
           "id": "redis/set@1",
           "input": {
@@ -2736,6 +2835,7 @@
                 "type": "integer"
               },
               "value": {
+                "description": "A string; store JSON as its text.",
                 "type": "string"
               }
             },
@@ -2748,6 +2848,10 @@
           "output": {
             "additionalProperties": false,
             "properties": {
+              "ok": {
+                "description": "true when status is set.",
+                "type": "boolean"
+              },
               "status": {
                 "enum": [
                   "set",
@@ -2758,14 +2862,15 @@
               }
             },
             "required": [
-              "status"
+              "status",
+              "ok"
             ],
             "type": "object"
           }
         }
       ],
       "path": "connectors/data/redis",
-      "version": "0.1.0"
+      "version": "0.2.0"
     },
     {
       "category": "data",
@@ -2808,10 +2913,14 @@
             "supabase.write"
           ],
           "errors": [
-            "supabase_not_found",
-            "supabase_refused",
-            "supabase_rate_limited",
-            "supabase_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
           ],
           "id": "supabase/insert@1",
           "input": {
@@ -2876,10 +2985,14 @@
           "description": "Reads rows from a Supabase table through PostgREST (GET /rest/v1/<table>). Filters are PostgREST's column=op.value pairs (done=eq.false, age=gte.18, id=in.(1,2), or=(a.eq.1,b.eq.2)). The project URL and key come from the supabase connection (fields url, serviceKey). It only reads.",
           "effects": [],
           "errors": [
-            "supabase_not_found",
-            "supabase_refused",
-            "supabase_rate_limited",
-            "supabase_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
           ],
           "id": "supabase/select@1",
           "input": {
@@ -2944,10 +3057,14 @@
             "supabase.storage.write"
           ],
           "errors": [
-            "supabase_not_found",
-            "supabase_refused",
-            "supabase_rate_limited",
-            "supabase_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
           ],
           "id": "supabase/storage-upload@1",
           "input": {
@@ -3031,10 +3148,14 @@
             "supabase.write"
           ],
           "errors": [
-            "supabase_not_found",
-            "supabase_refused",
-            "supabase_rate_limited",
-            "supabase_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
           ],
           "id": "supabase/upsert@1",
           "input": {
@@ -3090,7 +3211,7 @@
         }
       ],
       "path": "connectors/data/supabase",
-      "version": "0.1.0"
+      "version": "0.2.0"
     },
     {
       "category": "dev",
@@ -3131,11 +3252,14 @@
             "github.write"
           ],
           "errors": [
-            "github_unauthorized",
-            "github_refused",
-            "github_not_found",
-            "github_rate_limited",
-            "github_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
           ],
           "id": "github/add-comment@1",
           "input": {
@@ -3202,11 +3326,14 @@
             "github.write"
           ],
           "errors": [
-            "github_unauthorized",
-            "github_refused",
-            "github_not_found",
-            "github_rate_limited",
-            "github_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
           ],
           "id": "github/create-issue@1",
           "input": {
@@ -3285,11 +3412,14 @@
             "github.dispatch"
           ],
           "errors": [
-            "github_unauthorized",
-            "github_refused",
-            "github_not_found",
-            "github_rate_limited",
-            "github_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
           ],
           "id": "github/dispatch-workflow@1",
           "input": {
@@ -3361,10 +3491,10 @@
               "provider": "github"
             }
           },
-          "description": "Checks a GitHub webhook delivery's X-Hub-Signature-256 (HMAC-SHA256 of the raw body under the webhook secret, compared in constant time) against the github connection's webhookSecret field. Throws github_bad_signature when it does not match. It needs the raw body as sent: on an http trigger, whose workflow sees the parsed body, use the trigger's own signature check instead.",
+          "description": "Checks a GitHub webhook delivery's X-Hub-Signature-256 (HMAC-SHA256 of the raw body under the webhook secret, compared in constant time) against the github connection's webhookSecret field. Throws invalid_signature when it does not match. It needs the raw body as sent: on an http trigger, whose workflow sees the parsed body, use the trigger's own signature check instead.",
           "effects": [],
           "errors": [
-            "github_bad_signature"
+            "invalid_signature"
           ],
           "id": "github/verify-webhook@1",
           "input": {
@@ -3403,7 +3533,7 @@
         }
       ],
       "path": "connectors/dev/github",
-      "version": "0.1.0"
+      "version": "0.2.0"
     },
     {
       "category": "payments",
@@ -4406,11 +4536,14 @@
             "airtable.write"
           ],
           "errors": [
-            "airtable_unauthorized",
-            "airtable_refused",
-            "airtable_not_found",
-            "airtable_rate_limited",
-            "airtable_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
           ],
           "id": "airtable/create-records@1",
           "input": {
@@ -4504,11 +4637,14 @@
           "description": "Lists one page of a table's records (GET /v0/{baseId}/{table}), optionally through a view and a filterByFormula. Pass the answer's offset back for the next page. Reads only.",
           "effects": [],
           "errors": [
-            "airtable_unauthorized",
-            "airtable_refused",
-            "airtable_not_found",
-            "airtable_rate_limited",
-            "airtable_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
           ],
           "id": "airtable/list-records@1",
           "input": {
@@ -4599,11 +4735,14 @@
             "airtable.write"
           ],
           "errors": [
-            "airtable_unauthorized",
-            "airtable_refused",
-            "airtable_not_found",
-            "airtable_rate_limited",
-            "airtable_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
           ],
           "id": "airtable/update-records@1",
           "input": {
@@ -4711,7 +4850,7 @@
         }
       ],
       "path": "connectors/productivity/airtable",
-      "version": "0.1.0"
+      "version": "0.2.0"
     },
     {
       "category": "productivity",
@@ -4745,14 +4884,17 @@
               "provider": "google"
             }
           },
-          "description": "Downloads a Google Drive file's content (Drive API v3 files.get with alt=media) as text or base64. Google Docs, Sheets and Slides have no bytes to download (google_drive_refused). The OAuth access token comes from the drive connection (field accessToken; optional apiBase).",
+          "description": "Downloads a Google Drive file's content (Drive API v3 files.get with alt=media) as text or base64. Google Docs, Sheets and Slides have no bytes to download (provider_rejected, Drive's fileNotDownloadable). The OAuth access token comes from the drive connection (field accessToken; optional apiBase).",
           "effects": [],
           "errors": [
-            "google_drive_unauthorized",
-            "google_drive_refused",
-            "google_drive_not_found",
-            "google_drive_rate_limited",
-            "google_drive_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
           ],
           "id": "google-drive/download-file@1",
           "input": {
@@ -4817,14 +4959,17 @@
               "provider": "google"
             }
           },
-          "description": "Lists Google Drive files that match a Drive search query (Drive API v3 files.list), a page at a time. The OAuth access token comes from the drive connection (field accessToken; optional apiBase). An expired token answers google_drive_unauthorized, so the app can refresh it and retry.",
+          "description": "Lists Google Drive files that match a Drive search query (Drive API v3 files.list), a page at a time. The OAuth access token comes from the drive connection (field accessToken; optional apiBase). An expired token answers unauthorized, so the app can refresh it and retry.",
           "effects": [],
           "errors": [
-            "google_drive_unauthorized",
-            "google_drive_refused",
-            "google_drive_not_found",
-            "google_drive_rate_limited",
-            "google_drive_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
           ],
           "id": "google-drive/list-files@1",
           "input": {
@@ -4910,11 +5055,15 @@
             "drive.upload"
           ],
           "errors": [
-            "google_drive_unauthorized",
-            "google_drive_refused",
-            "google_drive_not_found",
-            "google_drive_rate_limited",
-            "google_drive_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
           ],
           "id": "google-drive/upload-file@1",
           "input": {
@@ -4984,7 +5133,7 @@
         }
       ],
       "path": "connectors/productivity/google-drive",
-      "version": "0.1.0"
+      "version": "0.2.0"
     },
     {
       "category": "productivity",
@@ -5023,11 +5172,14 @@
             "sheets.append"
           ],
           "errors": [
-            "google_sheets_unauthorized",
-            "google_sheets_refused",
-            "google_sheets_not_found",
-            "google_sheets_rate_limited",
-            "google_sheets_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
           ],
           "id": "google-sheets/append-rows@1",
           "input": {
@@ -5109,14 +5261,17 @@
               "provider": "google"
             }
           },
-          "description": "Reads a range of a Google Sheet (Sheets API spreadsheets.values.get) as rows of formatted strings; with headers: true, also as records keyed by the first row. The OAuth access token comes from the sheets connection (field accessToken; optional apiBase). An expired token answers google_sheets_unauthorized, so the app can refresh it and retry.",
+          "description": "Reads a range of a Google Sheet (Sheets API spreadsheets.values.get) as rows of formatted strings; with headers: true, also as records keyed by the first row. The OAuth access token comes from the sheets connection (field accessToken; optional apiBase). An expired token answers unauthorized, so the app can refresh it and retry.",
           "effects": [],
           "errors": [
-            "google_sheets_unauthorized",
-            "google_sheets_refused",
-            "google_sheets_not_found",
-            "google_sheets_rate_limited",
-            "google_sheets_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
           ],
           "id": "google-sheets/read-rows@1",
           "input": {
@@ -5186,11 +5341,14 @@
             "sheets.update"
           ],
           "errors": [
-            "google_sheets_unauthorized",
-            "google_sheets_refused",
-            "google_sheets_not_found",
-            "google_sheets_rate_limited",
-            "google_sheets_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
           ],
           "id": "google-sheets/update-range@1",
           "input": {
@@ -5267,7 +5425,7 @@
         }
       ],
       "path": "connectors/productivity/google-sheets",
-      "version": "0.1.0"
+      "version": "0.2.0"
     },
     {
       "category": "productivity",
@@ -5306,11 +5464,14 @@
             "notion.write"
           ],
           "errors": [
-            "notion_unauthorized",
-            "notion_refused",
-            "notion_not_found",
-            "notion_rate_limited",
-            "notion_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
           ],
           "id": "notion/create-page@1",
           "input": {
@@ -5375,11 +5536,14 @@
           "description": "Lists the pages of a Notion database, one page of results at a time (POST /v1/databases/{id}/query, Notion-Version 2022-06-28). Pass nextCursor back as startCursor for the next page. Reads only.",
           "effects": [],
           "errors": [
-            "notion_unauthorized",
-            "notion_refused",
-            "notion_not_found",
-            "notion_rate_limited",
-            "notion_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
           ],
           "id": "notion/query-database@1",
           "input": {
@@ -5478,11 +5642,14 @@
             "notion.write"
           ],
           "errors": [
-            "notion_unauthorized",
-            "notion_refused",
-            "notion_not_found",
-            "notion_rate_limited",
-            "notion_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
           ],
           "id": "notion/update-page@1",
           "input": {
@@ -5531,7 +5698,7 @@
         }
       ],
       "path": "connectors/productivity/notion",
-      "version": "0.1.0"
+      "version": "0.2.0"
     },
     {
       "category": "storage",

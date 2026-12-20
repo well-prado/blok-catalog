@@ -34,8 +34,8 @@ test("a step that started before starts nothing and answers maybe_dispatched", a
   expect(fake.requests).toHaveLength(0);
 });
 
-test("an unknown workflow: github_not_found", async () => {
-  expect((await failure(execute({ ...at, workflow: "nope.yml", ref: "main" }, ctx()), contract, FAKE_TOKEN)).code).toBe("github_not_found");
+test("an unknown workflow: not_found", async () => {
+  expect((await failure(execute({ ...at, workflow: "nope.yml", ref: "main" }, ctx()), contract, FAKE_TOKEN)).code).toBe("not_found");
 });
 
 test("422s in GitHub's words: unknown ref, undeclared input, no workflow_dispatch trigger", async () => {
@@ -45,6 +45,6 @@ test("422s in GitHub's words: unknown ref, undeclared input, no workflow_dispatc
     [{ workflow: "ci.yml", ref: "main" }, "Workflow does not have 'workflow_dispatch' trigger"],
   ];
   for (const [input, message] of cases)
-    expect(await failure(execute({ ...at, ...(input as any) }, ctx()), contract, FAKE_TOKEN)).toMatchObject({ code: "github_refused", message });
+    expect(await failure(execute({ ...at, ...(input as any) }, ctx()), contract, FAKE_TOKEN)).toMatchObject({ code: "invalid_input", message });
   expect(fake.dispatches).toHaveLength(0);
 });

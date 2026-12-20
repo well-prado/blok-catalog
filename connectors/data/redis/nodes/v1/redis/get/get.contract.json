@@ -1,6 +1,7 @@
 {
   "id": "redis/get@1",
-  "description": "Reads a string key from Redis (GET). A missing key answers value null. The URL comes from the redis connection (field url).",
+  "implements": "kv/get@1",
+  "description": "Reads a string key from Redis (GET). A missing key answers found false and value null. The URL comes from the redis connection (field url). A key holding another type (a list) fails with conflict; a wrong password with unauthorized; a server that does not answer, or answers LOADING/BUSY, with upstream_unavailable.",
   "input": {
     "type": "object",
     "properties": {
@@ -12,13 +13,14 @@
   "output": {
     "type": "object",
     "properties": {
+      "found": { "type": "boolean", "description": "Whether the key exists." },
       "value": { "type": ["string", "null"] }
     },
-    "required": ["value"],
+    "required": ["found", "value"],
     "additionalProperties": false
   },
-  "errors": ["redis_refused", "redis_unreachable"],
-  "retryable": ["redis_unreachable"],
+  "errors": ["invalid_input", "unauthorized", "forbidden", "conflict", "upstream_unavailable"],
+  "retryable": ["upstream_unavailable"],
   "effects": [],
   "connections": { "redis": { "provider": "redis" } }
 }

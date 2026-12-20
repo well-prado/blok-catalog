@@ -1,0 +1,17 @@
+{
+  "node": "mongodb/insert-one@1",
+  "cases": [
+    {
+      "name": "a document that is not valid Extended JSON: invalid_input, nothing sent",
+      "input": { "collection": "notes", "document": { "_id": { "$oid": "not-hex" } } },
+      "connections": { "mongodb": { "uri": "mongodb://127.0.0.1:9/?serverSelectionTimeoutMS=300", "database": "app" } },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "no server in time: upstream_unavailable",
+      "input": { "collection": "notes", "document": { "text": "hi" }, "idempotent": true },
+      "connections": { "mongodb": { "uri": "mongodb://127.0.0.1:9/?serverSelectionTimeoutMS=300", "database": "app" } },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

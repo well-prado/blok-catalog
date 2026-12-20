@@ -1,6 +1,6 @@
 {
   "name": "redis",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "category": "data",
   "description": "Get, set and increment keys in Redis (or Valkey) with Bun's built-in client.",
   "keywords": ["redis", "valkey", "cache", "key-value", "counter", "rate-limit", "lock", "ttl", "kv"],

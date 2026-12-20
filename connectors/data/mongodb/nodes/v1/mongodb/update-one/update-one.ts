@@ -16,6 +16,6 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
     const out: Output = { status: "applied", matched: r.matchedCount, modified: r.modifiedCount };
     return r.upsertedId == null ? out : { ...out, upsertedId: EJSON.serialize(r.upsertedId) };
   } catch (e) {
-    throw failure(e);
+    throw failure(e, ctx);
   }
 }
