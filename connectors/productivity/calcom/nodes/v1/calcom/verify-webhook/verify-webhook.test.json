@@ -1,0 +1,71 @@
+{
+  "node": "calcom/verify-webhook@1",
+  "connections": {
+    "calcom": {
+      "apiKey": "cal_test_fakekey",
+      "webhookSecret": "fake-calcom-webhook-secret"
+    }
+  },
+  "cases": [
+    {
+      "name": "a signature over the raw body verifies and answers the event",
+      "input": {
+        "payload": "{\"triggerEvent\":\"BOOKING_CREATED\",\"createdAt\":\"2026-12-20T12:00:00.000Z\",\"payload\":{\"uid\":\"uid-1\",\"title\":\"Meeting 1\"}}",
+        "signature": "9e44b283f19ec54a725d03cfc3444125273bef7859809096d3a431154ef0f62b"
+      },
+      "expect": {
+        "output": {
+          "valid": true,
+          "event": "BOOKING_CREATED",
+          "createdAt": "2026-12-20T12:00:00.000Z",
+          "payload": {
+            "uid": "uid-1",
+            "title": "Meeting 1"
+          }
+        }
+      }
+    },
+    {
+      "name": "a changed body does not verify",
+      "input": {
+        "payload": "{\"triggerEvent\":\"BOOKING_CREATED\",\"createdAt\":\"2026-12-20T12:00:00.000Z\",\"payload\":{\"uid\":\"uid-1\",\"title\":\"Meeting 2\"}}",
+        "signature": "9e44b283f19ec54a725d03cfc3444125273bef7859809096d3a431154ef0f62b"
+      },
+      "expect": {
+        "output": {
+          "valid": false
+        }
+      }
+    },
+    {
+      "name": "another secret does not verify",
+      "input": {
+        "payload": "{\"triggerEvent\":\"BOOKING_CREATED\",\"createdAt\":\"2026-12-20T12:00:00.000Z\",\"payload\":{\"uid\":\"uid-1\",\"title\":\"Meeting 1\"}}",
+        "signature": "9e44b283f19ec54a725d03cfc3444125273bef7859809096d3a431154ef0f62b"
+      },
+      "connections": {
+        "calcom": {
+          "apiKey": "cal_test_fakekey",
+          "webhookSecret": "another-secret"
+        }
+      },
+      "expect": {
+        "output": {
+          "valid": false
+        }
+      }
+    },
+    {
+      "name": "no signature does not verify",
+      "input": {
+        "payload": "{\"triggerEvent\":\"BOOKING_CREATED\",\"createdAt\":\"2026-12-20T12:00:00.000Z\",\"payload\":{\"uid\":\"uid-1\",\"title\":\"Meeting 1\"}}",
+        "signature": null
+      },
+      "expect": {
+        "output": {
+          "valid": false
+        }
+      }
+    }
+  ]
+}

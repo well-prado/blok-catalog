@@ -1,0 +1,21 @@
+{
+  "node": "msgraph/send-mail@1",
+  "connections": { "msgraph": { "accessToken": "fake-delegated-token", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    {
+      "name": "no html and no text is refused before calling",
+      "input": { "from": "ana@contoso.com", "to": ["bia@example.com"], "subject": "Hello" },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "an address that is not one is refused before calling",
+      "input": { "from": "ana@contoso.com", "to": ["not-an-address"], "subject": "Hello", "text": "Hi" },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "Graph unreachable: upstream_unavailable",
+      "input": { "from": "Ana <ana@contoso.com>", "to": ["bia@example.com"], "subject": "Hello", "text": "Hi" },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

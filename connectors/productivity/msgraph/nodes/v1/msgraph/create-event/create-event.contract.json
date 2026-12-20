@@ -1,0 +1,207 @@
+{
+  "id": "msgraph/create-event@1",
+  "description": "Creates an Outlook calendar event through Microsoft Graph (POST /v1.0/users/{user}/events, or /me/events with a delegated token), optionally as a Teams online meeting. ctx.stepKey goes as the event's transactionId, which Graph uses to avoid a second event when a client retries the same create, so a retried or replayed step answers the event already made. The Prefer outlook.timezone header asks for the answer's times in timeZone. The token comes from the msgraph connection: accessToken, or tenantId, clientId and clientSecret (client credentials); optional apiBase and authBase.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "user": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The mailbox: a user id or userPrincipalName (ana@contoso.com). Absent: /me, which needs a delegated accessToken."
+      },
+      "subject": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 255
+      },
+      "body": {
+        "type": "string",
+        "maxLength": 100000
+      },
+      "bodyType": {
+        "type": "string",
+        "enum": [
+          "html",
+          "text"
+        ],
+        "default": "html"
+      },
+      "start": {
+        "type": "object",
+        "properties": {
+          "dateTime": {
+            "type": "string",
+            "minLength": 16,
+            "description": "Local time without offset, e.g. 2026-12-21T10:00:00."
+          },
+          "timeZone": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Windows or IANA zone, e.g. America/Sao_Paulo or UTC."
+          }
+        },
+        "required": [
+          "dateTime",
+          "timeZone"
+        ],
+        "additionalProperties": false
+      },
+      "end": {
+        "type": "object",
+        "properties": {
+          "dateTime": {
+            "type": "string",
+            "minLength": 16
+          },
+          "timeZone": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "dateTime",
+          "timeZone"
+        ],
+        "additionalProperties": false
+      },
+      "location": {
+        "type": "string",
+        "maxLength": 255
+      },
+      "attendees": {
+        "type": "array",
+        "maxItems": 500,
+        "items": {
+          "type": "object",
+          "properties": {
+            "email": {
+              "type": "string",
+              "minLength": 3
+            },
+            "name": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "required",
+                "optional",
+                "resource"
+              ],
+              "default": "required"
+            }
+          },
+          "required": [
+            "email"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "onlineMeeting": {
+        "type": "boolean",
+        "default": false,
+        "description": "Make it a Teams meeting (onlineMeetingProvider teamsForBusiness)."
+      },
+      "timeZone": {
+        "type": "string",
+        "description": "The zone of the answer's start and end (Prefer: outlook.timezone). Default UTC."
+      }
+    },
+    "required": [
+      "subject",
+      "start",
+      "end"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created"
+        ]
+      },
+      "eventId": {
+        "type": "string"
+      },
+      "iCalUId": {
+        "type": "string"
+      },
+      "webLink": {
+        "type": "string"
+      },
+      "start": {
+        "type": "object",
+        "properties": {
+          "dateTime": {
+            "type": "string"
+          },
+          "timeZone": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "dateTime",
+          "timeZone"
+        ],
+        "additionalProperties": false
+      },
+      "end": {
+        "type": "object",
+        "properties": {
+          "dateTime": {
+            "type": "string"
+          },
+          "timeZone": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "dateTime",
+          "timeZone"
+        ],
+        "additionalProperties": false
+      },
+      "onlineMeetingUrl": {
+        "type": "string",
+        "description": "The Teams join link, when onlineMeeting."
+      }
+    },
+    "required": [
+      "status",
+      "eventId"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "msgraph.write"
+  ],
+  "connections": {
+    "msgraph": {
+      "provider": "microsoft"
+    }
+  },
+  "uses": {
+    "modules": [
+      "msgraph/lib@1"
+    ]
+  }
+}

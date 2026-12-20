@@ -4716,6 +4716,643 @@
     {
       "category": "productivity",
       "connections": {
+        "calcom": {
+          "fields": {
+            "apiBase": "Optional. Default https://api.cal.com (a self-hosted Cal.com's API v2 URL otherwise).",
+            "apiKey": "A Cal.com API key, cal_live_... or cal_test_... (secret). For list-bookings.",
+            "webhookSecret": "The secret set on the Cal.com webhook (secret). For verify-webhook."
+          },
+          "provider": "calcom"
+        }
+      },
+      "dependencies": {},
+      "description": "List Cal.com bookings through the API v2 and verify Cal.com webhooks (X-Cal-Signature-256).",
+      "keywords": [
+        "calcom",
+        "cal.com",
+        "cal",
+        "booking",
+        "bookings",
+        "scheduling",
+        "calendar",
+        "agenda",
+        "meeting",
+        "webhook",
+        "appointment"
+      ],
+      "name": "calcom",
+      "nodes": [
+        {
+          "connections": {
+            "calcom": {
+              "provider": "calcom"
+            }
+          },
+          "description": "Lists Cal.com bookings (API v2 GET /v2/bookings, cal-api-version 2024-08-13), filtered by status, attendee email, event type and a time window, one page at a time (take and skip; nextSkip says where the next page starts). Reads only. The API key comes from the calcom connection (field apiKey; optional apiBase).",
+          "effects": [
+            "calcom.read"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "calcom/list-bookings@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "afterStart": {
+                "description": "ISO 8601: only bookings that start after it.",
+                "minLength": 10,
+                "type": "string"
+              },
+              "attendeeEmail": {
+                "minLength": 3,
+                "type": "string"
+              },
+              "beforeEnd": {
+                "description": "ISO 8601: only bookings that end before it.",
+                "minLength": 10,
+                "type": "string"
+              },
+              "eventTypeId": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "skip": {
+                "default": 0,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "sortStart": {
+                "enum": [
+                  "asc",
+                  "desc"
+                ],
+                "type": "string"
+              },
+              "status": {
+                "items": {
+                  "enum": [
+                    "upcoming",
+                    "recurring",
+                    "past",
+                    "cancelled",
+                    "unconfirmed"
+                  ],
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array",
+                "uniqueItems": true
+              },
+              "take": {
+                "default": 100,
+                "maximum": 250,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "bookings": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "attendees": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "email": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "timeZone": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "email"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "duration": {
+                      "type": "integer"
+                    },
+                    "end": {
+                      "type": "string"
+                    },
+                    "eventTypeId": {
+                      "type": "integer"
+                    },
+                    "hosts": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "email": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "email"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "id": {
+                      "type": "integer"
+                    },
+                    "location": {
+                      "type": "string"
+                    },
+                    "meetingUrl": {
+                      "type": "string"
+                    },
+                    "start": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Cal.com's status: accepted, cancelled, rejected or pending.",
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "uid": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "uid",
+                    "title",
+                    "status",
+                    "start",
+                    "end",
+                    "attendees",
+                    "hosts"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "hasNextPage": {
+                "type": "boolean"
+              },
+              "nextSkip": {
+                "description": "The skip of the next page, when there is one.",
+                "type": "integer"
+              },
+              "totalItems": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "bookings",
+              "totalItems",
+              "hasNextPage"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "calcom": {
+              "provider": "calcom"
+            }
+          },
+          "description": "Checks that a Cal.com webhook really comes from Cal.com: the X-Cal-Signature-256 header must be the hex HMAC-SHA256 of the raw body, keyed by the webhook's secret (the calcom connection's webhookSecret), compared in constant time. payload is the body exactly as it arrived; a re-serialized JSON object will not match. Answers valid false (and nothing else) when it does not verify; when it does, the event (triggerEvent, e.g. BOOKING_CREATED) and its payload object. Changes nothing.",
+          "effects": [],
+          "errors": [],
+          "id": "calcom/verify-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "payload": {
+                "description": "The webhook's raw body, byte for byte as it arrived (UTF-8).",
+                "type": "string"
+              },
+              "signature": {
+                "description": "The X-Cal-Signature-256 header: 64 hex digits.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "payload",
+              "signature"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "createdAt": {
+                "type": "string"
+              },
+              "event": {
+                "description": "Cal.com's triggerEvent: BOOKING_CREATED, BOOKING_CANCELLED, BOOKING_RESCHEDULED, MEETING_ENDED, ...",
+                "type": "string"
+              },
+              "payload": {
+                "description": "The body's payload object, as Cal.com sent it (the booking, for booking events)."
+              },
+              "valid": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "valid"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/productivity/calcom",
+      "version": "0.1.0"
+    },
+    {
+      "category": "productivity",
+      "connections": {
+        "calendar": {
+          "fields": {
+            "accessToken": "A Google OAuth 2.0 access token with a Calendar scope, e.g. calendar.events (secret). The app mints and refreshes it.",
+            "apiBase": "Optional. Default https://www.googleapis.com."
+          },
+          "provider": "google"
+        }
+      },
+      "dependencies": {},
+      "description": "Create Google Calendar events (with an optional Google Meet link) and ask when calendars are busy, through the Calendar API v3, with an OAuth access token the app obtains.",
+      "keywords": [
+        "google",
+        "calendar",
+        "google-calendar",
+        "agenda",
+        "event",
+        "meeting",
+        "meet",
+        "schedule",
+        "freebusy",
+        "availability"
+      ],
+      "name": "google-calendar",
+      "nodes": [
+        {
+          "connections": {
+            "calendar": {
+              "provider": "google"
+            }
+          },
+          "description": "Creates a Google Calendar event (Calendar API v3 events.insert), optionally with a Google Meet link (conferenceData.createRequest, conferenceDataVersion=1). The event id is derived from ctx.stepKey (sha256 hex, a valid base32hex id), so a retried or replayed step that reaches Google again gets 409 and the node reads and answers the event it already made (status existing) instead of making a second one; the Meet requestId is the stepKey too. The OAuth access token comes from the calendar connection (field accessToken; optional apiBase).",
+          "effects": [
+            "google-calendar.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "google-calendar/create-event@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "attendees": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "displayName": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "minLength": 3,
+                      "type": "string"
+                    },
+                    "optional": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "email"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 100,
+                "type": "array"
+              },
+              "calendarId": {
+                "default": "primary",
+                "description": "A calendar id (an email address for a user's calendar) or primary.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "description": {
+                "maxLength": 8192,
+                "type": "string"
+              },
+              "end": {
+                "additionalProperties": false,
+                "description": "Either dateTime (RFC 3339, e.g. 2026-12-21T10:00:00-03:00) for a timed event, or date (YYYY-MM-DD) for an all-day one; start and end use the same kind.",
+                "properties": {
+                  "date": {
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                    "type": "string"
+                  },
+                  "dateTime": {
+                    "minLength": 10,
+                    "type": "string"
+                  },
+                  "timeZone": {
+                    "description": "An IANA zone, e.g. America/Sao_Paulo.",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "location": {
+                "maxLength": 1024,
+                "type": "string"
+              },
+              "meet": {
+                "default": false,
+                "description": "Ask Google to attach a Google Meet link.",
+                "type": "boolean"
+              },
+              "sendUpdates": {
+                "description": "Who Google emails an invitation to. Google's default: none.",
+                "enum": [
+                  "all",
+                  "externalOnly",
+                  "none"
+                ],
+                "type": "string"
+              },
+              "start": {
+                "additionalProperties": false,
+                "description": "Either dateTime (RFC 3339, e.g. 2026-12-21T10:00:00-03:00) for a timed event, or date (YYYY-MM-DD) for an all-day one; start and end use the same kind.",
+                "properties": {
+                  "date": {
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                    "type": "string"
+                  },
+                  "dateTime": {
+                    "minLength": 10,
+                    "type": "string"
+                  },
+                  "timeZone": {
+                    "description": "An IANA zone, e.g. America/Sao_Paulo.",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "summary": {
+                "maxLength": 1024,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "summary",
+              "start",
+              "end"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "end": {
+                "additionalProperties": false,
+                "properties": {
+                  "date": {
+                    "type": "string"
+                  },
+                  "dateTime": {
+                    "type": "string"
+                  },
+                  "timeZone": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "eventId": {
+                "type": "string"
+              },
+              "eventStatus": {
+                "description": "Google's status: confirmed, tentative or cancelled.",
+                "type": "string"
+              },
+              "htmlLink": {
+                "type": "string"
+              },
+              "iCalUID": {
+                "type": "string"
+              },
+              "meetStatus": {
+                "description": "Google makes the Meet link asynchronously: pending means read the event later.",
+                "enum": [
+                  "pending",
+                  "success",
+                  "failure"
+                ],
+                "type": "string"
+              },
+              "meetUrl": {
+                "description": "The Google Meet link, once Google made it.",
+                "type": "string"
+              },
+              "start": {
+                "additionalProperties": false,
+                "properties": {
+                  "date": {
+                    "type": "string"
+                  },
+                  "dateTime": {
+                    "type": "string"
+                  },
+                  "timeZone": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "status": {
+                "description": "existing: a step that ran before had already made this event.",
+                "enum": [
+                  "created",
+                  "existing"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "eventId",
+              "eventStatus"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "calendar": {
+              "provider": "google"
+            }
+          },
+          "description": "Asks Google Calendar when calendars are busy between timeMin and timeMax (Calendar API v3 freebusy.query). Answers, for each calendar, its busy intervals and the errors Google gave for it (a calendar the token cannot see answers notFound there, not as a node error). Reads only. The OAuth access token comes from the calendar connection (field accessToken; optional apiBase).",
+          "effects": [
+            "google-calendar.read"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "google-calendar/freebusy@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "calendarIds": {
+                "description": "Calendar ids (emails) or primary.",
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "minItems": 1,
+                "type": "array"
+              },
+              "timeMax": {
+                "minLength": 10,
+                "type": "string"
+              },
+              "timeMin": {
+                "description": "RFC 3339, e.g. 2026-12-21T08:00:00-03:00.",
+                "minLength": 10,
+                "type": "string"
+              },
+              "timeZone": {
+                "description": "The zone of the answer's times. Default UTC.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "timeMin",
+              "timeMax",
+              "calendarIds"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "calendars": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "busy": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "end": {
+                            "type": "string"
+                          },
+                          "start": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "start",
+                          "end"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "domain": {
+                            "type": "string"
+                          },
+                          "reason": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "reason"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "busy",
+                    "errors"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "timeMax": {
+                "type": "string"
+              },
+              "timeMin": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "timeMin",
+              "timeMax",
+              "calendars"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/productivity/google-calendar",
+      "version": "0.1.0"
+    },
+    {
+      "category": "productivity",
+      "connections": {
         "drive": {
           "fields": {
             "accessToken": "A Google OAuth 2.0 access token with a Drive scope, e.g. drive.file (secret). The app mints and refreshes it.",
@@ -5267,6 +5904,388 @@
         }
       ],
       "path": "connectors/productivity/google-sheets",
+      "version": "0.1.0"
+    },
+    {
+      "category": "productivity",
+      "connections": {
+        "msgraph": {
+          "fields": {
+            "accessToken": "Optional. A Graph access token the app obtained (delegated, for /me; or app-only) (secret). When absent, the node mints one from tenantId, clientId and clientSecret.",
+            "apiBase": "Optional. Default https://graph.microsoft.com.",
+            "authBase": "Optional. The identity platform; default https://login.microsoftonline.com.",
+            "clientId": "The app registration's application (client) id. For client credentials.",
+            "clientSecret": "The app registration's client secret (secret). For client credentials; the app needs the application permissions Calendars.ReadWrite and Mail.Send, admin-consented.",
+            "tenantId": "The Entra ID (Azure AD) tenant: its id or domain, e.g. contoso.onmicrosoft.com. For client credentials."
+          },
+          "provider": "microsoft"
+        }
+      },
+      "dependencies": {},
+      "description": "Create Outlook calendar events (Teams meetings too) and send email from a Microsoft 365 mailbox through Microsoft Graph, with a delegated access token or the app's client credentials.",
+      "keywords": [
+        "microsoft",
+        "graph",
+        "msgraph",
+        "outlook",
+        "office365",
+        "microsoft365",
+        "calendar",
+        "agenda",
+        "event",
+        "teams",
+        "email",
+        "mail",
+        "send"
+      ],
+      "name": "msgraph",
+      "nodes": [
+        {
+          "connections": {
+            "msgraph": {
+              "provider": "microsoft"
+            }
+          },
+          "description": "Creates an Outlook calendar event through Microsoft Graph (POST /v1.0/users/{user}/events, or /me/events with a delegated token), optionally as a Teams online meeting. ctx.stepKey goes as the event's transactionId, which Graph uses to avoid a second event when a client retries the same create, so a retried or replayed step answers the event already made. The Prefer outlook.timezone header asks for the answer's times in timeZone. The token comes from the msgraph connection: accessToken, or tenantId, clientId and clientSecret (client credentials); optional apiBase and authBase.",
+          "effects": [
+            "msgraph.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "msgraph/create-event@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "attendees": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "email": {
+                      "minLength": 3,
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "default": "required",
+                      "enum": [
+                        "required",
+                        "optional",
+                        "resource"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "email"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 500,
+                "type": "array"
+              },
+              "body": {
+                "maxLength": 100000,
+                "type": "string"
+              },
+              "bodyType": {
+                "default": "html",
+                "enum": [
+                  "html",
+                  "text"
+                ],
+                "type": "string"
+              },
+              "end": {
+                "additionalProperties": false,
+                "properties": {
+                  "dateTime": {
+                    "minLength": 16,
+                    "type": "string"
+                  },
+                  "timeZone": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "dateTime",
+                  "timeZone"
+                ],
+                "type": "object"
+              },
+              "location": {
+                "maxLength": 255,
+                "type": "string"
+              },
+              "onlineMeeting": {
+                "default": false,
+                "description": "Make it a Teams meeting (onlineMeetingProvider teamsForBusiness).",
+                "type": "boolean"
+              },
+              "start": {
+                "additionalProperties": false,
+                "properties": {
+                  "dateTime": {
+                    "description": "Local time without offset, e.g. 2026-12-21T10:00:00.",
+                    "minLength": 16,
+                    "type": "string"
+                  },
+                  "timeZone": {
+                    "description": "Windows or IANA zone, e.g. America/Sao_Paulo or UTC.",
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "dateTime",
+                  "timeZone"
+                ],
+                "type": "object"
+              },
+              "subject": {
+                "maxLength": 255,
+                "minLength": 1,
+                "type": "string"
+              },
+              "timeZone": {
+                "description": "The zone of the answer's start and end (Prefer: outlook.timezone). Default UTC.",
+                "type": "string"
+              },
+              "user": {
+                "description": "The mailbox: a user id or userPrincipalName (ana@contoso.com). Absent: /me, which needs a delegated accessToken.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "subject",
+              "start",
+              "end"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "end": {
+                "additionalProperties": false,
+                "properties": {
+                  "dateTime": {
+                    "type": "string"
+                  },
+                  "timeZone": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "dateTime",
+                  "timeZone"
+                ],
+                "type": "object"
+              },
+              "eventId": {
+                "type": "string"
+              },
+              "iCalUId": {
+                "type": "string"
+              },
+              "onlineMeetingUrl": {
+                "description": "The Teams join link, when onlineMeeting.",
+                "type": "string"
+              },
+              "start": {
+                "additionalProperties": false,
+                "properties": {
+                  "dateTime": {
+                    "type": "string"
+                  },
+                  "timeZone": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "dateTime",
+                  "timeZone"
+                ],
+                "type": "object"
+              },
+              "status": {
+                "enum": [
+                  "created"
+                ],
+                "type": "string"
+              },
+              "webLink": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "eventId"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "msgraph": {
+              "provider": "microsoft"
+            }
+          },
+          "description": "Sends an email from a Microsoft 365 / Outlook mailbox through Microsoft Graph (POST /v1.0/users/{from}/sendMail, answered 202 with no body). Graph gives no message id and takes no idempotency key: the node makes its own id (ctx.stepKey, or a random UUID outside a run), sends it in the X-Blok-Message-Id header of the message so it can be found in Sent Items, and answers it as id. A step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent. The token comes from the msgraph connection: accessToken, or tenantId, clientId and clientSecret (client credentials, application permission Mail.Send); optional apiBase and authBase.",
+          "effects": [
+            "msgraph.send"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "msgraph/send-mail@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "attachments": {
+                "description": "Inline file attachments; Graph takes at most about 3 MB of files in one sendMail (4,000,000 base64 characters together).",
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "contentBase64": {
+                      "maxLength": 4000000,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "contentType": {
+                      "type": "string"
+                    },
+                    "filename": {
+                      "minLength": 1,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "filename",
+                    "contentBase64"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 20,
+                "type": "array"
+              },
+              "bcc": {
+                "items": {
+                  "minLength": 3,
+                  "type": "string"
+                },
+                "maxItems": 100,
+                "type": "array"
+              },
+              "cc": {
+                "items": {
+                  "minLength": 3,
+                  "type": "string"
+                },
+                "maxItems": 100,
+                "type": "array"
+              },
+              "from": {
+                "description": "The mailbox that sends: ana@contoso.com or \"Ana <ana@contoso.com>\" (its user id or userPrincipalName).",
+                "minLength": 3,
+                "type": "string"
+              },
+              "html": {
+                "type": "string"
+              },
+              "replyTo": {
+                "minLength": 3,
+                "type": "string"
+              },
+              "saveToSentItems": {
+                "default": true,
+                "type": "boolean"
+              },
+              "subject": {
+                "maxLength": 998,
+                "minLength": 1,
+                "type": "string"
+              },
+              "tags": {
+                "description": "Set as the message's Outlook categories.",
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 20,
+                "type": "array"
+              },
+              "text": {
+                "description": "Plain text body, used when there is no html; give html, text or both.",
+                "type": "string"
+              },
+              "to": {
+                "description": "Addresses: x@y.com or \"Name <x@y.com>\".",
+                "items": {
+                  "minLength": 3,
+                  "type": "string"
+                },
+                "maxItems": 100,
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "subject"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "description": "The node's id for this email (ctx.stepKey, or a UUID outside a run): Graph gives none. Also in the message's X-Blok-Message-Id header.",
+                "type": "string"
+              },
+              "provider": {
+                "const": "msgraph",
+                "type": "string"
+              },
+              "status": {
+                "description": "sent: Graph accepted it (202). maybe_sent: the step had started before, so nothing was sent this time.",
+                "enum": [
+                  "sent",
+                  "maybe_sent"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "provider",
+              "status"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/productivity/msgraph",
       "version": "0.1.0"
     },
     {

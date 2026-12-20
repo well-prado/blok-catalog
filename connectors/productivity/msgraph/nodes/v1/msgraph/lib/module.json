@@ -1,0 +1,4 @@
+{
+  "id": "msgraph/lib@1",
+  "description": "The msgraph nodes' shared HTTP client: auth, timeout, error codes."
+}

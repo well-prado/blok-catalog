@@ -1,0 +1,213 @@
+{
+  "id": "google-calendar/create-event@1",
+  "description": "Creates a Google Calendar event (Calendar API v3 events.insert), optionally with a Google Meet link (conferenceData.createRequest, conferenceDataVersion=1). The event id is derived from ctx.stepKey (sha256 hex, a valid base32hex id), so a retried or replayed step that reaches Google again gets 409 and the node reads and answers the event it already made (status existing) instead of making a second one; the Meet requestId is the stepKey too. The OAuth access token comes from the calendar connection (field accessToken; optional apiBase).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "calendarId": {
+        "type": "string",
+        "minLength": 1,
+        "default": "primary",
+        "description": "A calendar id (an email address for a user's calendar) or primary."
+      },
+      "summary": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1024
+      },
+      "description": {
+        "type": "string",
+        "maxLength": 8192
+      },
+      "location": {
+        "type": "string",
+        "maxLength": 1024
+      },
+      "start": {
+        "type": "object",
+        "description": "Either dateTime (RFC 3339, e.g. 2026-12-21T10:00:00-03:00) for a timed event, or date (YYYY-MM-DD) for an all-day one; start and end use the same kind.",
+        "properties": {
+          "dateTime": {
+            "type": "string",
+            "minLength": 10
+          },
+          "date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "timeZone": {
+            "type": "string",
+            "description": "An IANA zone, e.g. America/Sao_Paulo."
+          }
+        },
+        "additionalProperties": false
+      },
+      "end": {
+        "type": "object",
+        "description": "Either dateTime (RFC 3339, e.g. 2026-12-21T10:00:00-03:00) for a timed event, or date (YYYY-MM-DD) for an all-day one; start and end use the same kind.",
+        "properties": {
+          "dateTime": {
+            "type": "string",
+            "minLength": 10
+          },
+          "date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "timeZone": {
+            "type": "string",
+            "description": "An IANA zone, e.g. America/Sao_Paulo."
+          }
+        },
+        "additionalProperties": false
+      },
+      "attendees": {
+        "type": "array",
+        "maxItems": 100,
+        "items": {
+          "type": "object",
+          "properties": {
+            "email": {
+              "type": "string",
+              "minLength": 3
+            },
+            "displayName": {
+              "type": "string"
+            },
+            "optional": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "email"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "meet": {
+        "type": "boolean",
+        "default": false,
+        "description": "Ask Google to attach a Google Meet link."
+      },
+      "sendUpdates": {
+        "type": "string",
+        "enum": [
+          "all",
+          "externalOnly",
+          "none"
+        ],
+        "description": "Who Google emails an invitation to. Google's default: none."
+      }
+    },
+    "required": [
+      "summary",
+      "start",
+      "end"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "existing"
+        ],
+        "description": "existing: a step that ran before had already made this event."
+      },
+      "eventId": {
+        "type": "string"
+      },
+      "eventStatus": {
+        "type": "string",
+        "description": "Google's status: confirmed, tentative or cancelled."
+      },
+      "htmlLink": {
+        "type": "string"
+      },
+      "iCalUID": {
+        "type": "string"
+      },
+      "start": {
+        "type": "object",
+        "properties": {
+          "dateTime": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "timeZone": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "end": {
+        "type": "object",
+        "properties": {
+          "dateTime": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "timeZone": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "meetUrl": {
+        "type": "string",
+        "description": "The Google Meet link, once Google made it."
+      },
+      "meetStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "success",
+          "failure"
+        ],
+        "description": "Google makes the Meet link asynchronously: pending means read the event later."
+      }
+    },
+    "required": [
+      "status",
+      "eventId",
+      "eventStatus"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "google-calendar.write"
+  ],
+  "connections": {
+    "calendar": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "google-calendar/lib@1"
+    ]
+  }
+}

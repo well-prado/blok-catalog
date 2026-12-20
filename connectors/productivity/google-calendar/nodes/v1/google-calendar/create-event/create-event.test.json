@@ -1,0 +1,21 @@
+{
+  "node": "google-calendar/create-event@1",
+  "connections": { "calendar": { "accessToken": "ya29.fake-calendar-token", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    {
+      "name": "start and end of different kinds are refused before calling",
+      "input": { "summary": "Kickoff", "start": { "dateTime": "2026-12-21T10:00:00-03:00" }, "end": { "date": "2026-12-22" } },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "start with both dateTime and date is refused",
+      "input": { "summary": "Kickoff", "start": { "dateTime": "2026-12-21T10:00:00-03:00", "date": "2026-12-21" }, "end": { "dateTime": "2026-12-21T11:00:00-03:00" } },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "Google unreachable: upstream_unavailable",
+      "input": { "summary": "Kickoff", "start": { "dateTime": "2026-12-21T10:00:00-03:00" }, "end": { "dateTime": "2026-12-21T11:00:00-03:00" }, "meet": true },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}
