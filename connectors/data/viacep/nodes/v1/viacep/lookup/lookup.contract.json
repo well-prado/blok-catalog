@@ -1,0 +1,33 @@
+{
+  "id": "viacep/lookup@1",
+  "description": "Looks up a Brazilian postal code (CEP) on ViaCEP (GET /ws/{cep}/json/): street, complement, neighborhood, city, state and the city's IBGE code, DDD and region. The CEP is checked locally (8 digits, a hyphen allowed) before any request; ViaCEP's {\"erro\": true} answer is not_found. Public API, no key: the optional viacep connection only sets apiBase.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "cep": { "type": "string", "description": "8 digits, with or without the hyphen: 01001000 or 01001-000." }
+    },
+    "required": ["cep"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "cep": { "type": "string", "description": "8 digits, no hyphen." },
+      "street": { "type": ["string", "null"], "description": "Logradouro; null for a CEP that covers a whole city." },
+      "complement": { "type": ["string", "null"] },
+      "neighborhood": { "type": ["string", "null"] },
+      "city": { "type": "string", "description": "Localidade." },
+      "state": { "type": "string", "description": "UF, two letters." },
+      "stateName": { "type": ["string", "null"], "description": "The state's full name, when ViaCEP gives it." },
+      "region": { "type": ["string", "null"], "description": "Norte, Nordeste, Centro-Oeste, Sudeste or Sul, when ViaCEP gives it." },
+      "ibgeCode": { "type": ["string", "null"], "description": "The city's IBGE code." },
+      "ddd": { "type": ["string", "null"], "description": "The area code." }
+    },
+    "required": ["cep", "street", "complement", "neighborhood", "city", "state", "stateName", "region", "ibgeCode", "ddd"],
+    "additionalProperties": false
+  },
+  "errors": ["invalid_input", "not_found", "rate_limited", "upstream_unavailable"],
+  "retryable": ["rate_limited", "upstream_unavailable"],
+  "effects": [],
+  "connections": { "viacep": { "provider": "viacep" } }
+}

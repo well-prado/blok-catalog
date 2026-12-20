@@ -1,0 +1,17 @@
+{
+  "name": "viacep",
+  "version": "0.1.0",
+  "category": "data",
+  "description": "Brazilian postal code (CEP) lookup on ViaCEP: street, neighborhood, city, state, IBGE code and DDD. No key needed.",
+  "keywords": ["viacep", "cep", "brazil", "brasil", "address", "endereco", "zipcode", "postal", "ibge"],
+  "nodes": ["viacep/lookup@1"],
+  "connections": {
+    "viacep": {
+      "provider": "viacep",
+      "fields": {
+        "apiBase": "Optional. A ViaCEP mirror or the fake; default https://viacep.com.br. The whole connection is optional: without it the node calls the public API."
+      }
+    }
+  },
+  "dependencies": {}
+}
