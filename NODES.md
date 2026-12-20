@@ -602,6 +602,54 @@ Checks a GitHub webhook delivery's X-Hub-Signature-256 (HMAC-SHA256 of the raw b
 - Add: `blokctl node add github/verify-webhook@1`
 - Version: 0.1.0 (connector github)
 
+## jira/create-issue@1
+
+Creates a Jira Cloud issue (POST /rest/api/3/issue): project key, issue type (default Task), summary, a plain-text description sent as Atlassian Document Format, labels, priority, assignee and parent. Authenticates with the jira connection (site, email and apiToken, Basic auth). Jira takes no idempotency key: a step that has started before (a crash or timeout after it began) creates nothing and answers status maybe_created.
+
+- Input: `assigneeAccountId` string, `description` string, `issueType` string, `labels` array, `parentKey` string, `priority` string, `projectKey` string (required), `summary` string (required)
+- Output: `id` string, `key` string, `status` string (required), `url` string
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `jira.write`
+- Connections: `jira`
+- Add: `blokctl node add jira/create-issue@1`
+- Version: 0.1.0 (connector jira)
+
+## linear/create-issue@1
+
+Creates an issue in a Linear team through the GraphQL API (mutation issueCreate): title, markdown description, priority, state, assignee, labels, project, parent and due date. The key comes from the linear connection (apiKey, a personal API key, or accessToken from OAuth). GraphQL errors, which Linear answers with HTTP 200 or 400, map to the common codes by extensions.code. The node sends no idempotency key: a step that has started before (a crash or timeout after it began) creates nothing and answers status maybe_created.
+
+- Input: `assigneeId` string, `description` string, `dueDate` string, `labelIds` array, `parentId` string, `priority` integer, `projectId` string, `stateId` string, `teamId` string (required), `title` string (required)
+- Output: `id` string, `identifier` string, `status` string (required), `url` string
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `linear.write`
+- Connections: `linear`
+- Add: `blokctl node add linear/create-issue@1`
+- Version: 0.1.0 (connector linear)
+
+## plane/comment@1
+
+Comments on a Plane work item through the public API v1 (POST /api/v1/workspaces/{slug}/projects/{project_id}/issues/{issue_id}/comments/), from plain text or HTML. Authenticates with the plane connection (apiKey, X-API-Key; apiBase for a self-hosted Plane). The comment carries external_id (externalId, else ctx.stepKey) and external_source (default blok): Plane refuses the same pair twice with a 409, which the node answers as status existing, so a retry never comments twice.
+
+- Input: `access` string, `commentHtml` string, `externalId` string, `externalSource` string, `issueId` string (required), `projectId` string (required), `text` string, `workspaceSlug` string (required)
+- Output: `externalId` string, `id` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `plane.write`
+- Connections: `plane`
+- Add: `blokctl node add plane/comment@1`
+- Version: 0.1.0 (connector plane)
+
+## plane/create-issue@1
+
+Creates a work item (issue) in a Plane project through the public API v1 (POST /api/v1/workspaces/{slug}/projects/{project_id}/issues/): name, a plain-text or HTML description, state, labels, assignees, priority, parent and dates, the project and every reference by id. Authenticates with the plane connection (apiKey, X-API-Key; apiBase for a self-hosted Plane). The issue carries external_id (externalId, else ctx.stepKey) and external_source (default blok): Plane refuses the same pair twice with a 409 naming the first issue, which the node answers as status existing with its id, so a retry never makes a duplicate.
+
+- Input: `assignees` array, `description` string, `descriptionHtml` string, `externalId` string, `externalSource` string, `labels` array, `name` string (required), `parent` string, `priority` string, `projectId` string (required), `startDate` string, `state` string, `targetDate` string, `workspaceSlug` string (required)
+- Output: `externalId` string, `id` string, `sequenceId` integer, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `plane.write`
+- Connections: `plane`
+- Add: `blokctl node add plane/create-issue@1`
+- Version: 0.1.0 (connector plane)
+
 ## clicksign/send@1
 
 Sends a document for signature with Clicksign (API v3 envelopes): creates an envelope, adds the document (content_base64), each signer with a sign requirement and an email authentication requirement, then activates it (status running), which emails the signers. Clicksign takes no idempotency key: the envelope's metadata holds ctx.stepKey, and a step that has started before looks for that envelope first, answering it when it was already activated and deleting a half-built draft before building again; a refusal or outage before activation deletes the draft it made. The access token comes from the clicksign connection (field accessToken; optional apiBase).
@@ -1070,6 +1118,90 @@ Reads a secret from Azure Key Vault (GET {vaultUrl}/secrets/{name}/{version?}?ap
 - Add: `blokctl node add azure-keyvault/get-secret@1`
 - Version: 0.1.0 (connector azure-keyvault)
 
+## correios/quote@1
+
+Price and delivery time of Correios services (SEDEX 03220 and PAC 03298 by default) for one object between two CEPs, through the Correios CWS API with the posting card's contract prices: GET /preco/v1/nacional/{coProduto} and GET /prazo/v1/nacional/{coProduto}, joined into {serviceId, carrier, service, priceCents, currency, deliveryDays}, or {.., error} when Correios cannot quote that service for this object. Weight in grams, sizes in centimetres, money in integer cents. The token comes from the correios connection (user, accessCode, postingCard) and is kept until it expires. A read.
+
+- Input: `from` object (required), `heightCm` number (required), `lengthCm` number (required), `objectType` string, `services` array, `to` object (required), `weightGrams` integer (required), `widthCm` number (required)
+- Output: `quotes` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `correios.read`
+- Connections: `correios`
+- Add: `blokctl node add correios/quote@1`
+- Version: 0.1.0 (connector correios)
+
+## correios/track@1
+
+The tracking events of a Correios object (GET /srorastro/v1/objetos/{codigo}?resultado=T), newest first, with whether it was delivered and the expected date. An object Correios does not know is not_found. The token comes from the correios connection (user, accessCode, postingCard). A read.
+
+- Input: `code` string (required)
+- Output: `code` string (required), `delivered` boolean (required), `events` array (required), `expectedDate` string, `service` string
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `correios.read`
+- Connections: `correios`
+- Add: `blokctl node add correios/track@1`
+- Version: 0.1.0 (connector correios)
+
+## melhorenvio/buy-label@1
+
+Buys a shipping label on Melhor Envio and SPENDS THE ACCOUNT'S BALANCE: puts the shipment in the cart (POST /api/v2/me/cart), pays it (POST /api/v2/me/shipment/checkout), generates the label (POST /api/v2/me/shipment/generate) and gets its print URL (POST /api/v2/me/shipment/print). Melhor Envio takes no idempotency key: a step that has started before buys nothing and answers maybe_bought; the order is tagged with ctx.stepKey (or reference); when checkout may have charged without an answer the node answers maybe_bought with the orderId to reconcile (melhorenvio/track@1), never an error; once paid, a failed generate answers status paid. Money in integer cents.
+
+- Input: `agencyId` integer, `from` object (required), `insuranceValueCents` integer, `invoiceKey` string, `nonCommercial` boolean, `ownHand` boolean, `products` array, `receipt` boolean, `reference` string, `serviceId` integer (required), `to` object (required), `volumes` array (required)
+- Output: `currency` string, `labelUrl` string, `orderId` string, `priceCents` integer, `protocol` string, `purchaseId` string, `status` string (required), `tag` string
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `melhorenvio.write`
+- Connections: `melhorenvio`
+- Add: `blokctl node add melhorenvio/buy-label@1`
+- Version: 0.1.0 (connector melhorenvio)
+
+## melhorenvio/quote@1
+
+Freight quotes from Melhor Envio (POST /api/v2/me/shipment/calculate) between two CEPs, for one package or a list of products: one entry per service, normalized to {serviceId, carrier, service, priceCents, currency, deliveryDays}, or {.., error} when that service cannot take the shipment. Weights in grams, sizes in centimetres, money in integer cents. A read: nothing is bought. The token and the required User-Agent come from the melhorenvio connection.
+
+- Input: `from` object (required), `insuranceValueCents` integer, `ownHand` boolean, `package` object, `products` array, `receipt` boolean, `services` array, `to` object (required)
+- Output: `quotes` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `melhorenvio.read`
+- Connections: `melhorenvio`
+- Add: `blokctl node add melhorenvio/quote@1`
+- Version: 0.1.0 (connector melhorenvio)
+
+## melhorenvio/track@1
+
+The state of Melhor Envio orders (POST /api/v2/me/shipment/tracking): status (pending, released, posted, delivered, canceled, ...), the carrier's tracking code and when it was paid, generated, posted and delivered. Order ids Melhor Envio does not know come back in notFound. A read.
+
+- Input: `orderIds` array (required)
+- Output: `notFound` array (required), `shipments` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `melhorenvio.read`
+- Connections: `melhorenvio`
+- Add: `blokctl node add melhorenvio/track@1`
+- Version: 0.1.0 (connector melhorenvio)
+
+## shippo/buy-label@1
+
+Buys the shipping label of a Shippo rate and CHARGES THE SHIPPO ACCOUNT (POST /transactions with async false), after reading the rate's price (GET /rates/{id}). Shippo documents no idempotency key for transactions: a step that has started before buys nothing and answers maybe_bought; the transaction carries metadata = ctx.stepKey (or reference) to find it; a purchase without an answer or with a 5xx answers maybe_bought, not an error; a carrier's refusal (status ERROR) is provider_rejected. Money in integer hundredths of the rate's currency.
+
+- Input: `labelFileType` string, `rateId` string (required), `reference` string
+- Output: `currency` string, `labelUrl` string, `metadata` string, `priceCents` integer, `rateId` string (required), `status` string (required), `trackingNumber` string, `trackingUrl` string, `transactionId` string
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `shippo.write`
+- Connections: `shippo`
+- Add: `blokctl node add shippo/buy-label@1`
+- Version: 0.1.0 (connector shippo)
+
+## shippo/quote@1
+
+Rates of every carrier on the Shippo account for one shipment (POST /shipments with async false): addresses, parcels with their units, optionally only some carrier accounts. Each rate is normalized to {rateId, carrier, service, serviceToken, priceCents, currency, deliveryDays}; buy one with shippo/buy-label@1. It creates a Shippo shipment object, which costs nothing and may be made again, so it is treated as a read. Money in integer hundredths of the rate's currency. The token comes from the shippo connection (apiToken).
+
+- Input: `carrierAccounts` array, `from` object (required), `parcels` array (required), `to` object (required)
+- Output: `messages` array (required), `quotes` array (required), `shipmentId` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `shippo.read`
+- Connections: `shippo`
+- Add: `blokctl node add shippo/quote@1`
+- Version: 0.1.0 (connector shippo)
+
 ## s3/delete-object@1
 
 Deletes an object from the s3 connection's bucket. Deleting a key that is not there succeeds too (S3 answers the same), so a replayed step is harmless.
@@ -1117,3 +1249,39 @@ Writes an object to the s3 connection's bucket (AWS S3, R2, MinIO or any S3-comp
 - Connections: `s3`
 - Add: `blokctl node add s3/put-object@1`
 - Version: 0.1.0 (connector s3)
+
+## crisp/send-message@1
+
+Sends a message into a Crisp conversation (POST /v1/website/{website_id}/conversation/{session_id}/message): a text the visitor sees, or a private note for operators. Authenticates with the crisp connection's plugin token (identifier and key, Basic auth, X-Crisp-Tier plugin by default). Crisp takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent.
+
+- Input: `avatar` string, `from` string, `nickname` string, `origin` string, `sessionId` string (required), `text` string (required), `type` string, `websiteId` string (required)
+- Output: `fingerprint` integer, `sessionId` string (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `crisp.send`
+- Connections: `crisp`
+- Add: `blokctl node add crisp/send-message@1`
+- Version: 0.1.0 (connector crisp)
+
+## intercom/create-conversation@1
+
+Starts an Intercom conversation as a user or lead (POST /conversations): the message lands in the team inbox. The access token comes from the intercom connection (accessToken; optional apiVersion, default 2.11, and apiBase for the EU or AU region). Intercom takes no idempotency key on this call: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_created.
+
+- Input: `body` string (required), `createdAt` integer, `from` object (required)
+- Output: `conversationId` string, `createdAt` integer, `messageId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `intercom.send`
+- Connections: `intercom`
+- Add: `blokctl node add intercom/create-conversation@1`
+- Version: 0.1.0 (connector intercom)
+
+## zendesk/create-ticket@1
+
+Opens a Zendesk Support ticket (POST /api/v2/tickets.json) with its first comment, requester, priority, type and tags. Credentials come from the zendesk connection (subdomain, plus email and apiToken, or oauthToken). The node sends ctx.stepKey as Zendesk's Idempotency-Key, so a retried or replayed step returns the same ticket (replayed: true) instead of opening a second one.
+
+- Input: `body` string, `externalId` string, `htmlBody` string, `priority` string, `requester` object, `subject` string (required), `tags` array, `type` string
+- Output: `replayed` boolean (required), `status` string (required), `ticketId` integer (required), `ticketStatus` string (required), `url` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `zendesk.write`
+- Connections: `zendesk`
+- Add: `blokctl node add zendesk/create-ticket@1`
+- Version: 0.1.0 (connector zendesk)

@@ -1,0 +1,9 @@
+{
+  "node": "melhorenvio/track@1",
+  "connections": { "melhorenvio": { "token": "fake-me-token", "userAgent": "Loja Teste (dev@example.com)", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    { "name": "no order id is refused before any call", "input": { "orderIds": [] }, "expect": { "error": "invalid_input" } },
+    { "name": "an order id with a slash is refused", "input": { "orderIds": ["9a2b/../x"] }, "expect": { "error": "invalid_input" } },
+    { "name": "nothing listening: upstream_unavailable", "input": { "orderIds": ["9a2b7c1e-1f3d-4c5b-9e8a-7d6c5b4a3f21"] }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

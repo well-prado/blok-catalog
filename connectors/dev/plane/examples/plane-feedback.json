@@ -1,0 +1,50 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "PlaneFeedback",
+  "description": "Files feedback from the app as a Plane work item and comments with who sent it. Ejected as workflows/v1/plane-feedback/plane-feedback.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/feedback/plane",
+      "status": 201,
+      "auth": { "mode": "required" },
+      "rateLimit": { "limit": 10, "per": "1m", "by": "subject" },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "rate_limited": 429,
+        "upstream_unavailable": 503,
+        "timeout": 504
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "issue",
+      "node": "plane/create-issue@1",
+      "inputs": {
+        "workspaceSlug": "${env.BLOK_PUBLIC_PLANE_WORKSPACE}",
+        "projectId": "${env.BLOK_PUBLIC_PLANE_PROJECT_ID}",
+        "name": "${request.body.title}",
+        "description": "${request.body.description}",
+        "priority": "medium"
+      },
+      "connect": { "plane": "plane" }
+    },
+    {
+      "name": "note",
+      "node": "plane/comment@1",
+      "inputs": {
+        "workspaceSlug": "${env.BLOK_PUBLIC_PLANE_WORKSPACE}",
+        "projectId": "${env.BLOK_PUBLIC_PLANE_PROJECT_ID}",
+        "issueId": "${issue.id}",
+        "text": "Sent from the app by ${auth.subject}."
+      },
+      "connect": { "plane": "plane" }
+    }
+  ]
+}

@@ -4356,6 +4356,530 @@
       "version": "0.1.0"
     },
     {
+      "category": "dev",
+      "connections": {
+        "jira": {
+          "fields": {
+            "apiBase": "Optional. Another base URL (the fake in tests); default https://{site}.atlassian.net.",
+            "apiToken": "An API token from id.atlassian.com > Security > API tokens (secret).",
+            "email": "The Atlassian account's email, used with apiToken (Basic auth).",
+            "site": "Your Jira Cloud site: acme for https://acme.atlassian.net."
+          },
+          "provider": "jira"
+        }
+      },
+      "dependencies": {},
+      "description": "Create Jira Cloud issues, with a plain-text description sent as Atlassian Document Format.",
+      "keywords": [
+        "jira",
+        "atlassian",
+        "issue",
+        "ticket",
+        "bug",
+        "task",
+        "project management",
+        "tarefa"
+      ],
+      "name": "jira",
+      "nodes": [
+        {
+          "connections": {
+            "jira": {
+              "provider": "jira"
+            }
+          },
+          "description": "Creates a Jira Cloud issue (POST /rest/api/3/issue): project key, issue type (default Task), summary, a plain-text description sent as Atlassian Document Format, labels, priority, assignee and parent. Authenticates with the jira connection (site, email and apiToken, Basic auth). Jira takes no idempotency key: a step that has started before (a crash or timeout after it began) creates nothing and answers status maybe_created.",
+          "effects": [
+            "jira.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "jira/create-issue@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "assigneeAccountId": {
+                "type": "string"
+              },
+              "description": {
+                "description": "Plain text; blank lines start paragraphs.",
+                "maxLength": 32000,
+                "type": "string"
+              },
+              "issueType": {
+                "description": "The issue type's name: Task (default), Bug, Story, Epic, Subtask...",
+                "type": "string"
+              },
+              "labels": {
+                "items": {
+                  "pattern": "^\\S+$",
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              "parentKey": {
+                "description": "The parent issue (ENG-1) of a subtask or of an issue under an epic.",
+                "type": "string"
+              },
+              "priority": {
+                "description": "The priority's name: Highest, High, Medium, Low, Lowest.",
+                "type": "string"
+              },
+              "projectKey": {
+                "description": "ENG.",
+                "pattern": "^[A-Z][A-Z0-9_]+$",
+                "type": "string"
+              },
+              "summary": {
+                "maxLength": 255,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "projectKey",
+              "summary"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "key": {
+                "description": "ENG-42.",
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "created",
+                  "maybe_created"
+                ],
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/dev/jira",
+      "version": "0.1.0"
+    },
+    {
+      "category": "dev",
+      "connections": {
+        "linear": {
+          "fields": {
+            "accessToken": "Optional. An OAuth access token, sent as Bearer, instead of apiKey (secret).",
+            "apiBase": "Optional. Another base URL (the fake in tests); default https://api.linear.app.",
+            "apiKey": "A personal API key (Settings > Security & access > Personal API keys), sent as is (secret)."
+          },
+          "provider": "linear"
+        }
+      },
+      "dependencies": {},
+      "description": "Create Linear issues through the GraphQL API.",
+      "keywords": [
+        "linear",
+        "issue",
+        "ticket",
+        "bug",
+        "task",
+        "project management",
+        "graphql",
+        "tarefa"
+      ],
+      "name": "linear",
+      "nodes": [
+        {
+          "connections": {
+            "linear": {
+              "provider": "linear"
+            }
+          },
+          "description": "Creates an issue in a Linear team through the GraphQL API (mutation issueCreate): title, markdown description, priority, state, assignee, labels, project, parent and due date. The key comes from the linear connection (apiKey, a personal API key, or accessToken from OAuth). GraphQL errors, which Linear answers with HTTP 200 or 400, map to the common codes by extensions.code. The node sends no idempotency key: a step that has started before (a crash or timeout after it began) creates nothing and answers status maybe_created.",
+          "effects": [
+            "linear.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "linear/create-issue@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "assigneeId": {
+                "type": "string"
+              },
+              "description": {
+                "description": "Markdown.",
+                "maxLength": 100000,
+                "type": "string"
+              },
+              "dueDate": {
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                "type": "string"
+              },
+              "labelIds": {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              "parentId": {
+                "type": "string"
+              },
+              "priority": {
+                "description": "0 none, 1 urgent, 2 high, 3 medium, 4 low.",
+                "enum": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                "type": "integer"
+              },
+              "projectId": {
+                "type": "string"
+              },
+              "stateId": {
+                "type": "string"
+              },
+              "teamId": {
+                "description": "The team's id (UUID).",
+                "minLength": 1,
+                "type": "string"
+              },
+              "title": {
+                "maxLength": 255,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "teamId",
+              "title"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "identifier": {
+                "description": "ENG-123.",
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "created",
+                  "maybe_created"
+                ],
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/dev/linear",
+      "version": "0.1.0"
+    },
+    {
+      "category": "dev",
+      "connections": {
+        "plane": {
+          "fields": {
+            "apiBase": "Optional on Plane Cloud (default https://api.plane.so); required for a self-hosted Plane: its URL, e.g. https://plane.example.com.",
+            "apiKey": "A Plane API key (Profile settings > Personal access tokens), sent as X-API-Key (secret)."
+          },
+          "provider": "plane"
+        }
+      },
+      "dependencies": {},
+      "description": "Create Plane work items and comment on them through the public API v1, safe to retry through external_id.",
+      "keywords": [
+        "plane",
+        "issue",
+        "work item",
+        "ticket",
+        "task",
+        "comment",
+        "project management",
+        "tarefa"
+      ],
+      "name": "plane",
+      "nodes": [
+        {
+          "connections": {
+            "plane": {
+              "provider": "plane"
+            }
+          },
+          "description": "Comments on a Plane work item through the public API v1 (POST /api/v1/workspaces/{slug}/projects/{project_id}/issues/{issue_id}/comments/), from plain text or HTML. Authenticates with the plane connection (apiKey, X-API-Key; apiBase for a self-hosted Plane). The comment carries external_id (externalId, else ctx.stepKey) and external_source (default blok): Plane refuses the same pair twice with a 409, which the node answers as status existing, so a retry never comments twice.",
+          "effects": [
+            "plane.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "plane/comment@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "access": {
+                "enum": [
+                  "INTERNAL",
+                  "EXTERNAL"
+                ],
+                "type": "string"
+              },
+              "commentHtml": {
+                "description": "HTML; wins over text.",
+                "maxLength": 200000,
+                "type": "string"
+              },
+              "externalId": {
+                "description": "Your id for the comment; default ctx.stepKey.",
+                "maxLength": 255,
+                "type": "string"
+              },
+              "externalSource": {
+                "description": "Default blok.",
+                "maxLength": 255,
+                "type": "string"
+              },
+              "issueId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "projectId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "text": {
+                "description": "Plain text; sent as escaped HTML paragraphs.",
+                "maxLength": 100000,
+                "type": "string"
+              },
+              "workspaceSlug": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "workspaceSlug",
+              "projectId",
+              "issueId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "externalId": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "created",
+                  "existing"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "plane": {
+              "provider": "plane"
+            }
+          },
+          "description": "Creates a work item (issue) in a Plane project through the public API v1 (POST /api/v1/workspaces/{slug}/projects/{project_id}/issues/): name, a plain-text or HTML description, state, labels, assignees, priority, parent and dates, the project and every reference by id. Authenticates with the plane connection (apiKey, X-API-Key; apiBase for a self-hosted Plane). The issue carries external_id (externalId, else ctx.stepKey) and external_source (default blok): Plane refuses the same pair twice with a 409 naming the first issue, which the node answers as status existing with its id, so a retry never makes a duplicate.",
+          "effects": [
+            "plane.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "plane/create-issue@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "assignees": {
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              "description": {
+                "description": "Plain text; sent as escaped HTML paragraphs.",
+                "maxLength": 100000,
+                "type": "string"
+              },
+              "descriptionHtml": {
+                "description": "HTML; wins over description.",
+                "maxLength": 200000,
+                "type": "string"
+              },
+              "externalId": {
+                "description": "Your id for the issue; default ctx.stepKey.",
+                "maxLength": 255,
+                "type": "string"
+              },
+              "externalSource": {
+                "description": "Default blok.",
+                "maxLength": 255,
+                "type": "string"
+              },
+              "labels": {
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              "name": {
+                "maxLength": 255,
+                "minLength": 1,
+                "type": "string"
+              },
+              "parent": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "priority": {
+                "enum": [
+                  "urgent",
+                  "high",
+                  "medium",
+                  "low",
+                  "none"
+                ],
+                "type": "string"
+              },
+              "projectId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "startDate": {
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                "type": "string"
+              },
+              "state": {
+                "description": "The state's id.",
+                "format": "uuid",
+                "type": "string"
+              },
+              "targetDate": {
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                "type": "string"
+              },
+              "workspaceSlug": {
+                "description": "The workspace's slug, as in app.plane.so/<slug>/.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "workspaceSlug",
+              "projectId",
+              "name"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "externalId": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "sequenceId": {
+                "description": "The number after the project identifier (ENG-<n>).",
+                "type": "integer"
+              },
+              "status": {
+                "description": "existing: an issue with this external id was already there.",
+                "enum": [
+                  "created",
+                  "existing"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/dev/plane",
+      "version": "0.1.0"
+    },
+    {
       "category": "esign",
       "connections": {
         "clicksign": {
@@ -8837,6 +9361,1304 @@
       "version": "0.1.0"
     },
     {
+      "category": "shipping",
+      "connections": {
+        "correios": {
+          "fields": {
+            "accessCode": "The API access code generated in CWS (cws.correios.com.br > Gestão de acesso a APIs) (secret).",
+            "apiBase": "Optional. https://apihom.correios.com.br for homologation, or the fake; default https://api.correios.com.br.",
+            "postingCard": "The posting card number (cartão de postagem) of the contract, with the Preço, Prazo and Rastro APIs.",
+            "user": "The Meu Correios user (CPF/CNPJ or login) of the contract."
+          },
+          "provider": "correios"
+        }
+      },
+      "dependencies": {},
+      "description": "Quote Correios freight (price and delivery time per service, contract prices) and track objects through the Correios CWS API.",
+      "keywords": [
+        "correios",
+        "frete",
+        "shipping",
+        "freight",
+        "sedex",
+        "pac",
+        "rastreio",
+        "tracking",
+        "cep",
+        "brasil"
+      ],
+      "name": "correios",
+      "nodes": [
+        {
+          "connections": {
+            "correios": {
+              "provider": "correios"
+            }
+          },
+          "description": "Price and delivery time of Correios services (SEDEX 03220 and PAC 03298 by default) for one object between two CEPs, through the Correios CWS API with the posting card's contract prices: GET /preco/v1/nacional/{coProduto} and GET /prazo/v1/nacional/{coProduto}, joined into {serviceId, carrier, service, priceCents, currency, deliveryDays}, or {.., error} when Correios cannot quote that service for this object. Weight in grams, sizes in centimetres, money in integer cents. The token comes from the correios connection (user, accessCode, postingCard) and is kept until it expires. A read.",
+          "effects": [
+            "correios.read"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "correios/quote@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "from": {
+                "additionalProperties": false,
+                "properties": {
+                  "postalCode": {
+                    "description": "CEP, 8 digits (a dash is fine).",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "postalCode"
+                ],
+                "type": "object"
+              },
+              "heightCm": {
+                "exclusiveMinimum": 0,
+                "maximum": 200,
+                "type": "number"
+              },
+              "lengthCm": {
+                "exclusiveMinimum": 0,
+                "maximum": 200,
+                "type": "number"
+              },
+              "objectType": {
+                "description": "Default package.",
+                "enum": [
+                  "envelope",
+                  "package",
+                  "roll"
+                ],
+                "type": "string"
+              },
+              "services": {
+                "description": "Product codes of the contract; default 03220 (SEDEX) and 03298 (PAC).",
+                "items": {
+                  "pattern": "^\\d{5}$",
+                  "type": "string"
+                },
+                "maxItems": 10,
+                "minItems": 1,
+                "type": "array"
+              },
+              "to": {
+                "additionalProperties": false,
+                "properties": {
+                  "postalCode": {
+                    "description": "CEP, 8 digits (a dash is fine).",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "postalCode"
+                ],
+                "type": "object"
+              },
+              "weightGrams": {
+                "maximum": 30000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "widthCm": {
+                "exclusiveMinimum": 0,
+                "maximum": 200,
+                "type": "number"
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "weightGrams",
+              "heightCm",
+              "widthCm",
+              "lengthCm"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "quotes": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "carrier": {
+                      "enum": [
+                        "Correios"
+                      ],
+                      "type": "string"
+                    },
+                    "currency": {
+                      "enum": [
+                        "BRL"
+                      ],
+                      "type": "string"
+                    },
+                    "deliveryDays": {
+                      "description": "Business days.",
+                      "type": "integer"
+                    },
+                    "error": {
+                      "description": "Why Correios cannot quote this service; no price then.",
+                      "type": "string"
+                    },
+                    "priceCents": {
+                      "type": "integer"
+                    },
+                    "service": {
+                      "type": "string"
+                    },
+                    "serviceId": {
+                      "description": "The product code.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "serviceId",
+                    "carrier",
+                    "service",
+                    "currency"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "quotes"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "correios": {
+              "provider": "correios"
+            }
+          },
+          "description": "The tracking events of a Correios object (GET /srorastro/v1/objetos/{codigo}?resultado=T), newest first, with whether it was delivered and the expected date. An object Correios does not know is not_found. The token comes from the correios connection (user, accessCode, postingCard). A read.",
+          "effects": [
+            "correios.read"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "correios/track@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "description": "AA123456789BR.",
+                "pattern": "^[A-Za-z]{2}\\d{9}[A-Za-z]{2}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "code"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "delivered": {
+                "type": "boolean"
+              },
+              "events": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "at": {
+                      "type": "string"
+                    },
+                    "city": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string"
+                    },
+                    "unit": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "type",
+                    "description",
+                    "at"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "expectedDate": {
+                "type": "string"
+              },
+              "service": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "delivered",
+              "events"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/shipping/correios",
+      "version": "0.1.0"
+    },
+    {
+      "category": "shipping",
+      "connections": {
+        "melhorenvio": {
+          "fields": {
+            "apiBase": "Optional. https://sandbox.melhorenvio.com.br for the sandbox, or the fake; default https://melhorenvio.com.br.",
+            "token": "An access token of your Melhor Envio app (OAuth2, or a token made in the panel) with the shipping scopes (secret).",
+            "userAgent": "Required by Melhor Envio on every request: \"Your app name (technical contact email)\"."
+          },
+          "provider": "melhorenvio"
+        }
+      },
+      "dependencies": {},
+      "description": "Quote freight, buy labels and track shipments on Melhor Envio (Correios, Jadlog, Loggi and others), money in integer cents.",
+      "keywords": [
+        "melhor envio",
+        "melhorenvio",
+        "frete",
+        "shipping",
+        "freight",
+        "label",
+        "etiqueta",
+        "correios",
+        "jadlog",
+        "rastreio",
+        "tracking",
+        "brasil"
+      ],
+      "name": "melhorenvio",
+      "nodes": [
+        {
+          "connections": {
+            "melhorenvio": {
+              "provider": "melhorenvio"
+            }
+          },
+          "description": "Buys a shipping label on Melhor Envio and SPENDS THE ACCOUNT'S BALANCE: puts the shipment in the cart (POST /api/v2/me/cart), pays it (POST /api/v2/me/shipment/checkout), generates the label (POST /api/v2/me/shipment/generate) and gets its print URL (POST /api/v2/me/shipment/print). Melhor Envio takes no idempotency key: a step that has started before buys nothing and answers maybe_bought; the order is tagged with ctx.stepKey (or reference); when checkout may have charged without an answer the node answers maybe_bought with the orderId to reconcile (melhorenvio/track@1), never an error; once paid, a failed generate answers status paid. Money in integer cents.",
+          "effects": [
+            "melhorenvio.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "melhorenvio/buy-label@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "agencyId": {
+                "description": "The drop-off agency, for carriers that need one (Jadlog, LATAM Cargo).",
+                "type": "integer"
+              },
+              "from": {
+                "additionalProperties": false,
+                "properties": {
+                  "address": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "city": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "companyDocument": {
+                    "description": "CNPJ.",
+                    "type": "string"
+                  },
+                  "complement": {
+                    "type": "string"
+                  },
+                  "district": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "document": {
+                    "description": "CPF.",
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "note": {
+                    "type": "string"
+                  },
+                  "number": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "phone": {
+                    "type": "string"
+                  },
+                  "postalCode": {
+                    "type": "string"
+                  },
+                  "stateAbbr": {
+                    "pattern": "^[A-Z]{2}$",
+                    "type": "string"
+                  },
+                  "stateRegister": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "address",
+                  "number",
+                  "district",
+                  "city",
+                  "stateAbbr",
+                  "postalCode"
+                ],
+                "type": "object"
+              },
+              "insuranceValueCents": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "invoiceKey": {
+                "description": "The NF-e key, for a commercial shipment.",
+                "pattern": "^\\d{44}$",
+                "type": "string"
+              },
+              "nonCommercial": {
+                "description": "true when no NF-e goes with it (declaração de conteúdo).",
+                "type": "boolean"
+              },
+              "ownHand": {
+                "type": "boolean"
+              },
+              "products": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "name": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "quantity": {
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    "unitaryValueCents": {
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "quantity",
+                    "unitaryValueCents"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 100,
+                "type": "array"
+              },
+              "receipt": {
+                "type": "boolean"
+              },
+              "reference": {
+                "description": "The order's tag; default ctx.stepKey.",
+                "maxLength": 255,
+                "type": "string"
+              },
+              "serviceId": {
+                "description": "From melhorenvio/quote@1.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "to": {
+                "additionalProperties": false,
+                "properties": {
+                  "address": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "city": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "companyDocument": {
+                    "description": "CNPJ.",
+                    "type": "string"
+                  },
+                  "complement": {
+                    "type": "string"
+                  },
+                  "district": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "document": {
+                    "description": "CPF.",
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "note": {
+                    "type": "string"
+                  },
+                  "number": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "phone": {
+                    "type": "string"
+                  },
+                  "postalCode": {
+                    "type": "string"
+                  },
+                  "stateAbbr": {
+                    "pattern": "^[A-Z]{2}$",
+                    "type": "string"
+                  },
+                  "stateRegister": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "address",
+                  "number",
+                  "district",
+                  "city",
+                  "stateAbbr",
+                  "postalCode"
+                ],
+                "type": "object"
+              },
+              "volumes": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "heightCm": {
+                      "exclusiveMinimum": 0,
+                      "type": "number"
+                    },
+                    "lengthCm": {
+                      "exclusiveMinimum": 0,
+                      "type": "number"
+                    },
+                    "weightGrams": {
+                      "maximum": 100000,
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    "widthCm": {
+                      "exclusiveMinimum": 0,
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "weightGrams",
+                    "heightCm",
+                    "widthCm",
+                    "lengthCm"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 20,
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "serviceId",
+              "from",
+              "to",
+              "volumes"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "currency": {
+                "enum": [
+                  "BRL"
+                ],
+                "type": "string"
+              },
+              "labelUrl": {
+                "type": "string"
+              },
+              "orderId": {
+                "type": "string"
+              },
+              "priceCents": {
+                "type": "integer"
+              },
+              "protocol": {
+                "type": "string"
+              },
+              "purchaseId": {
+                "type": "string"
+              },
+              "status": {
+                "description": "generated: paid and the label made; paid: paid, the label not generated yet (generate it in the panel); maybe_bought: may have been paid, reconcile by orderId or tag before buying again.",
+                "enum": [
+                  "generated",
+                  "paid",
+                  "maybe_bought"
+                ],
+                "type": "string"
+              },
+              "tag": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "melhorenvio": {
+              "provider": "melhorenvio"
+            }
+          },
+          "description": "Freight quotes from Melhor Envio (POST /api/v2/me/shipment/calculate) between two CEPs, for one package or a list of products: one entry per service, normalized to {serviceId, carrier, service, priceCents, currency, deliveryDays}, or {.., error} when that service cannot take the shipment. Weights in grams, sizes in centimetres, money in integer cents. A read: nothing is bought. The token and the required User-Agent come from the melhorenvio connection.",
+          "effects": [
+            "melhorenvio.read"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "melhorenvio/quote@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "from": {
+                "additionalProperties": false,
+                "properties": {
+                  "postalCode": {
+                    "description": "CEP, 8 digits (a dash is fine).",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "postalCode"
+                ],
+                "type": "object"
+              },
+              "insuranceValueCents": {
+                "description": "Declared value for a package, in cents.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "ownHand": {
+                "description": "Mão própria.",
+                "type": "boolean"
+              },
+              "package": {
+                "additionalProperties": false,
+                "properties": {
+                  "heightCm": {
+                    "exclusiveMinimum": 0,
+                    "type": "number"
+                  },
+                  "lengthCm": {
+                    "exclusiveMinimum": 0,
+                    "type": "number"
+                  },
+                  "weightGrams": {
+                    "maximum": 100000,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "widthCm": {
+                    "exclusiveMinimum": 0,
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "weightGrams",
+                  "heightCm",
+                  "widthCm",
+                  "lengthCm"
+                ],
+                "type": "object"
+              },
+              "products": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "heightCm": {
+                      "exclusiveMinimum": 0,
+                      "type": "number"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "insuranceValueCents": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "lengthCm": {
+                      "exclusiveMinimum": 0,
+                      "type": "number"
+                    },
+                    "quantity": {
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    "weightGrams": {
+                      "maximum": 100000,
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    "widthCm": {
+                      "exclusiveMinimum": 0,
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "weightGrams",
+                    "heightCm",
+                    "widthCm",
+                    "lengthCm"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 100,
+                "minItems": 1,
+                "type": "array"
+              },
+              "receipt": {
+                "description": "Aviso de recebimento.",
+                "type": "boolean"
+              },
+              "services": {
+                "description": "Only these service ids (1 PAC, 2 SEDEX, ...).",
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "to": {
+                "additionalProperties": false,
+                "properties": {
+                  "postalCode": {
+                    "description": "CEP, 8 digits (a dash is fine).",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "postalCode"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "quotes": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "carrier": {
+                      "type": "string"
+                    },
+                    "currency": {
+                      "enum": [
+                        "BRL"
+                      ],
+                      "type": "string"
+                    },
+                    "deliveryDays": {
+                      "description": "Business days, as the carrier states.",
+                      "type": "integer"
+                    },
+                    "error": {
+                      "description": "Why this service cannot take the shipment; no price then.",
+                      "type": "string"
+                    },
+                    "priceCents": {
+                      "description": "What the label costs, in cents.",
+                      "type": "integer"
+                    },
+                    "service": {
+                      "type": "string"
+                    },
+                    "serviceId": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "serviceId",
+                    "carrier",
+                    "service",
+                    "currency"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "quotes"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "melhorenvio": {
+              "provider": "melhorenvio"
+            }
+          },
+          "description": "The state of Melhor Envio orders (POST /api/v2/me/shipment/tracking): status (pending, released, posted, delivered, canceled, ...), the carrier's tracking code and when it was paid, generated, posted and delivered. Order ids Melhor Envio does not know come back in notFound. A read.",
+          "effects": [
+            "melhorenvio.read"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "melhorenvio/track@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "orderIds": {
+                "items": {
+                  "pattern": "^[A-Za-z0-9-]+$",
+                  "type": "string"
+                },
+                "maxItems": 100,
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "orderIds"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "notFound": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "shipments": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "canceledAt": {
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "deliveredAt": {
+                      "type": "string"
+                    },
+                    "expiredAt": {
+                      "type": "string"
+                    },
+                    "generatedAt": {
+                      "type": "string"
+                    },
+                    "melhorenvioTracking": {
+                      "type": "string"
+                    },
+                    "orderId": {
+                      "type": "string"
+                    },
+                    "paidAt": {
+                      "type": "string"
+                    },
+                    "postedAt": {
+                      "type": "string"
+                    },
+                    "protocol": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "tracking": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "orderId",
+                    "status"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "shipments",
+              "notFound"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/shipping/melhorenvio",
+      "version": "0.1.0"
+    },
+    {
+      "category": "shipping",
+      "connections": {
+        "shippo": {
+          "fields": {
+            "apiBase": "Optional. Another base URL (the fake in tests); default https://api.goshippo.com.",
+            "apiToken": "A Shippo API token (shippo_live_... or shippo_test_... for test labels), sent as ShippoToken (secret)."
+          },
+          "provider": "shippo"
+        }
+      },
+      "dependencies": {},
+      "description": "Multi-carrier shipping rates and label purchase on Shippo (USPS, UPS, FedEx, DHL and more), money in integer cents.",
+      "keywords": [
+        "shippo",
+        "shipping",
+        "label",
+        "rates",
+        "freight",
+        "usps",
+        "ups",
+        "fedex",
+        "dhl",
+        "tracking",
+        "frete"
+      ],
+      "name": "shippo",
+      "nodes": [
+        {
+          "connections": {
+            "shippo": {
+              "provider": "shippo"
+            }
+          },
+          "description": "Buys the shipping label of a Shippo rate and CHARGES THE SHIPPO ACCOUNT (POST /transactions with async false), after reading the rate's price (GET /rates/{id}). Shippo documents no idempotency key for transactions: a step that has started before buys nothing and answers maybe_bought; the transaction carries metadata = ctx.stepKey (or reference) to find it; a purchase without an answer or with a 5xx answers maybe_bought, not an error; a carrier's refusal (status ERROR) is provider_rejected. Money in integer hundredths of the rate's currency.",
+          "effects": [
+            "shippo.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "shippo/buy-label@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "labelFileType": {
+                "description": "Default PDF.",
+                "enum": [
+                  "PDF",
+                  "PDF_4x6",
+                  "PNG",
+                  "ZPLII"
+                ],
+                "type": "string"
+              },
+              "rateId": {
+                "description": "From shippo/quote@1.",
+                "pattern": "^[0-9a-f]{32}$",
+                "type": "string"
+              },
+              "reference": {
+                "description": "The transaction's metadata; default ctx.stepKey.",
+                "maxLength": 100,
+                "type": "string"
+              }
+            },
+            "required": [
+              "rateId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "currency": {
+                "type": "string"
+              },
+              "labelUrl": {
+                "type": "string"
+              },
+              "metadata": {
+                "type": "string"
+              },
+              "priceCents": {
+                "type": "integer"
+              },
+              "rateId": {
+                "type": "string"
+              },
+              "status": {
+                "description": "bought: the label is ready; queued: Shippo is still making it (read the transaction later); maybe_bought: it may have been bought, look for the metadata before buying again.",
+                "enum": [
+                  "bought",
+                  "queued",
+                  "maybe_bought"
+                ],
+                "type": "string"
+              },
+              "trackingNumber": {
+                "type": "string"
+              },
+              "trackingUrl": {
+                "type": "string"
+              },
+              "transactionId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "rateId"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "shippo": {
+              "provider": "shippo"
+            }
+          },
+          "description": "Rates of every carrier on the Shippo account for one shipment (POST /shipments with async false): addresses, parcels with their units, optionally only some carrier accounts. Each rate is normalized to {rateId, carrier, service, serviceToken, priceCents, currency, deliveryDays}; buy one with shippo/buy-label@1. It creates a Shippo shipment object, which costs nothing and may be made again, so it is treated as a read. Money in integer hundredths of the rate's currency. The token comes from the shippo connection (apiToken).",
+          "effects": [
+            "shippo.read"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "shippo/quote@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "carrierAccounts": {
+                "description": "Only these carrier account ids.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "from": {
+                "additionalProperties": false,
+                "properties": {
+                  "city": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "company": {
+                    "type": "string"
+                  },
+                  "country": {
+                    "pattern": "^[A-Z]{2}$",
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "phone": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "type": "string"
+                  },
+                  "street1": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "street2": {
+                    "type": "string"
+                  },
+                  "zip": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "street1",
+                  "city",
+                  "zip",
+                  "country"
+                ],
+                "type": "object"
+              },
+              "parcels": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "distanceUnit": {
+                      "enum": [
+                        "cm",
+                        "in"
+                      ],
+                      "type": "string"
+                    },
+                    "height": {
+                      "exclusiveMinimum": 0,
+                      "type": "number"
+                    },
+                    "length": {
+                      "exclusiveMinimum": 0,
+                      "type": "number"
+                    },
+                    "massUnit": {
+                      "enum": [
+                        "g",
+                        "kg",
+                        "oz",
+                        "lb"
+                      ],
+                      "type": "string"
+                    },
+                    "weight": {
+                      "exclusiveMinimum": 0,
+                      "type": "number"
+                    },
+                    "width": {
+                      "exclusiveMinimum": 0,
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "length",
+                    "width",
+                    "height",
+                    "distanceUnit",
+                    "weight",
+                    "massUnit"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 20,
+                "minItems": 1,
+                "type": "array"
+              },
+              "to": {
+                "additionalProperties": false,
+                "properties": {
+                  "city": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "company": {
+                    "type": "string"
+                  },
+                  "country": {
+                    "pattern": "^[A-Z]{2}$",
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "phone": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "type": "string"
+                  },
+                  "street1": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "street2": {
+                    "type": "string"
+                  },
+                  "zip": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "street1",
+                  "city",
+                  "zip",
+                  "country"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "parcels"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "messages": {
+                "description": "Why a carrier gave no rate.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "quotes": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "carrier": {
+                      "type": "string"
+                    },
+                    "currency": {
+                      "description": "ISO 4217, as Shippo states it.",
+                      "type": "string"
+                    },
+                    "deliveryDays": {
+                      "type": "integer"
+                    },
+                    "priceCents": {
+                      "description": "In hundredths of currency.",
+                      "type": "integer"
+                    },
+                    "rateId": {
+                      "type": "string"
+                    },
+                    "service": {
+                      "type": "string"
+                    },
+                    "serviceToken": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "rateId",
+                    "carrier",
+                    "service",
+                    "serviceToken",
+                    "currency"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "shipmentId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "shipmentId",
+              "quotes",
+              "messages"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/shipping/shippo",
+      "version": "0.1.0"
+    },
+    {
       "category": "storage",
       "connections": {
         "s3": {
@@ -9102,6 +10924,413 @@
         }
       ],
       "path": "connectors/storage/s3",
+      "version": "0.1.0"
+    },
+    {
+      "category": "support",
+      "connections": {
+        "crisp": {
+          "fields": {
+            "apiBase": "Optional. Another base URL (the fake in tests); default https://api.crisp.chat.",
+            "identifier": "The plugin token's identifier (Crisp Marketplace) (secret).",
+            "key": "The plugin token's key (secret).",
+            "tier": "Optional. The X-Crisp-Tier header; default plugin."
+          },
+          "provider": "crisp"
+        }
+      },
+      "dependencies": {},
+      "description": "Send messages and private notes into Crisp chat conversations with a plugin token.",
+      "keywords": [
+        "crisp",
+        "support",
+        "chat",
+        "live chat",
+        "message",
+        "conversation",
+        "atendimento"
+      ],
+      "name": "crisp",
+      "nodes": [
+        {
+          "connections": {
+            "crisp": {
+              "provider": "crisp"
+            }
+          },
+          "description": "Sends a message into a Crisp conversation (POST /v1/website/{website_id}/conversation/{session_id}/message): a text the visitor sees, or a private note for operators. Authenticates with the crisp connection's plugin token (identifier and key, Basic auth, X-Crisp-Tier plugin by default). Crisp takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent.",
+          "effects": [
+            "crisp.send"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "crisp/send-message@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "avatar": {
+                "description": "Optional. The sender avatar URL.",
+                "type": "string"
+              },
+              "from": {
+                "description": "Default operator.",
+                "enum": [
+                  "operator",
+                  "user"
+                ],
+                "type": "string"
+              },
+              "nickname": {
+                "description": "Optional. The sender name shown.",
+                "maxLength": 200,
+                "type": "string"
+              },
+              "origin": {
+                "description": "Default chat; urn:... for a custom channel.",
+                "type": "string"
+              },
+              "sessionId": {
+                "description": "The conversation, session_<uuid>.",
+                "type": "string"
+              },
+              "text": {
+                "maxLength": 10000,
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": {
+                "description": "note is private to operators. Default text.",
+                "enum": [
+                  "text",
+                  "note"
+                ],
+                "type": "string"
+              },
+              "websiteId": {
+                "description": "The Crisp website id (a UUID).",
+                "type": "string"
+              }
+            },
+            "required": [
+              "websiteId",
+              "sessionId",
+              "text"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "fingerprint": {
+                "description": "The message's id in the conversation.",
+                "type": "integer"
+              },
+              "sessionId": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "sent",
+                  "maybe_sent"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "sessionId"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/support/crisp",
+      "version": "0.1.0"
+    },
+    {
+      "category": "support",
+      "connections": {
+        "intercom": {
+          "fields": {
+            "accessToken": "An Intercom access token (Developer Hub app, or OAuth) (secret).",
+            "apiBase": "Optional. https://api.eu.intercom.io or https://api.au.intercom.io for those regions, or the fake; default https://api.intercom.io.",
+            "apiVersion": "Optional. The Intercom-Version header; default 2.11."
+          },
+          "provider": "intercom"
+        }
+      },
+      "dependencies": {},
+      "description": "Start Intercom conversations as a user or lead, landing in the team inbox.",
+      "keywords": [
+        "intercom",
+        "support",
+        "conversation",
+        "inbox",
+        "chat",
+        "customer service",
+        "atendimento"
+      ],
+      "name": "intercom",
+      "nodes": [
+        {
+          "connections": {
+            "intercom": {
+              "provider": "intercom"
+            }
+          },
+          "description": "Starts an Intercom conversation as a user or lead (POST /conversations): the message lands in the team inbox. The access token comes from the intercom connection (accessToken; optional apiVersion, default 2.11, and apiBase for the EU or AU region). Intercom takes no idempotency key on this call: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_created.",
+          "effects": [
+            "intercom.send"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "intercom/create-conversation@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "body": {
+                "description": "The first message (HTML or plain text).",
+                "maxLength": 65000,
+                "minLength": 1,
+                "type": "string"
+              },
+              "createdAt": {
+                "description": "Optional. When the message was sent, in Unix seconds.",
+                "type": "integer"
+              },
+              "from": {
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "description": "The Intercom contact id.",
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "type": {
+                    "enum": [
+                      "user",
+                      "contact",
+                      "lead"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "type",
+                  "id"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "from",
+              "body"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "conversationId": {
+                "type": "string"
+              },
+              "createdAt": {
+                "type": "integer"
+              },
+              "messageId": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "created",
+                  "maybe_created"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/support/intercom",
+      "version": "0.1.0"
+    },
+    {
+      "category": "support",
+      "connections": {
+        "zendesk": {
+          "fields": {
+            "apiBase": "Optional. Another base URL (the fake in tests); default https://{subdomain}.zendesk.com.",
+            "apiToken": "An API token from Admin Center > Apps and integrations > Zendesk API (secret). Not needed with oauthToken.",
+            "email": "The agent's email, used with apiToken (Basic auth \"{email}/token:{apiToken}\").",
+            "oauthToken": "Optional. An OAuth access token (Bearer), instead of email and apiToken (secret).",
+            "subdomain": "Your Zendesk subdomain: acme for https://acme.zendesk.com."
+          },
+          "provider": "zendesk"
+        }
+      },
+      "dependencies": {},
+      "description": "Open Zendesk Support tickets, safe to retry with Zendesk's Idempotency-Key.",
+      "keywords": [
+        "zendesk",
+        "support",
+        "ticket",
+        "helpdesk",
+        "customer service",
+        "atendimento",
+        "chamado"
+      ],
+      "name": "zendesk",
+      "nodes": [
+        {
+          "connections": {
+            "zendesk": {
+              "provider": "zendesk"
+            }
+          },
+          "description": "Opens a Zendesk Support ticket (POST /api/v2/tickets.json) with its first comment, requester, priority, type and tags. Credentials come from the zendesk connection (subdomain, plus email and apiToken, or oauthToken). The node sends ctx.stepKey as Zendesk's Idempotency-Key, so a retried or replayed step returns the same ticket (replayed: true) instead of opening a second one.",
+          "effects": [
+            "zendesk.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "zendesk/create-ticket@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "body": {
+                "description": "The first comment, plain text.",
+                "maxLength": 65000,
+                "type": "string"
+              },
+              "externalId": {
+                "description": "Your own id for the ticket (Zendesk external_id).",
+                "maxLength": 255,
+                "type": "string"
+              },
+              "htmlBody": {
+                "description": "The first comment as HTML; wins over body.",
+                "maxLength": 65000,
+                "type": "string"
+              },
+              "priority": {
+                "enum": [
+                  "urgent",
+                  "high",
+                  "normal",
+                  "low"
+                ],
+                "type": "string"
+              },
+              "requester": {
+                "additionalProperties": false,
+                "properties": {
+                  "email": {
+                    "format": "email",
+                    "type": "string"
+                  },
+                  "name": {
+                    "maxLength": 255,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "email"
+                ],
+                "type": "object"
+              },
+              "subject": {
+                "maxLength": 1000,
+                "minLength": 1,
+                "type": "string"
+              },
+              "tags": {
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              "type": {
+                "enum": [
+                  "problem",
+                  "incident",
+                  "question",
+                  "task"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "subject"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "replayed": {
+                "description": "true when Zendesk answered an earlier request with this step key.",
+                "type": "boolean"
+              },
+              "status": {
+                "enum": [
+                  "created"
+                ],
+                "type": "string"
+              },
+              "ticketId": {
+                "type": "integer"
+              },
+              "ticketStatus": {
+                "description": "Zendesk's ticket status: new, open, pending, ...",
+                "type": "string"
+              },
+              "url": {
+                "description": "The ticket in the agent workspace.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "ticketId",
+              "ticketStatus",
+              "url",
+              "replayed"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/support/zendesk",
       "version": "0.1.0"
     }
   ],

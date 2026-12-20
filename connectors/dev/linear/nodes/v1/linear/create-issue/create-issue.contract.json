@@ -1,0 +1,120 @@
+{
+  "id": "linear/create-issue@1",
+  "description": "Creates an issue in a Linear team through the GraphQL API (mutation issueCreate): title, markdown description, priority, state, assignee, labels, project, parent and due date. The key comes from the linear connection (apiKey, a personal API key, or accessToken from OAuth). GraphQL errors, which Linear answers with HTTP 200 or 400, map to the common codes by extensions.code. The node sends no idempotency key: a step that has started before (a crash or timeout after it began) creates nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "teamId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The team's id (UUID)."
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 255
+      },
+      "description": {
+        "type": "string",
+        "maxLength": 100000,
+        "description": "Markdown."
+      },
+      "priority": {
+        "type": "integer",
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "description": "0 none, 1 urgent, 2 high, 3 medium, 4 low."
+      },
+      "stateId": {
+        "type": "string"
+      },
+      "assigneeId": {
+        "type": "string"
+      },
+      "labelIds": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 50
+      },
+      "projectId": {
+        "type": "string"
+      },
+      "parentId": {
+        "type": "string"
+      },
+      "dueDate": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      }
+    },
+    "required": [
+      "teamId",
+      "title"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "maybe_created"
+        ]
+      },
+      "id": {
+        "type": "string"
+      },
+      "identifier": {
+        "type": "string",
+        "description": "ENG-123."
+      },
+      "url": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "linear.write"
+  ],
+  "connections": {
+    "linear": {
+      "provider": "linear"
+    }
+  },
+  "reuse": {
+    "checked": [
+      "http/request@1",
+      "data/map@1",
+      "blokctl catalog search"
+    ],
+    "why": "A catalog connector node: Linear answers GraphQL errors with HTTP 200 or 400 in the body, which http/request@1 does not read; the node maps them by extensions.code and skips a replayed step."
+  }
+}

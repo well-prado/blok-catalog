@@ -1,0 +1,115 @@
+{
+  "id": "correios/track@1",
+  "description": "The tracking events of a Correios object (GET /srorastro/v1/objetos/{codigo}?resultado=T), newest first, with whether it was delivered and the expected date. An object Correios does not know is not_found. The token comes from the correios connection (user, accessCode, postingCard). A read.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "code": {
+        "type": "string",
+        "pattern": "^[A-Za-z]{2}\\d{9}[A-Za-z]{2}$",
+        "description": "AA123456789BR."
+      }
+    },
+    "required": [
+      "code"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "code": {
+        "type": "string"
+      },
+      "delivered": {
+        "type": "boolean"
+      },
+      "expectedDate": {
+        "type": "string"
+      },
+      "service": {
+        "type": "string"
+      },
+      "events": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "detail": {
+              "type": "string"
+            },
+            "at": {
+              "type": "string"
+            },
+            "city": {
+              "type": "string"
+            },
+            "state": {
+              "type": "string"
+            },
+            "unit": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "code",
+            "type",
+            "description",
+            "at"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "code",
+      "delivered",
+      "events"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "correios.read"
+  ],
+  "connections": {
+    "correios": {
+      "provider": "correios"
+    }
+  },
+  "uses": {
+    "modules": [
+      "correios/lib@1"
+    ]
+  },
+  "reuse": {
+    "checked": [
+      "http/request@1",
+      "data/map@1",
+      "blokctl catalog search"
+    ],
+    "why": "A catalog connector node: it needs the Correios posting-card token, and an unknown object comes back as a 200 with a message that must become not_found."
+  }
+}

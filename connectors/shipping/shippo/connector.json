@@ -1,0 +1,18 @@
+{
+  "name": "shippo",
+  "version": "0.1.0",
+  "category": "shipping",
+  "description": "Multi-carrier shipping rates and label purchase on Shippo (USPS, UPS, FedEx, DHL and more), money in integer cents.",
+  "keywords": ["shippo", "shipping", "label", "rates", "freight", "usps", "ups", "fedex", "dhl", "tracking", "frete"],
+  "nodes": ["shippo/buy-label@1", "shippo/quote@1"],
+  "connections": {
+    "shippo": {
+      "provider": "shippo",
+      "fields": {
+        "apiToken": "A Shippo API token (shippo_live_... or shippo_test_... for test labels), sent as ShippoToken (secret).",
+        "apiBase": "Optional. Another base URL (the fake in tests); default https://api.goshippo.com."
+      }
+    }
+  },
+  "dependencies": {}
+}

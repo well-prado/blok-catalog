@@ -1,0 +1,155 @@
+{
+  "id": "plane/create-issue@1",
+  "description": "Creates a work item (issue) in a Plane project through the public API v1 (POST /api/v1/workspaces/{slug}/projects/{project_id}/issues/): name, a plain-text or HTML description, state, labels, assignees, priority, parent and dates, the project and every reference by id. Authenticates with the plane connection (apiKey, X-API-Key; apiBase for a self-hosted Plane). The issue carries external_id (externalId, else ctx.stepKey) and external_source (default blok): Plane refuses the same pair twice with a 409 naming the first issue, which the node answers as status existing with its id, so a retry never makes a duplicate.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "workspaceSlug": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The workspace's slug, as in app.plane.so/<slug>/."
+      },
+      "projectId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 255
+      },
+      "description": {
+        "type": "string",
+        "maxLength": 100000,
+        "description": "Plain text; sent as escaped HTML paragraphs."
+      },
+      "descriptionHtml": {
+        "type": "string",
+        "maxLength": 200000,
+        "description": "HTML; wins over description."
+      },
+      "state": {
+        "type": "string",
+        "format": "uuid",
+        "description": "The state's id."
+      },
+      "labels": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "maxItems": 50
+      },
+      "assignees": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "maxItems": 50
+      },
+      "priority": {
+        "type": "string",
+        "enum": [
+          "urgent",
+          "high",
+          "medium",
+          "low",
+          "none"
+        ]
+      },
+      "parent": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "startDate": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "targetDate": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "externalId": {
+        "type": "string",
+        "maxLength": 255,
+        "description": "Your id for the issue; default ctx.stepKey."
+      },
+      "externalSource": {
+        "type": "string",
+        "maxLength": 255,
+        "description": "Default blok."
+      }
+    },
+    "required": [
+      "workspaceSlug",
+      "projectId",
+      "name"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "existing"
+        ],
+        "description": "existing: an issue with this external id was already there."
+      },
+      "id": {
+        "type": "string"
+      },
+      "sequenceId": {
+        "type": "integer",
+        "description": "The number after the project identifier (ENG-<n>)."
+      },
+      "externalId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "plane.write"
+  ],
+  "connections": {
+    "plane": {
+      "provider": "plane"
+    }
+  },
+  "uses": {
+    "modules": [
+      "plane/lib@1"
+    ]
+  },
+  "reuse": {
+    "checked": [
+      "http/request@1",
+      "data/map@1",
+      "blokctl catalog search"
+    ],
+    "why": "A catalog connector node: it sends ctx.stepKey as Plane's external_id and answers Plane's 409 as the existing issue, which http/request@1 would report as a failure."
+  }
+}

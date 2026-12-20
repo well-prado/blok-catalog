@@ -1,0 +1,32 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "CorreiosTrack",
+  "description": "Tracks a Correios object for the signed-in caller. Ejected as workflows/v1/correios-track/correios-track.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/shipping/correios/track",
+      "status": 200,
+      "auth": { "mode": "required" },
+      "rateLimit": { "limit": 30, "per": "1m", "by": "subject" },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "rate_limited": 429,
+        "upstream_unavailable": 503,
+        "timeout": 504
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "track",
+      "node": "correios/track@1",
+      "inputs": { "code": "${request.body.code}" },
+      "connect": { "correios": "correios" }
+    }
+  ]
+}
