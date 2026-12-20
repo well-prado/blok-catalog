@@ -28787,6 +28787,45 @@
     {
       "blocks": [],
       "connectors": [
+        "s3"
+      ],
+      "description": "Direct-to-storage uploads for signed-in users: a presigned PUT URL from the s3 connector (any storage/presign@1 node: Azure Blob, GCS), a pending row per file and user, and a confirm route that checks the object is in the bucket before marking it ready and handing out a short download link.",
+      "files": [
+        "migrations/uploads.sql",
+        "queries/uploads/mine.sql",
+        "queries/uploads/ready.sql",
+        "queries/uploads/start.sql",
+        "workflows/v1/uploads/complete/complete.json",
+        "workflows/v1/uploads/one/one.json",
+        "workflows/v1/uploads/start/start.json"
+      ],
+      "keywords": [
+        "upload",
+        "file",
+        "files",
+        "arquivo",
+        "presigned url",
+        "s3",
+        "r2",
+        "minio",
+        "storage",
+        "attachment",
+        "anexo",
+        "image",
+        "direct upload"
+      ],
+      "name": "file-upload",
+      "path": "recipes/file-upload",
+      "setup": [
+        "blokctl connection add s3 --name s3 --field accessKeyId=<id> --field secretAccessKey=<secret> --field bucket=<bucket> --field region=<region> (add --field endpoint=<url> for R2 or MinIO)",
+        "Allow the browser's origin to PUT in the bucket's CORS rules (AllowedMethods PUT, AllowedHeaders Content-Type)",
+        "Optional: blokctl node add image/info@1 to check images (format, width, height) when they are confirmed; see the README"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "blocks": [],
+      "connectors": [
         "asaas"
       ],
       "description": "Monthly Pix or boleto subscriptions on Asaas: an hourly sweep claims the due ones and queues one charge job each, the job creates the Asaas charge once however often it is retried, and Asaas's webhook keeps each charge's status.",

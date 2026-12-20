@@ -1,0 +1,144 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "UploadComplete",
+  "description": "Confirms the signed-in user's upload: reads the object from the bucket with s3/get-object@1 (409 not_uploaded while it is not there), and when it holds another number of bytes than the size declared, deletes it and answers 422 size_mismatch; else marks the upload ready. Confirming a ready upload again answers it unchanged. Someone else's upload is a 404.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/uploads/:id/complete",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 60,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "sql_expect_failed": 404,
+        "not_found": 409,
+        "size_mismatch": 422,
+        "invalid_input": 500,
+        "unauthorized": 500,
+        "forbidden": 500,
+        "conflict": 409,
+        "rate_limited": 503,
+        "upstream_unavailable": 503
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "upload",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "uploads/mine",
+        "params": {
+          "id": "${request.params.id}",
+          "owner": "${auth.subject}"
+        },
+        "expect": 1
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "key": {
+                  "type": "string"
+                },
+                "filename": {
+                  "type": "string"
+                },
+                "contentType": {
+                  "type": "string"
+                },
+                "size": {
+                  "type": "integer"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "createdAt": {
+                  "type": "string"
+                },
+                "readyAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "key",
+                "filename",
+                "contentType",
+                "size",
+                "status",
+                "createdAt",
+                "readyAt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "rowsAffected": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rows"
+        ],
+        "additionalProperties": true
+      }
+    },
+    {
+      "name": "object",
+      "node": "s3/get-object@1",
+      "inputs": {
+        "key": "${upload.rows.0.key}",
+        "as": "base64"
+      },
+      "connect": {
+        "s3": "s3"
+      }
+    },
+    {
+      "name": "removed",
+      "node": "s3/delete-object@1",
+      "inputs": {
+        "key": "${upload.rows.0.key}"
+      },
+      "connect": {
+        "s3": "s3"
+      },
+      "if": "${object.size} != ${upload.rows.0.size}"
+    },
+    {
+      "fail": "size_mismatch",
+      "message": "The file in the bucket is not the size declared; upload it again.",
+      "if": "${object.size} != ${upload.rows.0.size}"
+    },
+    {
+      "name": "ready",
+      "node": "db/write@1",
+      "inputs": {
+        "query": "uploads/ready",
+        "params": {
+          "id": "${upload.rows.0.id}",
+          "owner": "${auth.subject}"
+        },
+        "expect": 1
+      }
+    }
+  ],
+  "result": "${ready.rows.0}"
+}
