@@ -1,0 +1,159 @@
+{
+  "id": "paddle/create-transaction@1",
+  "description": "Creates a Paddle Billing transaction (POST /transactions) for catalog prices, Paddle as merchant of record: items with priceId and quantity, customer optional. Answers its id, status (draft, or ready with customerId and addressId), the checkout url the buyer pays at and the total in minor units. Paddle takes no idempotency key, so the step key is stored in custom_data.blok_step_key and a step that has started before looks for that transaction first: found, it is answered (outcome found); a full read that shows none sends again; a read too long to finish sends nothing and answers outcome maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "items": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 100,
+        "items": {
+          "type": "object",
+          "properties": {
+            "priceId": {
+              "type": "string",
+              "pattern": "^pri_[A-Za-z0-9]+$",
+              "maxLength": 64
+            },
+            "quantity": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 999999,
+              "default": 1
+            }
+          },
+          "required": [
+            "priceId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "customerId": {
+        "type": "string",
+        "pattern": "^ctm_[A-Za-z0-9]+$",
+        "maxLength": 64
+      },
+      "addressId": {
+        "type": "string",
+        "pattern": "^add_[A-Za-z0-9]+$",
+        "maxLength": 64,
+        "description": "Needs customerId."
+      },
+      "discountId": {
+        "type": "string",
+        "pattern": "^dsc_[A-Za-z0-9]+$",
+        "maxLength": 64
+      },
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Za-z]{3}$",
+        "description": "ISO 4217; the prices' own when absent."
+      },
+      "reference": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "description": "Your own id (an order id), kept in custom_data.reference."
+      },
+      "checkoutUrl": {
+        "type": "string",
+        "format": "uri",
+        "description": "Your page with Paddle.js; Paddle's default payment link when absent."
+      }
+    },
+    "required": [
+      "items"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "outcome": {
+        "type": "string",
+        "enum": [
+          "created",
+          "found",
+          "maybe_sent"
+        ],
+        "description": "maybe_sent: an earlier start may have created it and it could not be found; nothing was sent."
+      },
+      "id": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "txn_...; null only with maybe_sent."
+      },
+      "status": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "checkoutUrl": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "customerId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "currency": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "totalCents": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "details.totals.grand_total, in minor units."
+      }
+    },
+    "required": [
+      "outcome",
+      "id",
+      "status",
+      "checkoutUrl",
+      "customerId",
+      "currency",
+      "totalCents"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "paddle.transaction"
+  ],
+  "connections": {
+    "paddle": {
+      "provider": "paddle"
+    }
+  },
+  "uses": {
+    "modules": [
+      "paddle/lib@1"
+    ]
+  }
+}

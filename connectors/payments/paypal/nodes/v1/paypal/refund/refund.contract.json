@@ -1,0 +1,112 @@
+{
+  "id": "paypal/refund@1",
+  "implements": "payment/refund@1",
+  "description": "Refunds a captured PayPal payment (Payments v2, POST /v2/payments/captures/{id}/refund): id is the capture id paypal/capture-order@1 answered. Without amountCents it refunds what is left; with it (and currency, the capture's) a part, minor units turned into PayPal's decimal string exactly. ctx.stepKey goes as PayPal-Request-Id, so a retried or replayed step answers the first refund and never refunds twice.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "pattern": "^[A-Za-z0-9-]+$",
+        "description": "The capture id."
+      },
+      "amountCents": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 99999999999,
+        "description": "Minor units; all that is left when absent."
+      },
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Za-z]{3}$",
+        "description": "Required with amountCents: the capture's currency."
+      },
+      "noteToPayer": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 255
+      },
+      "invoiceId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 127
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "The refund id."
+      },
+      "status": {
+        "type": "string",
+        "description": "COMPLETED, PENDING, FAILED or CANCELLED (PayPal's)."
+      },
+      "captureId": {
+        "type": "string"
+      },
+      "amountCents": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "currency": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "provider": {
+        "type": "string",
+        "const": "paypal"
+      }
+    },
+    "required": [
+      "id",
+      "status",
+      "provider",
+      "captureId",
+      "amountCents",
+      "currency"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "paypal.refund"
+  ],
+  "connections": {
+    "paypal": {
+      "provider": "paypal"
+    }
+  },
+  "uses": {
+    "modules": [
+      "paypal/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "id": "paypal/capture-order@1",
+  "description": "Captures the payment of a PayPal order the buyer approved (Orders v2, POST /v2/checkout/orders/{id}/capture): this is the step that moves the money. Answers the order status and the capture's id, status and amount in minor units. A capture PayPal declines (INSTRUMENT_DECLINED, or a capture DECLINED) is provider_rejected; an order not approved yet or already captured is conflict. ctx.stepKey goes as PayPal-Request-Id, so a retried or replayed step answers the first capture and never captures twice.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "orderId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "pattern": "^[A-Za-z0-9-]+$"
+      }
+    },
+    "required": [
+      "orderId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "orderId": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "description": "The order's status, COMPLETED once captured."
+      },
+      "captureId": {
+        "type": "string",
+        "description": "Refund with this id (paypal/refund@1)."
+      },
+      "captureStatus": {
+        "type": "string",
+        "description": "COMPLETED, or PENDING while PayPal holds the funds."
+      },
+      "amountCents": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "currency": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "orderId",
+      "status",
+      "captureId",
+      "captureStatus",
+      "amountCents",
+      "currency"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "paypal.capture"
+  ],
+  "connections": {
+    "paypal": {
+      "provider": "paypal"
+    }
+  },
+  "uses": {
+    "modules": [
+      "paypal/lib@1"
+    ]
+  }
+}

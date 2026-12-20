@@ -1,0 +1,95 @@
+{
+  "id": "paddle/verify-webhook@1",
+  "implements": "payment/verify-webhook@1",
+  "description": "Checks a Paddle Billing webhook's Paddle-Signature header (ts=<unix>;h1=<hex>, read from headers in any case) against the paddle connection's webhookSecret: an HMAC-SHA256 of `<ts>:<rawBody>` equal, in constant time, to any h1, and ts within toleranceSeconds (300) of now; otherwise invalid_signature. rawBody is the request body exactly as it arrived. Answers valid: true with the event (null when the body is not JSON), its id, type, time and the id of the entity it is about; changes nothing.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "headers": {
+        "type": "object",
+        "description": "The request's headers (${request.headers}); Paddle-Signature is matched in any case."
+      },
+      "rawBody": {
+        "type": "string",
+        "maxLength": 1048576,
+        "description": "The raw request body, byte for byte."
+      },
+      "toleranceSeconds": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 86400,
+        "default": 300
+      }
+    },
+    "required": [
+      "headers",
+      "rawBody"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "valid": {
+        "type": "boolean",
+        "const": true
+      },
+      "event": {
+        "description": "The verified event parsed from rawBody; null when the body is not JSON."
+      },
+      "eventId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "type": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "event_type, e.g. transaction.completed."
+      },
+      "occurredAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "notificationId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "objectId": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "data.id: the transaction, subscription, ... the event is about."
+      }
+    },
+    "required": [
+      "valid",
+      "event"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_signature",
+    "unauthorized"
+  ],
+  "effects": [],
+  "idempotent": true,
+  "connections": {
+    "paddle": {
+      "provider": "paddle"
+    }
+  },
+  "uses": {
+    "modules": [
+      "paddle/lib@1"
+    ]
+  }
+}

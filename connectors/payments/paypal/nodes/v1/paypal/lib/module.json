@@ -1,0 +1,1 @@
+{ "id": "paypal/lib@1", "description": "The paypal HTTP client, error mapping and shared helpers the paypal nodes use.", "uses": { "packages": {} } }
