@@ -33,7 +33,9 @@
     "properties": {
       "valid": {
         "type": "boolean",
-        "const": true,
+        "enum": [
+          true
+        ],
         "description": "Always true: a webhook that fails verification is an error (invalid_signature)."
       },
       "confirmed": {
@@ -164,5 +166,10 @@
     "pagarme": {
       "provider": "pagarme"
     }
+  },
+  "uses": {
+    "modules": [
+      "pagarme/lib@1"
+    ]
   }
 }

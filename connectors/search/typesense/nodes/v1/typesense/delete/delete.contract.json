@@ -67,5 +67,10 @@
     "typesense": {
       "provider": "typesense"
     }
+  },
+  "uses": {
+    "modules": [
+      "typesense/lib@1"
+    ]
   }
 }

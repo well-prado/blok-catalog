@@ -200,7 +200,9 @@
       },
       "provider": {
         "type": "string",
-        "const": "meta"
+        "enum": [
+          "meta"
+        ]
       },
       "eventName": {
         "type": "string",

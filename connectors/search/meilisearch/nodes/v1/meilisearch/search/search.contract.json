@@ -5,49 +5,132 @@
   "input": {
     "type": "object",
     "properties": {
-      "index": { "type": "string", "minLength": 1, "maxLength": 400, "pattern": "^[A-Za-z0-9_-]+$" },
-      "q": { "type": "string", "description": "The query; empty matches every document." },
-      "filter": { "type": "string", "description": "A Meilisearch filter, e.g. brand = \"acme\" AND price < 10." },
-      "limit": { "type": "integer", "minimum": 1, "maximum": 1000, "description": "Hits per page; default 20." },
-      "cursor": { "type": "string", "description": "The cursor a previous search answered, for its next page." },
-      "facets": { "type": "array", "items": { "type": "string" }, "description": "Filterable attributes to count values of." },
-      "sort": { "type": "array", "items": { "type": "string" }, "description": "Sortable attributes, e.g. price:asc." }
+      "index": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 400,
+        "pattern": "^[A-Za-z0-9_-]+$"
+      },
+      "q": {
+        "type": "string",
+        "description": "The query; empty matches every document."
+      },
+      "filter": {
+        "type": "string",
+        "description": "A Meilisearch filter, e.g. brand = \"acme\" AND price < 10."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000,
+        "description": "Hits per page; default 20."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "The cursor a previous search answered, for its next page."
+      },
+      "facets": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Filterable attributes to count values of."
+      },
+      "sort": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Sortable attributes, e.g. price:asc."
+      }
     },
-    "required": ["index"],
+    "required": [
+      "index"
+    ],
     "additionalProperties": false
   },
   "output": {
     "type": "object",
     "properties": {
-      "hits": { "type": "array", "items": { "description": "A document as stored." } },
-      "total": { "type": "integer", "description": "Meilisearch's estimated number of matches." },
-      "cursor": { "type": "string", "description": "Pass it back for the next page; absent on the last." },
+      "hits": {
+        "type": "array",
+        "items": {
+          "description": "A document as stored."
+        }
+      },
+      "total": {
+        "type": "integer",
+        "description": "Meilisearch's estimated number of matches."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Pass it back for the next page; absent on the last."
+      },
       "facets": {
         "type": "array",
         "items": {
           "type": "object",
           "properties": {
-            "field": { "type": "string" },
+            "field": {
+              "type": "string"
+            },
             "values": {
               "type": "array",
               "items": {
                 "type": "object",
-                "properties": { "value": { "type": "string" }, "count": { "type": "integer" } },
-                "required": ["value", "count"],
+                "properties": {
+                  "value": {
+                    "type": "string"
+                  },
+                  "count": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "value",
+                  "count"
+                ],
                 "additionalProperties": false
               }
             }
           },
-          "required": ["field", "values"],
+          "required": [
+            "field",
+            "values"
+          ],
           "additionalProperties": false
         }
       }
     },
-    "required": ["hits", "total"],
+    "required": [
+      "hits",
+      "total"
+    ],
     "additionalProperties": false
   },
-  "errors": ["invalid_input", "unauthorized", "forbidden", "not_found", "rate_limited", "upstream_unavailable", "timeout"],
-  "retryable": ["rate_limited", "upstream_unavailable", "timeout"],
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
   "effects": [],
-  "connections": { "meilisearch": { "provider": "meilisearch" } }
+  "connections": {
+    "meilisearch": {
+      "provider": "meilisearch"
+    }
+  },
+  "uses": {
+    "modules": [
+      "meilisearch/lib@1"
+    ]
+  }
 }

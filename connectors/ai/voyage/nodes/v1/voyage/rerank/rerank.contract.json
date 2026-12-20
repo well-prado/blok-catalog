@@ -104,5 +104,10 @@
     "voyage": {
       "provider": "voyage"
     }
+  },
+  "uses": {
+    "modules": [
+      "voyage/lib@1"
+    ]
   }
 }

@@ -25,7 +25,9 @@
     "properties": {
       "valid": {
         "type": "boolean",
-        "const": true
+        "enum": [
+          true
+        ]
       }
     },
     "required": [

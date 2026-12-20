@@ -29,7 +29,9 @@
     "properties": {
       "ok": {
         "type": "boolean",
-        "const": true,
+        "enum": [
+          true
+        ],
         "description": "Always true: Upstash answered OK."
       },
       "status": {
@@ -75,5 +77,10 @@
     "upstash": {
       "provider": "upstash"
     }
+  },
+  "uses": {
+    "modules": [
+      "upstash/lib@1"
+    ]
   }
 }

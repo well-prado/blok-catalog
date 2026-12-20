@@ -5,37 +5,104 @@
   "input": {
     "type": "object",
     "properties": {
-      "text": { "type": "string", "minLength": 1, "maxLength": 20000, "description": "The message (Adaptive Card TextBlock markdown), and the card's fallback text." },
-      "channel": { "type": "string", "description": "Ignored: the webhook URL picks the channel. Accepted so chat/post@1 callers can pass it." },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 20000,
+        "description": "The message (Adaptive Card TextBlock markdown), and the card's fallback text."
+      },
+      "channel": {
+        "type": "string",
+        "description": "Ignored: the webhook URL picks the channel. Accepted so chat/post@1 callers can pass it."
+      },
       "blocks": {
         "type": "array",
         "maxItems": 100,
         "description": "Adaptive Card body elements (TextBlock, FactSet, ColumnSet, …) used as the card's body instead of text.",
-        "items": { "type": "object", "required": ["type"], "properties": { "type": { "type": "string" } } }
+        "items": {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "type": "string"
+            }
+          }
+        }
       },
       "card": {
         "type": "object",
         "description": "A whole Adaptive Card ({type: \"AdaptiveCard\", version, body, actions?}), sent as it is; blocks is then ignored.",
-        "required": ["type"],
-        "properties": { "type": { "const": "AdaptiveCard" } }
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "AdaptiveCard"
+            ]
+          }
+        }
       },
-      "threadId": { "type": "string", "description": "Not supported by Teams webhooks: invalid_input when given." }
+      "threadId": {
+        "type": "string",
+        "description": "Not supported by Teams webhooks: invalid_input when given."
+      }
     },
-    "required": ["text"],
+    "required": [
+      "text"
+    ],
     "additionalProperties": false
   },
   "output": {
     "type": "object",
     "properties": {
-      "status": { "type": "string", "enum": ["sent", "maybe_sent"] },
-      "provider": { "type": "string", "enum": ["msteams"] },
-      "id": { "type": "string", "description": "A local reference (the step key, or a uuid outside a run): Teams webhooks answer no message id." }
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      },
+      "provider": {
+        "type": "string",
+        "enum": [
+          "msteams"
+        ]
+      },
+      "id": {
+        "type": "string",
+        "description": "A local reference (the step key, or a uuid outside a run): Teams webhooks answer no message id."
+      }
     },
-    "required": ["status", "provider", "id"],
+    "required": [
+      "status",
+      "provider",
+      "id"
+    ],
     "additionalProperties": false
   },
-  "errors": ["invalid_input", "unauthorized", "forbidden", "not_found", "provider_rejected", "rate_limited", "upstream_unavailable", "timeout"],
-  "retryable": ["rate_limited", "upstream_unavailable"],
-  "effects": ["msteams.send"],
-  "connections": { "msteams": { "provider": "msteams" } }
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "msteams.send"
+  ],
+  "connections": {
+    "msteams": {
+      "provider": "msteams"
+    }
+  }
 }

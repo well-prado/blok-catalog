@@ -90,5 +90,10 @@
     "meilisearch": {
       "provider": "meilisearch"
     }
+  },
+  "uses": {
+    "modules": [
+      "meilisearch/lib@1"
+    ]
   }
 }

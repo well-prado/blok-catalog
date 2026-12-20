@@ -32,7 +32,9 @@
     "properties": {
       "valid": {
         "type": "boolean",
-        "const": true
+        "enum": [
+          true
+        ]
       },
       "event": {
         "description": "The verified event parsed from rawBody; null when the body is not JSON."

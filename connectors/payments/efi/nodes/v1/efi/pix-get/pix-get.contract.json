@@ -36,7 +36,9 @@
       },
       "provider": {
         "type": "string",
-        "const": "efi",
+        "enum": [
+          "efi"
+        ],
         "description": "The payment/* family's provider name."
       },
       "providerStatus": {
@@ -161,5 +163,10 @@
     "efi": {
       "provider": "efi"
     }
+  },
+  "uses": {
+    "modules": [
+      "efi/lib@1"
+    ]
   }
 }

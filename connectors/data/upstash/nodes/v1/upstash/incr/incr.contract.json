@@ -64,5 +64,10 @@
     "upstash": {
       "provider": "upstash"
     }
+  },
+  "uses": {
+    "modules": [
+      "upstash/lib@1"
+    ]
   }
 }

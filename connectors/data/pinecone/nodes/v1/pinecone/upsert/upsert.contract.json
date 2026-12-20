@@ -96,5 +96,10 @@
     "pinecone": {
       "provider": "pinecone"
     }
+  },
+  "uses": {
+    "modules": [
+      "pinecone/lib@1"
+    ]
   }
 }

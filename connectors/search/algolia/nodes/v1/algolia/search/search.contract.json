@@ -120,5 +120,10 @@
     "algolia": {
       "provider": "algolia"
     }
+  },
+  "uses": {
+    "modules": [
+      "algolia/lib@1"
+    ]
   }
 }

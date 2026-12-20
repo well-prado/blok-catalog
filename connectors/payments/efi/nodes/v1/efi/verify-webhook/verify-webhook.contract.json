@@ -40,7 +40,9 @@
     "properties": {
       "valid": {
         "type": "boolean",
-        "const": true,
+        "enum": [
+          true
+        ],
         "description": "Always true: a call that fails verification is an error (invalid_signature)."
       },
       "confirmed": {
@@ -156,5 +158,10 @@
     "efi": {
       "provider": "efi"
     }
+  },
+  "uses": {
+    "modules": [
+      "efi/lib@1"
+    ]
   }
 }

@@ -60,7 +60,9 @@
       },
       "provider": {
         "type": "string",
-        "const": "efi",
+        "enum": [
+          "efi"
+        ],
         "description": "The payment/* family's provider name."
       },
       "amountCents": {
@@ -150,5 +152,10 @@
     "efi": {
       "provider": "efi"
     }
+  },
+  "uses": {
+    "modules": [
+      "efi/lib@1"
+    ]
   }
 }

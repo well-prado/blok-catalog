@@ -67,7 +67,9 @@
       },
       "provider": {
         "type": "string",
-        "const": "paypal"
+        "enum": [
+          "paypal"
+        ]
       }
     },
     "required": [

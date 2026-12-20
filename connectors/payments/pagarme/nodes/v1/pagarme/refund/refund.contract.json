@@ -57,7 +57,9 @@
       },
       "provider": {
         "type": "string",
-        "const": "pagarme",
+        "enum": [
+          "pagarme"
+        ],
         "description": "The payment/* family's provider name."
       },
       "providerStatus": {
@@ -247,5 +249,10 @@
     "pagarme": {
       "provider": "pagarme"
     }
+  },
+  "uses": {
+    "modules": [
+      "pagarme/lib@1"
+    ]
   }
 }

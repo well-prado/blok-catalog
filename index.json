@@ -3670,178 +3670,6 @@
     {
       "category": "communication",
       "connections": {
-        "postmark": {
-          "fields": {
-            "apiBase": "Optional. Another base URL; default https://api.postmarkapp.com. The tests point it at the fake.",
-            "serverToken": "A Postmark Server API token (secret)."
-          },
-          "provider": "postmark"
-        }
-      },
-      "dependencies": {},
-      "description": "Send transactional e-mail through Postmark, on an optional message stream; implements email/send@1.",
-      "keywords": [
-        "postmark",
-        "email",
-        "mail",
-        "transactional email",
-        "send email",
-        "message stream",
-        "notification"
-      ],
-      "name": "postmark",
-      "nodes": [
-        {
-          "connections": {
-            "postmark": {
-              "provider": "postmark"
-            }
-          },
-          "description": "Sends one e-mail through Postmark (POST /email) with the server token in X-Postmark-Server-Token, on an optional message stream. The token comes from the postmark connection (serverToken, apiBase?). Postmark takes no idempotency key, so the node sends only on the step's first start and answers status maybe_sent, without sending, when the step started before.",
-          "effects": [
-            "email.send"
-          ],
-          "errors": [
-            "invalid_input",
-            "unauthorized",
-            "forbidden",
-            "provider_rejected",
-            "quota_exceeded",
-            "rate_limited",
-            "upstream_unavailable",
-            "timeout"
-          ],
-          "id": "postmark/send-email@1",
-          "input": {
-            "additionalProperties": false,
-            "properties": {
-              "attachments": {
-                "items": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "contentBase64": {
-                      "description": "The file's bytes in base64 (5 MB of data at most).",
-                      "maxLength": 6990508,
-                      "type": "string"
-                    },
-                    "contentType": {
-                      "description": "Default application/octet-stream.",
-                      "type": "string"
-                    },
-                    "filename": {
-                      "minLength": 1,
-                      "type": "string"
-                    },
-                    "storageKey": {
-                      "description": "Not supported by this node alone: answers invalid_input. Read the file with a storage/* node first and pass contentBase64.",
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "filename"
-                  ],
-                  "type": "object"
-                },
-                "maxItems": 10,
-                "type": "array"
-              },
-              "bcc": {
-                "items": {
-                  "type": "string"
-                },
-                "maxItems": 50,
-                "type": "array"
-              },
-              "cc": {
-                "items": {
-                  "type": "string"
-                },
-                "maxItems": 50,
-                "type": "array"
-              },
-              "from": {
-                "description": "A sender the provider has verified: hello@example.com or \"App <hello@example.com>\".",
-                "minLength": 3,
-                "type": "string"
-              },
-              "html": {
-                "type": "string"
-              },
-              "messageStream": {
-                "description": "The Postmark message stream id; default the server's outbound (transactional) stream.",
-                "type": "string"
-              },
-              "replyTo": {
-                "type": "string"
-              },
-              "subject": {
-                "minLength": 1,
-                "type": "string"
-              },
-              "tags": {
-                "additionalProperties": {
-                  "type": "string"
-                },
-                "description": "Sent as Postmark Metadata: key to value.",
-                "type": "object"
-              },
-              "text": {
-                "description": "Plain-text body; give html, text or both.",
-                "type": "string"
-              },
-              "to": {
-                "description": "Recipients: \"a@example.com\" or \"Name <a@example.com>\".",
-                "items": {
-                  "minLength": 3,
-                  "type": "string"
-                },
-                "maxItems": 50,
-                "minItems": 1,
-                "type": "array"
-              }
-            },
-            "required": [
-              "to",
-              "from",
-              "subject"
-            ],
-            "type": "object"
-          },
-          "output": {
-            "additionalProperties": false,
-            "properties": {
-              "id": {
-                "description": "Postmark's MessageID. Empty when status is maybe_sent.",
-                "type": "string"
-              },
-              "provider": {
-                "enum": [
-                  "postmark"
-                ]
-              },
-              "status": {
-                "description": "maybe_sent: the step started before (a retry or a replay), so it sent nothing this time; the first start may have sent the e-mail.",
-                "enum": [
-                  "sent",
-                  "maybe_sent"
-                ]
-              }
-            },
-            "required": [
-              "status",
-              "id",
-              "provider"
-            ],
-            "type": "object"
-          }
-        }
-      ],
-      "path": "connectors/communication/postmark",
-      "version": "0.1.0"
-    },
-    {
-      "category": "communication",
-      "connections": {
         "msteams": {
           "fields": {
             "webhookUrl": "The channel's webhook URL (secret: it carries its own signature): a Teams Workflows 'post to a channel when a webhook request is received' URL, or a legacy incoming webhook (…/webhookb2/…)."
@@ -3909,7 +3737,9 @@
                 "description": "A whole Adaptive Card ({type: \"AdaptiveCard\", version, body, actions?}), sent as it is; blocks is then ignored.",
                 "properties": {
                   "type": {
-                    "const": "AdaptiveCard"
+                    "enum": [
+                      "AdaptiveCard"
+                    ]
                   }
                 },
                 "required": [
@@ -4119,6 +3949,178 @@
         }
       ],
       "path": "connectors/communication/onesignal",
+      "version": "0.1.0"
+    },
+    {
+      "category": "communication",
+      "connections": {
+        "postmark": {
+          "fields": {
+            "apiBase": "Optional. Another base URL; default https://api.postmarkapp.com. The tests point it at the fake.",
+            "serverToken": "A Postmark Server API token (secret)."
+          },
+          "provider": "postmark"
+        }
+      },
+      "dependencies": {},
+      "description": "Send transactional e-mail through Postmark, on an optional message stream; implements email/send@1.",
+      "keywords": [
+        "postmark",
+        "email",
+        "mail",
+        "transactional email",
+        "send email",
+        "message stream",
+        "notification"
+      ],
+      "name": "postmark",
+      "nodes": [
+        {
+          "connections": {
+            "postmark": {
+              "provider": "postmark"
+            }
+          },
+          "description": "Sends one e-mail through Postmark (POST /email) with the server token in X-Postmark-Server-Token, on an optional message stream. The token comes from the postmark connection (serverToken, apiBase?). Postmark takes no idempotency key, so the node sends only on the step's first start and answers status maybe_sent, without sending, when the step started before.",
+          "effects": [
+            "email.send"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "postmark/send-email@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "attachments": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "contentBase64": {
+                      "description": "The file's bytes in base64 (5 MB of data at most).",
+                      "maxLength": 6990508,
+                      "type": "string"
+                    },
+                    "contentType": {
+                      "description": "Default application/octet-stream.",
+                      "type": "string"
+                    },
+                    "filename": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "storageKey": {
+                      "description": "Not supported by this node alone: answers invalid_input. Read the file with a storage/* node first and pass contentBase64.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "filename"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 10,
+                "type": "array"
+              },
+              "bcc": {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              "cc": {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              "from": {
+                "description": "A sender the provider has verified: hello@example.com or \"App <hello@example.com>\".",
+                "minLength": 3,
+                "type": "string"
+              },
+              "html": {
+                "type": "string"
+              },
+              "messageStream": {
+                "description": "The Postmark message stream id; default the server's outbound (transactional) stream.",
+                "type": "string"
+              },
+              "replyTo": {
+                "type": "string"
+              },
+              "subject": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "tags": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Sent as Postmark Metadata: key to value.",
+                "type": "object"
+              },
+              "text": {
+                "description": "Plain-text body; give html, text or both.",
+                "type": "string"
+              },
+              "to": {
+                "description": "Recipients: \"a@example.com\" or \"Name <a@example.com>\".",
+                "items": {
+                  "minLength": 3,
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "to",
+              "from",
+              "subject"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "description": "Postmark's MessageID. Empty when status is maybe_sent.",
+                "type": "string"
+              },
+              "provider": {
+                "enum": [
+                  "postmark"
+                ]
+              },
+              "status": {
+                "description": "maybe_sent: the step started before (a retry or a replay), so it sent nothing this time; the first start may have sent the e-mail.",
+                "enum": [
+                  "sent",
+                  "maybe_sent"
+                ]
+              }
+            },
+            "required": [
+              "status",
+              "id",
+              "provider"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/communication/postmark",
       "version": "0.1.0"
     },
     {
@@ -8494,142 +8496,6 @@
     {
       "category": "data",
       "connections": {
-        "viacep": {
-          "fields": {
-            "apiBase": "Optional. A ViaCEP mirror or the fake; default https://viacep.com.br. The whole connection is optional: without it the node calls the public API."
-          },
-          "provider": "viacep"
-        }
-      },
-      "dependencies": {},
-      "description": "Brazilian postal code (CEP) lookup on ViaCEP: street, neighborhood, city, state, IBGE code and DDD. No key needed.",
-      "keywords": [
-        "viacep",
-        "cep",
-        "brazil",
-        "brasil",
-        "address",
-        "endereco",
-        "zipcode",
-        "postal",
-        "ibge"
-      ],
-      "name": "viacep",
-      "nodes": [
-        {
-          "connections": {
-            "viacep": {
-              "optional": true,
-              "provider": "viacep"
-            }
-          },
-          "description": "Looks up a Brazilian postal code (CEP) on ViaCEP (GET /ws/{cep}/json/): street, complement, neighborhood, city, state and the city's IBGE code, DDD and region. The CEP is checked locally (8 digits, a hyphen allowed) before any request; ViaCEP's {\"erro\": true} answer is not_found. Public API, no key: the optional viacep connection only sets apiBase.",
-          "effects": [],
-          "errors": [
-            "invalid_input",
-            "not_found",
-            "rate_limited",
-            "upstream_unavailable"
-          ],
-          "id": "viacep/lookup@1",
-          "input": {
-            "additionalProperties": false,
-            "properties": {
-              "cep": {
-                "description": "8 digits, with or without the hyphen: 01001000 or 01001-000.",
-                "type": "string"
-              }
-            },
-            "required": [
-              "cep"
-            ],
-            "type": "object"
-          },
-          "output": {
-            "additionalProperties": false,
-            "properties": {
-              "cep": {
-                "description": "8 digits, no hyphen.",
-                "type": "string"
-              },
-              "city": {
-                "description": "Localidade.",
-                "type": "string"
-              },
-              "complement": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "ddd": {
-                "description": "The area code.",
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "ibgeCode": {
-                "description": "The city's IBGE code.",
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "neighborhood": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "region": {
-                "description": "Norte, Nordeste, Centro-Oeste, Sudeste or Sul, when ViaCEP gives it.",
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "state": {
-                "description": "UF, two letters.",
-                "type": "string"
-              },
-              "stateName": {
-                "description": "The state's full name, when ViaCEP gives it.",
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "street": {
-                "description": "Logradouro; null for a CEP that covers a whole city.",
-                "type": [
-                  "string",
-                  "null"
-                ]
-              }
-            },
-            "required": [
-              "cep",
-              "street",
-              "complement",
-              "neighborhood",
-              "city",
-              "state",
-              "stateName",
-              "region",
-              "ibgeCode",
-              "ddd"
-            ],
-            "type": "object"
-          }
-        }
-      ],
-      "path": "connectors/data/viacep",
-      "version": "0.1.0"
-    },
-    {
-      "category": "data",
-      "connections": {
         "upstash": {
           "fields": {
             "token": "The database's REST token (UPSTASH_REDIS_REST_TOKEN; secret). A read-only token serves get only.",
@@ -8815,8 +8681,10 @@
                 "type": "boolean"
               },
               "ok": {
-                "const": true,
                 "description": "Always true: Upstash answered OK.",
+                "enum": [
+                  true
+                ],
                 "type": "boolean"
               },
               "status": {
@@ -8840,6 +8708,142 @@
         }
       ],
       "path": "connectors/data/upstash",
+      "version": "0.1.0"
+    },
+    {
+      "category": "data",
+      "connections": {
+        "viacep": {
+          "fields": {
+            "apiBase": "Optional. A ViaCEP mirror or the fake; default https://viacep.com.br. The whole connection is optional: without it the node calls the public API."
+          },
+          "provider": "viacep"
+        }
+      },
+      "dependencies": {},
+      "description": "Brazilian postal code (CEP) lookup on ViaCEP: street, neighborhood, city, state, IBGE code and DDD. No key needed.",
+      "keywords": [
+        "viacep",
+        "cep",
+        "brazil",
+        "brasil",
+        "address",
+        "endereco",
+        "zipcode",
+        "postal",
+        "ibge"
+      ],
+      "name": "viacep",
+      "nodes": [
+        {
+          "connections": {
+            "viacep": {
+              "optional": true,
+              "provider": "viacep"
+            }
+          },
+          "description": "Looks up a Brazilian postal code (CEP) on ViaCEP (GET /ws/{cep}/json/): street, complement, neighborhood, city, state and the city's IBGE code, DDD and region. The CEP is checked locally (8 digits, a hyphen allowed) before any request; ViaCEP's {\"erro\": true} answer is not_found. Public API, no key: the optional viacep connection only sets apiBase.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "viacep/lookup@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "cep": {
+                "description": "8 digits, with or without the hyphen: 01001000 or 01001-000.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "cep"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "cep": {
+                "description": "8 digits, no hyphen.",
+                "type": "string"
+              },
+              "city": {
+                "description": "Localidade.",
+                "type": "string"
+              },
+              "complement": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "ddd": {
+                "description": "The area code.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "ibgeCode": {
+                "description": "The city's IBGE code.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "neighborhood": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "region": {
+                "description": "Norte, Nordeste, Centro-Oeste, Sudeste or Sul, when ViaCEP gives it.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "state": {
+                "description": "UF, two letters.",
+                "type": "string"
+              },
+              "stateName": {
+                "description": "The state's full name, when ViaCEP gives it.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "street": {
+                "description": "Logradouro; null for a CEP that covers a whole city.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "cep",
+              "street",
+              "complement",
+              "neighborhood",
+              "city",
+              "state",
+              "stateName",
+              "region",
+              "ibgeCode",
+              "ddd"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/data/viacep",
       "version": "0.1.0"
     },
     {
@@ -9423,935 +9427,6 @@
         }
       ],
       "path": "connectors/documents/gotenberg",
-      "version": "0.1.0"
-    },
-    {
-      "category": "identity",
-      "connections": {
-        "github-oauth": {
-          "fields": {
-            "apiBase": "Optional. The REST API; default https://api.github.com (GitHub Enterprise Server: https://<host>/api/v3).",
-            "clientId": "The OAuth App's (or GitHub App's) client id.",
-            "clientSecret": "The client secret (secret); exchange-code needs it.",
-            "webBase": "Optional. Where users sign in and codes are traded; default https://github.com (Enterprise Server: https://<host>)."
-          },
-          "provider": "github-oauth"
-        }
-      },
-      "dependencies": {},
-      "description": "Sign users in with GitHub (an OAuth App, or a GitHub App's user authorization): the login URL with PKCE, and the code exchange answering the user's id, login and primary verified e-mail.",
-      "keywords": [
-        "github",
-        "oauth",
-        "login",
-        "sign-in",
-        "sso",
-        "identity",
-        "pkce",
-        "social-login"
-      ],
-      "name": "github-oauth",
-      "nodes": [
-        {
-          "connections": {
-            "github-oauth": {
-              "provider": "github-oauth"
-            }
-          },
-          "description": "Makes the URL that sends a user to sign in with GitHub (an OAuth App, or a GitHub App's user authorization), with PKCE S256 and the caller's state. Made here, without a request. With no codeVerifier in the input it makes one and answers it: keep it with the state for github-oauth/exchange-code@1.",
-          "effects": [],
-          "errors": [
-            "invalid_input"
-          ],
-          "id": "github-oauth/authorize-url@1",
-          "input": {
-            "additionalProperties": false,
-            "properties": {
-              "allowSignup": {
-                "description": "Offer to create a GitHub account (GitHub's default: true).",
-                "type": "boolean"
-              },
-              "codeVerifier": {
-                "description": "PKCE verifier; one is made when absent.",
-                "pattern": "^[A-Za-z0-9._~-]{43,128}$",
-                "type": "string"
-              },
-              "login": {
-                "description": "Suggests an account to sign in with.",
-                "type": "string"
-              },
-              "prompt": {
-                "description": "Always show the account picker.",
-                "enum": [
-                  "select_account"
-                ],
-                "type": "string"
-              },
-              "redirectUri": {
-                "description": "The callback URL registered on the GitHub app (or a path under it).",
-                "minLength": 1,
-                "type": "string"
-              },
-              "scopes": {
-                "description": "Default read:user user:email (a GitHub App ignores scopes).",
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              "state": {
-                "description": "A random value the app keeps in the session and compares on the way back (CSRF).",
-                "minLength": 1,
-                "type": "string"
-              }
-            },
-            "required": [
-              "redirectUri",
-              "state"
-            ],
-            "type": "object"
-          },
-          "output": {
-            "additionalProperties": false,
-            "properties": {
-              "codeChallenge": {
-                "type": "string"
-              },
-              "codeVerifier": {
-                "description": "Keep it (server side) for exchange-code.",
-                "type": "string"
-              },
-              "url": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "url",
-              "codeVerifier",
-              "codeChallenge"
-            ],
-            "type": "object"
-          }
-        },
-        {
-          "connections": {
-            "github-oauth": {
-              "provider": "github-oauth"
-            }
-          },
-          "description": "Trades the code from GitHub's sign-in redirect for a user token (login/oauth/access_token), reads /user and /user/emails and answers the profile: subject (GitHub's numeric user id, stable across renames), login, the primary verified e-mail (emailVerified false when only the public e-mail is readable), name, picture (avatar), granted scopes and tokens.",
-          "effects": [
-            "github-oauth.token"
-          ],
-          "errors": [
-            "invalid_input",
-            "unauthorized",
-            "forbidden",
-            "provider_rejected",
-            "rate_limited",
-            "upstream_unavailable",
-            "timeout"
-          ],
-          "id": "github-oauth/exchange-code@1",
-          "input": {
-            "additionalProperties": false,
-            "properties": {
-              "code": {
-                "minLength": 1,
-                "type": "string"
-              },
-              "codeVerifier": {
-                "description": "The codeVerifier authorize-url answered.",
-                "type": "string"
-              },
-              "redirectUri": {
-                "description": "The same redirectUri authorize-url used.",
-                "minLength": 1,
-                "type": "string"
-              }
-            },
-            "required": [
-              "code",
-              "redirectUri"
-            ],
-            "type": "object"
-          },
-          "output": {
-            "additionalProperties": false,
-            "properties": {
-              "email": {
-                "type": "string"
-              },
-              "emailVerified": {
-                "type": "boolean"
-              },
-              "login": {
-                "description": "The username; it can change, subject does not.",
-                "type": "string"
-              },
-              "name": {
-                "type": "string"
-              },
-              "picture": {
-                "type": "string"
-              },
-              "scopes": {
-                "description": "The scopes the user granted (empty for a GitHub App).",
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              "subject": {
-                "description": "GitHub's numeric user id, as a string.",
-                "type": "string"
-              },
-              "tokens": {
-                "additionalProperties": false,
-                "properties": {
-                  "accessToken": {
-                    "type": "string"
-                  },
-                  "expiresIn": {
-                    "type": "integer"
-                  },
-                  "refreshToken": {
-                    "description": "Only for a GitHub App with expiring user tokens.",
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "accessToken"
-                ],
-                "type": "object"
-              }
-            },
-            "required": [
-              "subject",
-              "login",
-              "emailVerified",
-              "scopes",
-              "tokens"
-            ],
-            "type": "object"
-          }
-        }
-      ],
-      "path": "connectors/identity/github-oauth",
-      "version": "0.1.0"
-    },
-    {
-      "category": "identity",
-      "connections": {
-        "oidc": {
-          "fields": {
-            "authorizationEndpoint": "Optional: skips discovery for authorize-url.",
-            "clientId": "The OAuth client id (Apple: the Services ID).",
-            "clientSecret": "Optional (secret): the client secret; none for a public client that uses PKCE alone. Not for Apple.",
-            "issuer": "The issuer URL (its /.well-known/openid-configuration is read); also the base a test or self-hosted provider points elsewhere. Give this or preset.",
-            "jwksUri": "Optional: the issuer's JWKS URL, with tokenEndpoint.",
-            "keyId": "Apple only: the Sign in with Apple key's id (the JWT's kid).",
-            "preset": "Optional instead of issuer: google (https://accounts.google.com), microsoft (https://login.microsoftonline.com/<tenant>/v2.0) or apple (https://appleid.apple.com).",
-            "privateKey": "Apple only (secret): the .p8 key's text (PKCS#8 PEM, or its base64 body); signs an ES256 client secret for each call.",
-            "teamId": "Apple only: the Apple Developer team id (the client secret JWT's iss).",
-            "tenant": "Optional, preset microsoft: a tenant id or domain, or common (default), organizations, consumers.",
-            "tokenEndpoint": "Optional: with jwksUri, skips discovery for exchange-code and refresh."
-          },
-          "provider": "oidc"
-        }
-      },
-      "dependencies": {},
-      "description": "Sign users in with any OpenID Connect provider (Google, Microsoft, Apple or your own issuer): the login URL with PKCE, the code exchange with the id_token checked against the issuer's keys, and token refresh.",
-      "keywords": [
-        "oidc",
-        "openid",
-        "oauth",
-        "login",
-        "sign-in",
-        "sso",
-        "google",
-        "microsoft",
-        "entra",
-        "azure-ad",
-        "apple",
-        "identity",
-        "pkce",
-        "jwt"
-      ],
-      "name": "oidc",
-      "nodes": [
-        {
-          "connections": {
-            "oidc": {
-              "provider": "oidc"
-            }
-          },
-          "description": "Makes the URL that sends a user to sign in with an OpenID Connect provider (Google, Microsoft, Apple or any issuer), with PKCE S256 and the caller's state. The authorization endpoint comes from the oidc connection (authorizationEndpoint) or the issuer's discovery document (cached a few minutes). With no codeVerifier in the input it makes one and answers it: keep it with the state for oidc/exchange-code@1.",
-          "effects": [],
-          "errors": [
-            "invalid_input",
-            "rate_limited",
-            "upstream_unavailable"
-          ],
-          "id": "oidc/authorize-url@1",
-          "input": {
-            "additionalProperties": false,
-            "properties": {
-              "codeVerifier": {
-                "description": "PKCE verifier; one is made when absent.",
-                "pattern": "^[A-Za-z0-9._~-]{43,128}$",
-                "type": "string"
-              },
-              "extraParams": {
-                "additionalProperties": {
-                  "type": "string"
-                },
-                "description": "More query parameters (Google access_type=offline, hd; Microsoft domain_hint); never overrides the ones above.",
-                "type": "object"
-              },
-              "loginHint": {
-                "type": "string"
-              },
-              "nonce": {
-                "description": "Bound into the id_token; give the same one to exchange-code.",
-                "type": "string"
-              },
-              "prompt": {
-                "description": "none, login, consent or select_account.",
-                "type": "string"
-              },
-              "redirectUri": {
-                "description": "Where the provider sends the user back; registered with the provider.",
-                "minLength": 1,
-                "type": "string"
-              },
-              "responseMode": {
-                "description": "Apple with name or email: form_post (the default there).",
-                "enum": [
-                  "query",
-                  "fragment",
-                  "form_post"
-                ],
-                "type": "string"
-              },
-              "scopes": {
-                "description": "Default openid email profile (Apple: openid email name); openid is always added.",
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              "state": {
-                "description": "A random value the app keeps in the session and compares on the way back (CSRF).",
-                "minLength": 1,
-                "type": "string"
-              }
-            },
-            "required": [
-              "redirectUri",
-              "state"
-            ],
-            "type": "object"
-          },
-          "output": {
-            "additionalProperties": false,
-            "properties": {
-              "codeChallenge": {
-                "type": "string"
-              },
-              "codeVerifier": {
-                "description": "Keep it (server side) for exchange-code.",
-                "type": "string"
-              },
-              "url": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "url",
-              "codeVerifier",
-              "codeChallenge"
-            ],
-            "type": "object"
-          }
-        },
-        {
-          "connections": {
-            "oidc": {
-              "provider": "oidc"
-            }
-          },
-          "description": "Trades the code from an OpenID Connect sign-in redirect for tokens, checks the id_token (RS256 or ES256 signature by a key of the issuer's JWKS, iss, aud = clientId, exp, nonce when given) and answers the user's normalized profile: subject (the provider's stable user id, unique per issuer), email, emailVerified, name, picture, tokens. Apple's client secret is an ES256 JWT made per call from the connection's teamId, keyId and privateKey.",
-          "effects": [
-            "oidc.token"
-          ],
-          "errors": [
-            "invalid_input",
-            "unauthorized",
-            "forbidden",
-            "provider_rejected",
-            "invalid_signature",
-            "rate_limited",
-            "upstream_unavailable",
-            "timeout"
-          ],
-          "id": "oidc/exchange-code@1",
-          "input": {
-            "additionalProperties": false,
-            "properties": {
-              "code": {
-                "minLength": 1,
-                "type": "string"
-              },
-              "codeVerifier": {
-                "description": "The codeVerifier authorize-url answered.",
-                "type": "string"
-              },
-              "nonce": {
-                "description": "The nonce authorize-url sent; the id_token must carry it.",
-                "type": "string"
-              },
-              "redirectUri": {
-                "description": "The same redirectUri authorize-url used.",
-                "minLength": 1,
-                "type": "string"
-              }
-            },
-            "required": [
-              "code",
-              "redirectUri"
-            ],
-            "type": "object"
-          },
-          "output": {
-            "additionalProperties": false,
-            "properties": {
-              "email": {
-                "type": "string"
-              },
-              "emailVerified": {
-                "description": "False when the provider says nothing (Microsoft).",
-                "type": "boolean"
-              },
-              "issuer": {
-                "description": "The id_token's iss: subject is unique only together with it.",
-                "type": "string"
-              },
-              "name": {
-                "type": "string"
-              },
-              "picture": {
-                "type": "string"
-              },
-              "subject": {
-                "type": "string"
-              },
-              "tokens": {
-                "additionalProperties": false,
-                "properties": {
-                  "accessToken": {
-                    "type": "string"
-                  },
-                  "expiresIn": {
-                    "type": "integer"
-                  },
-                  "idToken": {
-                    "type": "string"
-                  },
-                  "refreshToken": {
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "accessToken"
-                ],
-                "type": "object"
-              }
-            },
-            "required": [
-              "subject",
-              "issuer",
-              "emailVerified",
-              "tokens"
-            ],
-            "type": "object"
-          }
-        },
-        {
-          "connections": {
-            "oidc": {
-              "provider": "oidc"
-            }
-          },
-          "description": "Renews an OpenID Connect provider's tokens with a refresh_token. An id_token in the answer is checked (signature, iss, aud, exp) and its sub answered as subject. tokens.refreshToken is the rotated one, or the one given when the provider keeps it (Google). A revoked or expired refresh token is provider_rejected (invalid_grant): sign the user in again.",
-          "effects": [
-            "oidc.token"
-          ],
-          "errors": [
-            "invalid_input",
-            "unauthorized",
-            "forbidden",
-            "provider_rejected",
-            "invalid_signature",
-            "rate_limited",
-            "upstream_unavailable",
-            "timeout"
-          ],
-          "id": "oidc/refresh@1",
-          "input": {
-            "additionalProperties": false,
-            "properties": {
-              "refreshToken": {
-                "minLength": 1,
-                "type": "string"
-              },
-              "scopes": {
-                "description": "Narrow the new access token (optional).",
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            },
-            "required": [
-              "refreshToken"
-            ],
-            "type": "object"
-          },
-          "output": {
-            "additionalProperties": false,
-            "properties": {
-              "subject": {
-                "type": "string"
-              },
-              "tokens": {
-                "additionalProperties": false,
-                "properties": {
-                  "accessToken": {
-                    "type": "string"
-                  },
-                  "expiresIn": {
-                    "type": "integer"
-                  },
-                  "idToken": {
-                    "type": "string"
-                  },
-                  "refreshToken": {
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "accessToken"
-                ],
-                "type": "object"
-              }
-            },
-            "required": [
-              "tokens"
-            ],
-            "type": "object"
-          }
-        }
-      ],
-      "path": "connectors/identity/oidc",
-      "version": "0.1.0"
-    },
-    {
-      "category": "observability",
-      "connections": {
-        "posthog": {
-          "fields": {
-            "apiBase": "Optional. Overrides host (the fake in tests).",
-            "apiKey": "The project API key (phc_..., Project settings). Sent only in the request body.",
-            "host": "Optional. The PostHog instance; default https://us.i.posthog.com (https://eu.i.posthog.com for EU Cloud, or a self-hosted URL)."
-          },
-          "provider": "posthog"
-        }
-      },
-      "dependencies": {},
-      "description": "Product analytics with PostHog: record events (implements analytics/track@1), identify people and evaluate feature flags.",
-      "keywords": [
-        "posthog",
-        "analytics",
-        "event",
-        "track",
-        "product",
-        "identify",
-        "feature-flag",
-        "flag",
-        "experiment",
-        "ab-test"
-      ],
-      "name": "posthog",
-      "nodes": [
-        {
-          "connections": {
-            "posthog": {
-              "provider": "posthog"
-            }
-          },
-          "description": "Records one product event in PostHog (POST {apiBase}/i/v0/e/ with the project key). The event's uuid is ctx.stepKey turned into a UUID, which PostHog deduplicates on, so a retried step records one event. groups adds the event to group analytics ($groups). The key comes from the posthog connection (field apiKey; optional host or apiBase).",
-          "effects": [
-            "analytics.track"
-          ],
-          "errors": [
-            "invalid_input",
-            "unauthorized",
-            "forbidden",
-            "rate_limited",
-            "upstream_unavailable",
-            "timeout"
-          ],
-          "id": "posthog/capture@1",
-          "input": {
-            "additionalProperties": false,
-            "properties": {
-              "distinctId": {
-                "description": "Who did it: the user's id, or an anonymous id.",
-                "minLength": 1,
-                "type": "string"
-              },
-              "event": {
-                "maxLength": 200,
-                "minLength": 1,
-                "type": "string"
-              },
-              "groups": {
-                "additionalProperties": {
-                  "type": "string"
-                },
-                "description": "Group type to group key, { \"company\": \"acme\" }.",
-                "type": "object"
-              },
-              "properties": {
-                "description": "The event's properties.",
-                "type": "object"
-              },
-              "timestamp": {
-                "description": "When it happened (ISO 8601); default when PostHog receives it.",
-                "type": "string"
-              }
-            },
-            "required": [
-              "event",
-              "distinctId"
-            ],
-            "type": "object"
-          },
-          "output": {
-            "additionalProperties": false,
-            "properties": {
-              "accepted": {
-                "enum": [
-                  true
-                ],
-                "type": "boolean"
-              },
-              "uuid": {
-                "description": "The event's uuid.",
-                "type": "string"
-              }
-            },
-            "required": [
-              "accepted",
-              "uuid"
-            ],
-            "type": "object"
-          }
-        },
-        {
-          "connections": {
-            "posthog": {
-              "provider": "posthog"
-            }
-          },
-          "description": "Evaluates one PostHog feature flag for a distinctId (POST {apiBase}/flags?v=2, asking for that flag only) and answers whether it is on, its variant (multivariate flags) and its payload. A flag the project does not have, or one that is off, answers enabled false. personProperties and groupProperties let PostHog evaluate without waiting for ingested data. A read: a lost answer is upstream_unavailable. The key comes from the posthog connection (field apiKey; optional host or apiBase).",
-          "effects": [],
-          "errors": [
-            "invalid_input",
-            "unauthorized",
-            "forbidden",
-            "quota_exceeded",
-            "rate_limited",
-            "upstream_unavailable"
-          ],
-          "id": "posthog/flag@1",
-          "input": {
-            "additionalProperties": false,
-            "properties": {
-              "distinctId": {
-                "minLength": 1,
-                "type": "string"
-              },
-              "groupProperties": {
-                "additionalProperties": {
-                  "type": "object"
-                },
-                "type": "object"
-              },
-              "groups": {
-                "additionalProperties": {
-                  "type": "string"
-                },
-                "description": "Group type to group key, for group-based flags.",
-                "type": "object"
-              },
-              "key": {
-                "description": "The flag's key.",
-                "minLength": 1,
-                "type": "string"
-              },
-              "personProperties": {
-                "type": "object"
-              }
-            },
-            "required": [
-              "key",
-              "distinctId"
-            ],
-            "type": "object"
-          },
-          "output": {
-            "additionalProperties": false,
-            "properties": {
-              "enabled": {
-                "type": "boolean"
-              },
-              "key": {
-                "type": "string"
-              },
-              "payload": {
-                "description": "The flag's payload as PostHog stores it (JSON text).",
-                "type": "string"
-              },
-              "reason": {
-                "description": "PostHog's reason code (condition_match, no_condition_match, ...).",
-                "type": "string"
-              },
-              "variant": {
-                "description": "The variant of a multivariate flag; null for a boolean flag or one that is off.",
-                "type": [
-                  "string",
-                  "null"
-                ]
-              }
-            },
-            "required": [
-              "key",
-              "enabled",
-              "variant"
-            ],
-            "type": "object"
-          }
-        },
-        {
-          "connections": {
-            "posthog": {
-              "provider": "posthog"
-            }
-          },
-          "description": "Sets a person's properties in PostHog with an $identify event (set as $set, setOnce as $set_once), POST {apiBase}/i/v0/e/. With anonymousId it also merges that anonymous visitor's events into the person. The event's uuid is ctx.stepKey turned into a UUID, so a retried step records one event. The key comes from the posthog connection (field apiKey; optional host or apiBase).",
-          "effects": [
-            "analytics.identify"
-          ],
-          "errors": [
-            "invalid_input",
-            "unauthorized",
-            "forbidden",
-            "rate_limited",
-            "upstream_unavailable",
-            "timeout"
-          ],
-          "id": "posthog/identify@1",
-          "input": {
-            "additionalProperties": false,
-            "properties": {
-              "anonymousId": {
-                "description": "The anonymous distinct id the visitor had before signing in ($anon_distinct_id).",
-                "type": "string"
-              },
-              "distinctId": {
-                "description": "The person's id in the app.",
-                "minLength": 1,
-                "type": "string"
-              },
-              "set": {
-                "description": "Properties to set, overwriting older values ($set).",
-                "type": "object"
-              },
-              "setOnce": {
-                "description": "Properties to set only when the person has none yet ($set_once).",
-                "type": "object"
-              }
-            },
-            "required": [
-              "distinctId"
-            ],
-            "type": "object"
-          },
-          "output": {
-            "additionalProperties": false,
-            "properties": {
-              "accepted": {
-                "enum": [
-                  true
-                ],
-                "type": "boolean"
-              },
-              "uuid": {
-                "description": "The $identify event's uuid.",
-                "type": "string"
-              }
-            },
-            "required": [
-              "accepted",
-              "uuid"
-            ],
-            "type": "object"
-          }
-        }
-      ],
-      "path": "connectors/observability/posthog",
-      "version": "0.1.0"
-    },
-    {
-      "category": "observability",
-      "connections": {
-        "sentry": {
-          "fields": {
-            "apiBase": "Optional. Where envelopes go instead of the DSN's host (a relay, or the fake in tests).",
-            "dsn": "The project's DSN, https://<public key>@<host>/<project id> (Settings > Client Keys). Its public key goes only in the X-Sentry-Auth header."
-          },
-          "provider": "sentry"
-        }
-      },
-      "dependencies": {},
-      "description": "Report errors to Sentry through the envelope API, with the BLOK run's context (implements error/capture@1).",
-      "keywords": [
-        "sentry",
-        "error",
-        "exception",
-        "crash",
-        "monitoring",
-        "observability",
-        "alert",
-        "bug"
-      ],
-      "name": "sentry",
-      "nodes": [
-        {
-          "connections": {
-            "sentry": {
-              "provider": "sentry"
-            }
-          },
-          "description": "Reports an error to Sentry as one event through the envelope endpoint (POST {apiBase or the DSN's host}/api/<project>/envelope/, authenticated by X-Sentry-Auth with the DSN's public key). The run's context goes with it: runId in tags (blok.run_id), stepKey and attempt in extra (blok.step_key, blok.attempt). A V8 stack becomes Sentry frames; any other stack goes in extra.stack. The event_id is ctx.stepKey hashed (32 hex), so a retried step sends the same id and Sentry keeps one event. The DSN comes from the sentry connection (field dsn; optional apiBase).",
-          "effects": [
-            "sentry.event"
-          ],
-          "errors": [
-            "invalid_input",
-            "unauthorized",
-            "forbidden",
-            "quota_exceeded",
-            "rate_limited",
-            "upstream_unavailable",
-            "timeout"
-          ],
-          "id": "sentry/capture@1",
-          "input": {
-            "additionalProperties": false,
-            "properties": {
-              "environment": {
-                "type": "string"
-              },
-              "error": {
-                "additionalProperties": false,
-                "properties": {
-                  "message": {
-                    "minLength": 1,
-                    "type": "string"
-                  },
-                  "stack": {
-                    "type": "string"
-                  },
-                  "type": {
-                    "description": "The exception's class name (TypeError); default Error.",
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "message"
-                ],
-                "type": "object"
-              },
-              "extra": {
-                "description": "Any other data shown with the event.",
-                "type": "object"
-              },
-              "fingerprint": {
-                "description": "How Sentry groups this event into an issue.",
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              "level": {
-                "description": "Default error.",
-                "enum": [
-                  "fatal",
-                  "error",
-                  "warning",
-                  "info",
-                  "debug"
-                ],
-                "type": "string"
-              },
-              "release": {
-                "type": "string"
-              },
-              "tags": {
-                "additionalProperties": {
-                  "maxLength": 200,
-                  "type": "string"
-                },
-                "description": "Indexed, searchable tags.",
-                "type": "object"
-              },
-              "user": {
-                "description": "Sentry's user interface: id, email, username, ip_address.",
-                "type": "object"
-              }
-            },
-            "required": [
-              "error"
-            ],
-            "type": "object"
-          },
-          "output": {
-            "additionalProperties": false,
-            "properties": {
-              "accepted": {
-                "enum": [
-                  true
-                ],
-                "type": "boolean"
-              },
-              "id": {
-                "description": "The event_id, to find the event in Sentry.",
-                "pattern": "^[0-9a-f]{32}$",
-                "type": "string"
-              }
-            },
-            "required": [
-              "accepted",
-              "id"
-            ],
-            "type": "object"
-          }
-        }
-      ],
-      "path": "connectors/observability/sentry",
       "version": "0.1.0"
     },
     {
@@ -11757,7 +10832,9 @@
             "additionalProperties": false,
             "properties": {
               "valid": {
-                "const": true,
+                "enum": [
+                  true
+                ],
                 "type": "boolean"
               }
             },
@@ -11769,6 +10846,537 @@
         }
       ],
       "path": "connectors/fiscal/nfeio",
+      "version": "0.1.0"
+    },
+    {
+      "category": "identity",
+      "connections": {
+        "github-oauth": {
+          "fields": {
+            "apiBase": "Optional. The REST API; default https://api.github.com (GitHub Enterprise Server: https://<host>/api/v3).",
+            "clientId": "The OAuth App's (or GitHub App's) client id.",
+            "clientSecret": "The client secret (secret); exchange-code needs it.",
+            "webBase": "Optional. Where users sign in and codes are traded; default https://github.com (Enterprise Server: https://<host>)."
+          },
+          "provider": "github-oauth"
+        }
+      },
+      "dependencies": {},
+      "description": "Sign users in with GitHub (an OAuth App, or a GitHub App's user authorization): the login URL with PKCE, and the code exchange answering the user's id, login and primary verified e-mail.",
+      "keywords": [
+        "github",
+        "oauth",
+        "login",
+        "sign-in",
+        "sso",
+        "identity",
+        "pkce",
+        "social-login"
+      ],
+      "name": "github-oauth",
+      "nodes": [
+        {
+          "connections": {
+            "github-oauth": {
+              "provider": "github-oauth"
+            }
+          },
+          "description": "Makes the URL that sends a user to sign in with GitHub (an OAuth App, or a GitHub App's user authorization), with PKCE S256 and the caller's state. Made here, without a request. With no codeVerifier in the input it makes one and answers it: keep it with the state for github-oauth/exchange-code@1.",
+          "effects": [],
+          "errors": [
+            "invalid_input"
+          ],
+          "id": "github-oauth/authorize-url@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "allowSignup": {
+                "description": "Offer to create a GitHub account (GitHub's default: true).",
+                "type": "boolean"
+              },
+              "codeVerifier": {
+                "description": "PKCE verifier; one is made when absent.",
+                "pattern": "^[A-Za-z0-9._~-]{43,128}$",
+                "type": "string"
+              },
+              "login": {
+                "description": "Suggests an account to sign in with.",
+                "type": "string"
+              },
+              "prompt": {
+                "description": "Always show the account picker.",
+                "enum": [
+                  "select_account"
+                ],
+                "type": "string"
+              },
+              "redirectUri": {
+                "description": "The callback URL registered on the GitHub app (or a path under it).",
+                "minLength": 1,
+                "type": "string"
+              },
+              "scopes": {
+                "description": "Default read:user user:email (a GitHub App ignores scopes).",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "state": {
+                "description": "A random value the app keeps in the session and compares on the way back (CSRF).",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "redirectUri",
+              "state"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "codeChallenge": {
+                "type": "string"
+              },
+              "codeVerifier": {
+                "description": "Keep it (server side) for exchange-code.",
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "url",
+              "codeVerifier",
+              "codeChallenge"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "github-oauth": {
+              "provider": "github-oauth"
+            }
+          },
+          "description": "Trades the code from GitHub's sign-in redirect for a user token (login/oauth/access_token), reads /user and /user/emails and answers the profile: subject (GitHub's numeric user id, stable across renames), login, the primary verified e-mail (emailVerified false when only the public e-mail is readable), name, picture (avatar), granted scopes and tokens.",
+          "effects": [
+            "github-oauth.token"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "github-oauth/exchange-code@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "codeVerifier": {
+                "description": "The codeVerifier authorize-url answered.",
+                "type": "string"
+              },
+              "redirectUri": {
+                "description": "The same redirectUri authorize-url used.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "redirectUri"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "emailVerified": {
+                "type": "boolean"
+              },
+              "login": {
+                "description": "The username; it can change, subject does not.",
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "picture": {
+                "type": "string"
+              },
+              "scopes": {
+                "description": "The scopes the user granted (empty for a GitHub App).",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "subject": {
+                "description": "GitHub's numeric user id, as a string.",
+                "type": "string"
+              },
+              "tokens": {
+                "additionalProperties": false,
+                "properties": {
+                  "accessToken": {
+                    "type": "string"
+                  },
+                  "expiresIn": {
+                    "type": "integer"
+                  },
+                  "refreshToken": {
+                    "description": "Only for a GitHub App with expiring user tokens.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "accessToken"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "subject",
+              "login",
+              "emailVerified",
+              "scopes",
+              "tokens"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/identity/github-oauth",
+      "version": "0.1.0"
+    },
+    {
+      "category": "identity",
+      "connections": {
+        "oidc": {
+          "fields": {
+            "authorizationEndpoint": "Optional: skips discovery for authorize-url.",
+            "clientId": "The OAuth client id (Apple: the Services ID).",
+            "clientSecret": "Optional (secret): the client secret; none for a public client that uses PKCE alone. Not for Apple.",
+            "issuer": "The issuer URL (its /.well-known/openid-configuration is read); also the base a test or self-hosted provider points elsewhere. Give this or preset.",
+            "jwksUri": "Optional: the issuer's JWKS URL, with tokenEndpoint.",
+            "keyId": "Apple only: the Sign in with Apple key's id (the JWT's kid).",
+            "preset": "Optional instead of issuer: google (https://accounts.google.com), microsoft (https://login.microsoftonline.com/<tenant>/v2.0) or apple (https://appleid.apple.com).",
+            "privateKey": "Apple only (secret): the .p8 key's text (PKCS#8 PEM, or its base64 body); signs an ES256 client secret for each call.",
+            "teamId": "Apple only: the Apple Developer team id (the client secret JWT's iss).",
+            "tenant": "Optional, preset microsoft: a tenant id or domain, or common (default), organizations, consumers.",
+            "tokenEndpoint": "Optional: with jwksUri, skips discovery for exchange-code and refresh."
+          },
+          "provider": "oidc"
+        }
+      },
+      "dependencies": {},
+      "description": "Sign users in with any OpenID Connect provider (Google, Microsoft, Apple or your own issuer): the login URL with PKCE, the code exchange with the id_token checked against the issuer's keys, and token refresh.",
+      "keywords": [
+        "oidc",
+        "openid",
+        "oauth",
+        "login",
+        "sign-in",
+        "sso",
+        "google",
+        "microsoft",
+        "entra",
+        "azure-ad",
+        "apple",
+        "identity",
+        "pkce",
+        "jwt"
+      ],
+      "name": "oidc",
+      "nodes": [
+        {
+          "connections": {
+            "oidc": {
+              "provider": "oidc"
+            }
+          },
+          "description": "Makes the URL that sends a user to sign in with an OpenID Connect provider (Google, Microsoft, Apple or any issuer), with PKCE S256 and the caller's state. The authorization endpoint comes from the oidc connection (authorizationEndpoint) or the issuer's discovery document (cached a few minutes). With no codeVerifier in the input it makes one and answers it: keep it with the state for oidc/exchange-code@1.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "oidc/authorize-url@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "codeVerifier": {
+                "description": "PKCE verifier; one is made when absent.",
+                "pattern": "^[A-Za-z0-9._~-]{43,128}$",
+                "type": "string"
+              },
+              "extraParams": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "More query parameters (Google access_type=offline, hd; Microsoft domain_hint); never overrides the ones above.",
+                "type": "object"
+              },
+              "loginHint": {
+                "type": "string"
+              },
+              "nonce": {
+                "description": "Bound into the id_token; give the same one to exchange-code.",
+                "type": "string"
+              },
+              "prompt": {
+                "description": "none, login, consent or select_account.",
+                "type": "string"
+              },
+              "redirectUri": {
+                "description": "Where the provider sends the user back; registered with the provider.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "responseMode": {
+                "description": "Apple with name or email: form_post (the default there).",
+                "enum": [
+                  "query",
+                  "fragment",
+                  "form_post"
+                ],
+                "type": "string"
+              },
+              "scopes": {
+                "description": "Default openid email profile (Apple: openid email name); openid is always added.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "state": {
+                "description": "A random value the app keeps in the session and compares on the way back (CSRF).",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "redirectUri",
+              "state"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "codeChallenge": {
+                "type": "string"
+              },
+              "codeVerifier": {
+                "description": "Keep it (server side) for exchange-code.",
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "url",
+              "codeVerifier",
+              "codeChallenge"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "oidc": {
+              "provider": "oidc"
+            }
+          },
+          "description": "Trades the code from an OpenID Connect sign-in redirect for tokens, checks the id_token (RS256 or ES256 signature by a key of the issuer's JWKS, iss, aud = clientId, exp, nonce when given) and answers the user's normalized profile: subject (the provider's stable user id, unique per issuer), email, emailVerified, name, picture, tokens. Apple's client secret is an ES256 JWT made per call from the connection's teamId, keyId and privateKey.",
+          "effects": [
+            "oidc.token"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "provider_rejected",
+            "invalid_signature",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "oidc/exchange-code@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "codeVerifier": {
+                "description": "The codeVerifier authorize-url answered.",
+                "type": "string"
+              },
+              "nonce": {
+                "description": "The nonce authorize-url sent; the id_token must carry it.",
+                "type": "string"
+              },
+              "redirectUri": {
+                "description": "The same redirectUri authorize-url used.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "redirectUri"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "emailVerified": {
+                "description": "False when the provider says nothing (Microsoft).",
+                "type": "boolean"
+              },
+              "issuer": {
+                "description": "The id_token's iss: subject is unique only together with it.",
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "picture": {
+                "type": "string"
+              },
+              "subject": {
+                "type": "string"
+              },
+              "tokens": {
+                "additionalProperties": false,
+                "properties": {
+                  "accessToken": {
+                    "type": "string"
+                  },
+                  "expiresIn": {
+                    "type": "integer"
+                  },
+                  "idToken": {
+                    "type": "string"
+                  },
+                  "refreshToken": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "accessToken"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "subject",
+              "issuer",
+              "emailVerified",
+              "tokens"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "oidc": {
+              "provider": "oidc"
+            }
+          },
+          "description": "Renews an OpenID Connect provider's tokens with a refresh_token. An id_token in the answer is checked (signature, iss, aud, exp) and its sub answered as subject. tokens.refreshToken is the rotated one, or the one given when the provider keeps it (Google). A revoked or expired refresh token is provider_rejected (invalid_grant): sign the user in again.",
+          "effects": [
+            "oidc.token"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "provider_rejected",
+            "invalid_signature",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "oidc/refresh@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "refreshToken": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "scopes": {
+                "description": "Narrow the new access token (optional).",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "refreshToken"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "subject": {
+                "type": "string"
+              },
+              "tokens": {
+                "additionalProperties": false,
+                "properties": {
+                  "accessToken": {
+                    "type": "string"
+                  },
+                  "expiresIn": {
+                    "type": "integer"
+                  },
+                  "idToken": {
+                    "type": "string"
+                  },
+                  "refreshToken": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "accessToken"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "tokens"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/identity/oidc",
       "version": "0.1.0"
     },
     {
@@ -11983,7 +11591,9 @@
                 "type": "string"
               },
               "provider": {
-                "const": "ga4",
+                "enum": [
+                  "ga4"
+                ],
                 "type": "string"
               },
               "status": {
@@ -12264,7 +11874,9 @@
                 "type": "string"
               },
               "provider": {
-                "const": "google-ads",
+                "enum": [
+                  "google-ads"
+                ],
                 "type": "string"
               },
               "status": {
@@ -12550,7 +12162,9 @@
                 "type": "string"
               },
               "provider": {
-                "const": "meta",
+                "enum": [
+                  "meta"
+                ],
                 "type": "string"
               }
             },
@@ -12790,7 +12404,9 @@
                 "type": "string"
               },
               "provider": {
-                "const": "tiktok",
+                "enum": [
+                  "tiktok"
+                ],
                 "type": "string"
               },
               "requestId": {
@@ -12807,6 +12423,404 @@
         }
       ],
       "path": "connectors/marketing/tiktok",
+      "version": "0.1.0"
+    },
+    {
+      "category": "observability",
+      "connections": {
+        "posthog": {
+          "fields": {
+            "apiBase": "Optional. Overrides host (the fake in tests).",
+            "apiKey": "The project API key (phc_..., Project settings). Sent only in the request body.",
+            "host": "Optional. The PostHog instance; default https://us.i.posthog.com (https://eu.i.posthog.com for EU Cloud, or a self-hosted URL)."
+          },
+          "provider": "posthog"
+        }
+      },
+      "dependencies": {},
+      "description": "Product analytics with PostHog: record events (implements analytics/track@1), identify people and evaluate feature flags.",
+      "keywords": [
+        "posthog",
+        "analytics",
+        "event",
+        "track",
+        "product",
+        "identify",
+        "feature-flag",
+        "flag",
+        "experiment",
+        "ab-test"
+      ],
+      "name": "posthog",
+      "nodes": [
+        {
+          "connections": {
+            "posthog": {
+              "provider": "posthog"
+            }
+          },
+          "description": "Records one product event in PostHog (POST {apiBase}/i/v0/e/ with the project key). The event's uuid is ctx.stepKey turned into a UUID, which PostHog deduplicates on, so a retried step records one event. groups adds the event to group analytics ($groups). The key comes from the posthog connection (field apiKey; optional host or apiBase).",
+          "effects": [
+            "analytics.track"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "posthog/capture@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "distinctId": {
+                "description": "Who did it: the user's id, or an anonymous id.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "event": {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              "groups": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Group type to group key, { \"company\": \"acme\" }.",
+                "type": "object"
+              },
+              "properties": {
+                "description": "The event's properties.",
+                "type": "object"
+              },
+              "timestamp": {
+                "description": "When it happened (ISO 8601); default when PostHog receives it.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "event",
+              "distinctId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "accepted": {
+                "enum": [
+                  true
+                ],
+                "type": "boolean"
+              },
+              "uuid": {
+                "description": "The event's uuid.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "accepted",
+              "uuid"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "posthog": {
+              "provider": "posthog"
+            }
+          },
+          "description": "Evaluates one PostHog feature flag for a distinctId (POST {apiBase}/flags?v=2, asking for that flag only) and answers whether it is on, its variant (multivariate flags) and its payload. A flag the project does not have, or one that is off, answers enabled false. personProperties and groupProperties let PostHog evaluate without waiting for ingested data. A read: a lost answer is upstream_unavailable. The key comes from the posthog connection (field apiKey; optional host or apiBase).",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "posthog/flag@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "distinctId": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "groupProperties": {
+                "additionalProperties": {
+                  "type": "object"
+                },
+                "type": "object"
+              },
+              "groups": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Group type to group key, for group-based flags.",
+                "type": "object"
+              },
+              "key": {
+                "description": "The flag's key.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "personProperties": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "key",
+              "distinctId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "key": {
+                "type": "string"
+              },
+              "payload": {
+                "description": "The flag's payload as PostHog stores it (JSON text).",
+                "type": "string"
+              },
+              "reason": {
+                "description": "PostHog's reason code (condition_match, no_condition_match, ...).",
+                "type": "string"
+              },
+              "variant": {
+                "description": "The variant of a multivariate flag; null for a boolean flag or one that is off.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "key",
+              "enabled",
+              "variant"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "posthog": {
+              "provider": "posthog"
+            }
+          },
+          "description": "Sets a person's properties in PostHog with an $identify event (set as $set, setOnce as $set_once), POST {apiBase}/i/v0/e/. With anonymousId it also merges that anonymous visitor's events into the person. The event's uuid is ctx.stepKey turned into a UUID, so a retried step records one event. The key comes from the posthog connection (field apiKey; optional host or apiBase).",
+          "effects": [
+            "analytics.identify"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "posthog/identify@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "anonymousId": {
+                "description": "The anonymous distinct id the visitor had before signing in ($anon_distinct_id).",
+                "type": "string"
+              },
+              "distinctId": {
+                "description": "The person's id in the app.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "set": {
+                "description": "Properties to set, overwriting older values ($set).",
+                "type": "object"
+              },
+              "setOnce": {
+                "description": "Properties to set only when the person has none yet ($set_once).",
+                "type": "object"
+              }
+            },
+            "required": [
+              "distinctId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "accepted": {
+                "enum": [
+                  true
+                ],
+                "type": "boolean"
+              },
+              "uuid": {
+                "description": "The $identify event's uuid.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "accepted",
+              "uuid"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/observability/posthog",
+      "version": "0.1.0"
+    },
+    {
+      "category": "observability",
+      "connections": {
+        "sentry": {
+          "fields": {
+            "apiBase": "Optional. Where envelopes go instead of the DSN's host (a relay, or the fake in tests).",
+            "dsn": "The project's DSN, https://<public key>@<host>/<project id> (Settings > Client Keys). Its public key goes only in the X-Sentry-Auth header."
+          },
+          "provider": "sentry"
+        }
+      },
+      "dependencies": {},
+      "description": "Report errors to Sentry through the envelope API, with the BLOK run's context (implements error/capture@1).",
+      "keywords": [
+        "sentry",
+        "error",
+        "exception",
+        "crash",
+        "monitoring",
+        "observability",
+        "alert",
+        "bug"
+      ],
+      "name": "sentry",
+      "nodes": [
+        {
+          "connections": {
+            "sentry": {
+              "provider": "sentry"
+            }
+          },
+          "description": "Reports an error to Sentry as one event through the envelope endpoint (POST {apiBase or the DSN's host}/api/<project>/envelope/, authenticated by X-Sentry-Auth with the DSN's public key). The run's context goes with it: runId in tags (blok.run_id), stepKey and attempt in extra (blok.step_key, blok.attempt). A V8 stack becomes Sentry frames; any other stack goes in extra.stack. The event_id is ctx.stepKey hashed (32 hex), so a retried step sends the same id and Sentry keeps one event. The DSN comes from the sentry connection (field dsn; optional apiBase).",
+          "effects": [
+            "sentry.event"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "sentry/capture@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "environment": {
+                "type": "string"
+              },
+              "error": {
+                "additionalProperties": false,
+                "properties": {
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "stack": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "description": "The exception's class name (TypeError); default Error.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "message"
+                ],
+                "type": "object"
+              },
+              "extra": {
+                "description": "Any other data shown with the event.",
+                "type": "object"
+              },
+              "fingerprint": {
+                "description": "How Sentry groups this event into an issue.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "level": {
+                "description": "Default error.",
+                "enum": [
+                  "fatal",
+                  "error",
+                  "warning",
+                  "info",
+                  "debug"
+                ],
+                "type": "string"
+              },
+              "release": {
+                "type": "string"
+              },
+              "tags": {
+                "additionalProperties": {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                "description": "Indexed, searchable tags.",
+                "type": "object"
+              },
+              "user": {
+                "description": "Sentry's user interface: id, email, username, ip_address.",
+                "type": "object"
+              }
+            },
+            "required": [
+              "error"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "accepted": {
+                "enum": [
+                  true
+                ],
+                "type": "boolean"
+              },
+              "id": {
+                "description": "The event_id, to find the event in Sentry.",
+                "pattern": "^[0-9a-f]{32}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "accepted",
+              "id"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/observability/sentry",
       "version": "0.1.0"
     },
     {
@@ -13703,8 +13717,10 @@
                 "type": "object"
               },
               "provider": {
-                "const": "efi",
                 "description": "The payment/* family's provider name.",
+                "enum": [
+                  "efi"
+                ],
                 "type": "string"
               },
               "providerStatus": {
@@ -13861,8 +13877,10 @@
                 "type": "object"
               },
               "provider": {
-                "const": "efi",
                 "description": "The payment/* family's provider name.",
+                "enum": [
+                  "efi"
+                ],
                 "type": "string"
               },
               "providerStatus": {
@@ -13978,8 +13996,10 @@
                 ]
               },
               "provider": {
-                "const": "efi",
                 "description": "The payment/* family's provider name.",
+                "enum": [
+                  "efi"
+                ],
                 "type": "string"
               },
               "refund": {
@@ -14188,8 +14208,10 @@
                 "type": "array"
               },
               "valid": {
-                "const": true,
                 "description": "Always true: a call that fails verification is an error (invalid_signature).",
+                "enum": [
+                  true
+                ],
                 "type": "boolean"
               }
             },
@@ -14784,7 +14806,9 @@
                 ]
               },
               "valid": {
-                "const": true,
+                "enum": [
+                  true
+                ],
                 "type": "boolean"
               }
             },
@@ -15129,8 +15153,10 @@
                 ]
               },
               "provider": {
-                "const": "pagarme",
                 "description": "The payment/* family's provider name.",
+                "enum": [
+                  "pagarme"
+                ],
                 "type": "string"
               },
               "providerStatus": {
@@ -15359,8 +15385,10 @@
                 ]
               },
               "provider": {
-                "const": "pagarme",
                 "description": "The payment/* family's provider name.",
+                "enum": [
+                  "pagarme"
+                ],
                 "type": "string"
               },
               "providerStatus": {
@@ -15598,8 +15626,10 @@
                 ]
               },
               "provider": {
-                "const": "pagarme",
                 "description": "The payment/* family's provider name.",
+                "enum": [
+                  "pagarme"
+                ],
                 "type": "string"
               },
               "providerStatus": {
@@ -15797,8 +15827,10 @@
                 "type": "array"
               },
               "valid": {
-                "const": true,
                 "description": "Always true: a webhook that fails verification is an error (invalid_signature).",
+                "enum": [
+                  true
+                ],
                 "type": "boolean"
               }
             },
@@ -16124,7 +16156,9 @@
                 "type": "string"
               },
               "provider": {
-                "const": "paypal",
+                "enum": [
+                  "paypal"
+                ],
                 "type": "string"
               },
               "status": {
@@ -16219,7 +16253,9 @@
                 ]
               },
               "valid": {
-                "const": true,
+                "enum": [
+                  true
+                ],
                 "type": "boolean"
               }
             },
@@ -17906,6 +17942,932 @@
       "version": "0.2.0"
     },
     {
+      "category": "search",
+      "connections": {
+        "algolia": {
+          "fields": {
+            "apiBase": "Optional. One host for every call (the fake in tests); default https://{appId}.algolia.net for writes and https://{appId}-dsn.algolia.net for searches.",
+            "apiKey": "An API key with the addObject, deleteObject and search ACLs on the indexes, or the Write API key (secret).",
+            "appId": "The Algolia application id."
+          },
+          "provider": "algolia"
+        }
+      },
+      "dependencies": {},
+      "description": "Save, search (filters, facets) and delete records in an Algolia index through the Search REST API.",
+      "keywords": [
+        "algolia",
+        "search",
+        "full-text",
+        "index",
+        "facets",
+        "filter",
+        "instant-search",
+        "search-engine"
+      ],
+      "name": "algolia",
+      "nodes": [
+        {
+          "connections": {
+            "algolia": {
+              "provider": "algolia"
+            }
+          },
+          "description": "Deletes records from an Algolia index by objectID with one batch of deleteObject (POST /1/indexes/{index}/batch). Asynchronous: the node answers the task id. An id that is not there is no error, so a repeated delete is safe. The app id and key come from the algolia connection (fields appId and apiKey; apiBase optional).",
+          "effects": [
+            "algolia.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "quota_exceeded",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "algolia/delete@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "ids": {
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 1000,
+                "minItems": 1,
+                "type": "array"
+              },
+              "index": {
+                "description": "The index name.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "index",
+              "ids"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "count": {
+                "description": "How many records were sent.",
+                "type": "integer"
+              },
+              "status": {
+                "enum": [
+                  "enqueued"
+                ],
+                "type": "string"
+              },
+              "taskId": {
+                "description": "The Algolia task id; GET /1/indexes/{index}/task/{taskId} tells when it is published.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "taskId",
+              "count"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "algolia": {
+              "provider": "algolia"
+            }
+          },
+          "description": "Saves records in an Algolia index with one batch of updateObject (POST /1/indexes/{index}/batch): each document replaces the record with its objectID, or adds it; a missing index is created. A document without objectID takes it from idField (default id). Algolia indexes asynchronously: the node answers the task id. Saving the same records again is safe. The app id and key come from the algolia connection (fields appId and apiKey; apiBase optional).",
+          "effects": [
+            "algolia.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "quota_exceeded",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "algolia/index@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "documents": {
+                "items": {
+                  "description": "A record: any JSON object with objectID or the idField.",
+                  "type": "object"
+                },
+                "maxItems": 1000,
+                "minItems": 1,
+                "type": "array"
+              },
+              "idField": {
+                "description": "The field to take objectID from when a document has none; default id.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "index": {
+                "description": "The index name.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "index",
+              "documents"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "count": {
+                "description": "How many records were sent.",
+                "type": "integer"
+              },
+              "status": {
+                "enum": [
+                  "enqueued"
+                ],
+                "type": "string"
+              },
+              "taskId": {
+                "description": "The Algolia task id; GET /1/indexes/{index}/task/{taskId} tells when it is published.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "taskId",
+              "count"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "algolia": {
+              "provider": "algolia"
+            }
+          },
+          "description": "Searches an Algolia index (POST /1/indexes/{index}/query) with a query, filters (Algolia syntax, e.g. brand:acme AND price < 10) and facet counts. Answers the records without Algolia's highlight and ranking extras, total (nbHits) and a cursor for the next page while there is one. Reads only. The app id and key come from the algolia connection (fields appId and apiKey; apiBase optional).",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "quota_exceeded",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "algolia/search@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "cursor": {
+                "description": "The cursor a previous search answered, for its next page.",
+                "type": "string"
+              },
+              "facets": {
+                "description": "Attributes for faceting to count values of.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "filter": {
+                "description": "Algolia filters, e.g. brand:acme AND price < 10.",
+                "type": "string"
+              },
+              "index": {
+                "description": "The index name.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "limit": {
+                "description": "Hits per page; default 20.",
+                "maximum": 1000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "q": {
+                "description": "The query; empty matches every record.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "index"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "cursor": {
+                "description": "Pass it back for the next page; absent on the last.",
+                "type": "string"
+              },
+              "facets": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "field": {
+                      "type": "string"
+                    },
+                    "values": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "count": {
+                            "type": "integer"
+                          },
+                          "value": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "value",
+                          "count"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "field",
+                    "values"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "hits": {
+                "items": {
+                  "description": "A record as stored, with its objectID."
+                },
+                "type": "array"
+              },
+              "total": {
+                "description": "How many records matched (nbHits).",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "hits",
+              "total"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/search/algolia",
+      "version": "0.1.0"
+    },
+    {
+      "category": "search",
+      "connections": {
+        "meilisearch": {
+          "fields": {
+            "apiBase": "Required. The server URL: a self-hosted instance or the Meilisearch Cloud project URL.",
+            "apiKey": "An API key with the actions the nodes need (documents.add, documents.delete, search), or the master key (secret)."
+          },
+          "provider": "meilisearch"
+        }
+      },
+      "dependencies": {},
+      "description": "Index, search (filters, facets, sort) and delete documents in Meilisearch, self-hosted or Meilisearch Cloud.",
+      "keywords": [
+        "meilisearch",
+        "search",
+        "full-text",
+        "index",
+        "facets",
+        "filter",
+        "typo-tolerant",
+        "search-engine"
+      ],
+      "name": "meilisearch",
+      "nodes": [
+        {
+          "connections": {
+            "meilisearch": {
+              "provider": "meilisearch"
+            }
+          },
+          "description": "Deletes documents from a Meilisearch index by id (POST /indexes/{index}/documents/delete-batch). Asynchronous: the node answers the enqueued task id. An id that is not there is no error, so a repeated delete is safe. The key and server URL come from the meilisearch connection (fields apiKey and apiBase).",
+          "effects": [
+            "meilisearch.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "meilisearch/delete@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "ids": {
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 1000,
+                "minItems": 1,
+                "type": "array"
+              },
+              "index": {
+                "maxLength": 400,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_-]+$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "index",
+              "ids"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "count": {
+                "description": "How many ids were sent.",
+                "type": "integer"
+              },
+              "enqueuedAt": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "enqueued"
+                ],
+                "type": "string"
+              },
+              "taskId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "taskId",
+              "count"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "meilisearch": {
+              "provider": "meilisearch"
+            }
+          },
+          "description": "Adds or replaces documents in a Meilisearch index (POST /indexes/{index}/documents), or updates them field by field with mode update (PUT). Meilisearch indexes asynchronously: the node answers the enqueued task id, and the documents are searchable once that task succeeds; a missing index is created. Sending the same documents again is safe (they replace themselves by primary key). The key and server URL come from the meilisearch connection (fields apiKey and apiBase).",
+          "effects": [
+            "meilisearch.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "meilisearch/index@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "documents": {
+                "items": {
+                  "description": "A document: any JSON object holding its primary key field.",
+                  "type": "object"
+                },
+                "maxItems": 1000,
+                "minItems": 1,
+                "type": "array"
+              },
+              "index": {
+                "description": "The index uid.",
+                "maxLength": 400,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_-]+$",
+                "type": "string"
+              },
+              "mode": {
+                "description": "replace (default) swaps a whole document; update merges the fields sent.",
+                "enum": [
+                  "replace",
+                  "update"
+                ],
+                "type": "string"
+              },
+              "primaryKey": {
+                "description": "The primary key field, when the index is new; default inferred by Meilisearch (a field ending in id).",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "index",
+              "documents"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "count": {
+                "description": "How many documents were sent.",
+                "type": "integer"
+              },
+              "enqueuedAt": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "enqueued"
+                ],
+                "type": "string"
+              },
+              "taskId": {
+                "description": "The Meilisearch task uid; GET /tasks/{taskId} tells when it succeeded.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "taskId",
+              "count"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "meilisearch": {
+              "provider": "meilisearch"
+            }
+          },
+          "description": "Searches a Meilisearch index (POST /indexes/{index}/search) with a query, a filter expression (Meilisearch syntax, on filterable attributes), sort and facet counts. Answers the hits as stored, total (Meilisearch's estimate) and a cursor for the next page while there is one. Reads only. The key and server URL come from the meilisearch connection (fields apiKey and apiBase).",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "meilisearch/search@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "cursor": {
+                "description": "The cursor a previous search answered, for its next page.",
+                "type": "string"
+              },
+              "facets": {
+                "description": "Filterable attributes to count values of.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "filter": {
+                "description": "A Meilisearch filter, e.g. brand = \"acme\" AND price < 10.",
+                "type": "string"
+              },
+              "index": {
+                "maxLength": 400,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_-]+$",
+                "type": "string"
+              },
+              "limit": {
+                "description": "Hits per page; default 20.",
+                "maximum": 1000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "q": {
+                "description": "The query; empty matches every document.",
+                "type": "string"
+              },
+              "sort": {
+                "description": "Sortable attributes, e.g. price:asc.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "index"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "cursor": {
+                "description": "Pass it back for the next page; absent on the last.",
+                "type": "string"
+              },
+              "facets": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "field": {
+                      "type": "string"
+                    },
+                    "values": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "count": {
+                            "type": "integer"
+                          },
+                          "value": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "value",
+                          "count"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "field",
+                    "values"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "hits": {
+                "items": {
+                  "description": "A document as stored."
+                },
+                "type": "array"
+              },
+              "total": {
+                "description": "Meilisearch's estimated number of matches.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "hits",
+              "total"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/search/meilisearch",
+      "version": "0.1.0"
+    },
+    {
+      "category": "search",
+      "connections": {
+        "typesense": {
+          "fields": {
+            "apiBase": "Required. The node or cluster URL, e.g. https://xxx.a1.typesense.net or http://typesense:8108.",
+            "apiKey": "An API key with documents:import, documents:search and documents:delete on the collections, or the admin key (secret)."
+          },
+          "provider": "typesense"
+        }
+      },
+      "dependencies": {},
+      "description": "Import (upsert), search (filters, facets, sort) and delete documents in Typesense, self-hosted or Typesense Cloud.",
+      "keywords": [
+        "typesense",
+        "search",
+        "full-text",
+        "index",
+        "facets",
+        "filter",
+        "typo-tolerant",
+        "search-engine"
+      ],
+      "name": "typesense",
+      "nodes": [
+        {
+          "connections": {
+            "typesense": {
+              "provider": "typesense"
+            }
+          },
+          "description": "Deletes documents from a Typesense collection by id (DELETE /collections/{index}/documents?filter_by=id:[...]). Synchronous: answers how many documents went; an id that is not there is no error, so a repeated delete is safe. The key and cluster URL come from the typesense connection (fields apiKey and apiBase).",
+          "effects": [
+            "typesense.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "typesense/delete@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "ids": {
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 1000,
+                "minItems": 1,
+                "type": "array"
+              },
+              "index": {
+                "description": "The collection name; it must exist (Typesense collections have a schema).",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "index",
+              "ids"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "count": {
+                "description": "How many documents were deleted.",
+                "type": "integer"
+              },
+              "status": {
+                "enum": [
+                  "deleted"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "count"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "typesense": {
+              "provider": "typesense"
+            }
+          },
+          "description": "Imports documents into a Typesense collection (POST /collections/{index}/documents/import, one JSON document per line) with action upsert by default (create, update and emplace too). Typesense indexes synchronously: the node answers how many documents were indexed and, by position, each one Typesense refused (a field the schema requires missing, say); when every document is refused it fails with invalid_input. An upsert by id is safe to repeat. A numeric id is sent as a string. The key and cluster URL come from the typesense connection (fields apiKey and apiBase).",
+          "effects": [
+            "typesense.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "typesense/index@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "description": "Typesense's import action; default upsert (create or replace by id).",
+                "enum": [
+                  "upsert",
+                  "create",
+                  "update",
+                  "emplace"
+                ],
+                "type": "string"
+              },
+              "documents": {
+                "items": {
+                  "description": "A document: any JSON object fitting the collection's schema; id (a string) is its key, else Typesense makes one.",
+                  "type": "object"
+                },
+                "maxItems": 1000,
+                "minItems": 1,
+                "type": "array"
+              },
+              "index": {
+                "description": "The collection name; it must exist (Typesense collections have a schema).",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "index",
+              "documents"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "count": {
+                "description": "How many documents were indexed.",
+                "type": "integer"
+              },
+              "failed": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "position": {
+                      "description": "The document's position in documents, from 0.",
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "position",
+                    "error"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "status": {
+                "description": "Typesense indexes synchronously: no task to wait for.",
+                "enum": [
+                  "indexed"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "count",
+              "failed"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "typesense": {
+              "provider": "typesense"
+            }
+          },
+          "description": "Searches a Typesense collection (GET /collections/{index}/documents/search) with a query over queryBy fields, a filter_by expression (Typesense syntax), sort_by and facet counts. Typesense requires queryBy (the node fails with invalid_input without it, nothing sent); an empty q matches every document. Answers the documents as stored, total (found) and a cursor for the next page while there is one. Reads only. The key and cluster URL come from the typesense connection (fields apiKey and apiBase).",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "typesense/search@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "cursor": {
+                "description": "The cursor a previous search answered, for its next page.",
+                "type": "string"
+              },
+              "facets": {
+                "description": "Facet fields to count values of.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "filter": {
+                "description": "A Typesense filter_by, e.g. brand:=acme && price:<10.",
+                "type": "string"
+              },
+              "index": {
+                "description": "The collection name; it must exist (Typesense collections have a schema).",
+                "minLength": 1,
+                "type": "string"
+              },
+              "limit": {
+                "description": "Hits per page; default 20.",
+                "maximum": 250,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "q": {
+                "description": "The query; empty or * matches every document.",
+                "type": "string"
+              },
+              "queryBy": {
+                "description": "Comma-separated fields to search, e.g. title,description. Typesense requires it; optional here only so the node covers search/query@1.",
+                "type": "string"
+              },
+              "sort": {
+                "description": "A Typesense sort_by, e.g. price:asc.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "index"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "cursor": {
+                "description": "Pass it back for the next page; absent on the last.",
+                "type": "string"
+              },
+              "facets": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "field": {
+                      "type": "string"
+                    },
+                    "values": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "count": {
+                            "type": "integer"
+                          },
+                          "value": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "value",
+                          "count"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "field",
+                    "values"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "hits": {
+                "items": {
+                  "description": "A document as stored."
+                },
+                "type": "array"
+              },
+              "total": {
+                "description": "How many documents matched (Typesense's found).",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "hits",
+              "total"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/search/typesense",
+      "version": "0.1.0"
+    },
+    {
       "category": "security",
       "connections": {
         "hcaptcha": {
@@ -18879,932 +19841,6 @@
         }
       ],
       "path": "connectors/storage/gcs",
-      "version": "0.1.0"
-    },
-    {
-      "category": "search",
-      "connections": {
-        "algolia": {
-          "fields": {
-            "apiBase": "Optional. One host for every call (the fake in tests); default https://{appId}.algolia.net for writes and https://{appId}-dsn.algolia.net for searches.",
-            "apiKey": "An API key with the addObject, deleteObject and search ACLs on the indexes, or the Write API key (secret).",
-            "appId": "The Algolia application id."
-          },
-          "provider": "algolia"
-        }
-      },
-      "dependencies": {},
-      "description": "Save, search (filters, facets) and delete records in an Algolia index through the Search REST API.",
-      "keywords": [
-        "algolia",
-        "search",
-        "full-text",
-        "index",
-        "facets",
-        "filter",
-        "instant-search",
-        "search-engine"
-      ],
-      "name": "algolia",
-      "nodes": [
-        {
-          "connections": {
-            "algolia": {
-              "provider": "algolia"
-            }
-          },
-          "description": "Deletes records from an Algolia index by objectID with one batch of deleteObject (POST /1/indexes/{index}/batch). Asynchronous: the node answers the task id. An id that is not there is no error, so a repeated delete is safe. The app id and key come from the algolia connection (fields appId and apiKey; apiBase optional).",
-          "effects": [
-            "algolia.write"
-          ],
-          "errors": [
-            "invalid_input",
-            "unauthorized",
-            "forbidden",
-            "quota_exceeded",
-            "not_found",
-            "rate_limited",
-            "upstream_unavailable",
-            "timeout"
-          ],
-          "id": "algolia/delete@1",
-          "input": {
-            "additionalProperties": false,
-            "properties": {
-              "ids": {
-                "items": {
-                  "minLength": 1,
-                  "type": "string"
-                },
-                "maxItems": 1000,
-                "minItems": 1,
-                "type": "array"
-              },
-              "index": {
-                "description": "The index name.",
-                "minLength": 1,
-                "type": "string"
-              }
-            },
-            "required": [
-              "index",
-              "ids"
-            ],
-            "type": "object"
-          },
-          "output": {
-            "additionalProperties": false,
-            "properties": {
-              "count": {
-                "description": "How many records were sent.",
-                "type": "integer"
-              },
-              "status": {
-                "enum": [
-                  "enqueued"
-                ],
-                "type": "string"
-              },
-              "taskId": {
-                "description": "The Algolia task id; GET /1/indexes/{index}/task/{taskId} tells when it is published.",
-                "type": "string"
-              }
-            },
-            "required": [
-              "status",
-              "taskId",
-              "count"
-            ],
-            "type": "object"
-          }
-        },
-        {
-          "connections": {
-            "algolia": {
-              "provider": "algolia"
-            }
-          },
-          "description": "Saves records in an Algolia index with one batch of updateObject (POST /1/indexes/{index}/batch): each document replaces the record with its objectID, or adds it; a missing index is created. A document without objectID takes it from idField (default id). Algolia indexes asynchronously: the node answers the task id. Saving the same records again is safe. The app id and key come from the algolia connection (fields appId and apiKey; apiBase optional).",
-          "effects": [
-            "algolia.write"
-          ],
-          "errors": [
-            "invalid_input",
-            "unauthorized",
-            "forbidden",
-            "quota_exceeded",
-            "not_found",
-            "rate_limited",
-            "upstream_unavailable",
-            "timeout"
-          ],
-          "id": "algolia/index@1",
-          "input": {
-            "additionalProperties": false,
-            "properties": {
-              "documents": {
-                "items": {
-                  "description": "A record: any JSON object with objectID or the idField.",
-                  "type": "object"
-                },
-                "maxItems": 1000,
-                "minItems": 1,
-                "type": "array"
-              },
-              "idField": {
-                "description": "The field to take objectID from when a document has none; default id.",
-                "minLength": 1,
-                "type": "string"
-              },
-              "index": {
-                "description": "The index name.",
-                "minLength": 1,
-                "type": "string"
-              }
-            },
-            "required": [
-              "index",
-              "documents"
-            ],
-            "type": "object"
-          },
-          "output": {
-            "additionalProperties": false,
-            "properties": {
-              "count": {
-                "description": "How many records were sent.",
-                "type": "integer"
-              },
-              "status": {
-                "enum": [
-                  "enqueued"
-                ],
-                "type": "string"
-              },
-              "taskId": {
-                "description": "The Algolia task id; GET /1/indexes/{index}/task/{taskId} tells when it is published.",
-                "type": "string"
-              }
-            },
-            "required": [
-              "status",
-              "taskId",
-              "count"
-            ],
-            "type": "object"
-          }
-        },
-        {
-          "connections": {
-            "algolia": {
-              "provider": "algolia"
-            }
-          },
-          "description": "Searches an Algolia index (POST /1/indexes/{index}/query) with a query, filters (Algolia syntax, e.g. brand:acme AND price < 10) and facet counts. Answers the records without Algolia's highlight and ranking extras, total (nbHits) and a cursor for the next page while there is one. Reads only. The app id and key come from the algolia connection (fields appId and apiKey; apiBase optional).",
-          "effects": [],
-          "errors": [
-            "invalid_input",
-            "unauthorized",
-            "forbidden",
-            "quota_exceeded",
-            "not_found",
-            "rate_limited",
-            "upstream_unavailable",
-            "timeout"
-          ],
-          "id": "algolia/search@1",
-          "input": {
-            "additionalProperties": false,
-            "properties": {
-              "cursor": {
-                "description": "The cursor a previous search answered, for its next page.",
-                "type": "string"
-              },
-              "facets": {
-                "description": "Attributes for faceting to count values of.",
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              "filter": {
-                "description": "Algolia filters, e.g. brand:acme AND price < 10.",
-                "type": "string"
-              },
-              "index": {
-                "description": "The index name.",
-                "minLength": 1,
-                "type": "string"
-              },
-              "limit": {
-                "description": "Hits per page; default 20.",
-                "maximum": 1000,
-                "minimum": 1,
-                "type": "integer"
-              },
-              "q": {
-                "description": "The query; empty matches every record.",
-                "type": "string"
-              }
-            },
-            "required": [
-              "index"
-            ],
-            "type": "object"
-          },
-          "output": {
-            "additionalProperties": false,
-            "properties": {
-              "cursor": {
-                "description": "Pass it back for the next page; absent on the last.",
-                "type": "string"
-              },
-              "facets": {
-                "items": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "field": {
-                      "type": "string"
-                    },
-                    "values": {
-                      "items": {
-                        "additionalProperties": false,
-                        "properties": {
-                          "count": {
-                            "type": "integer"
-                          },
-                          "value": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "value",
-                          "count"
-                        ],
-                        "type": "object"
-                      },
-                      "type": "array"
-                    }
-                  },
-                  "required": [
-                    "field",
-                    "values"
-                  ],
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              "hits": {
-                "items": {
-                  "description": "A record as stored, with its objectID."
-                },
-                "type": "array"
-              },
-              "total": {
-                "description": "How many records matched (nbHits).",
-                "type": "integer"
-              }
-            },
-            "required": [
-              "hits",
-              "total"
-            ],
-            "type": "object"
-          }
-        }
-      ],
-      "path": "connectors/search/algolia",
-      "version": "0.1.0"
-    },
-    {
-      "category": "search",
-      "connections": {
-        "meilisearch": {
-          "fields": {
-            "apiBase": "Required. The server URL: a self-hosted instance or the Meilisearch Cloud project URL.",
-            "apiKey": "An API key with the actions the nodes need (documents.add, documents.delete, search), or the master key (secret)."
-          },
-          "provider": "meilisearch"
-        }
-      },
-      "dependencies": {},
-      "description": "Index, search (filters, facets, sort) and delete documents in Meilisearch, self-hosted or Meilisearch Cloud.",
-      "keywords": [
-        "meilisearch",
-        "search",
-        "full-text",
-        "index",
-        "facets",
-        "filter",
-        "typo-tolerant",
-        "search-engine"
-      ],
-      "name": "meilisearch",
-      "nodes": [
-        {
-          "connections": {
-            "meilisearch": {
-              "provider": "meilisearch"
-            }
-          },
-          "description": "Deletes documents from a Meilisearch index by id (POST /indexes/{index}/documents/delete-batch). Asynchronous: the node answers the enqueued task id. An id that is not there is no error, so a repeated delete is safe. The key and server URL come from the meilisearch connection (fields apiKey and apiBase).",
-          "effects": [
-            "meilisearch.write"
-          ],
-          "errors": [
-            "invalid_input",
-            "unauthorized",
-            "forbidden",
-            "not_found",
-            "rate_limited",
-            "upstream_unavailable",
-            "timeout"
-          ],
-          "id": "meilisearch/delete@1",
-          "input": {
-            "additionalProperties": false,
-            "properties": {
-              "ids": {
-                "items": {
-                  "minLength": 1,
-                  "type": "string"
-                },
-                "maxItems": 1000,
-                "minItems": 1,
-                "type": "array"
-              },
-              "index": {
-                "maxLength": 400,
-                "minLength": 1,
-                "pattern": "^[A-Za-z0-9_-]+$",
-                "type": "string"
-              }
-            },
-            "required": [
-              "index",
-              "ids"
-            ],
-            "type": "object"
-          },
-          "output": {
-            "additionalProperties": false,
-            "properties": {
-              "count": {
-                "description": "How many ids were sent.",
-                "type": "integer"
-              },
-              "enqueuedAt": {
-                "type": "string"
-              },
-              "status": {
-                "enum": [
-                  "enqueued"
-                ],
-                "type": "string"
-              },
-              "taskId": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "status",
-              "taskId",
-              "count"
-            ],
-            "type": "object"
-          }
-        },
-        {
-          "connections": {
-            "meilisearch": {
-              "provider": "meilisearch"
-            }
-          },
-          "description": "Adds or replaces documents in a Meilisearch index (POST /indexes/{index}/documents), or updates them field by field with mode update (PUT). Meilisearch indexes asynchronously: the node answers the enqueued task id, and the documents are searchable once that task succeeds; a missing index is created. Sending the same documents again is safe (they replace themselves by primary key). The key and server URL come from the meilisearch connection (fields apiKey and apiBase).",
-          "effects": [
-            "meilisearch.write"
-          ],
-          "errors": [
-            "invalid_input",
-            "unauthorized",
-            "forbidden",
-            "not_found",
-            "rate_limited",
-            "upstream_unavailable",
-            "timeout"
-          ],
-          "id": "meilisearch/index@1",
-          "input": {
-            "additionalProperties": false,
-            "properties": {
-              "documents": {
-                "items": {
-                  "description": "A document: any JSON object holding its primary key field.",
-                  "type": "object"
-                },
-                "maxItems": 1000,
-                "minItems": 1,
-                "type": "array"
-              },
-              "index": {
-                "description": "The index uid.",
-                "maxLength": 400,
-                "minLength": 1,
-                "pattern": "^[A-Za-z0-9_-]+$",
-                "type": "string"
-              },
-              "mode": {
-                "description": "replace (default) swaps a whole document; update merges the fields sent.",
-                "enum": [
-                  "replace",
-                  "update"
-                ],
-                "type": "string"
-              },
-              "primaryKey": {
-                "description": "The primary key field, when the index is new; default inferred by Meilisearch (a field ending in id).",
-                "minLength": 1,
-                "type": "string"
-              }
-            },
-            "required": [
-              "index",
-              "documents"
-            ],
-            "type": "object"
-          },
-          "output": {
-            "additionalProperties": false,
-            "properties": {
-              "count": {
-                "description": "How many documents were sent.",
-                "type": "integer"
-              },
-              "enqueuedAt": {
-                "type": "string"
-              },
-              "status": {
-                "enum": [
-                  "enqueued"
-                ],
-                "type": "string"
-              },
-              "taskId": {
-                "description": "The Meilisearch task uid; GET /tasks/{taskId} tells when it succeeded.",
-                "type": "string"
-              }
-            },
-            "required": [
-              "status",
-              "taskId",
-              "count"
-            ],
-            "type": "object"
-          }
-        },
-        {
-          "connections": {
-            "meilisearch": {
-              "provider": "meilisearch"
-            }
-          },
-          "description": "Searches a Meilisearch index (POST /indexes/{index}/search) with a query, a filter expression (Meilisearch syntax, on filterable attributes), sort and facet counts. Answers the hits as stored, total (Meilisearch's estimate) and a cursor for the next page while there is one. Reads only. The key and server URL come from the meilisearch connection (fields apiKey and apiBase).",
-          "effects": [],
-          "errors": [
-            "invalid_input",
-            "unauthorized",
-            "forbidden",
-            "not_found",
-            "rate_limited",
-            "upstream_unavailable",
-            "timeout"
-          ],
-          "id": "meilisearch/search@1",
-          "input": {
-            "additionalProperties": false,
-            "properties": {
-              "cursor": {
-                "description": "The cursor a previous search answered, for its next page.",
-                "type": "string"
-              },
-              "facets": {
-                "description": "Filterable attributes to count values of.",
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              "filter": {
-                "description": "A Meilisearch filter, e.g. brand = \"acme\" AND price < 10.",
-                "type": "string"
-              },
-              "index": {
-                "maxLength": 400,
-                "minLength": 1,
-                "pattern": "^[A-Za-z0-9_-]+$",
-                "type": "string"
-              },
-              "limit": {
-                "description": "Hits per page; default 20.",
-                "maximum": 1000,
-                "minimum": 1,
-                "type": "integer"
-              },
-              "q": {
-                "description": "The query; empty matches every document.",
-                "type": "string"
-              },
-              "sort": {
-                "description": "Sortable attributes, e.g. price:asc.",
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            },
-            "required": [
-              "index"
-            ],
-            "type": "object"
-          },
-          "output": {
-            "additionalProperties": false,
-            "properties": {
-              "cursor": {
-                "description": "Pass it back for the next page; absent on the last.",
-                "type": "string"
-              },
-              "facets": {
-                "items": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "field": {
-                      "type": "string"
-                    },
-                    "values": {
-                      "items": {
-                        "additionalProperties": false,
-                        "properties": {
-                          "count": {
-                            "type": "integer"
-                          },
-                          "value": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "value",
-                          "count"
-                        ],
-                        "type": "object"
-                      },
-                      "type": "array"
-                    }
-                  },
-                  "required": [
-                    "field",
-                    "values"
-                  ],
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              "hits": {
-                "items": {
-                  "description": "A document as stored."
-                },
-                "type": "array"
-              },
-              "total": {
-                "description": "Meilisearch's estimated number of matches.",
-                "type": "integer"
-              }
-            },
-            "required": [
-              "hits",
-              "total"
-            ],
-            "type": "object"
-          }
-        }
-      ],
-      "path": "connectors/search/meilisearch",
-      "version": "0.1.0"
-    },
-    {
-      "category": "search",
-      "connections": {
-        "typesense": {
-          "fields": {
-            "apiBase": "Required. The node or cluster URL, e.g. https://xxx.a1.typesense.net or http://typesense:8108.",
-            "apiKey": "An API key with documents:import, documents:search and documents:delete on the collections, or the admin key (secret)."
-          },
-          "provider": "typesense"
-        }
-      },
-      "dependencies": {},
-      "description": "Import (upsert), search (filters, facets, sort) and delete documents in Typesense, self-hosted or Typesense Cloud.",
-      "keywords": [
-        "typesense",
-        "search",
-        "full-text",
-        "index",
-        "facets",
-        "filter",
-        "typo-tolerant",
-        "search-engine"
-      ],
-      "name": "typesense",
-      "nodes": [
-        {
-          "connections": {
-            "typesense": {
-              "provider": "typesense"
-            }
-          },
-          "description": "Deletes documents from a Typesense collection by id (DELETE /collections/{index}/documents?filter_by=id:[...]). Synchronous: answers how many documents went; an id that is not there is no error, so a repeated delete is safe. The key and cluster URL come from the typesense connection (fields apiKey and apiBase).",
-          "effects": [
-            "typesense.write"
-          ],
-          "errors": [
-            "invalid_input",
-            "unauthorized",
-            "forbidden",
-            "not_found",
-            "rate_limited",
-            "upstream_unavailable",
-            "timeout"
-          ],
-          "id": "typesense/delete@1",
-          "input": {
-            "additionalProperties": false,
-            "properties": {
-              "ids": {
-                "items": {
-                  "minLength": 1,
-                  "type": "string"
-                },
-                "maxItems": 1000,
-                "minItems": 1,
-                "type": "array"
-              },
-              "index": {
-                "description": "The collection name; it must exist (Typesense collections have a schema).",
-                "minLength": 1,
-                "type": "string"
-              }
-            },
-            "required": [
-              "index",
-              "ids"
-            ],
-            "type": "object"
-          },
-          "output": {
-            "additionalProperties": false,
-            "properties": {
-              "count": {
-                "description": "How many documents were deleted.",
-                "type": "integer"
-              },
-              "status": {
-                "enum": [
-                  "deleted"
-                ],
-                "type": "string"
-              }
-            },
-            "required": [
-              "status",
-              "count"
-            ],
-            "type": "object"
-          }
-        },
-        {
-          "connections": {
-            "typesense": {
-              "provider": "typesense"
-            }
-          },
-          "description": "Imports documents into a Typesense collection (POST /collections/{index}/documents/import, one JSON document per line) with action upsert by default (create, update and emplace too). Typesense indexes synchronously: the node answers how many documents were indexed and, by position, each one Typesense refused (a field the schema requires missing, say); when every document is refused it fails with invalid_input. An upsert by id is safe to repeat. A numeric id is sent as a string. The key and cluster URL come from the typesense connection (fields apiKey and apiBase).",
-          "effects": [
-            "typesense.write"
-          ],
-          "errors": [
-            "invalid_input",
-            "unauthorized",
-            "forbidden",
-            "not_found",
-            "rate_limited",
-            "upstream_unavailable",
-            "timeout"
-          ],
-          "id": "typesense/index@1",
-          "input": {
-            "additionalProperties": false,
-            "properties": {
-              "action": {
-                "description": "Typesense's import action; default upsert (create or replace by id).",
-                "enum": [
-                  "upsert",
-                  "create",
-                  "update",
-                  "emplace"
-                ],
-                "type": "string"
-              },
-              "documents": {
-                "items": {
-                  "description": "A document: any JSON object fitting the collection's schema; id (a string) is its key, else Typesense makes one.",
-                  "type": "object"
-                },
-                "maxItems": 1000,
-                "minItems": 1,
-                "type": "array"
-              },
-              "index": {
-                "description": "The collection name; it must exist (Typesense collections have a schema).",
-                "minLength": 1,
-                "type": "string"
-              }
-            },
-            "required": [
-              "index",
-              "documents"
-            ],
-            "type": "object"
-          },
-          "output": {
-            "additionalProperties": false,
-            "properties": {
-              "count": {
-                "description": "How many documents were indexed.",
-                "type": "integer"
-              },
-              "failed": {
-                "items": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "position": {
-                      "description": "The document's position in documents, from 0.",
-                      "type": "integer"
-                    }
-                  },
-                  "required": [
-                    "position",
-                    "error"
-                  ],
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              "status": {
-                "description": "Typesense indexes synchronously: no task to wait for.",
-                "enum": [
-                  "indexed"
-                ],
-                "type": "string"
-              }
-            },
-            "required": [
-              "status",
-              "count",
-              "failed"
-            ],
-            "type": "object"
-          }
-        },
-        {
-          "connections": {
-            "typesense": {
-              "provider": "typesense"
-            }
-          },
-          "description": "Searches a Typesense collection (GET /collections/{index}/documents/search) with a query over queryBy fields, a filter_by expression (Typesense syntax), sort_by and facet counts. Typesense requires queryBy (the node fails with invalid_input without it, nothing sent); an empty q matches every document. Answers the documents as stored, total (found) and a cursor for the next page while there is one. Reads only. The key and cluster URL come from the typesense connection (fields apiKey and apiBase).",
-          "effects": [],
-          "errors": [
-            "invalid_input",
-            "unauthorized",
-            "forbidden",
-            "not_found",
-            "rate_limited",
-            "upstream_unavailable",
-            "timeout"
-          ],
-          "id": "typesense/search@1",
-          "input": {
-            "additionalProperties": false,
-            "properties": {
-              "cursor": {
-                "description": "The cursor a previous search answered, for its next page.",
-                "type": "string"
-              },
-              "facets": {
-                "description": "Facet fields to count values of.",
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              "filter": {
-                "description": "A Typesense filter_by, e.g. brand:=acme && price:<10.",
-                "type": "string"
-              },
-              "index": {
-                "description": "The collection name; it must exist (Typesense collections have a schema).",
-                "minLength": 1,
-                "type": "string"
-              },
-              "limit": {
-                "description": "Hits per page; default 20.",
-                "maximum": 250,
-                "minimum": 1,
-                "type": "integer"
-              },
-              "q": {
-                "description": "The query; empty or * matches every document.",
-                "type": "string"
-              },
-              "queryBy": {
-                "description": "Comma-separated fields to search, e.g. title,description. Typesense requires it; optional here only so the node covers search/query@1.",
-                "type": "string"
-              },
-              "sort": {
-                "description": "A Typesense sort_by, e.g. price:asc.",
-                "type": "string"
-              }
-            },
-            "required": [
-              "index"
-            ],
-            "type": "object"
-          },
-          "output": {
-            "additionalProperties": false,
-            "properties": {
-              "cursor": {
-                "description": "Pass it back for the next page; absent on the last.",
-                "type": "string"
-              },
-              "facets": {
-                "items": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "field": {
-                      "type": "string"
-                    },
-                    "values": {
-                      "items": {
-                        "additionalProperties": false,
-                        "properties": {
-                          "count": {
-                            "type": "integer"
-                          },
-                          "value": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "value",
-                          "count"
-                        ],
-                        "type": "object"
-                      },
-                      "type": "array"
-                    }
-                  },
-                  "required": [
-                    "field",
-                    "values"
-                  ],
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              "hits": {
-                "items": {
-                  "description": "A document as stored."
-                },
-                "type": "array"
-              },
-              "total": {
-                "description": "How many documents matched (Typesense's found).",
-                "type": "integer"
-              }
-            },
-            "required": [
-              "hits",
-              "total"
-            ],
-            "type": "object"
-          }
-        }
-      ],
-      "path": "connectors/search/typesense",
       "version": "0.1.0"
     },
     {

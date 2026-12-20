@@ -106,5 +106,10 @@
     "qdrant": {
       "provider": "qdrant"
     }
+  },
+  "uses": {
+    "modules": [
+      "qdrant/lib@1"
+    ]
   }
 }

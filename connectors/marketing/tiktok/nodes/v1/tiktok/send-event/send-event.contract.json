@@ -173,7 +173,9 @@
       },
       "provider": {
         "type": "string",
-        "const": "tiktok"
+        "enum": [
+          "tiktok"
+        ]
       },
       "eventName": {
         "type": "string"

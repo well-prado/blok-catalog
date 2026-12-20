@@ -350,18 +350,6 @@ Sends one e-mail through Mailgun (POST /v3/<domain>/messages, multipart form, ba
 - Add: `blokctl node add mailgun/send-email@1`
 - Version: 0.1.0 (connector mailgun)
 
-## postmark/send-email@1
-
-Sends one e-mail through Postmark (POST /email) with the server token in X-Postmark-Server-Token, on an optional message stream. The token comes from the postmark connection (serverToken, apiBase?). Postmark takes no idempotency key, so the node sends only on the step's first start and answers status maybe_sent, without sending, when the step started before.
-
-- Input: `attachments` array, `bcc` array, `cc` array, `from` string (required), `html` string, `messageStream` string, `replyTo` string, `subject` string (required), `tags` object, `text` string, `to` array (required)
-- Output: `id` string (required), `provider` any (required), `status` any (required)
-- Errors: `invalid_input`, `unauthorized`, `forbidden`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
-- Effects: `email.send`
-- Connections: `postmark`
-- Add: `blokctl node add postmark/send-email@1`
-- Version: 0.1.0 (connector postmark)
-
 ## msteams/webhook-send@1
 
 Posts a message into a Microsoft Teams channel through its webhook URL: a Teams Workflows 'post to a channel when a webhook request is received' URL (answers 202) or a legacy incoming webhook (answers 200 "1"). Sends one Adaptive Card message: a TextBlock of text, or blocks as the card's body (text its fallback), or a whole card. The URL comes from the msteams connection (field webhookUrl, https; it carries its own signature and never appears in an error). The URL picks the channel, so channel is ignored; a webhook cannot reply in a thread, so threadId is refused. Teams answers no message id: id is the step key (a fresh uuid outside a run). Teams takes no idempotency key: a step that has started before (a crash or timeout after it began) posts nothing and answers status maybe_sent with the same id.
@@ -385,6 +373,18 @@ Sends a push notification through OneSignal (POST /notifications, channel push) 
 - Connections: `onesignal`
 - Add: `blokctl node add onesignal/send@1`
 - Version: 0.1.0 (connector onesignal)
+
+## postmark/send-email@1
+
+Sends one e-mail through Postmark (POST /email) with the server token in X-Postmark-Server-Token, on an optional message stream. The token comes from the postmark connection (serverToken, apiBase?). Postmark takes no idempotency key, so the node sends only on the step's first start and answers status maybe_sent, without sending, when the step started before.
+
+- Input: `attachments` array, `bcc` array, `cc` array, `from` string (required), `html` string, `messageStream` string, `replyTo` string, `subject` string (required), `tags` object, `text` string, `to` array (required)
+- Output: `id` string (required), `provider` any (required), `status` any (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `email.send`
+- Connections: `postmark`
+- Add: `blokctl node add postmark/send-email@1`
+- Version: 0.1.0 (connector postmark)
 
 ## resend/send-email@1
 
@@ -902,18 +902,6 @@ Inserts rows into a Supabase table or updates the ones whose conflict columns ma
 - Add: `blokctl node add supabase/upsert@1`
 - Version: 0.2.0 (connector supabase)
 
-## viacep/lookup@1
-
-Looks up a Brazilian postal code (CEP) on ViaCEP (GET /ws/{cep}/json/): street, complement, neighborhood, city, state and the city's IBGE code, DDD and region. The CEP is checked locally (8 digits, a hyphen allowed) before any request; ViaCEP's {"erro": true} answer is not_found. Public API, no key: the optional viacep connection only sets apiBase.
-
-- Input: `cep` string (required)
-- Output: `cep` string (required), `city` string (required), `complement` ["string","null"] (required), `ddd` ["string","null"] (required), `ibgeCode` ["string","null"] (required), `neighborhood` ["string","null"] (required), `region` ["string","null"] (required), `state` string (required), `stateName` ["string","null"] (required), `street` ["string","null"] (required)
-- Errors: `invalid_input`, `not_found`, `rate_limited`, `upstream_unavailable`
-- Effects: none
-- Connections: `viacep`
-- Add: `blokctl node add viacep/lookup@1`
-- Version: 0.1.0 (connector viacep)
-
 ## upstash/get@1
 
 Reads a string key from Upstash Redis over its REST API (GET). A missing key answers found false and no value. Reads only. The REST URL and token come from the upstash connection (fields url and token).
@@ -949,6 +937,18 @@ Sets a string key in Upstash Redis over its REST API (SET), with an expiry (EX) 
 - Connections: `upstash`
 - Add: `blokctl node add upstash/set@1`
 - Version: 0.1.0 (connector upstash)
+
+## viacep/lookup@1
+
+Looks up a Brazilian postal code (CEP) on ViaCEP (GET /ws/{cep}/json/): street, complement, neighborhood, city, state and the city's IBGE code, DDD and region. The CEP is checked locally (8 digits, a hyphen allowed) before any request; ViaCEP's {"erro": true} answer is not_found. Public API, no key: the optional viacep connection only sets apiBase.
+
+- Input: `cep` string (required)
+- Output: `cep` string (required), `city` string (required), `complement` ["string","null"] (required), `ddd` ["string","null"] (required), `ibgeCode` ["string","null"] (required), `neighborhood` ["string","null"] (required), `region` ["string","null"] (required), `state` string (required), `stateName` ["string","null"] (required), `street` ["string","null"] (required)
+- Errors: `invalid_input`, `not_found`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `viacep`
+- Add: `blokctl node add viacep/lookup@1`
+- Version: 0.1.0 (connector viacep)
 
 ## github/add-comment@1
 
@@ -1009,114 +1009,6 @@ Renders an HTML page to PDF with a self-hosted Gotenberg (Chromium): POST /forms
 - Connections: `gotenberg`
 - Add: `blokctl node add gotenberg/html-to-pdf@1`
 - Version: 0.1.0 (connector gotenberg)
-
-## github-oauth/authorize-url@1
-
-Makes the URL that sends a user to sign in with GitHub (an OAuth App, or a GitHub App's user authorization), with PKCE S256 and the caller's state. Made here, without a request. With no codeVerifier in the input it makes one and answers it: keep it with the state for github-oauth/exchange-code@1.
-
-- Input: `allowSignup` boolean, `codeVerifier` string, `login` string, `prompt` string, `redirectUri` string (required), `scopes` array, `state` string (required)
-- Output: `codeChallenge` string (required), `codeVerifier` string (required), `url` string (required)
-- Errors: `invalid_input`
-- Effects: none
-- Connections: `github-oauth`
-- Add: `blokctl node add github-oauth/authorize-url@1`
-- Version: 0.1.0 (connector github-oauth)
-
-## github-oauth/exchange-code@1
-
-Trades the code from GitHub's sign-in redirect for a user token (login/oauth/access_token), reads /user and /user/emails and answers the profile: subject (GitHub's numeric user id, stable across renames), login, the primary verified e-mail (emailVerified false when only the public e-mail is readable), name, picture (avatar), granted scopes and tokens.
-
-- Input: `code` string (required), `codeVerifier` string, `redirectUri` string (required)
-- Output: `email` string, `emailVerified` boolean (required), `login` string (required), `name` string, `picture` string, `scopes` array (required), `subject` string (required), `tokens` object (required)
-- Errors: `invalid_input`, `unauthorized`, `forbidden`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
-- Effects: `github-oauth.token`
-- Connections: `github-oauth`
-- Add: `blokctl node add github-oauth/exchange-code@1`
-- Version: 0.1.0 (connector github-oauth)
-
-## oidc/authorize-url@1
-
-Makes the URL that sends a user to sign in with an OpenID Connect provider (Google, Microsoft, Apple or any issuer), with PKCE S256 and the caller's state. The authorization endpoint comes from the oidc connection (authorizationEndpoint) or the issuer's discovery document (cached a few minutes). With no codeVerifier in the input it makes one and answers it: keep it with the state for oidc/exchange-code@1.
-
-- Input: `codeVerifier` string, `extraParams` object, `loginHint` string, `nonce` string, `prompt` string, `redirectUri` string (required), `responseMode` string, `scopes` array, `state` string (required)
-- Output: `codeChallenge` string (required), `codeVerifier` string (required), `url` string (required)
-- Errors: `invalid_input`, `rate_limited`, `upstream_unavailable`
-- Effects: none
-- Connections: `oidc`
-- Add: `blokctl node add oidc/authorize-url@1`
-- Version: 0.1.0 (connector oidc)
-
-## oidc/exchange-code@1
-
-Trades the code from an OpenID Connect sign-in redirect for tokens, checks the id_token (RS256 or ES256 signature by a key of the issuer's JWKS, iss, aud = clientId, exp, nonce when given) and answers the user's normalized profile: subject (the provider's stable user id, unique per issuer), email, emailVerified, name, picture, tokens. Apple's client secret is an ES256 JWT made per call from the connection's teamId, keyId and privateKey.
-
-- Input: `code` string (required), `codeVerifier` string, `nonce` string, `redirectUri` string (required)
-- Output: `email` string, `emailVerified` boolean (required), `issuer` string (required), `name` string, `picture` string, `subject` string (required), `tokens` object (required)
-- Errors: `invalid_input`, `unauthorized`, `forbidden`, `provider_rejected`, `invalid_signature`, `rate_limited`, `upstream_unavailable`, `timeout`
-- Effects: `oidc.token`
-- Connections: `oidc`
-- Add: `blokctl node add oidc/exchange-code@1`
-- Version: 0.1.0 (connector oidc)
-
-## oidc/refresh@1
-
-Renews an OpenID Connect provider's tokens with a refresh_token. An id_token in the answer is checked (signature, iss, aud, exp) and its sub answered as subject. tokens.refreshToken is the rotated one, or the one given when the provider keeps it (Google). A revoked or expired refresh token is provider_rejected (invalid_grant): sign the user in again.
-
-- Input: `refreshToken` string (required), `scopes` array
-- Output: `subject` string, `tokens` object (required)
-- Errors: `invalid_input`, `unauthorized`, `forbidden`, `provider_rejected`, `invalid_signature`, `rate_limited`, `upstream_unavailable`, `timeout`
-- Effects: `oidc.token`
-- Connections: `oidc`
-- Add: `blokctl node add oidc/refresh@1`
-- Version: 0.1.0 (connector oidc)
-
-## posthog/capture@1
-
-Records one product event in PostHog (POST {apiBase}/i/v0/e/ with the project key). The event's uuid is ctx.stepKey turned into a UUID, which PostHog deduplicates on, so a retried step records one event. groups adds the event to group analytics ($groups). The key comes from the posthog connection (field apiKey; optional host or apiBase).
-
-- Input: `distinctId` string (required), `event` string (required), `groups` object, `properties` object, `timestamp` string
-- Output: `accepted` boolean (required), `uuid` string (required)
-- Errors: `invalid_input`, `unauthorized`, `forbidden`, `rate_limited`, `upstream_unavailable`, `timeout`
-- Effects: `analytics.track`
-- Connections: `posthog`
-- Add: `blokctl node add posthog/capture@1`
-- Version: 0.1.0 (connector posthog)
-
-## posthog/flag@1
-
-Evaluates one PostHog feature flag for a distinctId (POST {apiBase}/flags?v=2, asking for that flag only) and answers whether it is on, its variant (multivariate flags) and its payload. A flag the project does not have, or one that is off, answers enabled false. personProperties and groupProperties let PostHog evaluate without waiting for ingested data. A read: a lost answer is upstream_unavailable. The key comes from the posthog connection (field apiKey; optional host or apiBase).
-
-- Input: `distinctId` string (required), `groupProperties` object, `groups` object, `key` string (required), `personProperties` object
-- Output: `enabled` boolean (required), `key` string (required), `payload` string, `reason` string, `variant` ["string","null"] (required)
-- Errors: `invalid_input`, `unauthorized`, `forbidden`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
-- Effects: none
-- Connections: `posthog`
-- Add: `blokctl node add posthog/flag@1`
-- Version: 0.1.0 (connector posthog)
-
-## posthog/identify@1
-
-Sets a person's properties in PostHog with an $identify event (set as $set, setOnce as $set_once), POST {apiBase}/i/v0/e/. With anonymousId it also merges that anonymous visitor's events into the person. The event's uuid is ctx.stepKey turned into a UUID, so a retried step records one event. The key comes from the posthog connection (field apiKey; optional host or apiBase).
-
-- Input: `anonymousId` string, `distinctId` string (required), `set` object, `setOnce` object
-- Output: `accepted` boolean (required), `uuid` string (required)
-- Errors: `invalid_input`, `unauthorized`, `forbidden`, `rate_limited`, `upstream_unavailable`, `timeout`
-- Effects: `analytics.identify`
-- Connections: `posthog`
-- Add: `blokctl node add posthog/identify@1`
-- Version: 0.1.0 (connector posthog)
-
-## sentry/capture@1
-
-Reports an error to Sentry as one event through the envelope endpoint (POST {apiBase or the DSN's host}/api/<project>/envelope/, authenticated by X-Sentry-Auth with the DSN's public key). The run's context goes with it: runId in tags (blok.run_id), stepKey and attempt in extra (blok.step_key, blok.attempt). A V8 stack becomes Sentry frames; any other stack goes in extra.stack. The event_id is ctx.stepKey hashed (32 hex), so a retried step sends the same id and Sentry keeps one event. The DSN comes from the sentry connection (field dsn; optional apiBase).
-
-- Input: `environment` string, `error` object (required), `extra` object, `fingerprint` array, `level` string, `release` string, `tags` object, `user` object
-- Output: `accepted` boolean (required), `id` string (required)
-- Errors: `invalid_input`, `unauthorized`, `forbidden`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
-- Effects: `sentry.event`
-- Connections: `sentry`
-- Add: `blokctl node add sentry/capture@1`
-- Version: 0.1.0 (connector sentry)
 
 ## focusnfe/cancel@1
 
@@ -1214,6 +1106,66 @@ Checks an NFE.io webhook's X-Hub-Signature header (read from headers in any case
 - Add: `blokctl node add nfeio/verify-webhook@1`
 - Version: 0.1.0 (connector nfeio)
 
+## github-oauth/authorize-url@1
+
+Makes the URL that sends a user to sign in with GitHub (an OAuth App, or a GitHub App's user authorization), with PKCE S256 and the caller's state. Made here, without a request. With no codeVerifier in the input it makes one and answers it: keep it with the state for github-oauth/exchange-code@1.
+
+- Input: `allowSignup` boolean, `codeVerifier` string, `login` string, `prompt` string, `redirectUri` string (required), `scopes` array, `state` string (required)
+- Output: `codeChallenge` string (required), `codeVerifier` string (required), `url` string (required)
+- Errors: `invalid_input`
+- Effects: none
+- Connections: `github-oauth`
+- Add: `blokctl node add github-oauth/authorize-url@1`
+- Version: 0.1.0 (connector github-oauth)
+
+## github-oauth/exchange-code@1
+
+Trades the code from GitHub's sign-in redirect for a user token (login/oauth/access_token), reads /user and /user/emails and answers the profile: subject (GitHub's numeric user id, stable across renames), login, the primary verified e-mail (emailVerified false when only the public e-mail is readable), name, picture (avatar), granted scopes and tokens.
+
+- Input: `code` string (required), `codeVerifier` string, `redirectUri` string (required)
+- Output: `email` string, `emailVerified` boolean (required), `login` string (required), `name` string, `picture` string, `scopes` array (required), `subject` string (required), `tokens` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `github-oauth.token`
+- Connections: `github-oauth`
+- Add: `blokctl node add github-oauth/exchange-code@1`
+- Version: 0.1.0 (connector github-oauth)
+
+## oidc/authorize-url@1
+
+Makes the URL that sends a user to sign in with an OpenID Connect provider (Google, Microsoft, Apple or any issuer), with PKCE S256 and the caller's state. The authorization endpoint comes from the oidc connection (authorizationEndpoint) or the issuer's discovery document (cached a few minutes). With no codeVerifier in the input it makes one and answers it: keep it with the state for oidc/exchange-code@1.
+
+- Input: `codeVerifier` string, `extraParams` object, `loginHint` string, `nonce` string, `prompt` string, `redirectUri` string (required), `responseMode` string, `scopes` array, `state` string (required)
+- Output: `codeChallenge` string (required), `codeVerifier` string (required), `url` string (required)
+- Errors: `invalid_input`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `oidc`
+- Add: `blokctl node add oidc/authorize-url@1`
+- Version: 0.1.0 (connector oidc)
+
+## oidc/exchange-code@1
+
+Trades the code from an OpenID Connect sign-in redirect for tokens, checks the id_token (RS256 or ES256 signature by a key of the issuer's JWKS, iss, aud = clientId, exp, nonce when given) and answers the user's normalized profile: subject (the provider's stable user id, unique per issuer), email, emailVerified, name, picture, tokens. Apple's client secret is an ES256 JWT made per call from the connection's teamId, keyId and privateKey.
+
+- Input: `code` string (required), `codeVerifier` string, `nonce` string, `redirectUri` string (required)
+- Output: `email` string, `emailVerified` boolean (required), `issuer` string (required), `name` string, `picture` string, `subject` string (required), `tokens` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `provider_rejected`, `invalid_signature`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `oidc.token`
+- Connections: `oidc`
+- Add: `blokctl node add oidc/exchange-code@1`
+- Version: 0.1.0 (connector oidc)
+
+## oidc/refresh@1
+
+Renews an OpenID Connect provider's tokens with a refresh_token. An id_token in the answer is checked (signature, iss, aud, exp) and its sub answered as subject. tokens.refreshToken is the rotated one, or the one given when the provider keeps it (Google). A revoked or expired refresh token is provider_rejected (invalid_grant): sign the user in again.
+
+- Input: `refreshToken` string (required), `scopes` array
+- Output: `subject` string, `tokens` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `provider_rejected`, `invalid_signature`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `oidc.token`
+- Connections: `oidc`
+- Add: `blokctl node add oidc/refresh@1`
+- Version: 0.1.0 (connector oidc)
+
 ## ga4/send-event@1
 
 Sends an event (a purchase) to Google Analytics 4 from the server through the Measurement Protocol (POST /mp/collect with measurement_id and api_secret; value in currency units, transaction_id = eventId). The Measurement Protocol answers 2xx even to a malformed event or a wrong api_secret, so accepted: true means only that Google received it: set validate true to send it to /debug/mp/collect instead, which records nothing and answers its validation messages. GA4 drops a purchase whose transaction_id it has seen, so a purchase is safe to send twice; any other event is sent only on a step's first start (a replayed step answers maybe_sent). Connection ga4: measurementId, apiSecret, optional apiBase.
@@ -1261,6 +1213,54 @@ Reports a conversion to TikTok from the server through Events API 2.0 (POST busi
 - Connections: `tiktok`
 - Add: `blokctl node add tiktok/send-event@1`
 - Version: 0.1.0 (connector tiktok)
+
+## posthog/capture@1
+
+Records one product event in PostHog (POST {apiBase}/i/v0/e/ with the project key). The event's uuid is ctx.stepKey turned into a UUID, which PostHog deduplicates on, so a retried step records one event. groups adds the event to group analytics ($groups). The key comes from the posthog connection (field apiKey; optional host or apiBase).
+
+- Input: `distinctId` string (required), `event` string (required), `groups` object, `properties` object, `timestamp` string
+- Output: `accepted` boolean (required), `uuid` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `analytics.track`
+- Connections: `posthog`
+- Add: `blokctl node add posthog/capture@1`
+- Version: 0.1.0 (connector posthog)
+
+## posthog/flag@1
+
+Evaluates one PostHog feature flag for a distinctId (POST {apiBase}/flags?v=2, asking for that flag only) and answers whether it is on, its variant (multivariate flags) and its payload. A flag the project does not have, or one that is off, answers enabled false. personProperties and groupProperties let PostHog evaluate without waiting for ingested data. A read: a lost answer is upstream_unavailable. The key comes from the posthog connection (field apiKey; optional host or apiBase).
+
+- Input: `distinctId` string (required), `groupProperties` object, `groups` object, `key` string (required), `personProperties` object
+- Output: `enabled` boolean (required), `key` string (required), `payload` string, `reason` string, `variant` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `posthog`
+- Add: `blokctl node add posthog/flag@1`
+- Version: 0.1.0 (connector posthog)
+
+## posthog/identify@1
+
+Sets a person's properties in PostHog with an $identify event (set as $set, setOnce as $set_once), POST {apiBase}/i/v0/e/. With anonymousId it also merges that anonymous visitor's events into the person. The event's uuid is ctx.stepKey turned into a UUID, so a retried step records one event. The key comes from the posthog connection (field apiKey; optional host or apiBase).
+
+- Input: `anonymousId` string, `distinctId` string (required), `set` object, `setOnce` object
+- Output: `accepted` boolean (required), `uuid` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `analytics.identify`
+- Connections: `posthog`
+- Add: `blokctl node add posthog/identify@1`
+- Version: 0.1.0 (connector posthog)
+
+## sentry/capture@1
+
+Reports an error to Sentry as one event through the envelope endpoint (POST {apiBase or the DSN's host}/api/<project>/envelope/, authenticated by X-Sentry-Auth with the DSN's public key). The run's context goes with it: runId in tags (blok.run_id), stepKey and attempt in extra (blok.step_key, blok.attempt). A V8 stack becomes Sentry frames; any other stack goes in extra.stack. The event_id is ctx.stepKey hashed (32 hex), so a retried step sends the same id and Sentry keeps one event. The DSN comes from the sentry connection (field dsn; optional apiBase).
+
+- Input: `environment` string, `error` object (required), `extra` object, `fingerprint` array, `level` string, `release` string, `tags` object, `user` object
+- Output: `accepted` boolean (required), `id` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `sentry.event`
+- Connections: `sentry`
+- Add: `blokctl node add sentry/capture@1`
+- Version: 0.1.0 (connector sentry)
 
 ## asaas/create-charge@1
 
@@ -1706,6 +1706,114 @@ Sets property values of a Notion page, or archives and restores it (PATCH /v1/pa
 - Add: `blokctl node add notion/update-page@1`
 - Version: 0.2.0 (connector notion)
 
+## algolia/delete@1
+
+Deletes records from an Algolia index by objectID with one batch of deleteObject (POST /1/indexes/{index}/batch). Asynchronous: the node answers the task id. An id that is not there is no error, so a repeated delete is safe. The app id and key come from the algolia connection (fields appId and apiKey; apiBase optional).
+
+- Input: `ids` array (required), `index` string (required)
+- Output: `count` integer (required), `status` string (required), `taskId` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `quota_exceeded`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `algolia.write`
+- Connections: `algolia`
+- Add: `blokctl node add algolia/delete@1`
+- Version: 0.1.0 (connector algolia)
+
+## algolia/index@1
+
+Saves records in an Algolia index with one batch of updateObject (POST /1/indexes/{index}/batch): each document replaces the record with its objectID, or adds it; a missing index is created. A document without objectID takes it from idField (default id). Algolia indexes asynchronously: the node answers the task id. Saving the same records again is safe. The app id and key come from the algolia connection (fields appId and apiKey; apiBase optional).
+
+- Input: `documents` array (required), `idField` string, `index` string (required)
+- Output: `count` integer (required), `status` string (required), `taskId` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `quota_exceeded`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `algolia.write`
+- Connections: `algolia`
+- Add: `blokctl node add algolia/index@1`
+- Version: 0.1.0 (connector algolia)
+
+## algolia/search@1
+
+Searches an Algolia index (POST /1/indexes/{index}/query) with a query, filters (Algolia syntax, e.g. brand:acme AND price < 10) and facet counts. Answers the records without Algolia's highlight and ranking extras, total (nbHits) and a cursor for the next page while there is one. Reads only. The app id and key come from the algolia connection (fields appId and apiKey; apiBase optional).
+
+- Input: `cursor` string, `facets` array, `filter` string, `index` string (required), `limit` integer, `q` string
+- Output: `cursor` string, `facets` array, `hits` array (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `quota_exceeded`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `algolia`
+- Add: `blokctl node add algolia/search@1`
+- Version: 0.1.0 (connector algolia)
+
+## meilisearch/delete@1
+
+Deletes documents from a Meilisearch index by id (POST /indexes/{index}/documents/delete-batch). Asynchronous: the node answers the enqueued task id. An id that is not there is no error, so a repeated delete is safe. The key and server URL come from the meilisearch connection (fields apiKey and apiBase).
+
+- Input: `ids` array (required), `index` string (required)
+- Output: `count` integer (required), `enqueuedAt` string, `status` string (required), `taskId` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `meilisearch.write`
+- Connections: `meilisearch`
+- Add: `blokctl node add meilisearch/delete@1`
+- Version: 0.1.0 (connector meilisearch)
+
+## meilisearch/index@1
+
+Adds or replaces documents in a Meilisearch index (POST /indexes/{index}/documents), or updates them field by field with mode update (PUT). Meilisearch indexes asynchronously: the node answers the enqueued task id, and the documents are searchable once that task succeeds; a missing index is created. Sending the same documents again is safe (they replace themselves by primary key). The key and server URL come from the meilisearch connection (fields apiKey and apiBase).
+
+- Input: `documents` array (required), `index` string (required), `mode` string, `primaryKey` string
+- Output: `count` integer (required), `enqueuedAt` string, `status` string (required), `taskId` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `meilisearch.write`
+- Connections: `meilisearch`
+- Add: `blokctl node add meilisearch/index@1`
+- Version: 0.1.0 (connector meilisearch)
+
+## meilisearch/search@1
+
+Searches a Meilisearch index (POST /indexes/{index}/search) with a query, a filter expression (Meilisearch syntax, on filterable attributes), sort and facet counts. Answers the hits as stored, total (Meilisearch's estimate) and a cursor for the next page while there is one. Reads only. The key and server URL come from the meilisearch connection (fields apiKey and apiBase).
+
+- Input: `cursor` string, `facets` array, `filter` string, `index` string (required), `limit` integer, `q` string, `sort` array
+- Output: `cursor` string, `facets` array, `hits` array (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `meilisearch`
+- Add: `blokctl node add meilisearch/search@1`
+- Version: 0.1.0 (connector meilisearch)
+
+## typesense/delete@1
+
+Deletes documents from a Typesense collection by id (DELETE /collections/{index}/documents?filter_by=id:[...]). Synchronous: answers how many documents went; an id that is not there is no error, so a repeated delete is safe. The key and cluster URL come from the typesense connection (fields apiKey and apiBase).
+
+- Input: `ids` array (required), `index` string (required)
+- Output: `count` integer (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `typesense.write`
+- Connections: `typesense`
+- Add: `blokctl node add typesense/delete@1`
+- Version: 0.1.0 (connector typesense)
+
+## typesense/index@1
+
+Imports documents into a Typesense collection (POST /collections/{index}/documents/import, one JSON document per line) with action upsert by default (create, update and emplace too). Typesense indexes synchronously: the node answers how many documents were indexed and, by position, each one Typesense refused (a field the schema requires missing, say); when every document is refused it fails with invalid_input. An upsert by id is safe to repeat. A numeric id is sent as a string. The key and cluster URL come from the typesense connection (fields apiKey and apiBase).
+
+- Input: `action` string, `documents` array (required), `index` string (required)
+- Output: `count` integer (required), `failed` array (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `typesense.write`
+- Connections: `typesense`
+- Add: `blokctl node add typesense/index@1`
+- Version: 0.1.0 (connector typesense)
+
+## typesense/search@1
+
+Searches a Typesense collection (GET /collections/{index}/documents/search) with a query over queryBy fields, a filter_by expression (Typesense syntax), sort_by and facet counts. Typesense requires queryBy (the node fails with invalid_input without it, nothing sent); an empty q matches every document. Answers the documents as stored, total (found) and a cursor for the next page while there is one. Reads only. The key and cluster URL come from the typesense connection (fields apiKey and apiBase).
+
+- Input: `cursor` string, `facets` array, `filter` string, `index` string (required), `limit` integer, `q` string, `queryBy` string, `sort` string
+- Output: `cursor` string, `facets` array, `hits` array (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `typesense`
+- Add: `blokctl node add typesense/search@1`
+- Version: 0.1.0 (connector typesense)
+
 ## hcaptcha/verify@1
 
 Checks an hCaptcha token from a form with siteverify (POST {apiBase}/siteverify). A refused token is an answer, ok false with hCaptcha's error-codes in reasons; so is an Enterprise risk score over maxScore (score-above-threshold). A wrong secret, or one that is not the sitekey's, is unauthorized. The secret comes from the hcaptcha connection (field secret; optional apiBase).
@@ -1837,114 +1945,6 @@ Uploads an object into the gcs connection's bucket (JSON API, uploadType=media),
 - Connections: `gcs`
 - Add: `blokctl node add gcs/put@1`
 - Version: 0.1.0 (connector gcs)
-
-## algolia/delete@1
-
-Deletes records from an Algolia index by objectID with one batch of deleteObject (POST /1/indexes/{index}/batch). Asynchronous: the node answers the task id. An id that is not there is no error, so a repeated delete is safe. The app id and key come from the algolia connection (fields appId and apiKey; apiBase optional).
-
-- Input: `ids` array (required), `index` string (required)
-- Output: `count` integer (required), `status` string (required), `taskId` string (required)
-- Errors: `invalid_input`, `unauthorized`, `forbidden`, `quota_exceeded`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
-- Effects: `algolia.write`
-- Connections: `algolia`
-- Add: `blokctl node add algolia/delete@1`
-- Version: 0.1.0 (connector algolia)
-
-## algolia/index@1
-
-Saves records in an Algolia index with one batch of updateObject (POST /1/indexes/{index}/batch): each document replaces the record with its objectID, or adds it; a missing index is created. A document without objectID takes it from idField (default id). Algolia indexes asynchronously: the node answers the task id. Saving the same records again is safe. The app id and key come from the algolia connection (fields appId and apiKey; apiBase optional).
-
-- Input: `documents` array (required), `idField` string, `index` string (required)
-- Output: `count` integer (required), `status` string (required), `taskId` string (required)
-- Errors: `invalid_input`, `unauthorized`, `forbidden`, `quota_exceeded`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
-- Effects: `algolia.write`
-- Connections: `algolia`
-- Add: `blokctl node add algolia/index@1`
-- Version: 0.1.0 (connector algolia)
-
-## algolia/search@1
-
-Searches an Algolia index (POST /1/indexes/{index}/query) with a query, filters (Algolia syntax, e.g. brand:acme AND price < 10) and facet counts. Answers the records without Algolia's highlight and ranking extras, total (nbHits) and a cursor for the next page while there is one. Reads only. The app id and key come from the algolia connection (fields appId and apiKey; apiBase optional).
-
-- Input: `cursor` string, `facets` array, `filter` string, `index` string (required), `limit` integer, `q` string
-- Output: `cursor` string, `facets` array, `hits` array (required), `total` integer (required)
-- Errors: `invalid_input`, `unauthorized`, `forbidden`, `quota_exceeded`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
-- Effects: none
-- Connections: `algolia`
-- Add: `blokctl node add algolia/search@1`
-- Version: 0.1.0 (connector algolia)
-
-## meilisearch/delete@1
-
-Deletes documents from a Meilisearch index by id (POST /indexes/{index}/documents/delete-batch). Asynchronous: the node answers the enqueued task id. An id that is not there is no error, so a repeated delete is safe. The key and server URL come from the meilisearch connection (fields apiKey and apiBase).
-
-- Input: `ids` array (required), `index` string (required)
-- Output: `count` integer (required), `enqueuedAt` string, `status` string (required), `taskId` string (required)
-- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
-- Effects: `meilisearch.write`
-- Connections: `meilisearch`
-- Add: `blokctl node add meilisearch/delete@1`
-- Version: 0.1.0 (connector meilisearch)
-
-## meilisearch/index@1
-
-Adds or replaces documents in a Meilisearch index (POST /indexes/{index}/documents), or updates them field by field with mode update (PUT). Meilisearch indexes asynchronously: the node answers the enqueued task id, and the documents are searchable once that task succeeds; a missing index is created. Sending the same documents again is safe (they replace themselves by primary key). The key and server URL come from the meilisearch connection (fields apiKey and apiBase).
-
-- Input: `documents` array (required), `index` string (required), `mode` string, `primaryKey` string
-- Output: `count` integer (required), `enqueuedAt` string, `status` string (required), `taskId` string (required)
-- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
-- Effects: `meilisearch.write`
-- Connections: `meilisearch`
-- Add: `blokctl node add meilisearch/index@1`
-- Version: 0.1.0 (connector meilisearch)
-
-## meilisearch/search@1
-
-Searches a Meilisearch index (POST /indexes/{index}/search) with a query, a filter expression (Meilisearch syntax, on filterable attributes), sort and facet counts. Answers the hits as stored, total (Meilisearch's estimate) and a cursor for the next page while there is one. Reads only. The key and server URL come from the meilisearch connection (fields apiKey and apiBase).
-
-- Input: `cursor` string, `facets` array, `filter` string, `index` string (required), `limit` integer, `q` string, `sort` array
-- Output: `cursor` string, `facets` array, `hits` array (required), `total` integer (required)
-- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
-- Effects: none
-- Connections: `meilisearch`
-- Add: `blokctl node add meilisearch/search@1`
-- Version: 0.1.0 (connector meilisearch)
-
-## typesense/delete@1
-
-Deletes documents from a Typesense collection by id (DELETE /collections/{index}/documents?filter_by=id:[...]). Synchronous: answers how many documents went; an id that is not there is no error, so a repeated delete is safe. The key and cluster URL come from the typesense connection (fields apiKey and apiBase).
-
-- Input: `ids` array (required), `index` string (required)
-- Output: `count` integer (required), `status` string (required)
-- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
-- Effects: `typesense.write`
-- Connections: `typesense`
-- Add: `blokctl node add typesense/delete@1`
-- Version: 0.1.0 (connector typesense)
-
-## typesense/index@1
-
-Imports documents into a Typesense collection (POST /collections/{index}/documents/import, one JSON document per line) with action upsert by default (create, update and emplace too). Typesense indexes synchronously: the node answers how many documents were indexed and, by position, each one Typesense refused (a field the schema requires missing, say); when every document is refused it fails with invalid_input. An upsert by id is safe to repeat. A numeric id is sent as a string. The key and cluster URL come from the typesense connection (fields apiKey and apiBase).
-
-- Input: `action` string, `documents` array (required), `index` string (required)
-- Output: `count` integer (required), `failed` array (required), `status` string (required)
-- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
-- Effects: `typesense.write`
-- Connections: `typesense`
-- Add: `blokctl node add typesense/index@1`
-- Version: 0.1.0 (connector typesense)
-
-## typesense/search@1
-
-Searches a Typesense collection (GET /collections/{index}/documents/search) with a query over queryBy fields, a filter_by expression (Typesense syntax), sort_by and facet counts. Typesense requires queryBy (the node fails with invalid_input without it, nothing sent); an empty q matches every document. Answers the documents as stored, total (found) and a cursor for the next page while there is one. Reads only. The key and cluster URL come from the typesense connection (fields apiKey and apiBase).
-
-- Input: `cursor` string, `facets` array, `filter` string, `index` string (required), `limit` integer, `q` string, `queryBy` string, `sort` string
-- Output: `cursor` string, `facets` array, `hits` array (required), `total` integer (required)
-- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
-- Effects: none
-- Connections: `typesense`
-- Add: `blokctl node add typesense/search@1`
-- Version: 0.1.0 (connector typesense)
 
 ## s3/delete-object@1
 

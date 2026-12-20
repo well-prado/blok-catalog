@@ -164,7 +164,9 @@
       },
       "provider": {
         "type": "string",
-        "const": "ga4"
+        "enum": [
+          "ga4"
+        ]
       },
       "status": {
         "type": "string",
