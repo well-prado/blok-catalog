@@ -1,0 +1,30 @@
+{
+  "node": "docusign/status@1",
+  "connections": {
+    "docusign": {
+      "accessToken": "fake-docusign-token",
+      "accountId": "a1b2c3d4-0000-4000-8000-000000000001",
+      "apiBase": "http://127.0.0.1:1"
+    }
+  },
+  "cases": [
+    {
+      "name": "DocuSign unreachable: upstream_unavailable",
+      "input": {
+        "envelopeId": "e0000000-0000-4000-8000-000000000001"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    },
+    {
+      "name": "another envelope, DocuSign still unreachable",
+      "input": {
+        "envelopeId": "93be49ab-0000-4000-8000-000000000002"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

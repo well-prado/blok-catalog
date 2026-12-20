@@ -1,0 +1,84 @@
+{
+  "id": "clicksign/status@1",
+  "implements": "esign/status@1",
+  "description": "Reads a Clicksign envelope's status (API v3 GET /api/v3/envelopes/{id}) and maps it to the common set: draft to draft, running to sent, closed to signed, canceled to canceled (Clicksign ends a refused or expired envelope as canceled too); providerStatus keeps Clicksign's word. Reads only. The access token comes from the clicksign connection (field accessToken; optional apiBase).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "envelopeId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "pattern": "^[^/?#]+$",
+        "description": "The envelope id clicksign/send@1 answered."
+      }
+    },
+    "required": [
+      "envelopeId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "envelopeId": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "draft",
+          "sent",
+          "signed",
+          "declined",
+          "canceled",
+          "expired"
+        ],
+        "description": "The common status: draft, sent (waiting for signatures), signed (all signed), declined, canceled, expired."
+      },
+      "providerStatus": {
+        "type": "string",
+        "description": "The provider's own status, as it said it."
+      },
+      "name": {
+        "type": "string"
+      },
+      "deadline": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "envelopeId",
+      "status",
+      "providerStatus"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "clicksign.read"
+  ],
+  "connections": {
+    "clicksign": {
+      "provider": "clicksign"
+    }
+  },
+  "uses": {
+    "modules": [
+      "clicksign/lib@1"
+    ]
+  }
+}

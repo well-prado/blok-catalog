@@ -1,0 +1,137 @@
+{
+  "id": "docusign/send@1",
+  "implements": "esign/send@1",
+  "description": "Sends a document for signature with DocuSign (eSignature REST API v2.1, POST /restapi/v2.1/accounts/{accountId}/envelopes with documentBase64, the signers and status sent, one call); DocuSign emails the signers. DocuSign takes no idempotency key: the envelope carries ctx.stepKey in a hidden text custom field, and a step that has started before first looks for an envelope of the last 30 days with that field, answering it instead of sending again. The OAuth access token, account id and the account's base URI come from the docusign connection (fields accessToken, accountId, apiBase).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "document": {
+        "type": "object",
+        "properties": {
+          "filename": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "description": "The file's name with its extension, e.g. contrato.pdf."
+          },
+          "contentBase64": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 7000000,
+            "description": "The file's bytes in base64 (at most about 5 MB)."
+          }
+        },
+        "required": [
+          "filename",
+          "contentBase64"
+        ],
+        "additionalProperties": false,
+        "description": "The document to sign. Only contentBase64 for now: a storageKey has no reader in the core yet."
+      },
+      "signers": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 50,
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "email": {
+              "type": "string",
+              "minLength": 3
+            },
+            "phone": {
+              "type": "string",
+              "description": "E.164, e.g. +5511999998888."
+            }
+          },
+          "required": [
+            "name",
+            "email"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100,
+        "description": "The email subject the signers see (DocuSign takes up to 100 characters). Default: Please sign: <filename>."
+      },
+      "message": {
+        "type": "string",
+        "maxLength": 10000,
+        "description": "A message in the email to the signers."
+      },
+      "expireAfterDays": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 999,
+        "description": "Days until the envelope expires. Default: the account's setting."
+      }
+    },
+    "required": [
+      "document",
+      "signers"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "envelopeId": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "draft",
+          "sent",
+          "signed",
+          "declined",
+          "canceled",
+          "expired"
+        ]
+      },
+      "providerStatus": {
+        "type": "string",
+        "description": "The provider's own status, as it said it."
+      }
+    },
+    "required": [
+      "envelopeId",
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "docusign.send"
+  ],
+  "connections": {
+    "docusign": {
+      "provider": "docusign"
+    }
+  },
+  "uses": {
+    "modules": [
+      "docusign/lib@1"
+    ]
+  }
+}

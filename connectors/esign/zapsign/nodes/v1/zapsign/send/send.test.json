@@ -1,0 +1,66 @@
+{
+  "node": "zapsign/send@1",
+  "connections": {
+    "zapsign": {
+      "apiToken": "fake-zapsign-api-token",
+      "apiBase": "http://127.0.0.1:1"
+    }
+  },
+  "cases": [
+    {
+      "name": "a file that is not a PDF is refused before calling",
+      "input": {
+        "document": {
+          "filename": "contrato.docx",
+          "contentBase64": "UEsDBA=="
+        },
+        "signers": [
+          {
+            "name": "Ana",
+            "email": "ana@example.com"
+          }
+        ]
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "a phone without its country is refused before calling",
+      "input": {
+        "document": {
+          "filename": "contrato.pdf",
+          "contentBase64": "JVBERi0xLjQgZmFrZQ=="
+        },
+        "signers": [
+          {
+            "name": "Ana",
+            "email": "ana@example.com",
+            "phone": "11999998888"
+          }
+        ]
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "ZapSign unreachable: upstream_unavailable",
+      "input": {
+        "document": {
+          "filename": "contrato.pdf",
+          "contentBase64": "JVBERi0xLjQgZmFrZQ=="
+        },
+        "signers": [
+          {
+            "name": "Ana",
+            "email": "ana@example.com"
+          }
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

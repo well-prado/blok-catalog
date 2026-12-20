@@ -1,0 +1,200 @@
+{
+  "id": "calcom/list-bookings@1",
+  "description": "Lists Cal.com bookings (API v2 GET /v2/bookings, cal-api-version 2024-08-13), filtered by status, attendee email, event type and a time window, one page at a time (take and skip; nextSkip says where the next page starts). Reads only. The API key comes from the calcom connection (field apiKey; optional apiBase).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "enum": [
+            "upcoming",
+            "recurring",
+            "past",
+            "cancelled",
+            "unconfirmed"
+          ]
+        }
+      },
+      "attendeeEmail": {
+        "type": "string",
+        "minLength": 3
+      },
+      "eventTypeId": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "afterStart": {
+        "type": "string",
+        "minLength": 10,
+        "description": "ISO 8601: only bookings that start after it."
+      },
+      "beforeEnd": {
+        "type": "string",
+        "minLength": 10,
+        "description": "ISO 8601: only bookings that end before it."
+      },
+      "sortStart": {
+        "type": "string",
+        "enum": [
+          "asc",
+          "desc"
+        ]
+      },
+      "take": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 250,
+        "default": 100
+      },
+      "skip": {
+        "type": "integer",
+        "minimum": 0,
+        "default": 0
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "bookings": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer"
+            },
+            "uid": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string",
+              "description": "Cal.com's status: accepted, cancelled, rejected or pending."
+            },
+            "start": {
+              "type": "string"
+            },
+            "end": {
+              "type": "string"
+            },
+            "duration": {
+              "type": "integer"
+            },
+            "eventTypeId": {
+              "type": "integer"
+            },
+            "meetingUrl": {
+              "type": "string"
+            },
+            "location": {
+              "type": "string"
+            },
+            "attendees": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string"
+                  },
+                  "timeZone": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "email"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "hosts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "email"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "id",
+            "uid",
+            "title",
+            "status",
+            "start",
+            "end",
+            "attendees",
+            "hosts"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "totalItems": {
+        "type": "integer"
+      },
+      "hasNextPage": {
+        "type": "boolean"
+      },
+      "nextSkip": {
+        "type": "integer",
+        "description": "The skip of the next page, when there is one."
+      }
+    },
+    "required": [
+      "bookings",
+      "totalItems",
+      "hasNextPage"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "calcom.read"
+  ],
+  "connections": {
+    "calcom": {
+      "provider": "calcom"
+    }
+  },
+  "uses": {
+    "modules": [
+      "calcom/lib@1"
+    ]
+  }
+}

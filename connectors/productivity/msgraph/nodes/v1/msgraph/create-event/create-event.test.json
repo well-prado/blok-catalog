@@ -1,0 +1,24 @@
+{
+  "node": "msgraph/create-event@1",
+  "connections": {
+    "msgraph": { "tenantId": "contoso.onmicrosoft.com", "clientId": "11111111-2222-3333-4444-555555555555", "clientSecret": "fake-client-secret", "apiBase": "http://127.0.0.1:1", "authBase": "http://127.0.0.1:1" }
+  },
+  "cases": [
+    {
+      "name": "no user with client credentials is refused before calling (an app token has no /me)",
+      "input": { "subject": "Kickoff", "start": { "dateTime": "2026-12-21T10:00:00", "timeZone": "UTC" }, "end": { "dateTime": "2026-12-21T11:00:00", "timeZone": "UTC" } },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "the token endpoint unreachable: upstream_unavailable",
+      "input": { "user": "ana@contoso.com", "subject": "Kickoff", "start": { "dateTime": "2026-12-21T10:00:00", "timeZone": "UTC" }, "end": { "dateTime": "2026-12-21T11:00:00", "timeZone": "UTC" } },
+      "expect": { "error": "upstream_unavailable" }
+    },
+    {
+      "name": "Graph unreachable with a delegated token: upstream_unavailable",
+      "input": { "subject": "Kickoff", "start": { "dateTime": "2026-12-21T10:00:00", "timeZone": "UTC" }, "end": { "dateTime": "2026-12-21T11:00:00", "timeZone": "UTC" } },
+      "connections": { "msgraph": { "accessToken": "fake-delegated-token", "apiBase": "http://127.0.0.1:1" } },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

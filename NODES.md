@@ -602,6 +602,90 @@ Checks a GitHub webhook delivery's X-Hub-Signature-256 (HMAC-SHA256 of the raw b
 - Add: `blokctl node add github/verify-webhook@1`
 - Version: 0.1.0 (connector github)
 
+## clicksign/send@1
+
+Sends a document for signature with Clicksign (API v3 envelopes): creates an envelope, adds the document (content_base64), each signer with a sign requirement and an email authentication requirement, then activates it (status running), which emails the signers. Clicksign takes no idempotency key: the envelope's metadata holds ctx.stepKey, and a step that has started before looks for that envelope first, answering it when it was already activated and deleting a half-built draft before building again; a refusal or outage before activation deletes the draft it made. The access token comes from the clicksign connection (field accessToken; optional apiBase).
+
+- Input: `deadline` string, `document` object (required), `locale` string, `message` string, `name` string, `signers` array (required)
+- Output: `envelopeId` string (required), `providerStatus` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `clicksign.send`
+- Connections: `clicksign`
+- Add: `blokctl node add clicksign/send@1`
+- Version: 0.1.0 (connector clicksign)
+
+## clicksign/status@1
+
+Reads a Clicksign envelope's status (API v3 GET /api/v3/envelopes/{id}) and maps it to the common set: draft to draft, running to sent, closed to signed, canceled to canceled (Clicksign ends a refused or expired envelope as canceled too); providerStatus keeps Clicksign's word. Reads only. The access token comes from the clicksign connection (field accessToken; optional apiBase).
+
+- Input: `envelopeId` string (required)
+- Output: `deadline` string, `envelopeId` string (required), `name` string, `providerStatus` string (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `clicksign.read`
+- Connections: `clicksign`
+- Add: `blokctl node add clicksign/status@1`
+- Version: 0.1.0 (connector clicksign)
+
+## clicksign/verify-webhook@1
+
+Checks that a Clicksign webhook really comes from Clicksign: the Content-Hmac header must be sha256=<hex HMAC-SHA256 of the raw body, keyed by the webhook's HMAC secret> (the clicksign connection's webhookSecret), compared in constant time. payload is the body exactly as it arrived. Answers valid false (and nothing else) when it does not verify; when it does, the event name (event.name: sign, close, auto_close, refusal, deadline, ...) and the parsed body. Changes nothing.
+
+- Input: `payload` string (required), `signature` ["string","null"] (required)
+- Output: `event` string, `payload` any, `valid` boolean (required)
+- Errors: none
+- Effects: none
+- Connections: `clicksign`
+- Add: `blokctl node add clicksign/verify-webhook@1`
+- Version: 0.1.0 (connector clicksign)
+
+## docusign/send@1
+
+Sends a document for signature with DocuSign (eSignature REST API v2.1, POST /restapi/v2.1/accounts/{accountId}/envelopes with documentBase64, the signers and status sent, one call); DocuSign emails the signers. DocuSign takes no idempotency key: the envelope carries ctx.stepKey in a hidden text custom field, and a step that has started before first looks for an envelope of the last 30 days with that field, answering it instead of sending again. The OAuth access token, account id and the account's base URI come from the docusign connection (fields accessToken, accountId, apiBase).
+
+- Input: `document` object (required), `expireAfterDays` integer, `message` string, `name` string, `signers` array (required)
+- Output: `envelopeId` string (required), `providerStatus` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `docusign.send`
+- Connections: `docusign`
+- Add: `blokctl node add docusign/send@1`
+- Version: 0.1.0 (connector docusign)
+
+## docusign/status@1
+
+Reads a DocuSign envelope's status (GET /restapi/v2.1/accounts/{accountId}/envelopes/{envelopeId}) and maps it to the common set: created to draft; sent, delivered and correct to sent; completed (and signed) to signed; declined to declined; voided to expired when its voidedReason says it expired, else canceled; deleted to canceled; timedout to expired. providerStatus keeps DocuSign's word. Reads only. The token, account id and base URI come from the docusign connection.
+
+- Input: `envelopeId` string (required)
+- Output: `completedAt` string, `envelopeId` string (required), `providerStatus` string (required), `status` string (required), `statusChangedAt` string, `voidedReason` string
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `docusign.read`
+- Connections: `docusign`
+- Add: `blokctl node add docusign/status@1`
+- Version: 0.1.0 (connector docusign)
+
+## zapsign/send@1
+
+Sends a PDF for signature with ZapSign (POST /api/v1/docs/ with base64_pdf and the signers, one call); ZapSign emails each signer, and the node answers the document token as envelopeId and the first signer's sign_url as signUrl (each signer's in signers). ZapSign takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent. The API token comes from the zapsign connection (field apiToken; optional apiBase).
+
+- Input: `deadline` string, `document` object (required), `lang` string, `message` string, `name` string, `signers` array (required)
+- Output: `envelopeId` string, `providerStatus` string, `signUrl` string, `signers` array, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `zapsign.send`
+- Connections: `zapsign`
+- Add: `blokctl node add zapsign/send@1`
+- Version: 0.1.0 (connector zapsign)
+
+## zapsign/status@1
+
+Reads a ZapSign document's status (GET /api/v1/docs/{token}/) and maps it to the common set: pending to sent (expired once its date_limit_to_sign has passed), signed to signed, refused to declined, a deleted document to canceled; providerStatus keeps ZapSign's word. Also each signer's status and the signed file's link. Reads only. The API token comes from the zapsign connection (field apiToken; optional apiBase).
+
+- Input: `envelopeId` string (required)
+- Output: `envelopeId` string (required), `providerStatus` string (required), `signedFileUrl` string, `signers` array, `status` string (required)
+- Errors: `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`, `invalid_input`
+- Effects: `zapsign.read`
+- Connections: `zapsign`
+- Add: `blokctl node add zapsign/status@1`
+- Version: 0.1.0 (connector zapsign)
+
 ## asaas/create-charge@1
 
 Creates an Asaas charge (POST /v3/payments) by Pix, boleto or card token; value in reais (decimal, as Asaas takes it). Asaas takes no idempotency key: externalReference is ctx.stepKey when none is given, and a step that has started before first looks the charge up by it and answers the one it finds. When none is listed, a Pix or boleto charge is created; a card charge is never sent again (it may still be in flight) and the node fails with asaas_maybe_acted.
@@ -746,6 +830,54 @@ Updates up to 10 records in one call (PATCH /v0/{baseId}/{table}): by record id,
 - Add: `blokctl node add airtable/update-records@1`
 - Version: 0.1.0 (connector airtable)
 
+## calcom/list-bookings@1
+
+Lists Cal.com bookings (API v2 GET /v2/bookings, cal-api-version 2024-08-13), filtered by status, attendee email, event type and a time window, one page at a time (take and skip; nextSkip says where the next page starts). Reads only. The API key comes from the calcom connection (field apiKey; optional apiBase).
+
+- Input: `afterStart` string, `attendeeEmail` string, `beforeEnd` string, `eventTypeId` integer, `skip` integer, `sortStart` string, `status` array, `take` integer
+- Output: `bookings` array (required), `hasNextPage` boolean (required), `nextSkip` integer, `totalItems` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `calcom.read`
+- Connections: `calcom`
+- Add: `blokctl node add calcom/list-bookings@1`
+- Version: 0.1.0 (connector calcom)
+
+## calcom/verify-webhook@1
+
+Checks that a Cal.com webhook really comes from Cal.com: the X-Cal-Signature-256 header must be the hex HMAC-SHA256 of the raw body, keyed by the webhook's secret (the calcom connection's webhookSecret), compared in constant time. payload is the body exactly as it arrived; a re-serialized JSON object will not match. Answers valid false (and nothing else) when it does not verify; when it does, the event (triggerEvent, e.g. BOOKING_CREATED) and its payload object. Changes nothing.
+
+- Input: `payload` string (required), `signature` ["string","null"] (required)
+- Output: `createdAt` string, `event` string, `payload` any, `valid` boolean (required)
+- Errors: none
+- Effects: none
+- Connections: `calcom`
+- Add: `blokctl node add calcom/verify-webhook@1`
+- Version: 0.1.0 (connector calcom)
+
+## google-calendar/create-event@1
+
+Creates a Google Calendar event (Calendar API v3 events.insert), optionally with a Google Meet link (conferenceData.createRequest, conferenceDataVersion=1). The event id is derived from ctx.stepKey (sha256 hex, a valid base32hex id), so a retried or replayed step that reaches Google again gets 409 and the node reads and answers the event it already made (status existing) instead of making a second one; the Meet requestId is the stepKey too. The OAuth access token comes from the calendar connection (field accessToken; optional apiBase).
+
+- Input: `attendees` array, `calendarId` string, `description` string, `end` object (required), `location` string, `meet` boolean, `sendUpdates` string, `start` object (required), `summary` string (required)
+- Output: `end` object, `eventId` string (required), `eventStatus` string (required), `htmlLink` string, `iCalUID` string, `meetStatus` string, `meetUrl` string, `start` object, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `google-calendar.write`
+- Connections: `calendar`
+- Add: `blokctl node add google-calendar/create-event@1`
+- Version: 0.1.0 (connector google-calendar)
+
+## google-calendar/freebusy@1
+
+Asks Google Calendar when calendars are busy between timeMin and timeMax (Calendar API v3 freebusy.query). Answers, for each calendar, its busy intervals and the errors Google gave for it (a calendar the token cannot see answers notFound there, not as a node error). Reads only. The OAuth access token comes from the calendar connection (field accessToken; optional apiBase).
+
+- Input: `calendarIds` array (required), `timeMax` string (required), `timeMin` string (required), `timeZone` string
+- Output: `calendars` array (required), `timeMax` string (required), `timeMin` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `google-calendar.read`
+- Connections: `calendar`
+- Add: `blokctl node add google-calendar/freebusy@1`
+- Version: 0.1.0 (connector google-calendar)
+
 ## google-drive/download-file@1
 
 Downloads a Google Drive file's content (Drive API v3 files.get with alt=media) as text or base64. Google Docs, Sheets and Slides have no bytes to download (google_drive_refused). The OAuth access token comes from the drive connection (field accessToken; optional apiBase).
@@ -817,6 +949,30 @@ Writes values into a range of a Google Sheet (Sheets API spreadsheets.values.upd
 - Connections: `sheets`
 - Add: `blokctl node add google-sheets/update-range@1`
 - Version: 0.1.0 (connector google-sheets)
+
+## msgraph/create-event@1
+
+Creates an Outlook calendar event through Microsoft Graph (POST /v1.0/users/{user}/events, or /me/events with a delegated token), optionally as a Teams online meeting. ctx.stepKey goes as the event's transactionId, which Graph uses to avoid a second event when a client retries the same create, so a retried or replayed step answers the event already made. The Prefer outlook.timezone header asks for the answer's times in timeZone. The token comes from the msgraph connection: accessToken, or tenantId, clientId and clientSecret (client credentials); optional apiBase and authBase.
+
+- Input: `attendees` array, `body` string, `bodyType` string, `end` object (required), `location` string, `onlineMeeting` boolean, `start` object (required), `subject` string (required), `timeZone` string, `user` string
+- Output: `end` object, `eventId` string (required), `iCalUId` string, `onlineMeetingUrl` string, `start` object, `status` string (required), `webLink` string
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `msgraph.write`
+- Connections: `msgraph`
+- Add: `blokctl node add msgraph/create-event@1`
+- Version: 0.1.0 (connector msgraph)
+
+## msgraph/send-mail@1
+
+Sends an email from a Microsoft 365 / Outlook mailbox through Microsoft Graph (POST /v1.0/users/{from}/sendMail, answered 202 with no body). Graph gives no message id and takes no idempotency key: the node makes its own id (ctx.stepKey, or a random UUID outside a run), sends it in the X-Blok-Message-Id header of the message so it can be found in Sent Items, and answers it as id. A step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent. The token comes from the msgraph connection: accessToken, or tenantId, clientId and clientSecret (client credentials, application permission Mail.Send); optional apiBase and authBase.
+
+- Input: `attachments` array, `bcc` array, `cc` array, `from` string (required), `html` string, `replyTo` string, `saveToSentItems` boolean, `subject` string (required), `tags` array, `text` string, `to` array (required)
+- Output: `id` string (required), `provider` string (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `msgraph.send`
+- Connections: `msgraph`
+- Add: `blokctl node add msgraph/send-mail@1`
+- Version: 0.1.0 (connector msgraph)
 
 ## notion/create-page@1
 

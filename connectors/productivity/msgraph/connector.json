@@ -1,0 +1,22 @@
+{
+  "name": "msgraph",
+  "version": "0.1.0",
+  "category": "productivity",
+  "description": "Create Outlook calendar events (Teams meetings too) and send email from a Microsoft 365 mailbox through Microsoft Graph, with a delegated access token or the app's client credentials.",
+  "keywords": ["microsoft", "graph", "msgraph", "outlook", "office365", "microsoft365", "calendar", "agenda", "event", "teams", "email", "mail", "send"],
+  "nodes": ["msgraph/create-event@1", "msgraph/send-mail@1"],
+  "connections": {
+    "msgraph": {
+      "provider": "microsoft",
+      "fields": {
+        "accessToken": "Optional. A Graph access token the app obtained (delegated, for /me; or app-only) (secret). When absent, the node mints one from tenantId, clientId and clientSecret.",
+        "tenantId": "The Entra ID (Azure AD) tenant: its id or domain, e.g. contoso.onmicrosoft.com. For client credentials.",
+        "clientId": "The app registration's application (client) id. For client credentials.",
+        "clientSecret": "The app registration's client secret (secret). For client credentials; the app needs the application permissions Calendars.ReadWrite and Mail.Send, admin-consented.",
+        "apiBase": "Optional. Default https://graph.microsoft.com.",
+        "authBase": "Optional. The identity platform; default https://login.microsoftonline.com."
+      }
+    }
+  },
+  "dependencies": {}
+}

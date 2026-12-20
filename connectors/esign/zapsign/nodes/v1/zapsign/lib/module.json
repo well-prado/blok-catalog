@@ -1,0 +1,4 @@
+{
+  "id": "zapsign/lib@1",
+  "description": "The zapsign nodes' shared HTTP client: auth, timeout, error codes."
+}

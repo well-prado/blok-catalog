@@ -1,0 +1,19 @@
+{
+  "name": "calcom",
+  "version": "0.1.0",
+  "category": "productivity",
+  "description": "List Cal.com bookings through the API v2 and verify Cal.com webhooks (X-Cal-Signature-256).",
+  "keywords": ["calcom", "cal.com", "cal", "booking", "bookings", "scheduling", "calendar", "agenda", "meeting", "webhook", "appointment"],
+  "nodes": ["calcom/list-bookings@1", "calcom/verify-webhook@1"],
+  "connections": {
+    "calcom": {
+      "provider": "calcom",
+      "fields": {
+        "apiKey": "A Cal.com API key, cal_live_... or cal_test_... (secret). For list-bookings.",
+        "webhookSecret": "The secret set on the Cal.com webhook (secret). For verify-webhook.",
+        "apiBase": "Optional. Default https://api.cal.com (a self-hosted Cal.com's API v2 URL otherwise)."
+      }
+    }
+  },
+  "dependencies": {}
+}
