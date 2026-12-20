@@ -90,6 +90,19 @@ prints its setup steps. `blokctl catalog search` finds recipes with the connecto
 | `webhook-to-slack` | A signed webhook answered at once and posted to Slack from a queue |
 | `signup-with-team` | Sign-up that creates the user and their first team in one transaction |
 | `recurring-billing` | Monthly Pix or boleto subscriptions on Asaas: sweep, charge jobs, webhook |
+| `ad-conversions` | Sales sent server-side to Meta CAPI, Google Ads, GA4 and TikTok, hashed, once per sale and platform |
+| `booking` | Book a 30-minute Google Calendar slot once, with optional Meet and a confirmation e-mail |
+| `contact-form` | Public contact form with captcha and rate limit, e-mailed to the team from a queue |
+| `csv-report` | CSV export built in a queue, stored in S3, with an expiring download link |
+| `error-to-ticket` | App errors grouped by fingerprint into Plane work items, repeats as comments |
+| `file-upload` | Direct-to-storage uploads with presigned URLs, checked before they are marked ready |
+| `invoice-on-paid` | NFS-e issued with Focus NFe for each confirmed payment and e-mailed once |
+| `login-with-code` | Passwordless sign-in by an e-mailed code, as an @blok/auth session |
+| `login-with-google` | Sign in with Google (any OIDC provider) with PKCE, as an @blok/auth session |
+| `outbound-webhooks` | Webhooks for your users: signed (Standard Webhooks), queued, retried with backoff |
+| `pix-checkout` | Pix checkout on Asaas: one charge per order, QR code, webhook marks it paid once |
+| `rag` | Questions answered from your own PDFs: chunk, embed, Qdrant, Claude, with sources |
+| `signed-onboarding` | B2B onboarding: contract PDF, Clicksign signature, webhook activates the account |
 
 A recipe holds no node code: when one needs a node, that node belongs in a connector or the core. Its tests need a
 `blokctl` with `add recipe` (`BLOKCTL=<path>`, else the one on PATH) and skip without one.
