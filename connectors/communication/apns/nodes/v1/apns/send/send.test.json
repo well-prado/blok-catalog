@@ -1,0 +1,42 @@
+{
+  "node": "apns/send@1",
+  "connections": {
+    "apns": {
+      "teamId": "TEAM123456",
+      "keyId": "KEY1234567",
+      "privateKey": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgz3dIF5Jb3ssXDI7fzH9wEHYEFrYn43YeWkc3K3CfedChRANCAARxEbzCF5lC2Mipbh1+GLVcgWxrmOP1T+0nHHu/rCU3sVYh2eSh4l3Jdk7O2AfIwtRzN+IYalpGXSPIE6zWwTBl",
+      "bundleId": "com.example.app",
+      "environment": "sandbox",
+      "apiBase": "http://127.0.0.1:1"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening at apiBase: upstream_unavailable",
+      "input": { "tokens": ["a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"], "title": "Hi", "body": "There" },
+      "expect": { "error": "upstream_unavailable" }
+    },
+    {
+      "name": "a token that is not hex fails alone, before any request",
+      "input": { "tokens": ["not a device token"], "title": "Hi", "body": "There" },
+      "expect": { "output": { "status": "sent", "sent": 0, "failed": [{ "token": "not a device token", "reason": "invalid_token" }] } }
+    },
+    {
+      "name": "data holding aps: invalid_input",
+      "input": { "tokens": ["a1a1"], "title": "Hi", "body": "There", "data": { "aps": "x" } },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "a connection without its key: unauthorized",
+      "input": { "tokens": ["a1a1"], "title": "Hi", "body": "There" },
+      "connections": { "apns": { "teamId": "TEAM123456", "keyId": "KEY1234567", "bundleId": "com.example.app" } },
+      "expect": { "error": "unauthorized" }
+    },
+    {
+      "name": "a privateKey that is not a P-256 key: unauthorized",
+      "input": { "tokens": ["a1a1"], "title": "Hi", "body": "There" },
+      "connections": { "apns": { "teamId": "TEAM123456", "keyId": "KEY1234567", "privateKey": "bm9wZQ==", "bundleId": "com.example.app" } },
+      "expect": { "error": "unauthorized" }
+    }
+  ]
+}

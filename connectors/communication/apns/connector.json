@@ -1,0 +1,22 @@
+{
+  "name": "apns",
+  "version": "0.1.0",
+  "category": "communication",
+  "description": "Send push notifications to iPhone, iPad and Mac apps through Apple Push Notification service (HTTP/2, token-based .p8 auth).",
+  "keywords": ["apns", "apple", "ios", "iphone", "push", "notification", "push-notification", "mobile", "alert"],
+  "nodes": ["apns/send@1"],
+  "connections": {
+    "apns": {
+      "provider": "apns",
+      "fields": {
+        "teamId": "The Apple Developer team id (10 characters).",
+        "keyId": "The id of the APNs auth key (10 characters).",
+        "privateKey": "The .p8 auth key's contents: the PKCS#8 PEM, or its base64 body (secret).",
+        "bundleId": "The app's bundle id, sent as apns-topic.",
+        "environment": "Optional. production (default, api.push.apple.com) or sandbox (api.sandbox.push.apple.com) for development builds.",
+        "apiBase": "Optional. Overrides the host the environment picks (the fake in tests)."
+      }
+    }
+  },
+  "dependencies": {}
+}

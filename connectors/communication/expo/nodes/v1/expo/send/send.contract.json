@@ -1,0 +1,54 @@
+{
+  "id": "expo/send@1",
+  "implements": "push/send@1",
+  "description": "Sends a push notification to Expo push tokens (ExponentPushToken[..]) through the Expo push API, in batches of 100. The expo connection holds an optional accessToken (when the project turns on enhanced push security) and an optional apiBase. Answers how many Expo accepted, the ticket id per accepted token (to read its receipt later) and, per failed token, a reason: expired (DeviceNotRegistered: forget the token), invalid_token (not an Expo push token), Expo's ticket error (MessageTooBig, MessageRateExceeded, MismatchSenderId, InvalidCredentials) or the error code that stopped its batch. Throws only when nothing was sent and no failure was the token's own. Expo takes no idempotency key: a step that has started before sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "tokens": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 10000,
+        "items": { "type": "string", "minLength": 1, "maxLength": 300, "description": "An Expo push token: ExponentPushToken[..] or ExpoPushToken[..]." }
+      },
+      "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+      "body": { "type": "string", "minLength": 1, "maxLength": 2000 },
+      "data": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Key/value pairs for the app; every value a string." },
+      "badge": { "type": "integer", "minimum": 0, "description": "The number the iOS app icon shows; 0 clears it." }
+    },
+    "required": ["tokens", "title", "body"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": { "type": "string", "enum": ["sent", "maybe_sent"], "description": "maybe_sent: the step had started before, so nothing was sent this time." },
+      "sent": { "type": "integer", "minimum": 0, "description": "How many tokens Expo accepted (an ok ticket; delivery is in the receipt)." },
+      "failed": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": { "token": { "type": "string" }, "reason": { "type": "string" } },
+          "required": ["token", "reason"],
+          "additionalProperties": false
+        }
+      },
+      "tickets": {
+        "type": "array",
+        "description": "The ticket id of each accepted token, for Expo's getReceipts.",
+        "items": {
+          "type": "object",
+          "properties": { "token": { "type": "string" }, "id": { "type": "string" } },
+          "required": ["token", "id"],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": ["status", "sent", "failed"],
+    "additionalProperties": false
+  },
+  "errors": ["invalid_input", "unauthorized", "forbidden", "rate_limited", "upstream_unavailable", "timeout"],
+  "retryable": ["rate_limited", "upstream_unavailable"],
+  "effects": ["expo.send"],
+  "connections": { "expo": { "provider": "expo" } }
+}

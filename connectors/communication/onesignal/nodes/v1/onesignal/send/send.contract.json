@@ -1,0 +1,127 @@
+{
+  "id": "onesignal/send@1",
+  "implements": "push/send@1",
+  "description": "Sends a push notification through OneSignal (POST /notifications, channel push) to subscription ids (tokens, up to 20,000) or, instead, to segments by name. The onesignal connection holds appId, apiKey (the App API key) and an optional apiBase. The request carries an idempotency_key, a UUID derived from the step key, so a retried or replayed step never sends twice: OneSignal answers the first notification again. Answers status sent, the notification id, how many subscription ids it took and, per failed id, a reason: expired (unsubscribed: invalid_player_ids). With segments, sent is 0: OneSignal does not say how many devices a segment reaches.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "tokens": {
+        "type": "array",
+        "maxItems": 20000,
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "A OneSignal subscription id."
+        },
+        "description": "Subscription ids. Leave it empty when segments is given."
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "body": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "data": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "description": "Key/value pairs for the app; every value a string."
+      },
+      "badge": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Sets the iOS app icon badge to this number (ios_badgeType SetTo); 0 clears it."
+      },
+      "segments": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 50,
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "description": "Segment names (Subscribed Users, Active Users, ..) to send to instead of tokens."
+      }
+    },
+    "required": [
+      "tokens",
+      "title",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent"
+        ]
+      },
+      "sent": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "How many of the subscription ids OneSignal took (0 for segments)."
+      },
+      "failed": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "token": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "token",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "id": {
+        "type": "string",
+        "description": "OneSignal's notification id; absent when OneSignal sent nothing."
+      }
+    },
+    "required": [
+      "status",
+      "sent",
+      "failed"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "onesignal.send"
+  ],
+  "connections": {
+    "onesignal": {
+      "provider": "onesignal"
+    }
+  }
+}

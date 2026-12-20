@@ -1,0 +1,48 @@
+{
+  "id": "apns/send@1",
+  "implements": "push/send@1",
+  "description": "Sends an alert push notification to iOS/macOS devices through Apple Push Notification service (HTTP/2 provider API, one request per device token, provider token signed ES256 from the .p8 key and reused for 50 minutes). The apns connection holds teamId, keyId, privateKey (.p8), bundleId, environment (production or sandbox) and an optional apiBase. Answers how many were sent and, per failed token, a reason: expired (410 Unregistered: forget the token), invalid_token (BadDeviceToken, DeviceTokenNotForTopic, not hex) or the error code that stopped it. Throws only when nothing was sent and no failure was the token's own. APNs takes no idempotency key: each notification carries an apns-id and an apns-collapse-id derived from the step key, and a step that has started before sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "tokens": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 1000,
+        "items": { "type": "string", "minLength": 1, "maxLength": 200, "description": "An APNs device token, hex." }
+      },
+      "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+      "body": { "type": "string", "minLength": 1, "maxLength": 2000 },
+      "data": {
+        "type": "object",
+        "additionalProperties": { "type": "string" },
+        "description": "Custom keys for the app, beside aps in the payload (aps itself is refused). Every value a string."
+      },
+      "badge": { "type": "integer", "minimum": 0, "description": "The number the app icon shows; 0 clears it." }
+    },
+    "required": ["tokens", "title", "body"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": { "type": "string", "enum": ["sent", "maybe_sent"], "description": "maybe_sent: the step had started before, so nothing was sent this time." },
+      "sent": { "type": "integer", "minimum": 0, "description": "How many tokens APNs accepted." },
+      "failed": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": { "token": { "type": "string" }, "reason": { "type": "string" } },
+          "required": ["token", "reason"],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": ["status", "sent", "failed"],
+    "additionalProperties": false
+  },
+  "errors": ["invalid_input", "unauthorized", "forbidden", "rate_limited", "upstream_unavailable", "timeout"],
+  "retryable": ["rate_limited", "upstream_unavailable"],
+  "effects": ["apns.send"],
+  "connections": { "apns": { "provider": "apns" } }
+}

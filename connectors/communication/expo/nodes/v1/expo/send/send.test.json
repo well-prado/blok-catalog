@@ -1,0 +1,45 @@
+{
+  "node": "expo/send@1",
+  "connections": {
+    "expo": {
+      "apiBase": "http://127.0.0.1:1"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening at apiBase: upstream_unavailable",
+      "input": {
+        "tokens": [
+          "ExponentPushToken[device-1]"
+        ],
+        "title": "Hi",
+        "body": "There"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    },
+    {
+      "name": "a token that is not an Expo push token fails alone, before any request",
+      "input": {
+        "tokens": [
+          "not-an-expo-token"
+        ],
+        "title": "Hi",
+        "body": "There"
+      },
+      "expect": {
+        "output": {
+          "status": "sent",
+          "sent": 0,
+          "failed": [
+            {
+              "token": "not-an-expo-token",
+              "reason": "invalid_token"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
