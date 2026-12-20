@@ -1,0 +1,22 @@
+{
+  "node": "zenvia/send-sms@1",
+  "connections": { "zenvia": { "token": "fake-token", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    {
+      "name": "a number not in E.164 is refused before anything is sent",
+      "input": { "to": "11999990000", "text": "hi", "sender": "shop" },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "no token in the connection is unauthorized",
+      "input": { "to": "+5511999990000", "text": "hi", "sender": "shop" },
+      "connections": { "zenvia": { "apiBase": "http://127.0.0.1:1" } },
+      "expect": { "error": "unauthorized" }
+    },
+    {
+      "name": "nothing listening at apiBase is upstream_unavailable",
+      "input": { "to": "+5511999990000", "text": "hi", "sender": "shop" },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

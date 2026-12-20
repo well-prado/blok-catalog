@@ -1,0 +1,36 @@
+{
+  "id": "zenvia/send-whatsapp@1",
+  "description": "Sends an approved WhatsApp template message through Zenvia API v2 (POST /v2/channels/whatsapp/messages, content type template with templateId and fields). The token comes from the zenvia connection (field token; optional apiBase, default https://api.zenvia.com/v2). sender is the account's WhatsApp number. sent means Zenvia accepted it: delivery and reads arrive later on Zenvia's status webhook. Zenvia takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent, with the step key as id.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "to": { "type": "string", "pattern": "^\\+[1-9][0-9]{6,14}$", "description": "The recipient in E.164, e.g. +5511999990000." },
+      "sender": { "type": "string", "minLength": 1, "description": "The account's WhatsApp sender number in E.164 (or as Zenvia lists it)." },
+      "templateId": { "type": "string", "minLength": 1, "description": "The id of a template approved in Zenvia's console." },
+      "fields": {
+        "type": "object",
+        "description": "The template's variables by name, e.g. {\"name\": \"Ana\"}.",
+        "additionalProperties": { "type": "string" },
+        "maxProperties": 50
+      }
+    },
+    "required": ["to", "sender", "templateId"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": { "type": "string", "enum": ["sent", "maybe_sent"] },
+      "provider": { "type": "string", "enum": ["zenvia"] },
+      "to": { "type": "string" },
+      "id": { "type": "string", "description": "Zenvia's message id (status webhooks refer to it) when sent; on maybe_sent the step key (a fresh uuid outside a run), since Zenvia gave none." },
+      "timestamp": { "type": "string", "description": "When Zenvia accepted the message (ISO 8601)." }
+    },
+    "required": ["status", "provider", "to", "id"],
+    "additionalProperties": false
+  },
+  "errors": ["invalid_input", "unauthorized", "forbidden", "not_found", "conflict", "provider_rejected", "rate_limited", "upstream_unavailable", "timeout"],
+  "retryable": ["rate_limited", "upstream_unavailable"],
+  "effects": ["zenvia.send"],
+  "connections": { "zenvia": { "provider": "zenvia" } }
+}

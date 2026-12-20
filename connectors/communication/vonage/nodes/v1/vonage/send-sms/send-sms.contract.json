@@ -1,0 +1,31 @@
+{
+  "id": "vonage/send-sms@1",
+  "implements": "sms/send@1",
+  "description": "Sends an SMS through Vonage's SMS API (POST https://rest.nexmo.com/sms/json, form-encoded with api_key and api_secret). Key and secret come from the vonage connection (optional apiBase). sender is a number or an alphanumeric sender id and is required by Vonage. Text outside ASCII goes as type unicode. Vonage answers a status per message part: each documented code maps to a common error. sent means Vonage accepted every part (id is the first part's message-id; delivery receipts arrive later, carrying client-ref = the step key). Vonage takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent, with the step key as id.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "to": { "type": "string", "pattern": "^\\+[1-9][0-9]{6,14}$", "description": "The recipient in E.164, e.g. +447700900000." },
+      "text": { "type": "string", "minLength": 1, "maxLength": 3200 },
+      "sender": { "type": "string", "minLength": 1, "maxLength": 15, "description": "A Vonage number (E.164) or an alphanumeric sender id (up to 11 characters). Required by Vonage." }
+    },
+    "required": ["to", "text"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": { "type": "string", "enum": ["sent", "maybe_sent"] },
+      "provider": { "type": "string", "enum": ["vonage"] },
+      "to": { "type": "string" },
+      "id": { "type": "string", "description": "The message-id of the first part when sent; on maybe_sent the step key (a fresh uuid outside a run), the client-ref its delivery receipts carry." },
+      "parts": { "type": "integer", "minimum": 1, "description": "How many SMS parts Vonage split the text into." }
+    },
+    "required": ["status", "provider", "to", "id"],
+    "additionalProperties": false
+  },
+  "errors": ["invalid_input", "unauthorized", "forbidden", "provider_rejected", "quota_exceeded", "rate_limited", "upstream_unavailable", "timeout"],
+  "retryable": ["rate_limited", "upstream_unavailable"],
+  "effects": ["vonage.send"],
+  "connections": { "vonage": { "provider": "vonage" } }
+}
