@@ -1,0 +1,14 @@
+{{service}} raised {{type}}: {{message}}
+{{#route}}
+Route: {{route}}
+{{/route}}
+{{#release}}
+Release: {{release}}
+{{/release}}
+Fingerprint: {{fingerprint}}
+{{#stack}}
+
+{{stack}}
+{{/stack}}
+
+Each time this error happens again, a comment is added here with its count.

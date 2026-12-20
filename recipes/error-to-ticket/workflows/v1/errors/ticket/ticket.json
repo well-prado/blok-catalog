@@ -1,0 +1,184 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "ErrorsTicket",
+  "description": "One error occurrence, from POST /errors or a workflow's onError: fingerprints it (SHA-256 of service, type and message) and counts it; the first time opens a Plane work item (external id error:<fingerprint>, so two first reports at once still make one) and keeps its id, every other time comments on that work item with the count. With BLOK_PUBLIC_ERRORS_TO_SENTRY=on it also reports the error to Sentry, grouped by the same fingerprint. A durable job: a Plane or Sentry outage retries it, and neither ever gets the same work item, comment or event twice.",
+  "version": "1.0.0",
+  "trigger": {
+    "queue": {
+      "name": "error-ticket",
+      "concurrency": 4
+    }
+  },
+  "steps": [
+    {
+      "name": "fp",
+      "node": "crypto/hash@1",
+      "inputs": {
+        "value": "${request.body.service}\n${request.body.type}\n${request.body.message}"
+      }
+    },
+    {
+      "name": "seen",
+      "node": "db/write@1",
+      "inputs": {
+        "query": "errors/seen",
+        "params": {
+          "fingerprint": "${fp.hash}",
+          "service": "${request.body.service}",
+          "type": "${request.body.type}",
+          "message": "${request.body.message}"
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "count": {
+                  "type": "integer"
+                },
+                "issueId": {
+                  "type": "string",
+                  "description": "'' until a work item is recorded."
+                },
+                "lastSeen": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "count",
+                "issueId",
+                "lastSeen",
+                "title"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "rowsAffected": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rows"
+        ],
+        "additionalProperties": true
+      }
+    },
+    {
+      "conditions": [
+        {
+          "if": "${seen.rows.0.issueId} == ''",
+          "steps": [
+            {
+              "name": "page",
+              "node": "render/template@1",
+              "inputs": {
+                "template": "error-ticket.txt",
+                "data": {
+                  "service": "${request.body.service}",
+                  "type": "${request.body.type}",
+                  "message": "${request.body.message}",
+                  "stack": "${request.body.stack}",
+                  "route": "${request.body.route}",
+                  "release": "${request.body.release}",
+                  "fingerprint": "${fp.hash}"
+                }
+              }
+            },
+            {
+              "name": "issue",
+              "node": "plane/create-issue@1",
+              "inputs": {
+                "workspaceSlug": "${env.BLOK_PUBLIC_PLANE_WORKSPACE}",
+                "projectId": "${env.BLOK_PUBLIC_PLANE_PROJECT_ID}",
+                "name": "${seen.rows.0.title}",
+                "description": "${page.text}",
+                "priority": "high",
+                "externalId": "error:${fp.hash}",
+                "externalSource": "blok-errors"
+              },
+              "connect": {
+                "plane": "plane"
+              }
+            },
+            {
+              "name": "recorded",
+              "node": "db/write@1",
+              "inputs": {
+                "query": "errors/record-issue",
+                "params": {
+                  "fingerprint": "${fp.hash}",
+                  "issue": "${issue.id}",
+                  "sequence": "${issue.sequenceId}"
+                }
+              }
+            },
+            {
+              "name": "raced",
+              "node": "plane/comment@1",
+              "if": "${seen.rows.0.count} > 1",
+              "inputs": {
+                "workspaceSlug": "${env.BLOK_PUBLIC_PLANE_WORKSPACE}",
+                "projectId": "${env.BLOK_PUBLIC_PLANE_PROJECT_ID}",
+                "issueId": "${issue.id}",
+                "text": "Happened again: ${seen.rows.0.count} times so far (last at ${seen.rows.0.lastSeen} UTC)."
+              },
+              "connect": {
+                "plane": "plane"
+              }
+            }
+          ]
+        },
+        {
+          "else": [
+            {
+              "name": "again",
+              "node": "plane/comment@1",
+              "inputs": {
+                "workspaceSlug": "${env.BLOK_PUBLIC_PLANE_WORKSPACE}",
+                "projectId": "${env.BLOK_PUBLIC_PLANE_PROJECT_ID}",
+                "issueId": "${seen.rows.0.issueId}",
+                "text": "Happened again: ${seen.rows.0.count} times so far (last at ${seen.rows.0.lastSeen} UTC)."
+              },
+              "connect": {
+                "plane": "plane"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sentry",
+      "node": "sentry/capture@1",
+      "if": "${env.BLOK_PUBLIC_ERRORS_TO_SENTRY} == on",
+      "inputs": {
+        "error": {
+          "type": "${request.body.type}",
+          "message": "${request.body.message}",
+          "stack": "${request.body.stack}"
+        },
+        "tags": {
+          "service": "${request.body.service}"
+        },
+        "release": "${request.body.release}",
+        "fingerprint": [
+          "${fp.hash}"
+        ]
+      },
+      "connect": {
+        "sentry": "sentry"
+      }
+    }
+  ],
+  "result": {
+    "fingerprint": "${fp.hash}",
+    "count": "${seen.rows.0.count}"
+  }
+}
