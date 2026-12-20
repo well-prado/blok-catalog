@@ -1,0 +1,265 @@
+{
+  "id": "shippo/quote@1",
+  "description": "Rates of every carrier on the Shippo account for one shipment (POST /shipments with async false): addresses, parcels with their units, optionally only some carrier accounts. Each rate is normalized to {rateId, carrier, service, serviceToken, priceCents, currency, deliveryDays}; buy one with shippo/buy-label@1. It creates a Shippo shipment object, which costs nothing and may be made again, so it is treated as a read. Money in integer hundredths of the rate's currency. The token comes from the shippo connection (apiToken).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "from": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "company": {
+            "type": "string"
+          },
+          "street1": {
+            "type": "string",
+            "minLength": 1
+          },
+          "street2": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string",
+            "minLength": 1
+          },
+          "state": {
+            "type": "string"
+          },
+          "zip": {
+            "type": "string",
+            "minLength": 1
+          },
+          "country": {
+            "type": "string",
+            "pattern": "^[A-Z]{2}$"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "street1",
+          "city",
+          "zip",
+          "country"
+        ],
+        "additionalProperties": false
+      },
+      "to": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "company": {
+            "type": "string"
+          },
+          "street1": {
+            "type": "string",
+            "minLength": 1
+          },
+          "street2": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string",
+            "minLength": 1
+          },
+          "state": {
+            "type": "string"
+          },
+          "zip": {
+            "type": "string",
+            "minLength": 1
+          },
+          "country": {
+            "type": "string",
+            "pattern": "^[A-Z]{2}$"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "street1",
+          "city",
+          "zip",
+          "country"
+        ],
+        "additionalProperties": false
+      },
+      "parcels": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "length": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "width": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "height": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "distanceUnit": {
+              "type": "string",
+              "enum": [
+                "cm",
+                "in"
+              ]
+            },
+            "weight": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "massUnit": {
+              "type": "string",
+              "enum": [
+                "g",
+                "kg",
+                "oz",
+                "lb"
+              ]
+            }
+          },
+          "required": [
+            "length",
+            "width",
+            "height",
+            "distanceUnit",
+            "weight",
+            "massUnit"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "maxItems": 20
+      },
+      "carrierAccounts": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Only these carrier account ids."
+      }
+    },
+    "required": [
+      "from",
+      "to",
+      "parcels"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "shipmentId": {
+        "type": "string"
+      },
+      "quotes": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "rateId": {
+              "type": "string"
+            },
+            "carrier": {
+              "type": "string"
+            },
+            "service": {
+              "type": "string"
+            },
+            "serviceToken": {
+              "type": "string"
+            },
+            "priceCents": {
+              "type": "integer",
+              "description": "In hundredths of currency."
+            },
+            "currency": {
+              "type": "string",
+              "description": "ISO 4217, as Shippo states it."
+            },
+            "deliveryDays": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "rateId",
+            "carrier",
+            "service",
+            "serviceToken",
+            "currency"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "messages": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Why a carrier gave no rate."
+      }
+    },
+    "required": [
+      "shipmentId",
+      "quotes",
+      "messages"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "shippo.read"
+  ],
+  "connections": {
+    "shippo": {
+      "provider": "shippo"
+    }
+  },
+  "uses": {
+    "modules": [
+      "shippo/lib@1"
+    ]
+  },
+  "reuse": {
+    "checked": [
+      "http/request@1",
+      "data/map@1",
+      "blokctl catalog search"
+    ],
+    "why": "A catalog connector node: it normalizes Shippo's rates (decimal string amounts) to integer cents and maps Shippo's errors to the common codes."
+  }
+}

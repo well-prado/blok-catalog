@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "MelhorEnvioTrack",
+  "description": "Tracks Melhor Envio orders for the signed-in caller. Ejected as workflows/v1/melhorenvio-track/melhorenvio-track.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/shipping/track",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 30,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 502,
+        "rate_limited": 429,
+        "upstream_unavailable": 503,
+        "timeout": 504
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "track",
+      "node": "melhorenvio/track@1",
+      "inputs": {
+        "orderIds": "${request.body.orderIds}"
+      },
+      "connect": {
+        "melhorenvio": "melhorenvio"
+      }
+    }
+  ]
+}

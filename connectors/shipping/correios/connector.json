@@ -1,0 +1,20 @@
+{
+  "name": "correios",
+  "version": "0.1.0",
+  "category": "shipping",
+  "description": "Quote Correios freight (price and delivery time per service, contract prices) and track objects through the Correios CWS API.",
+  "keywords": ["correios", "frete", "shipping", "freight", "sedex", "pac", "rastreio", "tracking", "cep", "brasil"],
+  "nodes": ["correios/quote@1", "correios/track@1"],
+  "connections": {
+    "correios": {
+      "provider": "correios",
+      "fields": {
+        "user": "The Meu Correios user (CPF/CNPJ or login) of the contract.",
+        "accessCode": "The API access code generated in CWS (cws.correios.com.br > Gestão de acesso a APIs) (secret).",
+        "postingCard": "The posting card number (cartão de postagem) of the contract, with the Preço, Prazo and Rastro APIs.",
+        "apiBase": "Optional. https://apihom.correios.com.br for homologation, or the fake; default https://api.correios.com.br."
+      }
+    }
+  },
+  "dependencies": {}
+}

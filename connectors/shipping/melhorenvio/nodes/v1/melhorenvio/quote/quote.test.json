@@ -1,0 +1,9 @@
+{
+  "node": "melhorenvio/quote@1",
+  "connections": { "melhorenvio": { "token": "fake-me-token", "userAgent": "Loja Teste (dev@example.com)", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    { "name": "a CEP that is not 8 digits is refused before any call", "input": { "from": { "postalCode": "0100" }, "to": { "postalCode": "20040-020" }, "package": { "weightGrams": 300, "heightCm": 4, "widthCm": 12, "lengthCm": 17 } }, "expect": { "error": "invalid_input" } },
+    { "name": "neither package nor products is refused", "input": { "from": { "postalCode": "01001-000" }, "to": { "postalCode": "20040-020" } }, "expect": { "error": "invalid_input" } },
+    { "name": "nothing listening: upstream_unavailable", "input": { "from": { "postalCode": "01001-000" }, "to": { "postalCode": "20040-020" }, "package": { "weightGrams": 300, "heightCm": 4, "widthCm": 12, "lengthCm": 17 } }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

@@ -1,0 +1,1 @@
+{ "id": "shippo/lib@1", "description": "The shippo nodes' HTTP client for the Shippo API, its errors and money in cents.", "uses": { "packages": {} } }

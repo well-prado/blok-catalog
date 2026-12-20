@@ -1,0 +1,220 @@
+{
+  "id": "melhorenvio/quote@1",
+  "description": "Freight quotes from Melhor Envio (POST /api/v2/me/shipment/calculate) between two CEPs, for one package or a list of products: one entry per service, normalized to {serviceId, carrier, service, priceCents, currency, deliveryDays}, or {.., error} when that service cannot take the shipment. Weights in grams, sizes in centimetres, money in integer cents. A read: nothing is bought. The token and the required User-Agent come from the melhorenvio connection.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "from": {
+        "type": "object",
+        "properties": {
+          "postalCode": {
+            "type": "string",
+            "description": "CEP, 8 digits (a dash is fine)."
+          }
+        },
+        "required": [
+          "postalCode"
+        ],
+        "additionalProperties": false
+      },
+      "to": {
+        "type": "object",
+        "properties": {
+          "postalCode": {
+            "type": "string",
+            "description": "CEP, 8 digits (a dash is fine)."
+          }
+        },
+        "required": [
+          "postalCode"
+        ],
+        "additionalProperties": false
+      },
+      "package": {
+        "type": "object",
+        "properties": {
+          "weightGrams": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000
+          },
+          "heightCm": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "widthCm": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "lengthCm": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "required": [
+          "weightGrams",
+          "heightCm",
+          "widthCm",
+          "lengthCm"
+        ],
+        "additionalProperties": false
+      },
+      "products": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "weightGrams": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            },
+            "heightCm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "widthCm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "lengthCm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "id": {
+              "type": "string"
+            },
+            "quantity": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "insuranceValueCents": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "weightGrams",
+            "heightCm",
+            "widthCm",
+            "lengthCm"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "maxItems": 100
+      },
+      "insuranceValueCents": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Declared value for a package, in cents."
+      },
+      "receipt": {
+        "type": "boolean",
+        "description": "Aviso de recebimento."
+      },
+      "ownHand": {
+        "type": "boolean",
+        "description": "Mão própria."
+      },
+      "services": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        },
+        "description": "Only these service ids (1 PAC, 2 SEDEX, ...)."
+      }
+    },
+    "required": [
+      "from",
+      "to"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "quotes": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "serviceId": {
+              "type": "integer"
+            },
+            "carrier": {
+              "type": "string"
+            },
+            "service": {
+              "type": "string"
+            },
+            "priceCents": {
+              "type": "integer",
+              "description": "What the label costs, in cents."
+            },
+            "currency": {
+              "type": "string",
+              "enum": [
+                "BRL"
+              ]
+            },
+            "deliveryDays": {
+              "type": "integer",
+              "description": "Business days, as the carrier states."
+            },
+            "error": {
+              "type": "string",
+              "description": "Why this service cannot take the shipment; no price then."
+            }
+          },
+          "required": [
+            "serviceId",
+            "carrier",
+            "service",
+            "currency"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "quotes"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "melhorenvio.read"
+  ],
+  "connections": {
+    "melhorenvio": {
+      "provider": "melhorenvio"
+    }
+  },
+  "uses": {
+    "modules": [
+      "melhorenvio/lib@1"
+    ]
+  },
+  "reuse": {
+    "checked": [
+      "http/request@1",
+      "data/map@1",
+      "blokctl catalog search"
+    ],
+    "why": "A catalog connector node: it normalizes Melhor Envio's services (decimal string prices, single-object answers) to integer cents, which http/request@1 plus data/map@1 cannot do exactly."
+  }
+}

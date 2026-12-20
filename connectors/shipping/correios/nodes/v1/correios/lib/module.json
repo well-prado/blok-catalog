@@ -1,0 +1,1 @@
+{ "id": "correios/lib@1", "description": "The correios nodes' client for the Correios CWS API: the posting-card token (kept until it expires), GET calls and their errors.", "uses": { "packages": {} } }

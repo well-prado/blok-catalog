@@ -1,0 +1,31 @@
+{
+  "node": "correios/track@1",
+  "connections": {
+    "correios": {
+      "user": "loja-teste",
+      "accessCode": "fake-access-code",
+      "postingCard": "0067599079",
+      "apiBase": "http://127.0.0.1:1"
+    }
+  },
+  "cases": [
+    {
+      "name": "a code that is not an object code is refused before any call",
+      "input": {
+        "code": "123"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "code": "AA123456789BR"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

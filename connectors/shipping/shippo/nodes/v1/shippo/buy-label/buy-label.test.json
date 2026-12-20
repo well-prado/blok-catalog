@@ -1,0 +1,29 @@
+{
+  "node": "shippo/buy-label@1",
+  "connections": {
+    "shippo": {
+      "apiToken": "shippo_test_fake",
+      "apiBase": "http://127.0.0.1:1"
+    }
+  },
+  "cases": [
+    {
+      "name": "a rate id that is not Shippo's is refused before anything is bought",
+      "input": {
+        "rateId": "rate_1"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable, nothing bought",
+      "input": {
+        "rateId": "ec9f0d3adc9441449c85d315f0997fd5"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

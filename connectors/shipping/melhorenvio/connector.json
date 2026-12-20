@@ -1,0 +1,19 @@
+{
+  "name": "melhorenvio",
+  "version": "0.1.0",
+  "category": "shipping",
+  "description": "Quote freight, buy labels and track shipments on Melhor Envio (Correios, Jadlog, Loggi and others), money in integer cents.",
+  "keywords": ["melhor envio", "melhorenvio", "frete", "shipping", "freight", "label", "etiqueta", "correios", "jadlog", "rastreio", "tracking", "brasil"],
+  "nodes": ["melhorenvio/buy-label@1", "melhorenvio/quote@1", "melhorenvio/track@1"],
+  "connections": {
+    "melhorenvio": {
+      "provider": "melhorenvio",
+      "fields": {
+        "token": "An access token of your Melhor Envio app (OAuth2, or a token made in the panel) with the shipping scopes (secret).",
+        "userAgent": "Required by Melhor Envio on every request: \"Your app name (technical contact email)\".",
+        "apiBase": "Optional. https://sandbox.melhorenvio.com.br for the sandbox, or the fake; default https://melhorenvio.com.br."
+      }
+    }
+  },
+  "dependencies": {}
+}
