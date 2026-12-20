@@ -1,0 +1,42 @@
+{
+  "id": "elevenlabs/speak@1",
+  "implements": "speech/synthesize@1",
+  "description": "Reads text aloud with ElevenLabs text-to-speech (POST /v1/text-to-speech/:voice): an answer in voice, e.g. a WhatsApp voice reply (outputFormat opus_48000_64 for a voice note, mp3_44100_128 by default). Answers the audio as contentBase64 (at most 5 MB; longer audio is refused) with its contentType and the characters billed. The key comes from the elevenlabs connection (apiKey; optional apiBase). Sends no message and changes nothing: a retry only costs another paid synthesis.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "text": { "type": "string", "minLength": 1, "maxLength": 10000, "description": "What to say." },
+      "voice": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$", "description": "The ElevenLabs voice_id." },
+      "model": { "type": "string", "minLength": 1, "maxLength": 64, "default": "eleven_multilingual_v2", "description": "model_id, e.g. eleven_multilingual_v2, eleven_flash_v2_5, eleven_turbo_v2_5." },
+      "outputFormat": { "type": "string", "pattern": "^(mp3|opus|pcm|wav|ulaw|alaw)_[0-9]+(_[0-9]+)?$", "default": "mp3_44100_128", "description": "codec_samplerate_bitrate: mp3_44100_128, opus_48000_64, pcm_16000, wav_44100, ulaw_8000..." },
+      "languageCode": { "type": "string", "pattern": "^[a-z]{2}$", "description": "ISO 639-1, for models that take it (not eleven_multilingual_v2)." },
+      "voiceSettings": {
+        "type": "object",
+        "properties": {
+          "stability": { "type": "number", "minimum": 0, "maximum": 1 },
+          "similarityBoost": { "type": "number", "minimum": 0, "maximum": 1 },
+          "style": { "type": "number", "minimum": 0, "maximum": 1 },
+          "speed": { "type": "number", "minimum": 0.7, "maximum": 1.2 },
+          "useSpeakerBoost": { "type": "boolean" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "required": ["text", "voice"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "contentBase64": { "type": "string", "maxLength": 6990508, "description": "The audio, at most 5 MB decoded." },
+      "contentType": { "type": "string", "description": "audio/mpeg, audio/ogg, audio/wav, audio/pcm, audio/basic or audio/alaw." },
+      "characters": { "type": "integer", "minimum": 0, "description": "Characters billed (ElevenLabs' character-cost, else the text's length)." }
+    },
+    "required": ["contentBase64", "contentType", "characters"],
+    "additionalProperties": false
+  },
+  "errors": ["invalid_input", "unauthorized", "forbidden", "not_found", "quota_exceeded", "rate_limited", "upstream_unavailable", "timeout"],
+  "retryable": ["rate_limited", "upstream_unavailable", "timeout"],
+  "effects": ["elevenlabs.synthesize"],
+  "connections": { "elevenlabs": { "provider": "elevenlabs" } }
+}

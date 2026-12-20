@@ -1,0 +1,32 @@
+{
+  "node": "deepgram/transcribe@1",
+  "connections": { "deepgram": { "apiKey": "dg-fake-key", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    {
+      "name": "no audio: refused before any request",
+      "input": {},
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "bytes and a url together: refused before any request",
+      "input": { "contentBase64": "T2dnUw==", "url": "https://media.example.com/note.ogg" },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "not base64: refused before any request",
+      "input": { "contentBase64": "not base64!" },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "no apiKey in the connection: unauthorized",
+      "input": { "contentBase64": "T2dnUw==", "contentType": "audio/ogg" },
+      "connections": { "deepgram": { "apiBase": "http://127.0.0.1:1" } },
+      "expect": { "error": "unauthorized" }
+    },
+    {
+      "name": "nothing listening at apiBase: upstream_unavailable",
+      "input": { "contentBase64": "T2dnUw==", "contentType": "audio/ogg" },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

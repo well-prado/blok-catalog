@@ -1,0 +1,18 @@
+{
+  "name": "elevenlabs",
+  "version": "0.1.0",
+  "category": "ai",
+  "description": "Turn text into speech with ElevenLabs text-to-speech: an answer read aloud, e.g. a WhatsApp voice reply.",
+  "keywords": ["elevenlabs", "text-to-speech", "tts", "speech", "voice", "audio", "synthesize", "whatsapp", "ai"],
+  "nodes": ["elevenlabs/speak@1"],
+  "connections": {
+    "elevenlabs": {
+      "provider": "elevenlabs",
+      "fields": {
+        "apiKey": "The ElevenLabs API key (secret). Sent only in the xi-api-key header.",
+        "apiBase": "Optional. Base URL; default https://api.elevenlabs.io (or a regional one, e.g. https://api.eu.residency.elevenlabs.io)."
+      }
+    }
+  },
+  "dependencies": {}
+}
