@@ -1,0 +1,32 @@
+{
+  "id": "github-oauth/authorize-url@1",
+  "implements": "identity/authorize-url@1",
+  "description": "Makes the URL that sends a user to sign in with GitHub (an OAuth App, or a GitHub App's user authorization), with PKCE S256 and the caller's state. Made here, without a request. With no codeVerifier in the input it makes one and answers it: keep it with the state for github-oauth/exchange-code@1.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "redirectUri": { "type": "string", "minLength": 1, "description": "The callback URL registered on the GitHub app (or a path under it)." },
+      "state": { "type": "string", "minLength": 1, "description": "A random value the app keeps in the session and compares on the way back (CSRF)." },
+      "codeVerifier": { "type": "string", "pattern": "^[A-Za-z0-9._~-]{43,128}$", "description": "PKCE verifier; one is made when absent." },
+      "scopes": { "type": "array", "items": { "type": "string" }, "description": "Default read:user user:email (a GitHub App ignores scopes)." },
+      "login": { "type": "string", "description": "Suggests an account to sign in with." },
+      "allowSignup": { "type": "boolean", "description": "Offer to create a GitHub account (GitHub's default: true)." },
+      "prompt": { "type": "string", "enum": ["select_account"], "description": "Always show the account picker." }
+    },
+    "required": ["redirectUri", "state"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "url": { "type": "string" },
+      "codeVerifier": { "type": "string", "description": "Keep it (server side) for exchange-code." },
+      "codeChallenge": { "type": "string" }
+    },
+    "required": ["url", "codeVerifier", "codeChallenge"],
+    "additionalProperties": false
+  },
+  "errors": ["invalid_input"],
+  "effects": [],
+  "connections": { "github-oauth": { "provider": "github-oauth" } }
+}

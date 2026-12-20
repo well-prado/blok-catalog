@@ -3406,6 +3406,537 @@
       "version": "0.1.0"
     },
     {
+      "category": "identity",
+      "connections": {
+        "github-oauth": {
+          "fields": {
+            "apiBase": "Optional. The REST API; default https://api.github.com (GitHub Enterprise Server: https://<host>/api/v3).",
+            "clientId": "The OAuth App's (or GitHub App's) client id.",
+            "clientSecret": "The client secret (secret); exchange-code needs it.",
+            "webBase": "Optional. Where users sign in and codes are traded; default https://github.com (Enterprise Server: https://<host>)."
+          },
+          "provider": "github-oauth"
+        }
+      },
+      "dependencies": {},
+      "description": "Sign users in with GitHub (an OAuth App, or a GitHub App's user authorization): the login URL with PKCE, and the code exchange answering the user's id, login and primary verified e-mail.",
+      "keywords": [
+        "github",
+        "oauth",
+        "login",
+        "sign-in",
+        "sso",
+        "identity",
+        "pkce",
+        "social-login"
+      ],
+      "name": "github-oauth",
+      "nodes": [
+        {
+          "connections": {
+            "github-oauth": {
+              "provider": "github-oauth"
+            }
+          },
+          "description": "Makes the URL that sends a user to sign in with GitHub (an OAuth App, or a GitHub App's user authorization), with PKCE S256 and the caller's state. Made here, without a request. With no codeVerifier in the input it makes one and answers it: keep it with the state for github-oauth/exchange-code@1.",
+          "effects": [],
+          "errors": [
+            "invalid_input"
+          ],
+          "id": "github-oauth/authorize-url@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "allowSignup": {
+                "description": "Offer to create a GitHub account (GitHub's default: true).",
+                "type": "boolean"
+              },
+              "codeVerifier": {
+                "description": "PKCE verifier; one is made when absent.",
+                "pattern": "^[A-Za-z0-9._~-]{43,128}$",
+                "type": "string"
+              },
+              "login": {
+                "description": "Suggests an account to sign in with.",
+                "type": "string"
+              },
+              "prompt": {
+                "description": "Always show the account picker.",
+                "enum": [
+                  "select_account"
+                ],
+                "type": "string"
+              },
+              "redirectUri": {
+                "description": "The callback URL registered on the GitHub app (or a path under it).",
+                "minLength": 1,
+                "type": "string"
+              },
+              "scopes": {
+                "description": "Default read:user user:email (a GitHub App ignores scopes).",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "state": {
+                "description": "A random value the app keeps in the session and compares on the way back (CSRF).",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "redirectUri",
+              "state"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "codeChallenge": {
+                "type": "string"
+              },
+              "codeVerifier": {
+                "description": "Keep it (server side) for exchange-code.",
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "url",
+              "codeVerifier",
+              "codeChallenge"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "github-oauth": {
+              "provider": "github-oauth"
+            }
+          },
+          "description": "Trades the code from GitHub's sign-in redirect for a user token (login/oauth/access_token), reads /user and /user/emails and answers the profile: subject (GitHub's numeric user id, stable across renames), login, the primary verified e-mail (emailVerified false when only the public e-mail is readable), name, picture (avatar), granted scopes and tokens.",
+          "effects": [
+            "github-oauth.token"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "github-oauth/exchange-code@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "codeVerifier": {
+                "description": "The codeVerifier authorize-url answered.",
+                "type": "string"
+              },
+              "redirectUri": {
+                "description": "The same redirectUri authorize-url used.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "redirectUri"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "emailVerified": {
+                "type": "boolean"
+              },
+              "login": {
+                "description": "The username; it can change, subject does not.",
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "picture": {
+                "type": "string"
+              },
+              "scopes": {
+                "description": "The scopes the user granted (empty for a GitHub App).",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "subject": {
+                "description": "GitHub's numeric user id, as a string.",
+                "type": "string"
+              },
+              "tokens": {
+                "additionalProperties": false,
+                "properties": {
+                  "accessToken": {
+                    "type": "string"
+                  },
+                  "expiresIn": {
+                    "type": "integer"
+                  },
+                  "refreshToken": {
+                    "description": "Only for a GitHub App with expiring user tokens.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "accessToken"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "subject",
+              "login",
+              "emailVerified",
+              "scopes",
+              "tokens"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/identity/github-oauth",
+      "version": "0.1.0"
+    },
+    {
+      "category": "identity",
+      "connections": {
+        "oidc": {
+          "fields": {
+            "authorizationEndpoint": "Optional: skips discovery for authorize-url.",
+            "clientId": "The OAuth client id (Apple: the Services ID).",
+            "clientSecret": "Optional (secret): the client secret; none for a public client that uses PKCE alone. Not for Apple.",
+            "issuer": "The issuer URL (its /.well-known/openid-configuration is read); also the base a test or self-hosted provider points elsewhere. Give this or preset.",
+            "jwksUri": "Optional: the issuer's JWKS URL, with tokenEndpoint.",
+            "keyId": "Apple only: the Sign in with Apple key's id (the JWT's kid).",
+            "preset": "Optional instead of issuer: google (https://accounts.google.com), microsoft (https://login.microsoftonline.com/<tenant>/v2.0) or apple (https://appleid.apple.com).",
+            "privateKey": "Apple only (secret): the .p8 key's text (PKCS#8 PEM, or its base64 body); signs an ES256 client secret for each call.",
+            "teamId": "Apple only: the Apple Developer team id (the client secret JWT's iss).",
+            "tenant": "Optional, preset microsoft: a tenant id or domain, or common (default), organizations, consumers.",
+            "tokenEndpoint": "Optional: with jwksUri, skips discovery for exchange-code and refresh."
+          },
+          "provider": "oidc"
+        }
+      },
+      "dependencies": {},
+      "description": "Sign users in with any OpenID Connect provider (Google, Microsoft, Apple or your own issuer): the login URL with PKCE, the code exchange with the id_token checked against the issuer's keys, and token refresh.",
+      "keywords": [
+        "oidc",
+        "openid",
+        "oauth",
+        "login",
+        "sign-in",
+        "sso",
+        "google",
+        "microsoft",
+        "entra",
+        "azure-ad",
+        "apple",
+        "identity",
+        "pkce",
+        "jwt"
+      ],
+      "name": "oidc",
+      "nodes": [
+        {
+          "connections": {
+            "oidc": {
+              "provider": "oidc"
+            }
+          },
+          "description": "Makes the URL that sends a user to sign in with an OpenID Connect provider (Google, Microsoft, Apple or any issuer), with PKCE S256 and the caller's state. The authorization endpoint comes from the oidc connection (authorizationEndpoint) or the issuer's discovery document (cached a few minutes). With no codeVerifier in the input it makes one and answers it: keep it with the state for oidc/exchange-code@1.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "oidc/authorize-url@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "codeVerifier": {
+                "description": "PKCE verifier; one is made when absent.",
+                "pattern": "^[A-Za-z0-9._~-]{43,128}$",
+                "type": "string"
+              },
+              "extraParams": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "More query parameters (Google access_type=offline, hd; Microsoft domain_hint); never overrides the ones above.",
+                "type": "object"
+              },
+              "loginHint": {
+                "type": "string"
+              },
+              "nonce": {
+                "description": "Bound into the id_token; give the same one to exchange-code.",
+                "type": "string"
+              },
+              "prompt": {
+                "description": "none, login, consent or select_account.",
+                "type": "string"
+              },
+              "redirectUri": {
+                "description": "Where the provider sends the user back; registered with the provider.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "responseMode": {
+                "description": "Apple with name or email: form_post (the default there).",
+                "enum": [
+                  "query",
+                  "fragment",
+                  "form_post"
+                ],
+                "type": "string"
+              },
+              "scopes": {
+                "description": "Default openid email profile (Apple: openid email name); openid is always added.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "state": {
+                "description": "A random value the app keeps in the session and compares on the way back (CSRF).",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "redirectUri",
+              "state"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "codeChallenge": {
+                "type": "string"
+              },
+              "codeVerifier": {
+                "description": "Keep it (server side) for exchange-code.",
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "url",
+              "codeVerifier",
+              "codeChallenge"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "oidc": {
+              "provider": "oidc"
+            }
+          },
+          "description": "Trades the code from an OpenID Connect sign-in redirect for tokens, checks the id_token (RS256 or ES256 signature by a key of the issuer's JWKS, iss, aud = clientId, exp, nonce when given) and answers the user's normalized profile: subject (the provider's stable user id, unique per issuer), email, emailVerified, name, picture, tokens. Apple's client secret is an ES256 JWT made per call from the connection's teamId, keyId and privateKey.",
+          "effects": [
+            "oidc.token"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "provider_rejected",
+            "invalid_signature",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "oidc/exchange-code@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "codeVerifier": {
+                "description": "The codeVerifier authorize-url answered.",
+                "type": "string"
+              },
+              "nonce": {
+                "description": "The nonce authorize-url sent; the id_token must carry it.",
+                "type": "string"
+              },
+              "redirectUri": {
+                "description": "The same redirectUri authorize-url used.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "redirectUri"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "emailVerified": {
+                "description": "False when the provider says nothing (Microsoft).",
+                "type": "boolean"
+              },
+              "issuer": {
+                "description": "The id_token's iss: subject is unique only together with it.",
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "picture": {
+                "type": "string"
+              },
+              "subject": {
+                "type": "string"
+              },
+              "tokens": {
+                "additionalProperties": false,
+                "properties": {
+                  "accessToken": {
+                    "type": "string"
+                  },
+                  "expiresIn": {
+                    "type": "integer"
+                  },
+                  "idToken": {
+                    "type": "string"
+                  },
+                  "refreshToken": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "accessToken"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "subject",
+              "issuer",
+              "emailVerified",
+              "tokens"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "oidc": {
+              "provider": "oidc"
+            }
+          },
+          "description": "Renews an OpenID Connect provider's tokens with a refresh_token. An id_token in the answer is checked (signature, iss, aud, exp) and its sub answered as subject. tokens.refreshToken is the rotated one, or the one given when the provider keeps it (Google). A revoked or expired refresh token is provider_rejected (invalid_grant): sign the user in again.",
+          "effects": [
+            "oidc.token"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "provider_rejected",
+            "invalid_signature",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "oidc/refresh@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "refreshToken": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "scopes": {
+                "description": "Narrow the new access token (optional).",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "refreshToken"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "subject": {
+                "type": "string"
+              },
+              "tokens": {
+                "additionalProperties": false,
+                "properties": {
+                  "accessToken": {
+                    "type": "string"
+                  },
+                  "expiresIn": {
+                    "type": "integer"
+                  },
+                  "idToken": {
+                    "type": "string"
+                  },
+                  "refreshToken": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "accessToken"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "tokens"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/identity/oidc",
+      "version": "0.1.0"
+    },
+    {
       "category": "payments",
       "connections": {
         "asaas": {

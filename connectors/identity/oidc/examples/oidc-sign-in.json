@@ -1,0 +1,35 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "OidcSignInStart",
+  "description": "Starts a sign-in with the app's OpenID Connect provider: makes the URL with PKCE and sends the browser there. The app keeps state, nonce and codeVerifier server side (here in a ten-minute HttpOnly cookie) for the callback, which runs oidc/exchange-code@1. Ejected as workflows/v1/oidc-sign-in/oidc-sign-in.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "GET",
+      "path": "/auth/oidc/start",
+      "auth": { "mode": "optional" },
+      "rateLimit": { "limit": 30, "per": "1m", "by": "ip" },
+      "errors": { "invalid_input": 400, "rate_limited": 429, "upstream_unavailable": 503 }
+    }
+  },
+  "steps": [
+    { "name": "state", "node": "crypto/random@1", "inputs": { "bytes": 24 } },
+    { "name": "nonce", "node": "crypto/random@1", "inputs": { "bytes": 24 } },
+    {
+      "name": "login",
+      "node": "oidc/authorize-url@1",
+      "inputs": {
+        "redirectUri": "${env.BLOK_PUBLIC_URL}/auth/oidc/callback",
+        "state": "${state.value}",
+        "nonce": "${nonce.value}"
+      },
+      "connect": { "oidc": "google" }
+    }
+  ],
+  "response": {
+    "location": "${login.url}",
+    "cookies": {
+      "oidc_flow": { "value": "${state.value}.${nonce.value}.${login.codeVerifier}", "maxAge": 600 }
+    }
+  }
+}

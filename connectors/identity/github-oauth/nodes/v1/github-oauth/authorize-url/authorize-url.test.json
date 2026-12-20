@@ -1,0 +1,29 @@
+{
+  "node": "github-oauth/authorize-url@1",
+  "connections": { "github-oauth": { "clientId": "Iv1.fakeclient" } },
+  "cases": [
+    {
+      "name": "the URL, with RFC 7636's challenge and the default scopes",
+      "input": { "redirectUri": "https://app.example.com/auth/github/callback", "state": "st-1", "codeVerifier": "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk" },
+      "expect": {
+        "output": {
+          "url": "https://github.com/login/oauth/authorize?client_id=Iv1.fakeclient&redirect_uri=https%3A%2F%2Fapp.example.com%2Fauth%2Fgithub%2Fcallback&scope=read%3Auser+user%3Aemail&state=st-1&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256",
+          "codeVerifier": "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk",
+          "codeChallenge": "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"
+        }
+      }
+    },
+    {
+      "name": "GitHub Enterprise: webBase, login hint, no sign-up",
+      "input": { "redirectUri": "https://app.example.com/cb", "state": "s", "codeVerifier": "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk", "scopes": ["read:user"], "login": "octocat", "allowSignup": false },
+      "connections": { "github-oauth": { "clientId": "c1", "webBase": "https://ghe.example.com/" } },
+      "expect": {
+        "output": {
+          "url": "https://ghe.example.com/login/oauth/authorize?client_id=c1&redirect_uri=https%3A%2F%2Fapp.example.com%2Fcb&scope=read%3Auser&state=s&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256&login=octocat&allow_signup=false"
+        }
+      }
+    },
+    { "name": "a relative redirectUri", "input": { "redirectUri": "/cb", "state": "s" }, "expect": { "error": "invalid_input" } },
+    { "name": "a codeVerifier too short", "input": { "redirectUri": "https://app.example.com/cb", "state": "s", "codeVerifier": "abc" }, "expect": { "error": "invalid_input" } }
+  ]
+}

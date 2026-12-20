@@ -1,0 +1,43 @@
+{
+  "id": "github-oauth/exchange-code@1",
+  "implements": "identity/exchange-code@1",
+  "description": "Trades the code from GitHub's sign-in redirect for a user token (login/oauth/access_token), reads /user and /user/emails and answers the profile: subject (GitHub's numeric user id, stable across renames), login, the primary verified e-mail (emailVerified false when only the public e-mail is readable), name, picture (avatar), granted scopes and tokens.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "code": { "type": "string", "minLength": 1 },
+      "redirectUri": { "type": "string", "minLength": 1, "description": "The same redirectUri authorize-url used." },
+      "codeVerifier": { "type": "string", "description": "The codeVerifier authorize-url answered." }
+    },
+    "required": ["code", "redirectUri"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "subject": { "type": "string", "description": "GitHub's numeric user id, as a string." },
+      "login": { "type": "string", "description": "The username; it can change, subject does not." },
+      "email": { "type": "string" },
+      "emailVerified": { "type": "boolean" },
+      "name": { "type": "string" },
+      "picture": { "type": "string" },
+      "scopes": { "type": "array", "items": { "type": "string" }, "description": "The scopes the user granted (empty for a GitHub App)." },
+      "tokens": {
+        "type": "object",
+        "properties": {
+          "accessToken": { "type": "string" },
+          "refreshToken": { "type": "string", "description": "Only for a GitHub App with expiring user tokens." },
+          "expiresIn": { "type": "integer" }
+        },
+        "required": ["accessToken"],
+        "additionalProperties": false
+      }
+    },
+    "required": ["subject", "login", "emailVerified", "scopes", "tokens"],
+    "additionalProperties": false
+  },
+  "errors": ["invalid_input", "unauthorized", "forbidden", "provider_rejected", "rate_limited", "upstream_unavailable", "timeout"],
+  "retryable": ["rate_limited", "upstream_unavailable"],
+  "effects": ["github-oauth.token"],
+  "connections": { "github-oauth": { "provider": "github-oauth" } }
+}
