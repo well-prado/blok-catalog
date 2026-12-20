@@ -1,0 +1,9 @@
+{
+  "node": "intercom/create-conversation@1",
+  "connections": { "intercom": { "accessToken": "fake-intercom-token", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    { "name": "an empty body is refused before any call", "input": { "from": { "type": "user", "id": "6762f0b81bb69f9f2193bb7b" }, "body": " " }, "expect": { "error": "invalid_input" } },
+    { "name": "an unknown sender type is refused", "input": { "from": { "type": "admin", "id": "1" }, "body": "Hi" }, "expect": { "error": "invalid_input" } },
+    { "name": "nothing listening: upstream_unavailable", "input": { "from": { "type": "user", "id": "6762f0b81bb69f9f2193bb7b" }, "body": "Hi" }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

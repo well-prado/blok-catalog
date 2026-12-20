@@ -506,6 +506,54 @@ Checks a GitHub webhook delivery's X-Hub-Signature-256 (HMAC-SHA256 of the raw b
 - Add: `blokctl node add github/verify-webhook@1`
 - Version: 0.1.0 (connector github)
 
+## jira/create-issue@1
+
+Creates a Jira Cloud issue (POST /rest/api/3/issue): project key, issue type (default Task), summary, a plain-text description sent as Atlassian Document Format, labels, priority, assignee and parent. Authenticates with the jira connection (site, email and apiToken, Basic auth). Jira takes no idempotency key: a step that has started before (a crash or timeout after it began) creates nothing and answers status maybe_created.
+
+- Input: `assigneeAccountId` string, `description` string, `issueType` string, `labels` array, `parentKey` string, `priority` string, `projectKey` string (required), `summary` string (required)
+- Output: `id` string, `key` string, `status` string (required), `url` string
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `jira.write`
+- Connections: `jira`
+- Add: `blokctl node add jira/create-issue@1`
+- Version: 0.1.0 (connector jira)
+
+## linear/create-issue@1
+
+Creates an issue in a Linear team through the GraphQL API (mutation issueCreate): title, markdown description, priority, state, assignee, labels, project, parent and due date. The key comes from the linear connection (apiKey, a personal API key, or accessToken from OAuth). GraphQL errors, which Linear answers with HTTP 200 or 400, map to the common codes by extensions.code. The node sends no idempotency key: a step that has started before (a crash or timeout after it began) creates nothing and answers status maybe_created.
+
+- Input: `assigneeId` string, `description` string, `dueDate` string, `labelIds` array, `parentId` string, `priority` integer, `projectId` string, `stateId` string, `teamId` string (required), `title` string (required)
+- Output: `id` string, `identifier` string, `status` string (required), `url` string
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `linear.write`
+- Connections: `linear`
+- Add: `blokctl node add linear/create-issue@1`
+- Version: 0.1.0 (connector linear)
+
+## plane/comment@1
+
+Comments on a Plane work item through the public API v1 (POST /api/v1/workspaces/{slug}/projects/{project_id}/issues/{issue_id}/comments/), from plain text or HTML. Authenticates with the plane connection (apiKey, X-API-Key; apiBase for a self-hosted Plane). The comment carries external_id (externalId, else ctx.stepKey) and external_source (default blok): Plane refuses the same pair twice with a 409, which the node answers as status existing, so a retry never comments twice.
+
+- Input: `access` string, `commentHtml` string, `externalId` string, `externalSource` string, `issueId` string (required), `projectId` string (required), `text` string, `workspaceSlug` string (required)
+- Output: `externalId` string, `id` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `plane.write`
+- Connections: `plane`
+- Add: `blokctl node add plane/comment@1`
+- Version: 0.1.0 (connector plane)
+
+## plane/create-issue@1
+
+Creates a work item (issue) in a Plane project through the public API v1 (POST /api/v1/workspaces/{slug}/projects/{project_id}/issues/): name, a plain-text or HTML description, state, labels, assignees, priority, parent and dates, the project and every reference by id. Authenticates with the plane connection (apiKey, X-API-Key; apiBase for a self-hosted Plane). The issue carries external_id (externalId, else ctx.stepKey) and external_source (default blok): Plane refuses the same pair twice with a 409 naming the first issue, which the node answers as status existing with its id, so a retry never makes a duplicate.
+
+- Input: `assignees` array, `description` string, `descriptionHtml` string, `externalId` string, `externalSource` string, `labels` array, `name` string (required), `parent` string, `priority` string, `projectId` string (required), `startDate` string, `state` string, `targetDate` string, `workspaceSlug` string (required)
+- Output: `externalId` string, `id` string, `sequenceId` integer, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `plane.write`
+- Connections: `plane`
+- Add: `blokctl node add plane/create-issue@1`
+- Version: 0.1.0 (connector plane)
+
 ## asaas/create-charge@1
 
 Creates an Asaas charge (POST /v3/payments) by Pix, boleto or card token; value in reais (decimal, as Asaas takes it). Asaas takes no idempotency key: externalReference is ctx.stepKey when none is given, and a step that has started before first looks the charge up by it and answers the one it finds. When none is listed, a Pix or boleto charge is created; a card charge is never sent again (it may still be in flight) and the node fails with asaas_maybe_acted.
@@ -805,3 +853,39 @@ Writes an object to the s3 connection's bucket (AWS S3, R2, MinIO or any S3-comp
 - Connections: `s3`
 - Add: `blokctl node add s3/put-object@1`
 - Version: 0.1.0 (connector s3)
+
+## crisp/send-message@1
+
+Sends a message into a Crisp conversation (POST /v1/website/{website_id}/conversation/{session_id}/message): a text the visitor sees, or a private note for operators. Authenticates with the crisp connection's plugin token (identifier and key, Basic auth, X-Crisp-Tier plugin by default). Crisp takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent.
+
+- Input: `avatar` string, `from` string, `nickname` string, `origin` string, `sessionId` string (required), `text` string (required), `type` string, `websiteId` string (required)
+- Output: `fingerprint` integer, `sessionId` string (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `crisp.send`
+- Connections: `crisp`
+- Add: `blokctl node add crisp/send-message@1`
+- Version: 0.1.0 (connector crisp)
+
+## intercom/create-conversation@1
+
+Starts an Intercom conversation as a user or lead (POST /conversations): the message lands in the team inbox. The access token comes from the intercom connection (accessToken; optional apiVersion, default 2.11, and apiBase for the EU or AU region). Intercom takes no idempotency key on this call: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_created.
+
+- Input: `body` string (required), `createdAt` integer, `from` object (required)
+- Output: `conversationId` string, `createdAt` integer, `messageId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `intercom.send`
+- Connections: `intercom`
+- Add: `blokctl node add intercom/create-conversation@1`
+- Version: 0.1.0 (connector intercom)
+
+## zendesk/create-ticket@1
+
+Opens a Zendesk Support ticket (POST /api/v2/tickets.json) with its first comment, requester, priority, type and tags. Credentials come from the zendesk connection (subdomain, plus email and apiToken, or oauthToken). The node sends ctx.stepKey as Zendesk's Idempotency-Key, so a retried or replayed step returns the same ticket (replayed: true) instead of opening a second one.
+
+- Input: `body` string, `externalId` string, `htmlBody` string, `priority` string, `requester` object, `subject` string (required), `tags` array, `type` string
+- Output: `replayed` boolean (required), `status` string (required), `ticketId` integer (required), `ticketStatus` string (required), `url` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `zendesk.write`
+- Connections: `zendesk`
+- Add: `blokctl node add zendesk/create-ticket@1`
+- Version: 0.1.0 (connector zendesk)

@@ -1,0 +1,9 @@
+{
+  "node": "plane/comment@1",
+  "connections": { "plane": { "apiKey": "plane_api_fake", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    { "name": "no text nor commentHtml is refused before any call", "input": { "workspaceSlug": "acme", "projectId": "4af68566-94a4-4eb3-b39c-2f1d1a6ab2d3", "issueId": "e1a2b3c4-1111-4222-8333-444455556666" }, "expect": { "error": "invalid_input" } },
+    { "name": "an issue id that is not a UUID is refused", "input": { "workspaceSlug": "acme", "projectId": "4af68566-94a4-4eb3-b39c-2f1d1a6ab2d3", "issueId": "ENG-12", "text": "Done" }, "expect": { "error": "invalid_input" } },
+    { "name": "nothing listening: upstream_unavailable", "input": { "workspaceSlug": "acme", "projectId": "4af68566-94a4-4eb3-b39c-2f1d1a6ab2d3", "issueId": "e1a2b3c4-1111-4222-8333-444455556666", "text": "Deployed." }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

@@ -3406,6 +3406,530 @@
       "version": "0.1.0"
     },
     {
+      "category": "dev",
+      "connections": {
+        "jira": {
+          "fields": {
+            "apiBase": "Optional. Another base URL (the fake in tests); default https://{site}.atlassian.net.",
+            "apiToken": "An API token from id.atlassian.com > Security > API tokens (secret).",
+            "email": "The Atlassian account's email, used with apiToken (Basic auth).",
+            "site": "Your Jira Cloud site: acme for https://acme.atlassian.net."
+          },
+          "provider": "jira"
+        }
+      },
+      "dependencies": {},
+      "description": "Create Jira Cloud issues, with a plain-text description sent as Atlassian Document Format.",
+      "keywords": [
+        "jira",
+        "atlassian",
+        "issue",
+        "ticket",
+        "bug",
+        "task",
+        "project management",
+        "tarefa"
+      ],
+      "name": "jira",
+      "nodes": [
+        {
+          "connections": {
+            "jira": {
+              "provider": "jira"
+            }
+          },
+          "description": "Creates a Jira Cloud issue (POST /rest/api/3/issue): project key, issue type (default Task), summary, a plain-text description sent as Atlassian Document Format, labels, priority, assignee and parent. Authenticates with the jira connection (site, email and apiToken, Basic auth). Jira takes no idempotency key: a step that has started before (a crash or timeout after it began) creates nothing and answers status maybe_created.",
+          "effects": [
+            "jira.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "jira/create-issue@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "assigneeAccountId": {
+                "type": "string"
+              },
+              "description": {
+                "description": "Plain text; blank lines start paragraphs.",
+                "maxLength": 32000,
+                "type": "string"
+              },
+              "issueType": {
+                "description": "The issue type's name: Task (default), Bug, Story, Epic, Subtask...",
+                "type": "string"
+              },
+              "labels": {
+                "items": {
+                  "pattern": "^\\S+$",
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              "parentKey": {
+                "description": "The parent issue (ENG-1) of a subtask or of an issue under an epic.",
+                "type": "string"
+              },
+              "priority": {
+                "description": "The priority's name: Highest, High, Medium, Low, Lowest.",
+                "type": "string"
+              },
+              "projectKey": {
+                "description": "ENG.",
+                "pattern": "^[A-Z][A-Z0-9_]+$",
+                "type": "string"
+              },
+              "summary": {
+                "maxLength": 255,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "projectKey",
+              "summary"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "key": {
+                "description": "ENG-42.",
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "created",
+                  "maybe_created"
+                ],
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/dev/jira",
+      "version": "0.1.0"
+    },
+    {
+      "category": "dev",
+      "connections": {
+        "linear": {
+          "fields": {
+            "accessToken": "Optional. An OAuth access token, sent as Bearer, instead of apiKey (secret).",
+            "apiBase": "Optional. Another base URL (the fake in tests); default https://api.linear.app.",
+            "apiKey": "A personal API key (Settings > Security & access > Personal API keys), sent as is (secret)."
+          },
+          "provider": "linear"
+        }
+      },
+      "dependencies": {},
+      "description": "Create Linear issues through the GraphQL API.",
+      "keywords": [
+        "linear",
+        "issue",
+        "ticket",
+        "bug",
+        "task",
+        "project management",
+        "graphql",
+        "tarefa"
+      ],
+      "name": "linear",
+      "nodes": [
+        {
+          "connections": {
+            "linear": {
+              "provider": "linear"
+            }
+          },
+          "description": "Creates an issue in a Linear team through the GraphQL API (mutation issueCreate): title, markdown description, priority, state, assignee, labels, project, parent and due date. The key comes from the linear connection (apiKey, a personal API key, or accessToken from OAuth). GraphQL errors, which Linear answers with HTTP 200 or 400, map to the common codes by extensions.code. The node sends no idempotency key: a step that has started before (a crash or timeout after it began) creates nothing and answers status maybe_created.",
+          "effects": [
+            "linear.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "linear/create-issue@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "assigneeId": {
+                "type": "string"
+              },
+              "description": {
+                "description": "Markdown.",
+                "maxLength": 100000,
+                "type": "string"
+              },
+              "dueDate": {
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                "type": "string"
+              },
+              "labelIds": {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              "parentId": {
+                "type": "string"
+              },
+              "priority": {
+                "description": "0 none, 1 urgent, 2 high, 3 medium, 4 low.",
+                "enum": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                "type": "integer"
+              },
+              "projectId": {
+                "type": "string"
+              },
+              "stateId": {
+                "type": "string"
+              },
+              "teamId": {
+                "description": "The team's id (UUID).",
+                "minLength": 1,
+                "type": "string"
+              },
+              "title": {
+                "maxLength": 255,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "teamId",
+              "title"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "identifier": {
+                "description": "ENG-123.",
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "created",
+                  "maybe_created"
+                ],
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/dev/linear",
+      "version": "0.1.0"
+    },
+    {
+      "category": "dev",
+      "connections": {
+        "plane": {
+          "fields": {
+            "apiBase": "Optional on Plane Cloud (default https://api.plane.so); required for a self-hosted Plane: its URL, e.g. https://plane.example.com.",
+            "apiKey": "A Plane API key (Profile settings > Personal access tokens), sent as X-API-Key (secret)."
+          },
+          "provider": "plane"
+        }
+      },
+      "dependencies": {},
+      "description": "Create Plane work items and comment on them through the public API v1, safe to retry through external_id.",
+      "keywords": [
+        "plane",
+        "issue",
+        "work item",
+        "ticket",
+        "task",
+        "comment",
+        "project management",
+        "tarefa"
+      ],
+      "name": "plane",
+      "nodes": [
+        {
+          "connections": {
+            "plane": {
+              "provider": "plane"
+            }
+          },
+          "description": "Comments on a Plane work item through the public API v1 (POST /api/v1/workspaces/{slug}/projects/{project_id}/issues/{issue_id}/comments/), from plain text or HTML. Authenticates with the plane connection (apiKey, X-API-Key; apiBase for a self-hosted Plane). The comment carries external_id (externalId, else ctx.stepKey) and external_source (default blok): Plane refuses the same pair twice with a 409, which the node answers as status existing, so a retry never comments twice.",
+          "effects": [
+            "plane.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "plane/comment@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "access": {
+                "enum": [
+                  "INTERNAL",
+                  "EXTERNAL"
+                ],
+                "type": "string"
+              },
+              "commentHtml": {
+                "description": "HTML; wins over text.",
+                "maxLength": 200000,
+                "type": "string"
+              },
+              "externalId": {
+                "description": "Your id for the comment; default ctx.stepKey.",
+                "maxLength": 255,
+                "type": "string"
+              },
+              "externalSource": {
+                "description": "Default blok.",
+                "maxLength": 255,
+                "type": "string"
+              },
+              "issueId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "projectId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "text": {
+                "description": "Plain text; sent as escaped HTML paragraphs.",
+                "maxLength": 100000,
+                "type": "string"
+              },
+              "workspaceSlug": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "workspaceSlug",
+              "projectId",
+              "issueId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "externalId": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "created",
+                  "existing"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "plane": {
+              "provider": "plane"
+            }
+          },
+          "description": "Creates a work item (issue) in a Plane project through the public API v1 (POST /api/v1/workspaces/{slug}/projects/{project_id}/issues/): name, a plain-text or HTML description, state, labels, assignees, priority, parent and dates, the project and every reference by id. Authenticates with the plane connection (apiKey, X-API-Key; apiBase for a self-hosted Plane). The issue carries external_id (externalId, else ctx.stepKey) and external_source (default blok): Plane refuses the same pair twice with a 409 naming the first issue, which the node answers as status existing with its id, so a retry never makes a duplicate.",
+          "effects": [
+            "plane.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "plane/create-issue@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "assignees": {
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              "description": {
+                "description": "Plain text; sent as escaped HTML paragraphs.",
+                "maxLength": 100000,
+                "type": "string"
+              },
+              "descriptionHtml": {
+                "description": "HTML; wins over description.",
+                "maxLength": 200000,
+                "type": "string"
+              },
+              "externalId": {
+                "description": "Your id for the issue; default ctx.stepKey.",
+                "maxLength": 255,
+                "type": "string"
+              },
+              "externalSource": {
+                "description": "Default blok.",
+                "maxLength": 255,
+                "type": "string"
+              },
+              "labels": {
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              "name": {
+                "maxLength": 255,
+                "minLength": 1,
+                "type": "string"
+              },
+              "parent": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "priority": {
+                "enum": [
+                  "urgent",
+                  "high",
+                  "medium",
+                  "low",
+                  "none"
+                ],
+                "type": "string"
+              },
+              "projectId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "startDate": {
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                "type": "string"
+              },
+              "state": {
+                "description": "The state's id.",
+                "format": "uuid",
+                "type": "string"
+              },
+              "targetDate": {
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                "type": "string"
+              },
+              "workspaceSlug": {
+                "description": "The workspace's slug, as in app.plane.so/<slug>/.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "workspaceSlug",
+              "projectId",
+              "name"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "externalId": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "sequenceId": {
+                "description": "The number after the project identifier (ENG-<n>).",
+                "type": "integer"
+              },
+              "status": {
+                "description": "existing: an issue with this external id was already there.",
+                "enum": [
+                  "created",
+                  "existing"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/dev/plane",
+      "version": "0.1.0"
+    },
+    {
       "category": "payments",
       "connections": {
         "asaas": {
@@ -5799,6 +6323,413 @@
         }
       ],
       "path": "connectors/storage/s3",
+      "version": "0.1.0"
+    },
+    {
+      "category": "support",
+      "connections": {
+        "crisp": {
+          "fields": {
+            "apiBase": "Optional. Another base URL (the fake in tests); default https://api.crisp.chat.",
+            "identifier": "The plugin token's identifier (Crisp Marketplace) (secret).",
+            "key": "The plugin token's key (secret).",
+            "tier": "Optional. The X-Crisp-Tier header; default plugin."
+          },
+          "provider": "crisp"
+        }
+      },
+      "dependencies": {},
+      "description": "Send messages and private notes into Crisp chat conversations with a plugin token.",
+      "keywords": [
+        "crisp",
+        "support",
+        "chat",
+        "live chat",
+        "message",
+        "conversation",
+        "atendimento"
+      ],
+      "name": "crisp",
+      "nodes": [
+        {
+          "connections": {
+            "crisp": {
+              "provider": "crisp"
+            }
+          },
+          "description": "Sends a message into a Crisp conversation (POST /v1/website/{website_id}/conversation/{session_id}/message): a text the visitor sees, or a private note for operators. Authenticates with the crisp connection's plugin token (identifier and key, Basic auth, X-Crisp-Tier plugin by default). Crisp takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent.",
+          "effects": [
+            "crisp.send"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "crisp/send-message@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "avatar": {
+                "description": "Optional. The sender avatar URL.",
+                "type": "string"
+              },
+              "from": {
+                "description": "Default operator.",
+                "enum": [
+                  "operator",
+                  "user"
+                ],
+                "type": "string"
+              },
+              "nickname": {
+                "description": "Optional. The sender name shown.",
+                "maxLength": 200,
+                "type": "string"
+              },
+              "origin": {
+                "description": "Default chat; urn:... for a custom channel.",
+                "type": "string"
+              },
+              "sessionId": {
+                "description": "The conversation, session_<uuid>.",
+                "type": "string"
+              },
+              "text": {
+                "maxLength": 10000,
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": {
+                "description": "note is private to operators. Default text.",
+                "enum": [
+                  "text",
+                  "note"
+                ],
+                "type": "string"
+              },
+              "websiteId": {
+                "description": "The Crisp website id (a UUID).",
+                "type": "string"
+              }
+            },
+            "required": [
+              "websiteId",
+              "sessionId",
+              "text"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "fingerprint": {
+                "description": "The message's id in the conversation.",
+                "type": "integer"
+              },
+              "sessionId": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "sent",
+                  "maybe_sent"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "sessionId"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/support/crisp",
+      "version": "0.1.0"
+    },
+    {
+      "category": "support",
+      "connections": {
+        "intercom": {
+          "fields": {
+            "accessToken": "An Intercom access token (Developer Hub app, or OAuth) (secret).",
+            "apiBase": "Optional. https://api.eu.intercom.io or https://api.au.intercom.io for those regions, or the fake; default https://api.intercom.io.",
+            "apiVersion": "Optional. The Intercom-Version header; default 2.11."
+          },
+          "provider": "intercom"
+        }
+      },
+      "dependencies": {},
+      "description": "Start Intercom conversations as a user or lead, landing in the team inbox.",
+      "keywords": [
+        "intercom",
+        "support",
+        "conversation",
+        "inbox",
+        "chat",
+        "customer service",
+        "atendimento"
+      ],
+      "name": "intercom",
+      "nodes": [
+        {
+          "connections": {
+            "intercom": {
+              "provider": "intercom"
+            }
+          },
+          "description": "Starts an Intercom conversation as a user or lead (POST /conversations): the message lands in the team inbox. The access token comes from the intercom connection (accessToken; optional apiVersion, default 2.11, and apiBase for the EU or AU region). Intercom takes no idempotency key on this call: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_created.",
+          "effects": [
+            "intercom.send"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "intercom/create-conversation@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "body": {
+                "description": "The first message (HTML or plain text).",
+                "maxLength": 65000,
+                "minLength": 1,
+                "type": "string"
+              },
+              "createdAt": {
+                "description": "Optional. When the message was sent, in Unix seconds.",
+                "type": "integer"
+              },
+              "from": {
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "description": "The Intercom contact id.",
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "type": {
+                    "enum": [
+                      "user",
+                      "contact",
+                      "lead"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "type",
+                  "id"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "from",
+              "body"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "conversationId": {
+                "type": "string"
+              },
+              "createdAt": {
+                "type": "integer"
+              },
+              "messageId": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "created",
+                  "maybe_created"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/support/intercom",
+      "version": "0.1.0"
+    },
+    {
+      "category": "support",
+      "connections": {
+        "zendesk": {
+          "fields": {
+            "apiBase": "Optional. Another base URL (the fake in tests); default https://{subdomain}.zendesk.com.",
+            "apiToken": "An API token from Admin Center > Apps and integrations > Zendesk API (secret). Not needed with oauthToken.",
+            "email": "The agent's email, used with apiToken (Basic auth \"{email}/token:{apiToken}\").",
+            "oauthToken": "Optional. An OAuth access token (Bearer), instead of email and apiToken (secret).",
+            "subdomain": "Your Zendesk subdomain: acme for https://acme.zendesk.com."
+          },
+          "provider": "zendesk"
+        }
+      },
+      "dependencies": {},
+      "description": "Open Zendesk Support tickets, safe to retry with Zendesk's Idempotency-Key.",
+      "keywords": [
+        "zendesk",
+        "support",
+        "ticket",
+        "helpdesk",
+        "customer service",
+        "atendimento",
+        "chamado"
+      ],
+      "name": "zendesk",
+      "nodes": [
+        {
+          "connections": {
+            "zendesk": {
+              "provider": "zendesk"
+            }
+          },
+          "description": "Opens a Zendesk Support ticket (POST /api/v2/tickets.json) with its first comment, requester, priority, type and tags. Credentials come from the zendesk connection (subdomain, plus email and apiToken, or oauthToken). The node sends ctx.stepKey as Zendesk's Idempotency-Key, so a retried or replayed step returns the same ticket (replayed: true) instead of opening a second one.",
+          "effects": [
+            "zendesk.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "zendesk/create-ticket@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "body": {
+                "description": "The first comment, plain text.",
+                "maxLength": 65000,
+                "type": "string"
+              },
+              "externalId": {
+                "description": "Your own id for the ticket (Zendesk external_id).",
+                "maxLength": 255,
+                "type": "string"
+              },
+              "htmlBody": {
+                "description": "The first comment as HTML; wins over body.",
+                "maxLength": 65000,
+                "type": "string"
+              },
+              "priority": {
+                "enum": [
+                  "urgent",
+                  "high",
+                  "normal",
+                  "low"
+                ],
+                "type": "string"
+              },
+              "requester": {
+                "additionalProperties": false,
+                "properties": {
+                  "email": {
+                    "format": "email",
+                    "type": "string"
+                  },
+                  "name": {
+                    "maxLength": 255,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "email"
+                ],
+                "type": "object"
+              },
+              "subject": {
+                "maxLength": 1000,
+                "minLength": 1,
+                "type": "string"
+              },
+              "tags": {
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              "type": {
+                "enum": [
+                  "problem",
+                  "incident",
+                  "question",
+                  "task"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "subject"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "replayed": {
+                "description": "true when Zendesk answered an earlier request with this step key.",
+                "type": "boolean"
+              },
+              "status": {
+                "enum": [
+                  "created"
+                ],
+                "type": "string"
+              },
+              "ticketId": {
+                "type": "integer"
+              },
+              "ticketStatus": {
+                "description": "Zendesk's ticket status: new, open, pending, ...",
+                "type": "string"
+              },
+              "url": {
+                "description": "The ticket in the agent workspace.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "ticketId",
+              "ticketStatus",
+              "url",
+              "replayed"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/support/zendesk",
       "version": "0.1.0"
     }
   ],

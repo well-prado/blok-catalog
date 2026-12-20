@@ -1,0 +1,19 @@
+{
+  "name": "linear",
+  "version": "0.1.0",
+  "category": "dev",
+  "description": "Create Linear issues through the GraphQL API.",
+  "keywords": ["linear", "issue", "ticket", "bug", "task", "project management", "graphql", "tarefa"],
+  "nodes": ["linear/create-issue@1"],
+  "connections": {
+    "linear": {
+      "provider": "linear",
+      "fields": {
+        "apiKey": "A personal API key (Settings > Security & access > Personal API keys), sent as is (secret).",
+        "accessToken": "Optional. An OAuth access token, sent as Bearer, instead of apiKey (secret).",
+        "apiBase": "Optional. Another base URL (the fake in tests); default https://api.linear.app."
+      }
+    }
+  },
+  "dependencies": {}
+}

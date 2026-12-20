@@ -1,0 +1,9 @@
+{
+  "node": "jira/create-issue@1",
+  "connections": { "jira": { "site": "acme", "email": "dev@example.com", "apiToken": "fake-jira-token", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    { "name": "a project key in lower case is refused before any call", "input": { "projectKey": "eng", "summary": "Bug" }, "expect": { "error": "invalid_input" } },
+    { "name": "an empty summary is refused", "input": { "projectKey": "ENG", "summary": "" }, "expect": { "error": "invalid_input" } },
+    { "name": "nothing listening: upstream_unavailable", "input": { "projectKey": "ENG", "summary": "Checkout fails on Safari" }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}
