@@ -1,6 +1,6 @@
 {
   "name": "gemini",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "category": "ai",
   "description": "Generate text or JSON-schema structured output, and embed text, with Google's Gemini API.",
   "keywords": ["gemini", "google", "llm", "ai", "chat", "generate", "embeddings", "vectors", "structured output", "json schema"],

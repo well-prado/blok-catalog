@@ -30,15 +30,20 @@
               "provider": "anthropic"
             }
           },
-          "description": "One Claude Messages API call (POST {apiBase}/v1/messages, anthropic-version 2026-10-21). The app names the model and maxTokens. Answers the reply's text blocks joined, the stop reason and token usage. A reply cut by maxTokens (stopReason max_tokens) or declined (stopReason refusal) is an answer, not an error. The key comes from the anthropic connection (apiKey; optional apiBase).",
+          "description": "One Claude Messages API call (POST {apiBase}/v1/messages, anthropic-version 2026-10-21); implements llm/chat@1. The app names the model and maxTokens. Answers the reply's text blocks joined, the stop reason and token usage. A reply cut by maxTokens (stopReason max_tokens) or declined (stopReason refusal) is an answer, not an error. The key comes from the anthropic connection (apiKey; optional apiBase). Errors are the common codes: rate_limited and upstream_unavailable (429, 5xx, 529 overloaded, no answer) are retryable.",
           "effects": [
             "network"
           ],
           "errors": [
-            "anthropic_refused",
-            "anthropic_rate_limited",
-            "anthropic_overloaded",
-            "anthropic_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
           ],
           "id": "anthropic/message@1",
           "input": {
@@ -104,7 +109,15 @@
               "usage": {
                 "additionalProperties": false,
                 "properties": {
+                  "input": {
+                    "description": "inputTokens again, as llm/chat@1 names it.",
+                    "type": "integer"
+                  },
                   "inputTokens": {
+                    "type": "integer"
+                  },
+                  "output": {
+                    "description": "outputTokens again, as llm/chat@1 names it.",
                     "type": "integer"
                   },
                   "outputTokens": {
@@ -113,7 +126,9 @@
                 },
                 "required": [
                   "inputTokens",
-                  "outputTokens"
+                  "outputTokens",
+                  "input",
+                  "output"
                 ],
                 "type": "object"
               }
@@ -128,7 +143,7 @@
         }
       ],
       "path": "connectors/ai/anthropic",
-      "version": "0.1.0"
+      "version": "0.2.0"
     },
     {
       "category": "ai",
@@ -163,33 +178,64 @@
               "provider": "gemini"
             }
           },
-          "description": "One Gemini embedContent call (POST {apiBase}/models/{model}:embedContent) for one text. The app names the model. Answers the vector, and the tokens it cost when Gemini reports them. The key comes from the gemini connection (apiKey, sent in the x-goog-api-key header; optional apiBase).",
+          "description": "Gemini embeddings; implements llm/embed@1. One text is one embedContent call (POST {apiBase}/models/{model}:embedContent); a list of inputs is one batchEmbedContents call. The app names the model; dimensions is sent as outputDimensionality. Answers the vectors in input order, vector (the first), and the tokens it cost when Gemini reports them (0 otherwise). The key comes from the gemini connection (apiKey, sent in the x-goog-api-key header; optional apiBase). Errors are the common codes; rate_limited and upstream_unavailable are retryable.",
           "effects": [
             "network"
           ],
           "errors": [
-            "gemini_refused",
-            "gemini_rate_limited",
-            "gemini_overloaded",
-            "gemini_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
           ],
           "id": "gemini/embed@1",
           "input": {
             "additionalProperties": false,
+            "anyOf": [
+              {
+                "required": [
+                  "text"
+                ]
+              },
+              {
+                "required": [
+                  "inputs"
+                ]
+              }
+            ],
             "properties": {
+              "dimensions": {
+                "description": "The vectors' length (outputDimensionality).",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "inputs": {
+                "description": "A list of texts (the llm/embed@1 name), embedded in one batch call.",
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 100,
+                "minItems": 1,
+                "type": "array"
+              },
               "model": {
                 "description": "An embedding model id, e.g. gemini-embedding-001; no default.",
                 "pattern": "^(models/)?[A-Za-z0-9._-]+$",
                 "type": "string"
               },
               "text": {
+                "description": "One text; text wins when inputs is given too.",
                 "minLength": 1,
                 "type": "string"
               }
             },
             "required": [
-              "model",
-              "text"
+              "model"
             ],
             "type": "object"
           },
@@ -199,24 +245,43 @@
               "usage": {
                 "additionalProperties": false,
                 "properties": {
+                  "input": {
+                    "description": "inputTokens again, as llm/embed@1 names it.",
+                    "type": "integer"
+                  },
                   "inputTokens": {
+                    "description": "0 when Gemini does not report it.",
                     "type": "integer"
                   }
                 },
                 "required": [
-                  "inputTokens"
+                  "inputTokens",
+                  "input"
                 ],
                 "type": "object"
               },
               "vector": {
+                "description": "The first text's vector.",
                 "items": {
                   "type": "number"
+                },
+                "type": "array"
+              },
+              "vectors": {
+                "description": "One vector per text, in input order.",
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "type": "array"
                 },
                 "type": "array"
               }
             },
             "required": [
-              "vector"
+              "vector",
+              "vectors",
+              "usage"
             ],
             "type": "object"
           }
@@ -227,15 +292,20 @@
               "provider": "gemini"
             }
           },
-          "description": "One Gemini generateContent call (POST {apiBase}/models/{model}:generateContent). Give a prompt, or contents in the API's shape for a conversation. The app names the model. With jsonSchema the answer is constrained to that schema (responseJsonSchema) and returned parsed as json. A reply cut by maxTokens (finishReason MAX_TOKENS) or stopped for safety is an answer, not an error; a prompt Gemini blocks outright is gemini_refused. The key comes from the gemini connection (apiKey, sent in the x-goog-api-key header; optional apiBase).",
+          "description": "One Gemini generateContent call (POST {apiBase}/models/{model}:generateContent); implements llm/chat@1. Give a prompt, messages ({role, content}, as llm/chat@1 takes them), or contents in the API's shape (contents wins, then messages, then prompt). The app names the model. With jsonSchema (or schema) the answer is constrained to that schema (responseJsonSchema) and returned parsed as json. A reply cut by maxTokens (finishReason MAX_TOKENS) or stopped for safety is an answer, not an error; a prompt Gemini blocks outright is provider_rejected. The key comes from the gemini connection (apiKey, sent in the x-goog-api-key header; optional apiBase). Errors are the common codes; rate_limited and upstream_unavailable are retryable.",
           "effects": [
             "network"
           ],
           "errors": [
-            "gemini_refused",
-            "gemini_rate_limited",
-            "gemini_overloaded",
-            "gemini_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
           ],
           "id": "gemini/generate@1",
           "input": {
@@ -258,19 +328,53 @@
                 "minimum": 1,
                 "type": "integer"
               },
+              "messages": {
+                "description": "The conversation as llm/chat@1 takes it: [{role: user | assistant | system, content}]; assistant becomes model, system joins the system instruction.",
+                "items": {
+                  "properties": {
+                    "content": {
+                      "description": "A string, or a list of parts."
+                    },
+                    "role": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "role",
+                    "content"
+                  ],
+                  "type": "object"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
               "model": {
                 "description": "A Gemini model id, e.g. gemini-3.8-flash (or models/..., tunedModels/...); no default.",
                 "pattern": "^((models|tunedModels)/)?[A-Za-z0-9._-]+$",
                 "type": "string"
               },
               "prompt": {
-                "description": "One user turn; ignored when contents is given.",
+                "description": "One user turn; ignored when messages or contents is given.",
                 "minLength": 1,
+                "type": "string"
+              },
+              "schema": {
+                "description": "The same as jsonSchema (the llm/chat@1 name); jsonSchema wins.",
+                "type": "object"
+              },
+              "system": {
+                "description": "The same as systemInstruction (the llm/chat@1 name); systemInstruction wins.",
                 "type": "string"
               },
               "systemInstruction": {
                 "description": "The system instruction.",
                 "type": "string"
+              },
+              "temperature": {
+                "description": "Sent as generationConfig.temperature.",
+                "maximum": 2,
+                "minimum": 0,
+                "type": "number"
               }
             },
             "required": [
@@ -288,6 +392,10 @@
               "json": {
                 "description": "The reply parsed, when jsonSchema was given and the reply is whole JSON."
               },
+              "stopReason": {
+                "description": "finishReason again, as llm/chat@1 names it.",
+                "type": "string"
+              },
               "text": {
                 "description": "The reply's text parts, joined (thought parts left out).",
                 "type": "string"
@@ -295,7 +403,15 @@
               "usage": {
                 "additionalProperties": false,
                 "properties": {
+                  "input": {
+                    "description": "inputTokens again, as llm/chat@1 names it.",
+                    "type": "integer"
+                  },
                   "inputTokens": {
+                    "type": "integer"
+                  },
+                  "output": {
+                    "description": "outputTokens again, as llm/chat@1 names it.",
                     "type": "integer"
                   },
                   "outputTokens": {
@@ -305,7 +421,9 @@
                 },
                 "required": [
                   "inputTokens",
-                  "outputTokens"
+                  "outputTokens",
+                  "input",
+                  "output"
                 ],
                 "type": "object"
               }
@@ -313,6 +431,7 @@
             "required": [
               "text",
               "finishReason",
+              "stopReason",
               "usage"
             ],
             "type": "object"
@@ -320,7 +439,7 @@
         }
       ],
       "path": "connectors/ai/gemini",
-      "version": "0.1.0"
+      "version": "0.2.0"
     },
     {
       "category": "ai",
@@ -357,15 +476,20 @@
               "provider": "openai"
             }
           },
-          "description": "One OpenAI Chat Completions call (POST {apiBase}/chat/completions), or the same call on any OpenAI-compatible provider through apiBase. The app names the model. With jsonSchema the answer is constrained to that schema (strict structured output) and returned parsed as json. A reply cut by maxTokens is an answer with finishReason length, not an error. The key comes from the openai connection (apiKey; optional apiBase and organization).",
+          "description": "One OpenAI Chat Completions call (POST {apiBase}/chat/completions), or the same call on any OpenAI-compatible provider through apiBase; implements llm/chat@1. The app names the model. system, when given, goes first as a system message. With jsonSchema (or schema) the answer is constrained to that schema (strict structured output) and returned parsed as json. A reply cut by maxTokens is an answer with finishReason (and stopReason) length, not an error. The key comes from the openai connection (apiKey; optional apiBase and organization). Errors are the common codes; rate_limited and upstream_unavailable are retryable.",
           "effects": [
             "network"
           ],
           "errors": [
-            "openai_refused",
-            "openai_rate_limited",
-            "openai_overloaded",
-            "openai_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
           ],
           "id": "openai/chat@1",
           "input": {
@@ -405,6 +529,14 @@
                 "minLength": 1,
                 "type": "string"
               },
+              "schema": {
+                "description": "The same as jsonSchema (the llm/chat@1 name); jsonSchema wins when both are given.",
+                "type": "object"
+              },
+              "system": {
+                "description": "The system prompt, sent as a first system message.",
+                "type": "string"
+              },
               "temperature": {
                 "maximum": 2,
                 "minimum": 0,
@@ -431,6 +563,10 @@
                 "description": "The model's refusal message, when it declined to answer.",
                 "type": "string"
               },
+              "stopReason": {
+                "description": "finishReason again, as llm/chat@1 names it.",
+                "type": "string"
+              },
               "text": {
                 "description": "The reply; empty when the model refused.",
                 "type": "string"
@@ -438,7 +574,15 @@
               "usage": {
                 "additionalProperties": false,
                 "properties": {
+                  "input": {
+                    "description": "inputTokens again, as llm/chat@1 names it.",
+                    "type": "integer"
+                  },
                   "inputTokens": {
+                    "type": "integer"
+                  },
+                  "output": {
+                    "description": "outputTokens again, as llm/chat@1 names it.",
                     "type": "integer"
                   },
                   "outputTokens": {
@@ -447,7 +591,9 @@
                 },
                 "required": [
                   "inputTokens",
-                  "outputTokens"
+                  "outputTokens",
+                  "input",
+                  "output"
                 ],
                 "type": "object"
               }
@@ -455,6 +601,7 @@
             "required": [
               "text",
               "finishReason",
+              "stopReason",
               "usage"
             ],
             "type": "object"
@@ -466,20 +613,42 @@
               "provider": "openai"
             }
           },
-          "description": "OpenAI Embeddings (POST {apiBase}/embeddings) for one text or a list, or the same call on an OpenAI-compatible provider through apiBase. The app names the model. Answers one vector per text, in the order given. The key comes from the openai connection (apiKey; optional apiBase and organization).",
+          "description": "OpenAI Embeddings (POST {apiBase}/embeddings) for one text or a list, or the same call on an OpenAI-compatible provider through apiBase; implements llm/embed@1. The app names the model. Give input (a text or a list) or inputs (a list); dimensions shortens the vectors on models that allow it. Answers one vector per text, in the order given. The key comes from the openai connection (apiKey; optional apiBase and organization). Errors are the common codes; rate_limited and upstream_unavailable are retryable.",
           "effects": [
             "network"
           ],
           "errors": [
-            "openai_refused",
-            "openai_rate_limited",
-            "openai_overloaded",
-            "openai_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
           ],
           "id": "openai/embed@1",
           "input": {
             "additionalProperties": false,
+            "anyOf": [
+              {
+                "required": [
+                  "input"
+                ]
+              },
+              {
+                "required": [
+                  "inputs"
+                ]
+              }
+            ],
             "properties": {
+              "dimensions": {
+                "description": "The vectors' length, on models that allow it (text-embedding-3-*).",
+                "minimum": 1,
+                "type": "integer"
+              },
               "input": {
                 "description": "One text, or a list of texts.",
                 "items": {
@@ -493,6 +662,15 @@
                   "array"
                 ]
               },
+              "inputs": {
+                "description": "A list of texts (the llm/embed@1 name); input wins when both are given.",
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
               "model": {
                 "description": "The embedding model id; no default.",
                 "minLength": 1,
@@ -500,8 +678,7 @@
               }
             },
             "required": [
-              "model",
-              "input"
+              "model"
             ],
             "type": "object"
           },
@@ -511,12 +688,17 @@
               "usage": {
                 "additionalProperties": false,
                 "properties": {
+                  "input": {
+                    "description": "inputTokens again, as llm/embed@1 names it.",
+                    "type": "integer"
+                  },
                   "inputTokens": {
                     "type": "integer"
                   }
                 },
                 "required": [
-                  "inputTokens"
+                  "inputTokens",
+                  "input"
                 ],
                 "type": "object"
               },
@@ -540,7 +722,7 @@
         }
       ],
       "path": "connectors/ai/openai",
-      "version": "0.1.0"
+      "version": "0.2.0"
     },
     {
       "category": "communication",
@@ -3440,17 +3622,20 @@
               "provider": "asaas"
             }
           },
-          "description": "Creates an Asaas charge (POST /v3/payments) by Pix, boleto or card token; value in reais (decimal, as Asaas takes it). Asaas takes no idempotency key: externalReference is ctx.stepKey when none is given, and a step that has started before first looks the charge up by it and answers the one it finds. When none is listed, a Pix or boleto charge is created; a card charge is never sent again (it may still be in flight) and the node fails with asaas_maybe_acted.",
+          "description": "Creates an Asaas charge (POST /v3/payments) by Pix, boleto or card token; value in reais (decimal, as Asaas takes it). Asaas takes no idempotency key: externalReference is ctx.stepKey when none is given, and a step that has started before first looks the charge up by it and answers the one it finds. When none is listed, a Pix or boleto charge is created; a card charge is never sent again (it may still be in flight) and the node fails with timeout. A declined card is provider_rejected. Errors are the common codes: rate_limited and upstream_unavailable (429, a 5xx, a request that never left) are retryable; timeout (no answer: it may have acted) is not, since Asaas takes no idempotency key.",
           "effects": [
             "asaas.charge"
           ],
           "errors": [
-            "asaas_refused",
-            "asaas_unauthorized",
-            "asaas_not_found",
-            "asaas_rate_limited",
-            "asaas_unreachable",
-            "asaas_maybe_acted"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
           ],
           "id": "asaas/create-charge@1",
           "input": {
@@ -3551,6 +3736,10 @@
                   "null"
                 ]
               },
+              "id": {
+                "description": "The charge's id (pay_...), as the payment/* interfaces name it.",
+                "type": "string"
+              },
               "invoiceUrl": {
                 "type": [
                   "string",
@@ -3567,6 +3756,10 @@
                 "description": "Confirmed or received (read from its dates).",
                 "type": "boolean"
               },
+              "provider": {
+                "const": "asaas",
+                "type": "string"
+              },
               "refundedValue": {
                 "description": "Reais refunded so far (its refunds not CANCELLED).",
                 "type": "number"
@@ -3581,7 +3774,9 @@
               }
             },
             "required": [
+              "id",
               "chargeId",
+              "provider",
               "customer",
               "billingType",
               "status",
@@ -3605,17 +3800,20 @@
               "provider": "asaas"
             }
           },
-          "description": "Creates an Asaas customer (POST /v3/customers). The API key comes from the asaas connection (field apiKey; optional apiBase, the sandbox or production). Asaas takes no idempotency key: externalReference is ctx.stepKey when none is given, and a step that has started before first looks the customer up by it, so a replay answers the one it made.",
+          "description": "Creates an Asaas customer (POST /v3/customers). The API key comes from the asaas connection (field apiKey; optional apiBase, the sandbox or production). Asaas takes no idempotency key: externalReference is ctx.stepKey when none is given, and a step that has started before first looks the customer up by it, so a replay answers the one it made. Errors are the common codes: rate_limited and upstream_unavailable (429, a 5xx, a request that never left) are retryable; timeout (no answer: it may have acted) is not, since Asaas takes no idempotency key.",
           "effects": [
             "asaas.customer"
           ],
           "errors": [
-            "asaas_refused",
-            "asaas_unauthorized",
-            "asaas_not_found",
-            "asaas_rate_limited",
-            "asaas_unreachable",
-            "asaas_maybe_acted"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
           ],
           "id": "asaas/create-customer@1",
           "input": {
@@ -3691,14 +3889,15 @@
               "provider": "asaas"
             }
           },
-          "description": "Reads an Asaas charge by its id (GET /v3/payments/{id}) or by externalReference (the oldest charge carrying exactly it, every page read). Only reads: the way to settle an asaas_maybe_acted.",
+          "description": "Reads an Asaas charge by its id (chargeId, or id as payment/get@1 names it; GET /v3/payments/{id}) or by externalReference (the oldest charge carrying exactly it, every page read); implements payment/get@1. Only reads: the way to settle a timeout of create-charge or refund-charge. Errors are the common codes; rate_limited and upstream_unavailable are retryable.",
           "effects": [],
           "errors": [
-            "asaas_refused",
-            "asaas_unauthorized",
-            "asaas_not_found",
-            "asaas_rate_limited",
-            "asaas_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable"
           ],
           "id": "asaas/get-charge@1",
           "input": {
@@ -3707,6 +3906,11 @@
               {
                 "required": [
                   "chargeId"
+                ]
+              },
+              {
+                "required": [
+                  "id"
                 ]
               },
               {
@@ -3721,6 +3925,10 @@
               },
               "externalReference": {
                 "type": "string"
+              },
+              "id": {
+                "description": "The same as chargeId (the payment/get@1 name); chargeId wins.",
+                "type": "string"
               }
             },
             "type": "object"
@@ -3761,6 +3969,10 @@
                   "null"
                 ]
               },
+              "id": {
+                "description": "The charge's id (pay_...), as the payment/* interfaces name it.",
+                "type": "string"
+              },
               "invoiceUrl": {
                 "type": [
                   "string",
@@ -3777,6 +3989,10 @@
                 "description": "Confirmed or received (read from its dates).",
                 "type": "boolean"
               },
+              "provider": {
+                "const": "asaas",
+                "type": "string"
+              },
               "refundedValue": {
                 "description": "Reais refunded so far (its refunds not CANCELLED).",
                 "type": "number"
@@ -3791,7 +4007,9 @@
               }
             },
             "required": [
+              "id",
               "chargeId",
+              "provider",
               "customer",
               "billingType",
               "status",
@@ -3815,27 +4033,51 @@
               "provider": "asaas"
             }
           },
-          "description": "Refunds a paid Asaas charge (POST /v3/payments/{id}/refund), all of what is left or value reais; answers the charge after it. Asaas takes no idempotency key: the refund's description is ctx.stepKey when none is given, and a step that has started before never sends again: it reads the charge and answers it when a refund carrying that description is there (Asaas keeps it on Pix refunds), else fails with asaas_maybe_acted.",
+          "description": "Refunds a paid Asaas charge (POST /v3/payments/{id}/refund), all of what is left or value reais (or amountCents); answers the charge after it; implements payment/refund@1. Asaas takes no idempotency key: the refund's description is ctx.stepKey when none is given, and a step that has started before never sends again: it reads the charge and answers it when a refund carrying that description is there (Asaas keeps it on Pix refunds), else fails with timeout. A charge that cannot be refunded is provider_rejected. Errors are the common codes: rate_limited and upstream_unavailable (429, a 5xx, a request that never left) are retryable; timeout (no answer: it may have acted) is not, since Asaas takes no idempotency key.",
           "effects": [
             "asaas.refund"
           ],
           "errors": [
-            "asaas_refused",
-            "asaas_unauthorized",
-            "asaas_not_found",
-            "asaas_rate_limited",
-            "asaas_unreachable",
-            "asaas_maybe_acted"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
           ],
           "id": "asaas/refund-charge@1",
           "input": {
             "additionalProperties": false,
+            "oneOf": [
+              {
+                "required": [
+                  "chargeId"
+                ]
+              },
+              {
+                "required": [
+                  "id"
+                ]
+              }
+            ],
             "properties": {
+              "amountCents": {
+                "description": "Centavos (4990 is R$ 49,90), as payment/refund@1 takes it; value wins.",
+                "minimum": 1,
+                "type": "integer"
+              },
               "chargeId": {
                 "type": "string"
               },
               "description": {
                 "description": "ctx.stepKey when absent.",
+                "type": "string"
+              },
+              "id": {
+                "description": "The same as chargeId (the payment/refund@1 name); chargeId wins.",
                 "type": "string"
               },
               "value": {
@@ -3844,9 +4086,6 @@
                 "type": "number"
               }
             },
-            "required": [
-              "chargeId"
-            ],
             "type": "object"
           },
           "output": {
@@ -3885,6 +4124,10 @@
                   "null"
                 ]
               },
+              "id": {
+                "description": "The charge's id (pay_...), as the payment/* interfaces name it.",
+                "type": "string"
+              },
               "invoiceUrl": {
                 "type": [
                   "string",
@@ -3901,6 +4144,10 @@
                 "description": "Confirmed or received (read from its dates).",
                 "type": "boolean"
               },
+              "provider": {
+                "const": "asaas",
+                "type": "string"
+              },
               "refundedValue": {
                 "description": "Reais refunded so far (its refunds not CANCELLED).",
                 "type": "number"
@@ -3915,7 +4162,9 @@
               }
             },
             "required": [
+              "id",
               "chargeId",
+              "provider",
               "customer",
               "billingType",
               "status",
@@ -3939,45 +4188,73 @@
               "provider": "asaas"
             }
           },
-          "description": "Compares an Asaas webhook's asaas-access-token header, in constant time, with the asaas connection's webhookToken. Changes nothing.",
+          "description": "Compares an Asaas webhook's asaas-access-token header, in constant time, with the asaas connection's webhookToken; implements payment/verify-webhook@1. Give token (the header), or the request's headers (the token read from them) and rawBody (answered parsed as event). A token that does not match is invalid_signature; a connection without webhookToken is unauthorized. Changes nothing.",
           "effects": [],
           "errors": [
-            "asaas_bad_signature"
+            "invalid_signature",
+            "unauthorized"
           ],
           "id": "asaas/verify-webhook@1",
           "input": {
             "additionalProperties": false,
+            "anyOf": [
+              {
+                "required": [
+                  "token"
+                ]
+              },
+              {
+                "required": [
+                  "headers"
+                ]
+              }
+            ],
             "properties": {
+              "headers": {
+                "description": "The request's headers: asaas-access-token is read from them, whatever its case, when token is not given.",
+                "type": "object"
+              },
+              "rawBody": {
+                "description": "The request body; answered parsed as event (Asaas signs nothing over it).",
+                "type": "string"
+              },
               "token": {
-                "description": "The asaas-access-token header.",
+                "description": "The asaas-access-token header (or give headers).",
                 "type": [
                   "string",
                   "null"
                 ]
               }
             },
-            "required": [
-              "token"
-            ],
             "type": "object"
           },
           "output": {
             "additionalProperties": false,
             "properties": {
+              "event": {
+                "description": "rawBody parsed; null when none was given or it is not JSON."
+              },
+              "valid": {
+                "const": true,
+                "description": "verified again, as payment/verify-webhook@1 names it.",
+                "type": "boolean"
+              },
               "verified": {
                 "const": true,
                 "type": "boolean"
               }
             },
             "required": [
-              "verified"
+              "verified",
+              "valid",
+              "event"
             ],
             "type": "object"
           }
         }
       ],
       "path": "connectors/payments/asaas",
-      "version": "0.1.0"
+      "version": "0.2.0"
     },
     {
       "category": "payments",
@@ -4013,17 +4290,20 @@
               "provider": "stripe"
             }
           },
-          "description": "Creates a Stripe customer (POST /v1/customers). The secret key comes from the stripe connection (field secretKey; optional apiBase). ctx.stepKey goes as the Idempotency-Key header, so a retried or replayed step answers the customer the first start created and Stripe keeps one.",
+          "description": "Creates a Stripe customer (POST /v1/customers). The secret key comes from the stripe connection (field secretKey; optional apiBase). ctx.stepKey goes as the Idempotency-Key header, so a retried or replayed step answers the customer the first start created and Stripe keeps one. Errors are the common codes; rate_limited, upstream_unavailable and timeout (Stripe may have acted) are retryable, since the same key replays the first answer.",
           "effects": [
             "stripe.customer"
           ],
           "errors": [
-            "stripe_refused",
-            "stripe_unauthorized",
-            "stripe_not_found",
-            "stripe_rate_limited",
-            "stripe_unreachable",
-            "stripe_maybe_acted"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
           ],
           "id": "stripe/create-customer@1",
           "input": {
@@ -4088,17 +4368,20 @@
               "provider": "stripe"
             }
           },
-          "description": "Creates a Stripe PaymentIntent (POST /v1/payment_intents): amount in the currency's minor units (cents), automatic payment methods on unless turned off. The browser confirms it with clientSecret. ctx.stepKey goes as the Idempotency-Key header, so a retried or replayed step answers the same PaymentIntent and never makes a second one.",
+          "description": "Creates a Stripe PaymentIntent (POST /v1/payment_intents): amount in the currency's minor units (cents), automatic payment methods on unless turned off. The browser confirms it with clientSecret. ctx.stepKey goes as the Idempotency-Key header, so a retried or replayed step answers the same PaymentIntent and never makes a second one. Errors are the common codes; rate_limited, upstream_unavailable and timeout (Stripe may have acted) are retryable, since the same key replays the first answer.",
           "effects": [
             "stripe.payment_intent"
           ],
           "errors": [
-            "stripe_refused",
-            "stripe_unauthorized",
-            "stripe_not_found",
-            "stripe_rate_limited",
-            "stripe_unreachable",
-            "stripe_maybe_acted"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
           ],
           "id": "stripe/create-payment-intent@1",
           "input": {
@@ -4181,17 +4464,20 @@
               "provider": "stripe"
             }
           },
-          "description": "Refunds a Stripe payment (POST /v1/refunds) by PaymentIntent or charge; amount in minor units, the whole rest when absent. ctx.stepKey goes as the Idempotency-Key header, so a retried or replayed step answers the same refund and never refunds twice.",
+          "description": "Refunds a Stripe payment (POST /v1/refunds) by PaymentIntent or charge (or id, a pi_... or ch_...); implements payment/refund@1. amount (or amountCents) in minor units, the whole rest when absent. ctx.stepKey goes as the Idempotency-Key header, so a retried or replayed step answers the same refund and never refunds twice. Errors are the common codes; rate_limited, upstream_unavailable and timeout (Stripe may have acted) are retryable, since the same key replays the first answer.",
           "effects": [
             "stripe.refund"
           ],
           "errors": [
-            "stripe_refused",
-            "stripe_unauthorized",
-            "stripe_not_found",
-            "stripe_rate_limited",
-            "stripe_unreachable",
-            "stripe_maybe_acted"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
           ],
           "id": "stripe/refund@1",
           "input": {
@@ -4206,6 +4492,11 @@
                 "required": [
                   "charge"
                 ]
+              },
+              {
+                "required": [
+                  "id"
+                ]
               }
             ],
             "properties": {
@@ -4214,8 +4505,17 @@
                 "minimum": 1,
                 "type": "integer"
               },
+              "amountCents": {
+                "description": "The same as amount (the payment/refund@1 name); amount wins.",
+                "minimum": 1,
+                "type": "integer"
+              },
               "charge": {
                 "description": "ch_... (give this or paymentIntent).",
+                "type": "string"
+              },
+              "id": {
+                "description": "payment/refund@1's id: a pi_... PaymentIntent or a ch_... charge (give this, paymentIntent or charge).",
                 "type": "string"
               },
               "metadata": {
@@ -4255,11 +4555,19 @@
               "currency": {
                 "type": "string"
               },
+              "id": {
+                "description": "The refund's id (re_...), as payment/refund@1 names it.",
+                "type": "string"
+              },
               "paymentIntent": {
                 "type": [
                   "string",
                   "null"
                 ]
+              },
+              "provider": {
+                "const": "stripe",
+                "type": "string"
               },
               "refundId": {
                 "type": "string"
@@ -4269,8 +4577,10 @@
               }
             },
             "required": [
+              "id",
               "refundId",
               "status",
+              "provider",
               "amount",
               "currency",
               "paymentIntent",
@@ -4285,21 +4595,56 @@
               "provider": "stripe"
             }
           },
-          "description": "Checks a Stripe webhook's Stripe-Signature header against the stripe connection's webhookSecret: the timestamp within toleranceSeconds (300 by default) and an HMAC-SHA256 v1 signature of `<t>.<payload>`, compared in constant time. payload is the request body exactly as it arrived. Answers the event's id, type and object id; changes nothing.",
+          "description": "Checks a Stripe webhook's Stripe-Signature header against the stripe connection's webhookSecret: the timestamp within toleranceSeconds (300 by default) and an HMAC-SHA256 v1 signature of `<t>.<payload>`, compared in constant time; implements payment/verify-webhook@1. Give payload (the request body exactly as it arrived) and signature (the header), or the request's headers and rawBody. Answers valid, the parsed event, and its id, type and object id; a signature that does not verify is invalid_signature. Changes nothing.",
           "effects": [],
           "errors": [
-            "stripe_bad_signature"
+            "invalid_signature",
+            "unauthorized"
           ],
           "id": "stripe/verify-webhook@1",
           "input": {
             "additionalProperties": false,
+            "anyOf": [
+              {
+                "required": [
+                  "payload",
+                  "signature"
+                ]
+              },
+              {
+                "required": [
+                  "headers",
+                  "rawBody"
+                ]
+              },
+              {
+                "required": [
+                  "payload",
+                  "headers"
+                ]
+              },
+              {
+                "required": [
+                  "rawBody",
+                  "signature"
+                ]
+              }
+            ],
             "properties": {
+              "headers": {
+                "description": "The request's headers: Stripe-Signature is read from them, whatever its case, when signature is not given.",
+                "type": "object"
+              },
               "payload": {
-                "description": "The raw request body, byte for byte.",
+                "description": "The raw request body, byte for byte (or give rawBody).",
+                "type": "string"
+              },
+              "rawBody": {
+                "description": "The same as payload (the payment/verify-webhook@1 name); payload wins.",
                 "type": "string"
               },
               "signature": {
-                "description": "The Stripe-Signature header.",
+                "description": "The Stripe-Signature header (or give headers).",
                 "type": [
                   "string",
                   "null"
@@ -4311,10 +4656,6 @@
                 "type": "integer"
               }
             },
-            "required": [
-              "payload",
-              "signature"
-            ],
             "type": "object"
           },
           "output": {
@@ -4325,6 +4666,9 @@
                   "integer",
                   "null"
                 ]
+              },
+              "event": {
+                "description": "The event, parsed from the body (null when it is not JSON)."
               },
               "eventId": {
                 "type": [
@@ -4350,6 +4694,11 @@
                   "null"
                 ]
               },
+              "valid": {
+                "const": true,
+                "description": "verified again, as payment/verify-webhook@1 names it.",
+                "type": "boolean"
+              },
               "verified": {
                 "const": true,
                 "type": "boolean"
@@ -4357,6 +4706,8 @@
             },
             "required": [
               "verified",
+              "valid",
+              "event",
               "eventId",
               "type",
               "created",
@@ -4368,7 +4719,7 @@
         }
       ],
       "path": "connectors/payments/stripe",
-      "version": "0.1.0"
+      "version": "0.2.0"
     },
     {
       "category": "productivity",
@@ -5539,6 +5890,7 @@
         "s3": {
           "fields": {
             "accessKeyId": "The access key id.",
+            "apiBase": "Optional. The same as endpoint (the catalog's usual name); endpoint wins.",
             "bucket": "The bucket every node of this connection reads and writes.",
             "endpoint": "Optional. An S3-compatible endpoint: https://<account>.r2.cloudflarestorage.com, a MinIO URL. Default AWS S3.",
             "region": "Optional. The bucket's region, e.g. eu-west-1; R2 uses auto. Bun's default when absent: us-east-1 on AWS, auto on a custom endpoint.",
@@ -5570,14 +5922,18 @@
               "provider": "s3"
             }
           },
-          "description": "Deletes an object from the s3 connection's bucket. Deleting a key that is not there succeeds too (S3 answers the same), so a replayed step is harmless.",
+          "description": "Deletes an object from the s3 connection's bucket; implements storage/delete@1. Deleting a key that is not there succeeds too (S3 answers the same), so a replayed step is harmless; deleted: true says the key holds nothing now. Errors are the common codes: a wrong key or secret is unauthorized, AccessDenied forbidden, a missing bucket not_found, SlowDown rate_limited, a 5xx or no answer upstream_unavailable (those two retryable).",
           "effects": [
             "s3.delete"
           ],
           "errors": [
-            "s3_refused",
-            "s3_rate_limited",
-            "s3_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "rate_limited",
+            "upstream_unavailable"
           ],
           "id": "s3/delete-object@1",
           "input": {
@@ -5597,12 +5953,18 @@
           "output": {
             "additionalProperties": false,
             "properties": {
+              "deleted": {
+                "const": true,
+                "description": "The key holds nothing now (S3 does not say whether it held something).",
+                "type": "boolean"
+              },
               "key": {
                 "type": "string"
               }
             },
             "required": [
-              "key"
+              "key",
+              "deleted"
             ],
             "type": "object"
           }
@@ -5613,13 +5975,16 @@
               "provider": "s3"
             }
           },
-          "description": "Reads an object from the s3 connection's bucket, as text or base64. A missing key fails with s3_not_found. The whole object is read into memory: for large files hand out an s3/presign@1 link instead.",
+          "description": "Reads an object from the s3 connection's bucket; implements storage/get@1. Answers contentBase64 always, and text or base64 as `as` asks. A missing key fails with not_found. The whole object is read into memory: for large files hand out an s3/presign@1 link instead. Errors are the common codes: a wrong key or secret is unauthorized, AccessDenied forbidden, a missing bucket not_found, SlowDown rate_limited, a 5xx or no answer upstream_unavailable (those two retryable).",
           "effects": [],
           "errors": [
-            "s3_not_found",
-            "s3_refused",
-            "s3_rate_limited",
-            "s3_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "rate_limited",
+            "upstream_unavailable"
           ],
           "id": "s3/get-object@1",
           "input": {
@@ -5652,6 +6017,10 @@
                 "description": "The body, when as is base64.",
                 "type": "string"
               },
+              "contentBase64": {
+                "description": "The body as base64, whatever `as` says.",
+                "type": "string"
+              },
               "key": {
                 "type": "string"
               },
@@ -5665,7 +6034,8 @@
             },
             "required": [
               "key",
-              "size"
+              "size",
+              "contentBase64"
             ],
             "type": "object"
           }
@@ -5676,13 +6046,20 @@
               "provider": "s3"
             }
           },
-          "description": "Signs a time-limited URL to GET (download) or PUT (upload) one object of the s3 connection's bucket, so a browser talks to the store directly. Signed locally: it calls no service and changes nothing.",
+          "description": "Signs a time-limited URL to GET (download) or PUT (upload) one object of the s3 connection's bucket, so a browser talks to the store directly; implements storage/presign@1. With contentType a PUT URL must be used with that Content-Type. Signed locally: it calls no service and changes nothing. A connection without its keys is unauthorized, without its bucket invalid_input.",
           "effects": [],
-          "errors": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized"
+          ],
           "id": "s3/presign@1",
           "input": {
             "additionalProperties": false,
             "properties": {
+              "contentType": {
+                "description": "The Content-Type a PUT through the URL must send.",
+                "type": "string"
+              },
               "expiresIn": {
                 "default": 3600,
                 "description": "Seconds the URL works; at most 7 days.",
@@ -5741,14 +6118,18 @@
               "provider": "s3"
             }
           },
-          "description": "Writes an object to the s3 connection's bucket (AWS S3, R2, MinIO or any S3-compatible store), from text or base64 (give one). Writing the same bytes to the same key again leaves the same object, so a replayed step needs no idempotency key.",
+          "description": "Writes an object to the s3 connection's bucket (AWS S3, R2, MinIO or any S3-compatible store), from text or body (UTF-8) or base64 or contentBase64 (give one); implements storage/put@1. Writing the same bytes to the same key again leaves the same object, so a replayed step needs no idempotency key. Errors are the common codes: a wrong key or secret is unauthorized, AccessDenied forbidden, a missing bucket not_found, SlowDown rate_limited, a 5xx or no answer upstream_unavailable (those two retryable).",
           "effects": [
             "s3.write"
           ],
           "errors": [
-            "s3_refused",
-            "s3_rate_limited",
-            "s3_unreachable"
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "rate_limited",
+            "upstream_unavailable"
           ],
           "id": "s3/put-object@1",
           "input": {
@@ -5756,6 +6137,16 @@
             "properties": {
               "base64": {
                 "description": "The body as base64, for binary objects.",
+                "pattern": "^[A-Za-z0-9+/]*={0,2}$",
+                "type": "string"
+              },
+              "body": {
+                "description": "The same as text (the storage/put@1 name); text wins.",
+                "type": "string"
+              },
+              "contentBase64": {
+                "description": "The same as base64 (the storage/put@1 name), at most 5 MB of data; base64 wins.",
+                "maxLength": 7000000,
                 "pattern": "^[A-Za-z0-9+/]*={0,2}$",
                 "type": "string"
               },
@@ -5799,7 +6190,7 @@
         }
       ],
       "path": "connectors/storage/s3",
-      "version": "0.1.0"
+      "version": "0.2.0"
     }
   ],
   "nodes": [

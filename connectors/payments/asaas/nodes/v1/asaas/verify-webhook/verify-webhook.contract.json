@@ -1,22 +1,72 @@
 {
   "id": "asaas/verify-webhook@1",
-  "description": "Compares an Asaas webhook's asaas-access-token header, in constant time, with the asaas connection's webhookToken. Changes nothing.",
+  "description": "Compares an Asaas webhook's asaas-access-token header, in constant time, with the asaas connection's webhookToken; implements payment/verify-webhook@1. Give token (the header), or the request's headers (the token read from them) and rawBody (answered parsed as event). A token that does not match is invalid_signature; a connection without webhookToken is unauthorized. Changes nothing.",
+  "implements": "payment/verify-webhook@1",
   "input": {
     "type": "object",
     "properties": {
-      "token": { "type": ["string", "null"], "description": "The asaas-access-token header." }
+      "token": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The asaas-access-token header (or give headers)."
+      },
+      "headers": {
+        "type": "object",
+        "description": "The request's headers: asaas-access-token is read from them, whatever its case, when token is not given."
+      },
+      "rawBody": {
+        "type": "string",
+        "description": "The request body; answered parsed as event (Asaas signs nothing over it)."
+      }
     },
-    "required": ["token"],
-    "additionalProperties": false
+    "additionalProperties": false,
+    "anyOf": [
+      {
+        "required": [
+          "token"
+        ]
+      },
+      {
+        "required": [
+          "headers"
+        ]
+      }
+    ]
   },
   "output": {
     "type": "object",
-    "properties": { "verified": { "type": "boolean", "const": true } },
-    "required": ["verified"],
+    "properties": {
+      "verified": {
+        "type": "boolean",
+        "const": true
+      },
+      "valid": {
+        "type": "boolean",
+        "const": true,
+        "description": "verified again, as payment/verify-webhook@1 names it."
+      },
+      "event": {
+        "description": "rawBody parsed; null when none was given or it is not JSON."
+      }
+    },
+    "required": [
+      "verified",
+      "valid",
+      "event"
+    ],
     "additionalProperties": false
   },
-  "errors": ["asaas_bad_signature"],
+  "errors": [
+    "invalid_signature",
+    "unauthorized"
+  ],
   "effects": [],
   "idempotent": true,
-  "connections": { "asaas": { "provider": "asaas" } }
+  "connections": {
+    "asaas": {
+      "provider": "asaas"
+    }
+  }
 }

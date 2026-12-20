@@ -1,33 +1,137 @@
 {
   "id": "stripe/refund@1",
-  "description": "Refunds a Stripe payment (POST /v1/refunds) by PaymentIntent or charge; amount in minor units, the whole rest when absent. ctx.stepKey goes as the Idempotency-Key header, so a retried or replayed step answers the same refund and never refunds twice.",
+  "description": "Refunds a Stripe payment (POST /v1/refunds) by PaymentIntent or charge (or id, a pi_... or ch_...); implements payment/refund@1. amount (or amountCents) in minor units, the whole rest when absent. ctx.stepKey goes as the Idempotency-Key header, so a retried or replayed step answers the same refund and never refunds twice. Errors are the common codes; rate_limited, upstream_unavailable and timeout (Stripe may have acted) are retryable, since the same key replays the first answer.",
+  "implements": "payment/refund@1",
   "input": {
     "type": "object",
     "properties": {
-      "paymentIntent": { "type": "string", "description": "pi_... (give this or charge)." },
-      "charge": { "type": "string", "description": "ch_... (give this or paymentIntent)." },
-      "amount": { "type": "integer", "minimum": 1, "description": "Minor units; the whole unrefunded amount when absent." },
-      "reason": { "type": "string", "enum": ["duplicate", "fraudulent", "requested_by_customer"] },
-      "metadata": { "type": "object", "additionalProperties": { "type": "string" }, "maxProperties": 50 }
+      "paymentIntent": {
+        "type": "string",
+        "description": "pi_... (give this or charge)."
+      },
+      "charge": {
+        "type": "string",
+        "description": "ch_... (give this or paymentIntent)."
+      },
+      "id": {
+        "type": "string",
+        "description": "payment/refund@1's id: a pi_... PaymentIntent or a ch_... charge (give this, paymentIntent or charge)."
+      },
+      "amount": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Minor units; the whole unrefunded amount when absent."
+      },
+      "amountCents": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "The same as amount (the payment/refund@1 name); amount wins."
+      },
+      "reason": {
+        "type": "string",
+        "enum": [
+          "duplicate",
+          "fraudulent",
+          "requested_by_customer"
+        ]
+      },
+      "metadata": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "maxProperties": 50
+      }
     },
-    "oneOf": [{ "required": ["paymentIntent"] }, { "required": ["charge"] }],
+    "oneOf": [
+      {
+        "required": [
+          "paymentIntent"
+        ]
+      },
+      {
+        "required": [
+          "charge"
+        ]
+      },
+      {
+        "required": [
+          "id"
+        ]
+      }
+    ],
     "additionalProperties": false
   },
   "output": {
     "type": "object",
     "properties": {
-      "refundId": { "type": "string" },
-      "status": { "type": "string" },
-      "amount": { "type": "integer" },
-      "currency": { "type": "string" },
-      "paymentIntent": { "type": ["string", "null"] },
-      "charge": { "type": ["string", "null"] }
+      "id": {
+        "type": "string",
+        "description": "The refund's id (re_...), as payment/refund@1 names it."
+      },
+      "refundId": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string"
+      },
+      "provider": {
+        "type": "string",
+        "const": "stripe"
+      },
+      "amount": {
+        "type": "integer"
+      },
+      "currency": {
+        "type": "string"
+      },
+      "paymentIntent": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "charge": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
     },
-    "required": ["refundId", "status", "amount", "currency", "paymentIntent", "charge"],
+    "required": [
+      "id",
+      "refundId",
+      "status",
+      "provider",
+      "amount",
+      "currency",
+      "paymentIntent",
+      "charge"
+    ],
     "additionalProperties": false
   },
-  "errors": ["stripe_refused", "stripe_unauthorized", "stripe_not_found", "stripe_rate_limited", "stripe_unreachable", "stripe_maybe_acted"],
-  "retryable": ["stripe_rate_limited", "stripe_unreachable"],
-  "effects": ["stripe.refund"],
-  "connections": { "stripe": { "provider": "stripe" } }
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "stripe.refund"
+  ],
+  "connections": {
+    "stripe": {
+      "provider": "stripe"
+    }
+  }
 }

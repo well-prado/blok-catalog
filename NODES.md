@@ -16,63 +16,63 @@ Turns a title into a URL slug: lowercase ASCII words joined by dashes, accents r
 
 ## anthropic/message@1
 
-One Claude Messages API call (POST {apiBase}/v1/messages, anthropic-version 2026-10-21). The app names the model and maxTokens. Answers the reply's text blocks joined, the stop reason and token usage. A reply cut by maxTokens (stopReason max_tokens) or declined (stopReason refusal) is an answer, not an error. The key comes from the anthropic connection (apiKey; optional apiBase).
+One Claude Messages API call (POST {apiBase}/v1/messages, anthropic-version 2026-10-21); implements llm/chat@1. The app names the model and maxTokens. Answers the reply's text blocks joined, the stop reason and token usage. A reply cut by maxTokens (stopReason max_tokens) or declined (stopReason refusal) is an answer, not an error. The key comes from the anthropic connection (apiKey; optional apiBase). Errors are the common codes: rate_limited and upstream_unavailable (429, 5xx, 529 overloaded, no answer) are retryable.
 
 - Input: `maxTokens` integer (required), `messages` array (required), `model` string (required), `system` string
 - Output: `stopReason` string (required), `text` string (required), `usage` object (required)
-- Errors: `anthropic_refused`, `anthropic_rate_limited`, `anthropic_overloaded`, `anthropic_unreachable`
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
 - Effects: `network`
 - Connections: `anthropic`
 - Add: `blokctl node add anthropic/message@1`
-- Version: 0.1.0 (connector anthropic)
+- Version: 0.2.0 (connector anthropic)
 
 ## gemini/embed@1
 
-One Gemini embedContent call (POST {apiBase}/models/{model}:embedContent) for one text. The app names the model. Answers the vector, and the tokens it cost when Gemini reports them. The key comes from the gemini connection (apiKey, sent in the x-goog-api-key header; optional apiBase).
+Gemini embeddings; implements llm/embed@1. One text is one embedContent call (POST {apiBase}/models/{model}:embedContent); a list of inputs is one batchEmbedContents call. The app names the model; dimensions is sent as outputDimensionality. Answers the vectors in input order, vector (the first), and the tokens it cost when Gemini reports them (0 otherwise). The key comes from the gemini connection (apiKey, sent in the x-goog-api-key header; optional apiBase). Errors are the common codes; rate_limited and upstream_unavailable are retryable.
 
-- Input: `model` string (required), `text` string (required)
-- Output: `usage` object, `vector` array (required)
-- Errors: `gemini_refused`, `gemini_rate_limited`, `gemini_overloaded`, `gemini_unreachable`
+- Input: `dimensions` integer, `inputs` array, `model` string (required), `text` string
+- Output: `usage` object (required), `vector` array (required), `vectors` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `rate_limited`, `upstream_unavailable`, `timeout`
 - Effects: `network`
 - Connections: `gemini`
 - Add: `blokctl node add gemini/embed@1`
-- Version: 0.1.0 (connector gemini)
+- Version: 0.2.0 (connector gemini)
 
 ## gemini/generate@1
 
-One Gemini generateContent call (POST {apiBase}/models/{model}:generateContent). Give a prompt, or contents in the API's shape for a conversation. The app names the model. With jsonSchema the answer is constrained to that schema (responseJsonSchema) and returned parsed as json. A reply cut by maxTokens (finishReason MAX_TOKENS) or stopped for safety is an answer, not an error; a prompt Gemini blocks outright is gemini_refused. The key comes from the gemini connection (apiKey, sent in the x-goog-api-key header; optional apiBase).
+One Gemini generateContent call (POST {apiBase}/models/{model}:generateContent); implements llm/chat@1. Give a prompt, messages ({role, content}, as llm/chat@1 takes them), or contents in the API's shape (contents wins, then messages, then prompt). The app names the model. With jsonSchema (or schema) the answer is constrained to that schema (responseJsonSchema) and returned parsed as json. A reply cut by maxTokens (finishReason MAX_TOKENS) or stopped for safety is an answer, not an error; a prompt Gemini blocks outright is provider_rejected. The key comes from the gemini connection (apiKey, sent in the x-goog-api-key header; optional apiBase). Errors are the common codes; rate_limited and upstream_unavailable are retryable.
 
-- Input: `contents` array, `jsonSchema` object, `maxTokens` integer, `model` string (required), `prompt` string, `systemInstruction` string
-- Output: `finishReason` string (required), `json` any, `text` string (required), `usage` object (required)
-- Errors: `gemini_refused`, `gemini_rate_limited`, `gemini_overloaded`, `gemini_unreachable`
+- Input: `contents` array, `jsonSchema` object, `maxTokens` integer, `messages` array, `model` string (required), `prompt` string, `schema` object, `system` string, `systemInstruction` string, `temperature` number
+- Output: `finishReason` string (required), `json` any, `stopReason` string (required), `text` string (required), `usage` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
 - Effects: `network`
 - Connections: `gemini`
 - Add: `blokctl node add gemini/generate@1`
-- Version: 0.1.0 (connector gemini)
+- Version: 0.2.0 (connector gemini)
 
 ## openai/chat@1
 
-One OpenAI Chat Completions call (POST {apiBase}/chat/completions), or the same call on any OpenAI-compatible provider through apiBase. The app names the model. With jsonSchema the answer is constrained to that schema (strict structured output) and returned parsed as json. A reply cut by maxTokens is an answer with finishReason length, not an error. The key comes from the openai connection (apiKey; optional apiBase and organization).
+One OpenAI Chat Completions call (POST {apiBase}/chat/completions), or the same call on any OpenAI-compatible provider through apiBase; implements llm/chat@1. The app names the model. system, when given, goes first as a system message. With jsonSchema (or schema) the answer is constrained to that schema (strict structured output) and returned parsed as json. A reply cut by maxTokens is an answer with finishReason (and stopReason) length, not an error. The key comes from the openai connection (apiKey; optional apiBase and organization). Errors are the common codes; rate_limited and upstream_unavailable are retryable.
 
-- Input: `jsonSchema` object, `maxTokens` integer, `messages` array (required), `model` string (required), `temperature` number
-- Output: `finishReason` string (required), `json` any, `refusal` string, `text` string (required), `usage` object (required)
-- Errors: `openai_refused`, `openai_rate_limited`, `openai_overloaded`, `openai_unreachable`
+- Input: `jsonSchema` object, `maxTokens` integer, `messages` array (required), `model` string (required), `schema` object, `system` string, `temperature` number
+- Output: `finishReason` string (required), `json` any, `refusal` string, `stopReason` string (required), `text` string (required), `usage` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
 - Effects: `network`
 - Connections: `openai`
 - Add: `blokctl node add openai/chat@1`
-- Version: 0.1.0 (connector openai)
+- Version: 0.2.0 (connector openai)
 
 ## openai/embed@1
 
-OpenAI Embeddings (POST {apiBase}/embeddings) for one text or a list, or the same call on an OpenAI-compatible provider through apiBase. The app names the model. Answers one vector per text, in the order given. The key comes from the openai connection (apiKey; optional apiBase and organization).
+OpenAI Embeddings (POST {apiBase}/embeddings) for one text or a list, or the same call on an OpenAI-compatible provider through apiBase; implements llm/embed@1. The app names the model. Give input (a text or a list) or inputs (a list); dimensions shortens the vectors on models that allow it. Answers one vector per text, in the order given. The key comes from the openai connection (apiKey; optional apiBase and organization). Errors are the common codes; rate_limited and upstream_unavailable are retryable.
 
-- Input: `input` ["string","array"] (required), `model` string (required)
+- Input: `dimensions` integer, `input` ["string","array"], `inputs` array, `model` string (required)
 - Output: `usage` object (required), `vectors` array (required)
-- Errors: `openai_refused`, `openai_rate_limited`, `openai_overloaded`, `openai_unreachable`
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
 - Effects: `network`
 - Connections: `openai`
 - Add: `blokctl node add openai/embed@1`
-- Version: 0.1.0 (connector openai)
+- Version: 0.2.0 (connector openai)
 
 ## discord/send-message@1
 
@@ -508,111 +508,111 @@ Checks a GitHub webhook delivery's X-Hub-Signature-256 (HMAC-SHA256 of the raw b
 
 ## asaas/create-charge@1
 
-Creates an Asaas charge (POST /v3/payments) by Pix, boleto or card token; value in reais (decimal, as Asaas takes it). Asaas takes no idempotency key: externalReference is ctx.stepKey when none is given, and a step that has started before first looks the charge up by it and answers the one it finds. When none is listed, a Pix or boleto charge is created; a card charge is never sent again (it may still be in flight) and the node fails with asaas_maybe_acted.
+Creates an Asaas charge (POST /v3/payments) by Pix, boleto or card token; value in reais (decimal, as Asaas takes it). Asaas takes no idempotency key: externalReference is ctx.stepKey when none is given, and a step that has started before first looks the charge up by it and answers the one it finds. When none is listed, a Pix or boleto charge is created; a card charge is never sent again (it may still be in flight) and the node fails with timeout. A declined card is provider_rejected. Errors are the common codes: rate_limited and upstream_unavailable (429, a 5xx, a request that never left) are retryable; timeout (no answer: it may have acted) is not, since Asaas takes no idempotency key.
 
 - Input: `billingType` string (required), `creditCardToken` string, `customer` string (required), `description` string, `dueDate` string (required), `externalReference` string, `remoteIp` string, `value` number (required)
-- Output: `bankSlipUrl` ["string","null"] (required), `billingType` string (required), `chargeId` string (required), `customer` string (required), `deleted` boolean (required), `description` ["string","null"] (required), `dueDate` string (required), `externalReference` ["string","null"] (required), `invoiceUrl` ["string","null"] (required), `netValue` ["number","null"] (required), `paid` boolean (required), `refundedValue` number (required), `status` string (required), `value` number (required)
-- Errors: `asaas_refused`, `asaas_unauthorized`, `asaas_not_found`, `asaas_rate_limited`, `asaas_unreachable`, `asaas_maybe_acted`
+- Output: `bankSlipUrl` ["string","null"] (required), `billingType` string (required), `chargeId` string (required), `customer` string (required), `deleted` boolean (required), `description` ["string","null"] (required), `dueDate` string (required), `externalReference` ["string","null"] (required), `id` string (required), `invoiceUrl` ["string","null"] (required), `netValue` ["number","null"] (required), `paid` boolean (required), `provider` string (required), `refundedValue` number (required), `status` string (required), `value` number (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
 - Effects: `asaas.charge`
 - Connections: `asaas`
 - Add: `blokctl node add asaas/create-charge@1`
-- Version: 0.1.0 (connector asaas)
+- Version: 0.2.0 (connector asaas)
 
 ## asaas/create-customer@1
 
-Creates an Asaas customer (POST /v3/customers). The API key comes from the asaas connection (field apiKey; optional apiBase, the sandbox or production). Asaas takes no idempotency key: externalReference is ctx.stepKey when none is given, and a step that has started before first looks the customer up by it, so a replay answers the one it made.
+Creates an Asaas customer (POST /v3/customers). The API key comes from the asaas connection (field apiKey; optional apiBase, the sandbox or production). Asaas takes no idempotency key: externalReference is ctx.stepKey when none is given, and a step that has started before first looks the customer up by it, so a replay answers the one it made. Errors are the common codes: rate_limited and upstream_unavailable (429, a 5xx, a request that never left) are retryable; timeout (no answer: it may have acted) is not, since Asaas takes no idempotency key.
 
 - Input: `cpfCnpj` string (required), `email` string, `externalReference` string, `mobilePhone` string, `name` string (required), `notificationDisabled` boolean
 - Output: `cpfCnpj` string (required), `customerId` string (required), `email` ["string","null"] (required), `externalReference` ["string","null"] (required), `name` string (required)
-- Errors: `asaas_refused`, `asaas_unauthorized`, `asaas_not_found`, `asaas_rate_limited`, `asaas_unreachable`, `asaas_maybe_acted`
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
 - Effects: `asaas.customer`
 - Connections: `asaas`
 - Add: `blokctl node add asaas/create-customer@1`
-- Version: 0.1.0 (connector asaas)
+- Version: 0.2.0 (connector asaas)
 
 ## asaas/get-charge@1
 
-Reads an Asaas charge by its id (GET /v3/payments/{id}) or by externalReference (the oldest charge carrying exactly it, every page read). Only reads: the way to settle an asaas_maybe_acted.
+Reads an Asaas charge by its id (chargeId, or id as payment/get@1 names it; GET /v3/payments/{id}) or by externalReference (the oldest charge carrying exactly it, every page read); implements payment/get@1. Only reads: the way to settle a timeout of create-charge or refund-charge. Errors are the common codes; rate_limited and upstream_unavailable are retryable.
 
-- Input: `chargeId` string, `externalReference` string
-- Output: `bankSlipUrl` ["string","null"] (required), `billingType` string (required), `chargeId` string (required), `customer` string (required), `deleted` boolean (required), `description` ["string","null"] (required), `dueDate` string (required), `externalReference` ["string","null"] (required), `invoiceUrl` ["string","null"] (required), `netValue` ["number","null"] (required), `paid` boolean (required), `refundedValue` number (required), `status` string (required), `value` number (required)
-- Errors: `asaas_refused`, `asaas_unauthorized`, `asaas_not_found`, `asaas_rate_limited`, `asaas_unreachable`
+- Input: `chargeId` string, `externalReference` string, `id` string
+- Output: `bankSlipUrl` ["string","null"] (required), `billingType` string (required), `chargeId` string (required), `customer` string (required), `deleted` boolean (required), `description` ["string","null"] (required), `dueDate` string (required), `externalReference` ["string","null"] (required), `id` string (required), `invoiceUrl` ["string","null"] (required), `netValue` ["number","null"] (required), `paid` boolean (required), `provider` string (required), `refundedValue` number (required), `status` string (required), `value` number (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`
 - Effects: none
 - Connections: `asaas`
 - Add: `blokctl node add asaas/get-charge@1`
-- Version: 0.1.0 (connector asaas)
+- Version: 0.2.0 (connector asaas)
 
 ## asaas/refund-charge@1
 
-Refunds a paid Asaas charge (POST /v3/payments/{id}/refund), all of what is left or value reais; answers the charge after it. Asaas takes no idempotency key: the refund's description is ctx.stepKey when none is given, and a step that has started before never sends again: it reads the charge and answers it when a refund carrying that description is there (Asaas keeps it on Pix refunds), else fails with asaas_maybe_acted.
+Refunds a paid Asaas charge (POST /v3/payments/{id}/refund), all of what is left or value reais (or amountCents); answers the charge after it; implements payment/refund@1. Asaas takes no idempotency key: the refund's description is ctx.stepKey when none is given, and a step that has started before never sends again: it reads the charge and answers it when a refund carrying that description is there (Asaas keeps it on Pix refunds), else fails with timeout. A charge that cannot be refunded is provider_rejected. Errors are the common codes: rate_limited and upstream_unavailable (429, a 5xx, a request that never left) are retryable; timeout (no answer: it may have acted) is not, since Asaas takes no idempotency key.
 
-- Input: `chargeId` string (required), `description` string, `value` number
-- Output: `bankSlipUrl` ["string","null"] (required), `billingType` string (required), `chargeId` string (required), `customer` string (required), `deleted` boolean (required), `description` ["string","null"] (required), `dueDate` string (required), `externalReference` ["string","null"] (required), `invoiceUrl` ["string","null"] (required), `netValue` ["number","null"] (required), `paid` boolean (required), `refundedValue` number (required), `status` string (required), `value` number (required)
-- Errors: `asaas_refused`, `asaas_unauthorized`, `asaas_not_found`, `asaas_rate_limited`, `asaas_unreachable`, `asaas_maybe_acted`
+- Input: `amountCents` integer, `chargeId` string, `description` string, `id` string, `value` number
+- Output: `bankSlipUrl` ["string","null"] (required), `billingType` string (required), `chargeId` string (required), `customer` string (required), `deleted` boolean (required), `description` ["string","null"] (required), `dueDate` string (required), `externalReference` ["string","null"] (required), `id` string (required), `invoiceUrl` ["string","null"] (required), `netValue` ["number","null"] (required), `paid` boolean (required), `provider` string (required), `refundedValue` number (required), `status` string (required), `value` number (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
 - Effects: `asaas.refund`
 - Connections: `asaas`
 - Add: `blokctl node add asaas/refund-charge@1`
-- Version: 0.1.0 (connector asaas)
+- Version: 0.2.0 (connector asaas)
 
 ## asaas/verify-webhook@1
 
-Compares an Asaas webhook's asaas-access-token header, in constant time, with the asaas connection's webhookToken. Changes nothing.
+Compares an Asaas webhook's asaas-access-token header, in constant time, with the asaas connection's webhookToken; implements payment/verify-webhook@1. Give token (the header), or the request's headers (the token read from them) and rawBody (answered parsed as event). A token that does not match is invalid_signature; a connection without webhookToken is unauthorized. Changes nothing.
 
-- Input: `token` ["string","null"] (required)
-- Output: `verified` boolean (required)
-- Errors: `asaas_bad_signature`
+- Input: `headers` object, `rawBody` string, `token` ["string","null"]
+- Output: `event` any (required), `valid` boolean (required), `verified` boolean (required)
+- Errors: `invalid_signature`, `unauthorized`
 - Effects: none
 - Connections: `asaas`
 - Add: `blokctl node add asaas/verify-webhook@1`
-- Version: 0.1.0 (connector asaas)
+- Version: 0.2.0 (connector asaas)
 
 ## stripe/create-customer@1
 
-Creates a Stripe customer (POST /v1/customers). The secret key comes from the stripe connection (field secretKey; optional apiBase). ctx.stepKey goes as the Idempotency-Key header, so a retried or replayed step answers the customer the first start created and Stripe keeps one.
+Creates a Stripe customer (POST /v1/customers). The secret key comes from the stripe connection (field secretKey; optional apiBase). ctx.stepKey goes as the Idempotency-Key header, so a retried or replayed step answers the customer the first start created and Stripe keeps one. Errors are the common codes; rate_limited, upstream_unavailable and timeout (Stripe may have acted) are retryable, since the same key replays the first answer.
 
 - Input: `description` string, `email` string, `metadata` object, `name` string, `phone` string
 - Output: `created` integer (required), `customerId` string (required), `email` ["string","null"] (required), `name` ["string","null"] (required)
-- Errors: `stripe_refused`, `stripe_unauthorized`, `stripe_not_found`, `stripe_rate_limited`, `stripe_unreachable`, `stripe_maybe_acted`
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
 - Effects: `stripe.customer`
 - Connections: `stripe`
 - Add: `blokctl node add stripe/create-customer@1`
-- Version: 0.1.0 (connector stripe)
+- Version: 0.2.0 (connector stripe)
 
 ## stripe/create-payment-intent@1
 
-Creates a Stripe PaymentIntent (POST /v1/payment_intents): amount in the currency's minor units (cents), automatic payment methods on unless turned off. The browser confirms it with clientSecret. ctx.stepKey goes as the Idempotency-Key header, so a retried or replayed step answers the same PaymentIntent and never makes a second one.
+Creates a Stripe PaymentIntent (POST /v1/payment_intents): amount in the currency's minor units (cents), automatic payment methods on unless turned off. The browser confirms it with clientSecret. ctx.stepKey goes as the Idempotency-Key header, so a retried or replayed step answers the same PaymentIntent and never makes a second one. Errors are the common codes; rate_limited, upstream_unavailable and timeout (Stripe may have acted) are retryable, since the same key replays the first answer.
 
 - Input: `amount` integer (required), `automaticPaymentMethods` boolean, `currency` string (required), `customer` string, `description` string, `metadata` object
 - Output: `amount` integer (required), `clientSecret` string (required), `currency` string (required), `customer` ["string","null"] (required), `paymentIntentId` string (required), `status` string (required)
-- Errors: `stripe_refused`, `stripe_unauthorized`, `stripe_not_found`, `stripe_rate_limited`, `stripe_unreachable`, `stripe_maybe_acted`
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
 - Effects: `stripe.payment_intent`
 - Connections: `stripe`
 - Add: `blokctl node add stripe/create-payment-intent@1`
-- Version: 0.1.0 (connector stripe)
+- Version: 0.2.0 (connector stripe)
 
 ## stripe/refund@1
 
-Refunds a Stripe payment (POST /v1/refunds) by PaymentIntent or charge; amount in minor units, the whole rest when absent. ctx.stepKey goes as the Idempotency-Key header, so a retried or replayed step answers the same refund and never refunds twice.
+Refunds a Stripe payment (POST /v1/refunds) by PaymentIntent or charge (or id, a pi_... or ch_...); implements payment/refund@1. amount (or amountCents) in minor units, the whole rest when absent. ctx.stepKey goes as the Idempotency-Key header, so a retried or replayed step answers the same refund and never refunds twice. Errors are the common codes; rate_limited, upstream_unavailable and timeout (Stripe may have acted) are retryable, since the same key replays the first answer.
 
-- Input: `amount` integer, `charge` string, `metadata` object, `paymentIntent` string, `reason` string
-- Output: `amount` integer (required), `charge` ["string","null"] (required), `currency` string (required), `paymentIntent` ["string","null"] (required), `refundId` string (required), `status` string (required)
-- Errors: `stripe_refused`, `stripe_unauthorized`, `stripe_not_found`, `stripe_rate_limited`, `stripe_unreachable`, `stripe_maybe_acted`
+- Input: `amount` integer, `amountCents` integer, `charge` string, `id` string, `metadata` object, `paymentIntent` string, `reason` string
+- Output: `amount` integer (required), `charge` ["string","null"] (required), `currency` string (required), `id` string (required), `paymentIntent` ["string","null"] (required), `provider` string (required), `refundId` string (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
 - Effects: `stripe.refund`
 - Connections: `stripe`
 - Add: `blokctl node add stripe/refund@1`
-- Version: 0.1.0 (connector stripe)
+- Version: 0.2.0 (connector stripe)
 
 ## stripe/verify-webhook@1
 
-Checks a Stripe webhook's Stripe-Signature header against the stripe connection's webhookSecret: the timestamp within toleranceSeconds (300 by default) and an HMAC-SHA256 v1 signature of `<t>.<payload>`, compared in constant time. payload is the request body exactly as it arrived. Answers the event's id, type and object id; changes nothing.
+Checks a Stripe webhook's Stripe-Signature header against the stripe connection's webhookSecret: the timestamp within toleranceSeconds (300 by default) and an HMAC-SHA256 v1 signature of `<t>.<payload>`, compared in constant time; implements payment/verify-webhook@1. Give payload (the request body exactly as it arrived) and signature (the header), or the request's headers and rawBody. Answers valid, the parsed event, and its id, type and object id; a signature that does not verify is invalid_signature. Changes nothing.
 
-- Input: `payload` string (required), `signature` ["string","null"] (required), `toleranceSeconds` integer
-- Output: `created` ["integer","null"] (required), `eventId` ["string","null"] (required), `livemode` ["boolean","null"] (required), `objectId` ["string","null"] (required), `type` ["string","null"] (required), `verified` boolean (required)
-- Errors: `stripe_bad_signature`
+- Input: `headers` object, `payload` string, `rawBody` string, `signature` ["string","null"], `toleranceSeconds` integer
+- Output: `created` ["integer","null"] (required), `event` any (required), `eventId` ["string","null"] (required), `livemode` ["boolean","null"] (required), `objectId` ["string","null"] (required), `type` ["string","null"] (required), `valid` boolean (required), `verified` boolean (required)
+- Errors: `invalid_signature`, `unauthorized`
 - Effects: none
 - Connections: `stripe`
 - Add: `blokctl node add stripe/verify-webhook@1`
-- Version: 0.1.0 (connector stripe)
+- Version: 0.2.0 (connector stripe)
 
 ## airtable/create-records@1
 
@@ -760,48 +760,48 @@ Sets property values of a Notion page, or archives and restores it (PATCH /v1/pa
 
 ## s3/delete-object@1
 
-Deletes an object from the s3 connection's bucket. Deleting a key that is not there succeeds too (S3 answers the same), so a replayed step is harmless.
+Deletes an object from the s3 connection's bucket; implements storage/delete@1. Deleting a key that is not there succeeds too (S3 answers the same), so a replayed step is harmless; deleted: true says the key holds nothing now. Errors are the common codes: a wrong key or secret is unauthorized, AccessDenied forbidden, a missing bucket not_found, SlowDown rate_limited, a 5xx or no answer upstream_unavailable (those two retryable).
 
 - Input: `key` string (required)
-- Output: `key` string (required)
-- Errors: `s3_refused`, `s3_rate_limited`, `s3_unreachable`
+- Output: `deleted` boolean (required), `key` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `rate_limited`, `upstream_unavailable`
 - Effects: `s3.delete`
 - Connections: `s3`
 - Add: `blokctl node add s3/delete-object@1`
-- Version: 0.1.0 (connector s3)
+- Version: 0.2.0 (connector s3)
 
 ## s3/get-object@1
 
-Reads an object from the s3 connection's bucket, as text or base64. A missing key fails with s3_not_found. The whole object is read into memory: for large files hand out an s3/presign@1 link instead.
+Reads an object from the s3 connection's bucket; implements storage/get@1. Answers contentBase64 always, and text or base64 as `as` asks. A missing key fails with not_found. The whole object is read into memory: for large files hand out an s3/presign@1 link instead. Errors are the common codes: a wrong key or secret is unauthorized, AccessDenied forbidden, a missing bucket not_found, SlowDown rate_limited, a 5xx or no answer upstream_unavailable (those two retryable).
 
 - Input: `as` string, `key` string (required)
-- Output: `base64` string, `key` string (required), `size` integer (required), `text` string
-- Errors: `s3_not_found`, `s3_refused`, `s3_rate_limited`, `s3_unreachable`
+- Output: `base64` string, `contentBase64` string (required), `key` string (required), `size` integer (required), `text` string
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `rate_limited`, `upstream_unavailable`
 - Effects: none
 - Connections: `s3`
 - Add: `blokctl node add s3/get-object@1`
-- Version: 0.1.0 (connector s3)
+- Version: 0.2.0 (connector s3)
 
 ## s3/presign@1
 
-Signs a time-limited URL to GET (download) or PUT (upload) one object of the s3 connection's bucket, so a browser talks to the store directly. Signed locally: it calls no service and changes nothing.
+Signs a time-limited URL to GET (download) or PUT (upload) one object of the s3 connection's bucket, so a browser talks to the store directly; implements storage/presign@1. With contentType a PUT URL must be used with that Content-Type. Signed locally: it calls no service and changes nothing. A connection without its keys is unauthorized, without its bucket invalid_input.
 
-- Input: `expiresIn` integer, `key` string (required), `method` string
+- Input: `contentType` string, `expiresIn` integer, `key` string (required), `method` string
 - Output: `expiresAt` string (required), `method` string (required), `url` string (required)
-- Errors: none
+- Errors: `invalid_input`, `unauthorized`
 - Effects: none
 - Connections: `s3`
 - Add: `blokctl node add s3/presign@1`
-- Version: 0.1.0 (connector s3)
+- Version: 0.2.0 (connector s3)
 
 ## s3/put-object@1
 
-Writes an object to the s3 connection's bucket (AWS S3, R2, MinIO or any S3-compatible store), from text or base64 (give one). Writing the same bytes to the same key again leaves the same object, so a replayed step needs no idempotency key.
+Writes an object to the s3 connection's bucket (AWS S3, R2, MinIO or any S3-compatible store), from text or body (UTF-8) or base64 or contentBase64 (give one); implements storage/put@1. Writing the same bytes to the same key again leaves the same object, so a replayed step needs no idempotency key. Errors are the common codes: a wrong key or secret is unauthorized, AccessDenied forbidden, a missing bucket not_found, SlowDown rate_limited, a 5xx or no answer upstream_unavailable (those two retryable).
 
-- Input: `base64` string, `contentType` string, `key` string (required), `text` string
+- Input: `base64` string, `body` string, `contentBase64` string, `contentType` string, `key` string (required), `text` string
 - Output: `key` string (required), `size` integer (required)
-- Errors: `s3_refused`, `s3_rate_limited`, `s3_unreachable`
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `rate_limited`, `upstream_unavailable`
 - Effects: `s3.write`
 - Connections: `s3`
 - Add: `blokctl node add s3/put-object@1`
-- Version: 0.1.0 (connector s3)
+- Version: 0.2.0 (connector s3)

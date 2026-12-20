@@ -10,7 +10,18 @@
       "status": 200,
       "auth": { "mode": "required" },
       "rateLimit": { "limit": 10, "per": "1m", "by": "subject" },
-      "errors": { "gemini_refused": 422, "gemini_rate_limited": 429, "gemini_overloaded": 503, "gemini_unreachable": 502 }
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 422,
+        "conflict": 409,
+        "quota_exceeded": 503,
+        "rate_limited": 429,
+        "upstream_unavailable": 503,
+        "timeout": 504,
+        "provider_rejected": 422
+      }
     }
   },
   "steps": [

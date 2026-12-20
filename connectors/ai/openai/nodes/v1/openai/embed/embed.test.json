@@ -1,0 +1,22 @@
+{
+  "node": "openai/embed@1",
+  "connections": { "openai": { "apiKey": "fake-openai-key", "apiBase": "http://127.0.0.1:9/v1" } },
+  "cases": [
+    {
+      "name": "neither input nor inputs: invalid_input, nothing sent",
+      "input": { "model": "text-embedding-fake" },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "no apiKey on the connection: unauthorized",
+      "input": { "model": "text-embedding-fake", "inputs": ["a"] },
+      "connections": { "openai": { "apiBase": "http://127.0.0.1:9/v1" } },
+      "expect": { "error": "unauthorized" }
+    },
+    {
+      "name": "the API is down: upstream_unavailable",
+      "input": { "model": "text-embedding-fake", "input": "hello" },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

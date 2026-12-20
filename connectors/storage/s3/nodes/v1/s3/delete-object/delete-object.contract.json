@@ -1,24 +1,58 @@
 {
   "id": "s3/delete-object@1",
-  "description": "Deletes an object from the s3 connection's bucket. Deleting a key that is not there succeeds too (S3 answers the same), so a replayed step is harmless.",
+  "description": "Deletes an object from the s3 connection's bucket; implements storage/delete@1. Deleting a key that is not there succeeds too (S3 answers the same), so a replayed step is harmless; deleted: true says the key holds nothing now. Errors are the common codes: a wrong key or secret is unauthorized, AccessDenied forbidden, a missing bucket not_found, SlowDown rate_limited, a 5xx or no answer upstream_unavailable (those two retryable).",
+  "implements": "storage/delete@1",
   "input": {
     "type": "object",
     "properties": {
-      "key": { "type": "string", "minLength": 1, "maxLength": 1024 }
+      "key": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1024
+      }
     },
-    "required": ["key"],
+    "required": [
+      "key"
+    ],
     "additionalProperties": false
   },
   "output": {
     "type": "object",
     "properties": {
-      "key": { "type": "string" }
+      "key": {
+        "type": "string"
+      },
+      "deleted": {
+        "type": "boolean",
+        "const": true,
+        "description": "The key holds nothing now (S3 does not say whether it held something)."
+      }
     },
-    "required": ["key"],
+    "required": [
+      "key",
+      "deleted"
+    ],
     "additionalProperties": false
   },
-  "errors": ["s3_refused", "s3_rate_limited", "s3_unreachable"],
-  "retryable": ["s3_rate_limited", "s3_unreachable"],
-  "effects": ["s3.delete"],
-  "connections": { "s3": { "provider": "s3" } }
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "s3.delete"
+  ],
+  "connections": {
+    "s3": {
+      "provider": "s3"
+    }
+  }
 }

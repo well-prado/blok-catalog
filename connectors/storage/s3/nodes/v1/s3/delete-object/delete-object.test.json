@@ -1,0 +1,19 @@
+{
+  "node": "s3/delete-object@1",
+  "connections": {
+    "s3": { "accessKeyId": "fake-access-key", "secretAccessKey": "fake-secret-access-key", "bucket": "blok-fake", "region": "us-east-1", "endpoint": "http://127.0.0.1:9" }
+  },
+  "cases": [
+    {
+      "name": "a connection without its access key: unauthorized",
+      "input": { "key": "notes/a.txt" },
+      "connections": { "s3": { "secretAccessKey": "fake-secret-access-key", "bucket": "blok-fake", "endpoint": "http://127.0.0.1:9" } },
+      "expect": { "error": "unauthorized" }
+    },
+    {
+      "name": "the store is down: upstream_unavailable",
+      "input": { "key": "notes/a.txt" },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "node": "stripe/create-customer@1",
+  "connections": {
+    "stripe": {
+      "secretKey": "sk_test_fake",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "no secretKey on the connection: unauthorized, nothing sent",
+      "input": {
+        "email": "ana@example.com"
+      },
+      "connections": {
+        "stripe": {
+          "apiBase": "http://127.0.0.1:9"
+        }
+      },
+      "expect": {
+        "error": "unauthorized"
+      }
+    },
+    {
+      "name": "Stripe is down (nothing sent): upstream_unavailable",
+      "input": {
+        "email": "ana@example.com"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

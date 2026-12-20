@@ -1,0 +1,22 @@
+{
+  "node": "gemini/generate@1",
+  "connections": { "gemini": { "apiKey": "fake-gemini-key", "apiBase": "http://127.0.0.1:9/v1beta" } },
+  "cases": [
+    {
+      "name": "neither prompt, messages nor contents: invalid_input, nothing sent",
+      "input": { "model": "gemini-3.8-flash" },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "no apiKey on the connection: unauthorized",
+      "input": { "model": "gemini-3.8-flash", "prompt": "hi" },
+      "connections": { "gemini": { "apiBase": "http://127.0.0.1:9/v1beta" } },
+      "expect": { "error": "unauthorized" }
+    },
+    {
+      "name": "the API is down: upstream_unavailable",
+      "input": { "model": "gemini-3.8-flash", "messages": [{ "role": "user", "content": "hi" }] },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

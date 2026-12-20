@@ -1,28 +1,76 @@
 {
   "id": "s3/get-object@1",
-  "description": "Reads an object from the s3 connection's bucket, as text or base64. A missing key fails with s3_not_found. The whole object is read into memory: for large files hand out an s3/presign@1 link instead.",
+  "description": "Reads an object from the s3 connection's bucket; implements storage/get@1. Answers contentBase64 always, and text or base64 as `as` asks. A missing key fails with not_found. The whole object is read into memory: for large files hand out an s3/presign@1 link instead. Errors are the common codes: a wrong key or secret is unauthorized, AccessDenied forbidden, a missing bucket not_found, SlowDown rate_limited, a 5xx or no answer upstream_unavailable (those two retryable).",
+  "implements": "storage/get@1",
   "input": {
     "type": "object",
     "properties": {
-      "key": { "type": "string", "minLength": 1, "maxLength": 1024 },
-      "as": { "type": "string", "enum": ["text", "base64"], "default": "text", "description": "text decodes the bytes as UTF-8; base64 keeps binary objects intact." }
+      "key": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1024
+      },
+      "as": {
+        "type": "string",
+        "enum": [
+          "text",
+          "base64"
+        ],
+        "default": "text",
+        "description": "text decodes the bytes as UTF-8; base64 keeps binary objects intact."
+      }
     },
-    "required": ["key"],
+    "required": [
+      "key"
+    ],
     "additionalProperties": false
   },
   "output": {
     "type": "object",
     "properties": {
-      "key": { "type": "string" },
-      "size": { "type": "integer" },
-      "text": { "type": "string", "description": "The body, when as is text." },
-      "base64": { "type": "string", "description": "The body, when as is base64." }
+      "key": {
+        "type": "string"
+      },
+      "size": {
+        "type": "integer"
+      },
+      "contentBase64": {
+        "type": "string",
+        "description": "The body as base64, whatever `as` says."
+      },
+      "text": {
+        "type": "string",
+        "description": "The body, when as is text."
+      },
+      "base64": {
+        "type": "string",
+        "description": "The body, when as is base64."
+      }
     },
-    "required": ["key", "size"],
+    "required": [
+      "key",
+      "size",
+      "contentBase64"
+    ],
     "additionalProperties": false
   },
-  "errors": ["s3_not_found", "s3_refused", "s3_rate_limited", "s3_unreachable"],
-  "retryable": ["s3_rate_limited", "s3_unreachable"],
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
   "effects": [],
-  "connections": { "s3": { "provider": "s3" } }
+  "connections": {
+    "s3": {
+      "provider": "s3"
+    }
+  }
 }

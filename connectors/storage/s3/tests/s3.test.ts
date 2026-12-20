@@ -31,11 +31,12 @@ const ctx = (over: Record<string, unknown> = {}) => ({
   connections: { s3: conn(over) },
 });
 
-// The thrown error, checked for a code its contract declares and for never carrying the secret.
-async function failure(p: Promise<unknown>, contract: { errors: string[] }) {
+// The thrown error, checked for a code its contract declares, retryable as it says, and never carrying the secret.
+async function failure(p: Promise<unknown>, contract: { errors: string[]; retryable?: string[] }) {
   const e: any = await p.then(() => null, (e) => e);
   expect(e).toBeInstanceOf(Error);
   expect(contract.errors).toContain(e.code);
+  expect(e.retryable).toBe((contract.retryable ?? []).includes(e.code));
   expect(String(e.message)).not.toContain(FAKE_SECRET);
   return e as Error & { code: string };
 }
@@ -63,39 +64,59 @@ test("put-object writes base64 as its bytes", async () => {
   expect(fake.objects.get("b.bin")?.body).toBe("raw bytes");
 });
 
-test("put-object with neither text nor base64 sends nothing", async () => {
-  const e: any = await putObject({ key: "x" }, ctx()).catch((e) => e);
-  expect(e).toBeInstanceOf(Error);
-  expect(e.code).toBeUndefined(); // a workflow bug, not a business error
+test("put-object with no body: invalid_input, nothing sent", async () => {
+  const e = await failure(putObject({ key: "x" }, ctx()), putContract);
+  expect(e.code).toBe("invalid_input");
   expect(fake.requests).toHaveLength(0);
 });
 
 test("get-object reads text, or base64", async () => {
   await putObject({ key: "a.txt", text: "olá" }, ctx());
   const asText = await getObject({ key: "a.txt" }, ctx());
-  expect(asText).toEqual({ key: "a.txt", size: 4, text: "olá" });
+  expect(asText).toEqual({ key: "a.txt", size: 4, contentBase64: Buffer.from("olá").toString("base64"), text: "olá" });
   fitsContract(asText, getContract);
   expect(await getObject({ key: "a.txt", as: "base64" }, ctx())).toEqual({
     key: "a.txt",
     size: 4,
+    contentBase64: Buffer.from("olá").toString("base64"),
     base64: Buffer.from("olá").toString("base64"),
   });
 });
 
-test("get-object of a missing key: s3_not_found", async () => {
+test("get-object of a missing key: not_found", async () => {
   const e = await failure(getObject({ key: "nope.txt" }, ctx()), getContract);
-  expect(e.code).toBe("s3_not_found");
+  expect(e.code).toBe("not_found");
   expect(e.message).toContain("nope.txt");
 });
 
 test("delete-object deletes, and deleting again succeeds", async () => {
   await putObject({ key: "a.txt", text: "x" }, ctx());
   const out = await deleteObject({ key: "a.txt" }, ctx());
-  expect(out).toEqual({ key: "a.txt" });
+  expect(out).toEqual({ key: "a.txt", deleted: true });
   fitsContract(out, deleteContract);
   expect(fake.objects.has("a.txt")).toBe(false);
-  expect(await deleteObject({ key: "a.txt" }, ctx())).toEqual({ key: "a.txt" });
+  expect(await deleteObject({ key: "a.txt" }, ctx())).toEqual({ key: "a.txt", deleted: true });
   expect(fake.requestsTo(`/${FAKE_BUCKET}/a.txt`, "DELETE")).toHaveLength(2);
+});
+
+test("storage/put@1 names: body as text, contentBase64 as base64", async () => {
+  expect(await putObject({ key: "c.txt", body: "hi there" }, ctx())).toEqual({ key: "c.txt", size: 8 });
+  expect(fake.objects.get("c.txt")?.body).toBe("hi there");
+  expect(await putObject({ key: "d.bin", contentBase64: Buffer.from("bytes").toString("base64") }, ctx())).toEqual({ key: "d.bin", size: 5 });
+  expect(fake.objects.get("d.bin")?.body).toBe("bytes");
+});
+
+test("an apiBase on the connection works as the endpoint", async () => {
+  const c = ctx({ endpoint: undefined, apiBase: fake.url });
+  expect(await putObject({ key: "e.txt", text: "x" }, c)).toEqual({ key: "e.txt", size: 1 });
+  expect(fake.requestsTo(`/${FAKE_BUCKET}/e.txt`, "PUT")).toHaveLength(1);
+});
+
+test("presign with contentType signs it into a PUT URL", async () => {
+  const out = await presign({ key: "a.txt", method: "PUT", contentType: "image/png" }, ctx());
+  const signed = new URL(out.url).searchParams.get("X-Amz-SignedHeaders") ?? "";
+  expect(out.url.toLowerCase()).toContain("content-type");
+  expect(signed.length).toBeGreaterThan(0);
 });
 
 test("presign signs a GET or PUT URL locally, with its expiry, and calls nothing", async () => {
@@ -115,45 +136,44 @@ test("presign signs a GET or PUT URL locally, with its expiry, and calls nothing
   expect(fake.requests).toHaveLength(0);
 });
 
-test("a connection without its secret: a configuration error, nothing sent", async () => {
-  const e: any = await getObject({ key: "a" }, ctx({ secretAccessKey: undefined })).catch((e) => e);
-  expect(e).toBeInstanceOf(Error);
-  expect(e.code).toBeUndefined();
+test("a connection without its secret: unauthorized, without its bucket: invalid_input, nothing sent", async () => {
+  expect((await failure(getObject({ key: "a" }, ctx({ secretAccessKey: undefined })), getContract)).code).toBe("unauthorized");
+  expect((await failure(getObject({ key: "a" }, ctx({ bucket: undefined })), getContract)).code).toBe("invalid_input");
   expect(fake.requests).toHaveLength(0);
 });
 
 describe("errors", () => {
-  test("a wrong access key: s3_refused, in S3's words", async () => {
+  test("a wrong access key: unauthorized, in S3's words", async () => {
     const e = await failure(putObject({ key: "a", text: "x" }, ctx({ accessKeyId: "someone-else" })), putContract);
-    expect(e.code).toBe("s3_refused");
+    expect(e.code).toBe("unauthorized");
     expect(e.message).toContain("InvalidAccessKeyId");
   });
 
-  test("a bucket that is not there: s3_refused", async () => {
+  test("a bucket that is not there: not_found", async () => {
     const e = await failure(getObject({ key: "a" }, ctx({ bucket: "missing-bucket" })), getContract);
-    expect(e).toMatchObject({ code: "s3_refused" });
+    expect(e).toMatchObject({ code: "not_found" });
     expect(e.message).toContain("NoSuchBucket");
   });
 
-  test("503 SlowDown: s3_rate_limited, on every node that calls S3", async () => {
-    expect((await failure(putObject({ key: SLOW_KEY, text: "x" }, ctx()), putContract)).code).toBe("s3_rate_limited");
-    expect((await failure(getObject({ key: SLOW_KEY }, ctx()), getContract)).code).toBe("s3_rate_limited");
-    expect((await failure(deleteObject({ key: SLOW_KEY }, ctx()), deleteContract)).code).toBe("s3_rate_limited");
+  test("503 SlowDown: rate_limited, on every node that calls S3", async () => {
+    expect((await failure(putObject({ key: SLOW_KEY, text: "x" }, ctx()), putContract)).code).toBe("rate_limited");
+    expect((await failure(getObject({ key: SLOW_KEY }, ctx()), getContract)).code).toBe("rate_limited");
+    expect((await failure(deleteObject({ key: SLOW_KEY }, ctx()), deleteContract)).code).toBe("rate_limited");
   });
 
-  test("a 5xx without an S3 error body: s3_unreachable", async () => {
+  test("a 5xx without an S3 error body: upstream_unavailable", async () => {
     fake.script({ path: "/*/a.txt", status: 500 });
-    expect((await failure(getObject({ key: "a.txt" }, ctx()), getContract)).code).toBe("s3_unreachable");
+    expect((await failure(getObject({ key: "a.txt" }, ctx()), getContract)).code).toBe("upstream_unavailable");
   });
 
-  test("a dropped connection: s3_unreachable", async () => {
+  test("a dropped connection: upstream_unavailable", async () => {
     // times 2: Bun's fetch resends once when a reused keep-alive connection drops.
     fake.script({ path: "/*/a.txt", drop: true, times: 2 });
-    expect((await failure(putObject({ key: "a.txt", text: "x" }, ctx()), putContract)).code).toBe("s3_unreachable");
+    expect((await failure(putObject({ key: "a.txt", text: "x" }, ctx()), putContract)).code).toBe("upstream_unavailable");
   });
 
-  test("nothing listening: s3_unreachable", async () => {
+  test("nothing listening: upstream_unavailable", async () => {
     const e = await failure(deleteObject({ key: "a" }, ctx({ endpoint: "http://127.0.0.1:1" })), deleteContract);
-    expect(e.code).toBe("s3_unreachable");
+    expect(e.code).toBe("upstream_unavailable");
   });
 });

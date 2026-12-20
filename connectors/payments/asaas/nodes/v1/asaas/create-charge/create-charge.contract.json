@@ -1,47 +1,183 @@
 {
   "id": "asaas/create-charge@1",
-  "description": "Creates an Asaas charge (POST /v3/payments) by Pix, boleto or card token; value in reais (decimal, as Asaas takes it). Asaas takes no idempotency key: externalReference is ctx.stepKey when none is given, and a step that has started before first looks the charge up by it and answers the one it finds. When none is listed, a Pix or boleto charge is created; a card charge is never sent again (it may still be in flight) and the node fails with asaas_maybe_acted.",
+  "description": "Creates an Asaas charge (POST /v3/payments) by Pix, boleto or card token; value in reais (decimal, as Asaas takes it). Asaas takes no idempotency key: externalReference is ctx.stepKey when none is given, and a step that has started before first looks the charge up by it and answers the one it finds. When none is listed, a Pix or boleto charge is created; a card charge is never sent again (it may still be in flight) and the node fails with timeout. A declined card is provider_rejected. Errors are the common codes: rate_limited and upstream_unavailable (429, a 5xx, a request that never left) are retryable; timeout (no answer: it may have acted) is not, since Asaas takes no idempotency key.",
   "input": {
     "type": "object",
     "properties": {
-      "customer": { "type": "string", "description": "An Asaas customer id (cus_...)." },
-      "billingType": { "type": "string", "enum": ["PIX", "BOLETO", "CREDIT_CARD"] },
-      "value": { "type": "number", "exclusiveMinimum": 0, "description": "Reais, decimal: 49.9 is R$ 49,90 (Asaas charges at least R$ 5,00)." },
-      "dueDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "description": "YYYY-MM-DD, Brasília time; not before today." },
-      "description": { "type": "string" },
-      "externalReference": { "type": "string", "description": "Your id for this charge; ctx.stepKey when absent." },
-      "creditCardToken": { "type": "string", "description": "CREDIT_CARD only: a token from Asaas's tokenization." },
-      "remoteIp": { "type": "string", "description": "CREDIT_CARD only: the buyer's IP address." }
+      "customer": {
+        "type": "string",
+        "description": "An Asaas customer id (cus_...)."
+      },
+      "billingType": {
+        "type": "string",
+        "enum": [
+          "PIX",
+          "BOLETO",
+          "CREDIT_CARD"
+        ]
+      },
+      "value": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "description": "Reais, decimal: 49.9 is R$ 49,90 (Asaas charges at least R$ 5,00)."
+      },
+      "dueDate": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+        "description": "YYYY-MM-DD, Brasília time; not before today."
+      },
+      "description": {
+        "type": "string"
+      },
+      "externalReference": {
+        "type": "string",
+        "description": "Your id for this charge; ctx.stepKey when absent."
+      },
+      "creditCardToken": {
+        "type": "string",
+        "description": "CREDIT_CARD only: a token from Asaas's tokenization."
+      },
+      "remoteIp": {
+        "type": "string",
+        "description": "CREDIT_CARD only: the buyer's IP address."
+      }
     },
-    "required": ["customer", "billingType", "value", "dueDate"],
-    "if": { "properties": { "billingType": { "const": "CREDIT_CARD" } } },
-    "then": { "required": ["creditCardToken", "remoteIp"] },
+    "required": [
+      "customer",
+      "billingType",
+      "value",
+      "dueDate"
+    ],
+    "if": {
+      "properties": {
+        "billingType": {
+          "const": "CREDIT_CARD"
+        }
+      }
+    },
+    "then": {
+      "required": [
+        "creditCardToken",
+        "remoteIp"
+      ]
+    },
     "additionalProperties": false
   },
   "output": {
     "type": "object",
     "properties": {
-      "chargeId": { "type": "string" },
-      "customer": { "type": "string" },
-      "billingType": { "type": "string" },
-      "status": { "type": "string", "description": "Asaas status: PENDING, CONFIRMED, RECEIVED, OVERDUE, REFUNDED, REFUND_REQUESTED, ..." },
-      "value": { "type": "number", "description": "Reais, decimal (49.9 is R$ 49,90)." },
-      "netValue": { "type": ["number", "null"] },
-      "dueDate": { "type": "string" },
-      "externalReference": { "type": ["string", "null"] },
-      "description": { "type": ["string", "null"] },
-      "invoiceUrl": { "type": ["string", "null"] },
-      "bankSlipUrl": { "type": ["string", "null"] },
-      "paid": { "type": "boolean", "description": "Confirmed or received (read from its dates)." },
-      "deleted": { "type": "boolean" },
-      "refundedValue": { "type": "number", "description": "Reais refunded so far (its refunds not CANCELLED)." }
+      "id": {
+        "type": "string",
+        "description": "The charge's id (pay_...), as the payment/* interfaces name it."
+      },
+      "chargeId": {
+        "type": "string"
+      },
+      "provider": {
+        "type": "string",
+        "const": "asaas"
+      },
+      "customer": {
+        "type": "string"
+      },
+      "billingType": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "description": "Asaas status: PENDING, CONFIRMED, RECEIVED, OVERDUE, REFUNDED, REFUND_REQUESTED, ..."
+      },
+      "value": {
+        "type": "number",
+        "description": "Reais, decimal (49.9 is R$ 49,90)."
+      },
+      "netValue": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "dueDate": {
+        "type": "string"
+      },
+      "externalReference": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "description": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "invoiceUrl": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "bankSlipUrl": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "paid": {
+        "type": "boolean",
+        "description": "Confirmed or received (read from its dates)."
+      },
+      "deleted": {
+        "type": "boolean"
+      },
+      "refundedValue": {
+        "type": "number",
+        "description": "Reais refunded so far (its refunds not CANCELLED)."
+      }
     },
-    "required": ["chargeId", "customer", "billingType", "status", "value", "netValue", "dueDate", "externalReference", "description", "invoiceUrl", "bankSlipUrl", "paid", "deleted", "refundedValue"],
+    "required": [
+      "id",
+      "chargeId",
+      "provider",
+      "customer",
+      "billingType",
+      "status",
+      "value",
+      "netValue",
+      "dueDate",
+      "externalReference",
+      "description",
+      "invoiceUrl",
+      "bankSlipUrl",
+      "paid",
+      "deleted",
+      "refundedValue"
+    ],
     "additionalProperties": false
   },
-  "errors": ["asaas_refused", "asaas_unauthorized", "asaas_not_found", "asaas_rate_limited", "asaas_unreachable", "asaas_maybe_acted"],
-  "retryable": ["asaas_rate_limited", "asaas_unreachable", "asaas_maybe_acted"],
-  "effects": ["asaas.charge"],
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "asaas.charge"
+  ],
   "timeoutMs": 75000,
-  "connections": { "asaas": { "provider": "asaas" } }
+  "connections": {
+    "asaas": {
+      "provider": "asaas"
+    }
+  }
 }

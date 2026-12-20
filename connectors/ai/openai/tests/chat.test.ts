@@ -13,12 +13,12 @@ const conn = (over: Record<string, unknown> = {}) => ({ openai: { apiKey: FAKE_K
 const ctx = (over: Record<string, unknown> = {}) => ({ runId: "run_1", stepKey: "run_1:ask", attempt: 1, stepStarts: 1, connections: conn(), ...over });
 const ask = (text: string) => [{ role: "user", content: text }];
 
-// The thrown error: a declared code, retryable unless refused, never carrying the key.
+// The thrown error: a declared code, retryable as the contract says, never carrying the key.
 async function failure(p: Promise<unknown>) {
   const e: any = await p.then(() => null, (e) => e);
   expect(e).toBeInstanceOf(Error);
   expect(contract.errors).toContain(e.code);
-  expect(e.retryable).toBe(e.code !== "openai_refused");
+  expect(e.retryable).toBe(contract.retryable.includes(e.code));
   expect(String(e.message)).not.toContain(FAKE_KEY);
   return e as Error & { code: string };
 }
@@ -32,7 +32,7 @@ function fitsContract(out: object) {
 test("sends one chat completion with the key in the header and answers text, finish reason and usage", async () => {
   const messages = [{ role: "system", content: "be brief" }, ...ask("hello there")];
   const out = await execute({ model: MODEL, messages, temperature: 0.2, maxTokens: 50 }, ctx({ connections: conn({ organization: "org-fake" }) }));
-  expect(out).toEqual({ text: "echo: hello there", finishReason: "stop", usage: { inputTokens: 4, outputTokens: 3 } });
+  expect(out).toEqual({ text: "echo: hello there", finishReason: "stop", stopReason: "stop", usage: { inputTokens: 4, outputTokens: 3, input: 4, output: 3 } });
   fitsContract(out);
   expect(fake.requests).toHaveLength(1);
   const req = fake.requests[0]!;
@@ -65,7 +65,7 @@ test("with jsonSchema: asks for strict structured output and answers the parsed 
 
 test("a reply cut by maxTokens is an answer with finishReason length, not an error", async () => {
   const out = await execute({ model: MODEL, messages: ask("one two three four"), maxTokens: 2 }, ctx());
-  expect(out).toEqual({ text: "echo: one", finishReason: "length", usage: { inputTokens: 4, outputTokens: 2 } });
+  expect(out).toEqual({ text: "echo: one", finishReason: "length", stopReason: "length", usage: { inputTokens: 4, outputTokens: 2, input: 4, output: 2 } });
 });
 
 test("a cut structured reply answers the text and no json", async () => {
@@ -87,78 +87,86 @@ test("a model refusal is an answer: refusal set, text empty, no json", async () 
     },
   });
   const out = await execute({ model: MODEL, messages: ask("x"), jsonSchema: { type: "object" } }, ctx());
-  expect(out).toEqual({ text: "", refusal: "I can't help with that.", finishReason: "stop", usage: { inputTokens: 3, outputTokens: 6 } });
+  expect(out).toEqual({ text: "", refusal: "I can't help with that.", finishReason: "stop", stopReason: "stop", usage: { inputTokens: 3, outputTokens: 6, input: 3, output: 6 } });
   fitsContract(out);
 });
 
-test("no apiKey in the connection: a configuration error, nothing sent", async () => {
-  const e: any = await execute({ model: MODEL, messages: ask("x") }, ctx({ connections: { openai: { apiBase: `${fake.url}/v1` } } })).catch((e) => e);
-  expect(e).toBeInstanceOf(Error);
-  expect(e.code).toBeUndefined();
+test("no apiKey in the connection: unauthorized, nothing sent", async () => {
+  const e = await failure(execute({ model: MODEL, messages: ask("x") }, ctx({ connections: { openai: { apiBase: `${fake.url}/v1` } } })));
+  expect(e.code).toBe("unauthorized");
   expect(fake.requests).toHaveLength(0);
 });
 
+test("llm/chat@1 names: system goes first as a system message, schema works as jsonSchema", async () => {
+  const schema = { type: "object", properties: { ok: { type: "boolean" } }, required: ["ok"], additionalProperties: false };
+  const out = await execute({ model: MODEL, system: "be brief", messages: ask("hi"), schema }, ctx());
+  expect(out.json).toEqual({ ok: true });
+  expect(out.stopReason).toBe("stop");
+  expect(fake.requests[0]!.body.messages).toEqual([{ role: "system", content: "be brief" }, ...ask("hi")]);
+  expect(fake.requests[0]!.body.response_format.json_schema.schema).toEqual(schema);
+});
+
 describe("errors", () => {
-  test("429: openai_rate_limited, retryable, with OpenAI's retry-after", async () => {
+  test("429: rate_limited, retryable, with OpenAI's retry-after", async () => {
     const e = await failure(execute({ model: BUSY_MODEL, messages: ask("x") }, ctx()));
-    expect(e.code).toBe("openai_rate_limited");
+    expect(e.code).toBe("rate_limited");
     expect(e.message).toContain("retry after 7 s");
   });
 
-  test("429 for an exhausted quota: openai_refused, since waiting does not help", async () => {
+  test("429 for an exhausted quota: quota_exceeded, since waiting does not help", async () => {
     fake.script({
       path: "/v1/chat/completions",
       status: 429,
       body: { error: { message: "You exceeded your current quota.", type: "insufficient_quota", param: null, code: "insufficient_quota" } },
     });
-    expect((await failure(execute({ model: MODEL, messages: ask("x") }, ctx()))).code).toBe("openai_refused");
+    expect((await failure(execute({ model: MODEL, messages: ask("x") }, ctx()))).code).toBe("quota_exceeded");
   });
 
-  test("503: openai_overloaded, retryable", async () => {
+  test("503 overloaded: upstream_unavailable, retryable", async () => {
     fake.script({
       path: "/v1/chat/completions",
       status: 503,
       body: { error: { message: "The model is overloaded.", type: "service_unavailable_error", param: null, code: "server_is_overloaded" } },
     });
-    expect((await failure(execute({ model: MODEL, messages: ask("x") }, ctx()))).code).toBe("openai_overloaded");
+    expect((await failure(execute({ model: MODEL, messages: ask("x") }, ctx()))).code).toBe("upstream_unavailable");
   });
 
-  test("a 400: openai_refused, in OpenAI's words", async () => {
+  test("a 400: invalid_input, in OpenAI's words", async () => {
     fake.script({
       path: "/v1/chat/completions",
       status: 400,
       body: { error: { message: "Your request was rejected by the safety system.", type: "invalid_request_error", param: null, code: "content_policy_violation" } },
     });
     const e = await failure(execute({ model: MODEL, messages: ask("x") }, ctx()));
-    expect(e.code).toBe("openai_refused");
+    expect(e.code).toBe("invalid_input");
     expect(e.message).toContain("rejected by the safety system");
   });
 
-  test("an unknown model: openai_refused", async () => {
+  test("an unknown model (404): not_found", async () => {
     const e = await failure(execute({ model: UNKNOWN_MODEL, messages: ask("x") }, ctx()));
-    expect(e).toMatchObject({ code: "openai_refused" });
+    expect(e).toMatchObject({ code: "not_found" });
     expect(e.message).toContain("does not exist");
   });
 
-  test("a wrong key: openai_refused, and the message carries no part of it", async () => {
+  test("a wrong key: unauthorized, and the message carries no part of it", async () => {
     const e = await failure(execute({ model: MODEL, messages: ask("x") }, ctx({ connections: conn({ apiKey: "wrong-key-1234" }) })));
-    expect(e.code).toBe("openai_refused");
+    expect(e.code).toBe("unauthorized");
     expect(e.message).not.toContain("1234");
     expect(e.message).not.toContain("wro");
   });
 
-  test("a 500: openai_unreachable", async () => {
+  test("a 500: upstream_unavailable", async () => {
     fake.script({ path: "/v1/chat/completions", status: 500 });
-    expect((await failure(execute({ model: MODEL, messages: ask("x") }, ctx()))).code).toBe("openai_unreachable");
+    expect((await failure(execute({ model: MODEL, messages: ask("x") }, ctx()))).code).toBe("upstream_unavailable");
   });
 
-  test("a dropped connection: openai_unreachable", async () => {
+  test("a dropped connection: upstream_unavailable", async () => {
     fake.script({ path: "/v1/chat/completions", drop: true });
-    expect((await failure(execute({ model: MODEL, messages: ask("x") }, ctx()))).code).toBe("openai_unreachable");
+    expect((await failure(execute({ model: MODEL, messages: ask("x") }, ctx()))).code).toBe("upstream_unavailable");
   });
 
-  test("nothing listening: openai_unreachable", async () => {
+  test("nothing listening: upstream_unavailable", async () => {
     const down = conn({ apiBase: "http://127.0.0.1:1/v1" });
-    expect((await failure(execute({ model: MODEL, messages: ask("x") }, ctx({ connections: down })))).code).toBe("openai_unreachable");
+    expect((await failure(execute({ model: MODEL, messages: ask("x") }, ctx({ connections: down })))).code).toBe("upstream_unavailable");
   });
 });

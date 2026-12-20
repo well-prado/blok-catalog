@@ -1,41 +1,118 @@
 {
   "id": "openai/embed@1",
-  "description": "OpenAI Embeddings (POST {apiBase}/embeddings) for one text or a list, or the same call on an OpenAI-compatible provider through apiBase. The app names the model. Answers one vector per text, in the order given. The key comes from the openai connection (apiKey; optional apiBase and organization).",
+  "description": "OpenAI Embeddings (POST {apiBase}/embeddings) for one text or a list, or the same call on an OpenAI-compatible provider through apiBase; implements llm/embed@1. The app names the model. Give input (a text or a list) or inputs (a list); dimensions shortens the vectors on models that allow it. Answers one vector per text, in the order given. The key comes from the openai connection (apiKey; optional apiBase and organization). Errors are the common codes; rate_limited and upstream_unavailable are retryable.",
+  "implements": "llm/embed@1",
   "input": {
     "type": "object",
     "properties": {
-      "model": { "type": "string", "minLength": 1, "description": "The embedding model id; no default." },
+      "model": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The embedding model id; no default."
+      },
       "input": {
-        "type": ["string", "array"],
+        "type": [
+          "string",
+          "array"
+        ],
         "minLength": 1,
         "minItems": 1,
-        "items": { "type": "string", "minLength": 1 },
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
         "description": "One text, or a list of texts."
+      },
+      "inputs": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "A list of texts (the llm/embed@1 name); input wins when both are given."
+      },
+      "dimensions": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "The vectors' length, on models that allow it (text-embedding-3-*)."
       }
     },
-    "required": ["model", "input"],
-    "additionalProperties": false
+    "required": [
+      "model"
+    ],
+    "additionalProperties": false,
+    "anyOf": [
+      {
+        "required": [
+          "input"
+        ]
+      },
+      {
+        "required": [
+          "inputs"
+        ]
+      }
+    ]
   },
   "output": {
     "type": "object",
     "properties": {
       "vectors": {
         "type": "array",
-        "items": { "type": "array", "items": { "type": "number" } },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
         "description": "One vector per text, in input order."
       },
       "usage": {
         "type": "object",
-        "properties": { "inputTokens": { "type": "integer" } },
-        "required": ["inputTokens"],
+        "properties": {
+          "inputTokens": {
+            "type": "integer"
+          },
+          "input": {
+            "type": "integer",
+            "description": "inputTokens again, as llm/embed@1 names it."
+          }
+        },
+        "required": [
+          "inputTokens",
+          "input"
+        ],
         "additionalProperties": false
       }
     },
-    "required": ["vectors", "usage"],
+    "required": [
+      "vectors",
+      "usage"
+    ],
     "additionalProperties": false
   },
-  "errors": ["openai_refused", "openai_rate_limited", "openai_overloaded", "openai_unreachable"],
-  "retryable": ["openai_rate_limited", "openai_overloaded", "openai_unreachable"],
-  "effects": ["network"],
-  "connections": { "openai": { "provider": "openai" } }
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "network"
+  ],
+  "connections": {
+    "openai": {
+      "provider": "openai"
+    }
+  }
 }
