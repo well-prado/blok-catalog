@@ -3406,6 +3406,832 @@
       "version": "0.1.0"
     },
     {
+      "category": "esign",
+      "connections": {
+        "clicksign": {
+          "fields": {
+            "accessToken": "The account's API access token, from Settings → API (secret). For send and status.",
+            "apiBase": "Optional. Default https://app.clicksign.com; https://sandbox.clicksign.com for the sandbox.",
+            "webhookSecret": "The webhook's HMAC SHA256 secret, shown where the webhook is set up (secret). For verify-webhook."
+          },
+          "provider": "clicksign"
+        }
+      },
+      "dependencies": {},
+      "description": "Send documents for electronic signature with Clicksign (API v3 envelopes), read an envelope's status, and verify Clicksign webhooks. Implements esign/send@1 and esign/status@1.",
+      "keywords": [
+        "clicksign",
+        "esign",
+        "e-signature",
+        "assinatura",
+        "assinatura-eletronica",
+        "signature",
+        "sign",
+        "contract",
+        "contrato",
+        "envelope",
+        "document",
+        "webhook",
+        "brasil"
+      ],
+      "name": "clicksign",
+      "nodes": [
+        {
+          "connections": {
+            "clicksign": {
+              "provider": "clicksign"
+            }
+          },
+          "description": "Sends a document for signature with Clicksign (API v3 envelopes): creates an envelope, adds the document (content_base64), each signer with a sign requirement and an email authentication requirement, then activates it (status running), which emails the signers. Clicksign takes no idempotency key: the envelope's metadata holds ctx.stepKey, and a step that has started before looks for that envelope first, answering it when it was already activated and deleting a half-built draft before building again; a refusal or outage before activation deletes the draft it made. The access token comes from the clicksign connection (field accessToken; optional apiBase).",
+          "effects": [
+            "clicksign.send"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "clicksign/send@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "deadline": {
+                "description": "RFC 3339: the last moment to sign.",
+                "minLength": 10,
+                "type": "string"
+              },
+              "document": {
+                "additionalProperties": false,
+                "description": "The document to sign. Only contentBase64 for now: a storageKey has no reader in the core yet.",
+                "properties": {
+                  "contentBase64": {
+                    "description": "The file's bytes in base64 (at most about 5 MB).",
+                    "maxLength": 7000000,
+                    "minLength": 4,
+                    "type": "string"
+                  },
+                  "filename": {
+                    "description": "The file's name with its extension, e.g. contrato.pdf.",
+                    "maxLength": 255,
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "filename",
+                  "contentBase64"
+                ],
+                "type": "object"
+              },
+              "locale": {
+                "description": "The signers' language. Default: the account's.",
+                "enum": [
+                  "pt-BR",
+                  "en-US",
+                  "es-MX"
+                ],
+                "type": "string"
+              },
+              "message": {
+                "description": "A message in the email to the signers.",
+                "maxLength": 2000,
+                "type": "string"
+              },
+              "name": {
+                "description": "The envelope's name, shown to the signers. Default: the filename.",
+                "maxLength": 255,
+                "minLength": 1,
+                "type": "string"
+              },
+              "signers": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "email": {
+                      "minLength": 3,
+                      "type": "string"
+                    },
+                    "name": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "phone": {
+                      "description": "E.164, e.g. +5511999998888.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "email"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 50,
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "document",
+              "signers"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "envelopeId": {
+                "type": "string"
+              },
+              "providerStatus": {
+                "description": "The provider's own status, as it said it.",
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "draft",
+                  "sent",
+                  "signed",
+                  "declined",
+                  "canceled",
+                  "expired"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "envelopeId",
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "clicksign": {
+              "provider": "clicksign"
+            }
+          },
+          "description": "Reads a Clicksign envelope's status (API v3 GET /api/v3/envelopes/{id}) and maps it to the common set: draft to draft, running to sent, closed to signed, canceled to canceled (Clicksign ends a refused or expired envelope as canceled too); providerStatus keeps Clicksign's word. Reads only. The access token comes from the clicksign connection (field accessToken; optional apiBase).",
+          "effects": [
+            "clicksign.read"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "clicksign/status@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "envelopeId": {
+                "description": "The envelope id clicksign/send@1 answered.",
+                "maxLength": 200,
+                "minLength": 1,
+                "pattern": "^[^/?#]+$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "envelopeId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "deadline": {
+                "type": "string"
+              },
+              "envelopeId": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "providerStatus": {
+                "description": "The provider's own status, as it said it.",
+                "type": "string"
+              },
+              "status": {
+                "description": "The common status: draft, sent (waiting for signatures), signed (all signed), declined, canceled, expired.",
+                "enum": [
+                  "draft",
+                  "sent",
+                  "signed",
+                  "declined",
+                  "canceled",
+                  "expired"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "envelopeId",
+              "status",
+              "providerStatus"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "clicksign": {
+              "provider": "clicksign"
+            }
+          },
+          "description": "Checks that a Clicksign webhook really comes from Clicksign: the Content-Hmac header must be sha256=<hex HMAC-SHA256 of the raw body, keyed by the webhook's HMAC secret> (the clicksign connection's webhookSecret), compared in constant time. payload is the body exactly as it arrived. Answers valid false (and nothing else) when it does not verify; when it does, the event name (event.name: sign, close, auto_close, refusal, deadline, ...) and the parsed body. Changes nothing.",
+          "effects": [],
+          "errors": [],
+          "id": "clicksign/verify-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "payload": {
+                "description": "The webhook's raw body, byte for byte as it arrived (UTF-8).",
+                "type": "string"
+              },
+              "signature": {
+                "description": "The Content-Hmac header: sha256=<64 hex digits>.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "payload",
+              "signature"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "event": {
+                "description": "Clicksign's event.name.",
+                "type": "string"
+              },
+              "payload": {
+                "description": "The whole body, parsed, as Clicksign sent it."
+              },
+              "valid": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "valid"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/esign/clicksign",
+      "version": "0.1.0"
+    },
+    {
+      "category": "esign",
+      "connections": {
+        "docusign": {
+          "fields": {
+            "accessToken": "A DocuSign OAuth access token with the signature scope (secret). The app mints and refreshes it (JWT grant or authorization code).",
+            "accountId": "The API account id (a GUID), from the userinfo endpoint or Apps and Keys.",
+            "apiBase": "The account's base URI from userinfo, e.g. https://na3.docusign.net. Default https://demo.docusign.net, the developer sandbox: set it for production."
+          },
+          "provider": "docusign"
+        }
+      },
+      "dependencies": {},
+      "description": "Send documents for electronic signature with DocuSign (eSignature REST API v2.1) and read an envelope's status. Implements esign/send@1 and esign/status@1.",
+      "keywords": [
+        "docusign",
+        "esign",
+        "e-signature",
+        "signature",
+        "sign",
+        "contract",
+        "envelope",
+        "document",
+        "assinatura"
+      ],
+      "name": "docusign",
+      "nodes": [
+        {
+          "connections": {
+            "docusign": {
+              "provider": "docusign"
+            }
+          },
+          "description": "Sends a document for signature with DocuSign (eSignature REST API v2.1, POST /restapi/v2.1/accounts/{accountId}/envelopes with documentBase64, the signers and status sent, one call); DocuSign emails the signers. DocuSign takes no idempotency key: the envelope carries ctx.stepKey in a hidden text custom field, and a step that has started before first looks for an envelope of the last 30 days with that field, answering it instead of sending again. The OAuth access token, account id and the account's base URI come from the docusign connection (fields accessToken, accountId, apiBase).",
+          "effects": [
+            "docusign.send"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "docusign/send@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "document": {
+                "additionalProperties": false,
+                "description": "The document to sign. Only contentBase64 for now: a storageKey has no reader in the core yet.",
+                "properties": {
+                  "contentBase64": {
+                    "description": "The file's bytes in base64 (at most about 5 MB).",
+                    "maxLength": 7000000,
+                    "minLength": 4,
+                    "type": "string"
+                  },
+                  "filename": {
+                    "description": "The file's name with its extension, e.g. contrato.pdf.",
+                    "maxLength": 255,
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "filename",
+                  "contentBase64"
+                ],
+                "type": "object"
+              },
+              "expireAfterDays": {
+                "description": "Days until the envelope expires. Default: the account's setting.",
+                "maximum": 999,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "message": {
+                "description": "A message in the email to the signers.",
+                "maxLength": 10000,
+                "type": "string"
+              },
+              "name": {
+                "description": "The email subject the signers see (DocuSign takes up to 100 characters). Default: Please sign: <filename>.",
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              "signers": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "email": {
+                      "minLength": 3,
+                      "type": "string"
+                    },
+                    "name": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "phone": {
+                      "description": "E.164, e.g. +5511999998888.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "email"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 50,
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "document",
+              "signers"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "envelopeId": {
+                "type": "string"
+              },
+              "providerStatus": {
+                "description": "The provider's own status, as it said it.",
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "draft",
+                  "sent",
+                  "signed",
+                  "declined",
+                  "canceled",
+                  "expired"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "envelopeId",
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "docusign": {
+              "provider": "docusign"
+            }
+          },
+          "description": "Reads a DocuSign envelope's status (GET /restapi/v2.1/accounts/{accountId}/envelopes/{envelopeId}) and maps it to the common set: created to draft; sent, delivered and correct to sent; completed (and signed) to signed; declined to declined; voided to expired when its voidedReason says it expired, else canceled; deleted to canceled; timedout to expired. providerStatus keeps DocuSign's word. Reads only. The token, account id and base URI come from the docusign connection.",
+          "effects": [
+            "docusign.read"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "docusign/status@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "envelopeId": {
+                "description": "The envelopeId docusign/send@1 answered.",
+                "maxLength": 200,
+                "minLength": 1,
+                "pattern": "^[^/?#]+$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "envelopeId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "completedAt": {
+                "type": "string"
+              },
+              "envelopeId": {
+                "type": "string"
+              },
+              "providerStatus": {
+                "description": "The provider's own status, as it said it.",
+                "type": "string"
+              },
+              "status": {
+                "description": "The common status: draft, sent (waiting for signatures), signed (all signed), declined, canceled, expired.",
+                "enum": [
+                  "draft",
+                  "sent",
+                  "signed",
+                  "declined",
+                  "canceled",
+                  "expired"
+                ],
+                "type": "string"
+              },
+              "statusChangedAt": {
+                "type": "string"
+              },
+              "voidedReason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "envelopeId",
+              "status",
+              "providerStatus"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/esign/docusign",
+      "version": "0.1.0"
+    },
+    {
+      "category": "esign",
+      "connections": {
+        "zapsign": {
+          "fields": {
+            "apiBase": "Optional. Default https://api.zapsign.com.br; https://sandbox.api.zapsign.com.br for the sandbox.",
+            "apiToken": "The account's API token, from Settings → Integration → ZapSign API (secret)."
+          },
+          "provider": "zapsign"
+        }
+      },
+      "dependencies": {},
+      "description": "Send PDFs for electronic signature with ZapSign (API v1) and read a document's status. Implements esign/send@1 and esign/status@1.",
+      "keywords": [
+        "zapsign",
+        "esign",
+        "e-signature",
+        "assinatura",
+        "assinatura-eletronica",
+        "signature",
+        "sign",
+        "contract",
+        "contrato",
+        "pdf",
+        "brasil"
+      ],
+      "name": "zapsign",
+      "nodes": [
+        {
+          "connections": {
+            "zapsign": {
+              "provider": "zapsign"
+            }
+          },
+          "description": "Sends a PDF for signature with ZapSign (POST /api/v1/docs/ with base64_pdf and the signers, one call); ZapSign emails each signer, and the node answers the document token as envelopeId and the first signer's sign_url as signUrl (each signer's in signers). ZapSign takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent. The API token comes from the zapsign connection (field apiToken; optional apiBase).",
+          "effects": [
+            "zapsign.send"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "zapsign/send@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "deadline": {
+                "description": "ISO 8601: the last moment to sign (date_limit_to_sign).",
+                "minLength": 10,
+                "type": "string"
+              },
+              "document": {
+                "additionalProperties": false,
+                "description": "The document to sign. Only contentBase64 for now: a storageKey has no reader in the core yet.",
+                "properties": {
+                  "contentBase64": {
+                    "description": "The file's bytes in base64 (at most about 5 MB).",
+                    "maxLength": 7000000,
+                    "minLength": 4,
+                    "type": "string"
+                  },
+                  "filename": {
+                    "description": "The PDF's name, ending in .pdf: ZapSign's upload takes PDFs.",
+                    "maxLength": 255,
+                    "minLength": 1,
+                    "pattern": "\\.[pP][dD][fF]$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "filename",
+                  "contentBase64"
+                ],
+                "type": "object"
+              },
+              "lang": {
+                "default": "pt-br",
+                "enum": [
+                  "pt-br",
+                  "en",
+                  "es"
+                ],
+                "type": "string"
+              },
+              "message": {
+                "description": "A message in the email to the signers.",
+                "maxLength": 2000,
+                "type": "string"
+              },
+              "name": {
+                "description": "The envelope's name, shown to the signers. Default: the filename.",
+                "maxLength": 255,
+                "minLength": 1,
+                "type": "string"
+              },
+              "signers": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "email": {
+                      "minLength": 3,
+                      "type": "string"
+                    },
+                    "name": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "phone": {
+                      "description": "E.164, e.g. +5511999998888.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "email"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 50,
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "document",
+              "signers"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "envelopeId": {
+                "type": "string"
+              },
+              "providerStatus": {
+                "description": "The provider's own status, as it said it.",
+                "type": "string"
+              },
+              "signUrl": {
+                "description": "The first signer's link to sign.",
+                "type": "string"
+              },
+              "signers": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "email": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "signUrl": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "ZapSign's signer status: new, link-opened, signed.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "email",
+                    "status"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "status": {
+                "description": "sent: ZapSign made the document and emailed the signers. maybe_sent: the step had started before, so nothing was sent this time.",
+                "enum": [
+                  "draft",
+                  "sent",
+                  "signed",
+                  "declined",
+                  "canceled",
+                  "expired",
+                  "maybe_sent"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "zapsign": {
+              "provider": "zapsign"
+            }
+          },
+          "description": "Reads a ZapSign document's status (GET /api/v1/docs/{token}/) and maps it to the common set: pending to sent (expired once its date_limit_to_sign has passed), signed to signed, refused to declined, a deleted document to canceled; providerStatus keeps ZapSign's word. Also each signer's status and the signed file's link. Reads only. The API token comes from the zapsign connection (field apiToken; optional apiBase).",
+          "effects": [
+            "zapsign.read"
+          ],
+          "errors": [
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout",
+            "invalid_input"
+          ],
+          "id": "zapsign/status@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "envelopeId": {
+                "description": "The document token zapsign/send@1 answered as envelopeId.",
+                "maxLength": 200,
+                "minLength": 1,
+                "pattern": "^[^/?#]+$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "envelopeId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "envelopeId": {
+                "type": "string"
+              },
+              "providerStatus": {
+                "description": "The provider's own status, as it said it.",
+                "type": "string"
+              },
+              "signedFileUrl": {
+                "description": "The signed PDF; ZapSign's link expires 60 minutes after it is given.",
+                "type": "string"
+              },
+              "signers": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "email": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "signUrl": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "ZapSign's signer status: new, link-opened, signed.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "email",
+                    "status"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "status": {
+                "description": "The common status: draft, sent (waiting for signatures), signed (all signed), declined, canceled, expired.",
+                "enum": [
+                  "draft",
+                  "sent",
+                  "signed",
+                  "declined",
+                  "canceled",
+                  "expired"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "envelopeId",
+              "status",
+              "providerStatus"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/esign/zapsign",
+      "version": "0.1.0"
+    },
+    {
       "category": "payments",
       "connections": {
         "asaas": {

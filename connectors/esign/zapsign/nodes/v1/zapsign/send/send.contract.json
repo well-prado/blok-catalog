@@ -1,0 +1,178 @@
+{
+  "id": "zapsign/send@1",
+  "implements": "esign/send@1",
+  "description": "Sends a PDF for signature with ZapSign (POST /api/v1/docs/ with base64_pdf and the signers, one call); ZapSign emails each signer, and the node answers the document token as envelopeId and the first signer's sign_url as signUrl (each signer's in signers). ZapSign takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent. The API token comes from the zapsign connection (field apiToken; optional apiBase).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "document": {
+        "type": "object",
+        "properties": {
+          "filename": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "description": "The PDF's name, ending in .pdf: ZapSign's upload takes PDFs.",
+            "pattern": "\\.[pP][dD][fF]$"
+          },
+          "contentBase64": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 7000000,
+            "description": "The file's bytes in base64 (at most about 5 MB)."
+          }
+        },
+        "required": [
+          "filename",
+          "contentBase64"
+        ],
+        "additionalProperties": false,
+        "description": "The document to sign. Only contentBase64 for now: a storageKey has no reader in the core yet."
+      },
+      "signers": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 50,
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "email": {
+              "type": "string",
+              "minLength": 3
+            },
+            "phone": {
+              "type": "string",
+              "description": "E.164, e.g. +5511999998888."
+            }
+          },
+          "required": [
+            "name",
+            "email"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 255,
+        "description": "The envelope's name, shown to the signers. Default: the filename."
+      },
+      "message": {
+        "type": "string",
+        "maxLength": 2000,
+        "description": "A message in the email to the signers."
+      },
+      "deadline": {
+        "type": "string",
+        "minLength": 10,
+        "description": "ISO 8601: the last moment to sign (date_limit_to_sign)."
+      },
+      "lang": {
+        "type": "string",
+        "enum": [
+          "pt-br",
+          "en",
+          "es"
+        ],
+        "default": "pt-br"
+      }
+    },
+    "required": [
+      "document",
+      "signers"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "envelopeId": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "draft",
+          "sent",
+          "signed",
+          "declined",
+          "canceled",
+          "expired",
+          "maybe_sent"
+        ],
+        "description": "sent: ZapSign made the document and emailed the signers. maybe_sent: the step had started before, so nothing was sent this time."
+      },
+      "providerStatus": {
+        "type": "string",
+        "description": "The provider's own status, as it said it."
+      },
+      "signUrl": {
+        "type": "string",
+        "description": "The first signer's link to sign."
+      },
+      "signers": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "email": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string",
+              "description": "ZapSign's signer status: new, link-opened, signed."
+            },
+            "signUrl": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "email",
+            "status"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "zapsign.send"
+  ],
+  "connections": {
+    "zapsign": {
+      "provider": "zapsign"
+    }
+  },
+  "uses": {
+    "modules": [
+      "zapsign/lib@1"
+    ]
+  }
+}

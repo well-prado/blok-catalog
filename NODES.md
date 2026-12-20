@@ -506,6 +506,90 @@ Checks a GitHub webhook delivery's X-Hub-Signature-256 (HMAC-SHA256 of the raw b
 - Add: `blokctl node add github/verify-webhook@1`
 - Version: 0.1.0 (connector github)
 
+## clicksign/send@1
+
+Sends a document for signature with Clicksign (API v3 envelopes): creates an envelope, adds the document (content_base64), each signer with a sign requirement and an email authentication requirement, then activates it (status running), which emails the signers. Clicksign takes no idempotency key: the envelope's metadata holds ctx.stepKey, and a step that has started before looks for that envelope first, answering it when it was already activated and deleting a half-built draft before building again; a refusal or outage before activation deletes the draft it made. The access token comes from the clicksign connection (field accessToken; optional apiBase).
+
+- Input: `deadline` string, `document` object (required), `locale` string, `message` string, `name` string, `signers` array (required)
+- Output: `envelopeId` string (required), `providerStatus` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `clicksign.send`
+- Connections: `clicksign`
+- Add: `blokctl node add clicksign/send@1`
+- Version: 0.1.0 (connector clicksign)
+
+## clicksign/status@1
+
+Reads a Clicksign envelope's status (API v3 GET /api/v3/envelopes/{id}) and maps it to the common set: draft to draft, running to sent, closed to signed, canceled to canceled (Clicksign ends a refused or expired envelope as canceled too); providerStatus keeps Clicksign's word. Reads only. The access token comes from the clicksign connection (field accessToken; optional apiBase).
+
+- Input: `envelopeId` string (required)
+- Output: `deadline` string, `envelopeId` string (required), `name` string, `providerStatus` string (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `clicksign.read`
+- Connections: `clicksign`
+- Add: `blokctl node add clicksign/status@1`
+- Version: 0.1.0 (connector clicksign)
+
+## clicksign/verify-webhook@1
+
+Checks that a Clicksign webhook really comes from Clicksign: the Content-Hmac header must be sha256=<hex HMAC-SHA256 of the raw body, keyed by the webhook's HMAC secret> (the clicksign connection's webhookSecret), compared in constant time. payload is the body exactly as it arrived. Answers valid false (and nothing else) when it does not verify; when it does, the event name (event.name: sign, close, auto_close, refusal, deadline, ...) and the parsed body. Changes nothing.
+
+- Input: `payload` string (required), `signature` ["string","null"] (required)
+- Output: `event` string, `payload` any, `valid` boolean (required)
+- Errors: none
+- Effects: none
+- Connections: `clicksign`
+- Add: `blokctl node add clicksign/verify-webhook@1`
+- Version: 0.1.0 (connector clicksign)
+
+## docusign/send@1
+
+Sends a document for signature with DocuSign (eSignature REST API v2.1, POST /restapi/v2.1/accounts/{accountId}/envelopes with documentBase64, the signers and status sent, one call); DocuSign emails the signers. DocuSign takes no idempotency key: the envelope carries ctx.stepKey in a hidden text custom field, and a step that has started before first looks for an envelope of the last 30 days with that field, answering it instead of sending again. The OAuth access token, account id and the account's base URI come from the docusign connection (fields accessToken, accountId, apiBase).
+
+- Input: `document` object (required), `expireAfterDays` integer, `message` string, `name` string, `signers` array (required)
+- Output: `envelopeId` string (required), `providerStatus` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `docusign.send`
+- Connections: `docusign`
+- Add: `blokctl node add docusign/send@1`
+- Version: 0.1.0 (connector docusign)
+
+## docusign/status@1
+
+Reads a DocuSign envelope's status (GET /restapi/v2.1/accounts/{accountId}/envelopes/{envelopeId}) and maps it to the common set: created to draft; sent, delivered and correct to sent; completed (and signed) to signed; declined to declined; voided to expired when its voidedReason says it expired, else canceled; deleted to canceled; timedout to expired. providerStatus keeps DocuSign's word. Reads only. The token, account id and base URI come from the docusign connection.
+
+- Input: `envelopeId` string (required)
+- Output: `completedAt` string, `envelopeId` string (required), `providerStatus` string (required), `status` string (required), `statusChangedAt` string, `voidedReason` string
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `docusign.read`
+- Connections: `docusign`
+- Add: `blokctl node add docusign/status@1`
+- Version: 0.1.0 (connector docusign)
+
+## zapsign/send@1
+
+Sends a PDF for signature with ZapSign (POST /api/v1/docs/ with base64_pdf and the signers, one call); ZapSign emails each signer, and the node answers the document token as envelopeId and the first signer's sign_url as signUrl (each signer's in signers). ZapSign takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent. The API token comes from the zapsign connection (field apiToken; optional apiBase).
+
+- Input: `deadline` string, `document` object (required), `lang` string, `message` string, `name` string, `signers` array (required)
+- Output: `envelopeId` string, `providerStatus` string, `signUrl` string, `signers` array, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `zapsign.send`
+- Connections: `zapsign`
+- Add: `blokctl node add zapsign/send@1`
+- Version: 0.1.0 (connector zapsign)
+
+## zapsign/status@1
+
+Reads a ZapSign document's status (GET /api/v1/docs/{token}/) and maps it to the common set: pending to sent (expired once its date_limit_to_sign has passed), signed to signed, refused to declined, a deleted document to canceled; providerStatus keeps ZapSign's word. Also each signer's status and the signed file's link. Reads only. The API token comes from the zapsign connection (field apiToken; optional apiBase).
+
+- Input: `envelopeId` string (required)
+- Output: `envelopeId` string (required), `providerStatus` string (required), `signedFileUrl` string, `signers` array, `status` string (required)
+- Errors: `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`, `invalid_input`
+- Effects: `zapsign.read`
+- Connections: `zapsign`
+- Add: `blokctl node add zapsign/status@1`
+- Version: 0.1.0 (connector zapsign)
+
 ## asaas/create-charge@1
 
 Creates an Asaas charge (POST /v3/payments) by Pix, boleto or card token; value in reais (decimal, as Asaas takes it). Asaas takes no idempotency key: externalReference is ctx.stepKey when none is given, and a step that has started before first looks the charge up by it and answers the one it finds. When none is listed, a Pix or boleto charge is created; a card charge is never sent again (it may still be in flight) and the node fails with asaas_maybe_acted.

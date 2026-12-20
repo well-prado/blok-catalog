@@ -1,0 +1,29 @@
+{
+  "node": "zapsign/status@1",
+  "connections": {
+    "zapsign": {
+      "apiToken": "fake-zapsign-api-token",
+      "apiBase": "http://127.0.0.1:1"
+    }
+  },
+  "cases": [
+    {
+      "name": "ZapSign unreachable: upstream_unavailable",
+      "input": {
+        "envelopeId": "5a1b2c3d-0000-4000-8000-000000000001"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    },
+    {
+      "name": "another document, ZapSign still unreachable",
+      "input": {
+        "envelopeId": "0f8fad5b-d9cb-469f-a165-70867728950e"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}
