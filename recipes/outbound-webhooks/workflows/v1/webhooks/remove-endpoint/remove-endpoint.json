@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "WebhookRemoveEndpoint",
+  "description": "Stops new deliveries to one of the signed-in user's endpoints (its history stays); 404 when it is not theirs or already removed.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "DELETE",
+      "path": "/webhooks/endpoints/:id",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "errors": {
+        "sql_expect_failed": 404
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "removed",
+      "node": "db/write@1",
+      "inputs": {
+        "query": "webhooks/remove-endpoint",
+        "params": {
+          "id": "${request.params.id}",
+          "owner": "${auth.subject}"
+        },
+        "expect": 1
+      }
+    }
+  ],
+  "result": {
+    "id": "${request.params.id}",
+    "removed": true
+  }
+}

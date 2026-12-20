@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "WebhookDeliver",
+  "description": "One delivery attempt: db/claim@1 leases the delivery when it is still pending (so two jobs never send it at once, and a delivered or failed one is left alone), then workflows/webhooks/attempt@1 sends it.",
+  "version": "1.0.0",
+  "trigger": {
+    "queue": {
+      "name": "webhook-deliver",
+      "concurrency": 8
+    }
+  },
+  "steps": [
+    {
+      "name": "claimed",
+      "node": "db/claim@1",
+      "inputs": {
+        "table": "webhook_deliveries",
+        "dueColumn": "next_at_ms",
+        "leaseColumn": "lease_until_ms",
+        "limit": 1,
+        "leaseMs": 120000,
+        "where": {
+          "id": "${request.body.id}",
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "name": "attempt",
+      "node": "workflows/webhooks/attempt@1",
+      "each": "${claimed.rows}",
+      "inputs": {
+        "id": "${item.id}",
+        "url": "${item.url}",
+        "payload": "${item.payload}"
+      }
+    }
+  ],
+  "result": {
+    "id": "${request.body.id}",
+    "claimed": "${claimed.count}"
+  }
+}

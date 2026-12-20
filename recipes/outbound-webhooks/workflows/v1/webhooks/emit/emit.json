@@ -1,0 +1,135 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "WebhookEmit",
+  "description": "An event for one user's webhooks, from the app's back office or another workflow (as a step: \"node\": \"workflows/webhooks/emit@1\"). Builds the Standard Webhooks payload {type, timestamp, data}, then in one transaction makes one delivery per subscribed endpoint and queues one webhook-deliver job each. The same eventId twice makes no second delivery.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/webhooks/events",
+      "status": 202,
+      "auth": {
+        "mode": "required",
+        "roles": [
+          "admin"
+        ]
+      },
+      "rateLimit": {
+        "limit": 600,
+        "per": "1m"
+      },
+      "body": {
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "description": "Your id for the event: delivering it twice is a no-op."
+          },
+          "owner": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Whose endpoints get it."
+          },
+          "type": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]{1,100}$"
+          },
+          "data": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "eventId",
+          "owner",
+          "type",
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "errors": {
+        "unknown_timezone": 500
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "now",
+      "node": "time/now@1",
+      "inputs": {}
+    },
+    {
+      "name": "payload",
+      "node": "json/stringify@1",
+      "inputs": {
+        "value": {
+          "type": "${request.body.type}",
+          "timestamp": "${now.iso}",
+          "data": "${request.body.data}"
+        }
+      }
+    },
+    {
+      "transaction": "fanout",
+      "steps": [
+        {
+          "name": "made",
+          "node": "db/write@1",
+          "inputs": {
+            "query": "webhooks/fan-out",
+            "params": {
+              "eventId": "${request.body.eventId}",
+              "owner": "${request.body.owner}",
+              "type": "${request.body.type}",
+              "payload": "${payload.text}",
+              "nowMs": "${now.unixMs}"
+            }
+          },
+          "output": {
+            "type": "object",
+            "properties": {
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "rowsAffected": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "rows"
+            ],
+            "additionalProperties": true
+          }
+        },
+        {
+          "name": "queued",
+          "node": "queue/enqueue@1",
+          "each": "${made.rows}",
+          "inputs": {
+            "queue": "webhook-deliver",
+            "id": "deliver:${item.id}:0",
+            "payload": {
+              "id": "${item.id}"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "result": {
+    "eventId": "${request.body.eventId}",
+    "deliveries": "${made.rowsAffected}"
+  }
+}
