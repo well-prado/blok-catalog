@@ -1,0 +1,47 @@
+{
+  "$comment": "A family interface: a provider node says \"implements\": \"analytics/track@1\" in its contract (STANDARD.md).",
+  "id": "analytics/track@1",
+  "description": "Records a product event.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "event": {
+        "type": "string"
+      },
+      "distinctId": {
+        "type": "string"
+      },
+      "properties": {
+        "type": "object"
+      },
+      "timestamp": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "event",
+      "distinctId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "accepted": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "accepted"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ]
+}

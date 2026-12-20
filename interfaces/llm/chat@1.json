@@ -1,0 +1,107 @@
+{
+  "$comment": "A family interface: a provider node says \"implements\": \"llm/chat@1\" in its contract (STANDARD.md).",
+  "id": "llm/chat@1",
+  "description": "Asks a language model for the next message.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string"
+      },
+      "system": {
+        "type": "string"
+      },
+      "messages": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      },
+      "maxTokens": {
+        "type": "integer"
+      },
+      "temperature": {
+        "type": "number"
+      },
+      "schema": {
+        "type": "object"
+      },
+      "tools": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      }
+    },
+    "required": [
+      "model",
+      "messages"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string"
+      },
+      "json": {},
+      "toolCalls": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "input": {}
+          },
+          "required": [
+            "id",
+            "name",
+            "input"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "stopReason": {
+        "type": "string"
+      },
+      "usage": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "integer"
+          },
+          "output": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "input",
+          "output"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "text",
+      "stopReason",
+      "usage"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout",
+    "quota_exceeded",
+    "provider_rejected"
+  ]
+}

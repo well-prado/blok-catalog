@@ -1,0 +1,38 @@
+{
+  "$comment": "A family interface: a provider node says \"implements\": \"kv/set@1\" in its contract (STANDARD.md).",
+  "id": "kv/set@1",
+  "description": "Writes a value by key, with an optional time to live.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "key": {
+        "type": "string"
+      },
+      "value": {},
+      "ttlSeconds": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "key",
+      "value"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "ok": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "ok"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "upstream_unavailable",
+    "unauthorized"
+  ]
+}

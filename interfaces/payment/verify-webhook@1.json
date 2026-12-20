@@ -1,0 +1,37 @@
+{
+  "$comment": "A family interface: a provider node says \"implements\": \"payment/verify-webhook@1\" in its contract (STANDARD.md).",
+  "id": "payment/verify-webhook@1",
+  "description": "Checks a payment webhook's signature and returns its event.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "headers": {
+        "type": "object"
+      },
+      "rawBody": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "headers",
+      "rawBody"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "valid": {
+        "type": "boolean"
+      },
+      "event": {}
+    },
+    "required": [
+      "valid"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_signature"
+  ]
+}
