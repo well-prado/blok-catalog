@@ -28629,6 +28629,50 @@
   "recipes": [
     {
       "blocks": [],
+      "connectors": [
+        "google-calendar",
+        "resend"
+      ],
+      "description": "Book a 30-minute slot on a Google Calendar: shows the calendar's busy times, books a free slot once (a unique row per slot, so two people never get the same time), creates the event with an optional Google Meet link and e-mails a confirmation through Resend from a queue.",
+      "files": [
+        "migrations/bookings.sql",
+        "queries/booking/claim.sql",
+        "queries/booking/confirm.sql",
+        "queries/booking/held.sql",
+        "queries/booking/one.sql",
+        "queries/booking/release.sql",
+        "templates/booking-confirmation.html",
+        "workflows/v1/booking/availability/availability.json",
+        "workflows/v1/booking/book/book.json",
+        "workflows/v1/booking/booking/booking.json",
+        "workflows/v1/booking/confirmation-email/confirmation-email.json"
+      ],
+      "keywords": [
+        "booking",
+        "agendamento",
+        "schedule",
+        "appointment",
+        "calendar",
+        "google-calendar",
+        "meet",
+        "freebusy",
+        "availability",
+        "reservation",
+        "email",
+        "resend"
+      ],
+      "name": "booking",
+      "path": "recipes/booking",
+      "setup": [
+        "blokctl connection add google --name google --field accessToken=<OAuth access token with calendar.events> (the app refreshes it)",
+        "blokctl connection add resend --name resend --field apiKey=<re_...>",
+        "Set BLOK_PUBLIC_BOOKING_CALENDAR (the calendar id, e.g. agenda@example.com) and BLOK_PUBLIC_BOOKING_FROM (e.g. Agenda <agenda@example.com>, a domain verified in Resend)",
+        "The confirmation e-mails go out from a queue: run blokctl serve --workers (or blokctl dev --workers)"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "blocks": [],
       "connectors": [],
       "description": "A JSON API over one table, owned per user: list, read, create-or-replace and delete notes with db/query@1 and db/write@1, no node code.",
       "files": [

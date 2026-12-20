@@ -1,0 +1,132 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "BookingAvailability",
+  "description": "When the booking calendar (BLOK_PUBLIC_BOOKING_CALENDAR) is busy between from and to (RFC 3339), from Google's freebusy, plus the slots this app holds or booked there: a page shows every 30-minute slot that overlaps neither as free. Public and rate limited.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "GET",
+      "path": "/booking/availability",
+      "status": 200,
+      "rateLimit": {
+        "limit": 60,
+        "per": "1m",
+        "by": "ip"
+      },
+      "query": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "minLength": 10,
+            "description": "RFC 3339, e.g. 2026-12-21T00:00:00Z."
+          },
+          "to": {
+            "type": "string",
+            "minLength": 10
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ],
+        "additionalProperties": false
+      },
+      "errors": {
+        "invalid_date": 400,
+        "invalid_input": 400,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "quota_exceeded": 503,
+        "rate_limited": 503,
+        "upstream_unavailable": 503,
+        "timeout": 504,
+        "unknown_timezone": 500
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "from",
+      "node": "time/add@1",
+      "inputs": {
+        "date": "${request.query.from}"
+      }
+    },
+    {
+      "name": "to",
+      "node": "time/add@1",
+      "inputs": {
+        "date": "${request.query.to}"
+      }
+    },
+    {
+      "name": "busy",
+      "node": "google-calendar/freebusy@1",
+      "inputs": {
+        "timeMin": "${from.iso}",
+        "timeMax": "${to.iso}",
+        "calendarIds": [
+          "${env.BLOK_PUBLIC_BOOKING_CALENDAR}"
+        ]
+      },
+      "connect": {
+        "calendar": "google"
+      }
+    },
+    {
+      "name": "held",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "booking/held",
+        "params": {
+          "calendar": "${env.BLOK_PUBLIC_BOOKING_CALENDAR}",
+          "from": "${from.iso}",
+          "to": "${to.iso}"
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "start": {
+                  "type": "string"
+                },
+                "end": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "start",
+                "end",
+                "status"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "rowsAffected": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rows"
+        ],
+        "additionalProperties": true
+      }
+    }
+  ],
+  "result": {
+    "from": "${from.iso}",
+    "to": "${to.iso}",
+    "slotMinutes": 30,
+    "busy": "${busy.calendars.0.busy}",
+    "booked": "${held.rows}"
+  }
+}
