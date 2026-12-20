@@ -1,0 +1,17 @@
+{
+  "node": "anthropic/message@1",
+  "connections": { "anthropic": { "apiKey": "fake-anthropic-key", "apiBase": "http://127.0.0.1:9" } },
+  "cases": [
+    {
+      "name": "no apiKey on the connection: unauthorized, nothing sent",
+      "input": { "model": "claude-opus-5-5", "maxTokens": 16, "messages": [{ "role": "user", "content": "hi" }] },
+      "connections": { "anthropic": { "apiBase": "http://127.0.0.1:9" } },
+      "expect": { "error": "unauthorized" }
+    },
+    {
+      "name": "the API is down: upstream_unavailable",
+      "input": { "model": "claude-opus-5-5", "maxTokens": 16, "messages": [{ "role": "user", "content": "hi" }] },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

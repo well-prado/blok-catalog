@@ -1,6 +1,6 @@
 {
   "name": "openai",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "category": "ai",
   "description": "Chat completions (with JSON-schema structured output) and embeddings on OpenAI, or on any OpenAI-compatible provider through apiBase.",
   "keywords": ["openai", "gpt", "llm", "ai", "chat", "completion", "embeddings", "vectors", "structured output", "json schema", "openai-compatible"],

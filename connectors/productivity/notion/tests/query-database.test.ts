@@ -51,11 +51,11 @@ test("an empty database answers no results", async () => {
   expect(await execute({ databaseId: FAKE_DB }, ctx)).toEqual({ results: [], nextCursor: null, hasMore: false });
 });
 
-test("an unknown database: notion_not_found", async () => {
-  expect((await failure(execute({ databaseId: "0000" }, ctx), contract, FAKE_TOKEN)).code).toBe("notion_not_found");
+test("an unknown database: not_found", async () => {
+  expect((await failure(execute({ databaseId: "0000" }, ctx), contract, FAKE_TOKEN)).code).toBe("not_found");
 });
 
-test("a bad cursor: notion_refused", async () => {
+test("a bad cursor: invalid_input", async () => {
   const e = await failure(execute({ databaseId: FAKE_DB, startCursor: "nope" }, ctx), contract, FAKE_TOKEN);
-  expect(e).toMatchObject({ code: "notion_refused", message: "start_cursor provided is invalid: nope" });
+  expect(e).toMatchObject({ code: "invalid_input", message: "start_cursor provided is invalid: nope" });
 });

@@ -1,0 +1,66 @@
+{
+  "$comment": "A family interface: a provider node says \"implements\": \"error/capture@1\" in its contract (STANDARD.md).",
+  "id": "error/capture@1",
+  "description": "Reports an error to an error tracker.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "error": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "stack": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ]
+      },
+      "level": {
+        "type": "string"
+      },
+      "tags": {
+        "type": "object"
+      },
+      "extra": {
+        "type": "object"
+      },
+      "user": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "error"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "accepted": {
+        "type": "boolean"
+      },
+      "id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "accepted"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "node": "brasilapi/banks@1",
+  "cases": [
+    {
+      "name": "BrasilAPI down: upstream_unavailable",
+      "input": {},
+      "connections": { "brasilapi": { "apiBase": "http://127.0.0.1:9" } },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "posthog",
+  "version": "0.1.0",
+  "category": "observability",
+  "description": "Product analytics with PostHog: record events (implements analytics/track@1), identify people and evaluate feature flags.",
+  "keywords": ["posthog", "analytics", "event", "track", "product", "identify", "feature-flag", "flag", "experiment", "ab-test"],
+  "nodes": ["posthog/capture@1", "posthog/flag@1", "posthog/identify@1"],
+  "connections": {
+    "posthog": {
+      "provider": "posthog",
+      "fields": {
+        "apiKey": "The project API key (phc_..., Project settings). Sent only in the request body.",
+        "host": "Optional. The PostHog instance; default https://us.i.posthog.com (https://eu.i.posthog.com for EU Cloud, or a self-hosted URL).",
+        "apiBase": "Optional. Overrides host (the fake in tests)."
+      }
+    }
+  },
+  "dependencies": {}
+}

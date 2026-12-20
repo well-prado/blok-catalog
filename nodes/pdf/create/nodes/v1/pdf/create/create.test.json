@@ -1,0 +1,33 @@
+{
+  "node": "pdf/create@1",
+  "cases": [
+    {
+      "name": "title, paragraph, table and image on one page",
+      "input": {
+        "title": "Invoice 42",
+        "blocks": [
+          { "type": "title", "text": "Invoice 42" },
+          { "type": "paragraph", "text": "Olá, Ana! Thank you for your order. This paragraph wraps when it is longer than the line." },
+          { "type": "table", "header": true, "rows": [["Item", "Qty", "Price"], ["Coffee", "2", "R$ 10,00"]], "widths": [3, 1, 1] },
+          { "type": "image", "contentBase64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "width": 20, "align": "center" }
+        ]
+      },
+      "expect": { "output": { "pageCount": 1 } }
+    },
+    {
+      "name": "a page break makes a second page",
+      "input": { "pageSize": "Letter", "landscape": true, "blocks": [{ "type": "paragraph", "text": "one" }, { "type": "pageBreak" }, { "type": "paragraph", "text": "two" }] },
+      "expect": { "output": { "pageCount": 2 } }
+    },
+    {
+      "name": "an image that is neither PNG nor JPEG",
+      "input": { "blocks": [{ "type": "image", "contentBase64": "R0lGODlhAQABAAAAACw=" }] },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "an image that is not base64",
+      "input": { "blocks": [{ "type": "image", "contentBase64": "not base64!" }] },
+      "expect": { "error": "invalid_input" }
+    }
+  ]
+}

@@ -1,11 +1,16 @@
 {
   "id": "firebase/fcm-send@1",
-  "description": "Sends a push notification through Firebase Cloud Messaging (HTTP v1 messages:send) to one device token or to a topic. FCM takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent. A token FCM no longer knows fails with firebase_not_found (UNREGISTERED): delete it. The project and OAuth access token come from the firebase connection (fields projectId, accessToken; optional apiBase).",
+  "implements": "push/send@1",
+  "description": "Sends a push notification through Firebase Cloud Messaging (HTTP v1 messages:send) to one device token, a topic, or a list of tokens (one request each). FCM takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent. With token, a token FCM no longer knows fails with not_found (UNREGISTERED): delete it; with tokens, each token FCM refuses is in failed with its reason, and any other failure stops the batch. The project and OAuth access token come from the firebase connection (fields projectId, accessToken; optional apiBase).",
   "input": {
     "type": "object",
     "properties": {
-      "token": { "type": "string", "minLength": 1, "description": "A device registration token. Give token or topic, not both." },
+      "token": { "type": "string", "minLength": 1, "description": "A device registration token. Give one of token, topic or tokens." },
       "topic": { "type": "string", "pattern": "^[a-zA-Z0-9_.~%-]+$", "description": "A topic name, without /topics/." },
+      "tokens": { "type": "array", "minItems": 1, "maxItems": 500, "items": { "type": "string", "minLength": 1 }, "description": "Device registration tokens, one request each; the answer counts sent and lists failed." },
+      "title": { "type": "string", "description": "The notification title (push/send@1); notification.title wins." },
+      "body": { "type": "string", "description": "The notification body (push/send@1); notification.body wins." },
+      "badge": { "type": "integer", "minimum": 0, "description": "The app icon's badge count (APNs badge, Android notification_count)." },
       "notification": {
         "type": "object",
         "properties": { "title": { "type": "string" }, "body": { "type": "string" }, "image": { "type": "string" } },
@@ -13,20 +18,30 @@
       },
       "data": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Key/value pairs for the app; every value a string." }
     },
-    "oneOf": [{ "required": ["token"] }, { "required": ["topic"] }],
+    "oneOf": [{ "required": ["token"] }, { "required": ["topic"] }, { "required": ["tokens"] }],
     "additionalProperties": false
   },
   "output": {
     "type": "object",
     "properties": {
       "status": { "type": "string", "enum": ["sent", "maybe_sent"] },
-      "messageId": { "type": "string", "description": "FCM's message name: projects/<id>/messages/<n>." }
+      "messageId": { "type": "string", "description": "FCM's message name: projects/<id>/messages/<n> (token or topic)." },
+      "sent": { "type": "integer", "description": "Messages FCM accepted (0 with maybe_sent)." },
+      "failed": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": { "token": { "type": "string" }, "reason": { "type": "string", "description": "FCM's errorCode, such as UNREGISTERED." } },
+          "required": ["token", "reason"],
+          "additionalProperties": false
+        }
+      }
     },
-    "required": ["status"],
+    "required": ["status", "sent", "failed"],
     "additionalProperties": false
   },
-  "errors": ["firebase_not_found", "firebase_refused", "firebase_rate_limited", "firebase_unreachable"],
-  "retryable": ["firebase_rate_limited", "firebase_unreachable"],
+  "errors": ["invalid_input", "unauthorized", "forbidden", "not_found", "provider_rejected", "rate_limited", "upstream_unavailable"],
+  "retryable": ["rate_limited", "upstream_unavailable"],
   "effects": ["firebase.fcm.send"],
   "connections": { "firebase": { "provider": "firebase" } }
 }

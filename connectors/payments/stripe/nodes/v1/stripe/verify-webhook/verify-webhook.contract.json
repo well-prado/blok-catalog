@@ -1,31 +1,139 @@
 {
   "id": "stripe/verify-webhook@1",
-  "description": "Checks a Stripe webhook's Stripe-Signature header against the stripe connection's webhookSecret: the timestamp within toleranceSeconds (300 by default) and an HMAC-SHA256 v1 signature of `<t>.<payload>`, compared in constant time. payload is the request body exactly as it arrived. Answers the event's id, type and object id; changes nothing.",
+  "description": "Checks a Stripe webhook's Stripe-Signature header against the stripe connection's webhookSecret: the timestamp within toleranceSeconds (300 by default) and an HMAC-SHA256 v1 signature of `<t>.<payload>`, compared in constant time; implements payment/verify-webhook@1. Give payload (the request body exactly as it arrived) and signature (the header), or the request's headers and rawBody. Answers valid, the parsed event, and its id, type and object id; a signature that does not verify is invalid_signature. Changes nothing.",
+  "implements": "payment/verify-webhook@1",
   "input": {
     "type": "object",
     "properties": {
-      "payload": { "type": "string", "description": "The raw request body, byte for byte." },
-      "signature": { "type": ["string", "null"], "description": "The Stripe-Signature header." },
-      "toleranceSeconds": { "type": "integer", "minimum": 1, "default": 300 }
+      "payload": {
+        "type": "string",
+        "description": "The raw request body, byte for byte (or give rawBody)."
+      },
+      "signature": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The Stripe-Signature header (or give headers)."
+      },
+      "headers": {
+        "type": "object",
+        "description": "The request's headers: Stripe-Signature is read from them, whatever its case, when signature is not given."
+      },
+      "rawBody": {
+        "type": "string",
+        "description": "The same as payload (the payment/verify-webhook@1 name); payload wins."
+      },
+      "toleranceSeconds": {
+        "type": "integer",
+        "minimum": 1,
+        "default": 300
+      }
     },
-    "required": ["payload", "signature"],
-    "additionalProperties": false
+    "additionalProperties": false,
+    "anyOf": [
+      {
+        "required": [
+          "payload",
+          "signature"
+        ]
+      },
+      {
+        "required": [
+          "headers",
+          "rawBody"
+        ]
+      },
+      {
+        "required": [
+          "payload",
+          "headers"
+        ]
+      },
+      {
+        "required": [
+          "rawBody",
+          "signature"
+        ]
+      }
+    ]
   },
   "output": {
     "type": "object",
     "properties": {
-      "verified": { "type": "boolean", "const": true },
-      "eventId": { "type": ["string", "null"] },
-      "type": { "type": ["string", "null"] },
-      "created": { "type": ["integer", "null"] },
-      "livemode": { "type": ["boolean", "null"] },
-      "objectId": { "type": ["string", "null"] }
+      "verified": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "valid": {
+        "type": "boolean",
+        "enum": [
+          true
+        ],
+        "description": "verified again, as payment/verify-webhook@1 names it."
+      },
+      "event": {
+        "description": "The event, parsed from the body (null when it is not JSON)."
+      },
+      "eventId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "type": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "created": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "livemode": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "objectId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
     },
-    "required": ["verified", "eventId", "type", "created", "livemode", "objectId"],
+    "required": [
+      "verified",
+      "valid",
+      "event",
+      "eventId",
+      "type",
+      "created",
+      "livemode",
+      "objectId"
+    ],
     "additionalProperties": false
   },
-  "errors": ["stripe_bad_signature"],
+  "errors": [
+    "invalid_signature",
+    "unauthorized"
+  ],
   "effects": [],
   "idempotent": true,
-  "connections": { "stripe": { "provider": "stripe" } }
+  "connections": {
+    "stripe": {
+      "provider": "stripe"
+    }
+  },
+  "uses": {
+    "modules": [
+      "stripe/lib@1"
+    ]
+  }
 }

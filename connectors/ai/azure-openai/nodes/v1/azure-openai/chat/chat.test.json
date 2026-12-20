@@ -1,0 +1,20 @@
+{
+  "node": "azure-openai/chat@1",
+  "connections": { "azure-openai": { "endpoint": "http://127.0.0.1:9", "apiKey": "fake-azure-key" } },
+  "cases": [
+    {
+      "name": "the resource is down: upstream_unavailable",
+      "input": { "model": "gpt-chat", "messages": [{ "role": "user", "content": "hi" }] },
+      "expect": { "error": "upstream_unavailable" }
+    },
+    {
+      "name": "a tool call with its tool definition, the resource down: upstream_unavailable",
+      "input": {
+        "model": "gpt-chat",
+        "messages": [{ "role": "user", "content": "weather?" }],
+        "tools": [{ "name": "get_weather", "inputSchema": { "type": "object", "properties": { "city": { "type": "string" } } } }]
+      },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

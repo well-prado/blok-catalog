@@ -1,0 +1,37 @@
+{
+  "node": "asaas/create-customer@1",
+  "connections": {
+    "asaas": {
+      "apiKey": "$aact_fake",
+      "webhookToken": "fake-webhook-tok",
+      "apiBase": "http://127.0.0.1:9/v3"
+    }
+  },
+  "cases": [
+    {
+      "name": "no apiKey on the connection: unauthorized, nothing sent",
+      "input": {
+        "name": "Ana Souza",
+        "cpfCnpj": "12345678909"
+      },
+      "connections": {
+        "asaas": {
+          "apiBase": "http://127.0.0.1:9/v3"
+        }
+      },
+      "expect": {
+        "error": "unauthorized"
+      }
+    },
+    {
+      "name": "Asaas is down (nothing sent): upstream_unavailable",
+      "input": {
+        "name": "Ana Souza",
+        "cpfCnpj": "12345678909"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": "azure-blob",
+  "version": "0.1.0",
+  "category": "storage",
+  "description": "Put, get, delete and presign (service SAS) blobs in an Azure Blob Storage container, over the REST API with Shared Key or a SAS token. Implements storage/put, get, delete and presign.",
+  "keywords": ["azure", "blob", "azure blob storage", "object storage", "storage", "container", "file", "upload", "download", "sas", "presigned url", "microsoft"],
+  "nodes": ["azure-blob/delete@1", "azure-blob/get@1", "azure-blob/presign@1", "azure-blob/put@1"],
+  "connections": {
+    "azure-blob": {
+      "provider": "azure-blob",
+      "fields": {
+        "accountName": "The storage account name.",
+        "accountKey": "Optional. One of the account's access keys (base64; secret): requests are signed with Shared Key and presign signs a service SAS. Give it or sasToken.",
+        "sasToken": "Optional. A SAS token (account or container SAS, with or without the leading ?; secret) sent on every request instead of a key; presign hands it out as is.",
+        "container": "The container every node of this connection reads and writes.",
+        "apiBase": "Optional. The blob endpoint; default https://<accountName>.blob.core.windows.net. Azurite: http://127.0.0.1:10000/<accountName>.",
+        "timeoutMs": "Optional. How long a request may take, in milliseconds; default 30000."
+      }
+    }
+  },
+  "dependencies": {}
+}

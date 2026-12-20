@@ -1,6 +1,6 @@
 {
   "id": "hubspot/get-contact@1",
-  "description": "Reads one contact by its id or by email (GET /crm/v3/objects/contacts/{id}, idProperty email). An unknown contact is hubspot_not_found. Reads only.",
+  "description": "Reads one contact by its id or by email (GET /crm/v3/objects/contacts/{id}, idProperty email). An unknown contact is not_found. Reads only.",
   "input": {
     "type": "object",
     "properties": {
@@ -23,8 +23,8 @@
     "required": ["id", "properties"],
     "additionalProperties": false
   },
-  "errors": ["hubspot_unauthorized", "hubspot_refused", "hubspot_not_found", "hubspot_rate_limited", "hubspot_unreachable"],
-  "retryable": ["hubspot_rate_limited", "hubspot_unreachable"],
+  "errors": ["invalid_input", "unauthorized", "forbidden", "not_found", "conflict", "provider_rejected", "rate_limited", "upstream_unavailable"],
+  "retryable": ["rate_limited", "upstream_unavailable"],
   "effects": [],
   "connections": { "hubspot": { "provider": "hubspot" } }
 }

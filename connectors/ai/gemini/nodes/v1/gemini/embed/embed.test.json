@@ -1,0 +1,16 @@
+{
+  "node": "gemini/embed@1",
+  "connections": { "gemini": { "apiKey": "fake-gemini-key", "apiBase": "http://127.0.0.1:9/v1beta" } },
+  "cases": [
+    {
+      "name": "neither text nor inputs: invalid_input, nothing sent",
+      "input": { "model": "gemini-embedding-001" },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "the API is down: upstream_unavailable",
+      "input": { "model": "gemini-embedding-001", "inputs": ["a", "b"] },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

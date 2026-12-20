@@ -1,0 +1,23 @@
+{
+  "node": "gcs/put@1",
+  "connections": { "gcs": { "bucket": "files", "accessToken": "ya29.test-access-token", "apiBase": "http://127.0.0.1:9" } },
+  "cases": [
+    { "name": "neither body nor contentBase64 is invalid_input", "input": { "key": "a.txt" }, "expect": { "error": "invalid_input" } },
+    { "name": "both body and contentBase64 is invalid_input", "input": { "key": "a.txt", "body": "x", "contentBase64": "eA==" }, "expect": { "error": "invalid_input" } },
+    { "name": "contentBase64 that is not base64 is invalid_input", "input": { "key": "a.txt", "contentBase64": "not base64!" }, "expect": { "error": "invalid_input" } },
+    { "name": "an empty key is invalid_input", "input": { "key": "", "body": "x" }, "expect": { "error": "invalid_input" } },
+    {
+      "name": "no serviceAccountJson nor accessToken is unauthorized",
+      "input": { "key": "a.txt", "body": "x" },
+      "connections": { "gcs": { "bucket": "files", "apiBase": "http://127.0.0.1:9" } },
+      "expect": { "error": "unauthorized" }
+    },
+    {
+      "name": "a serviceAccountJson that is not JSON is unauthorized",
+      "input": { "key": "a.txt", "body": "x" },
+      "connections": { "gcs": { "bucket": "files", "serviceAccountJson": "{not json", "apiBase": "http://127.0.0.1:9" } },
+      "expect": { "error": "unauthorized" }
+    },
+    { "name": "nothing listening is upstream_unavailable", "input": { "key": "a.txt", "body": "hello" }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

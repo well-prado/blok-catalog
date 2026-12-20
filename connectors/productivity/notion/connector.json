@@ -1,6 +1,6 @@
 {
   "name": "notion",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "category": "productivity",
   "description": "Create, query and update pages in Notion databases through the Notion REST API.",
   "keywords": ["notion", "database", "page", "notes", "wiki", "crm", "tasks", "docs", "productivity"],

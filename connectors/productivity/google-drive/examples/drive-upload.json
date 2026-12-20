@@ -11,11 +11,15 @@
       "auth": { "mode": "required" },
       "rateLimit": { "limit": 10, "per": "1m", "by": "subject" },
       "errors": {
-        "google_drive_refused": 422,
-        "google_drive_not_found": 404,
-        "google_drive_rate_limited": 429,
-        "google_drive_unauthorized": 502,
-        "google_drive_unreachable": 502
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "quota_exceeded": 507,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
       }
     }
   },

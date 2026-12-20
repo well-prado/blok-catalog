@@ -1,0 +1,18 @@
+{
+  "name": "hcaptcha",
+  "version": "0.1.0",
+  "category": "security",
+  "description": "Check hCaptcha tokens from forms with siteverify, with the Enterprise risk score (implements captcha/verify@1).",
+  "keywords": ["hcaptcha", "captcha", "bot", "spam", "form", "siteverify", "privacy", "security"],
+  "nodes": ["hcaptcha/verify@1"],
+  "connections": {
+    "hcaptcha": {
+      "provider": "hcaptcha",
+      "fields": {
+        "secret": "The account's secret key from the hCaptcha dashboard (secret). Sent only in the request body.",
+        "apiBase": "Optional. Base URL; default https://api.hcaptcha.com."
+      }
+    }
+  },
+  "dependencies": {}
+}

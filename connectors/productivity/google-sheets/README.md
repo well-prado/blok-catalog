@@ -13,13 +13,16 @@ that starts with `=` becomes a formula; never use it with text a user sent.
 
 Errors, the same on every node, each in Google's words and never with the token:
 
-- `google_sheets_unauthorized`: 401, the token expired or was revoked. Refresh it and retry.
-- `google_sheets_refused`: another 4xx: a range Sheets cannot parse (an unknown tab), a token without the
-  spreadsheets scope (403), values beyond an update's range.
-- `google_sheets_not_found`: 404, no spreadsheet with that id (or not shared with the token's account).
-- `google_sheets_rate_limited`: 429, a per-minute quota.
-- `google_sheets_unreachable`: no answer, a dropped connection, a 5xx. After an append it says the rows may have
-  been appended.
+The errors are the catalog's common codes (STANDARD.md), the message in Google's words:
+
+- `invalid_input`: 400 or 422: a range Sheets cannot parse (an unknown tab), values beyond an update's range.
+- `unauthorized`: 401, the token expired or was revoked. Refresh it and retry.
+- `forbidden`: 403, a token without the spreadsheets scope.
+- `not_found`: 404, no spreadsheet with that id (or not shared with the token's account).
+- `conflict`: 409 or 412. `provider_rejected`: any other 4xx.
+- `rate_limited`: 429, a per-minute quota.
+- `upstream_unavailable`: no answer, a dropped connection, a 5xx. After an append it says the rows may have been
+  appended.
 
 ## Connection
 
@@ -31,7 +34,7 @@ Errors, the same on every node, each in Google's words and never with the token:
 
 Getting and refreshing the token (a service account's signed JWT, or a user's consent and refresh token) is out of
 scope for v0.1: the app does it and binds the current token. An access token lives about an hour, so an app that
-holds one for longer refreshes it on `google_sheets_unauthorized`.
+holds one for longer refreshes it on `unauthorized`.
 
 ```bash
 blokctl connection add google --name google --field accessToken=<access token>
@@ -43,6 +46,20 @@ Sheets takes no idempotency key and has no way to tell whether an append landed.
 `ctx.stepStarts` is 1. A step that has started before (a crash or a timeout after it began) appends nothing and
 answers `{"status": "maybe_appended", "spreadsheetId"}`: the workflow decides whether to read the sheet and append
 again. `update-range` writes the same values to the same cells, so it simply runs again.
+
+## Steps
+
+```json
+{ "name": "rows", "node": "google-sheets/read-rows@1", "inputs": { "spreadsheetId": "<spreadsheet id>", "range": "Leads!A1:D100", "headers": true }, "connect": { "sheets": "sheets" } }
+```
+
+```json
+{ "name": "log", "node": "google-sheets/append-rows@1", "inputs": { "spreadsheetId": "<spreadsheet id>", "range": "Leads", "rows": [["${request.body.name}", "${request.body.email}"]], "valueInputOption": "RAW" }, "connect": { "sheets": "sheets" } }
+```
+
+```json
+{ "name": "total", "node": "google-sheets/update-range@1", "inputs": { "spreadsheetId": "<spreadsheet id>", "range": "Summary!B2", "rows": [["=SUM(Leads!C:C)"]], "valueInputOption": "USER_ENTERED" }, "connect": { "sheets": "sheets" } }
+```
 
 ## Use it
 
@@ -59,3 +76,11 @@ tab 400 `Unable to parse range`; a test scripts 429, 5xx or a dropped connection
 bun test             # from this folder, against the fake
 bun run fake         # the fake alone: prints its URL and token, to bind as apiBase and accessToken
 ```
+
+## Changelog
+
+- 0.2.0: catalog standard v1. Common error codes: `google_sheets_refused` is now `invalid_input`, `forbidden`,
+  `conflict` or `provider_rejected` by HTTP status; `google_sheets_unauthorized`, `google_sheets_not_found`,
+  `google_sheets_rate_limited` and `google_sheets_unreachable` are `unauthorized`, `not_found`, `rate_limited` and
+  `upstream_unavailable`. A `<node>.test.json` beside each contract.
+- 0.1.0: first release.

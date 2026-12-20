@@ -13,7 +13,7 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
   const expected = createHmac("sha256", appSecret).update(input.body, "utf8").digest();
   // Both are 32 bytes once the header parsed, so timingSafeEqual compares every byte whatever matches.
   if (!given || !timingSafeEqual(Buffer.from(given, "hex"), expected)) {
-    throw Object.assign(new Error("the X-Hub-Signature-256 does not match this body"), { code: "whatsapp_bad_signature" });
+    throw Object.assign(new Error("the X-Hub-Signature-256 does not match this body"), { code: "invalid_signature" });
   }
   return { status: "valid" };
 }

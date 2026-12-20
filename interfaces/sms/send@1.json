@@ -1,0 +1,49 @@
+{
+  "$comment": "A family interface: a provider node says \"implements\": \"sms/send@1\" in its contract (STANDARD.md).",
+  "id": "sms/send@1",
+  "description": "Sends one SMS.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "to": {
+        "type": "string"
+      },
+      "text": {
+        "type": "string"
+      },
+      "sender": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "to",
+      "text"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "provider": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "provider"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout",
+    "provider_rejected"
+  ]
+}

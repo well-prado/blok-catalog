@@ -1,0 +1,33 @@
+{
+  "id": "turnstile/verify@1",
+  "implements": "captcha/verify@1",
+  "description": "Checks a Cloudflare Turnstile token from a form (POST {apiBase}/turnstile/v0/siteverify). A refused token is an answer, ok false with Turnstile's error-codes in reasons (and action-mismatch or hostname-mismatch when the token was made for another action or site), never an error. A wrong secret is unauthorized. ctx.stepKey goes as Siteverify's idempotency_key, so a retried step gets the same verdict for the same token. The secret comes from the turnstile connection (field secret; optional apiBase).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "token": { "type": "string", "maxLength": 2048, "description": "The cf-turnstile-response the widget put in the form." },
+      "remoteIp": { "type": "string", "description": "The visitor's IP (${request.ip})." },
+      "action": { "type": "string", "description": "The action the widget was rendered with; another one answers ok false (action-mismatch)." },
+      "hostname": { "type": "string", "description": "The site's hostname; a token solved elsewhere answers ok false (hostname-mismatch)." }
+    },
+    "required": ["token"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "ok": { "type": "boolean" },
+      "provider": { "type": "string", "enum": ["turnstile"] },
+      "action": { "type": "string" },
+      "hostname": { "type": "string" },
+      "challengeTs": { "type": "string", "description": "When the challenge was solved (ISO 8601)." },
+      "reasons": { "type": "array", "items": { "type": "string" }, "description": "Why ok is false: Turnstile's error-codes, action-mismatch, hostname-mismatch. Empty when ok." }
+    },
+    "required": ["ok", "provider", "reasons"],
+    "additionalProperties": false
+  },
+  "errors": ["invalid_input", "unauthorized", "rate_limited", "upstream_unavailable", "timeout"],
+  "retryable": ["rate_limited", "upstream_unavailable", "timeout"],
+  "effects": [],
+  "connections": { "turnstile": { "provider": "turnstile" } }
+}

@@ -1,0 +1,28 @@
+{
+  "node": "sentry/capture@1",
+  "connections": { "sentry": { "dsn": "https://fakepublickey@o1.ingest.sentry.io/42", "apiBase": "http://127.0.0.1:9" } },
+  "cases": [
+    {
+      "name": "an empty message: invalid_input",
+      "input": { "error": { "message": "" } },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "no dsn in the connection: unauthorized",
+      "input": { "error": { "message": "boom" } },
+      "connections": { "sentry": {} },
+      "expect": { "error": "unauthorized" }
+    },
+    {
+      "name": "a dsn without a project: unauthorized",
+      "input": { "error": { "message": "boom" } },
+      "connections": { "sentry": { "dsn": "https://fakepublickey@o1.ingest.sentry.io/" } },
+      "expect": { "error": "unauthorized" }
+    },
+    {
+      "name": "Sentry down: upstream_unavailable",
+      "input": { "error": { "message": "boom" } },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

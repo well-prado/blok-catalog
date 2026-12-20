@@ -9,7 +9,7 @@
       "path": "/hits",
       "status": 200,
       "auth": { "mode": "required" },
-      "errors": { "redis_refused": 422, "redis_unreachable": 503 }
+      "errors": { "invalid_input": 422, "unauthorized": 502, "forbidden": 502, "conflict": 409, "upstream_unavailable": 503 }
     }
   },
   "steps": [

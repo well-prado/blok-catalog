@@ -2,7 +2,8 @@
 // charge carries externalReference (ctx.stepKey when none is given), and a step that has started before (a crash or a
 // timeout after it began) looks it up by that before anything else: a charge found is answered, never made again. When
 // a full list shows none, a Pix or boleto charge is created (a duplicate is a QR or slip nobody pays, never money
-// taken); a card charge is never sent again, since an earlier one may still be in flight (Asaas allows 60 s).
+// taken); a card charge is never sent again, since an earlier one may still be in flight (Asaas allows 60 s), and the
+// node fails with timeout.
 import { asaas, type Ctx, fail, raise, toCharge } from "../lib/client";
 
 type Input = {
@@ -22,13 +23,15 @@ export default async function execute(input: Input, ctx: Ctx) {
   const api = asaas(ctx);
   const ref = input.externalReference ?? ctx.stepKey ?? undefined;
   const card = input.billingType === "CREDIT_CARD";
+  if (card && (!input.creditCardToken || !input.remoteIp))
+    throw fail("invalid_input", "a CREDIT_CARD charge needs creditCardToken and remoteIp");
   const look = async () => (ref ? api.byReference("/payments", ref) : null);
 
   if ((ctx.stepStarts ?? 1) > 1) {
     const found = await look();
     if (found) return toCharge(found);
     if (card || !ref)
-      throw fail("asaas_maybe_acted", "an earlier start of this step may have charged and Asaas does not list it yet; nothing was sent: read it with asaas/get-charge by externalReference");
+      throw fail("timeout", "an earlier start of this step may have charged and Asaas does not list it yet; nothing was sent: read it with asaas/get-charge by externalReference");
   }
 
   const body = {

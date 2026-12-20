@@ -5,10 +5,10 @@ Reads and writes a Supabase project's tables through PostgREST, and uploads file
 
 | Node | What it does | Errors | Effects |
 |---|---|---|---|
-| `supabase/select@1` | `GET /rest/v1/<table>`: `{table, select?, filters?, order?, limit?}` → `{rows}`. `filters` are PostgREST's own `column=op.value` pairs (`"done=eq.false"`, `"id=in.(1,2)"`, `"or=(a.eq.1,b.eq.2)"`), each sent as its own query parameter, so the same column twice is a range | `supabase_not_found` (unknown table), `supabase_refused` (4xx: a filter or column PostgREST refuses, a wrong key), `supabase_rate_limited` (429), `supabase_unreachable` (no answer, a dropped connection, a 5xx) | none |
-| `supabase/insert@1` | `POST /rest/v1/<table>`, one statement: `{table, rows, returning?}` → `{status: "inserted", count, rows?}`. `returning` asks for the rows as stored (`Prefer: return=representation`) | the four above; a duplicate key is `supabase_refused` and no row of the batch lands | `supabase.write` |
-| `supabase/upsert@1` | `POST /rest/v1/<table>` with `Prefer: resolution=merge-duplicates`: `{table, rows, onConflict?, returning?}` → `{count, rows?}`. Rows whose `onConflict` columns (default the primary key) match are updated, the rest inserted | the four above; `onConflict` on columns with no unique constraint is `supabase_refused` | `supabase.write` |
-| `supabase/storage-upload@1` | `POST /storage/v1/object/<bucket>/<path>`: `{bucket, path, content, encoding?: "text" \| "base64", contentType?, upsert?}` → `{status: "uploaded", bucket, path, id}` | `supabase_not_found` (unknown bucket), `supabase_refused` (an object already at the path without `upsert`, content that is not base64), `supabase_rate_limited`, `supabase_unreachable` | `supabase.storage.write` |
+| `supabase/select@1` | `GET /rest/v1/<table>`: `{table, select?, filters?, order?, limit?}` → `{rows}`. `filters` are PostgREST's own `column=op.value` pairs (`"done=eq.false"`, `"id=in.(1,2)"`, `"or=(a.eq.1,b.eq.2)"`), each sent as its own query parameter, so the same column twice is a range | `invalid_input` (400/422: a filter or column PostgREST refuses), `unauthorized` (a wrong key), `forbidden` (403: RLS or a revoked grant), `not_found` (unknown table), `conflict` (409), `provider_rejected` (another 4xx), `rate_limited` (429), `upstream_unavailable` (no answer, a dropped connection, a 5xx) | none |
+| `supabase/insert@1` | `POST /rest/v1/<table>`, one statement: `{table, rows, returning?}` → `{status: "inserted", count, rows?}`. `returning` asks for the rows as stored (`Prefer: return=representation`) | the eight above; a duplicate key is `conflict` (409, `23505`) and no row of the batch lands | `supabase.write` |
+| `supabase/upsert@1` | `POST /rest/v1/<table>` with `Prefer: resolution=merge-duplicates`: `{table, rows, onConflict?, returning?}` → `{count, rows?}`. Rows whose `onConflict` columns (default the primary key) match are updated, the rest inserted | the eight above; `onConflict` on columns with no unique constraint is `invalid_input` | `supabase.write` |
+| `supabase/storage-upload@1` | `POST /storage/v1/object/<bucket>/<path>`: `{bucket, path, content, encoding?: "text" \| "base64", contentType?, upsert?}` → `{status: "uploaded", bucket, path, id}` | the eight above: `not_found` (unknown bucket), `conflict` (an object already at the path without `upsert`), `invalid_input` (content that is not base64), … | `supabase.storage.write` |
 
 A row's columns are the app's own, so `rows` is the one part of an output whose shape the contract leaves open.
 
@@ -37,12 +37,30 @@ timed out after it began, `ctx.stepStarts > 1`) does:
 - **storage-upload** with `upsert: true` overwrites the path with the same bytes on every start. Without `upsert`, a
   path holds one object, so a replayed step uploads again and, when the object is already there, answers
   `{"status": "maybe_uploaded"}` (its first try may have landed) instead of failing. On a first start an object
-  already there is `supabase_refused`.
+  already there is `conflict`.
 
-`supabase_unreachable` on a write also says the write may have landed.
+`upstream_unavailable` on a write also says the write may have landed.
 
-Storage answers most failures with HTTP 400 and the real status in the body's `statusCode` (`"404"` Bucket not
+Errors are the catalog's common codes (STANDARD.md), the message in PostgREST's or Storage's words. Storage answers most failures with HTTP 400 and the real status in the body's `statusCode` (`"404"` Bucket not
 found, `"409"` Duplicate); the node reads that status, and a plain HTTP 404 or 409 the same way.
+
+## Steps
+
+```json
+{ "name": "todos", "node": "supabase/select@1", "inputs": { "table": "todos", "filters": ["owner=eq.${auth.subject}", "done=eq.false"], "order": "created_at.desc", "limit": 50 }, "connect": { "supabase": "supabase" } }
+```
+
+```json
+{ "name": "add", "node": "supabase/insert@1", "inputs": { "table": "todos", "rows": [{ "owner": "${auth.subject}", "title": "${request.body.title}" }], "returning": true }, "connect": { "supabase": "supabase" } }
+```
+
+```json
+{ "name": "save", "node": "supabase/upsert@1", "inputs": { "table": "profiles", "rows": [{ "id": "${auth.subject}", "name": "${request.body.name}" }], "onConflict": "id" }, "connect": { "supabase": "supabase" } }
+```
+
+```json
+{ "name": "avatar", "node": "supabase/storage-upload@1", "inputs": { "bucket": "avatars", "path": "users/${auth.subject}/avatar.png", "content": "${request.body.image}", "encoding": "base64", "contentType": "image/png", "upsert": true }, "connect": { "supabase": "supabase" } }
+```
 
 ## Use it
 
@@ -63,3 +81,11 @@ way it does, HTTP 400 with `statusCode` 404 or 409. A test scripts 429, 5xx or a
 bun test             # from this folder, against the fake
 bun run fake         # the fake alone: prints its URL and key, to bind as url and serviceKey
 ```
+
+## Changelog
+
+- 0.2.0: catalog standard v1. Common error codes: `supabase_refused` is now `invalid_input`, `unauthorized`,
+  `forbidden`, `conflict` or `provider_rejected` by HTTP status (a duplicate key is `conflict`);
+  `supabase_not_found` is `not_found`, `supabase_rate_limited` is `rate_limited`, `supabase_unreachable` is
+  `upstream_unavailable`. A `<node>.test.json` beside each contract.
+- 0.1.0: first release.

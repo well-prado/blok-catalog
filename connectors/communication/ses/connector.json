@@ -1,0 +1,32 @@
+{
+  "name": "ses",
+  "version": "0.1.0",
+  "category": "communication",
+  "description": "Send transactional e-mail through Amazon SES v2, signed with AWS Signature V4 (no SDK); implements email/send@1.",
+  "keywords": [
+    "ses",
+    "aws",
+    "amazon ses",
+    "email",
+    "mail",
+    "transactional email",
+    "send email",
+    "notification"
+  ],
+  "nodes": [
+    "ses/send-email@1"
+  ],
+  "connections": {
+    "ses": {
+      "provider": "aws-ses",
+      "fields": {
+        "accessKeyId": "An IAM access key id allowed ses:SendEmail.",
+        "secretAccessKey": "Its secret access key (secret).",
+        "region": "The SES region, e.g. us-east-1 or sa-east-1.",
+        "sessionToken": "Optional. The session token of temporary credentials (STS) (secret).",
+        "apiBase": "Optional. Another base URL; default https://email.<region>.amazonaws.com. The tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

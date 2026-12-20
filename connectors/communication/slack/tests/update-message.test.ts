@@ -70,25 +70,30 @@ test("no botToken in the connection: a configuration error, nothing sent", async
 });
 
 describe("errors", () => {
-  test("a message that is not there: slack_refused, in Slack's words", async () => {
+  test("a message that is not there: not_found, in Slack's words", async () => {
     const e = await failure(execute({ channel: "C0TEAM", ts: "1700000000.999999", text: "x" }, ctx()));
-    expect(e).toMatchObject({ code: "slack_refused", message: "message_not_found" });
+    expect(e).toMatchObject({ code: "not_found", message: "message_not_found" });
   });
 
-  test("429 with Retry-After: slack_rate_limited, with the wait", async () => {
+  test("429 with Retry-After: rate_limited, with the wait", async () => {
     fake.limitNext(5);
     const e = await failure(execute({ channel: "C0TEAM", ts: "1.0", text: "x" }, ctx()));
-    expect(e.code).toBe("slack_rate_limited");
+    expect(e.code).toBe("rate_limited");
     expect(e.message).toContain("retry after 5 s");
   });
 
-  test("a 5xx: slack_unreachable", async () => {
-    fake.script({ path: "/chat.update", status: 500 });
-    expect((await failure(execute({ channel: "C0TEAM", ts: "1.0", text: "x" }, ctx()))).code).toBe("slack_unreachable");
+  test("edit_window_closed: conflict", async () => {
+    fake.script({ path: "/chat.update", body: { ok: false, error: "edit_window_closed" } });
+    expect((await failure(execute({ channel: "C0TEAM", ts: "1.0", text: "x" }, ctx()))).code).toBe("conflict");
   });
 
-  test("a dropped connection: slack_unreachable", async () => {
+  test("a 5xx: upstream_unavailable", async () => {
+    fake.script({ path: "/chat.update", status: 500 });
+    expect((await failure(execute({ channel: "C0TEAM", ts: "1.0", text: "x" }, ctx()))).code).toBe("upstream_unavailable");
+  });
+
+  test("a dropped connection: upstream_unavailable", async () => {
     fake.script({ path: "/chat.update", drop: true });
-    expect((await failure(execute({ channel: "C0TEAM", ts: "1.0", text: "x" }, ctx()))).code).toBe("slack_unreachable");
+    expect((await failure(execute({ channel: "C0TEAM", ts: "1.0", text: "x" }, ctx()))).code).toBe("upstream_unavailable");
   });
 });

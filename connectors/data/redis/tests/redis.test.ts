@@ -50,31 +50,31 @@ describe("redis/get@1", () => {
     const k = fresh();
     await client.set(k, "hello");
     const out = await get({ key: k }, ctx());
-    expect(out).toEqual({ value: "hello" });
+    expect(out).toEqual({ found: true, value: "hello" });
     fitsContract(out, getContract);
-    expect(await get({ key: fresh() }, ctx())).toEqual({ value: null });
+    expect(await get({ key: fresh() }, ctx())).toEqual({ found: false, value: null });
   });
 
-  test("a key that holds a list: redis_refused, in Redis's words", async () => {
+  test("a key that holds a list: conflict, in Redis's words", async () => {
     const k = fresh();
     await client.send("LPUSH", [k, "a"]);
     const e = await failure(get({ key: k }, ctx()), getContract);
-    expect(e.code).toBe("redis_refused");
+    expect(e.code).toBe("conflict");
     expect(e.message).toContain("WRONGTYPE");
   });
 
-  test("a wrong password: redis_refused, and the message does not carry it", async () => {
+  test("a wrong password: unauthorized, and the message does not carry it", async () => {
     const wrong = { redis: { url: redis.url.replace(PASSWORD, "secret-pw") } };
     const e = await failure(get({ key: "a" }, ctx({ connections: wrong })), getContract);
-    expect(e.code).toBe("redis_refused");
+    expect(e.code).toBe("unauthorized");
     expect(e.message).toContain("WRONGPASS");
   });
 
-  test("nothing listening: redis_unreachable at once, and the message does not carry the url", async () => {
+  test("nothing listening: upstream_unavailable at once, and the message does not carry the url", async () => {
     const down = { redis: { url: "redis://:secret-pw@127.0.0.1:1" } };
     const started = Date.now();
     const e = await failure(get({ key: "a" }, ctx({ connections: down })), getContract);
-    expect(e.code).toBe("redis_unreachable");
+    expect(e.code).toBe("upstream_unavailable");
     expect(e.message).not.toContain("127.0.0.1:1");
     expect(Date.now() - started).toBeLessThan(3_000);
   });
@@ -82,10 +82,10 @@ describe("redis/get@1", () => {
   test("a dropped connection: the next call connects again", async () => {
     const k = fresh();
     await client.set(k, "v");
-    expect(await get({ key: k }, ctx())).toEqual({ value: "v" });
+    expect(await get({ key: k }, ctx())).toEqual({ found: true, value: "v" });
     await client.send("CLIENT", ["KILL", "TYPE", "normal", "SKIPME", "yes"]);
     await Bun.sleep(50);
-    expect(await get({ key: k }, ctx())).toEqual({ value: "v" });
+    expect(await get({ key: k }, ctx())).toEqual({ found: true, value: "v" });
   });
 
   test("a connection without url: a configuration error, not a business one", async () => {
@@ -106,7 +106,7 @@ describe("redis/set@1", () => {
   test("sets the value, with an expiry", async () => {
     const k = fresh();
     const out = await set({ key: k, value: "v1", ttlSeconds: 100 }, ctx());
-    expect(out).toEqual({ status: "set" });
+    expect(out).toEqual({ status: "set", ok: true });
     fitsContract(out, setContract);
     expect(await client.get(k)).toBe("v1");
     const ttl = await client.ttl(k);
@@ -117,29 +117,29 @@ describe("redis/set@1", () => {
   test("without ttlSeconds the key never expires; a plain set overwrites", async () => {
     const k = fresh();
     await client.set(k, "old", "EX", 50);
-    expect(await set({ key: k, value: "new" }, ctx())).toEqual({ status: "set" });
+    expect(await set({ key: k, value: "new" }, ctx())).toEqual({ status: "set", ok: true });
     expect(await client.get(k)).toBe("new");
     expect(await client.ttl(k)).toBe(-1);
   });
 
   test("onlyIfAbsent: sets an absent key, and leaves a present one as it was", async () => {
     const k = fresh();
-    expect(await set({ key: k, value: "first", onlyIfAbsent: true }, ctx())).toEqual({ status: "set" });
-    expect(await set({ key: k, value: "second", onlyIfAbsent: true }, ctx())).toEqual({ status: "not_set" });
+    expect(await set({ key: k, value: "first", onlyIfAbsent: true }, ctx())).toEqual({ status: "set", ok: true });
+    expect(await set({ key: k, value: "second", onlyIfAbsent: true }, ctx())).toEqual({ status: "not_set", ok: false });
     expect(await client.get(k)).toBe("first");
   });
 
   test("onlyIfAbsent on a step that started before: sets nothing and answers maybe_set", async () => {
     const k = fresh();
     const out = await set({ key: k, value: "v", onlyIfAbsent: true }, ctx({ stepStarts: 2, attempt: 2 }));
-    expect(out).toEqual({ status: "maybe_set" });
+    expect(out).toEqual({ status: "maybe_set", ok: false });
     fitsContract(out, setContract);
     expect(await client.get(k)).toBeNull();
   });
 
   test("a plain set on a step that started before sets again: repeating it changes nothing", async () => {
     const k = fresh();
-    expect(await set({ key: k, value: "v" }, ctx({ stepStarts: 2 }))).toEqual({ status: "set" });
+    expect(await set({ key: k, value: "v" }, ctx({ stepStarts: 2 }))).toEqual({ status: "set", ok: true });
     expect(await client.get(k)).toBe("v");
   });
 });
@@ -163,20 +163,30 @@ describe("redis/incr@1", () => {
     expect(await client.ttl(k)).toBeLessThanOrEqual(30);
   });
 
-  test("a step that started before adds nothing and answers maybe_incremented", async () => {
+  test("a step that started before adds nothing and answers maybe_incremented with the value now", async () => {
     const k = fresh();
     await client.set(k, "5");
     const out = await incr({ key: k }, ctx({ stepStarts: 2, attempt: 2 }));
-    expect(out).toEqual({ status: "maybe_incremented" });
+    expect(out).toEqual({ status: "maybe_incremented", value: 5 });
     fitsContract(out, incrContract);
     expect(await client.get(k)).toBe("5");
   });
 
-  test("a key that is not an integer: redis_refused", async () => {
+  test("by adds that much (negative subtracts)", async () => {
+    const k = fresh();
+    expect(await incr({ key: k, by: 5 }, ctx())).toEqual({ status: "incremented", value: 5 });
+    expect(await incr({ key: k, by: -2 }, ctx())).toEqual({ status: "incremented", value: 3 });
+  });
+
+  test("a step that started before on a missing key answers maybe_incremented with 0", async () => {
+    expect(await incr({ key: fresh() }, ctx({ stepStarts: 2 }))).toEqual({ status: "maybe_incremented", value: 0 });
+  });
+
+  test("a key that is not an integer: conflict", async () => {
     const k = fresh();
     await client.set(k, "abc");
     const e = await failure(incr({ key: k, ttlSeconds: 10 }, ctx()), incrContract);
-    expect(e.code).toBe("redis_refused");
+    expect(e.code).toBe("conflict");
     expect(e.message).toContain("not an integer");
   });
 });

@@ -1,40 +1,168 @@
 {
   "id": "asaas/refund-charge@1",
-  "description": "Refunds a paid Asaas charge (POST /v3/payments/{id}/refund), all of what is left or value reais; answers the charge after it. Asaas takes no idempotency key: the refund's description is ctx.stepKey when none is given, and a step that has started before never sends again: it reads the charge and answers it when a refund carrying that description is there (Asaas keeps it on Pix refunds), else fails with asaas_maybe_acted.",
+  "description": "Refunds a paid Asaas charge (POST /v3/payments/{id}/refund), all of what is left or value reais (or amountCents); answers the charge after it; implements payment/refund@1. Asaas takes no idempotency key: the refund's description is ctx.stepKey when none is given, and a step that has started before never sends again: it reads the charge and answers it when a refund carrying that description is there (Asaas keeps it on Pix refunds), else fails with timeout. A charge that cannot be refunded is provider_rejected. Errors are the common codes: rate_limited and upstream_unavailable (429, a 5xx, a request that never left) are retryable; timeout (no answer: it may have acted) is not, since Asaas takes no idempotency key.",
+  "implements": "payment/refund@1",
   "input": {
     "type": "object",
     "properties": {
-      "chargeId": { "type": "string" },
-      "value": { "type": "number", "exclusiveMinimum": 0, "description": "Reais, decimal; all that is left when absent." },
-      "description": { "type": "string", "description": "ctx.stepKey when absent." }
+      "chargeId": {
+        "type": "string"
+      },
+      "id": {
+        "type": "string",
+        "description": "The same as chargeId (the payment/refund@1 name); chargeId wins."
+      },
+      "value": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "description": "Reais, decimal; all that is left when absent."
+      },
+      "amountCents": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Centavos (4990 is R$ 49,90), as payment/refund@1 takes it; value wins."
+      },
+      "description": {
+        "type": "string",
+        "description": "ctx.stepKey when absent."
+      }
     },
-    "required": ["chargeId"],
-    "additionalProperties": false
+    "additionalProperties": false,
+    "oneOf": [
+      {
+        "required": [
+          "chargeId"
+        ]
+      },
+      {
+        "required": [
+          "id"
+        ]
+      }
+    ]
   },
   "output": {
     "type": "object",
     "properties": {
-      "chargeId": { "type": "string" },
-      "customer": { "type": "string" },
-      "billingType": { "type": "string" },
-      "status": { "type": "string", "description": "Asaas status: PENDING, CONFIRMED, RECEIVED, OVERDUE, REFUNDED, REFUND_REQUESTED, ..." },
-      "value": { "type": "number", "description": "Reais, decimal (49.9 is R$ 49,90)." },
-      "netValue": { "type": ["number", "null"] },
-      "dueDate": { "type": "string" },
-      "externalReference": { "type": ["string", "null"] },
-      "description": { "type": ["string", "null"] },
-      "invoiceUrl": { "type": ["string", "null"] },
-      "bankSlipUrl": { "type": ["string", "null"] },
-      "paid": { "type": "boolean", "description": "Confirmed or received (read from its dates)." },
-      "deleted": { "type": "boolean" },
-      "refundedValue": { "type": "number", "description": "Reais refunded so far (its refunds not CANCELLED)." }
+      "id": {
+        "type": "string",
+        "description": "The charge's id (pay_...), as the payment/* interfaces name it."
+      },
+      "chargeId": {
+        "type": "string"
+      },
+      "provider": {
+        "type": "string",
+        "enum": [
+          "asaas"
+        ]
+      },
+      "customer": {
+        "type": "string"
+      },
+      "billingType": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "description": "Asaas status: PENDING, CONFIRMED, RECEIVED, OVERDUE, REFUNDED, REFUND_REQUESTED, ..."
+      },
+      "value": {
+        "type": "number",
+        "description": "Reais, decimal (49.9 is R$ 49,90)."
+      },
+      "netValue": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "dueDate": {
+        "type": "string"
+      },
+      "externalReference": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "description": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "invoiceUrl": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "bankSlipUrl": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "paid": {
+        "type": "boolean",
+        "description": "Confirmed or received (read from its dates)."
+      },
+      "deleted": {
+        "type": "boolean"
+      },
+      "refundedValue": {
+        "type": "number",
+        "description": "Reais refunded so far (its refunds not CANCELLED)."
+      }
     },
-    "required": ["chargeId", "customer", "billingType", "status", "value", "netValue", "dueDate", "externalReference", "description", "invoiceUrl", "bankSlipUrl", "paid", "deleted", "refundedValue"],
+    "required": [
+      "id",
+      "chargeId",
+      "provider",
+      "customer",
+      "billingType",
+      "status",
+      "value",
+      "netValue",
+      "dueDate",
+      "externalReference",
+      "description",
+      "invoiceUrl",
+      "bankSlipUrl",
+      "paid",
+      "deleted",
+      "refundedValue"
+    ],
     "additionalProperties": false
   },
-  "errors": ["asaas_refused", "asaas_unauthorized", "asaas_not_found", "asaas_rate_limited", "asaas_unreachable", "asaas_maybe_acted"],
-  "retryable": ["asaas_rate_limited", "asaas_unreachable"],
-  "effects": ["asaas.refund"],
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "asaas.refund"
+  ],
   "timeoutMs": 60000,
-  "connections": { "asaas": { "provider": "asaas" } }
+  "connections": {
+    "asaas": {
+      "provider": "asaas"
+    }
+  },
+  "uses": {
+    "modules": [
+      "asaas/lib@1"
+    ]
+  }
 }

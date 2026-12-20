@@ -1,0 +1,21 @@
+{
+  "node": "twilio/verify-webhook@1",
+  "connections": { "twilio": { "accountSid": "AC1", "authToken": "key" } },
+  "cases": [
+    {
+      "name": "a known vector (HMAC-SHA1 of the URL alone, keyed by the auth token) is valid",
+      "input": { "url": "The quick brown fox jumps over the lazy dog", "signature": "3nybhbi3iqa8ino29wqQcBydtNk=" },
+      "expect": { "output": { "status": "valid" } }
+    },
+    {
+      "name": "a parameter that was not signed: invalid_signature",
+      "input": { "url": "The quick brown fox jumps over the lazy dog", "params": { "Body": "hi" }, "signature": "3nybhbi3iqa8ino29wqQcBydtNk=" },
+      "expect": { "error": "invalid_signature" }
+    },
+    {
+      "name": "a malformed header: invalid_signature",
+      "input": { "url": "https://app.example.com/twilio/sms", "signature": "not-base64" },
+      "expect": { "error": "invalid_signature" }
+    }
+  ]
+}

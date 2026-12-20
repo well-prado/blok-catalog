@@ -41,19 +41,19 @@ test("a step that started before creates nothing and answers maybe_created", asy
   expect(fake.requests).toHaveLength(0);
 });
 
-test("an unknown contact to associate: hubspot_refused", async () => {
-  expect((await failure(execute({ properties, contactId: "999" }, ctx()), contract, FAKE_TOKEN)).code).toBe("hubspot_refused");
+test("an unknown contact to associate: invalid_input", async () => {
+  expect((await failure(execute({ properties, contactId: "999" }, ctx()), contract, FAKE_TOKEN)).code).toBe("invalid_input");
 });
 
-test("an unknown property: hubspot_refused, in HubSpot's words", async () => {
+test("an unknown property: invalid_input, in HubSpot's words", async () => {
   const e = await failure(execute({ properties: { ...properties, nope: "1" } as any }, ctx()), contract, FAKE_TOKEN);
-  expect(e.code).toBe("hubspot_refused");
+  expect(e.code).toBe("invalid_input");
   expect(e.message).toContain('Property \\"nope\\" does not exist');
 });
 
-test("a dropped connection: hubspot_unreachable, and the deal may have been created", async () => {
+test("a dropped connection: upstream_unavailable, and the deal may have been created", async () => {
   fake.script({ path: "/crm/v3/objects/deals", drop: true });
   const e = await failure(execute({ properties }, ctx()), contract, FAKE_TOKEN);
-  expect(e.code).toBe("hubspot_unreachable");
+  expect(e.code).toBe("upstream_unavailable");
   expect(e.message).toContain("may have been created");
 });

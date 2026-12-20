@@ -61,9 +61,9 @@ describe("list-files", () => {
     expect(fake.requests[1]!.query.get("pageToken")).toBe("3");
   });
 
-  test("a query Drive cannot read: google_drive_refused", async () => {
+  test("a query Drive cannot read: invalid_input", async () => {
     const e = await failure(listFiles({ query: "size > 3" }, ctx()), listContract);
-    expect(e).toMatchObject({ code: "google_drive_refused", message: "Invalid Value" });
+    expect(e).toMatchObject({ code: "invalid_input", message: "Invalid Value" });
   });
 });
 
@@ -91,7 +91,7 @@ describe("upload-file", () => {
 
   test("a mimeType with a line break is refused before anything is sent", async () => {
     const e = await failure(uploadFile({ name: "x", mimeType: "text/plain\r\nX-Evil: 1", content: "x" }, ctx()), uploadContract);
-    expect(e.code).toBe("google_drive_refused");
+    expect(e.code).toBe("invalid_input");
     expect(fake.requests).toHaveLength(0);
   });
 
@@ -107,15 +107,15 @@ describe("upload-file", () => {
     expect(out.status).toBe("uploaded");
   });
 
-  test("a folder that does not exist: google_drive_not_found", async () => {
+  test("a folder that does not exist: not_found", async () => {
     const e = await failure(uploadFile({ name: "x", mimeType: "text/plain", content: "x", parentId: "nope" }, ctx()), uploadContract);
-    expect(e).toMatchObject({ code: "google_drive_not_found", message: "File not found: nope." });
+    expect(e).toMatchObject({ code: "not_found", message: "File not found: nope." });
   });
 
   test("a 5xx says the file may have been uploaded", async () => {
     fake.script({ path: "/upload/drive/v3/files", status: 503 });
     const e = await failure(uploadFile({ name: "x", mimeType: "text/plain", content: "x" }, ctx()), uploadContract);
-    expect(e.code).toBe("google_drive_unreachable");
+    expect(e.code).toBe("upstream_unavailable");
     expect(e.message).toContain("may have been uploaded");
   });
 });
@@ -135,9 +135,9 @@ describe("download-file", () => {
     expect(new Uint8Array(Buffer.from(out.content, "base64"))).toEqual(PNG);
   });
 
-  test("a Google Doc has no bytes to download: google_drive_refused, in Drive's words", async () => {
+  test("a Google Doc has no bytes to download: provider_rejected, in Drive's words", async () => {
     const e = await failure(downloadFile({ fileId: "doc-plan" }, ctx()), downloadContract);
-    expect(e.code).toBe("google_drive_refused");
+    expect(e.code).toBe("provider_rejected");
     expect(e.message).toContain("Use Export");
   });
 });
@@ -150,43 +150,43 @@ const nodes = [
 ];
 
 describe.each(nodes)("$name errors", ({ contract, method, path, run }) => {
-  test("an expired token: google_drive_unauthorized, and the message does not carry it", async () => {
+  test("an expired token: unauthorized, and the message does not carry it", async () => {
     const e = await failure(run(withToken("ya29.expired-token")), contract, "ya29.expired-token");
-    expect(e.code).toBe("google_drive_unauthorized");
+    expect(e.code).toBe("unauthorized");
   });
 
-  test("a token without the scope: google_drive_refused", async () => {
+  test("a token without the scope: forbidden", async () => {
     const e = await failure(run(withToken(NO_SCOPE_TOKEN)), contract, NO_SCOPE_TOKEN);
-    expect(e).toMatchObject({ code: "google_drive_refused", message: "Request had insufficient authentication scopes." });
+    expect(e).toMatchObject({ code: "forbidden", message: "Request had insufficient authentication scopes." });
   });
 
-  test("a 404: google_drive_not_found", async () => {
+  test("a 404: not_found", async () => {
     fake.script({ method, path, status: 404, body: { error: { code: 404, message: "File not found: x.", errors: [{ reason: "notFound" }] } } });
-    expect((await failure(run(ctx()), contract)).code).toBe("google_drive_not_found");
+    expect((await failure(run(ctx()), contract)).code).toBe("not_found");
   });
 
-  test("429: google_drive_rate_limited", async () => {
+  test("429: rate_limited", async () => {
     fake.script({ method, path, status: 429, body: { error: { code: 429, message: "Rate Limit Exceeded", errors: [{ reason: "rateLimitExceeded" }] } } });
-    expect((await failure(run(ctx()), contract)).code).toBe("google_drive_rate_limited");
+    expect((await failure(run(ctx()), contract)).code).toBe("rate_limited");
   });
 
   test("403 userRateLimitExceeded is a rate limit too, not a refusal", async () => {
     fake.script({ method, path, status: 403, body: { error: { code: 403, message: "User Rate Limit Exceeded", errors: [{ domain: "usageLimits", reason: "userRateLimitExceeded" }] } } });
-    expect((await failure(run(ctx()), contract)).code).toBe("google_drive_rate_limited");
+    expect((await failure(run(ctx()), contract)).code).toBe("rate_limited");
   });
 
-  test("a 5xx: google_drive_unreachable", async () => {
+  test("a 5xx: upstream_unavailable", async () => {
     fake.script({ method, path, status: 500 });
-    expect((await failure(run(ctx()), contract)).code).toBe("google_drive_unreachable");
+    expect((await failure(run(ctx()), contract)).code).toBe("upstream_unavailable");
   });
 
-  test("a dropped connection: google_drive_unreachable", async () => {
+  test("a dropped connection: upstream_unavailable", async () => {
     fake.script({ method, path, drop: true, times: 2 });
-    expect((await failure(run(ctx()), contract)).code).toBe("google_drive_unreachable");
+    expect((await failure(run(ctx()), contract)).code).toBe("upstream_unavailable");
   });
 
-  test("nothing listening: google_drive_unreachable", async () => {
-    expect((await failure(run(withToken(FAKE_TOKEN, "http://127.0.0.1:1")), contract)).code).toBe("google_drive_unreachable");
+  test("nothing listening: upstream_unavailable", async () => {
+    expect((await failure(run(withToken(FAKE_TOKEN, "http://127.0.0.1:1")), contract)).code).toBe("upstream_unavailable");
   });
 
   test("no accessToken in the connection: a configuration error, nothing sent", async () => {
@@ -195,4 +195,23 @@ describe.each(nodes)("$name errors", ({ contract, method, path, run }) => {
     expect(e.code).toBeUndefined();
     expect(fake.requests).toHaveLength(0);
   });
+});
+
+// Each refused HTTP status answers its common code (STANDARD.md); a full Drive is quota_exceeded on an upload.
+const REFUSED = [[400, "invalid_input"], [403, "forbidden"], [409, "conflict"], [412, "conflict"], [410, "provider_rejected"]] as const;
+for (const { name, contract, method, path, run } of nodes)
+  test(`${name}: each refused status answers its common code`, async () => {
+    for (const [status, code] of REFUSED) {
+      fake.reset();
+      fake.script({ method, path, status, body: { error: { code: status, message: `said ${status}`, errors: [{ reason: "x" }] } }, times: 2 });
+      const e = await failure(run(ctx()), contract);
+      expect([status, e.code, e.message]).toEqual([status, code, `said ${status}`]);
+    }
+  });
+
+test("upload-file: a full Drive (403 storageQuotaExceeded) is quota_exceeded", async () => {
+  const quota = { error: { code: 403, message: "The user's Drive storage quota has been exceeded.", errors: [{ reason: "storageQuotaExceeded" }] } };
+  fake.script({ method: "POST", path: "/upload/drive/v3/files", status: 403, body: quota });
+  const e = await failure(uploadFile({ name: "x", mimeType: "text/plain", content: "x" }, ctx()), uploadContract);
+  expect(e).toMatchObject({ code: "quota_exceeded", message: "The user's Drive storage quota has been exceeded." });
 });

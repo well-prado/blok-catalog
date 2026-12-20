@@ -1,0 +1,7 @@
+{
+  "node": "hubspot/upsert-contact@1",
+  "connections": { "hubspot": { "token": "fake-hubspot-token", "apiBase": "http://127.0.0.1:9" } },
+  "cases": [
+    { "name": "nothing listening: upstream_unavailable", "input": { "email": "ada@example.com", "properties": { "firstname": "Ada" } }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

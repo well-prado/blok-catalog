@@ -1,0 +1,9 @@
+{
+  "node": "github-oauth/exchange-code@1",
+  "connections": { "github-oauth": { "clientId": "c1", "clientSecret": "fake", "webBase": "http://127.0.0.1:9", "apiBase": "http://127.0.0.1:9" } },
+  "cases": [
+    { "name": "an empty code", "input": { "code": "", "redirectUri": "https://app.example.com/cb" }, "expect": { "error": "invalid_input" } },
+    { "name": "a relative redirectUri", "input": { "code": "c", "redirectUri": "cb" }, "expect": { "error": "invalid_input" } },
+    { "name": "nothing listening at GitHub", "input": { "code": "c", "redirectUri": "https://app.example.com/cb" }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

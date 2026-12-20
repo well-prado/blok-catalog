@@ -1,0 +1,80 @@
+{
+  "$comment": "A family interface: a provider node says \"implements\": \"identity/exchange-code@1\" in its contract (STANDARD.md).",
+  "id": "identity/exchange-code@1",
+  "description": "Trades the code from the sign-in redirect for the user's profile.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "code": {
+        "type": "string"
+      },
+      "codeVerifier": {
+        "type": "string"
+      },
+      "redirectUri": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "code",
+      "redirectUri"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "subject": {
+        "type": "string"
+      },
+      "email": {
+        "type": "string"
+      },
+      "emailVerified": {
+        "type": "boolean"
+      },
+      "name": {
+        "type": "string"
+      },
+      "picture": {
+        "type": "string"
+      },
+      "tokens": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string"
+          },
+          "refreshToken": {
+            "type": "string"
+          },
+          "idToken": {
+            "type": "string"
+          },
+          "expiresIn": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "accessToken"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "subject",
+      "emailVerified",
+      "tokens"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout",
+    "provider_rejected"
+  ]
+}

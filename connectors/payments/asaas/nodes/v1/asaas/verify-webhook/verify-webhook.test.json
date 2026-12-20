@@ -1,0 +1,77 @@
+{
+  "node": "asaas/verify-webhook@1",
+  "connections": {
+    "asaas": {
+      "apiKey": "$aact_fake",
+      "webhookToken": "fake-webhook-tok",
+      "apiBase": "http://127.0.0.1:9/v3"
+    }
+  },
+  "cases": [
+    {
+      "name": "the right token: valid",
+      "input": {
+        "token": "fake-webhook-tok"
+      },
+      "expect": {
+        "output": {
+          "verified": true,
+          "valid": true,
+          "event": null
+        }
+      }
+    },
+    {
+      "name": "the token in the headers, the body as the event",
+      "input": {
+        "headers": {
+          "asaas-access-token": "fake-webhook-tok"
+        },
+        "rawBody": "{\"event\":\"PAYMENT_RECEIVED\",\"payment\":{\"id\":\"pay_1\",\"status\":\"RECEIVED\"}}"
+      },
+      "expect": {
+        "output": {
+          "valid": true,
+          "event": {
+            "event": "PAYMENT_RECEIVED",
+            "payment": {
+              "id": "pay_1"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a wrong token: invalid_signature",
+      "input": {
+        "token": "wrong"
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "no header: invalid_signature",
+      "input": {
+        "token": null
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "no webhookToken on the connection: unauthorized",
+      "input": {
+        "token": "anything"
+      },
+      "connections": {
+        "asaas": {
+          "apiKey": "$aact_fake"
+        }
+      },
+      "expect": {
+        "error": "unauthorized"
+      }
+    }
+  ]
+}

@@ -14,6 +14,8 @@ export const RULES = {
   index: "index.json and NODES.md match the folders (bun run index)",
   node: "a single node (nodes/<family>/<name>/): node.json matches it; a closed contract with errors and effects; a handler, its <name>.test.json, README.md and CHANGELOG.md",
   recipe: "recipe.json matches its folder and names catalog connectors and @blok blocks; it holds only app files, a README and tests",
+  standard:
+    "STANDARD.md: common error codes (or <connector>_ ones), rate_limited/upstream_unavailable retryable, implements fits its interface, <node>.test.json beside every contract, README names each node",
 } as const;
 export type Rule = keyof typeof RULES;
 export type Problem = { rule: Rule; at: string; message: string };
@@ -215,6 +217,119 @@ function checkRecipe(root: string, r: Recipe, connectors: Set<string>, add: (r: 
     if (/^\d/.test(file.split("/").pop() ?? "")) add("recipe", file, "name a migration without a number: blokctl add recipe numbers it after the app's");
 }
 
+// ---- the catalog node standard v1 (STANDARD.md)
+export const COMMON_ERRORS = [
+  "invalid_input", "unauthorized", "forbidden", "not_found", "conflict", "provider_rejected", "quota_exceeded",
+  "rate_limited", "upstream_unavailable", "timeout", "invalid_signature",
+];
+const MUST_RETRY = ["rate_limited", "upstream_unavailable"];
+// A prefixed code that only renames a common one.
+const RENAMED = /_(refused|unreachable|rate_limited|unauthorized|not_found|overloaded|forbidden|conflict|timeout|bad_signature)$/;
+const propsOf = (schema: any): string[] => Object.keys(schema?.properties ?? {});
+const requiredOf = (schema: any): string[] => (Array.isArray(schema?.required) ? schema.required : []);
+
+export function interfacePath(id: string) {
+  const m = /^([a-z0-9-]+)\/([a-z0-9-]+)@(\d+)$/.exec(id);
+  return m ? join("interfaces", m[1]!, `${m[2]}@${m[3]}.json`) : null;
+}
+
+function checkErrors(prefix: string | null, file: string, k: any, add: (r: Rule, at: string, m: string) => void) {
+  const errors: string[] = isStrings(k.errors) ? k.errors : [];
+  for (const e of errors) {
+    if (COMMON_ERRORS.includes(e)) continue;
+    // A connector's own code carries its name; a single node's own code (empty_slug) is its business error.
+    if (prefix && !e.startsWith(`${prefix}_`))
+      add("standard", file, `error "${e}" is neither a common code (STANDARD.md) nor prefixed "${prefix}_"`);
+    else if (RENAMED.test(e) || /^(refused|unreachable|overloaded|bad_signature)$/.test(e)) add("standard", file, `error "${e}" renames a common code: use the common one`);
+  }
+  const retryable: string[] = isStrings(k.retryable) ? k.retryable : [];
+  for (const e of MUST_RETRY) if (errors.includes(e) && !retryable.includes(e)) add("standard", file, `"${e}" must be in "retryable"`);
+}
+
+// JSON Schema keywords the BLOK host does not check: a contract using one promises what nothing enforces.
+const UNCHECKED = ["const", "if", "then", "else", "dependentRequired", "dependentSchemas", "patternProperties", "$defs", "unevaluatedProperties"];
+function checkKeywords(file: string, k: any, add: (r: Rule, at: string, m: string) => void) {
+  const seen = new Set<string>();
+  const walk = (v: any) => {
+    if (Array.isArray(v)) return v.forEach(walk);
+    if (!v || typeof v !== "object") return;
+    for (const [key, val] of Object.entries(v)) {
+      if (UNCHECKED.includes(key)) seen.add(key);
+      // "properties" holds field names, not keywords: walk only their schemas.
+      if (key === "properties" && val && typeof val === "object") Object.values(val).forEach(walk);
+      else walk(val);
+    }
+  };
+  walk([k.input, k.output]);
+  for (const key of seen) add("standard", file, `uses "${key}", which BLOK does not check (use "enum": [value] for a const)`);
+}
+
+function checkImplements(root: string, file: string, k: any, add: (r: Rule, at: string, m: string) => void) {
+  if (k.implements === undefined) return;
+  const path = typeof k.implements === "string" ? interfacePath(k.implements) : null;
+  if (!path || !existsSync(join(root, path)))
+    return add("standard", file, `implements "${k.implements}": no interface at ${path ?? "interfaces/<family>/<verb>@<major>.json"}`);
+  const i = readJson(join(root, path));
+  const accepts = propsOf(k.input);
+  for (const f of requiredOf(i.input)) if (!accepts.includes(f)) add("standard", file, `implements ${k.implements}: input does not take "${f}"`);
+  const offered = propsOf(i.input);
+  for (const f of requiredOf(k.input))
+    if (!offered.includes(f)) add("standard", file, `implements ${k.implements}: requires input "${f}", which the interface does not have`);
+  const answers = requiredOf(k.output);
+  for (const f of requiredOf(i.output))
+    if (!answers.includes(f)) add("standard", file, `implements ${k.implements}: output must require "${f}"`);
+}
+
+function checkCases(root: string, file: string, k: any, add: (r: Rule, at: string, m: string) => void) {
+  const path = file.replace(/\.contract\.json$/, ".test.json");
+  if (!existsSync(join(root, path))) return add("standard", file, `no ${path.split("/").pop()} beside it`);
+  let t: any;
+  try {
+    t = readJson(join(root, path));
+  } catch {
+    return add("standard", path, "not JSON");
+  }
+  if (t.node !== k.id) add("standard", path, `"node" must be "${k.id}"`);
+  if (!Array.isArray(t.cases) || !t.cases.length) return add("standard", path, "no cases");
+  for (const c of t.cases) {
+    const code = c?.expect?.error;
+    if (code !== undefined && !(k.errors ?? []).includes(code)) add("standard", path, `case "${c.name}" expects "${code}", not one of its errors`);
+    if (!c?.expect || (c.expect.output === undefined && code === undefined)) add("standard", path, `case "${c?.name}" expects nothing`);
+  }
+}
+
+function checkStandard(root: string, c: Found, add: (r: Rule, at: string, m: string) => void) {
+  const prefix = c.name.replace(/-/g, "_");
+  for (const { file, contract } of c.contracts) {
+    checkErrors(prefix, file, contract, add);
+    checkKeywords(file, contract, add);
+    checkImplements(root, file, contract, add);
+    checkCases(root, file, contract, add);
+  }
+  const readme = join(root, c.dir, "README.md");
+  if (!existsSync(readme)) return;
+  const text = readFileSync(readme, "utf8");
+  for (const { contract } of c.contracts)
+    if (!text.includes(contract.id)) add("standard", join(c.dir, "README.md"), `does not name ${contract.id}`);
+  if (!/```json/.test(text)) add("standard", join(c.dir, "README.md"), "no example step (a ```json block)");
+  if (!/^## Changelog/m.test(text)) add("standard", join(c.dir, "README.md"), "no ## Changelog section");
+}
+
+function checkInterfaces(root: string, add: (r: Rule, at: string, m: string) => void) {
+  for (const f of files(root, "interfaces", "**/*.json")) {
+    let i: any;
+    try {
+      i = readJson(join(root, f));
+    } catch {
+      add("standard", f, "not JSON");
+      continue;
+    }
+    if (interfacePath(String(i.id)) !== f) add("standard", f, `id "${i.id}" must match its path`);
+    if (!i.input || !i.output) add("standard", f, "an interface has input and output schemas");
+    for (const e of i.errors ?? []) if (!COMMON_ERRORS.includes(e)) add("standard", f, `error "${e}" is not a common code`);
+  }
+}
+
 export function checkCatalog(root: string): Problem[] {
   const problems: Problem[] = [];
   const add = (rule: Rule, at: string, message: string) => void problems.push({ rule, at, message });
@@ -228,10 +343,17 @@ export function checkCatalog(root: string): Problem[] {
     checkManifest(root, c, add);
     for (const { file, contract } of c.contracts) checkContract(root, c, file, contract, add);
     checkSources(root, c, add);
+    checkStandard(root, c, add);
   }
+  checkInterfaces(root, add);
   const names = new Set(found.map((c) => c.manifest?.name).filter(Boolean));
   for (const r of findRecipes(root)) checkRecipe(root, r, names, add);
   for (const p of findNodes(root)) {
+    for (const { file, contract } of p.contracts) {
+      checkErrors(null, file, contract, add);
+      checkKeywords(file, contract, add);
+      checkImplements(root, file, contract, add);
+    }
     checkNodePack(root, p, add);
     checkNodeSources(root, p, add);
   }

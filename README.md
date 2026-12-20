@@ -12,13 +12,17 @@ bun run index     # regenerates index.json and NODES.md from the folders
 bun test          # every test: the connectors', kit/'s and scripts/'
 ```
 
+Every node follows [STANDARD.md](STANDARD.md): the common error codes, `"implements"` of a family interface
+(`interfaces/<family>/<verb>@<major>.json`), a `<node>.test.json` beside every contract, a README with an example step.
+The gate's `standard` rule checks it.
+
 ## Layout
 
 ```
 connectors/<category>/<connector>/       one folder per connector; it owns every file in it
   connector.json                         name, version, category, description, keywords, nodes, connections, dependencies
   package.json                           its own packages (and bun.lock, when it has any)
-  nodes/v1/<connector>/<node>/<node>.contract.json + <node>.ts    what is ejected into an app
+  nodes/v1/<connector>/<node>/<node>.contract.json + <node>.ts + <node>.test.json   what is ejected into an app
   fake/                                  a Bun.serve fake of the service, on kit/fake-http.ts
   tests/                                 bun test against the fake
   examples/                              a workflow JSON that uses the node
@@ -32,6 +36,7 @@ nodes/<family>/<name>/                    one folder per single node, written by
   node.json                              id, name, version, description, keywords, effects, errors, connections, dependencies, files
   README.md, CHANGELOG.md
   nodes/v<major>/<family>/<name>/        what `blokctl node add` ejects: contract, handler, <name>.test.json
+interfaces/<family>/<verb>@<major>.json  a family interface (email/send@1) that provider nodes implement
 kit/fake-http.ts                         the shared fake-server helper (free port, scripted answers, recorded requests)
 kit/blok-app.ts                          a recipe's test app: blokctl init, add recipe, connections, check, dev
 scripts/index.ts                         generates index.json; scripts/checks.ts the rules; scripts/gate.ts runs it all

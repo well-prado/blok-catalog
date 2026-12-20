@@ -43,7 +43,7 @@ describe.skipIf(!ready)(`against MinIO in Docker (${IMAGE})`, () => {
 
   test("text round trip", async () => {
     expect(await putObject({ key: "notes/a.txt", text: "olá, minio", contentType: "text/plain" }, ctx())).toEqual({ key: "notes/a.txt", size: 11 });
-    expect(await getObject({ key: "notes/a.txt" }, ctx())).toEqual({ key: "notes/a.txt", size: 11, text: "olá, minio" });
+    expect(await getObject({ key: "notes/a.txt" }, ctx())).toEqual({ key: "notes/a.txt", size: 11, contentBase64: Buffer.from("olá, minio").toString("base64"), text: "olá, minio" });
   });
 
   test("binary round trip through base64: every byte value survives", async () => {
@@ -52,15 +52,16 @@ describe.skipIf(!ready)(`against MinIO in Docker (${IMAGE})`, () => {
     expect(await getObject({ key: "all-bytes.bin", as: "base64" }, ctx())).toEqual({
       key: "all-bytes.bin",
       size: 256,
+      contentBase64: bytes.toString("base64"),
       base64: bytes.toString("base64"),
     });
   });
 
-  test("delete, then get: s3_not_found; a second delete still succeeds", async () => {
+  test("delete, then get: not_found; a second delete still succeeds", async () => {
     await putObject({ key: "gone.txt", text: "x" }, ctx());
-    expect(await deleteObject({ key: "gone.txt" }, ctx())).toEqual({ key: "gone.txt" });
-    expect(await getObject({ key: "gone.txt" }, ctx()).catch((e) => e.code)).toBe("s3_not_found");
-    expect(await deleteObject({ key: "gone.txt" }, ctx())).toEqual({ key: "gone.txt" });
+    expect(await deleteObject({ key: "gone.txt" }, ctx())).toEqual({ key: "gone.txt", deleted: true });
+    expect(await getObject({ key: "gone.txt" }, ctx()).catch((e) => e.code)).toBe("not_found");
+    expect(await deleteObject({ key: "gone.txt" }, ctx())).toEqual({ key: "gone.txt", deleted: true });
   });
 
   test("a presigned PUT uploads with a plain fetch, and a presigned GET downloads it", async () => {
@@ -71,15 +72,15 @@ describe.skipIf(!ready)(`against MinIO in Docker (${IMAGE})`, () => {
     expect(await (await fetch(down.url)).text()).toBe("from the browser");
   });
 
-  test("a wrong secret: s3_refused (SignatureDoesNotMatch), without the secret", async () => {
+  test("a wrong secret: unauthorized (SignatureDoesNotMatch), without the secret", async () => {
     const e: any = await getObject({ key: "notes/a.txt" }, ctx({ secretAccessKey: "not-the-secret-key" })).catch((e) => e);
-    expect(e.code).toBe("s3_refused");
+    expect(e.code).toBe("unauthorized");
     expect(e.message).toContain("SignatureDoesNotMatch");
     expect(e.message).not.toContain("not-the-secret-key");
   });
 
-  test("a wrong access key or bucket: s3_refused", async () => {
-    expect(await getObject({ key: "a" }, ctx({ accessKeyId: "nobody" })).catch((e) => e.code)).toBe("s3_refused");
-    expect(await putObject({ key: "a", text: "x" }, ctx({ bucket: "no-such-bucket" })).catch((e) => e.code)).toBe("s3_refused");
+  test("a wrong access key: unauthorized; a missing bucket: not_found", async () => {
+    expect(await getObject({ key: "a" }, ctx({ accessKeyId: "nobody" })).catch((e) => e.code)).toBe("unauthorized");
+    expect(await putObject({ key: "a", text: "x" }, ctx({ bucket: "no-such-bucket" })).catch((e) => e.code)).toBe("not_found");
   });
 });

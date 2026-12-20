@@ -2,40 +2,90 @@
 
 Takes payments with Stripe over its REST API (plain `fetch`, form-encoded bodies, no SDK).
 
-| Node | What it does | Effects |
-|---|---|---|
-| `stripe/create-customer@1` | `POST /v1/customers`: `{email?, name?, phone?, description?, metadata?}` → `{customerId, email, name, created}` | `stripe.customer` |
-| `stripe/create-payment-intent@1` | `POST /v1/payment_intents`: `{amount, currency, customer?, description?, metadata?, automaticPaymentMethods?}` → `{paymentIntentId, status, amount, currency, clientSecret, customer}`. The browser confirms it with `clientSecret` (Stripe.js) | `stripe.payment_intent` |
-| `stripe/refund@1` | `POST /v1/refunds`: `{paymentIntent \| charge, amount?, reason?, metadata?}` → `{refundId, status, amount, currency, paymentIntent, charge}`; no `amount` refunds all that is left | `stripe.refund` |
-| `stripe/verify-webhook@1` | Checks `Stripe-Signature`: `{payload, signature, toleranceSeconds?}` → `{verified: true, eventId, type, created, livemode, objectId}` | none |
+| Node | What it does | Implements | Effects |
+|---|---|---|---|
+| `stripe/create-customer@1` | `POST /v1/customers`: `{email?, name?, phone?, description?, metadata?}` → `{customerId, email, name, created}` | | `stripe.customer` |
+| `stripe/create-payment-intent@1` | `POST /v1/payment_intents`: `{amount, currency, customer?, description?, metadata?, automaticPaymentMethods?}` → `{paymentIntentId, status, amount, currency, clientSecret, customer}`. The browser confirms it with `clientSecret` (Stripe.js) | | `stripe.payment_intent` |
+| `stripe/refund@1` | `POST /v1/refunds`: `{paymentIntent \| charge \| id, amount? \| amountCents?, reason?, metadata?}` → `{id, refundId, status, provider, amount, currency, paymentIntent, charge}`; no amount refunds all that is left | `payment/refund@1` | `stripe.refund` |
+| `stripe/verify-webhook@1` | Checks `Stripe-Signature`: `{payload, signature}` or `{headers, rawBody}`, `toleranceSeconds?` → `{verified, valid, event, eventId, type, created, livemode, objectId}` | `payment/verify-webhook@1` | none |
+
+```json
+{
+  "name": "customer",
+  "node": "stripe/create-customer@1",
+  "inputs": { "email": "${request.body.email}", "metadata": { "user": "${auth.subject}" } },
+  "connect": { "stripe": "stripe" }
+}
+```
+
+```json
+{
+  "name": "intent",
+  "node": "stripe/create-payment-intent@1",
+  "inputs": { "amount": "${request.body.amount}", "currency": "brl", "customer": "${customer.customerId}" },
+  "connect": { "stripe": "stripe" }
+}
+```
+
+```json
+{
+  "name": "refunded",
+  "node": "stripe/refund@1",
+  "inputs": { "id": "${request.body.paymentIntentId}", "amountCents": 1500, "reason": "requested_by_customer" },
+  "connect": { "stripe": "stripe" }
+}
+```
+
+```json
+{
+  "name": "event",
+  "node": "stripe/verify-webhook@1",
+  "inputs": { "headers": "${request.body.delivery.headers}", "rawBody": "${request.body.delivery.rawBody}" },
+  "connect": { "stripe": "stripe" }
+}
+```
 
 **Money is an integer in the currency's minor units**: `4990` with `brl` is R$ 49,90; `1000` with `usd` is $10.00
 (zero-decimal currencies such as `jpy` count whole units, as Stripe does).
 
 ## Errors
 
-Every write answers one of five ways; the codes say which:
+The common codes of the catalog standard (`STANDARD.md`). Every write answers one of these ways:
 
-| Code | Stripe | Did it act? |
-|---|---|---|
-| (output) | 2xx | yes |
-| `stripe_refused` | 400, 402 (`card_declined`, with the decline code), any other 4xx; the message is Stripe's, with its `code`/`decline_code` | no |
-| `stripe_unauthorized` | 401, 403: a wrong or restricted key. The message never carries the key, not even the masked part Stripe echoes | no |
-| `stripe_not_found` | 404, or `resource_missing` (an unknown customer, PaymentIntent or charge) | no |
-| `stripe_rate_limited` | 429 | no |
-| `stripe_unreachable` | the request never left (connection refused, DNS) | no |
-| `stripe_maybe_acted` | a 5xx, a timeout, a dropped connection, a 409 (the same key still running) | maybe: retry the step |
+| Code | Stripe | Did it act? | Retryable |
+|---|---|---|---|
+| (output) | 2xx | yes | |
+| `invalid_input` | 400 and other 4xx: an amount under the minimum, more than is left to refund; the message is Stripe's, with its `code` | no | no |
+| `provider_rejected` | 402 or a `card_error` (`card_declined`, with the decline code) | no | no |
+| `unauthorized` | 401: a wrong key, or no `secretKey` on the connection. The message never carries the key, not even the masked part Stripe echoes | no | no |
+| `forbidden` | 403: a restricted key without this permission | no | no |
+| `not_found` | 404, or `resource_missing` (an unknown customer, PaymentIntent or charge) | no | no |
+| `conflict` | `idempotency_error`: the step's key was used with other parameters | no | no |
+| `rate_limited` | 429 | no | yes |
+| `upstream_unavailable` | the request never left (connection refused, DNS), or a 5xx (which may have acted: the retry replays it) | no, or maybe | yes |
+| `timeout` | no answer in time, a dropped connection, a cut answer, a 409 (the same key still running) | maybe | yes: the same key replays the answer |
 
-`verify-webhook` throws only `stripe_bad_signature`: no or a malformed header, a timestamp further than
-`toleranceSeconds` (300) from now, or no `v1` that matches.
+`verify-webhook` throws `invalid_signature`: no or a malformed header, a timestamp further than `toleranceSeconds`
+(300) from now, or no `v1` that matches; and `unauthorized` when the connection has no `webhookSecret`.
+
+## Family interfaces
+
+- `stripe/refund@1` implements `payment/refund@1`: it also takes `id` (a `pi_...` PaymentIntent or a `ch_...` charge)
+  and `amountCents` (the same as `amount`), and answers `id` (the refund's) and `provider: "stripe"`.
+- `stripe/verify-webhook@1` implements `payment/verify-webhook@1`: it also takes the request's `headers` (reading
+  `Stripe-Signature` in any case) and `rawBody`, and answers `valid` and the parsed `event`.
+- `stripe/create-payment-intent@1` does not implement `payment/charge@1`: the interface's `customer` is an object and
+  its `amountCents` and `method` are required, while this node takes `customer` as a Stripe id and requires `amount`
+  and `currency`, and it creates a PaymentIntent the browser confirms rather than a charge. There is no
+  `stripe/get-charge` node for `payment/get@1` yet.
 
 ## Charging twice
 
-Every write sends `ctx.stepKey` as Stripe's `Idempotency-Key`. A step retried or replayed after a crash, a timeout or a
-`stripe_maybe_acted` sends the same key with the same parameters, and Stripe answers the object the first request
+Every write sends `ctx.stepKey` as Stripe's `Idempotency-Key`. A step retried or replayed after a crash or a
+`timeout` sends the same key with the same parameters, and Stripe answers the object the first request
 made: one PaymentIntent, one refund, one customer (`tests/stripe.test.ts` loses the first answer after Stripe acted and
 proves the retry gets the same PaymentIntent). The same key with other parameters is Stripe's `idempotency_error`
-(`stripe_refused`). Outside a run (`ctx.stepKey` null) no key is sent. Stripe keeps keys for 24 hours.
+(`conflict`). Outside a run (`ctx.stepKey` null) no key is sent. Stripe keeps keys for 24 hours.
 
 ## Connection
 
@@ -51,7 +101,7 @@ blokctl connection add stripe --name stripe --field secretKey=<sk_...> --field w
 
 ## Webhooks
 
-The signature is over the body exactly as it arrived, so `payload` must be the raw text, not a parsed object. A BLOK
+The signature is over the body exactly as it arrived, so `payload` (or `rawBody`) must be the raw text, not a parsed object. A BLOK
 `http` trigger can check the same signature itself before any step runs (`"signature": {"scheme": "stripe", ...}`);
 use this node when the raw body reaches you another way (a queue job, a stored delivery).
 
@@ -72,3 +122,16 @@ minimum amounts and its error shapes. `loseNextAnswer()` lets it act and then dr
 bun test             # from this folder, against the fake
 bun run fake         # the fake alone: prints its URL and key, to bind as apiBase and secretKey
 ```
+
+## Changelog
+
+- 0.2.0: the catalog standard v1. Errors are the common codes: `stripe_refused` became `invalid_input`,
+  `provider_rejected` (402, card errors) or `conflict` (`idempotency_error`); `stripe_unauthorized` became
+  `unauthorized` or `forbidden`; `stripe_not_found` became `not_found`; `stripe_rate_limited` became `rate_limited`;
+  `stripe_unreachable` became `upstream_unavailable`; `stripe_maybe_acted` became `timeout` (retryable, since every
+  write sends `ctx.stepKey` as the Idempotency-Key), or `upstream_unavailable` for a 5xx; `stripe_bad_signature`
+  became `invalid_signature`. A connection without `secretKey` or `webhookSecret` fails with `unauthorized`.
+  `refund` implements `payment/refund@1` (new `id`, `amountCents` inputs, `id`, `provider` outputs);
+  `verify-webhook` implements `payment/verify-webhook@1` (new `headers`, `rawBody` inputs, `valid`, `event`
+  outputs). A `<node>.test.json` beside each contract.
+- 0.1.0: `stripe/create-customer@1`, `stripe/create-payment-intent@1`, `stripe/refund@1`, `stripe/verify-webhook@1`.

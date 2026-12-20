@@ -1,0 +1,9 @@
+{
+  "node": "twilio/send-sms@1",
+  "connections": { "twilio": { "accountSid": "AC00000000000000000000000000000001", "authToken": "fake-auth", "apiBase": "http://127.0.0.1:9" } },
+  "cases": [
+    { "name": "no body or text: invalid_input, nothing sent", "input": { "to": "+15551234567", "from": "+15557654321" }, "expect": { "error": "invalid_input" } },
+    { "name": "no sender at all: invalid_input", "input": { "to": "+15551234567", "body": "hi" }, "expect": { "error": "invalid_input" } },
+    { "name": "Twilio unreachable: upstream_unavailable", "input": { "to": "+15551234567", "sender": "+15557654321", "text": "hi" }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

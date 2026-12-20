@@ -1,36 +1,84 @@
 {
   "id": "google-sheets/read-rows@1",
-  "description": "Reads a range of a Google Sheet (Sheets API spreadsheets.values.get) as rows of formatted strings; with headers: true, also as records keyed by the first row. The OAuth access token comes from the sheets connection (field accessToken; optional apiBase). An expired token answers google_sheets_unauthorized, so the app can refresh it and retry.",
+  "description": "Reads a range of a Google Sheet (Sheets API spreadsheets.values.get) as rows of formatted strings; with headers: true, also as records keyed by the first row. The OAuth access token comes from the sheets connection (field accessToken; optional apiBase). An expired token answers unauthorized, so the app can refresh it and retry.",
   "input": {
     "type": "object",
     "properties": {
-      "spreadsheetId": { "type": "string", "minLength": 1, "description": "The id in the sheet's URL: /spreadsheets/d/<id>/edit." },
-      "range": { "type": "string", "minLength": 1, "description": "A1 notation with the tab: Sheet1, Sheet1!A1:D100, 'My tab'!A:C." },
-      "headers": { "type": "boolean", "description": "The first row names the columns: also answer records, one per row after it." }
+      "spreadsheetId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The id in the sheet's URL: /spreadsheets/d/<id>/edit."
+      },
+      "range": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A1 notation with the tab: Sheet1, Sheet1!A1:D100, 'My tab'!A:C."
+      },
+      "headers": {
+        "type": "boolean",
+        "description": "The first row names the columns: also answer records, one per row after it."
+      }
     },
-    "required": ["spreadsheetId", "range"],
+    "required": [
+      "spreadsheetId",
+      "range"
+    ],
     "additionalProperties": false
   },
   "output": {
     "type": "object",
     "properties": {
-      "range": { "type": "string", "description": "The range Sheets read, in A1 notation." },
+      "range": {
+        "type": "string",
+        "description": "The range Sheets read, in A1 notation."
+      },
       "rows": {
         "type": "array",
         "description": "Every row, as Sheets formats it; Sheets drops trailing empty cells and rows.",
-        "items": { "type": "array", "items": { "type": "string" } }
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
       },
       "records": {
         "type": "array",
         "description": "Only with headers: true.",
-        "items": { "description": "An object per row after the first, keyed by the first row's non-empty cells; every value a string, an empty cell \"\"." }
+        "items": {
+          "description": "An object per row after the first, keyed by the first row's non-empty cells; every value a string, an empty cell \"\"."
+        }
       }
     },
-    "required": ["range", "rows"],
+    "required": [
+      "range",
+      "rows"
+    ],
     "additionalProperties": false
   },
-  "errors": ["google_sheets_unauthorized", "google_sheets_refused", "google_sheets_not_found", "google_sheets_rate_limited", "google_sheets_unreachable"],
-  "retryable": ["google_sheets_rate_limited", "google_sheets_unreachable"],
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
   "effects": [],
-  "connections": { "sheets": { "provider": "google" } }
+  "connections": {
+    "sheets": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "google-sheets/lib@1"
+    ]
+  }
 }

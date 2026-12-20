@@ -1,0 +1,8 @@
+{
+  "node": "whatsapp-cloud/send-template@1",
+  "connections": { "whatsapp": { "accessToken": "fake-wa", "phoneNumberId": "100000000000001", "apiBase": "http://127.0.0.1:9/v27.0" } },
+  "cases": [
+    { "name": "no template name: invalid_input, nothing sent", "input": { "to": "15551234567", "name": "", "language": "en_US" }, "expect": { "error": "invalid_input" } },
+    { "name": "the Cloud API unreachable: upstream_unavailable", "input": { "to": "15551234567", "name": "hello_world", "language": "en_US" }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "OpenRouterAsk",
+  "description": "Answers a signed-in caller's question with a model through OpenRouter, falling back to a second model. Ejected as workflows/v1/openrouter-ask/openrouter-ask.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/ai/openrouter/ask",
+      "status": 200,
+      "auth": { "mode": "required" },
+      "rateLimit": { "limit": 10, "per": "1m", "by": "subject" },
+      "errors": {
+        "invalid_input": 422,
+        "provider_rejected": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 502,
+        "quota_exceeded": 503,
+        "rate_limited": 429,
+        "upstream_unavailable": 502,
+        "timeout": 504
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "ask",
+      "node": "openrouter/chat@1",
+      "inputs": {
+        "model": "anthropic/claude-opus-5-5",
+        "models": ["openai/gpt-5"],
+        "system": "Answer in at most three sentences.",
+        "messages": [{ "role": "user", "content": "${request.body.question}" }],
+        "maxTokens": 400
+      },
+      "connect": { "openrouter": "openrouter" }
+    }
+  ],
+  "result": { "answer": "${ask.text}", "model": "${ask.model}" }
+}

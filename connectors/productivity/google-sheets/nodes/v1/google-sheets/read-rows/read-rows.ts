@@ -1,5 +1,5 @@
 // google-sheets/read-rows@1: reads a range (spreadsheets.values.get) as rows, and as records keyed by the first row.
-import { sheets, valuesPath, type SheetsCtx } from "../sheets.ts";
+import { sheets, valuesPath, type SheetsCtx } from "../lib/sheets.ts";
 
 type Input = { spreadsheetId: string; range: string; headers?: boolean };
 type Output = { range: string; rows: string[][]; records?: Record<string, string>[] };

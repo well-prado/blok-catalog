@@ -1,0 +1,86 @@
+{
+  "id": "posthog/capture@1",
+  "implements": "analytics/track@1",
+  "description": "Records one product event in PostHog (POST {apiBase}/i/v0/e/ with the project key). The event's uuid is ctx.stepKey turned into a UUID, which PostHog deduplicates on, so a retried step records one event. groups adds the event to group analytics ($groups). The key comes from the posthog connection (field apiKey; optional host or apiBase).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "event": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "distinctId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Who did it: the user's id, or an anonymous id."
+      },
+      "properties": {
+        "type": "object",
+        "description": "The event's properties."
+      },
+      "timestamp": {
+        "type": "string",
+        "description": "When it happened (ISO 8601); default when PostHog receives it."
+      },
+      "groups": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "description": "Group type to group key, { \"company\": \"acme\" }."
+      }
+    },
+    "required": [
+      "event",
+      "distinctId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "accepted": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "uuid": {
+        "type": "string",
+        "description": "The event's uuid."
+      }
+    },
+    "required": [
+      "accepted",
+      "uuid"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "analytics.track"
+  ],
+  "connections": {
+    "posthog": {
+      "provider": "posthog"
+    }
+  },
+  "uses": {
+    "modules": [
+      "posthog/lib@1"
+    ]
+  }
+}

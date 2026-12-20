@@ -1,6 +1,6 @@
 {
   "name": "resend",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "category": "communication",
   "description": "Send transactional email through the Resend API, with the step's key as Resend's idempotency key.",
   "keywords": ["resend", "email", "mail", "transactional email", "send email", "notification"],

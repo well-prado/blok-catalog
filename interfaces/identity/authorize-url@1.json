@@ -1,0 +1,46 @@
+{
+  "$comment": "A family interface: a provider node says \"implements\": \"identity/authorize-url@1\" in its contract (STANDARD.md).",
+  "id": "identity/authorize-url@1",
+  "description": "Makes the URL that sends a user to sign in.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "redirectUri": {
+        "type": "string"
+      },
+      "state": {
+        "type": "string"
+      },
+      "codeVerifier": {
+        "type": "string"
+      },
+      "scopes": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "redirectUri",
+      "state"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "url"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "upstream_unavailable"
+  ]
+}

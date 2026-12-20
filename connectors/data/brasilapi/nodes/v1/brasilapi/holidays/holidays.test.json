@@ -1,0 +1,13 @@
+{
+  "node": "brasilapi/holidays@1",
+  "cases": [
+    { "name": "a year before 1900 is refused before any request", "input": { "year": 1899 }, "expect": { "error": "invalid_input" } },
+    { "name": "a year after 2199 is refused before any request", "input": { "year": 2200 }, "expect": { "error": "invalid_input" } },
+    {
+      "name": "BrasilAPI down: upstream_unavailable",
+      "input": { "year": 2026 },
+      "connections": { "brasilapi": { "apiBase": "http://127.0.0.1:9" } },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

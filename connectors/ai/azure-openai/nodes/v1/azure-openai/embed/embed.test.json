@@ -1,0 +1,11 @@
+{
+  "node": "azure-openai/embed@1",
+  "connections": { "azure-openai": { "endpoint": "http://127.0.0.1:9", "apiKey": "fake-azure-key" } },
+  "cases": [
+    {
+      "name": "the resource is down: upstream_unavailable",
+      "input": { "model": "embed-small", "inputs": ["hello"] },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

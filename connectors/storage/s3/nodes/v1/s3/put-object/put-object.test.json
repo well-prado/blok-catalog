@@ -1,0 +1,24 @@
+{
+  "node": "s3/put-object@1",
+  "connections": {
+    "s3": { "accessKeyId": "fake-access-key", "secretAccessKey": "fake-secret-access-key", "bucket": "blok-fake", "region": "us-east-1", "endpoint": "http://127.0.0.1:9" }
+  },
+  "cases": [
+    {
+      "name": "no body at all: invalid_input, nothing sent",
+      "input": { "key": "notes/a.txt" },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "a connection without its secret: unauthorized",
+      "input": { "key": "notes/a.txt", "text": "hello" },
+      "connections": { "s3": { "accessKeyId": "fake-access-key", "bucket": "blok-fake", "endpoint": "http://127.0.0.1:9" } },
+      "expect": { "error": "unauthorized" }
+    },
+    {
+      "name": "the store is down: upstream_unavailable",
+      "input": { "key": "notes/a.txt", "body": "hello" },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

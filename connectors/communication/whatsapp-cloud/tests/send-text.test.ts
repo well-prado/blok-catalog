@@ -44,11 +44,16 @@ test("outside a run (stepStarts null) it sends", async () => {
   expect(await execute({ to: "15551234567", body: "hi" }, ctx({ stepStarts: null, stepKey: null }))).toMatchObject({ status: "sent" });
 });
 
-test("a recipient outside the allowed list: whatsapp_refused, in Meta's words", async () => {
+test("a recipient outside the allowed list (#131030): provider_rejected, in Meta's words", async () => {
   const e = await failure(execute({ to: UNKNOWN_RECIPIENT, body: "hi" }, ctx()), contract);
-  expect(e.code).toBe("whatsapp_refused");
+  expect(e.code).toBe("provider_rejected");
   expect(e.message).toContain("(#131030) Recipient phone number not in allowed list");
   expect(e.message).toContain("Add recipient phone number to recipient list");
+});
+
+test("a blank body: invalid_input before any request", async () => {
+  expect((await failure(execute({ to: "15551234567", body: " " }, ctx()), contract)).code).toBe("invalid_input");
+  expect(fake.requests).toHaveLength(0);
 });
 
 test("no accessToken or phoneNumberId in the connection: a configuration error, nothing sent", async () => {

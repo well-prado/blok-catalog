@@ -62,41 +62,41 @@ test("a replayed step whose first try never landed uploads", async () => {
 });
 
 describe("errors", () => {
-  test("an object already there, on a first start: supabase_refused", async () => {
+  test("an object already there, on a first start: conflict", async () => {
     const e = await fail(execute(taken, ctx()));
-    expect(e).toMatchObject({ code: "supabase_refused", message: "The resource already exists" });
+    expect(e).toMatchObject({ code: "conflict", message: "The resource already exists" });
   });
 
-  test("an unknown bucket (HTTP 400, statusCode 404): supabase_not_found", async () => {
+  test("an unknown bucket (HTTP 400, statusCode 404): not_found", async () => {
     const e = await fail(execute({ bucket: "nope", path: "a.txt", content: "x" }, ctx()));
-    expect(e).toMatchObject({ code: "supabase_not_found", message: "Bucket not found" });
+    expect(e).toMatchObject({ code: "not_found", message: "Bucket not found" });
   });
 
-  test("a plain HTTP 404 is supabase_not_found too", async () => {
+  test("a plain HTTP 404 is not_found too", async () => {
     fake.script({ path: "/storage/v1/object/avatars/a.txt", status: 404, body: { error: "not_found", message: "Bucket not found" } });
-    expect((await fail(execute({ bucket: "avatars", path: "a.txt", content: "x" }, ctx()))).code).toBe("supabase_not_found");
+    expect((await fail(execute({ bucket: "avatars", path: "a.txt", content: "x" }, ctx()))).code).toBe("not_found");
   });
 
-  test("content that is not base64: supabase_refused, nothing sent", async () => {
+  test("content that is not base64: invalid_input, nothing sent", async () => {
     const e = await fail(execute({ bucket: "avatars", path: "a.bin", content: "not base64!", encoding: "base64" }, ctx()));
-    expect(e.code).toBe("supabase_refused");
+    expect(e.code).toBe("invalid_input");
     expect(fake.requests).toHaveLength(0);
   });
 
-  test("429: supabase_rate_limited", async () => {
+  test("429: rate_limited", async () => {
     fake.script({ path: "/storage/v1/object/avatars/a.txt", status: 429 });
-    expect((await fail(execute({ bucket: "avatars", path: "a.txt", content: "x" }, ctx()))).code).toBe("supabase_rate_limited");
+    expect((await fail(execute({ bucket: "avatars", path: "a.txt", content: "x" }, ctx()))).code).toBe("rate_limited");
   });
 
-  test("a 5xx: supabase_unreachable, the file may have been uploaded", async () => {
+  test("a 5xx: upstream_unavailable, the file may have been uploaded", async () => {
     fake.script({ path: "/storage/v1/object/avatars/a.txt", status: 500, body: { statusCode: "500", error: "internal", message: "boom" } });
     const e = await fail(execute({ bucket: "avatars", path: "a.txt", content: "x" }, ctx()));
-    expect(e.code).toBe("supabase_unreachable");
+    expect(e.code).toBe("upstream_unavailable");
     expect(e.message).toContain("may have");
   });
 
-  test("a dropped connection: supabase_unreachable", async () => {
+  test("a dropped connection: upstream_unavailable", async () => {
     fake.script({ path: "/storage/v1/object/avatars/a.txt", drop: true });
-    expect((await fail(execute({ bucket: "avatars", path: "a.txt", content: "x" }, ctx()))).code).toBe("supabase_unreachable");
+    expect((await fail(execute({ bucket: "avatars", path: "a.txt", content: "x" }, ctx()))).code).toBe("upstream_unavailable");
   });
 });

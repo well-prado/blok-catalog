@@ -1,5 +1,5 @@
 // gmail/list-messages@1: lists the ids of the messages a Gmail search matches (users.messages.list), newest first.
-import { gmail, type GmailCtx } from "../gmail.ts";
+import { gmail, type GmailCtx } from "../lib/gmail.ts";
 
 type Input = { query?: string; maxResults?: number; pageToken?: string };
 type Output = { messages: { id: string; threadId: string }[]; nextPageToken?: string; resultSizeEstimate: number };

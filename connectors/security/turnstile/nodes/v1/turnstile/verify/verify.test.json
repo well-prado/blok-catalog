@@ -1,0 +1,22 @@
+{
+  "node": "turnstile/verify@1",
+  "connections": { "turnstile": { "secret": "fake-secret", "apiBase": "http://127.0.0.1:9" } },
+  "cases": [
+    {
+      "name": "an empty token is refused without a call",
+      "input": { "token": "" },
+      "expect": { "output": { "ok": false, "provider": "turnstile", "reasons": ["missing-input-response"] } }
+    },
+    {
+      "name": "no secret in the connection: unauthorized",
+      "input": { "token": "a-token" },
+      "connections": { "turnstile": {} },
+      "expect": { "error": "unauthorized" }
+    },
+    {
+      "name": "Siteverify down: upstream_unavailable",
+      "input": { "token": "a-token" },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

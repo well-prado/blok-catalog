@@ -23,7 +23,7 @@ test("a step that started before marks it again: a second read receipt changes n
   expect(fake.requests).toHaveLength(1);
 });
 
-test("an id that is not a message: whatsapp_refused", async () => {
+test("an id that is not a message (#100): invalid_input", async () => {
   const e = await failure(execute({ messageId: "nope" }, ctx()), contract);
-  expect(e).toMatchObject({ code: "whatsapp_refused", message: "(#100) Invalid parameter" });
+  expect(e).toMatchObject({ code: "invalid_input", message: "(#100) Invalid parameter" });
 });
