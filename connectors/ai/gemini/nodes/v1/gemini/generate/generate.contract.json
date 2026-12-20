@@ -1,6 +1,7 @@
 {
   "id": "gemini/generate@1",
-  "description": "One Gemini generateContent call (POST {apiBase}/models/{model}:generateContent). Give a prompt, or contents in the API's shape for a conversation. The app names the model. With jsonSchema the answer is constrained to that schema (responseJsonSchema) and returned parsed as json. A reply cut by maxTokens (finishReason MAX_TOKENS) or stopped for safety is an answer, not an error; a prompt Gemini blocks outright is gemini_refused. The key comes from the gemini connection (apiKey, sent in the x-goog-api-key header; optional apiBase).",
+  "description": "One Gemini generateContent call (POST {apiBase}/models/{model}:generateContent); implements llm/chat@1. Give a prompt, messages ({role, content}, as llm/chat@1 takes them), or contents in the API's shape (contents wins, then messages, then prompt). The app names the model. With jsonSchema (or schema) the answer is constrained to that schema (responseJsonSchema) and returned parsed as json. A reply cut by maxTokens (finishReason MAX_TOKENS) or stopped for safety is an answer, not an error; a prompt Gemini blocks outright is provider_rejected. The key comes from the gemini connection (apiKey, sent in the x-goog-api-key header; optional apiBase). Errors are the common codes; rate_limited and upstream_unavailable are retryable.",
+  "implements": "llm/chat@1",
   "input": {
     "type": "object",
     "properties": {
@@ -9,41 +10,152 @@
         "pattern": "^((models|tunedModels)/)?[A-Za-z0-9._-]+$",
         "description": "A Gemini model id, e.g. gemini-3.8-flash (or models/..., tunedModels/...); no default."
       },
-      "prompt": { "type": "string", "minLength": 1, "description": "One user turn; ignored when contents is given." },
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "description": "One user turn; ignored when messages or contents is given."
+      },
+      "messages": {
+        "type": "array",
+        "minItems": 1,
+        "description": "The conversation as llm/chat@1 takes it: [{role: user | assistant | system, content}]; assistant becomes model, system joins the system instruction.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "role": {
+              "type": "string"
+            },
+            "content": {
+              "description": "A string, or a list of parts."
+            }
+          },
+          "required": [
+            "role",
+            "content"
+          ]
+        }
+      },
       "contents": {
         "type": "array",
         "minItems": 1,
         "description": "The conversation as the API takes it: [{role: user | model, parts: [{text}]}].",
-        "items": { "type": "object" }
+        "items": {
+          "type": "object"
+        }
       },
-      "systemInstruction": { "type": "string", "description": "The system instruction." },
-      "maxTokens": { "type": "integer", "minimum": 1, "description": "Sent as generationConfig.maxOutputTokens." },
-      "jsonSchema": { "type": "object", "description": "A JSON Schema the answer must fit (generationConfig.responseJsonSchema)." }
+      "systemInstruction": {
+        "type": "string",
+        "description": "The system instruction."
+      },
+      "system": {
+        "type": "string",
+        "description": "The same as systemInstruction (the llm/chat@1 name); systemInstruction wins."
+      },
+      "maxTokens": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Sent as generationConfig.maxOutputTokens."
+      },
+      "temperature": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 2,
+        "description": "Sent as generationConfig.temperature."
+      },
+      "jsonSchema": {
+        "type": "object",
+        "description": "A JSON Schema the answer must fit (generationConfig.responseJsonSchema)."
+      },
+      "schema": {
+        "type": "object",
+        "description": "The same as jsonSchema (the llm/chat@1 name); jsonSchema wins."
+      }
     },
-    "required": ["model"],
+    "required": [
+      "model"
+    ],
     "additionalProperties": false
   },
   "output": {
     "type": "object",
     "properties": {
-      "text": { "type": "string", "description": "The reply's text parts, joined (thought parts left out)." },
-      "json": { "description": "The reply parsed, when jsonSchema was given and the reply is whole JSON." },
-      "finishReason": { "type": "string", "description": "STOP, MAX_TOKENS (cut), SAFETY, RECITATION, ..." },
+      "text": {
+        "type": "string",
+        "description": "The reply's text parts, joined (thought parts left out)."
+      },
+      "json": {
+        "description": "The reply parsed, when jsonSchema was given and the reply is whole JSON."
+      },
+      "finishReason": {
+        "type": "string",
+        "description": "STOP, MAX_TOKENS (cut), SAFETY, RECITATION, ..."
+      },
+      "stopReason": {
+        "type": "string",
+        "description": "finishReason again, as llm/chat@1 names it."
+      },
       "usage": {
         "type": "object",
         "properties": {
-          "inputTokens": { "type": "integer" },
-          "outputTokens": { "type": "integer", "description": "Reply tokens plus thinking tokens: what is billed as output." }
+          "inputTokens": {
+            "type": "integer"
+          },
+          "outputTokens": {
+            "type": "integer",
+            "description": "Reply tokens plus thinking tokens: what is billed as output."
+          },
+          "input": {
+            "type": "integer",
+            "description": "inputTokens again, as llm/chat@1 names it."
+          },
+          "output": {
+            "type": "integer",
+            "description": "outputTokens again, as llm/chat@1 names it."
+          }
         },
-        "required": ["inputTokens", "outputTokens"],
+        "required": [
+          "inputTokens",
+          "outputTokens",
+          "input",
+          "output"
+        ],
         "additionalProperties": false
       }
     },
-    "required": ["text", "finishReason", "usage"],
+    "required": [
+      "text",
+      "finishReason",
+      "stopReason",
+      "usage"
+    ],
     "additionalProperties": false
   },
-  "errors": ["gemini_refused", "gemini_rate_limited", "gemini_overloaded", "gemini_unreachable"],
-  "retryable": ["gemini_rate_limited", "gemini_overloaded", "gemini_unreachable"],
-  "effects": ["network"],
-  "connections": { "gemini": { "provider": "gemini" } }
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "network"
+  ],
+  "connections": {
+    "gemini": {
+      "provider": "gemini"
+    }
+  },
+  "uses": {
+    "modules": [
+      "gemini/lib@1"
+    ]
+  }
 }

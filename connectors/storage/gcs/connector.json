@@ -1,0 +1,22 @@
+{
+  "name": "gcs",
+  "version": "0.1.0",
+  "category": "storage",
+  "description": "Put, get, delete and presign (V4 signed URL) objects in a Google Cloud Storage bucket, over the JSON API with a service account or an access token. Implements storage/put, get, delete and presign.",
+  "keywords": ["gcs", "google cloud storage", "google cloud", "gcp", "object storage", "storage", "bucket", "file", "upload", "download", "signed url", "presigned url"],
+  "nodes": ["gcs/delete@1", "gcs/get@1", "gcs/presign@1", "gcs/put@1"],
+  "connections": {
+    "gcs": {
+      "provider": "gcs",
+      "fields": {
+        "bucket": "The bucket every node of this connection reads and writes.",
+        "serviceAccountJson": "Optional. The service account's JSON key file, as one string (secret): its client_email and private_key sign a JWT traded for an access token, and presign signs V4 URLs with it. Give it or accessToken.",
+        "accessToken": "Optional. An OAuth 2.0 access token with a devstorage scope (secret), sent as is; it cannot sign presigned URLs.",
+        "apiBase": "Optional. The Cloud Storage endpoint; default https://storage.googleapis.com.",
+        "tokenUri": "Optional. Where the JWT is traded; default the key file's token_uri, else https://oauth2.googleapis.com/token.",
+        "timeoutMs": "Optional. How long a request may take, in milliseconds; default 30000."
+      }
+    }
+  },
+  "dependencies": {}
+}

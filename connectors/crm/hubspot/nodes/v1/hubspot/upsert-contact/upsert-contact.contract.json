@@ -23,8 +23,8 @@
     "required": ["status", "id", "email"],
     "additionalProperties": false
   },
-  "errors": ["hubspot_unauthorized", "hubspot_refused", "hubspot_not_found", "hubspot_rate_limited", "hubspot_unreachable"],
-  "retryable": ["hubspot_rate_limited", "hubspot_unreachable"],
+  "errors": ["invalid_input", "unauthorized", "forbidden", "not_found", "conflict", "provider_rejected", "rate_limited", "upstream_unavailable"],
+  "retryable": ["rate_limited", "upstream_unavailable"],
   "effects": ["hubspot.write"],
   "connections": { "hubspot": { "provider": "hubspot" } }
 }

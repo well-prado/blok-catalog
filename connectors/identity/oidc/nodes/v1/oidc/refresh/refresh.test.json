@@ -1,0 +1,8 @@
+{
+  "node": "oidc/refresh@1",
+  "connections": { "oidc": { "preset": "microsoft", "tenant": "contoso.onmicrosoft.com", "clientId": "app-client", "clientSecret": "fake", "tokenEndpoint": "http://127.0.0.1:9/token", "jwksUri": "http://127.0.0.1:9/keys" } },
+  "cases": [
+    { "name": "an empty refresh token", "input": { "refreshToken": "" }, "expect": { "error": "invalid_input" } },
+    { "name": "nothing listening at the token endpoint", "input": { "refreshToken": "r" }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

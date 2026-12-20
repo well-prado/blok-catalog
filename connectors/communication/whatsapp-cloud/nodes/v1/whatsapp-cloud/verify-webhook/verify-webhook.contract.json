@@ -1,24 +1,46 @@
 {
   "id": "whatsapp-cloud/verify-webhook@1",
-  "description": "Checks that a webhook really comes from Meta: the X-Hub-Signature-256 header must be sha256=<hex HMAC-SHA256 of the raw body, keyed by the app secret>, compared in constant time. The app secret comes from the whatsapp connection (field appSecret). The body must be the raw text exactly as it arrived; a re-serialized JSON object will not match. Fails with whatsapp_bad_signature; changes nothing.",
+  "description": "Checks that a webhook really comes from Meta: the X-Hub-Signature-256 header must be sha256=<hex HMAC-SHA256 of the raw body, keyed by the app secret>, compared in constant time. The app secret comes from the whatsapp connection (field appSecret). The body must be the raw text exactly as it arrived; a re-serialized JSON object will not match. Fails with invalid_signature; changes nothing.",
   "input": {
     "type": "object",
     "properties": {
-      "body": { "type": "string", "description": "The webhook's raw body, byte for byte as it arrived (UTF-8)." },
-      "signature": { "type": "string", "description": "The X-Hub-Signature-256 header: sha256=<64 hex digits>." }
+      "body": {
+        "type": "string",
+        "description": "The webhook's raw body, byte for byte as it arrived (UTF-8)."
+      },
+      "signature": {
+        "type": "string",
+        "description": "The X-Hub-Signature-256 header: sha256=<64 hex digits>."
+      }
     },
-    "required": ["body", "signature"],
+    "required": [
+      "body",
+      "signature"
+    ],
     "additionalProperties": false
   },
   "output": {
     "type": "object",
     "properties": {
-      "status": { "type": "string", "enum": ["valid"] }
+      "status": {
+        "type": "string",
+        "enum": [
+          "valid"
+        ]
+      }
     },
-    "required": ["status"],
+    "required": [
+      "status"
+    ],
     "additionalProperties": false
   },
-  "errors": ["whatsapp_bad_signature"],
+  "errors": [
+    "invalid_signature"
+  ],
   "effects": [],
-  "connections": { "whatsapp": { "provider": "whatsapp-cloud" } }
+  "connections": {
+    "whatsapp": {
+      "provider": "whatsapp-cloud"
+    }
+  }
 }

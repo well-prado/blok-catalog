@@ -45,23 +45,23 @@ test("a replayed step writes again and leaves the same table", async () => {
 });
 
 describe("errors", () => {
-  test("onConflict on columns with no unique constraint: supabase_refused", async () => {
+  test("onConflict on columns with no unique constraint: invalid_input", async () => {
     const e = await fail(execute({ table: "todos", rows, onConflict: "title" }, ctx()));
-    expect(e.code).toBe("supabase_refused");
+    expect(e.code).toBe("invalid_input");
     expect(e.message).toContain("no unique or exclusion constraint");
   });
 
-  test("an unknown table: supabase_not_found", async () => {
-    expect((await fail(execute({ table: "nope", rows }, ctx()))).code).toBe("supabase_not_found");
+  test("an unknown table: not_found", async () => {
+    expect((await fail(execute({ table: "nope", rows }, ctx()))).code).toBe("not_found");
   });
 
-  test("429: supabase_rate_limited", async () => {
+  test("429: rate_limited", async () => {
     fake.script({ path: "/rest/v1/todos", status: 429 });
-    expect((await fail(execute({ table: "todos", rows }, ctx()))).code).toBe("supabase_rate_limited");
+    expect((await fail(execute({ table: "todos", rows }, ctx()))).code).toBe("rate_limited");
   });
 
-  test("a 5xx: supabase_unreachable", async () => {
+  test("a 5xx: upstream_unavailable", async () => {
     fake.script({ path: "/rest/v1/todos", status: 502 });
-    expect((await fail(execute({ table: "todos", rows }, ctx()))).code).toBe("supabase_unreachable");
+    expect((await fail(execute({ table: "todos", rows }, ctx()))).code).toBe("upstream_unavailable");
   });
 });

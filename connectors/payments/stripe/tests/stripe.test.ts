@@ -27,11 +27,12 @@ const ctx = (over: Record<string, unknown> = {}) => ({
 });
 const form = (i = 0) => new URLSearchParams(fake.requests[i]!.body as string);
 
-// The thrown error, checked for a code its contract declares and for never carrying a secret.
-async function failure(p: Promise<unknown>, contract: { errors: string[] }) {
+// The thrown error, checked for a code its contract declares, retryable as it says, and never carrying a secret.
+async function failure(p: Promise<unknown>, contract: { errors: string[]; retryable?: string[] }) {
   const e: any = await p.then(() => null, (e) => e);
   expect(e).toBeInstanceOf(Error);
   expect(contract.errors).toContain(e.code);
+  expect(e.retryable).toBe((contract.retryable ?? []).includes(e.code));
   for (const secret of [FAKE_KEY, FAKE_KEY.slice(0, 8), WEBHOOK_SECRET]) expect(String(e.message)).not.toContain(secret);
   return e as Error & { code: string };
 }
@@ -107,7 +108,8 @@ describe("stripe/create-payment-intent@1", () => {
   test("a retried create (same stepKey, stepStarts 2) never makes a second payment intent", async () => {
     fake.loseNextAnswer(); // the first start reaches Stripe, which creates it; the answer is lost
     const e = await failure(createPaymentIntent({ amount: 4990, currency: "usd" }, ctx()), intentContract);
-    expect(e.code).toBe("stripe_maybe_acted");
+    expect(e.code).toBe("timeout");
+    expect(intentContract.retryable).toContain("timeout");
     expect(fake.intents.size).toBe(1);
 
     const again = await createPaymentIntent({ amount: 4990, currency: "usd" }, ctx({ attempt: 2, stepStarts: 2 }));
@@ -121,10 +123,9 @@ describe("stripe/create-payment-intent@1", () => {
     expect(fake.requests[0]!.headers.has("idempotency-key")).toBe(false);
   });
 
-  test("no secretKey in the connection: a configuration error, nothing sent", async () => {
-    const e: any = await createPaymentIntent({ amount: 1000, currency: "usd" }, ctx({ connections: { stripe: { apiBase: fake.url } } })).catch((e) => e);
-    expect(e).toBeInstanceOf(Error);
-    expect(e.code).toBeUndefined();
+  test("no secretKey in the connection: unauthorized, nothing sent", async () => {
+    const e = await failure(createPaymentIntent({ amount: 1000, currency: "usd" }, ctx({ connections: { stripe: { apiBase: fake.url } } })), intentContract);
+    expect(e.code).toBe("unauthorized");
     expect(fake.requests).toHaveLength(0);
   });
 });
@@ -133,7 +134,8 @@ describe("stripe/refund@1", () => {
   test("refunds part of a payment intent, keyed by the step", async () => {
     const pi = await paidIntent(5000);
     const out = await refund({ paymentIntent: pi, amount: 1500, reason: "requested_by_customer" }, ctx({ stepKey: "run_2:refund" }));
-    expect(out).toMatchObject({ status: "succeeded", amount: 1500, currency: "usd", paymentIntent: pi });
+    expect(out).toMatchObject({ status: "succeeded", provider: "stripe", amount: 1500, currency: "usd", paymentIntent: pi });
+    expect(out.id).toBe(out.refundId);
     expect(out.refundId).toStartWith("re_");
     expect(out.charge).toStartWith("ch_");
     fitsContract(out, refundContract);
@@ -149,6 +151,23 @@ describe("stripe/refund@1", () => {
     expect(Object.fromEntries(form())).toEqual({ charge });
   });
 
+  test("payment/refund@1 names: id (a pi_ or ch_) and amountCents", async () => {
+    const pi = await paidIntent(5000);
+    const out = await refund({ id: pi, amountCents: 700 }, ctx({ stepKey: "run_3:refund" }));
+    expect(out).toMatchObject({ provider: "stripe", amount: 700, paymentIntent: pi });
+    expect(Object.fromEntries(form())).toEqual({ payment_intent: pi, amount: "700" });
+    const charge = fake.intents.get(pi)!.latest_charge;
+    fake.requests.length = 0;
+    await refund({ id: charge, amountCents: 300 }, ctx({ stepKey: "run_4:refund" }));
+    expect(Object.fromEntries(form())).toEqual({ charge, amount: "300" });
+  });
+
+  test("an id that is neither a PaymentIntent nor a charge: invalid_input, nothing sent", async () => {
+    const e = await failure(refund({ id: "cus_1" }, ctx()), refundContract);
+    expect(e.code).toBe("invalid_input");
+    expect(fake.requests).toHaveLength(0);
+  });
+
   test("a retried refund (stepStarts 2) never refunds twice", async () => {
     const pi = await paidIntent(5000);
     const first = await refund({ paymentIntent: pi, amount: 1000 }, ctx({ stepKey: "run_2:refund" }));
@@ -157,15 +176,15 @@ describe("stripe/refund@1", () => {
     expect(fake.refunds.size).toBe(1);
   });
 
-  test("an unknown payment intent: stripe_not_found", async () => {
+  test("an unknown payment intent: not_found", async () => {
     const e = await failure(refund({ paymentIntent: "pi_missing" }, ctx()), refundContract);
-    expect(e).toMatchObject({ code: "stripe_not_found", message: "No such payment_intent: 'pi_missing'" });
+    expect(e).toMatchObject({ code: "not_found", message: "No such payment_intent: 'pi_missing'" });
   });
 
-  test("more than is left to refund: stripe_refused, in Stripe's words", async () => {
+  test("more than is left to refund: invalid_input, in Stripe's words", async () => {
     const pi = await paidIntent(5000);
     const e = await failure(refund({ paymentIntent: pi, amount: 9000 }, ctx()), refundContract);
-    expect(e.code).toBe("stripe_refused");
+    expect(e.code).toBe("invalid_input");
     expect(e.message).toContain("greater than unrefunded amount");
   });
 });
@@ -173,71 +192,71 @@ describe("stripe/refund@1", () => {
 describe("errors", () => {
   const create = (c = ctx()) => createPaymentIntent({ amount: 1000, currency: "usd" }, c);
 
-  test("an amount under Stripe's minimum: stripe_refused, with Stripe's code", async () => {
+  test("an amount under Stripe's minimum: invalid_input, with Stripe's code", async () => {
     const e = await failure(createPaymentIntent({ amount: 10, currency: "usd" }, ctx()), intentContract);
-    expect(e.code).toBe("stripe_refused");
+    expect(e.code).toBe("invalid_input");
     expect(e.message).toContain("amount_too_small");
   });
 
-  test("an unknown customer: stripe_not_found", async () => {
+  test("an unknown customer: not_found", async () => {
     const e = await failure(createPaymentIntent({ amount: 1000, currency: "usd", customer: "cus_missing" }, ctx()), intentContract);
-    expect(e).toMatchObject({ code: "stripe_not_found", message: "No such customer: 'cus_missing'" });
+    expect(e).toMatchObject({ code: "not_found", message: "No such customer: 'cus_missing'" });
   });
 
-  test("the same key with other parameters: stripe_refused (Stripe's idempotency_error)", async () => {
+  test("the same key with other parameters: conflict (Stripe's idempotency_error)", async () => {
     await create();
     const e = await failure(createPaymentIntent({ amount: 2000, currency: "usd" }, ctx({ stepStarts: 2 })), intentContract);
-    expect(e.code).toBe("stripe_refused");
+    expect(e.code).toBe("conflict");
     expect(e.message).toContain("idempotency_error");
   });
 
-  test("a wrong key: stripe_unauthorized, and the message carries no part of any key", async () => {
+  test("a wrong key: unauthorized, and the message carries no part of any key", async () => {
     const e = await failure(create(ctx({ connections: conn({ secretKey: "sk_test_wrong_key_123456" }) })), intentContract);
-    expect(e.code).toBe("stripe_unauthorized");
+    expect(e.code).toBe("unauthorized");
     expect(e.message).not.toContain("sk_test_");
     expect(e.message).not.toContain("3456");
   });
 
-  test("402 card_declined: stripe_refused, with the decline code", async () => {
+  test("402 card_declined: provider_rejected, with the decline code", async () => {
     fake.script({
       path: "/v1/payment_intents",
       status: 402,
       body: { error: { type: "card_error", code: "card_declined", decline_code: "insufficient_funds", message: "Your card has insufficient funds." } },
     });
     const e = await failure(create(), intentContract);
-    expect(e.code).toBe("stripe_refused");
+    expect(e.code).toBe("provider_rejected");
     expect(e.message).toBe("Your card has insufficient funds. (card_declined/insufficient_funds)");
   });
 
-  test("409, the same key still running: stripe_maybe_acted", async () => {
+  test("409, the same key still running: timeout (retry reads its answer)", async () => {
     fake.script({
       path: "/v1/payment_intents",
       status: 409,
       body: { error: { type: "idempotency_error", code: "idempotency_key_in_use", message: "There is currently another in-progress request using this Stripe-Idempotent-Key." } },
     });
-    expect((await failure(create(), intentContract)).code).toBe("stripe_maybe_acted");
+    expect((await failure(create(), intentContract)).code).toBe("timeout");
   });
 
-  test("429: stripe_rate_limited", async () => {
+  test("429: rate_limited", async () => {
     fake.script({ path: "/v1/payment_intents", status: 429, body: { error: { type: "rate_limit_error", message: "Too many requests." } } });
-    expect((await failure(create(), intentContract)).code).toBe("stripe_rate_limited");
+    expect((await failure(create(), intentContract)).code).toBe("rate_limited");
   });
 
-  test("a 5xx: stripe_maybe_acted", async () => {
+  test("a 5xx: upstream_unavailable, retryable with the same key", async () => {
     fake.script({ path: "/v1/payment_intents", status: 500, body: { error: { type: "api_error", message: "An unknown error occurred" } } });
     const e = await failure(create(), intentContract);
-    expect(e.code).toBe("stripe_maybe_acted");
+    expect(e.code).toBe("upstream_unavailable");
     expect(e.message).toContain("retry");
   });
 
-  test("a dropped connection: stripe_maybe_acted", async () => {
+  test("a dropped connection: timeout (it may have acted)", async () => {
     fake.script({ path: "/v1/payment_intents", drop: true });
-    expect((await failure(create(), intentContract)).code).toBe("stripe_maybe_acted");
+    expect((await failure(create(), intentContract)).code).toBe("timeout");
   });
 
-  test("nothing listening: stripe_unreachable, nothing was sent", async () => {
+  test("nothing listening: upstream_unavailable, nothing was sent", async () => {
     const e = await failure(create(ctx({ connections: conn({ apiBase: "http://127.0.0.1:1" }) })), intentContract);
-    expect(e.code).toBe("stripe_unreachable");
+    expect(e.code).toBe("upstream_unavailable");
   });
 });
 
@@ -249,7 +268,7 @@ describe("stripe/verify-webhook@1", () => {
 
   test("a signed event: verified, with its id, type and object", async () => {
     const out = await verifyWebhook({ payload: event, signature: header() }, ctx());
-    expect(out).toEqual({ verified: true, eventId: "evt_1", type: "payment_intent.succeeded", created: FAKE_CREATED, livemode: false, objectId: "pi_1" });
+    expect(out).toEqual({ verified: true, valid: true, event: JSON.parse(event), eventId: "evt_1", type: "payment_intent.succeeded", created: FAKE_CREATED, livemode: false, objectId: "pi_1" });
     fitsContract(out, webhookContract);
     expect(fake.requests).toHaveLength(0);
   });
@@ -272,14 +291,14 @@ describe("stripe/verify-webhook@1", () => {
     ["an empty header", () => event, () => ""],
   ];
   for (const [what, payload, signature] of bad) {
-    test(`${what}: stripe_bad_signature`, async () => {
+    test(`${what}: invalid_signature`, async () => {
       const e = await failure(verifyWebhook({ payload: payload(), signature: signature() }, ctx()), webhookContract);
-      expect(e.code).toBe("stripe_bad_signature");
+      expect(e.code).toBe("invalid_signature");
     });
   }
 
-  test("a missing header: stripe_bad_signature", async () => {
-    expect((await failure(verifyWebhook({ payload: event, signature: null }, ctx()), webhookContract)).code).toBe("stripe_bad_signature");
+  test("a missing header: invalid_signature", async () => {
+    expect((await failure(verifyWebhook({ payload: event, signature: null }, ctx()), webhookContract)).code).toBe("invalid_signature");
   });
 
   test("toleranceSeconds widens the window", async () => {
@@ -287,9 +306,15 @@ describe("stripe/verify-webhook@1", () => {
     expect((await verifyWebhook({ payload: event, signature: header(event, t), toleranceSeconds: 900 }, ctx())).verified).toBe(true);
   });
 
-  test("no webhookSecret in the connection: a configuration error", async () => {
-    const e: any = await verifyWebhook({ payload: event, signature: header() }, ctx({ connections: { stripe: { secretKey: FAKE_KEY } } })).catch((e) => e);
-    expect(e).toBeInstanceOf(Error);
-    expect(e.code).toBeUndefined();
+  test("payment/verify-webhook@1 names: headers (any case) and rawBody", async () => {
+    const out = await verifyWebhook({ headers: { "Stripe-Signature": header() }, rawBody: event }, ctx());
+    expect(out).toMatchObject({ valid: true, eventId: "evt_1", event: { id: "evt_1" } });
+    const e = await failure(verifyWebhook({ headers: {}, rawBody: event }, ctx()), webhookContract);
+    expect(e.code).toBe("invalid_signature");
+  });
+
+  test("no webhookSecret in the connection: unauthorized", async () => {
+    const e = await failure(verifyWebhook({ payload: event, signature: header() }, ctx({ connections: { stripe: { secretKey: FAKE_KEY } } })), webhookContract);
+    expect(e.code).toBe("unauthorized");
   });
 });

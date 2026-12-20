@@ -1,0 +1,74 @@
+{
+  "id": "azure-blob/get@1",
+  "implements": "storage/get@1",
+  "description": "Downloads a blob of the azure-blob connection's container (Get Blob) as base64, 5 MB at most: a bigger blob answers azure_blob_too_large without being read (hand it out with azure-blob/presign@1).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "key": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1024,
+        "description": "The blob name."
+      }
+    },
+    "required": [
+      "key"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "key": {
+        "type": "string"
+      },
+      "contentBase64": {
+        "type": "string",
+        "maxLength": 6990508,
+        "description": "The bytes as base64."
+      },
+      "contentType": {
+        "type": "string"
+      },
+      "size": {
+        "type": "integer",
+        "description": "Bytes read."
+      },
+      "etag": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "key",
+      "contentBase64",
+      "size"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout",
+    "azure_blob_too_large"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "azure-blob": {
+      "provider": "azure-blob"
+    }
+  },
+  "uses": {
+    "modules": [
+      "azure-blob/lib@1"
+    ]
+  }
+}

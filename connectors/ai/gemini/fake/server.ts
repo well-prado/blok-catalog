@@ -1,4 +1,4 @@
-// A fake Gemini API (generateContent and embedContent) on the shared fake-http kit, for this connector's tests.
+// A fake Gemini API (generateContent, embedContent and batchEmbedContents) on the shared fake-http kit, for this connector's tests.
 // Run alone: bun fake/server.ts   (prints its URL and key: bind `<url>/v1beta` as the gemini connection's apiBase)
 // Answers follow the documented shapes: {candidates, usageMetadata}, {embedding: {values}, usageMetadata}, or
 // {error: {code, message, status, details?}}. The key is read only from the x-goog-api-key header. A token here is a
@@ -56,9 +56,16 @@ function embed(body: any) {
   return Response.json({ embedding: { values: fakeVector(text) }, usageMetadata: { promptTokenCount: words(text).length } });
 }
 
+function batchEmbed(body: any) {
+  const requests = body.requests;
+  if (!Array.isArray(requests) || !requests.length)
+    return error(400, "INVALID_ARGUMENT", "* BatchEmbedContentsRequest.requests: requests is not specified");
+  return Response.json({ embeddings: requests.map((r: any) => ({ values: fakeVector(textOf(r?.content)) })) });
+}
+
 export function startFakeGemini() {
   return startFakeHttp((req) => {
-    const m = /^\/v1beta\/(?:models|tunedModels)\/([^/:]+):(generateContent|embedContent)$/.exec(req.path);
+    const m = /^\/v1beta\/(?:models|tunedModels)\/([^/:]+):(generateContent|embedContent|batchEmbedContents)$/.exec(req.path);
     if (!m || req.method !== "POST") return error(404, "NOT_FOUND", `The requested URL ${req.path} was not found on this server.`);
     if (req.headers.get("x-goog-api-key") !== FAKE_KEY)
       return error(400, "INVALID_ARGUMENT", "API key not valid. Please pass a valid API key.");
@@ -69,6 +76,7 @@ export function startFakeGemini() {
       return error(429, "RESOURCE_EXHAUSTED", "Resource has been exhausted (e.g. check quota).", [
         { "@type": "type.googleapis.com/google.rpc.RetryInfo", retryDelay: "7s" },
       ]);
+    if (method === "batchEmbedContents") return batchEmbed(req.body ?? {});
     return method === "embedContent" ? embed(req.body ?? {}) : generate(req.body ?? {}, model!);
   });
 }

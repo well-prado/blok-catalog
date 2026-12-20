@@ -1,0 +1,7 @@
+{
+  "node": "firebase/firestore-get@1",
+  "connections": { "firebase": { "projectId": "demo-project", "accessToken": "fake-oauth-access-token", "apiBase": "http://127.0.0.1:9" } },
+  "cases": [
+    { "name": "nothing listening: upstream_unavailable", "input": { "path": "users/ada" }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

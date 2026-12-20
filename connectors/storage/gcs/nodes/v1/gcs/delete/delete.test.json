@@ -1,0 +1,14 @@
+{
+  "node": "gcs/delete@1",
+  "connections": { "gcs": { "bucket": "files", "accessToken": "ya29.test-access-token", "apiBase": "http://127.0.0.1:9" } },
+  "cases": [
+    { "name": "an empty key is invalid_input", "input": { "key": "" }, "expect": { "error": "invalid_input" } },
+    {
+      "name": "no serviceAccountJson nor accessToken is unauthorized",
+      "input": { "key": "a.txt" },
+      "connections": { "gcs": { "bucket": "files" } },
+      "expect": { "error": "unauthorized" }
+    },
+    { "name": "nothing listening is upstream_unavailable", "input": { "key": "a.txt" }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

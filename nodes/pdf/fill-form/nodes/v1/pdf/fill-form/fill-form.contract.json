@@ -1,0 +1,94 @@
+{
+  "id": "pdf/fill-form@1",
+  "description": "Fills a PDF's AcroForm fields by name: a text field takes a string, a checkbox true or false, a radio group or dropdown one of its options, a multi-select list an array of options. flatten turns the filled fields into page content nobody can edit. A field the PDF does not have, an option it does not offer or text over a field's max length answers invalid_input (naming the fields or options it has). Answers the filled PDF as contentBase64 with its pageCount, size in bytes and the names filled.",
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "contentBase64",
+      "fields"
+    ],
+    "properties": {
+      "contentBase64": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 6990508,
+        "description": "A PDF with an AcroForm."
+      },
+      "fields": {
+        "type": "object",
+        "maxProperties": 2000,
+        "description": "Field name (as the PDF names it, e.g. client.name) to value.",
+        "additionalProperties": {
+          "oneOf": [
+            {
+              "type": "string",
+              "maxLength": 100000
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 1000
+            }
+          ]
+        }
+      },
+      "flatten": {
+        "type": "boolean",
+        "description": "Make the form part of the page: the values can no longer be edited."
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "contentBase64",
+      "pageCount",
+      "size",
+      "filled"
+    ],
+    "properties": {
+      "contentBase64": {
+        "type": "string",
+        "maxLength": 6990508,
+        "description": "The filled PDF."
+      },
+      "pageCount": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "size": {
+        "type": "integer",
+        "description": "The PDF's size in bytes."
+      },
+      "filled": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "The field names filled, sorted (a JSON object has no order the host keeps)."
+      }
+    }
+  },
+  "errors": [
+    "invalid_input",
+    "invalid_pdf",
+    "encrypted_pdf",
+    "too_large"
+  ],
+  "effects": [],
+  "uses": {
+    "packages": {
+      "pdf-lib": "1.17.1"
+    }
+  }
+}

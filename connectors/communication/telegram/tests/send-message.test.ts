@@ -69,43 +69,63 @@ test("no token in the connection: a configuration error, nothing sent", async ()
 });
 
 describe("errors", () => {
-  test("429: telegram_rate_limited, with Telegram's retry_after", async () => {
+  test("429: rate_limited, with Telegram's retry_after", async () => {
     fake.script({
       path: "/*/sendMessage",
       status: 429,
       body: { ok: false, error_code: 429, description: "Too Many Requests: retry after 7", parameters: { retry_after: 7 } },
     });
     const e = await failure(execute({ chatId: "42", text: "hi" }, ctx()));
-    expect(e.code).toBe("telegram_rate_limited");
+    expect(e.code).toBe("rate_limited");
     expect(e.message).toContain("retry after 7");
   });
 
-  test("an unknown chat: telegram_refused, in Telegram's words", async () => {
+  test("an unknown chat: not_found, in Telegram's words", async () => {
     const e = await failure(execute({ chatId: UNKNOWN_CHAT, text: "hi" }, ctx()));
-    expect(e).toMatchObject({ code: "telegram_refused", message: "Bad Request: chat not found" });
+    expect(e).toMatchObject({ code: "not_found", message: "Bad Request: chat not found" });
   });
 
-  test("a wrong token: telegram_refused, and the message does not carry it", async () => {
+  test("a wrong token: unauthorized, and the message does not carry it", async () => {
     const wrong = { telegram: { token: "999:wrong-token", apiBase: fake.url } };
     const e = await failure(execute({ chatId: "42", text: "hi" }, ctx({ connections: wrong })));
-    expect(e).toMatchObject({ code: "telegram_refused", message: "Unauthorized" });
+    expect(e).toMatchObject({ code: "unauthorized", message: "Unauthorized" });
     expect(e.message).not.toContain("wrong-token");
   });
 
-  test("a 5xx: telegram_unreachable, the message may have been sent", async () => {
+  test("a 403 (the bot was blocked): forbidden", async () => {
+    fake.script({ path: "/*/sendMessage", status: 403, body: { ok: false, error_code: 403, description: "Forbidden: bot was blocked by the user" } });
+    expect(await failure(execute({ chatId: "42", text: "hi" }, ctx()))).toMatchObject({ code: "forbidden", message: "Forbidden: bot was blocked by the user" });
+  });
+
+  test("another 400: invalid_input", async () => {
+    fake.script({ path: "/*/sendMessage", status: 400, body: { ok: false, error_code: 400, description: "Bad Request: can't parse entities" } });
+    expect((await failure(execute({ chatId: "42", text: "<b>", parseMode: "HTML" }, ctx()))).code).toBe("invalid_input");
+  });
+
+  test("a 409: conflict", async () => {
+    fake.script({ path: "/*/sendMessage", status: 409, body: { ok: false, error_code: 409, description: "Conflict: terminated by other getUpdates request" } });
+    expect((await failure(execute({ chatId: "42", text: "hi" }, ctx()))).code).toBe("conflict");
+  });
+
+  test("blank text: invalid_input before any request", async () => {
+    expect((await failure(execute({ chatId: "42", text: "  " }, ctx()))).code).toBe("invalid_input");
+    expect(fake.requests).toHaveLength(0);
+  });
+
+  test("a 5xx: upstream_unavailable, the message may have been sent", async () => {
     fake.script({ path: "/*/sendMessage", status: 502 });
     const e = await failure(execute({ chatId: "42", text: "hi" }, ctx()));
-    expect(e.code).toBe("telegram_unreachable");
+    expect(e.code).toBe("upstream_unavailable");
     expect(e.message).toContain("may have been sent");
   });
 
-  test("a dropped connection: telegram_unreachable", async () => {
+  test("a dropped connection: upstream_unavailable", async () => {
     fake.script({ path: "/*/sendMessage", drop: true });
-    expect((await failure(execute({ chatId: "42", text: "hi" }, ctx()))).code).toBe("telegram_unreachable");
+    expect((await failure(execute({ chatId: "42", text: "hi" }, ctx()))).code).toBe("upstream_unavailable");
   });
 
-  test("nothing listening: telegram_unreachable", async () => {
+  test("nothing listening: upstream_unavailable", async () => {
     const down = { telegram: { token: FAKE_TOKEN, apiBase: "http://127.0.0.1:1" } };
-    expect((await failure(execute({ chatId: "42", text: "hi" }, ctx({ connections: down })))).code).toBe("telegram_unreachable");
+    expect((await failure(execute({ chatId: "42", text: "hi" }, ctx({ connections: down })))).code).toBe("upstream_unavailable");
   });
 });

@@ -11,11 +11,14 @@
       "auth": { "mode": "required" },
       "rateLimit": { "limit": 10, "per": "1m", "by": "subject" },
       "errors": {
-        "google_sheets_refused": 422,
-        "google_sheets_not_found": 404,
-        "google_sheets_rate_limited": 429,
-        "google_sheets_unauthorized": 502,
-        "google_sheets_unreachable": 502
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
       }
     }
   },

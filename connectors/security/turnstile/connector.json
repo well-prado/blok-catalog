@@ -1,0 +1,18 @@
+{
+  "name": "turnstile",
+  "version": "0.1.0",
+  "category": "security",
+  "description": "Check Cloudflare Turnstile captcha tokens from forms with Siteverify (implements captcha/verify@1).",
+  "keywords": ["turnstile", "cloudflare", "captcha", "bot", "spam", "form", "siteverify", "security"],
+  "nodes": ["turnstile/verify@1"],
+  "connections": {
+    "turnstile": {
+      "provider": "turnstile",
+      "fields": {
+        "secret": "The widget's secret key from the Cloudflare dashboard (secret). Sent only in the request body.",
+        "apiBase": "Optional. Base URL; default https://challenges.cloudflare.com."
+      }
+    }
+  },
+  "dependencies": {}
+}

@@ -54,6 +54,13 @@ never repeats a common meaning (`x_refused`, `x_unreachable`, `x_rate_limited`, 
 A file in an input or output is `{ "storageKey" }` (read and written by the `storage/*` interfaces) or
 `contentBase64` with a `maxLength` (5 MB of data at most). Never a path on disk.
 
+## Schemas
+
+Contracts use only the JSON Schema keywords the BLOK host checks (`type`, `properties`, `required`,
+`additionalProperties`, `items`, `enum`, `oneOf`/`anyOf`/`allOf`, lengths, ranges, `pattern`, `format`). A `const` is
+written `"enum": [value]`; `const`, `if`/`then`/`else`, `patternProperties`, `dependent*`, `$defs` and
+`unevaluatedProperties` are refused by the gate, since the host would accept anything there.
+
 ## Interfaces
 
 A provider node that does what a family does says so: `"implements": "email/send@1"`. The interface lives in

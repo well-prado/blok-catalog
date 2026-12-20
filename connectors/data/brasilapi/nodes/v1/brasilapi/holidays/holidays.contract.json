@@ -1,0 +1,77 @@
+{
+  "id": "brasilapi/holidays@1",
+  "description": "Lists Brazil's national holidays of a year on BrasilAPI (GET /api/feriados/v1/{year}), Carnival and Easter-based ones included: date, name and type. The year is checked locally (1900 to 2199, what BrasilAPI covers). Public API, no key: the optional brasilapi connection only sets apiBase.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "year": {
+        "type": "integer",
+        "minimum": 1900,
+        "maximum": 2199
+      }
+    },
+    "required": [
+      "year"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "year": {
+        "type": "integer"
+      },
+      "holidays": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "date": {
+              "type": "string",
+              "description": "YYYY-MM-DD."
+            },
+            "name": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "description": "national, as BrasilAPI says it."
+            }
+          },
+          "required": [
+            "date",
+            "name",
+            "type"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "year",
+      "holidays"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "brasilapi": {
+      "provider": "brasilapi",
+      "optional": true
+    }
+  },
+  "uses": {
+    "modules": [
+      "brasilapi/lib@1"
+    ]
+  }
+}

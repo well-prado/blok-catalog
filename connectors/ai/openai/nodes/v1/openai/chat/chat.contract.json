@@ -1,10 +1,19 @@
 {
   "id": "openai/chat@1",
-  "description": "One OpenAI Chat Completions call (POST {apiBase}/chat/completions), or the same call on any OpenAI-compatible provider through apiBase. The app names the model. With jsonSchema the answer is constrained to that schema (strict structured output) and returned parsed as json. A reply cut by maxTokens is an answer with finishReason length, not an error. The key comes from the openai connection (apiKey; optional apiBase and organization).",
+  "description": "One OpenAI Chat Completions call (POST {apiBase}/chat/completions), or the same call on any OpenAI-compatible provider through apiBase; implements llm/chat@1. The app names the model. system, when given, goes first as a system message. With jsonSchema (or schema) the answer is constrained to that schema (strict structured output) and returned parsed as json. A reply cut by maxTokens is an answer with finishReason (and stopReason) length, not an error. The key comes from the openai connection (apiKey; optional apiBase and organization). Errors are the common codes; rate_limited and upstream_unavailable are retryable.",
+  "implements": "llm/chat@1",
   "input": {
     "type": "object",
     "properties": {
-      "model": { "type": "string", "minLength": 1, "description": "The model id the provider serves; no default." },
+      "model": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The model id the provider serves; no default."
+      },
+      "system": {
+        "type": "string",
+        "description": "The system prompt, sent as a first system message."
+      },
       "messages": {
         "type": "array",
         "minItems": 1,
@@ -12,44 +21,127 @@
         "items": {
           "type": "object",
           "properties": {
-            "role": { "type": "string" },
-            "content": { "description": "A string, or the API's list of content parts." }
+            "role": {
+              "type": "string"
+            },
+            "content": {
+              "description": "A string, or the API's list of content parts."
+            }
           },
-          "required": ["role", "content"]
+          "required": [
+            "role",
+            "content"
+          ]
         }
       },
-      "temperature": { "type": "number", "minimum": 0, "maximum": 2 },
-      "maxTokens": { "type": "integer", "minimum": 1, "description": "Sent as max_completion_tokens." },
+      "temperature": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 2
+      },
+      "maxTokens": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Sent as max_completion_tokens."
+      },
       "jsonSchema": {
         "type": "object",
         "description": "A JSON Schema the answer must fit (OpenAI's strict subset: every property required, additionalProperties false)."
+      },
+      "schema": {
+        "type": "object",
+        "description": "The same as jsonSchema (the llm/chat@1 name); jsonSchema wins when both are given."
       }
     },
-    "required": ["model", "messages"],
+    "required": [
+      "model",
+      "messages"
+    ],
     "additionalProperties": false
   },
   "output": {
     "type": "object",
     "properties": {
-      "text": { "type": "string", "description": "The reply; empty when the model refused." },
-      "json": { "description": "The reply parsed, when jsonSchema was given and the reply is whole JSON." },
-      "refusal": { "type": "string", "description": "The model's refusal message, when it declined to answer." },
-      "finishReason": { "type": "string", "description": "stop, length (cut by maxTokens), content_filter, tool_calls." },
+      "text": {
+        "type": "string",
+        "description": "The reply; empty when the model refused."
+      },
+      "json": {
+        "description": "The reply parsed, when jsonSchema was given and the reply is whole JSON."
+      },
+      "refusal": {
+        "type": "string",
+        "description": "The model's refusal message, when it declined to answer."
+      },
+      "finishReason": {
+        "type": "string",
+        "description": "stop, length (cut by maxTokens), content_filter, tool_calls."
+      },
+      "stopReason": {
+        "type": "string",
+        "description": "finishReason again, as llm/chat@1 names it."
+      },
       "usage": {
         "type": "object",
         "properties": {
-          "inputTokens": { "type": "integer" },
-          "outputTokens": { "type": "integer" }
+          "inputTokens": {
+            "type": "integer"
+          },
+          "outputTokens": {
+            "type": "integer"
+          },
+          "input": {
+            "type": "integer",
+            "description": "inputTokens again, as llm/chat@1 names it."
+          },
+          "output": {
+            "type": "integer",
+            "description": "outputTokens again, as llm/chat@1 names it."
+          }
         },
-        "required": ["inputTokens", "outputTokens"],
+        "required": [
+          "inputTokens",
+          "outputTokens",
+          "input",
+          "output"
+        ],
         "additionalProperties": false
       }
     },
-    "required": ["text", "finishReason", "usage"],
+    "required": [
+      "text",
+      "finishReason",
+      "stopReason",
+      "usage"
+    ],
     "additionalProperties": false
   },
-  "errors": ["openai_refused", "openai_rate_limited", "openai_overloaded", "openai_unreachable"],
-  "retryable": ["openai_rate_limited", "openai_overloaded", "openai_unreachable"],
-  "effects": ["network"],
-  "connections": { "openai": { "provider": "openai" } }
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "network"
+  ],
+  "connections": {
+    "openai": {
+      "provider": "openai"
+    }
+  },
+  "uses": {
+    "modules": [
+      "openai/lib@1"
+    ]
+  }
 }

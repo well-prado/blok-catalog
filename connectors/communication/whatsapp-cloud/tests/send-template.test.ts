@@ -37,8 +37,8 @@ test("a step that started before sends nothing and answers maybe_sent", async ()
   expect(fake.requests).toHaveLength(0);
 });
 
-test("a template not approved in that language: whatsapp_refused (Graph answers 404 #132001)", async () => {
+test("a template not approved in that language: not_found (Graph answers 404 #132001)", async () => {
   const e = await failure(execute({ to: "15551234567", name: TEMPLATE.name, language: "pt_BR" }, ctx()), contract);
-  expect(e.code).toBe("whatsapp_refused");
+  expect(e.code).toBe("not_found");
   expect(e.message).toContain("#132001");
 });

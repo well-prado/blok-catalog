@@ -1,0 +1,106 @@
+{
+  "id": "brasilapi/cep@1",
+  "description": "Looks up a Brazilian postal code (CEP) on BrasilAPI (GET /api/cep/v2/{cep}): street, neighborhood, city, state and, when BrasilAPI has them, the coordinates. The CEP is checked locally (8 digits, a hyphen allowed) before any request. Public API, no key: the optional brasilapi connection only sets apiBase.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "cep": {
+        "type": "string",
+        "description": "8 digits, with or without the hyphen: 01001000 or 01001-000."
+      }
+    },
+    "required": [
+      "cep"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "cep": {
+        "type": "string",
+        "description": "8 digits, no hyphen."
+      },
+      "state": {
+        "type": "string",
+        "description": "UF, two letters."
+      },
+      "city": {
+        "type": "string"
+      },
+      "neighborhood": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "null for a CEP that covers a whole city."
+      },
+      "street": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "null for a CEP that covers a whole city."
+      },
+      "service": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The source BrasilAPI answered from (correios, viacep, widenet, ...)."
+      },
+      "location": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "description": "null when BrasilAPI has no coordinates for the CEP.",
+        "properties": {
+          "latitude": {
+            "type": "number"
+          },
+          "longitude": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "latitude",
+          "longitude"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "cep",
+      "state",
+      "city",
+      "neighborhood",
+      "street",
+      "service",
+      "location"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "not_found",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "brasilapi": {
+      "provider": "brasilapi",
+      "optional": true
+    }
+  },
+  "uses": {
+    "modules": [
+      "brasilapi/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "id": "azure-blob/delete@1",
+  "implements": "storage/delete@1",
+  "description": "Deletes a blob of the azure-blob connection's container (Delete Blob, its snapshots included). A blob that is not there answers deleted: false, so a replayed step answers without an error.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "key": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1024,
+        "description": "The blob name."
+      }
+    },
+    "required": [
+      "key"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "key": {
+        "type": "string"
+      },
+      "deleted": {
+        "type": "boolean",
+        "description": "false when there was no such blob."
+      }
+    },
+    "required": [
+      "key",
+      "deleted"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "storage.delete"
+  ],
+  "connections": {
+    "azure-blob": {
+      "provider": "azure-blob"
+    }
+  },
+  "uses": {
+    "modules": [
+      "azure-blob/lib@1"
+    ]
+  }
+}

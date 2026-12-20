@@ -1,6 +1,6 @@
 {
   "name": "gmail",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "category": "communication",
   "description": "Send email and search messages in a Gmail account through the Gmail API, with an OAuth access token the app obtains.",
   "keywords": ["gmail", "google", "email", "mail", "send", "inbox", "smtp", "message", "notification"],

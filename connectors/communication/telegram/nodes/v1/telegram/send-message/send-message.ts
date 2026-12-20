@@ -18,9 +18,21 @@ const TIMEOUT_MS = 10_000;
 
 const fail = (code: string, message: string) => Object.assign(new Error(message), { code });
 
+// Telegram's answer to the STANDARD.md common codes: its error_code is the HTTP status.
+function refusal(status: number, said: string, retryAfter: unknown) {
+  if (status === 429) return fail("rate_limited", `${said} (retry after ${retryAfter ?? "?"} s)`);
+  if (status === 401) return fail("unauthorized", said);
+  if (status === 403) return fail("forbidden", said);
+  if (status === 404 || /not found/i.test(said)) return fail("not_found", said);
+  if (status === 409) return fail("conflict", said);
+  if (status >= 400 && status < 500) return fail("invalid_input", said);
+  return fail("upstream_unavailable", `${said}; the message may have been sent`);
+}
+
 export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
   const conn = ctx.connections?.telegram;
   if (!conn?.token) throw new Error("the telegram connection has no token field");
+  if (!input.text?.trim()) throw fail("invalid_input", "text is empty");
   if ((ctx.stepStarts ?? 1) > 1) return { status: "maybe_sent", chatId: input.chatId };
 
   const base = (conn.apiBase ?? "https://api.telegram.org").replace(/\/+$/, "");
@@ -42,7 +54,8 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
     text = await res.text();
   } catch (e: any) {
     // Never the error's own message: it can carry the URL, and the URL carries the token.
-    throw fail("telegram_unreachable", `Telegram did not answer (${e?.code ?? e?.name}); the message may have been sent`);
+    if (e?.name === "TimeoutError") throw fail("timeout", "Telegram did not answer in time; the message may have been sent");
+    throw fail("upstream_unavailable", `Telegram did not answer (${e?.code ?? e?.name}); the message may have been sent`);
   }
 
   let body: any = null;
@@ -53,9 +66,5 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
     return { status: "sent", chatId: String(body.result.chat.id), messageId: body.result.message_id, date: body.result.date };
   }
   const said = typeof body?.description === "string" ? body.description : `HTTP ${status}`;
-  if (status === 429) {
-    throw fail("telegram_rate_limited", `${said} (retry after ${body?.parameters?.retry_after ?? "?"} s)`);
-  }
-  if (status >= 400 && status < 500) throw fail("telegram_refused", said);
-  throw fail("telegram_unreachable", `${said}; the message may have been sent`);
+  throw refusal(status, said, body?.parameters?.retry_after);
 }

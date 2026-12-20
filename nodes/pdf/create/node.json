@@ -1,0 +1,31 @@
+{
+  "connections": {},
+  "dependencies": {
+    "pdf-lib": "1.17.1"
+  },
+  "description": "Builds a simple PDF from blocks laid out top to bottom: title, paragraph (wrapped, left/center/right), table (rows of text, optional bold header), image (PNG or JPEG in base64, scaled to fit) and pageBreak; a block that does not fit goes to a new page. Standard Helvetica fonts (a character they cannot draw becomes ?). Answers the PDF as contentBase64 with its pageCount and size in bytes.",
+  "effects": [],
+  "errors": [
+    "invalid_input",
+    "too_large"
+  ],
+  "files": [
+    "create.contract.json",
+    "create.test.json",
+    "create.test.ts",
+    "create.ts"
+  ],
+  "id": "pdf/create@1",
+  "keywords": [
+    "create",
+    "document",
+    "generate",
+    "image",
+    "invoice",
+    "pdf",
+    "report",
+    "table"
+  ],
+  "name": "pdf/create",
+  "version": "1.0.0"
+}

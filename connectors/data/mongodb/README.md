@@ -4,15 +4,32 @@ Finds, inserts and updates documents in a MongoDB database with the official `mo
 
 | Node | What it does | Errors | Effects |
 |---|---|---|---|
-| `mongodb/find@1` | `find`: `{collection, filter?, projection?, sort?, limit?}` → `{docs}`, at most `limit` (default 100, at most 1000) | `mongodb_refused`, `mongodb_unreachable` | none |
-| `mongodb/insert-one@1` | `insertOne`: `{collection, document, idempotent?}` → `{status: "inserted", insertedId}` or `{status: "maybe_inserted"}` | `mongodb_duplicate_key`, `mongodb_refused`, `mongodb_unreachable` | `mongodb.write` |
-| `mongodb/update-one@1` | `updateOne`: `{collection, filter, update, upsert?}` → `{status: "applied", matched, modified, upsertedId?}` or `{status: "maybe_applied"}` | `mongodb_duplicate_key`, `mongodb_refused`, `mongodb_unreachable` | `mongodb.write` |
+| `mongodb/find@1` | `find`: `{collection, filter?, projection?, sort?, limit?}` → `{docs}`, at most `limit` (default 100, at most 1000) | `invalid_input`, `unauthorized`, `forbidden`, `upstream_unavailable` | none |
+| `mongodb/insert-one@1` | `insertOne`: `{collection, document, idempotent?}` → `{status: "inserted", insertedId}` or `{status: "maybe_inserted"}` | `invalid_input`, `unauthorized`, `forbidden`, `conflict`, `upstream_unavailable` | `mongodb.write` |
+| `mongodb/update-one@1` | `updateOne`: `{collection, filter, update, upsert?}` → `{status: "applied", matched, modified, upsertedId?}` or `{status: "maybe_applied"}` | `invalid_input`, `unauthorized`, `forbidden`, `conflict`, `upstream_unavailable` | `mongodb.write` |
 
-- `mongodb_duplicate_key`: a unique index (MongoDB error 11000), named in MongoDB's message.
-- `mongodb_refused`: MongoDB said no: a wrong user or password, a document the collection's validator rejects, an
-  unknown operator, an update without operators, Extended JSON it cannot read.
-- `mongodb_unreachable`: no server answered within 5 s, the connection dropped, or the server is failing over or
-  shutting down. A write that failed this way may still have happened.
+Errors are the catalog's common codes (STANDARD.md), the message in MongoDB's words:
+
+- `conflict`: a unique index (MongoDB error 11000, a duplicate key), named in MongoDB's message.
+- `unauthorized`: a wrong user or password (error 18). `forbidden`: the user may not do this (error 13).
+- `invalid_input`: MongoDB refused the request: a document the collection's validator rejects, an unknown operator,
+  an update without operators, `$inc` on a string, Extended JSON it cannot read.
+- `upstream_unavailable` (retryable): no server answered within 5 s, the connection dropped, or the server is failing
+  over or shutting down. A write that failed this way may still have happened.
+
+## Steps
+
+```json
+{ "name": "notes", "node": "mongodb/find@1", "inputs": { "collection": "notes", "filter": { "owner": "${auth.subject}" }, "sort": { "createdAt": -1 }, "limit": 20 }, "connect": { "mongodb": "mongodb" } }
+```
+
+```json
+{ "name": "save", "node": "mongodb/insert-one@1", "inputs": { "collection": "notes", "document": { "owner": "${auth.subject}", "text": "${request.body.text}" }, "idempotent": true }, "connect": { "mongodb": "mongodb" } }
+```
+
+```json
+{ "name": "seen", "node": "mongodb/update-one@1", "inputs": { "collection": "notes", "filter": { "_id": "${request.body.id}" }, "update": { "$inc": { "views": 1 } } }, "connect": { "mongodb": "mongodb" } }
+```
 
 ## Extended JSON
 
@@ -30,6 +47,8 @@ filter or update, or a caller chooses its operators.
 - `uri`: a `mongodb://` or `mongodb+srv://` connection string with its user and password. It never appears in an
   error; a string the driver cannot read is a configuration error (an unexpected 500) that does not quote it.
 - `database`: the database the nodes work in.
+
+A `serverSelectionTimeoutMS` in the connection string replaces the nodes' 5 s wait for a server.
 
 ```bash
 blokctl connection add mongodb --name mongodb --field uri=<connection string> --field database=<name>
@@ -67,3 +86,11 @@ container when the tests end. The tests need Docker.
 bun test             # from this folder: one container for the whole file
 bun run fake         # the container alone: prints the uri and database to bind; Ctrl-C removes it
 ```
+
+## Changelog
+
+- 0.2.0: catalog standard v1. Common error codes: `mongodb_duplicate_key` is now `conflict`, `mongodb_refused` is
+  `invalid_input`, `unauthorized` or `forbidden`, `mongodb_unreachable` is `upstream_unavailable`. A client that found
+  no server is dropped, so the next call connects again (it used to answer "Topology is closed" for the worker's
+  life). A `serverSelectionTimeoutMS` in the connection string is honoured. A `<node>.test.json` beside each contract.
+- 0.1.0: first release.

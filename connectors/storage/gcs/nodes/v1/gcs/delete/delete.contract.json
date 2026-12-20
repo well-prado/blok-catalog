@@ -1,0 +1,63 @@
+{
+  "id": "gcs/delete@1",
+  "implements": "storage/delete@1",
+  "description": "Deletes an object of the gcs connection's bucket (JSON API). An object that is not there answers deleted: false, so a replayed step answers without an error; a bucket that is not there is not_found.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "key": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1024,
+        "description": "The object name."
+      }
+    },
+    "required": [
+      "key"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "key": {
+        "type": "string"
+      },
+      "deleted": {
+        "type": "boolean",
+        "description": "false when there was no such object."
+      }
+    },
+    "required": [
+      "key",
+      "deleted"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "storage.delete"
+  ],
+  "connections": {
+    "gcs": {
+      "provider": "gcs"
+    }
+  },
+  "uses": {
+    "modules": [
+      "gcs/lib@1"
+    ]
+  }
+}

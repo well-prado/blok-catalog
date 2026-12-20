@@ -1,0 +1,30 @@
+{
+  "node": "stripe/refund@1",
+  "connections": {
+    "stripe": {
+      "secretKey": "sk_test_fake",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "an id that is neither pi_ nor ch_: invalid_input, nothing sent",
+      "input": {
+        "id": "cus_1"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "Stripe is down (nothing sent): upstream_unavailable",
+      "input": {
+        "id": "pi_1",
+        "amountCents": 100
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

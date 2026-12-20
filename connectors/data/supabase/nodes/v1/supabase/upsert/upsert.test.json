@@ -1,0 +1,7 @@
+{
+  "node": "supabase/upsert@1",
+  "connections": { "supabase": { "url": "http://127.0.0.1:9", "serviceKey": "fake-service-key" } },
+  "cases": [
+    { "name": "nothing listening: upstream_unavailable", "input": { "table": "todos", "rows": [{ "id": 1, "title": "Buy milk" }], "onConflict": "id" }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

@@ -1,25 +1,66 @@
 {
   "id": "whatsapp-cloud/mark-read@1",
-  "description": "Marks an incoming WhatsApp message (and the ones before it) as read, so the sender sees blue ticks (Cloud API POST /<phoneNumberId>/messages with status read). The access token and phone number id come from the whatsapp connection. Marking a message read twice changes nothing, so a step that runs again simply marks it again.",
+  "description": "Marks an incoming WhatsApp message (and the ones before it) as read, so the sender sees blue ticks (Cloud API POST /<phoneNumberId>/messages with status read). The access token and phone number id come from the whatsapp connection. Marking a message read twice changes nothing, so a step that runs again simply marks it again. A read receipt is idempotent, so timeout is retryable. Errors (by Graph's HTTP status and error code): invalid_input (#100, #131008, #131009 and other 4xx: a bad parameter), unauthorized (401, #190: a wrong or expired token), forbidden (403, #10, #200-#299: a permission missing), not_found (404, #132001 template not found, an unknown phone number id), provider_rejected (Meta's rules: #131030 recipient not allowed, #131047 the 24-hour window closed, #131026 undeliverable, #368 blocked, #131042 billing), conflict (409), rate_limited (429, or a throttling code: #4, #80007, #130429, #131048, #131056), upstream_unavailable (5xx, #131000, #131016, connection refused), timeout (no answer in time).",
   "input": {
     "type": "object",
     "properties": {
-      "messageId": { "type": "string", "minLength": 1, "description": "The wamid of the incoming message, from its webhook." }
+      "messageId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The wamid of the incoming message, from its webhook."
+      }
     },
-    "required": ["messageId"],
+    "required": [
+      "messageId"
+    ],
     "additionalProperties": false
   },
   "output": {
     "type": "object",
     "properties": {
-      "status": { "type": "string", "enum": ["read"] },
-      "messageId": { "type": "string" }
+      "status": {
+        "type": "string",
+        "enum": [
+          "read"
+        ]
+      },
+      "messageId": {
+        "type": "string"
+      }
     },
-    "required": ["status", "messageId"],
+    "required": [
+      "status",
+      "messageId"
+    ],
     "additionalProperties": false
   },
-  "errors": ["whatsapp_refused", "whatsapp_rate_limited", "whatsapp_unreachable"],
-  "retryable": ["whatsapp_rate_limited", "whatsapp_unreachable"],
-  "effects": ["whatsapp.read"],
-  "connections": { "whatsapp": { "provider": "whatsapp-cloud" } }
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "whatsapp.read"
+  ],
+  "connections": {
+    "whatsapp": {
+      "provider": "whatsapp-cloud"
+    }
+  },
+  "uses": {
+    "modules": [
+      "whatsapp-cloud/lib@1"
+    ]
+  }
 }

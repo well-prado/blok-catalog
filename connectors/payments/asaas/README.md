@@ -3,16 +3,62 @@
 Charges in Brazil with Asaas (API v3, plain `fetch`, no SDK): customers, Pix, boleto and card-token charges, refunds,
 and the webhook token check.
 
-| Node | What it does | Effects |
-|---|---|---|
-| `asaas/create-customer@1` | `POST /v3/customers`: `{name, cpfCnpj, email?, mobilePhone?, externalReference?, notificationDisabled?}` → `{customerId, name, cpfCnpj, email, externalReference}` | `asaas.customer` |
-| `asaas/create-charge@1` | `POST /v3/payments`: `{customer, billingType: PIX \| BOLETO \| CREDIT_CARD, value, dueDate, description?, externalReference?, creditCardToken?, remoteIp?}` → the charge | `asaas.charge` |
-| `asaas/get-charge@1` | `GET /v3/payments/{id}`, or the oldest charge carrying exactly an `externalReference` → the charge | none |
-| `asaas/refund-charge@1` | `POST /v3/payments/{id}/refund`: `{chargeId, value?, description?}` → the charge after it; no `value` refunds all that is left | `asaas.refund` |
-| `asaas/verify-webhook@1` | Compares the `asaas-access-token` header with `webhookToken`, in constant time: `{token}` → `{verified: true}` | none |
+| Node | What it does | Implements | Effects |
+|---|---|---|---|
+| `asaas/create-customer@1` | `POST /v3/customers`: `{name, cpfCnpj, email?, mobilePhone?, externalReference?, notificationDisabled?}` → `{customerId, name, cpfCnpj, email, externalReference}` | | `asaas.customer` |
+| `asaas/create-charge@1` | `POST /v3/payments`: `{customer, billingType: PIX \| BOLETO \| CREDIT_CARD, value, dueDate, description?, externalReference?, creditCardToken?, remoteIp?}` → the charge | | `asaas.charge` |
+| `asaas/get-charge@1` | `GET /v3/payments/{id}` (`chargeId` or `id`), or the oldest charge carrying exactly an `externalReference` → the charge | `payment/get@1` | none |
+| `asaas/refund-charge@1` | `POST /v3/payments/{id}/refund`: `{chargeId \| id, value? \| amountCents?, description?}` → the charge after it; no amount refunds all that is left | `payment/refund@1` | `asaas.refund` |
+| `asaas/verify-webhook@1` | Compares the `asaas-access-token` header with `webhookToken`, in constant time: `{token}` or `{headers, rawBody}` → `{verified: true, valid: true, event}` | `payment/verify-webhook@1` | none |
 
-The charge is `{chargeId, customer, billingType, status, value, netValue, dueDate, externalReference, description,
-invoiceUrl, bankSlipUrl, paid, deleted, refundedValue}`. `paid` is read from its confirmed or payment date;
+```json
+{
+  "name": "customer",
+  "node": "asaas/create-customer@1",
+  "inputs": { "name": "${request.body.name}", "cpfCnpj": "${request.body.cpfCnpj}", "notificationDisabled": true },
+  "connect": { "asaas": "asaas" }
+}
+```
+
+```json
+{
+  "name": "charge",
+  "node": "asaas/create-charge@1",
+  "inputs": { "customer": "${customer.customerId}", "billingType": "PIX", "value": 49.9, "dueDate": "${request.body.dueDate}" },
+  "connect": { "asaas": "asaas" }
+}
+```
+
+```json
+{
+  "name": "found",
+  "node": "asaas/get-charge@1",
+  "inputs": { "externalReference": "${request.body.orderId}" },
+  "connect": { "asaas": "asaas" }
+}
+```
+
+```json
+{
+  "name": "refunded",
+  "node": "asaas/refund-charge@1",
+  "inputs": { "chargeId": "${request.body.chargeId}", "value": 10.5 },
+  "connect": { "asaas": "asaas" }
+}
+```
+
+```json
+{
+  "name": "verified",
+  "node": "asaas/verify-webhook@1",
+  "inputs": { "token": "${request.headers.asaas-access-token}" },
+  "connect": { "asaas": "asaas" }
+}
+```
+
+The charge is `{id, chargeId, provider: "asaas", customer, billingType, status, value, netValue, dueDate, externalReference, description,
+invoiceUrl, bankSlipUrl, paid, deleted, refundedValue}`. `id` is `chargeId` again, as the `payment/*` interfaces
+name it. `paid` is read from its confirmed or payment date;
 `invoiceUrl` is Asaas's page for the payer (the Pix QR, the boleto); `bankSlipUrl` the boleto's PDF.
 
 **Money is in reais, a decimal number, as Asaas takes it**: `49.9` is R$ 49,90. This differs from `stripe`, which takes
@@ -21,21 +67,39 @@ and the buyer's `remoteIp`. `dueDate` is `YYYY-MM-DD`, Brasília time, not befor
 
 ## Errors
 
-| Code | Asaas | Did it act? |
-|---|---|---|
-| (output) | 2xx | yes |
-| `asaas_refused` | 400 and other 4xx: a declined card, a bad CPF, a past due date; the message is Asaas's `description` | no |
-| `asaas_unauthorized` | 401, 403: a wrong key. The message never carries it | no |
-| `asaas_not_found` | 404: an unknown charge (or none with that `externalReference`) | no |
-| `asaas_rate_limited` | 429 | no |
-| `asaas_unreachable` | the request never left; for a read, also no answer | no |
-| `asaas_maybe_acted` | a write got a 5xx, a timeout or a dropped connection, or a replay cannot tell (below) | maybe: read it with `get-charge` |
+The common codes of the catalog standard (`STANDARD.md`); the message is Asaas's `description` when it gives one.
 
-`verify-webhook` throws only `asaas_bad_signature`.
+| Code | Asaas | Did it act? | Retryable |
+|---|---|---|---|
+| (output) | 2xx | yes | |
+| `invalid_input` | 400: a bad CPF, a past due date, a value under R$ 5,00; or no charge id given | no | no |
+| `provider_rejected` | 400 `invalid_action`: a declined card, a charge that cannot be refunded | no | no |
+| `unauthorized` | 401: a wrong key, or no `apiKey` on the connection. The message never carries it | no | no |
+| `forbidden` | 403 | no | no |
+| `not_found` | 404: an unknown charge (or none with that `externalReference`) | no | no |
+| `conflict` | 409 | no | no |
+| `rate_limited` | 429 | no | yes |
+| `upstream_unavailable` | the request never left; a 5xx; for a read, also no answer | no (a 5xx on a write: maybe, and a retried step looks before it sends) | yes |
+| `timeout` | a write got no answer (a timeout, a dropped connection), or a replay cannot tell (below) | maybe: read it with `get-charge` | no |
 
-`asaas_rate_limited` and `asaas_unreachable` are `retryable` in every contract: nothing was done, so a durable run
-(a queue job, a run with effects) tries the step again with backoff. `create-charge` also lists `asaas_maybe_acted`,
-since its retry looks the charge up by `externalReference` first and never sends a card charge twice (below).
+`verify-webhook` throws `invalid_signature` for a token that does not match, and `unauthorized` when the connection
+has no `webhookToken`.
+
+Asaas takes no idempotency key, so `timeout` is never in `retryable`: a durable run does not send the step again by
+itself after a write that may have acted. `rate_limited` and `upstream_unavailable` are retryable in every contract.
+
+## Family interfaces
+
+- `get-charge` implements `payment/get@1`: it takes `id` (the same as `chargeId`), and every charge answer carries
+  `id` and `provider: "asaas"`.
+- `refund-charge` implements `payment/refund@1`: it takes `id` (the same as `chargeId`, which is no longer required
+  when `id` is given) and `amountCents` (centavos, turned into reais).
+- `verify-webhook` implements `payment/verify-webhook@1`: it takes the request's `headers` (the token read from them
+  in any case) and `rawBody` (answered parsed as `event`), and answers `valid`. Asaas signs nothing over the body: the
+  token is a shared secret.
+- `create-charge` does not implement `payment/charge@1`: the interface's `customer` is an object, while Asaas's is a
+  customer id (`cus_...`), and the interface requires `amountCents` and `method` where this node requires `value`
+  (reais), `billingType` and `dueDate`; it would not fit without changing those fields.
 
 ## Charging twice
 
@@ -45,7 +109,7 @@ Asaas takes no idempotency key. So, as the owner's HybridPay gateway does agains
   (`ctx.stepStarts > 1`: a crash or a timeout after it began) first lists the charges carrying that reference, every
   page, and answers the one it finds without sending anything. When a full list shows none, a Pix or boleto charge is
   created (a duplicate is a QR or slip nobody pays); a **card charge is never sent again**, since an earlier one may
-  still be in flight (Asaas allows 60 s for a card), and the node fails with `asaas_maybe_acted`. A request that never
+  still be in flight (Asaas allows 60 s for a card), and the node fails with `timeout`. A request that never
   left is tried twice more at once: it cannot have charged. After a card refusal (400) the node looks once more
   before calling it refused. `tests/asaas.test.ts` loses the first answer after Asaas charged the card and proves the
   replay answers that charge and sends no second one.
@@ -53,7 +117,7 @@ Asaas takes no idempotency key. So, as the owner's HybridPay gateway does agains
   so a full list that shows none creates it.
 - **`refund-charge`** sends only on the step's first start, with `description` set to `ctx.stepKey` when none is
   given. A later start reads the charge and answers it when a refund carrying that description is there; Asaas keeps
-  it on Pix refunds but not on card refunds, so otherwise it fails with `asaas_maybe_acted` and sends nothing.
+  it on Pix refunds but not on card refunds, so otherwise it fails with `timeout` and sends nothing.
 
 Give your own `externalReference` (an order id) when the app needs to find the charge again by it.
 
@@ -76,7 +140,7 @@ blokctl connection add asaas --name asaas --field apiKey=<key> --field webhookTo
 The nodes share `nodes/v1/asaas/lib/client.ts`: eject `nodes/v1/asaas/` whole. `examples/asaas-pix-charge.json` is
 ejected as `workflows/v1/asaas-pix-charge/asaas-pix-charge.json`: `POST /asaas/pix` for a signed-in caller makes the
 customer, then the Pix charge, and answers its `invoiceUrl`. It passes `blokctl check`. A webhook route passes
-`${request.headers.asaas-access-token}` to `verify-webhook` as its first step.
+`${request.headers.asaas-access-token}` to `verify-webhook` as its first step and maps `invalid_signature` to 401.
 
 ## Fake and tests
 
@@ -90,3 +154,17 @@ Pix or boleto. `loseNextAnswer()` lets it act and then drop the connection; a te
 bun test             # from this folder, against the fake
 bun run fake         # the fake alone: prints its URL and key, to bind as apiBase and apiKey
 ```
+
+## Changelog
+
+- 0.2.0: the catalog standard v1. Errors are the common codes: `asaas_refused` became `invalid_input`, or
+  `provider_rejected` for Asaas's `invalid_action` (a declined card, a refund refused); `asaas_unauthorized` became
+  `unauthorized` (401) or `forbidden` (403); `asaas_not_found` became `not_found`; `asaas_rate_limited` became
+  `rate_limited`; `asaas_unreachable` became `upstream_unavailable`; `asaas_maybe_acted` became `timeout` (no longer
+  retryable on `create-charge`, since Asaas takes no idempotency key), or `upstream_unavailable` for a 5xx;
+  `asaas_bad_signature` became `invalid_signature`. A connection without `apiKey` or `webhookToken` fails with
+  `unauthorized`. `get-charge`, `refund-charge` and `verify-webhook` implement `payment/get@1`,
+  `payment/refund@1` and `payment/verify-webhook@1` (new `id`, `amountCents`, `headers`, `rawBody` inputs; `id`,
+  `provider`, `valid`, `event` outputs). A `<node>.test.json` beside each contract.
+- 0.1.0: `asaas/create-customer@1`, `asaas/create-charge@1`, `asaas/get-charge@1`, `asaas/refund-charge@1`,
+  `asaas/verify-webhook@1`.

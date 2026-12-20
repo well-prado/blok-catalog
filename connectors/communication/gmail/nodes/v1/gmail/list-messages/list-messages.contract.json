@@ -1,12 +1,23 @@
 {
   "id": "gmail/list-messages@1",
-  "description": "Lists the ids of the messages in the connected Gmail account that a Gmail search matches (Gmail API users.messages.list), newest first, a page at a time. The OAuth access token comes from the gmail connection (field accessToken; optional apiBase). An expired token answers gmail_unauthorized, so the app can refresh it and retry.",
+  "description": "Lists the ids of the messages in the connected Gmail account that a Gmail search matches (Gmail API users.messages.list), newest first, a page at a time. The OAuth access token comes from the gmail connection (field accessToken; optional apiBase). An expired token answers unauthorized, so the app can refresh it and retry. Errors: invalid_input (400, a query Gmail cannot read), unauthorized (401), forbidden (403: a token without gmail.readonly), not_found (404), conflict (409), quota_exceeded (403 dailyLimitExceeded), rate_limited (429, or a 403 rateLimitExceeded), upstream_unavailable (5xx, connection refused), timeout (no answer in time; a read, so safe to retry).",
   "input": {
     "type": "object",
     "properties": {
-      "query": { "type": "string", "description": "Gmail's search box syntax: from:ana@example.com is:unread newer_than:7d. Absent: every message." },
-      "maxResults": { "type": "integer", "minimum": 1, "maximum": 500, "description": "Default 100." },
-      "pageToken": { "type": "string", "description": "The nextPageToken of the page before." }
+      "query": {
+        "type": "string",
+        "description": "Gmail's search box syntax: from:ana@example.com is:unread newer_than:7d. Absent: every message."
+      },
+      "maxResults": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 500,
+        "description": "Default 100."
+      },
+      "pageToken": {
+        "type": "string",
+        "description": "The nextPageToken of the page before."
+      }
     },
     "additionalProperties": false
   },
@@ -17,19 +28,61 @@
         "type": "array",
         "items": {
           "type": "object",
-          "properties": { "id": { "type": "string" }, "threadId": { "type": "string" } },
-          "required": ["id", "threadId"],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "threadId": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "threadId"
+          ],
           "additionalProperties": false
         }
       },
-      "nextPageToken": { "type": "string", "description": "Present when there are more: pass it back as pageToken." },
-      "resultSizeEstimate": { "type": "integer", "description": "Gmail's estimate of the total matches." }
+      "nextPageToken": {
+        "type": "string",
+        "description": "Present when there are more: pass it back as pageToken."
+      },
+      "resultSizeEstimate": {
+        "type": "integer",
+        "description": "Gmail's estimate of the total matches."
+      }
     },
-    "required": ["messages", "resultSizeEstimate"],
+    "required": [
+      "messages",
+      "resultSizeEstimate"
+    ],
     "additionalProperties": false
   },
-  "errors": ["gmail_unauthorized", "gmail_refused", "gmail_not_found", "gmail_rate_limited", "gmail_unreachable"],
-  "retryable": ["gmail_rate_limited", "gmail_unreachable"],
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
   "effects": [],
-  "connections": { "gmail": { "provider": "google" } }
+  "connections": {
+    "gmail": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "gmail/lib@1"
+    ]
+  }
 }

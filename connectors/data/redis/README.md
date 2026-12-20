@@ -2,17 +2,23 @@
 
 Gets, sets and increments keys in Redis (or Valkey) with Bun's built-in client (`RedisClient` from `bun`): no package.
 
-| Node | What it does | Errors | Effects |
-|---|---|---|---|
-| `redis/get@1` | `GET`: `{key}` → `{value}`, `null` when the key is missing | `redis_refused`, `redis_unreachable` | none |
-| `redis/set@1` | `SET`: `{key, value, ttlSeconds?, onlyIfAbsent?}` → `{status: "set" \| "not_set" \| "maybe_set"}` (`not_set`: `onlyIfAbsent` and the key exists) | `redis_refused`, `redis_unreachable` | `redis.write` |
-| `redis/incr@1` | `INCR`: `{key, ttlSeconds?}` → `{status: "incremented", value}` or `{status: "maybe_incremented"}` | `redis_refused`, `redis_unreachable` | `redis.write` |
+| Node | Implements | What it does | Errors | Effects |
+|---|---|---|---|---|
+| `redis/get@1` | `kv/get@1` | `GET`: `{key}` → `{found, value}`, `found: false` and `value: null` when the key is missing | `invalid_input`, `unauthorized`, `forbidden`, `conflict`, `upstream_unavailable` | none |
+| `redis/set@1` | `kv/set@1` | `SET`: `{key, value, ttlSeconds?, onlyIfAbsent?}` → `{status: "set" \| "not_set" \| "maybe_set", ok}` (`not_set`: `onlyIfAbsent` and the key exists; `ok` is true only for `set`) | `invalid_input`, `unauthorized`, `forbidden`, `upstream_unavailable` | `redis.write` |
+| `redis/incr@1` | `kv/incr@1` | `INCRBY`: `{key, by?, ttlSeconds?}` → `{status: "incremented" \| "maybe_incremented", value}` | `invalid_input`, `unauthorized`, `forbidden`, `conflict`, `upstream_unavailable` | `redis.write` |
 
-- `redis_refused`: Redis said no: a wrong password (`WRONGPASS`, `NOAUTH`), a key of another type (`WRONGTYPE`), a
-  value that is not an integer, in Redis's words.
-- `redis_unreachable`: no connection within 5 s, a dropped one, or a server that is loading, busy or failing over
-  (`LOADING`, `BUSY`, `TRYAGAIN`, `MASTERDOWN`, `READONLY`, `CLUSTERDOWN`). A write that failed this way may still
-  have happened.
+Errors are the catalog's common codes (STANDARD.md), the message in Redis's words:
+
+- `unauthorized`: a wrong password (`WRONGPASS`, `NOAUTH`). `forbidden`: an ACL user without the command (`NOPERM`).
+- `conflict`: the key's state does not allow it: a key of another type (`WRONGTYPE`), a value that is not an integer.
+- `invalid_input`: any other command error Redis answers.
+- `upstream_unavailable` (retryable): no connection within 5 s, a dropped one, or a server that is loading, busy or
+  failing over (`LOADING`, `BUSY`, `TRYAGAIN`, `MASTERDOWN`, `READONLY`, `CLUSTERDOWN`). A write that failed this way
+  may still have happened.
+
+`kv/set@1` takes any JSON `value`; `redis/set@1` stores strings, so a workflow that swaps providers passes text (JSON
+as its string).
 
 `incr` with `ttlSeconds` sets the expiry when the key has none (it was just created), in the same Lua script as the
 `INCR`, so no crash between the two leaves a counter that never expires; later increments keep the window.
@@ -31,7 +37,7 @@ blokctl connection add redis --name redis --field url=<redis url>
 
 Each Bun worker keeps one client per URL and pipelines the requests it runs at once. The client does not reconnect by
 itself (Bun's retries would hold a step for about 30 s): a dropped connection fails the request in flight with
-`redis_unreachable`, and the next call opens a new one.
+`upstream_unavailable`, and the next call opens a new one.
 
 ## Writing twice
 
@@ -41,8 +47,22 @@ Redis takes no idempotency key, so:
 - `set` with `onlyIfAbsent` sets only when `ctx.stepStarts` is 1: a repeat would find the key its own earlier start
   set and wrongly answer `not_set`. A step that has started before answers `{"status": "maybe_set"}`; read the key
   with `get` to see what it holds.
-- `incr` adds only when `ctx.stepStarts` is 1; a step that has started before answers
-  `{"status": "maybe_incremented"}`: the count may be one higher than the answers so far say.
+- `incr` adds only when `ctx.stepStarts` is 1; a step that has started before reads the counter and answers
+  `{"status": "maybe_incremented", "value": <now>}`: the earlier start may or may not have added.
+
+## Steps
+
+```json
+{ "name": "cached", "node": "redis/get@1", "inputs": { "key": "profile:${auth.subject}" }, "connect": { "redis": "redis" } }
+```
+
+```json
+{ "name": "lock", "node": "redis/set@1", "inputs": { "key": "lock:${request.body.orderId}", "value": "${auth.subject}", "ttlSeconds": 30, "onlyIfAbsent": true }, "connect": { "redis": "redis" } }
+```
+
+```json
+{ "name": "count", "node": "redis/incr@1", "inputs": { "key": "hits:${auth.subject}", "by": 1, "ttlSeconds": 60 }, "connect": { "redis": "redis" } }
+```
 
 ## Use it
 
@@ -60,3 +80,11 @@ the tests end. The tests need Docker.
 bun test             # from this folder: one container for the whole file
 bun run fake         # the container alone: prints the url to bind; Ctrl-C removes it
 ```
+
+## Changelog
+
+- 0.2.0: catalog standard v1. Common error codes (`redis_refused` is now `invalid_input`, `unauthorized`,
+  `forbidden` or `conflict`; `redis_unreachable` is `upstream_unavailable`). The nodes implement `kv/get@1`,
+  `kv/set@1` and `kv/incr@1`: `get` also answers `found`, `set` answers `ok`, `incr` takes `by` and answers `value`
+  with `maybe_incremented` too. A `<node>.test.json` beside each contract.
+- 0.1.0: first release.

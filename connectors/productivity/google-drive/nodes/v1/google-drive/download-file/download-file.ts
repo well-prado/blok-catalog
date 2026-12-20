@@ -1,5 +1,5 @@
 // google-drive/download-file@1: downloads a file's bytes (files.get with alt=media), as UTF-8 text or as base64.
-import { drive, type DriveCtx } from "../drive.ts";
+import { drive, type DriveCtx } from "../lib/drive.ts";
 
 type Input = { fileId: string; encoding?: "text" | "base64" };
 type Output = { fileId: string; mimeType: string; encoding: "text" | "base64"; content: string; size: number };

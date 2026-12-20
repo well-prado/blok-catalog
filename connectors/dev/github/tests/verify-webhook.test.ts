@@ -21,16 +21,16 @@ test("a signature computed here over a UTF-8 body verifies", async () => {
   expect(await execute({ payload, signature: sign(payload) }, ctx())).toEqual({ verified: true });
 });
 
-test("a tampered body fails with github_bad_signature", async () => {
+test("a tampered body fails with invalid_signature", async () => {
   const tampered = payload.replace('"opened"', '"closed"');
   const e = await failure(execute({ payload: tampered, signature: sign(payload) }, ctx()), contract, SECRET);
-  expect(e.code).toBe("github_bad_signature");
+  expect(e.code).toBe("invalid_signature");
 });
 
-test("a wrong secret, a missing prefix, an empty or a truncated signature: github_bad_signature", async () => {
+test("a wrong secret, a missing prefix, an empty or a truncated signature: invalid_signature", async () => {
   const good = sign(payload);
   for (const signature of [sign(payload, "other"), good.slice("sha256=".length), "", good.slice(0, -2), good.toUpperCase()])
-    expect((await failure(execute({ payload, signature }, ctx()), contract, SECRET)).code).toBe("github_bad_signature");
+    expect((await failure(execute({ payload, signature }, ctx()), contract, SECRET)).code).toBe("invalid_signature");
 });
 
 test("no webhookSecret in the connection: a configuration error, not a bad signature", async () => {

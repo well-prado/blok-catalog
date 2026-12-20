@@ -1,0 +1,14 @@
+{
+  "node": "gcs/get@1",
+  "connections": { "gcs": { "bucket": "files", "accessToken": "ya29.test-access-token", "apiBase": "http://127.0.0.1:9" } },
+  "cases": [
+    { "name": "an empty key is invalid_input", "input": { "key": "" }, "expect": { "error": "invalid_input" } },
+    {
+      "name": "a service account without a private_key is unauthorized",
+      "input": { "key": "a.txt" },
+      "connections": { "gcs": { "bucket": "files", "serviceAccountJson": "{\"client_email\": \"blok@example.iam.gserviceaccount.com\"}" } },
+      "expect": { "error": "unauthorized" }
+    },
+    { "name": "nothing listening is upstream_unavailable", "input": { "key": "a.txt" }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

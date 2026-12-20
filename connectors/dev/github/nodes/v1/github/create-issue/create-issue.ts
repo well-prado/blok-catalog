@@ -20,6 +20,15 @@ type Conn = { token?: string; apiBase?: string };
 const TIMEOUT_MS = 10_000;
 
 const fail = (code: string, message: string) => Object.assign(new Error(message), { code });
+
+// A refused request's HTTP status as the catalog's common code (STANDARD.md).
+const refusedCode = (status: number) =>
+  status === 400 || status === 422 ? "invalid_input"
+  : status === 401 ? "unauthorized"
+  : status === 403 ? "forbidden"
+  : status === 404 ? "not_found"
+  : status === 409 || status === 412 ? "conflict"
+  : "provider_rejected";
 const repo = (i: { owner: string; repo: string }) => `/repos/${encodeURIComponent(i.owner)}/${encodeURIComponent(i.repo)}`;
 
 // One GitHub REST call. A failure becomes a declared code; no message carries the token.
@@ -40,7 +49,7 @@ async function github(conn: Conn, path: string, body: unknown, maybe: string): P
     });
     text = await res.text();
   } catch (e: any) {
-    throw fail("github_unreachable", `GitHub did not answer (${e?.code ?? e?.name})${maybe}`);
+    throw fail("upstream_unavailable", `GitHub did not answer (${e?.code ?? e?.name})${maybe}`);
   }
   let data: any = null;
   try {
@@ -55,10 +64,10 @@ async function github(conn: Conn, path: string, body: unknown, maybe: string): P
   if (res.status === 429 || (res.status === 403 && (h.has("retry-after") || h.get("x-ratelimit-remaining") === "0"))) {
     const reset = h.get("x-ratelimit-reset");
     const wait = h.get("retry-after") ?? (reset ? Math.max(0, Number(reset) - Math.floor(Date.now() / 1000)) : "?");
-    throw fail("github_rate_limited", `${said} (retry after ${wait} s)`);
+    throw fail("rate_limited", `${said} (retry after ${wait} s)`);
   }
-  if (res.status === 401) throw fail("github_unauthorized", said);
-  if (res.status === 404) throw fail("github_not_found", said);
-  if (res.status < 500) throw fail("github_refused", said);
-  throw fail("github_unreachable", `${said}${maybe}`);
+  if (res.status === 401) throw fail("unauthorized", said);
+  if (res.status === 404) throw fail("not_found", said);
+  if (res.status < 500) throw fail(refusedCode(res.status), said);
+  throw fail("upstream_unavailable", `${said}${maybe}`);
 }

@@ -1,0 +1,19 @@
+{
+  "node": "azure-blob/put@1",
+  "connections": {
+    "azure-blob": { "accountName": "blokfake", "accountKey": "Ymxvay1jYXRhbG9nIHRlc3Qga2V5LCBub3QgYSBzZWNyZXQ=", "container": "files", "apiBase": "http://127.0.0.1:9" }
+  },
+  "cases": [
+    { "name": "neither body nor contentBase64 is invalid_input", "input": { "key": "a.txt" }, "expect": { "error": "invalid_input" } },
+    { "name": "both body and contentBase64 is invalid_input", "input": { "key": "a.txt", "body": "x", "contentBase64": "eA==" }, "expect": { "error": "invalid_input" } },
+    { "name": "contentBase64 that is not base64 is invalid_input", "input": { "key": "a.txt", "contentBase64": "not base64!" }, "expect": { "error": "invalid_input" } },
+    { "name": "an empty key is invalid_input", "input": { "key": "", "body": "x" }, "expect": { "error": "invalid_input" } },
+    {
+      "name": "no accountKey nor sasToken is unauthorized",
+      "input": { "key": "a.txt", "body": "x" },
+      "connections": { "azure-blob": { "accountName": "blokfake", "container": "files", "apiBase": "http://127.0.0.1:9" } },
+      "expect": { "error": "unauthorized" }
+    },
+    { "name": "nothing listening is upstream_unavailable", "input": { "key": "a.txt", "body": "hello" }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "id": "mongodb/lib@1",
+  "uses": {
+    "packages": {
+      "mongodb": "7.10.1"
+    }
+  }
+}

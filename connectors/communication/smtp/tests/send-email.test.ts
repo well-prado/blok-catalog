@@ -1,6 +1,6 @@
 // smtp/send-email@1 against the fake SMTP sink: one test per behaviour the contract promises.
 import { afterAll, beforeEach, describe, expect, test } from "bun:test";
-import { BUSY, DROPPED, FAKE_PASSWORD, FAKE_USER, REJECTED, startFakeSmtp } from "../fake/server";
+import { BAD_SYNTAX, BUSY, CLOSING, DROPPED, FAKE_PASSWORD, FAKE_USER, REJECTED, RELAY_DENIED, startFakeSmtp } from "../fake/server";
 import contract from "../nodes/v1/smtp/send-email/send-email.contract.json";
 import execute from "../nodes/v1/smtp/send-email/send-email";
 
@@ -43,8 +43,9 @@ function fitsContract(out: object) {
 
 test("sends once with the login, and answers the Message-ID and the recipients taken", async () => {
   const out = await execute({ ...email, html: "<p>Hi Ana</p>", replyTo: "help@example.com" }, ctx());
-  expect(out).toMatchObject({ status: "sent", accepted: ["ana@example.com"], rejected: [] });
+  expect(out).toMatchObject({ status: "sent", accepted: ["ana@example.com"], rejected: [], provider: "smtp" });
   expect(out.messageId).toMatch(/^<.+>$/);
+  expect(out.id).toBe(out.messageId!);
   fitsContract(out);
   expect(fake.received).toHaveLength(1);
   const [mail] = fake.received;
@@ -55,7 +56,7 @@ test("sends once with the login, and answers the Message-ID and the recipients t
 
 test("a step that started before sends nothing and answers maybe_sent", async () => {
   const out = await execute(email, ctx({ stepStarts: 2, attempt: 2 }));
-  expect(out).toEqual({ status: "maybe_sent" });
+  expect(out).toEqual({ status: "maybe_sent", id: "", provider: "smtp" });
   fitsContract(out);
   expect(fake.connections()).toBe(0);
 });
@@ -81,41 +82,75 @@ test("no host in the connection: a configuration error, nothing sent", async () 
   expect(fake.connections()).toBe(0);
 });
 
+test("email/send@1's cc and bcc reach the envelope", async () => {
+  await execute({ ...email, cc: ["c@example.com"], bcc: "b@example.com" }, ctx());
+  expect(fake.received[0]!.to).toEqual(["ana@example.com", "c@example.com", "b@example.com"]);
+  expect(fake.received[0]!.data).toContain("Cc: c@example.com");
+  expect(fake.received[0]!.data).not.toContain("b@example.com");
+});
+
+test("fits email/send@1", async () => {
+  const iface = await Bun.file(new URL("../../../../interfaces/email/send@1.json", import.meta.url)).json();
+  expect(contract.implements).toBe("email/send@1");
+  for (const f of iface.input.required) expect(Object.keys(contract.input.properties)).toContain(f);
+  for (const f of contract.input.required) expect(Object.keys(iface.input.properties)).toContain(f);
+  for (const f of iface.output.required) expect(contract.output.required).toContain(f);
+});
+
 describe("errors", () => {
-  test("a wrong password: smtp_refused, and the message does not carry it", async () => {
+  test("no recipient: invalid_input before connecting", async () => {
+    expect((await failure(execute({ ...email, to: [] }, ctx()))).code).toBe("invalid_input");
+    expect(fake.connections()).toBe(0);
+  });
+
+  test("a wrong password (535): unauthorized, and the message does not carry it", async () => {
     const e = await failure(execute(email, ctx({}, { password: "not-the-password" })));
-    expect(e.code).toBe("smtp_refused");
+    expect(e.code).toBe("unauthorized");
     expect(e.message).toContain("535");
     expect(e.message).not.toContain("not-the-password");
     expect(fake.received).toHaveLength(0);
   });
 
-  test("no login where the server asks for one: smtp_refused", async () => {
+  test("no login where the server asks for one (530): unauthorized", async () => {
     const e = await failure(execute(email, ctx({}, { user: undefined, password: undefined })));
-    expect(e.code).toBe("smtp_refused");
+    expect(e.code).toBe("unauthorized");
     expect(e.message).toContain("530");
   });
 
-  test("every recipient refused: smtp_refused, in the server's words", async () => {
+  test("every recipient refused (550): provider_rejected, in the server's words", async () => {
     const e = await failure(execute({ ...email, to: REJECTED }, ctx()));
-    expect(e.code).toBe("smtp_refused");
+    expect(e.code).toBe("provider_rejected");
     expect(e.message).toContain("550 5.1.1");
   });
 
-  test("a temporary 4xx (too many messages): smtp_rate_limited", async () => {
+  test("a temporary 4xx (too many messages): rate_limited", async () => {
     const e = await failure(execute({ ...email, to: BUSY }, ctx()));
-    expect(e.code).toBe("smtp_rate_limited");
+    expect(e.code).toBe("rate_limited");
     expect(e.message).toContain("451");
   });
 
-  test("the connection closes after the email was taken: smtp_unreachable, it may have been sent", async () => {
+  test("a policy refusal (550 5.7.1 relay denied): forbidden", async () => {
+    expect((await failure(execute({ ...email, to: RELAY_DENIED }, ctx()))).code).toBe("forbidden");
+  });
+
+  test("an address the server cannot read (553): invalid_input", async () => {
+    expect((await failure(execute({ ...email, to: BAD_SYNTAX }, ctx()))).code).toBe("invalid_input");
+  });
+
+  test("421 (the server is closing): upstream_unavailable", async () => {
+    const e = await failure(execute({ ...email, to: CLOSING }, ctx()));
+    expect(e.code).toBe("upstream_unavailable");
+    expect(e.message).toContain("421");
+  });
+
+  test("the connection closes after the email was taken: upstream_unavailable, it may have been sent", async () => {
     const e = await failure(execute({ ...email, to: DROPPED }, ctx()));
-    expect(e.code).toBe("smtp_unreachable");
+    expect(e.code).toBe("upstream_unavailable");
     expect(e.message).toContain("may have been sent");
     expect(fake.received).toHaveLength(1);
   });
 
-  test("nothing listening: smtp_unreachable", async () => {
-    expect((await failure(execute(email, ctx({}, { port: 1 })))).code).toBe("smtp_unreachable");
+  test("nothing listening: upstream_unavailable", async () => {
+    expect((await failure(execute(email, ctx({}, { port: 1 })))).code).toBe("upstream_unavailable");
   });
 });

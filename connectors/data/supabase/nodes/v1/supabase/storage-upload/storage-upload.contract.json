@@ -25,8 +25,8 @@
     "required": ["status", "bucket", "path"],
     "additionalProperties": false
   },
-  "errors": ["supabase_not_found", "supabase_refused", "supabase_rate_limited", "supabase_unreachable"],
-  "retryable": ["supabase_rate_limited", "supabase_unreachable"],
+  "errors": ["invalid_input", "unauthorized", "forbidden", "not_found", "conflict", "provider_rejected", "rate_limited", "upstream_unavailable"],
+  "retryable": ["rate_limited", "upstream_unavailable"],
   "effects": ["supabase.storage.write"],
   "connections": { "supabase": { "provider": "supabase" } }
 }

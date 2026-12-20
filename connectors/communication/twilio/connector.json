@@ -1,6 +1,6 @@
 {
   "name": "twilio",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "category": "communication",
   "description": "Send SMS and verify webhooks through Twilio's Programmable Messaging REST API.",
   "keywords": ["twilio", "sms", "text message", "phone", "message", "webhook", "notification", "messaging", "otp"],

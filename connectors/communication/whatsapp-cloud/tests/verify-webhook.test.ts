@@ -17,7 +17,7 @@ const body = JSON.stringify({
 async function refused(p: Promise<unknown>) {
   const e: any = await p.then(() => null, (e) => e);
   expect(e).toBeInstanceOf(Error);
-  expect(e.code).toBe("whatsapp_bad_signature");
+  expect(e.code).toBe("invalid_signature");
   expect(contract.errors).toContain(e.code);
   expect(String(e.message)).not.toContain(FAKE_APP_SECRET);
 }

@@ -1,0 +1,36 @@
+{
+  "node": "stripe/create-payment-intent@1",
+  "connections": {
+    "stripe": {
+      "secretKey": "sk_test_fake",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "no secretKey on the connection: unauthorized, nothing sent",
+      "input": {
+        "amount": 4990,
+        "currency": "brl"
+      },
+      "connections": {
+        "stripe": {
+          "apiBase": "http://127.0.0.1:9"
+        }
+      },
+      "expect": {
+        "error": "unauthorized"
+      }
+    },
+    {
+      "name": "Stripe is down (nothing sent): upstream_unavailable",
+      "input": {
+        "amount": 4990,
+        "currency": "brl"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

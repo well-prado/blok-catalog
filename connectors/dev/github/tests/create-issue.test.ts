@@ -39,23 +39,23 @@ test("a step that started before opens nothing and answers maybe_created", async
   expect(fake.requests).toHaveLength(0);
 });
 
-test("an unknown repository (or one the token cannot see): github_not_found", async () => {
-  expect((await failure(execute({ owner: OWNER, repo: "nope", title: "x" }, ctx()), contract, FAKE_TOKEN)).code).toBe("github_not_found");
+test("an unknown repository (or one the token cannot see): not_found", async () => {
+  expect((await failure(execute({ owner: OWNER, repo: "nope", title: "x" }, ctx()), contract, FAKE_TOKEN)).code).toBe("not_found");
 });
 
-test("a 422 Validation Failed: github_refused, naming the field", async () => {
+test("a 422 Validation Failed: invalid_input, naming the field", async () => {
   const e = await failure(execute({ ...at, title: "" }, ctx()), contract, FAKE_TOKEN);
-  expect(e).toMatchObject({ code: "github_refused", message: "Validation Failed: title missing_field" });
+  expect(e).toMatchObject({ code: "invalid_input", message: "Validation Failed: title missing_field" });
 });
 
-test("issues turned off (410 Gone): github_refused", async () => {
+test("issues turned off (410 Gone): provider_rejected", async () => {
   fake.script({ path: "/repos/*/*/issues", status: 410, body: { message: "Issues are disabled for this repo", status: "410" } });
-  expect((await failure(execute({ ...at, title: "x" }, ctx()), contract, FAKE_TOKEN)).code).toBe("github_refused");
+  expect((await failure(execute({ ...at, title: "x" }, ctx()), contract, FAKE_TOKEN)).code).toBe("provider_rejected");
 });
 
-test("a dropped connection: github_unreachable, and the issue may have been created", async () => {
+test("a dropped connection: upstream_unavailable, and the issue may have been created", async () => {
   fake.script({ path: "/repos/*/*/issues", drop: true });
   const e = await failure(execute({ ...at, title: "x" }, ctx()), contract, FAKE_TOKEN);
-  expect(e.code).toBe("github_unreachable");
+  expect(e.code).toBe("upstream_unavailable");
   expect(e.message).toContain("may have been created");
 });

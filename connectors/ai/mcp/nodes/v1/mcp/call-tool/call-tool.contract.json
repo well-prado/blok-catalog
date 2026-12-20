@@ -1,0 +1,94 @@
+{
+  "id": "mcp/call-tool@1",
+  "description": "Calls one tool on an MCP server over Streamable HTTP (initialize, notifications/initialized, tools/call, then the session is closed). A tool that fails answers isError true with its content (an answer, not an error); a JSON-RPC error is invalid_input, or not_found for an unknown tool. MCP takes no idempotency key: a step that has started before calls nothing and answers status maybe_called, unless repeatable says the tool is safe to call twice. The server comes from the mcp connection (url; optional token, sent as Bearer).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The tool's name, as mcp/list-tools@1 gives it."
+      },
+      "arguments": {
+        "type": "object",
+        "description": "The tool's arguments (its inputSchema)."
+      },
+      "repeatable": {
+        "type": "boolean",
+        "description": "The tool is safe to call again (read-only or idempotent): a restarted step calls it again instead of answering maybe_called."
+      },
+      "timeoutMs": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 600000,
+        "description": "One budget for the whole exchange (default 60000): timeout."
+      }
+    },
+    "required": [
+      "name"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "called",
+          "maybe_called"
+        ]
+      },
+      "isError": {
+        "type": "boolean",
+        "description": "The tool ran and failed: content says why."
+      },
+      "text": {
+        "type": "string",
+        "description": "The text blocks of content, joined by newlines."
+      },
+      "content": {
+        "type": "array",
+        "items": {},
+        "description": "The tool's content blocks (text, image, audio, resource_link, resource) as the server gave them."
+      },
+      "structuredContent": {
+        "description": "The tool's structured result, when it gives one."
+      }
+    },
+    "required": [
+      "status",
+      "isError",
+      "text",
+      "content"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "mcp.call"
+  ],
+  "connections": {
+    "mcp": {
+      "provider": "mcp"
+    }
+  },
+  "uses": {
+    "modules": [
+      "mcp/lib@1"
+    ]
+  }
+}

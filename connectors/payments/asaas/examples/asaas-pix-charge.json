@@ -12,12 +12,15 @@
       "idempotency": { "required": true },
       "rateLimit": { "limit": 10, "per": "1m" },
       "errors": {
-        "asaas_refused": 422,
-        "asaas_unauthorized": 502,
-        "asaas_not_found": 404,
-        "asaas_rate_limited": 429,
-        "asaas_unreachable": 502,
-        "asaas_maybe_acted": 503
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "rate_limited": 429,
+        "upstream_unavailable": 503,
+        "timeout": 503
       }
     }
   },

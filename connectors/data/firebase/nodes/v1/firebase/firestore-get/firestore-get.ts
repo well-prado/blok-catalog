@@ -11,6 +11,16 @@ const TIMEOUT_MS = 10_000;
 
 const fail = (code: string, message: string) => Object.assign(new Error(message), { code });
 
+// An HTTP status as the catalog's common code (STANDARD.md).
+const codeFor = (status: number) =>
+  status === 400 || status === 422 ? "invalid_input"
+  : status === 401 ? "unauthorized"
+  : status === 403 ? "forbidden"
+  : status === 404 ? "not_found"
+  : status === 429 ? "rate_limited"
+  : status >= 500 ? "upstream_unavailable"
+  : "provider_rejected";
+
 function plain(v: Value): unknown {
   const [type, x] = Object.entries(v)[0] ?? [];
   switch (type) {
@@ -39,7 +49,7 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
     });
     text = await res.text();
   } catch (e: any) {
-    throw fail("firebase_unreachable", `Firestore did not answer (${e?.code ?? e?.name})`);
+    throw fail("upstream_unavailable", `Firestore did not answer (${e?.code ?? e?.name})`);
   }
   let body: any = null;
   try {
@@ -50,8 +60,7 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
   }
 
   const said = body?.error ? `${body.error.status}: ${body.error.message}` : `HTTP ${res.status}`;
-  if (res.status === 404) throw fail("firebase_not_found", said);
-  if (res.status === 429) throw fail("firebase_rate_limited", `${said} (retry after ${res.headers.get("retry-after") ?? "?"} s)`);
-  if (res.status >= 400 && res.status < 500) throw fail("firebase_refused", said);
-  throw fail("firebase_unreachable", said);
+  const code = codeFor(res.status);
+  if (code === "rate_limited") throw fail(code, `${said} (retry after ${res.headers.get("retry-after") ?? "?"} s)`);
+  throw fail(code, said);
 }

@@ -48,20 +48,20 @@ test("updates by record id without an upsert; every id counts as updated", async
   expect(fake.requests[0]!.body).toEqual({ records: [{ id: ada.id, fields: { Score: 2 } }] });
 });
 
-test("an unknown record id: airtable_not_found", async () => {
+test("an unknown record id: not_found", async () => {
   expect((await failure(execute({ ...at, records: [{ id: "recNOPE", fields: { Score: 1 } }] }, ctx()), contract, FAKE_TOKEN)).code).toBe(
-    "airtable_not_found",
+    "not_found",
   );
 });
 
-test("no id and no fieldsToMergeOn: airtable_refused (422)", async () => {
+test("no id and no fieldsToMergeOn: invalid_input (422)", async () => {
   const e = await failure(execute({ ...at, records: [{ fields: { Score: 1 } }] }, ctx()), contract, FAKE_TOKEN);
-  expect(e).toMatchObject({ code: "airtable_refused", message: 'Could not find field "id" in the request body' });
+  expect(e).toMatchObject({ code: "invalid_input", message: 'Could not find field "id" in the request body' });
 });
 
-test("two records match the merge fields: airtable_refused", async () => {
+test("two records match the merge fields: invalid_input", async () => {
   fake.add({ Email: "x@example.com" });
   fake.add({ Email: "x@example.com" });
   const input = { ...at, records: [{ fields: { Email: "x@example.com", Score: 1 } }], fieldsToMergeOn: ["Email"] };
-  expect((await failure(execute(input, ctx()), contract, FAKE_TOKEN)).code).toBe("airtable_refused");
+  expect((await failure(execute(input, ctx()), contract, FAKE_TOKEN)).code).toBe("invalid_input");
 });

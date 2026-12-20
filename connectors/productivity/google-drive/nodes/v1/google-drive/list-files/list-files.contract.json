@@ -1,12 +1,23 @@
 {
   "id": "google-drive/list-files@1",
-  "description": "Lists Google Drive files that match a Drive search query (Drive API v3 files.list), a page at a time. The OAuth access token comes from the drive connection (field accessToken; optional apiBase). An expired token answers google_drive_unauthorized, so the app can refresh it and retry.",
+  "description": "Lists Google Drive files that match a Drive search query (Drive API v3 files.list), a page at a time. The OAuth access token comes from the drive connection (field accessToken; optional apiBase). An expired token answers unauthorized, so the app can refresh it and retry.",
   "input": {
     "type": "object",
     "properties": {
-      "query": { "type": "string", "description": "Drive's q syntax: \"'<folderId>' in parents and trashed = false\", \"name contains 'report'\". Absent: every file the token can see." },
-      "pageSize": { "type": "integer", "minimum": 1, "maximum": 1000, "description": "Default 100." },
-      "pageToken": { "type": "string", "description": "The nextPageToken of the page before." }
+      "query": {
+        "type": "string",
+        "description": "Drive's q syntax: \"'<folderId>' in parents and trashed = false\", \"name contains 'report'\". Absent: every file the token can see."
+      },
+      "pageSize": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000,
+        "description": "Default 100."
+      },
+      "pageToken": {
+        "type": "string",
+        "description": "The nextPageToken of the page before."
+      }
     },
     "additionalProperties": false
   },
@@ -18,24 +29,72 @@
         "items": {
           "type": "object",
           "properties": {
-            "id": { "type": "string" },
-            "name": { "type": "string" },
-            "mimeType": { "type": "string", "description": "application/vnd.google-apps.folder for a folder." },
-            "size": { "type": "string", "description": "Bytes, as Drive gives an int64 (a string); none for Google Docs, Sheets and folders." },
-            "modifiedTime": { "type": "string", "description": "RFC 3339." },
-            "parents": { "type": "array", "items": { "type": "string" } }
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "mimeType": {
+              "type": "string",
+              "description": "application/vnd.google-apps.folder for a folder."
+            },
+            "size": {
+              "type": "string",
+              "description": "Bytes, as Drive gives an int64 (a string); none for Google Docs, Sheets and folders."
+            },
+            "modifiedTime": {
+              "type": "string",
+              "description": "RFC 3339."
+            },
+            "parents": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
           },
-          "required": ["id", "name", "mimeType"],
+          "required": [
+            "id",
+            "name",
+            "mimeType"
+          ],
           "additionalProperties": false
         }
       },
-      "nextPageToken": { "type": "string", "description": "Present when there are more files: pass it back as pageToken." }
+      "nextPageToken": {
+        "type": "string",
+        "description": "Present when there are more files: pass it back as pageToken."
+      }
     },
-    "required": ["files"],
+    "required": [
+      "files"
+    ],
     "additionalProperties": false
   },
-  "errors": ["google_drive_unauthorized", "google_drive_refused", "google_drive_not_found", "google_drive_rate_limited", "google_drive_unreachable"],
-  "retryable": ["google_drive_rate_limited", "google_drive_unreachable"],
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
   "effects": [],
-  "connections": { "drive": { "provider": "google" } }
+  "connections": {
+    "drive": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "google-drive/lib@1"
+    ]
+  }
 }
