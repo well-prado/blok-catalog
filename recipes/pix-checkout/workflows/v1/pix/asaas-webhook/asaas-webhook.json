@@ -1,0 +1,32 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "PixAsaasWebhook",
+  "description": "Asaas's payment webhook: compares its asaas-access-token header with the connection's webhookToken in constant time (401 otherwise), then moves the order of that charge: PAYMENT_RECEIVED or PAYMENT_CONFIRMED marks a pending order paid once, PAYMENT_REFUNDED a paid one refunded, PAYMENT_DELETED a pending one canceled. A repeated delivery, another event or a charge this app did not make changes nothing and is answered 200, so Asaas stops resending it.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/webhooks/asaas",
+      "status": 200,
+      "rateLimit": { "limit": 300, "per": "1m", "by": "ip" },
+      "errors": { "invalid_signature": 401, "unauthorized": 500 }
+    }
+  },
+  "steps": [
+    {
+      "name": "verified",
+      "node": "asaas/verify-webhook@1",
+      "inputs": { "headers": "${request.headers}" },
+      "connect": { "asaas": "asaas" }
+    },
+    {
+      "name": "moved",
+      "node": "db/write@1",
+      "inputs": {
+        "query": "pix/payment-event",
+        "params": { "event": "${request.body.event}", "charge": "${request.body.payment.id}" }
+      }
+    }
+  ],
+  "result": { "received": true, "event": "${request.body.event}", "changed": "${moved.rowsAffected}" }
+}

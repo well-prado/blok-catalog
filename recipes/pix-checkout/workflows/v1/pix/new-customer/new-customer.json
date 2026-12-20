@@ -1,0 +1,29 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "PixNewCustomer",
+  "description": "Called as a step by the checkout, never by a route (no trigger): makes the buyer (owner, the signed-in user)'s Asaas customer for a CPF or CNPJ (externalReference buyer:<user>:<document>, so a retried step finds the one it made) and keeps its id.",
+  "version": "1.0.0",
+  "steps": [
+    {
+      "name": "customer",
+      "node": "asaas/create-customer@1",
+      "inputs": {
+        "name": "${request.body.name}",
+        "cpfCnpj": "${request.body.document}",
+        "email": "${request.body.email}",
+        "externalReference": "buyer:${request.body.owner}:${request.body.document}",
+        "notificationDisabled": true
+      },
+      "connect": { "asaas": "asaas" }
+    },
+    {
+      "name": "saved",
+      "node": "db/write@1",
+      "inputs": {
+        "query": "pix/save-customer",
+        "params": { "owner": "${request.body.owner}", "document": "${request.body.document}", "customer": "${customer.customerId}" }
+      }
+    }
+  ],
+  "result": { "customerId": "${customer.customerId}" }
+}

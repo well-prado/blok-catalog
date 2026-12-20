@@ -1692,7 +1692,7 @@ Creates an Asaas charge (POST /v3/payments) by Pix, boleto or card token; value 
 - Effects: `asaas.charge`
 - Connections: `asaas`
 - Add: `blokctl node add asaas/create-charge@1`
-- Version: 0.2.0 (connector asaas)
+- Version: 0.3.0 (connector asaas)
 
 ## asaas/create-customer@1
 
@@ -1704,7 +1704,7 @@ Creates an Asaas customer (POST /v3/customers). The API key comes from the asaas
 - Effects: `asaas.customer`
 - Connections: `asaas`
 - Add: `blokctl node add asaas/create-customer@1`
-- Version: 0.2.0 (connector asaas)
+- Version: 0.3.0 (connector asaas)
 
 ## asaas/get-charge@1
 
@@ -1716,7 +1716,19 @@ Reads an Asaas charge by its id (chargeId, or id as payment/get@1 names it; GET 
 - Effects: none
 - Connections: `asaas`
 - Add: `blokctl node add asaas/get-charge@1`
-- Version: 0.2.0 (connector asaas)
+- Version: 0.3.0 (connector asaas)
+
+## asaas/get-pix-qrcode@1
+
+Reads the Pix copia e cola and QR code of an Asaas charge (GET /v3/payments/{id}/pixQrCode): payload (the EMV text the payer pastes in their bank's app), encodedImage (the QR as a PNG in base64) and expirationDate. Works for a PIX charge (and a BOLETO one where Pix on boletos is on). Only reads. Errors are the common codes; rate_limited and upstream_unavailable are retryable.
+
+- Input: `chargeId` string, `id` string
+- Output: `chargeId` string (required), `encodedImage` ["string","null"] (required), `expirationDate` ["string","null"] (required), `payload` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `asaas`
+- Add: `blokctl node add asaas/get-pix-qrcode@1`
+- Version: 0.3.0 (connector asaas)
 
 ## asaas/refund-charge@1
 
@@ -1728,7 +1740,7 @@ Refunds a paid Asaas charge (POST /v3/payments/{id}/refund), all of what is left
 - Effects: `asaas.refund`
 - Connections: `asaas`
 - Add: `blokctl node add asaas/refund-charge@1`
-- Version: 0.2.0 (connector asaas)
+- Version: 0.3.0 (connector asaas)
 
 ## asaas/verify-webhook@1
 
@@ -1740,7 +1752,7 @@ Compares an Asaas webhook's asaas-access-token header, in constant time, with th
 - Effects: none
 - Connections: `asaas`
 - Add: `blokctl node add asaas/verify-webhook@1`
-- Version: 0.2.0 (connector asaas)
+- Version: 0.3.0 (connector asaas)
 
 ## efi/pix-create-charge@1
 

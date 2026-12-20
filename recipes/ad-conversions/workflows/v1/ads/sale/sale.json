@@ -1,0 +1,414 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "AdSale",
+  "description": "A sale to report to the ad platforms, posted by the app's payment webhook (or any service) signed as Standard Webhooks with AD_EVENTS_SECRET (401 otherwise), or called as a step (\"node\": \"workflows/ads/sale@1\"). Normalizes and hashes the buyer's e-mail and phone (SHA-256; the clear values are never stored or queued), keeps the sale under its eventId and, in the same transaction, queues one job per platform turned on (BLOK_PUBLIC_ADS_META, _GOOGLE, _GA4, _TIKTOK = on; Google only with a click id). The same eventId again records and queues nothing.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/ad-conversions/sales",
+      "status": 202,
+      "signature": {
+        "scheme": "standard",
+        "secret": "AD_EVENTS_SECRET"
+      },
+      "rateLimit": {
+        "limit": 600,
+        "per": "1m",
+        "by": "ip"
+      },
+      "body": {
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{1,100}$",
+            "description": "The id the browser pixel sent with the same purchase (fbq eventID, gtag transaction_id, ttq event_id): each platform keeps one of the two."
+          },
+          "event": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_]{0,39}$",
+            "default": "purchase"
+          },
+          "valueCents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "default": "BRL"
+          },
+          "eventTime": {
+            "type": "integer",
+            "minimum": 1000000000,
+            "description": "When the sale happened, Unix seconds (from your database, the same on every resend)."
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 254
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 64
+          },
+          "ip": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 64
+          },
+          "userAgent": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1000
+          },
+          "eventSourceUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2000
+          },
+          "gaClientId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 100,
+            "description": "GA4's client id: the _ga cookie without GA1.1."
+          },
+          "click": {
+            "type": "object",
+            "properties": {
+              "fbc": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 1000
+              },
+              "fbp": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 1000
+              },
+              "fbclid": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 1000
+              },
+              "gclid": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 1000
+              },
+              "gbraid": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 1000
+              },
+              "wbraid": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 1000
+              },
+              "ttclid": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 1000
+              },
+              "ttp": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 1000
+              }
+            },
+            "additionalProperties": false,
+            "default": {}
+          }
+        },
+        "required": [
+          "eventId",
+          "valueCents",
+          "eventTime"
+        ],
+        "additionalProperties": false
+      },
+      "errors": {
+        "unknown_country": 500,
+        "invalid_template": 500,
+        "invalid_value": 500,
+        "missing_field": 500,
+        "sql_expect_failed": 500
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "emailText",
+      "node": "text/template@1",
+      "inputs": {
+        "template": "{{e}}",
+        "data": {
+          "e": "${request.body.email}"
+        },
+        "missing": "empty"
+      }
+    },
+    {
+      "name": "emailNorm",
+      "node": "text/normalize@1",
+      "inputs": {
+        "text": "${emailText.text}",
+        "lowercase": true,
+        "removeAccents": false,
+        "collapseSpaces": true
+      }
+    },
+    {
+      "name": "emailHash",
+      "node": "crypto/hash@1",
+      "inputs": {
+        "value": "${emailNorm.text}",
+        "algorithm": "sha256",
+        "encoding": "hex"
+      }
+    },
+    {
+      "name": "phoneText",
+      "node": "text/template@1",
+      "inputs": {
+        "template": "{{p}}",
+        "data": {
+          "p": "${request.body.phone}"
+        },
+        "missing": "empty"
+      }
+    },
+    {
+      "name": "phone",
+      "node": "phone/parse@1",
+      "inputs": {
+        "phone": "${phoneText.text}",
+        "defaultCountry": "BR"
+      }
+    },
+    {
+      "name": "phoneHash",
+      "node": "crypto/hash@1",
+      "inputs": {
+        "value": "${phone.e164}",
+        "algorithm": "sha256",
+        "encoding": "hex"
+      }
+    },
+    {
+      "name": "phoneDigitsHash",
+      "node": "crypto/hash@1",
+      "inputs": {
+        "value": "${phone.countryCode}${phone.nationalNumber}",
+        "algorithm": "sha256",
+        "encoding": "hex"
+      }
+    },
+    {
+      "transaction": "queue",
+      "steps": [
+        {
+          "name": "recorded",
+          "node": "db/write@1",
+          "inputs": {
+            "query": "ads/record-sale",
+            "params": {
+              "eventId": "${request.body.eventId}",
+              "event": "${request.body.event}",
+              "valueCents": "${request.body.valueCents}",
+              "currency": "${request.body.currency}",
+              "eventTime": "${request.body.eventTime}",
+              "email": "${request.body.email}",
+              "emailHash": "${emailHash.hash}",
+              "phoneValid": "${phone.valid}",
+              "phoneHash": "${phoneHash.hash}",
+              "phoneDigitsHash": "${phoneDigitsHash.hash}",
+              "ip": "${request.body.ip}",
+              "userAgent": "${request.body.userAgent}",
+              "eventSourceUrl": "${request.body.eventSourceUrl}",
+              "gaClientId": "${request.body.gaClientId}",
+              "fbc": "${request.body.click.fbc}",
+              "fbp": "${request.body.click.fbp}",
+              "fbclid": "${request.body.click.fbclid}",
+              "gclid": "${request.body.click.gclid}",
+              "gbraid": "${request.body.click.gbraid}",
+              "wbraid": "${request.body.click.wbraid}",
+              "ttclid": "${request.body.click.ttclid}",
+              "ttp": "${request.body.click.ttp}"
+            }
+          }
+        },
+        {
+          "name": "flags",
+          "node": "db/query@1",
+          "inputs": {
+            "query": "ads/has-click",
+            "params": {
+              "eventId": "${request.body.eventId}"
+            },
+            "expect": 1
+          },
+          "output": {
+            "type": "object",
+            "properties": {
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "googleClick": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "googleClick"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "rowsAffected": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "rows"
+            ],
+            "additionalProperties": true
+          }
+        },
+        {
+          "name": "metaRow",
+          "node": "db/write@1",
+          "if": "${env.BLOK_PUBLIC_ADS_META} == on",
+          "inputs": {
+            "query": "ads/queue-delivery",
+            "params": {
+              "eventId": "${request.body.eventId}",
+              "provider": "meta"
+            }
+          }
+        },
+        {
+          "name": "metaJob",
+          "node": "queue/enqueue@1",
+          "if": "${env.BLOK_PUBLIC_ADS_META} == on",
+          "inputs": {
+            "queue": "ad-meta",
+            "id": "ad-meta:${request.body.eventId}",
+            "payload": {
+              "eventId": "${request.body.eventId}"
+            }
+          }
+        },
+        {
+          "name": "googleadsRow",
+          "node": "db/write@1",
+          "if": "${env.BLOK_PUBLIC_ADS_GOOGLE} == on && ${flags.rows.0.googleClick} == 1",
+          "inputs": {
+            "query": "ads/queue-delivery",
+            "params": {
+              "eventId": "${request.body.eventId}",
+              "provider": "google-ads"
+            }
+          }
+        },
+        {
+          "name": "googleadsJob",
+          "node": "queue/enqueue@1",
+          "if": "${env.BLOK_PUBLIC_ADS_GOOGLE} == on && ${flags.rows.0.googleClick} == 1",
+          "inputs": {
+            "queue": "ad-google-ads",
+            "id": "ad-google-ads:${request.body.eventId}",
+            "payload": {
+              "eventId": "${request.body.eventId}"
+            }
+          }
+        },
+        {
+          "name": "ga4Row",
+          "node": "db/write@1",
+          "if": "${env.BLOK_PUBLIC_ADS_GA4} == on",
+          "inputs": {
+            "query": "ads/queue-delivery",
+            "params": {
+              "eventId": "${request.body.eventId}",
+              "provider": "ga4"
+            }
+          }
+        },
+        {
+          "name": "ga4Job",
+          "node": "queue/enqueue@1",
+          "if": "${env.BLOK_PUBLIC_ADS_GA4} == on",
+          "inputs": {
+            "queue": "ad-ga4",
+            "id": "ad-ga4:${request.body.eventId}",
+            "payload": {
+              "eventId": "${request.body.eventId}"
+            }
+          }
+        },
+        {
+          "name": "tiktokRow",
+          "node": "db/write@1",
+          "if": "${env.BLOK_PUBLIC_ADS_TIKTOK} == on",
+          "inputs": {
+            "query": "ads/queue-delivery",
+            "params": {
+              "eventId": "${request.body.eventId}",
+              "provider": "tiktok"
+            }
+          }
+        },
+        {
+          "name": "tiktokJob",
+          "node": "queue/enqueue@1",
+          "if": "${env.BLOK_PUBLIC_ADS_TIKTOK} == on",
+          "inputs": {
+            "queue": "ad-tiktok",
+            "id": "ad-tiktok:${request.body.eventId}",
+            "payload": {
+              "eventId": "${request.body.eventId}"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "result": {
+    "received": true,
+    "eventId": "${request.body.eventId}",
+    "recorded": "${recorded.rowsAffected}"
+  }
+}

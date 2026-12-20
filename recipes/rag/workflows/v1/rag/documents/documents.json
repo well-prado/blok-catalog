@@ -1,0 +1,78 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "RagDocuments",
+  "description": "The signed-in user's indexed documents, newest first (100 at most).",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "GET",
+      "path": "/rag/documents",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "mine",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "rag/mine",
+        "params": {
+          "owner": "${auth.subject}"
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "pages": {
+                  "type": "integer"
+                },
+                "chunks": {
+                  "type": "integer"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "createdAt": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "pages",
+                "chunks",
+                "status",
+                "createdAt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "rowsAffected": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rows"
+        ],
+        "additionalProperties": true
+      }
+    }
+  ],
+  "result": {
+    "documents": "${mine.rows}"
+  }
+}

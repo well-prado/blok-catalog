@@ -1,0 +1,163 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "PixCheckout",
+  "description": "Charges an order by Pix through Asaas for the signed-in buyer: checks the CPF or CNPJ, claims the order id (a second checkout of the same order is a 409), makes the buyer's Asaas customer the first time, creates the Pix charge (externalReference order:<id>) and answers its copia e cola and QR code. The Idempotency-Key header is required: a retried request answers the first one's result. A checkout that fails for good frees the order id (undo); an Asaas outage is retried in the background, and the retried charge step finds the charge it made instead of making a second.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/checkout/pix",
+      "status": 201,
+      "auth": { "mode": "required" },
+      "idempotency": { "required": true },
+      "rateLimit": { "limit": 10, "per": "1m", "by": "subject" },
+      "body": {
+        "type": "object",
+        "properties": {
+          "orderId": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$", "description": "The app's order id: one Pix checkout each." },
+          "amountCents": { "type": "integer", "minimum": 500, "maximum": 100000000, "description": "Centavos; Asaas charges at least R$ 5,00." },
+          "description": { "type": "string", "minLength": 1, "maxLength": 500 },
+          "buyer": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string", "minLength": 2, "maxLength": 200 },
+              "document": { "type": "string", "minLength": 11, "maxLength": 18, "description": "CPF or CNPJ, with or without punctuation." },
+              "email": { "type": "string", "minLength": 3, "maxLength": 254 }
+            },
+            "required": ["name", "document"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["orderId", "amountCents", "description", "buyer"],
+        "additionalProperties": false
+      },
+      "errors": {
+        "invalid_input": 422,
+        "sql_constraint_failed": 409,
+        "conflict": 409,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 502,
+        "provider_rejected": 502,
+        "rate_limited": 503,
+        "upstream_unavailable": 503,
+        "timeout": 504,
+        "sql_expect_failed": 500,
+        "unknown_timezone": 500
+      }
+    }
+  },
+  "steps": [
+    { "name": "doc", "node": "validate/br-document@1", "inputs": { "document": "${request.body.buyer.document}" } },
+    { "fail": "invalid_input", "message": "This is not a valid CPF or CNPJ.", "field": "buyer.document", "if": "${doc.valid} == false" },
+    { "name": "today", "node": "time/now@1", "inputs": { "timezone": "America/Sao_Paulo" } },
+    {
+      "name": "claim",
+      "node": "db/write@1",
+      "inputs": {
+        "query": "pix/claim",
+        "params": {
+          "id": "${request.body.orderId}",
+          "owner": "${auth.subject}",
+          "amountCents": "${request.body.amountCents}",
+          "description": "${request.body.description}"
+        }
+      },
+      "undo": [
+        { "name": "release", "node": "db/write@1", "inputs": { "query": "pix/release", "params": { "id": "${request.body.orderId}" } } }
+      ],
+      "output": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": { "type": "object", "properties": { "value": { "type": "number" } }, "required": ["value"], "additionalProperties": false }
+          },
+          "rowsAffected": { "type": "integer" }
+        },
+        "required": ["rows"],
+        "additionalProperties": true
+      }
+    },
+    {
+      "name": "known",
+      "node": "db/query@1",
+      "inputs": { "query": "pix/known-customer", "params": { "owner": "${auth.subject}", "document": "${doc.digits}" }, "expect": 1 },
+      "output": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": { "type": "object", "properties": { "n": { "type": "integer" } }, "required": ["n"], "additionalProperties": false }
+          },
+          "rowsAffected": { "type": "integer" }
+        },
+        "required": ["rows"],
+        "additionalProperties": true
+      }
+    },
+    {
+      "name": "newCustomer",
+      "node": "workflows/pix/new-customer@1",
+      "if": "${known.rows.0.n} == 0",
+      "inputs": { "owner": "${auth.subject}", "name": "${request.body.buyer.name}", "document": "${doc.digits}", "email": "${request.body.buyer.email}" }
+    },
+    {
+      "name": "buyer",
+      "node": "db/query@1",
+      "inputs": { "query": "pix/customer", "params": { "owner": "${auth.subject}", "document": "${doc.digits}" }, "expect": 1 },
+      "output": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": { "type": "object", "properties": { "customerId": { "type": "string" } }, "required": ["customerId"], "additionalProperties": false }
+          },
+          "rowsAffected": { "type": "integer" }
+        },
+        "required": ["rows"],
+        "additionalProperties": true
+      }
+    },
+    {
+      "name": "charge",
+      "node": "asaas/create-charge@1",
+      "inputs": {
+        "customer": "${buyer.rows.0.customerId}",
+        "billingType": "PIX",
+        "value": "${claim.rows.0.value}",
+        "dueDate": "${today.date}",
+        "description": "${request.body.description}",
+        "externalReference": "order:${request.body.orderId}"
+      },
+      "connect": { "asaas": "asaas" }
+    },
+    { "name": "qr", "node": "asaas/get-pix-qrcode@1", "inputs": { "chargeId": "${charge.chargeId}" }, "connect": { "asaas": "asaas" } },
+    {
+      "name": "recorded",
+      "node": "db/write@1",
+      "inputs": {
+        "query": "pix/pending",
+        "params": {
+          "id": "${request.body.orderId}",
+          "charge": "${charge.chargeId}",
+          "payload": "${qr.payload}",
+          "image": "${qr.encodedImage}",
+          "expiresAt": "${qr.expirationDate}",
+          "invoiceUrl": "${charge.invoiceUrl}"
+        },
+        "expect": 1
+      }
+    }
+  ],
+  "result": {
+    "orderId": "${request.body.orderId}",
+    "status": "pending",
+    "amountCents": "${request.body.amountCents}",
+    "chargeId": "${charge.chargeId}",
+    "copiaECola": "${qr.payload}",
+    "qrCodePng": "${qr.encodedImage}",
+    "expiresAt": "${qr.expirationDate}",
+    "invoiceUrl": "${charge.invoiceUrl}"
+  }
+}

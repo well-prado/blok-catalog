@@ -1,0 +1,13 @@
+{
+  "name": "outbound-webhooks",
+  "version": "1.0.0",
+  "description": "Webhooks for your users: each user subscribes URLs to event types; an event makes one delivery per endpoint, each sent from a queue, signed as Standard Webhooks, leased with db/claim@1 so it never goes out twice at once, retried with backoff up to 6 attempts, with a delivery history per user.",
+  "keywords": ["webhooks", "outbound", "standard-webhooks", "svix", "subscriptions", "events", "delivery", "retry", "backoff", "signature", "hmac", "queue"],
+  "connectors": [],
+  "blocks": [],
+  "setup": [
+    "blokctl connection add secret --name webhooks --field secret=whsec_<base64 of 24+ random bytes> (the signing secret; give your users the same value to verify with)",
+    "The deliveries go out from a queue: run blokctl serve --workers (or blokctl dev --workers)",
+    "blokctl serve refuses deliveries to loopback, private and metadata addresses (a user's URL could point inside your network); BLOK_HTTP_ALLOW_PRIVATE=1 only for local receivers in development"
+  ]
+}

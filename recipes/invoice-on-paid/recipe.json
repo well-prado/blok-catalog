@@ -1,0 +1,15 @@
+{
+  "name": "invoice-on-paid",
+  "version": "1.0.0",
+  "description": "Issues the NFS-e of each confirmed payment with Focus NFe and e-mails it: a signed event (or the app's payment webhook) queues the issue once per payment, a job polls Focus until the city hall authorizes the note, keeps its status, number and links, and Resend sends the customer the PDF link once.",
+  "keywords": ["nfse", "nfs-e", "nota-fiscal", "invoice", "fiscal", "focusnfe", "nfeio", "payment", "paid", "email", "resend", "queue", "brazil"],
+  "connectors": ["focusnfe", "resend"],
+  "blocks": [],
+  "setup": [
+    "blokctl connection add focusnfe --name focusnfe --field token=<token> --field sandbox=true --field cnpj=<issuer CNPJ> --field inscricaoMunicipal=<IM> --field codigoMunicipio=<IBGE code>",
+    "blokctl connection add resend --name resend --field apiKey=<re_...>",
+    "Set BLOK_PUBLIC_NFSE_SERVICE_CODE (the LC 116 item your city takes, e.g. 0107) and BLOK_PUBLIC_INVOICE_FROM (e.g. Notas <notas@example.com>, a domain verified in Resend)",
+    "Set INVOICE_EVENTS_SECRET (whsec_<base64>) for POST /invoices/payments, or queue invoice-issue from your own payment webhook (see the README)",
+    "The issue, check and e-mail jobs run under blokctl serve --workers (or blokctl dev --workers)"
+  ]
+}
