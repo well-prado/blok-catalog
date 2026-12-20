@@ -58,3 +58,63 @@ A test scripts 529, 500, spend-limit errors, refusals and dropped connections.
 bun test             # from this folder, against the fake
 bun run fake         # the fake alone: prints its URL and key
 ```
+
+## anthropic/message@2 and count-tokens@1
+
+| Node | What it does | Effects |
+|---|---|---|
+| `anthropic/message@2` | `POST /v1/messages` as `llm/chat@1`: `{model, maxTokens, system?, messages, temperature?, tools?, toolChoice?, schema?, cacheSystem?, effort?, stopSequences?}` → `{text, json?, toolCalls?, stopReason, refusalCategory?, message, usage: {input, output, cacheRead, cacheWrite}}` | none |
+| `anthropic/count-tokens@1` | `POST /v1/messages/count_tokens`: `{model, system?, messages, tools?}` → `{inputTokens}` | none |
+
+Both send `anthropic-version: 2023-06-01`, the version every Claude model and every platform takes, and the one on
+which `temperature` (part of `llm/chat@1`) still works on the models that accept it; Claude Opus 5.5 and other recent
+models refuse a non-default `temperature` with a 400 (`invalid_input`), so leave it out for them. The app always
+names `model` and `maxTokens`: there are no hidden defaults.
+
+- **Tool use**: tools are `{name, description?, inputSchema, strict?}`; `tool_use` blocks come back as `toolCalls`
+  (`stopReason: "tool_use"`). To continue, append the answer's `message` (the reply's blocks as the API gave them,
+  thinking blocks included, which the API wants back on a tool-use turn) and one `{role: "tool", toolCallId, content,
+  isError?}` per call: consecutive tool answers become one user turn of `tool_result` blocks. The portable form (an
+  assistant turn with `toolCalls`) works too. `toolChoice`: `auto`, `none`, `required` (`any`) or `{name}` (`tool`);
+  Claude Opus 5.5, Sonnet 5.5 and Fable 5.1/5.2 refuse the last two with a 400 (`invalid_input`): use `auto`, name the
+  tool in the prompt and set `strict: true`.
+- **Structured output**: `schema` goes as `output_config.format` (`{type: "json_schema", schema}`) and the parsed reply
+  comes back as `json`. Not a forced tool: the API constrains the reply itself, it works beside the app's own tools,
+  and forced `tool_choice` is refused on the newest models. (`output_format` is the deprecated name of the same
+  thing.)
+- **Prompt caching**: `cacheSystem: true` sends the system prompt as one block with `cache_control: {type:
+  "ephemeral"}` (it caches the tools before it as well). `usage.cacheWrite` and `usage.cacheRead` show it working;
+  `usage.input` counts every input token, cached ones included. A prompt shorter than the model's minimum is not cached.
+- **effort** sets `output_config.effort` (Claude Opus 5.5 defaults to `medium`).
+- `stopReason` `max_tokens` (cut) and `refusal` (with `refusalCategory` when the API names one) are answers.
+
+```json
+{
+  "name": "ask",
+  "node": "anthropic/message@2",
+  "inputs": {
+    "model": "claude-opus-5-5",
+    "maxTokens": 2000,
+    "system": "You are the support assistant for Acme.",
+    "cacheSystem": true,
+    "messages": [{ "role": "user", "content": "${request.body.question}" }],
+    "tools": [{ "name": "get_order", "inputSchema": { "type": "object", "properties": { "id": { "type": "string" } }, "required": ["id"] }, "strict": true }]
+  },
+  "connect": { "anthropic": "anthropic" }
+}
+```
+
+```json
+{
+  "name": "size",
+  "node": "anthropic/count-tokens@1",
+  "inputs": { "model": "claude-opus-5-5", "messages": [{ "role": "user", "content": "${request.body.text}" }] },
+  "connect": { "anthropic": "anthropic" }
+}
+```
+
+Errors (STANDARD.md codes): `invalid_input` (400/413), `unauthorized` (401), `forbidden` (403), `not_found` (404, an
+unknown model), `quota_exceeded` (402 billing, or a 429 for the monthly spend limit), `rate_limited` (429, with
+`retry-after`; retryable), `upstream_unavailable` (5xx, 529 overloaded, no answer; retryable), `timeout` (no answer
+within `timeoutMs`, default 300 s; 60 s for count-tokens). `fake/server-v2.ts` is their fake, with
+`tests/message-v2.test.ts` and `tests/count-tokens.test.ts`.

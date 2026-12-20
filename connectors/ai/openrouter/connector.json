@@ -1,0 +1,20 @@
+{
+  "name": "openrouter",
+  "version": "0.1.0",
+  "category": "ai",
+  "description": "Chat with any model OpenRouter routes (Claude, GPT, Llama, Gemini, ...) through one key, as llm/chat@1 with tools and structured output.",
+  "keywords": ["openrouter", "llm", "ai", "chat", "router", "models", "tools", "structured-output", "fallback"],
+  "nodes": ["openrouter/chat@1"],
+  "connections": {
+    "openrouter": {
+      "provider": "openrouter",
+      "fields": {
+        "apiKey": "The OpenRouter API key (secret). Sent only as a Bearer token.",
+        "apiBase": "Optional. Base URL; default https://openrouter.ai/api/v1.",
+        "referer": "Optional. Your site's URL, sent as HTTP-Referer for OpenRouter's app rankings.",
+        "title": "Optional. Your app's name, sent as X-Title."
+      }
+    }
+  },
+  "dependencies": {}
+}

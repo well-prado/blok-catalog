@@ -4,7 +4,7 @@
   "category": "ai",
   "description": "Ask Claude through the Anthropic Messages API: one message call, answering text, stop reason and token usage.",
   "keywords": ["anthropic", "claude", "llm", "ai", "chat", "messages", "completion"],
-  "nodes": ["anthropic/message@1"],
+  "nodes": ["anthropic/message@1", "anthropic/message@2", "anthropic/count-tokens@1"],
   "connections": {
     "anthropic": {
       "provider": "anthropic",
