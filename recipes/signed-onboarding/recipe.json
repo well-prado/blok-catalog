@@ -1,0 +1,14 @@
+{
+  "name": "signed-onboarding",
+  "version": "1.0.0",
+  "description": "B2B onboarding with a signed contract: a signed-in customer sends its company and signer, the app prints the contract to PDF with Gotenberg and sends it for signature with Clicksign, keeps the envelope in a table, and Clicksign's signed webhook marks the onboarding signed and the account active.",
+  "keywords": ["onboarding", "b2b", "contract", "contrato", "esign", "e-signature", "assinatura", "clicksign", "pdf", "gotenberg", "webhook", "kyc", "cnpj"],
+  "connectors": ["gotenberg", "clicksign"],
+  "blocks": [],
+  "setup": [
+    "blokctl connection add gotenberg --name gotenberg --field url=http://<your gotenberg>:3000 (docker run -p 3000:3000 gotenberg/gotenberg:8)",
+    "blokctl connection add clicksign --name clicksign --field accessToken=<token> (add --field apiBase=https://sandbox.clicksign.com for the sandbox)",
+    "In Clicksign, point a webhook at https://<your host>/webhooks/clicksign and set its HMAC SHA256 secret as CLICKSIGN_WEBHOOK_SECRET in the app's environment",
+    "Retries of a send that hit a Clicksign outage run under blokctl serve --workers (or blokctl dev --workers)"
+  ]
+}

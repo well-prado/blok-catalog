@@ -1,0 +1,49 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "ErrorsList",
+  "description": "The 50 kinds of error seen most recently: fingerprint, service, type, message, how many times, and the Plane work item opened for it. For a signed-in caller.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "GET",
+      "path": "/errors",
+      "status": 200,
+      "auth": { "mode": "required" }
+    }
+  },
+  "steps": [
+    {
+      "name": "recent",
+      "node": "db/query@1",
+      "inputs": { "query": "errors/recent" },
+      "output": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "fingerprint": { "type": "string" },
+                "service": { "type": "string" },
+                "type": { "type": "string" },
+                "message": { "type": "string" },
+                "count": { "type": "integer" },
+                "issueId": { "type": ["string", "null"] },
+                "issueSequence": { "type": ["integer", "null"] },
+                "firstSeen": { "type": "string" },
+                "lastSeen": { "type": "string" }
+              },
+              "required": ["fingerprint", "service", "type", "message", "count", "issueId", "issueSequence", "firstSeen", "lastSeen"],
+              "additionalProperties": false
+            }
+          },
+          "rowsAffected": { "type": "integer" }
+        },
+        "required": ["rows"],
+        "additionalProperties": true
+      }
+    }
+  ],
+  "result": { "errors": "${recent.rows}" }
+}

@@ -1,0 +1,119 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "BookingConfirmationEmail",
+  "description": "Queued by a confirmed booking: renders templates/booking-confirmation.html and sends it from BLOK_PUBLIC_BOOKING_FROM with resend/send-email@1 (any node that implements email/send@1 fits). A durable job: while Resend is down it retries, and Resend's idempotency key (the step key) keeps it at one e-mail.",
+  "version": "1.0.0",
+  "trigger": {
+    "queue": {
+      "name": "booking-confirmation",
+      "concurrency": 4
+    }
+  },
+  "steps": [
+    {
+      "name": "booking",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "booking/one",
+        "params": {
+          "id": "${request.body.id}"
+        },
+        "expect": 1
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "start": {
+                  "type": "string"
+                },
+                "end": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "email": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "eventId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "eventLink": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "meetUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "start",
+                "end",
+                "name",
+                "email",
+                "status",
+                "eventId",
+                "eventLink",
+                "meetUrl"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "rowsAffected": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rows"
+        ],
+        "additionalProperties": true
+      }
+    },
+    {
+      "name": "page",
+      "node": "render/template@1",
+      "inputs": {
+        "template": "booking-confirmation.html",
+        "data": "${booking.rows.0}"
+      }
+    },
+    {
+      "name": "send",
+      "node": "resend/send-email@1",
+      "inputs": {
+        "from": "${env.BLOK_PUBLIC_BOOKING_FROM}",
+        "to": [
+          "${booking.rows.0.email}"
+        ],
+        "subject": "Horário confirmado: ${booking.rows.0.start}",
+        "html": "${page.text}"
+      },
+      "connect": {
+        "resend": "resend"
+      }
+    }
+  ],
+  "result": {
+    "emailId": "${send.id}"
+  }
+}

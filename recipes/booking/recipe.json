@@ -1,0 +1,14 @@
+{
+  "name": "booking",
+  "version": "1.0.0",
+  "description": "Book a 30-minute slot on a Google Calendar: shows the calendar's busy times, books a free slot once (a unique row per slot, so two people never get the same time), creates the event with an optional Google Meet link and e-mails a confirmation through Resend from a queue.",
+  "keywords": ["booking", "agendamento", "schedule", "appointment", "calendar", "google-calendar", "meet", "freebusy", "availability", "reservation", "email", "resend"],
+  "connectors": ["google-calendar", "resend"],
+  "blocks": [],
+  "setup": [
+    "blokctl connection add google --name google --field accessToken=<OAuth access token with calendar.events> (the app refreshes it)",
+    "blokctl connection add resend --name resend --field apiKey=<re_...>",
+    "Set BLOK_PUBLIC_BOOKING_CALENDAR (the calendar id, e.g. agenda@example.com) and BLOK_PUBLIC_BOOKING_FROM (e.g. Agenda <agenda@example.com>, a domain verified in Resend)",
+    "The confirmation e-mails go out from a queue: run blokctl serve --workers (or blokctl dev --workers)"
+  ]
+}

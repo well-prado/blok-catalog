@@ -1,0 +1,237 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "OnboardingStart",
+  "description": "Starts the signed-in account's B2B onboarding: checks the CNPJ, claims the account's onboarding (one per account: a second is a 409), prints the contract from templates/onboarding-contract.html to PDF with Gotenberg and sends it to the signer with Clicksign, then keeps the envelope id. A send that fails for good releases the claim (undo); one that hits a Clicksign outage is retried in the background and finds the envelope it made instead of sending a second.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/onboarding",
+      "status": 201,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 5,
+        "per": "1m",
+        "by": "subject"
+      },
+      "body": {
+        "type": "object",
+        "properties": {
+          "company": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 200
+              },
+              "document": {
+                "type": "string",
+                "minLength": 14,
+                "maxLength": 18,
+                "description": "The CNPJ, with or without punctuation."
+              }
+            },
+            "required": [
+              "name",
+              "document"
+            ],
+            "additionalProperties": false
+          },
+          "signer": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 200
+              },
+              "email": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 254
+              }
+            },
+            "required": [
+              "name",
+              "email"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "company",
+          "signer"
+        ],
+        "additionalProperties": false
+      },
+      "errors": {
+        "invalid_input": 422,
+        "sql_constraint_failed": 409,
+        "conflict": 409,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 502,
+        "quota_exceeded": 502,
+        "gotenberg_too_large": 502,
+        "rate_limited": 503,
+        "upstream_unavailable": 503,
+        "timeout": 504
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "cnpj",
+      "node": "validate/br-document@1",
+      "inputs": {
+        "document": "${request.body.company.document}"
+      }
+    },
+    {
+      "fail": "invalid_input",
+      "message": "This is not a valid CNPJ.",
+      "field": "company.document",
+      "if": "${cnpj.valid} == false || ${cnpj.kind} != cnpj"
+    },
+    {
+      "name": "email",
+      "node": "validate/email@1",
+      "inputs": {
+        "email": "${request.body.signer.email}"
+      }
+    },
+    {
+      "fail": "invalid_input",
+      "message": "This is not a valid e-mail address.",
+      "field": "signer.email",
+      "if": "${email.valid} == false"
+    },
+    {
+      "name": "claim",
+      "node": "db/write@1",
+      "inputs": {
+        "query": "onboarding/claim",
+        "params": {
+          "id": "${auth.subject}",
+          "companyName": "${request.body.company.name}",
+          "companyDocument": "${cnpj.digits}",
+          "signerName": "${request.body.signer.name}",
+          "signerEmail": "${request.body.signer.email}"
+        }
+      },
+      "undo": [
+        {
+          "name": "release",
+          "node": "db/write@1",
+          "inputs": {
+            "query": "onboarding/release",
+            "params": {
+              "id": "${auth.subject}"
+            }
+          }
+        }
+      ],
+      "output": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "date"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "rowsAffected": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rows"
+        ],
+        "additionalProperties": true
+      }
+    },
+    {
+      "name": "page",
+      "node": "render/template@1",
+      "inputs": {
+        "template": "onboarding-contract.html",
+        "data": {
+          "date": "${claim.rows.0.date}",
+          "company": {
+            "name": "${request.body.company.name}",
+            "document": "${cnpj.formatted}"
+          },
+          "signer": {
+            "name": "${request.body.signer.name}",
+            "email": "${request.body.signer.email}"
+          }
+        }
+      }
+    },
+    {
+      "name": "pdf",
+      "node": "gotenberg/html-to-pdf@1",
+      "inputs": {
+        "html": "${page.text}",
+        "paper": "A4",
+        "marginTop": "2cm",
+        "marginBottom": "2cm",
+        "marginLeft": "2cm",
+        "marginRight": "2cm"
+      },
+      "connect": {
+        "gotenberg": "gotenberg"
+      }
+    },
+    {
+      "name": "envelope",
+      "node": "clicksign/send@1",
+      "inputs": {
+        "document": {
+          "filename": "contrato-${cnpj.digits}.pdf",
+          "contentBase64": "${pdf.contentBase64}"
+        },
+        "signers": [
+          {
+            "name": "${request.body.signer.name}",
+            "email": "${request.body.signer.email}"
+          }
+        ],
+        "name": "Contrato ${request.body.company.name} (${cnpj.formatted})",
+        "message": "Olá ${request.body.signer.name}, segue o contrato de ${request.body.company.name} para assinatura.",
+        "locale": "pt-BR"
+      },
+      "connect": {
+        "clicksign": "clicksign"
+      }
+    },
+    {
+      "name": "sent",
+      "node": "db/write@1",
+      "inputs": {
+        "query": "onboarding/sent",
+        "params": {
+          "id": "${auth.subject}",
+          "envelope": "${envelope.envelopeId}"
+        }
+      }
+    }
+  ],
+  "result": {
+    "status": "sent",
+    "accountStatus": "pending",
+    "envelopeId": "${envelope.envelopeId}"
+  }
+}
