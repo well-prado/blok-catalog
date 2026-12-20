@@ -14,21 +14,60 @@
         "items": {
           "type": "object",
           "properties": {
-            "code": { "type": ["integer", "null"], "description": "COMPE code (1 is Banco do Brasil); null when the institution has none." },
-            "ispb": { "type": "string", "description": "8 digits." },
-            "name": { "type": "string" },
-            "fullName": { "type": ["string", "null"] }
+            "code": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "description": "COMPE code (1 is Banco do Brasil); null when the institution has none."
+            },
+            "ispb": {
+              "type": "string",
+              "description": "8 digits."
+            },
+            "name": {
+              "type": "string"
+            },
+            "fullName": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
           },
-          "required": ["code", "ispb", "name", "fullName"],
+          "required": [
+            "code",
+            "ispb",
+            "name",
+            "fullName"
+          ],
           "additionalProperties": false
         }
       }
     },
-    "required": ["banks"],
+    "required": [
+      "banks"
+    ],
     "additionalProperties": false
   },
-  "errors": ["rate_limited", "upstream_unavailable"],
-  "retryable": ["rate_limited", "upstream_unavailable"],
+  "errors": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
   "effects": [],
-  "connections": { "brasilapi": { "provider": "brasilapi", "optional": true } }
+  "connections": {
+    "brasilapi": {
+      "provider": "brasilapi",
+      "optional": true
+    }
+  },
+  "uses": {
+    "modules": [
+      "brasilapi/lib@1"
+    ]
+  }
 }

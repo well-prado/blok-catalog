@@ -68,7 +68,7 @@ blokctl connection add gcs --name gcs --field bucket=<bucket> --field serviceAcc
 
 ## Use it
 
-`examples/gcs-save-file.json` is ejected as `workflows/v1/gcs-save-file/gcs-save-file.json`: `POST /files` for a
+`examples/gcs-save-file.json` is ejected as `workflows/v1/gcs-save-file/gcs-save-file.json`: `POST /files/gcs` for a
 signed-in caller stores the file under `uploads/<subject>/` and answers a one-hour link.
 
 ## Fake and tests

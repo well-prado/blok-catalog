@@ -138,5 +138,10 @@
     "openai": {
       "provider": "openai"
     }
+  },
+  "uses": {
+    "modules": [
+      "openai/lib@1"
+    ]
   }
 }

@@ -94,5 +94,10 @@
     "discord": {
       "provider": "discord"
     }
+  },
+  "uses": {
+    "modules": [
+      "discord/lib@1"
+    ]
   }
 }

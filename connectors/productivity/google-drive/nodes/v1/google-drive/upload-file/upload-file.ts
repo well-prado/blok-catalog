@@ -1,7 +1,7 @@
 // google-drive/upload-file@1: uploads a file (files.create, uploadType=multipart: its metadata and its bytes in one
 // multipart/related request). Drive takes no idempotency key, so a step that has started before (ctx.stepStarts > 1:
 // a crash or timeout after it began) uploads nothing and answers maybe_uploaded.
-import { drive, fail, json, type DriveCtx } from "../drive.ts";
+import { drive, fail, json, type DriveCtx } from "../lib/drive.ts";
 
 type Input = { name: string; mimeType: string; content: string; encoding?: "text" | "base64"; parentId?: string };
 type Output = { status: "uploaded" | "maybe_uploaded"; name: string; fileId?: string; mimeType?: string };

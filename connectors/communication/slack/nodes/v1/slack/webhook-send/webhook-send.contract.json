@@ -62,5 +62,10 @@
     "slack": {
       "provider": "slack"
     }
+  },
+  "uses": {
+    "modules": [
+      "slack/lib@1"
+    ]
   }
 }

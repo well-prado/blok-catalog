@@ -294,5 +294,10 @@
     "openrouter": {
       "provider": "openrouter"
     }
+  },
+  "uses": {
+    "modules": [
+      "openrouter/lib@1"
+    ]
   }
 }

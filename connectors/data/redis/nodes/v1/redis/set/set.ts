@@ -2,7 +2,7 @@
 // idempotency key. A plain SET writes the same value again, so it runs on every start of its step. With NX a repeat
 // would find the key its own earlier start set and wrongly answer not_set, so a step that has started before sets
 // nothing and answers maybe_set. `ok` is true only when this call set the key.
-import { client, failure, type Ctx } from "../redis";
+import { client, failure, type Ctx } from "../lib/redis";
 
 type Input = { key: string; value: string; ttlSeconds?: number; onlyIfAbsent?: boolean };
 type Output = { status: "set" | "not_set" | "maybe_set"; ok: boolean };

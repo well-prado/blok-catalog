@@ -57,5 +57,10 @@
     "whatsapp": {
       "provider": "whatsapp-cloud"
     }
+  },
+  "uses": {
+    "modules": [
+      "whatsapp-cloud/lib@1"
+    ]
   }
 }

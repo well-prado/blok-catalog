@@ -2,7 +2,7 @@
 // idempotent and no _id, the step key becomes the _id, so a replayed step finds its own document and answers inserted
 // again. Otherwise a step that has started before (ctx.stepStarts > 1) inserts nothing and answers maybe_inserted.
 import { MongoServerError } from "mongodb";
-import { EJSON, database, failure, type Ctx } from "../mongodb";
+import { EJSON, database, failure, type Ctx } from "../lib/mongodb";
 
 type Input = { collection: string; document: object; idempotent?: boolean };
 type Output = { status: "inserted" | "maybe_inserted"; insertedId?: unknown };

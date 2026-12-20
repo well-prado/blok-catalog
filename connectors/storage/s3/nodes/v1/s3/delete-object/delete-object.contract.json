@@ -24,7 +24,9 @@
       },
       "deleted": {
         "type": "boolean",
-        "enum": [true],
+        "enum": [
+          true
+        ],
         "description": "The key holds nothing now (S3 does not say whether it held something)."
       }
     },
@@ -54,5 +56,10 @@
     "s3": {
       "provider": "s3"
     }
+  },
+  "uses": {
+    "modules": [
+      "s3/lib@1"
+    ]
   }
 }

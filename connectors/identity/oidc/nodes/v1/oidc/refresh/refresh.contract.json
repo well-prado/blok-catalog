@@ -4,33 +4,81 @@
   "input": {
     "type": "object",
     "properties": {
-      "refreshToken": { "type": "string", "minLength": 1 },
-      "scopes": { "type": "array", "items": { "type": "string" }, "description": "Narrow the new access token (optional)." }
+      "refreshToken": {
+        "type": "string",
+        "minLength": 1
+      },
+      "scopes": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Narrow the new access token (optional)."
+      }
     },
-    "required": ["refreshToken"],
+    "required": [
+      "refreshToken"
+    ],
     "additionalProperties": false
   },
   "output": {
     "type": "object",
     "properties": {
-      "subject": { "type": "string" },
+      "subject": {
+        "type": "string"
+      },
       "tokens": {
         "type": "object",
         "properties": {
-          "accessToken": { "type": "string" },
-          "refreshToken": { "type": "string" },
-          "idToken": { "type": "string" },
-          "expiresIn": { "type": "integer" }
+          "accessToken": {
+            "type": "string"
+          },
+          "refreshToken": {
+            "type": "string"
+          },
+          "idToken": {
+            "type": "string"
+          },
+          "expiresIn": {
+            "type": "integer"
+          }
         },
-        "required": ["accessToken"],
+        "required": [
+          "accessToken"
+        ],
         "additionalProperties": false
       }
     },
-    "required": ["tokens"],
+    "required": [
+      "tokens"
+    ],
     "additionalProperties": false
   },
-  "errors": ["invalid_input", "unauthorized", "forbidden", "provider_rejected", "invalid_signature", "rate_limited", "upstream_unavailable", "timeout"],
-  "retryable": ["rate_limited", "upstream_unavailable"],
-  "effects": ["oidc.token"],
-  "connections": { "oidc": { "provider": "oidc" } }
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "provider_rejected",
+    "invalid_signature",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "oidc.token"
+  ],
+  "connections": {
+    "oidc": {
+      "provider": "oidc"
+    }
+  },
+  "uses": {
+    "modules": [
+      "oidc/lib@1"
+    ]
+  }
 }

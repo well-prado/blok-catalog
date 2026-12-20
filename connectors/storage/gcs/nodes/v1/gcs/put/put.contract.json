@@ -77,5 +77,10 @@
     "gcs": {
       "provider": "gcs"
     }
+  },
+  "uses": {
+    "modules": [
+      "gcs/lib@1"
+    ]
   }
 }

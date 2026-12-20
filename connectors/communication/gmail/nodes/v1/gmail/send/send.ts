@@ -1,7 +1,7 @@
 // gmail/send@1: sends an email (users.messages.send) as an RFC 2822 message, base64url-encoded in `raw`.
 // Gmail takes no idempotency key, so a step that has started before (ctx.stepStarts > 1: a crash or timeout after it
 // began) sends nothing and answers maybe_sent.
-import { fail, gmail, type GmailCtx } from "../gmail.ts";
+import { fail, gmail, type GmailCtx } from "../lib/gmail.ts";
 
 type Addresses = string | string[];
 type Input = {

@@ -1,6 +1,6 @@
 // google-sheets/update-range@1: writes values into a range (spreadsheets.values.update). The same values into the
 // same cells leave the same sheet, so a replayed step writes again with no harm.
-import { sheets, valuesPath, type Cell, type SheetsCtx } from "../sheets.ts";
+import { sheets, valuesPath, type Cell, type SheetsCtx } from "../lib/sheets.ts";
 
 type Input = { spreadsheetId: string; range: string; rows: Cell[][]; valueInputOption?: "RAW" | "USER_ENTERED" };
 type Output = { spreadsheetId: string; updatedRange: string; updatedRows: number; updatedColumns: number; updatedCells: number };

@@ -4,24 +4,68 @@
   "input": {
     "type": "object",
     "properties": {
-      "collection": { "type": "string", "minLength": 1 },
-      "document": { "type": "object", "description": "The document in Extended JSON; without an _id MongoDB gives it an ObjectId." },
-      "idempotent": { "type": "boolean", "description": "Use the step key as the _id when the document has none; default false." }
+      "collection": {
+        "type": "string",
+        "minLength": 1
+      },
+      "document": {
+        "type": "object",
+        "description": "The document in Extended JSON; without an _id MongoDB gives it an ObjectId."
+      },
+      "idempotent": {
+        "type": "boolean",
+        "description": "Use the step key as the _id when the document has none; default false."
+      }
     },
-    "required": ["collection", "document"],
+    "required": [
+      "collection",
+      "document"
+    ],
     "additionalProperties": false
   },
   "output": {
     "type": "object",
     "properties": {
-      "status": { "type": "string", "enum": ["inserted", "maybe_inserted"] },
-      "insertedId": { "description": "The document's _id in relaxed Extended JSON: an ObjectId is {\"$oid\": hex}." }
+      "status": {
+        "type": "string",
+        "enum": [
+          "inserted",
+          "maybe_inserted"
+        ]
+      },
+      "insertedId": {
+        "description": "The document's _id in relaxed Extended JSON: an ObjectId is {\"$oid\": hex}."
+      }
     },
-    "required": ["status"],
+    "required": [
+      "status"
+    ],
     "additionalProperties": false
   },
-  "errors": ["invalid_input", "unauthorized", "forbidden", "conflict", "upstream_unavailable"],
-  "retryable": ["upstream_unavailable"],
-  "effects": ["mongodb.write"],
-  "connections": { "mongodb": { "provider": "mongodb" } }
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "conflict",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "mongodb.write"
+  ],
+  "connections": {
+    "mongodb": {
+      "provider": "mongodb"
+    }
+  },
+  "uses": {
+    "modules": [
+      "mongodb/lib@1"
+    ],
+    "packages": {
+      "mongodb": "7.10.1"
+    }
+  }
 }

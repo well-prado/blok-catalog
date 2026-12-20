@@ -112,7 +112,9 @@
         "description": "SES's MessageId. Empty when status is maybe_sent."
       },
       "provider": {
-        "enum": ["ses"]
+        "enum": [
+          "ses"
+        ]
       }
     },
     "required": [
@@ -144,5 +146,10 @@
     "ses": {
       "provider": "aws-ses"
     }
+  },
+  "uses": {
+    "modules": [
+      "ses/lib@1"
+    ]
   }
 }

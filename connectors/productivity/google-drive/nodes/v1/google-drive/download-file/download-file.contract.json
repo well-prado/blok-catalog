@@ -4,26 +4,81 @@
   "input": {
     "type": "object",
     "properties": {
-      "fileId": { "type": "string", "minLength": 1 },
-      "encoding": { "type": "string", "enum": ["text", "base64"], "default": "text", "description": "text decodes the bytes as UTF-8; base64 keeps every byte, for binary files." }
+      "fileId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "encoding": {
+        "type": "string",
+        "enum": [
+          "text",
+          "base64"
+        ],
+        "default": "text",
+        "description": "text decodes the bytes as UTF-8; base64 keeps every byte, for binary files."
+      }
     },
-    "required": ["fileId"],
+    "required": [
+      "fileId"
+    ],
     "additionalProperties": false
   },
   "output": {
     "type": "object",
     "properties": {
-      "fileId": { "type": "string" },
-      "mimeType": { "type": "string" },
-      "encoding": { "type": "string", "enum": ["text", "base64"] },
-      "content": { "type": "string" },
-      "size": { "type": "integer", "description": "Bytes downloaded." }
+      "fileId": {
+        "type": "string"
+      },
+      "mimeType": {
+        "type": "string"
+      },
+      "encoding": {
+        "type": "string",
+        "enum": [
+          "text",
+          "base64"
+        ]
+      },
+      "content": {
+        "type": "string"
+      },
+      "size": {
+        "type": "integer",
+        "description": "Bytes downloaded."
+      }
     },
-    "required": ["fileId", "mimeType", "encoding", "content", "size"],
+    "required": [
+      "fileId",
+      "mimeType",
+      "encoding",
+      "content",
+      "size"
+    ],
     "additionalProperties": false
   },
-  "errors": ["invalid_input", "unauthorized", "forbidden", "not_found", "conflict", "provider_rejected", "rate_limited", "upstream_unavailable"],
-  "retryable": ["rate_limited", "upstream_unavailable"],
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
   "effects": [],
-  "connections": { "drive": { "provider": "google" } }
+  "connections": {
+    "drive": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "google-drive/lib@1"
+    ]
+  }
 }

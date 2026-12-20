@@ -2,7 +2,7 @@
 // was just created). Both run in one script, so no crash between them leaves a counter that never expires. Redis
 // takes no idempotency key and INCRBY is not safe to repeat: a step that has started before adds nothing, reads the
 // counter and answers maybe_incremented with its current value (0 when the key is missing).
-import { client, failure, type Ctx } from "../redis";
+import { client, failure, type Ctx } from "../lib/redis";
 
 type Input = { key: string; by?: number; ttlSeconds?: number };
 type Output = { status: "incremented" | "maybe_incremented"; value: number };

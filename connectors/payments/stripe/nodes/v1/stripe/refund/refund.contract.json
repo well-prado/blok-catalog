@@ -77,7 +77,9 @@
       },
       "provider": {
         "type": "string",
-        "enum": ["stripe"]
+        "enum": [
+          "stripe"
+        ]
       },
       "amount": {
         "type": "integer"
@@ -133,5 +135,10 @@
     "stripe": {
       "provider": "stripe"
     }
+  },
+  "uses": {
+    "modules": [
+      "stripe/lib@1"
+    ]
   }
 }

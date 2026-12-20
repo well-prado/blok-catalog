@@ -5,31 +5,101 @@
   "input": {
     "type": "object",
     "properties": {
-      "redirectUri": { "type": "string", "minLength": 1, "description": "Where the provider sends the user back; registered with the provider." },
-      "state": { "type": "string", "minLength": 1, "description": "A random value the app keeps in the session and compares on the way back (CSRF)." },
-      "codeVerifier": { "type": "string", "pattern": "^[A-Za-z0-9._~-]{43,128}$", "description": "PKCE verifier; one is made when absent." },
-      "scopes": { "type": "array", "items": { "type": "string" }, "description": "Default openid email profile (Apple: openid email name); openid is always added." },
-      "nonce": { "type": "string", "description": "Bound into the id_token; give the same one to exchange-code." },
-      "prompt": { "type": "string", "description": "none, login, consent or select_account." },
-      "loginHint": { "type": "string" },
-      "responseMode": { "type": "string", "enum": ["query", "fragment", "form_post"], "description": "Apple with name or email: form_post (the default there)." },
-      "extraParams": { "type": "object", "additionalProperties": { "type": "string" }, "description": "More query parameters (Google access_type=offline, hd; Microsoft domain_hint); never overrides the ones above." }
+      "redirectUri": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Where the provider sends the user back; registered with the provider."
+      },
+      "state": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A random value the app keeps in the session and compares on the way back (CSRF)."
+      },
+      "codeVerifier": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9._~-]{43,128}$",
+        "description": "PKCE verifier; one is made when absent."
+      },
+      "scopes": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Default openid email profile (Apple: openid email name); openid is always added."
+      },
+      "nonce": {
+        "type": "string",
+        "description": "Bound into the id_token; give the same one to exchange-code."
+      },
+      "prompt": {
+        "type": "string",
+        "description": "none, login, consent or select_account."
+      },
+      "loginHint": {
+        "type": "string"
+      },
+      "responseMode": {
+        "type": "string",
+        "enum": [
+          "query",
+          "fragment",
+          "form_post"
+        ],
+        "description": "Apple with name or email: form_post (the default there)."
+      },
+      "extraParams": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "description": "More query parameters (Google access_type=offline, hd; Microsoft domain_hint); never overrides the ones above."
+      }
     },
-    "required": ["redirectUri", "state"],
+    "required": [
+      "redirectUri",
+      "state"
+    ],
     "additionalProperties": false
   },
   "output": {
     "type": "object",
     "properties": {
-      "url": { "type": "string" },
-      "codeVerifier": { "type": "string", "description": "Keep it (server side) for exchange-code." },
-      "codeChallenge": { "type": "string" }
+      "url": {
+        "type": "string"
+      },
+      "codeVerifier": {
+        "type": "string",
+        "description": "Keep it (server side) for exchange-code."
+      },
+      "codeChallenge": {
+        "type": "string"
+      }
     },
-    "required": ["url", "codeVerifier", "codeChallenge"],
+    "required": [
+      "url",
+      "codeVerifier",
+      "codeChallenge"
+    ],
     "additionalProperties": false
   },
-  "errors": ["invalid_input", "rate_limited", "upstream_unavailable"],
-  "retryable": ["rate_limited", "upstream_unavailable"],
+  "errors": [
+    "invalid_input",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
   "effects": [],
-  "connections": { "oidc": { "provider": "oidc" } }
+  "connections": {
+    "oidc": {
+      "provider": "oidc"
+    }
+  },
+  "uses": {
+    "modules": [
+      "oidc/lib@1"
+    ]
+  }
 }

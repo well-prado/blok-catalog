@@ -5,25 +5,72 @@
   "input": {
     "type": "object",
     "properties": {
-      "key": { "type": "string", "minLength": 1 },
-      "value": { "type": "string", "description": "A string; store JSON as its text." },
-      "ttlSeconds": { "type": "integer", "minimum": 1, "description": "Expire the key after this many seconds; default never." },
-      "onlyIfAbsent": { "type": "boolean", "description": "Set only when the key does not exist (a lock, a first write); default false." }
+      "key": {
+        "type": "string",
+        "minLength": 1
+      },
+      "value": {
+        "type": "string",
+        "description": "A string; store JSON as its text."
+      },
+      "ttlSeconds": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Expire the key after this many seconds; default never."
+      },
+      "onlyIfAbsent": {
+        "type": "boolean",
+        "description": "Set only when the key does not exist (a lock, a first write); default false."
+      }
     },
-    "required": ["key", "value"],
+    "required": [
+      "key",
+      "value"
+    ],
     "additionalProperties": false
   },
   "output": {
     "type": "object",
     "properties": {
-      "status": { "type": "string", "enum": ["set", "not_set", "maybe_set"] },
-      "ok": { "type": "boolean", "description": "true when status is set." }
+      "status": {
+        "type": "string",
+        "enum": [
+          "set",
+          "not_set",
+          "maybe_set"
+        ]
+      },
+      "ok": {
+        "type": "boolean",
+        "description": "true when status is set."
+      }
     },
-    "required": ["status", "ok"],
+    "required": [
+      "status",
+      "ok"
+    ],
     "additionalProperties": false
   },
-  "errors": ["invalid_input", "unauthorized", "forbidden", "upstream_unavailable"],
-  "retryable": ["upstream_unavailable"],
-  "effects": ["redis.write"],
-  "connections": { "redis": { "provider": "redis" } }
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "redis.write"
+  ],
+  "connections": {
+    "redis": {
+      "provider": "redis"
+    }
+  },
+  "uses": {
+    "modules": [
+      "redis/lib@1"
+    ]
+  }
 }

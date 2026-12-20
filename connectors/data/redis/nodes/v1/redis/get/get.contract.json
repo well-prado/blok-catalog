@@ -5,22 +5,55 @@
   "input": {
     "type": "object",
     "properties": {
-      "key": { "type": "string", "minLength": 1 }
+      "key": {
+        "type": "string",
+        "minLength": 1
+      }
     },
-    "required": ["key"],
+    "required": [
+      "key"
+    ],
     "additionalProperties": false
   },
   "output": {
     "type": "object",
     "properties": {
-      "found": { "type": "boolean", "description": "Whether the key exists." },
-      "value": { "type": ["string", "null"] }
+      "found": {
+        "type": "boolean",
+        "description": "Whether the key exists."
+      },
+      "value": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
     },
-    "required": ["found", "value"],
+    "required": [
+      "found",
+      "value"
+    ],
     "additionalProperties": false
   },
-  "errors": ["invalid_input", "unauthorized", "forbidden", "conflict", "upstream_unavailable"],
-  "retryable": ["upstream_unavailable"],
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "conflict",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "upstream_unavailable"
+  ],
   "effects": [],
-  "connections": { "redis": { "provider": "redis" } }
+  "connections": {
+    "redis": {
+      "provider": "redis"
+    }
+  },
+  "uses": {
+    "modules": [
+      "redis/lib@1"
+    ]
+  }
 }

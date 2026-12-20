@@ -152,5 +152,10 @@
     "gemini": {
       "provider": "gemini"
     }
+  },
+  "uses": {
+    "modules": [
+      "gemini/lib@1"
+    ]
   }
 }

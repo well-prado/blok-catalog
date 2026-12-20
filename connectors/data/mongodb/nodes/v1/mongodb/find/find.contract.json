@@ -4,13 +4,32 @@
   "input": {
     "type": "object",
     "properties": {
-      "collection": { "type": "string", "minLength": 1 },
-      "filter": { "type": "object", "description": "A query filter in Extended JSON; default {} (every document)." },
-      "projection": { "type": "object", "description": "Fields to return (1) or leave out (0)." },
-      "sort": { "type": "object", "description": "Fields to 1 (ascending) or -1 (descending), in order." },
-      "limit": { "type": "integer", "minimum": 1, "maximum": 1000, "description": "At most this many documents; default 100." }
+      "collection": {
+        "type": "string",
+        "minLength": 1
+      },
+      "filter": {
+        "type": "object",
+        "description": "A query filter in Extended JSON; default {} (every document)."
+      },
+      "projection": {
+        "type": "object",
+        "description": "Fields to return (1) or leave out (0)."
+      },
+      "sort": {
+        "type": "object",
+        "description": "Fields to 1 (ascending) or -1 (descending), in order."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000,
+        "description": "At most this many documents; default 100."
+      }
     },
-    "required": ["collection"],
+    "required": [
+      "collection"
+    ],
     "additionalProperties": false
   },
   "output": {
@@ -18,14 +37,34 @@
     "properties": {
       "docs": {
         "type": "array",
-        "items": { "description": "A document in relaxed Extended JSON: an ObjectId is {\"$oid\": hex}, a date {\"$date\": ISO}." }
+        "items": {
+          "description": "A document in relaxed Extended JSON: an ObjectId is {\"$oid\": hex}, a date {\"$date\": ISO}."
+        }
       }
     },
-    "required": ["docs"],
+    "required": [
+      "docs"
+    ],
     "additionalProperties": false
   },
-  "errors": ["invalid_input", "unauthorized", "forbidden", "upstream_unavailable"],
-  "retryable": ["upstream_unavailable"],
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "upstream_unavailable"
+  ],
   "effects": [],
-  "connections": { "mongodb": { "provider": "mongodb" } }
+  "connections": {
+    "mongodb": {
+      "provider": "mongodb"
+    }
+  },
+  "uses": {
+    "modules": [
+      "mongodb/lib@1"
+    ]
+  }
 }

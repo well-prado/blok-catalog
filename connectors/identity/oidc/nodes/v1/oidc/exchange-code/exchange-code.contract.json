@@ -5,40 +5,108 @@
   "input": {
     "type": "object",
     "properties": {
-      "code": { "type": "string", "minLength": 1 },
-      "redirectUri": { "type": "string", "minLength": 1, "description": "The same redirectUri authorize-url used." },
-      "codeVerifier": { "type": "string", "description": "The codeVerifier authorize-url answered." },
-      "nonce": { "type": "string", "description": "The nonce authorize-url sent; the id_token must carry it." }
+      "code": {
+        "type": "string",
+        "minLength": 1
+      },
+      "redirectUri": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The same redirectUri authorize-url used."
+      },
+      "codeVerifier": {
+        "type": "string",
+        "description": "The codeVerifier authorize-url answered."
+      },
+      "nonce": {
+        "type": "string",
+        "description": "The nonce authorize-url sent; the id_token must carry it."
+      }
     },
-    "required": ["code", "redirectUri"],
+    "required": [
+      "code",
+      "redirectUri"
+    ],
     "additionalProperties": false
   },
   "output": {
     "type": "object",
     "properties": {
-      "subject": { "type": "string" },
-      "issuer": { "type": "string", "description": "The id_token's iss: subject is unique only together with it." },
-      "email": { "type": "string" },
-      "emailVerified": { "type": "boolean", "description": "False when the provider says nothing (Microsoft)." },
-      "name": { "type": "string" },
-      "picture": { "type": "string" },
+      "subject": {
+        "type": "string"
+      },
+      "issuer": {
+        "type": "string",
+        "description": "The id_token's iss: subject is unique only together with it."
+      },
+      "email": {
+        "type": "string"
+      },
+      "emailVerified": {
+        "type": "boolean",
+        "description": "False when the provider says nothing (Microsoft)."
+      },
+      "name": {
+        "type": "string"
+      },
+      "picture": {
+        "type": "string"
+      },
       "tokens": {
         "type": "object",
         "properties": {
-          "accessToken": { "type": "string" },
-          "refreshToken": { "type": "string" },
-          "idToken": { "type": "string" },
-          "expiresIn": { "type": "integer" }
+          "accessToken": {
+            "type": "string"
+          },
+          "refreshToken": {
+            "type": "string"
+          },
+          "idToken": {
+            "type": "string"
+          },
+          "expiresIn": {
+            "type": "integer"
+          }
         },
-        "required": ["accessToken"],
+        "required": [
+          "accessToken"
+        ],
         "additionalProperties": false
       }
     },
-    "required": ["subject", "issuer", "emailVerified", "tokens"],
+    "required": [
+      "subject",
+      "issuer",
+      "emailVerified",
+      "tokens"
+    ],
     "additionalProperties": false
   },
-  "errors": ["invalid_input", "unauthorized", "forbidden", "provider_rejected", "invalid_signature", "rate_limited", "upstream_unavailable", "timeout"],
-  "retryable": ["rate_limited", "upstream_unavailable"],
-  "effects": ["oidc.token"],
-  "connections": { "oidc": { "provider": "oidc" } }
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "provider_rejected",
+    "invalid_signature",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "oidc.token"
+  ],
+  "connections": {
+    "oidc": {
+      "provider": "oidc"
+    }
+  },
+  "uses": {
+    "modules": [
+      "oidc/lib@1"
+    ]
+  }
 }

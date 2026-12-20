@@ -40,11 +40,15 @@
     "properties": {
       "verified": {
         "type": "boolean",
-        "enum": [true]
+        "enum": [
+          true
+        ]
       },
       "valid": {
         "type": "boolean",
-        "enum": [true],
+        "enum": [
+          true
+        ],
         "description": "verified again, as payment/verify-webhook@1 names it."
       },
       "event": {
@@ -68,5 +72,10 @@
     "asaas": {
       "provider": "asaas"
     }
+  },
+  "uses": {
+    "modules": [
+      "asaas/lib@1"
+    ]
   }
 }

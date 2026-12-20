@@ -89,5 +89,10 @@
     "asaas": {
       "provider": "asaas"
     }
+  },
+  "uses": {
+    "modules": [
+      "asaas/lib@1"
+    ]
   }
 }

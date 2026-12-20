@@ -4,25 +4,73 @@
   "input": {
     "type": "object",
     "properties": {
-      "distinctId": { "type": "string", "minLength": 1, "description": "The person's id in the app." },
-      "set": { "type": "object", "description": "Properties to set, overwriting older values ($set)." },
-      "setOnce": { "type": "object", "description": "Properties to set only when the person has none yet ($set_once)." },
-      "anonymousId": { "type": "string", "description": "The anonymous distinct id the visitor had before signing in ($anon_distinct_id)." }
+      "distinctId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The person's id in the app."
+      },
+      "set": {
+        "type": "object",
+        "description": "Properties to set, overwriting older values ($set)."
+      },
+      "setOnce": {
+        "type": "object",
+        "description": "Properties to set only when the person has none yet ($set_once)."
+      },
+      "anonymousId": {
+        "type": "string",
+        "description": "The anonymous distinct id the visitor had before signing in ($anon_distinct_id)."
+      }
     },
-    "required": ["distinctId"],
+    "required": [
+      "distinctId"
+    ],
     "additionalProperties": false
   },
   "output": {
     "type": "object",
     "properties": {
-      "accepted": { "type": "boolean", "enum": [true] },
-      "uuid": { "type": "string", "description": "The $identify event's uuid." }
+      "accepted": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "uuid": {
+        "type": "string",
+        "description": "The $identify event's uuid."
+      }
     },
-    "required": ["accepted", "uuid"],
+    "required": [
+      "accepted",
+      "uuid"
+    ],
     "additionalProperties": false
   },
-  "errors": ["invalid_input", "unauthorized", "forbidden", "rate_limited", "upstream_unavailable", "timeout"],
-  "retryable": ["rate_limited", "upstream_unavailable", "timeout"],
-  "effects": ["analytics.identify"],
-  "connections": { "posthog": { "provider": "posthog" } }
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "analytics.identify"
+  ],
+  "connections": {
+    "posthog": {
+      "provider": "posthog"
+    }
+  },
+  "uses": {
+    "modules": [
+      "posthog/lib@1"
+    ]
+  }
 }

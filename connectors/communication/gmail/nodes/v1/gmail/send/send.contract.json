@@ -145,5 +145,10 @@
     "gmail": {
       "provider": "google"
     }
+  },
+  "uses": {
+    "modules": [
+      "gmail/lib@1"
+    ]
   }
 }

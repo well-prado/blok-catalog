@@ -63,11 +63,15 @@
     "properties": {
       "verified": {
         "type": "boolean",
-        "enum": [true]
+        "enum": [
+          true
+        ]
       },
       "valid": {
         "type": "boolean",
-        "enum": [true],
+        "enum": [
+          true
+        ],
         "description": "verified again, as payment/verify-webhook@1 names it."
       },
       "event": {
@@ -126,5 +130,10 @@
     "stripe": {
       "provider": "stripe"
     }
+  },
+  "uses": {
+    "modules": [
+      "stripe/lib@1"
+    ]
   }
 }

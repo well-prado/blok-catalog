@@ -77,5 +77,10 @@
     "s3": {
       "provider": "s3"
     }
+  },
+  "uses": {
+    "modules": [
+      "s3/lib@1"
+    ]
   }
 }

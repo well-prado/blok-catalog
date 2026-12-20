@@ -4,34 +4,74 @@
   "input": {
     "type": "object",
     "properties": {
-      "year": { "type": "integer", "minimum": 1900, "maximum": 2199 }
+      "year": {
+        "type": "integer",
+        "minimum": 1900,
+        "maximum": 2199
+      }
     },
-    "required": ["year"],
+    "required": [
+      "year"
+    ],
     "additionalProperties": false
   },
   "output": {
     "type": "object",
     "properties": {
-      "year": { "type": "integer" },
+      "year": {
+        "type": "integer"
+      },
       "holidays": {
         "type": "array",
         "items": {
           "type": "object",
           "properties": {
-            "date": { "type": "string", "description": "YYYY-MM-DD." },
-            "name": { "type": "string" },
-            "type": { "type": "string", "description": "national, as BrasilAPI says it." }
+            "date": {
+              "type": "string",
+              "description": "YYYY-MM-DD."
+            },
+            "name": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "description": "national, as BrasilAPI says it."
+            }
           },
-          "required": ["date", "name", "type"],
+          "required": [
+            "date",
+            "name",
+            "type"
+          ],
           "additionalProperties": false
         }
       }
     },
-    "required": ["year", "holidays"],
+    "required": [
+      "year",
+      "holidays"
+    ],
     "additionalProperties": false
   },
-  "errors": ["invalid_input", "rate_limited", "upstream_unavailable"],
-  "retryable": ["rate_limited", "upstream_unavailable"],
+  "errors": [
+    "invalid_input",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
   "effects": [],
-  "connections": { "brasilapi": { "provider": "brasilapi", "optional": true } }
+  "connections": {
+    "brasilapi": {
+      "provider": "brasilapi",
+      "optional": true
+    }
+  },
+  "uses": {
+    "modules": [
+      "brasilapi/lib@1"
+    ]
+  }
 }

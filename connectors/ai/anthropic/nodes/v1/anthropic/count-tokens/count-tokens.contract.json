@@ -135,5 +135,10 @@
     "anthropic": {
       "provider": "anthropic"
     }
+  },
+  "uses": {
+    "modules": [
+      "anthropic/lib@1"
+    ]
   }
 }

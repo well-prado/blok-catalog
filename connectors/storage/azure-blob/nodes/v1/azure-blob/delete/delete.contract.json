@@ -5,22 +5,59 @@
   "input": {
     "type": "object",
     "properties": {
-      "key": { "type": "string", "minLength": 1, "maxLength": 1024, "description": "The blob name." }
+      "key": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1024,
+        "description": "The blob name."
+      }
     },
-    "required": ["key"],
+    "required": [
+      "key"
+    ],
     "additionalProperties": false
   },
   "output": {
     "type": "object",
     "properties": {
-      "key": { "type": "string" },
-      "deleted": { "type": "boolean", "description": "false when there was no such blob." }
+      "key": {
+        "type": "string"
+      },
+      "deleted": {
+        "type": "boolean",
+        "description": "false when there was no such blob."
+      }
     },
-    "required": ["key", "deleted"],
+    "required": [
+      "key",
+      "deleted"
+    ],
     "additionalProperties": false
   },
-  "errors": ["invalid_input", "unauthorized", "forbidden", "not_found", "rate_limited", "upstream_unavailable", "timeout"],
-  "retryable": ["rate_limited", "upstream_unavailable"],
-  "effects": ["storage.delete"],
-  "connections": { "azure-blob": { "provider": "azure-blob" } }
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "storage.delete"
+  ],
+  "connections": {
+    "azure-blob": {
+      "provider": "azure-blob"
+    }
+  },
+  "uses": {
+    "modules": [
+      "azure-blob/lib@1"
+    ]
+  }
 }

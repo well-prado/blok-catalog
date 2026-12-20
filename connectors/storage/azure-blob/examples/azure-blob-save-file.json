@@ -6,7 +6,7 @@
   "trigger": {
     "http": {
       "method": "POST",
-      "path": "/files",
+      "path": "/files/azure",
       "status": 201,
       "auth": { "mode": "required" },
       "rateLimit": { "limit": 20, "per": "1m", "by": "subject" },

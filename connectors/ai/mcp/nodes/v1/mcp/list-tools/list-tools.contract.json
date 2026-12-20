@@ -4,7 +4,12 @@
   "input": {
     "type": "object",
     "properties": {
-      "timeoutMs": { "type": "integer", "minimum": 1, "maximum": 600000, "description": "One budget for the whole exchange (default 60000): timeout." }
+      "timeoutMs": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 600000,
+        "description": "One budget for the whole exchange (default 60000): timeout."
+      }
     },
     "additionalProperties": false
   },
@@ -16,30 +21,83 @@
         "items": {
           "type": "object",
           "properties": {
-            "name": { "type": "string" },
-            "title": { "type": "string" },
-            "description": { "type": "string" },
-            "inputSchema": { "description": "The JSON Schema of its arguments." },
-            "outputSchema": { "description": "The JSON Schema of its structuredContent, when the server gives one." },
-            "annotations": { "description": "The server's hints: readOnlyHint, destructiveHint, idempotentHint, openWorldHint." }
+            "name": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "inputSchema": {
+              "description": "The JSON Schema of its arguments."
+            },
+            "outputSchema": {
+              "description": "The JSON Schema of its structuredContent, when the server gives one."
+            },
+            "annotations": {
+              "description": "The server's hints: readOnlyHint, destructiveHint, idempotentHint, openWorldHint."
+            }
           },
-          "required": ["name", "inputSchema"],
+          "required": [
+            "name",
+            "inputSchema"
+          ],
           "additionalProperties": false
         }
       },
       "server": {
         "type": "object",
-        "properties": { "name": { "type": "string" }, "version": { "type": "string" } },
-        "required": ["name", "version"],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "version"
+        ],
         "additionalProperties": false
       },
-      "protocolVersion": { "type": "string", "description": "The MCP version the server agreed to." }
+      "protocolVersion": {
+        "type": "string",
+        "description": "The MCP version the server agreed to."
+      }
     },
-    "required": ["tools", "server", "protocolVersion"],
+    "required": [
+      "tools",
+      "server",
+      "protocolVersion"
+    ],
     "additionalProperties": false
   },
-  "errors": ["invalid_input", "unauthorized", "forbidden", "not_found", "provider_rejected", "rate_limited", "upstream_unavailable", "timeout"],
-  "retryable": ["rate_limited", "upstream_unavailable"],
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
   "effects": [],
-  "connections": { "mcp": { "provider": "mcp" } }
+  "connections": {
+    "mcp": {
+      "provider": "mcp"
+    }
+  },
+  "uses": {
+    "modules": [
+      "mcp/lib@1"
+    ]
+  }
 }

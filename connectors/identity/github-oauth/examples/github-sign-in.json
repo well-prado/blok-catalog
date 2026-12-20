@@ -9,7 +9,7 @@
       "path": "/auth/github/start",
       "auth": { "mode": "optional" },
       "rateLimit": { "limit": 30, "per": "1m", "by": "ip" },
-      "errors": { "invalid_input": 400 }
+      "errors": { "invalid_input": 400, "random_unavailable": 503 }
     }
   },
   "steps": [

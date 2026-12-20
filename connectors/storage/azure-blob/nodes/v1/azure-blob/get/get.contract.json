@@ -5,25 +5,70 @@
   "input": {
     "type": "object",
     "properties": {
-      "key": { "type": "string", "minLength": 1, "maxLength": 1024, "description": "The blob name." }
+      "key": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1024,
+        "description": "The blob name."
+      }
     },
-    "required": ["key"],
+    "required": [
+      "key"
+    ],
     "additionalProperties": false
   },
   "output": {
     "type": "object",
     "properties": {
-      "key": { "type": "string" },
-      "contentBase64": { "type": "string", "maxLength": 6990508, "description": "The bytes as base64." },
-      "contentType": { "type": "string" },
-      "size": { "type": "integer", "description": "Bytes read." },
-      "etag": { "type": "string" }
+      "key": {
+        "type": "string"
+      },
+      "contentBase64": {
+        "type": "string",
+        "maxLength": 6990508,
+        "description": "The bytes as base64."
+      },
+      "contentType": {
+        "type": "string"
+      },
+      "size": {
+        "type": "integer",
+        "description": "Bytes read."
+      },
+      "etag": {
+        "type": "string"
+      }
     },
-    "required": ["key", "contentBase64", "size"],
+    "required": [
+      "key",
+      "contentBase64",
+      "size"
+    ],
     "additionalProperties": false
   },
-  "errors": ["invalid_input", "unauthorized", "forbidden", "not_found", "rate_limited", "upstream_unavailable", "timeout", "azure_blob_too_large"],
-  "retryable": ["rate_limited", "upstream_unavailable"],
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout",
+    "azure_blob_too_large"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
   "effects": [],
-  "connections": { "azure-blob": { "provider": "azure-blob" } }
+  "connections": {
+    "azure-blob": {
+      "provider": "azure-blob"
+    }
+  },
+  "uses": {
+    "modules": [
+      "azure-blob/lib@1"
+    ]
+  }
 }

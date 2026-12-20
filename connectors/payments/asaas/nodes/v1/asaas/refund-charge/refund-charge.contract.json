@@ -53,7 +53,9 @@
       },
       "provider": {
         "type": "string",
-        "enum": ["asaas"]
+        "enum": [
+          "asaas"
+        ]
       },
       "customer": {
         "type": "string"
@@ -157,5 +159,10 @@
     "asaas": {
       "provider": "asaas"
     }
+  },
+  "uses": {
+    "modules": [
+      "asaas/lib@1"
+    ]
   }
 }

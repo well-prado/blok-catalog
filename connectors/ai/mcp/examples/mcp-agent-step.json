@@ -38,7 +38,7 @@
     },
     {
       "name": "call",
-      "if": "${plan.stopReason == 'tool_use'}",
+      "if": "${plan.stopReason} == \"tool_use\"",
       "node": "mcp/call-tool@1",
       "inputs": { "name": "${plan.toolCalls.0.name}", "arguments": "${plan.toolCalls.0.input}" },
       "connect": { "mcp": "mcp" }

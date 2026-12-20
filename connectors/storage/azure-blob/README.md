@@ -68,7 +68,7 @@ blokctl connection add azure-blob --name azure-blob --field accountName=<account
 ## Use it
 
 `examples/azure-blob-save-file.json` is ejected as `workflows/v1/azure-blob-save-file/azure-blob-save-file.json`:
-`POST /files` for a signed-in caller stores the file under `uploads/<subject>/` and answers a one-hour link.
+`POST /files/azure` for a signed-in caller stores the file under `uploads/<subject>/` and answers a one-hour link.
 
 ## Fake and tests
 

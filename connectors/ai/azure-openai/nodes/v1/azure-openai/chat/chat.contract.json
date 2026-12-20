@@ -292,5 +292,10 @@
     "azure-openai": {
       "provider": "azure-openai"
     }
+  },
+  "uses": {
+    "modules": [
+      "azure-openai/lib@1"
+    ]
   }
 }

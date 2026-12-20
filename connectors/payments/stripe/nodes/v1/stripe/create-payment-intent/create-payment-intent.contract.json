@@ -97,5 +97,10 @@
     "stripe": {
       "provider": "stripe"
     }
+  },
+  "uses": {
+    "modules": [
+      "stripe/lib@1"
+    ]
   }
 }

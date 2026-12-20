@@ -9,7 +9,7 @@
       "path": "/auth/oidc/start",
       "auth": { "mode": "optional" },
       "rateLimit": { "limit": 30, "per": "1m", "by": "ip" },
-      "errors": { "invalid_input": 400, "rate_limited": 429, "upstream_unavailable": 503 }
+      "errors": { "invalid_input": 400, "rate_limited": 429, "upstream_unavailable": 503, "random_unavailable": 503 }
     }
   },
   "steps": [

@@ -4,30 +4,94 @@
   "input": {
     "type": "object",
     "properties": {
-      "cnpj": { "type": "string", "description": "14 characters, with or without punctuation: 19131243000197 or 19.131.243/0001-97." }
+      "cnpj": {
+        "type": "string",
+        "description": "14 characters, with or without punctuation: 19131243000197 or 19.131.243/0001-97."
+      }
     },
-    "required": ["cnpj"],
+    "required": [
+      "cnpj"
+    ],
     "additionalProperties": false
   },
   "output": {
     "type": "object",
     "properties": {
-      "cnpj": { "type": "string", "description": "14 characters, no punctuation." },
-      "legalName": { "type": "string", "description": "Razão social." },
-      "tradeName": { "type": ["string", "null"], "description": "Nome fantasia; null when the company has none." },
-      "status": { "type": ["string", "null"], "description": "Situação cadastral: ATIVA, BAIXADA, INAPTA, SUSPENSA or NULA." },
-      "statusDate": { "type": ["string", "null"], "description": "YYYY-MM-DD." },
-      "openedAt": { "type": ["string", "null"], "description": "Data de início de atividade, YYYY-MM-DD." },
-      "legalNature": { "type": ["string", "null"], "description": "Natureza jurídica, as Receita names it." },
-      "size": { "type": ["string", "null"], "description": "Porte, as Receita names it (MICRO EMPRESA, EMPRESA DE PEQUENO PORTE, DEMAIS)." },
-      "shareCapital": { "type": ["number", "null"], "description": "Capital social, in BRL." },
+      "cnpj": {
+        "type": "string",
+        "description": "14 characters, no punctuation."
+      },
+      "legalName": {
+        "type": "string",
+        "description": "Razão social."
+      },
+      "tradeName": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Nome fantasia; null when the company has none."
+      },
+      "status": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Situação cadastral: ATIVA, BAIXADA, INAPTA, SUSPENSA or NULA."
+      },
+      "statusDate": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "YYYY-MM-DD."
+      },
+      "openedAt": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Data de início de atividade, YYYY-MM-DD."
+      },
+      "legalNature": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Natureza jurídica, as Receita names it."
+      },
+      "size": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Porte, as Receita names it (MICRO EMPRESA, EMPRESA DE PEQUENO PORTE, DEMAIS)."
+      },
+      "shareCapital": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "description": "Capital social, in BRL."
+      },
       "mainActivity": {
-        "type": ["object", "null"],
+        "type": [
+          "object",
+          "null"
+        ],
         "properties": {
-          "code": { "type": "string", "description": "CNAE, 7 digits." },
-          "description": { "type": "string" }
+          "code": {
+            "type": "string",
+            "description": "CNAE, 7 digits."
+          },
+          "description": {
+            "type": "string"
+          }
         },
-        "required": ["code", "description"],
+        "required": [
+          "code",
+          "description"
+        ],
         "additionalProperties": false
       },
       "secondaryActivities": {
@@ -35,26 +99,86 @@
         "items": {
           "type": "object",
           "properties": {
-            "code": { "type": "string" },
-            "description": { "type": "string" }
+            "code": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            }
           },
-          "required": ["code", "description"],
+          "required": [
+            "code",
+            "description"
+          ],
           "additionalProperties": false
         }
       },
       "address": {
         "type": "object",
         "properties": {
-          "street": { "type": ["string", "null"], "description": "Street type and name: RUA DOUTOR LUIZ DE FREITAS MELRO." },
-          "number": { "type": ["string", "null"] },
-          "complement": { "type": ["string", "null"] },
-          "neighborhood": { "type": ["string", "null"] },
-          "city": { "type": ["string", "null"] },
-          "state": { "type": ["string", "null"], "description": "UF, two letters." },
-          "cep": { "type": ["string", "null"], "description": "8 digits." },
-          "ibgeCode": { "type": ["string", "null"], "description": "The city's IBGE code." }
+          "street": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Street type and name: RUA DOUTOR LUIZ DE FREITAS MELRO."
+          },
+          "number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "complement": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "neighborhood": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "city": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "UF, two letters."
+          },
+          "cep": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "8 digits."
+          },
+          "ibgeCode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The city's IBGE code."
+          }
         },
-        "required": ["street", "number", "complement", "neighborhood", "city", "state", "cep", "ibgeCode"],
+        "required": [
+          "street",
+          "number",
+          "complement",
+          "neighborhood",
+          "city",
+          "state",
+          "cep",
+          "ibgeCode"
+        ],
         "additionalProperties": false
       },
       "partners": {
@@ -63,20 +187,70 @@
         "items": {
           "type": "object",
           "properties": {
-            "name": { "type": "string" },
-            "role": { "type": ["string", "null"], "description": "Qualificação: Sócio-Administrador, Diretor, ..." },
-            "since": { "type": ["string", "null"], "description": "Data de entrada na sociedade, YYYY-MM-DD." }
+            "name": {
+              "type": "string"
+            },
+            "role": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Qualificação: Sócio-Administrador, Diretor, ..."
+            },
+            "since": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Data de entrada na sociedade, YYYY-MM-DD."
+            }
           },
-          "required": ["name", "role", "since"],
+          "required": [
+            "name",
+            "role",
+            "since"
+          ],
           "additionalProperties": false
         }
       }
     },
-    "required": ["cnpj", "legalName", "tradeName", "status", "statusDate", "openedAt", "legalNature", "size", "shareCapital", "mainActivity", "secondaryActivities", "address", "partners"],
+    "required": [
+      "cnpj",
+      "legalName",
+      "tradeName",
+      "status",
+      "statusDate",
+      "openedAt",
+      "legalNature",
+      "size",
+      "shareCapital",
+      "mainActivity",
+      "secondaryActivities",
+      "address",
+      "partners"
+    ],
     "additionalProperties": false
   },
-  "errors": ["invalid_input", "not_found", "rate_limited", "upstream_unavailable"],
-  "retryable": ["rate_limited", "upstream_unavailable"],
+  "errors": [
+    "invalid_input",
+    "not_found",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
   "effects": [],
-  "connections": { "brasilapi": { "provider": "brasilapi", "optional": true } }
+  "connections": {
+    "brasilapi": {
+      "provider": "brasilapi",
+      "optional": true
+    }
+  },
+  "uses": {
+    "modules": [
+      "brasilapi/lib@1"
+    ]
+  }
 }
