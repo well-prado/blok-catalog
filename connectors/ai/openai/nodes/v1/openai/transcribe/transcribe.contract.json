@@ -1,0 +1,129 @@
+{
+  "id": "openai/transcribe@1",
+  "implements": "audio/transcribe@1",
+  "description": "Transcribes recorded audio to text with OpenAI (POST {apiBase}/audio/transcriptions, multipart): a WhatsApp voice note, a call, a meeting. Give the audio as contentBase64 (at most 5 MB) with its contentType (audio/ogg, audio/mpeg, audio/wav, audio/webm, audio/mp4, audio/flac) or a filename with its extension. model defaults to gpt-transcribe; whisper-1 answers segments, gpt-4o-transcribe-diarize answers segments with a speaker. Answers the transcript, and the segments, language and duration when the model gives them. The key comes from the openai connection (apiKey; optional apiBase and organization). Errors are the common codes; rate_limited and upstream_unavailable are retryable. Changes nothing: a retry only costs another transcription.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "contentBase64": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 6990508,
+        "description": "The audio bytes in base64, at most 5 MB decoded."
+      },
+      "contentType": {
+        "type": "string",
+        "pattern": "^(audio|video)/[A-Za-z0-9.+-]+(;.*)?$",
+        "description": "The audio's media type, e.g. audio/ogg (WhatsApp voice notes). It names the file's extension, which OpenAI reads the format from; default audio/mpeg."
+      },
+      "filename": {
+        "type": "string",
+        "pattern": "^[^/\\\\]{1,200}\\.[A-Za-z0-9]{2,5}$",
+        "description": "The file name sent, with its extension (note.ogg); default audio.<extension of contentType>."
+      },
+      "model": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "default": "gpt-transcribe",
+        "description": "gpt-transcribe, gpt-4o-transcribe, gpt-4o-mini-transcribe, gpt-4o-transcribe-diarize or whisper-1."
+      },
+      "language": {
+        "type": "string",
+        "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
+        "description": "The spoken language (pt, en, pt-BR: only the language part is sent). Absent: detected."
+      },
+      "prompt": {
+        "type": "string",
+        "maxLength": 4000,
+        "description": "Words to expect, or the previous segment's text, in the audio's language. Not taken by the diarize model."
+      },
+      "temperature": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      }
+    },
+    "required": [
+      "contentBase64"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "description": "The whole transcript (empty when nothing was said)."
+      },
+      "segments": {
+        "type": "array",
+        "description": "When the model gives them (whisper-1, the diarize models).",
+        "items": {
+          "type": "object",
+          "properties": {
+            "start": {
+              "type": "number"
+            },
+            "end": {
+              "type": "number"
+            },
+            "text": {
+              "type": "string"
+            },
+            "speaker": {
+              "type": "string",
+              "description": "The diarize model's speaker label (A, B, ...)."
+            }
+          },
+          "required": [
+            "start",
+            "end",
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "language": {
+        "type": "string",
+        "description": "The language detected, when the model says it."
+      },
+      "durationSeconds": {
+        "type": "number",
+        "description": "The audio's length, when the model says it."
+      }
+    },
+    "required": [
+      "text"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "network"
+  ],
+  "connections": {
+    "openai": {
+      "provider": "openai"
+    }
+  },
+  "uses": {
+    "modules": [
+      "openai/lib@1"
+    ]
+  }
+}

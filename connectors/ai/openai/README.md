@@ -1,12 +1,16 @@
 # openai
 
-Chat completions (with JSON-schema structured output) and embeddings on OpenAI, over plain `fetch`. Through
-`apiBase` the same nodes call any OpenAI-compatible provider.
+Chat completions (with JSON-schema structured output), embeddings, speech to text, text to speech, image generation
+and moderation on OpenAI, over plain `fetch`. Through `apiBase` the same nodes call any OpenAI-compatible provider.
 
 | Node | What it does | Implements | Effects |
 |---|---|---|---|
 | `openai/chat@1` | `POST /chat/completions`: `{model, system?, messages, temperature?, maxTokens?, jsonSchema? \| schema?}` → `{text, json?, refusal?, finishReason, stopReason, usage: {inputTokens, outputTokens, input, output}}` | `llm/chat@1` | `network` |
 | `openai/embed@1` | `POST /embeddings`: `{model, input: text \| [texts] \| inputs: [texts], dimensions?}` → `{vectors (input order), usage: {inputTokens, input}}` | `llm/embed@1` | `network` |
+| `openai/transcribe@1` | `POST /audio/transcriptions` (multipart): `{contentBase64 (≤ 5 MB), contentType?, filename?, model? (gpt-transcribe), language?, prompt?, temperature?}` → `{text, segments?: [{start, end, text, speaker?}], language?, durationSeconds?}` | `audio/transcribe@1` | `network` |
+| `openai/speak@1` | `POST /audio/speech`: `{text (≤ 4096), voice, model? (gpt-4o-mini-tts), format? (mp3), instructions?, speed?}` → `{contentBase64 (≤ 5 MB), contentType, characters}` | `speech/synthesize@1` | `network` |
+| `openai/generate-image@1` | `POST /images/generations`: `{prompt, model? (gpt-image-2), size?, quality?, n? (1-4), format? (png), background?, compression?}` → `{images: [{contentBase64, contentType, revisedPrompt?}] (≤ 5 MB together), usage?: {inputTokens, outputTokens, totalTokens}}` | | `network` |
+| `openai/moderate@1` | `POST /moderations`: `{text? and/or imageBase64?, imageContentType?, model? (omni-moderation-latest)}` → `{flagged, categories: [flagged names], scores: {harassment, …, violenceGraphic}}` | | `network` |
 
 ```json
 {
@@ -31,21 +35,79 @@ Chat completions (with JSON-schema structured output) and embeddings on OpenAI, 
 }
 ```
 
-The app always names `model`; there is no default. `maxTokens` is sent as `max_completion_tokens`. With `jsonSchema`
+```json
+{
+  "name": "transcribe",
+  "node": "openai/transcribe@1",
+  "inputs": { "contentBase64": "${request.body.audioBase64}", "contentType": "audio/ogg", "language": "pt" },
+  "connect": { "openai": "openai" }
+}
+```
+
+```json
+{
+  "name": "reply",
+  "node": "openai/speak@1",
+  "inputs": { "text": "${answer.text}", "voice": "marin", "format": "opus", "instructions": "Warm and calm." },
+  "connect": { "openai": "openai" }
+}
+```
+
+```json
+{
+  "name": "draw",
+  "node": "openai/generate-image@1",
+  "inputs": { "prompt": "${request.body.prompt}", "size": "1024x1024", "quality": "low", "format": "jpeg" },
+  "connect": { "openai": "openai" }
+}
+```
+
+```json
+{
+  "name": "check",
+  "node": "openai/moderate@1",
+  "inputs": { "text": "${request.body.comment}" },
+  "connect": { "openai": "openai" }
+}
+```
+
+For chat and embed the app always names `model`; there is no default. `maxTokens` is sent as `max_completion_tokens`. With `jsonSchema`
 the call asks for strict structured output (`response_format: json_schema`, `strict: true`), so the schema must keep
 OpenAI's strict subset: every property in `required`, `additionalProperties: false`. `json` is the reply parsed, present
 when the reply is whole JSON.
+
+Media nodes:
+
+- `transcribe` sends the audio as a file named after its `contentType` (`audio/ogg` → `audio.ogg`; OpenAI reads the
+  format from the extension), or as `filename`. `gpt-transcribe` (the default) and the `gpt-4o-*-transcribe` models
+  answer the text (and the language, for `gpt-transcribe`); `whisper-1` answers `segments`, `language` and
+  `durationSeconds` (asked as `verbose_json`); `gpt-4o-transcribe-diarize` answers segments with a `speaker` (A, B…).
+  `language` `pt-BR` is sent as `pt`. Audio is taken as `contentBase64` only, not a `url` (OpenAI does not fetch one).
+- `speak` answers `opus` as `audio/ogg` (a WhatsApp voice note). A voice id starting with `voice_` is sent as a custom
+  voice. Audio over 5 MB is refused (`invalid_input`) as soon as it passes 5 MB.
+- `generate-image` answers base64 (GPT image models never answer a URL; a `dall-e-*` model is asked for `b64_json`).
+  The images together are at most 5 MB, the catalog's cap on a file: more is `invalid_input` (ask for `jpeg` or `webp`,
+  a lower `compression`, a smaller `size` or fewer images). A prompt OpenAI's safety system refuses is `invalid_input`
+  with its words (`moderation_blocked`).
+- `moderate` names categories in camelCase so a workflow reads them (`${check.scores.selfHarmIntent}`):
+  `harassment`, `harassmentThreatening`, `hate`, `hateThreatening`, `illicit`, `illicitViolent`, `selfHarm`,
+  `selfHarmInstructions`, `selfHarmIntent`, `sexual`, `sexualMinors`, `violence`, `violenceGraphic`. `scores` holds the
+  ones the model gave; several results are merged (the highest score, flagged if any is).
+
+OpenAI shuts down `whisper-1` and the `gpt-4o-*-transcribe` models on 2027-02-26, and `tts-1`, `tts-1-hd` and
+`gpt-4o-mini-tts` on 2027-01-06 (its replacement is the Realtime API, which `speak` does not call): until a successor
+is on `/audio/speech`, `speak` works only on OpenAI-compatible providers through `apiBase` after that date.
 
 Answers, not errors: a reply cut by `maxTokens` comes back with `finishReason: "length"` (and no `json`); a model that
 declines comes back with `refusal` set and `text` empty.
 
 ## Errors
 
-The common codes of the catalog standard (`STANDARD.md`), the same for both nodes:
+The common codes of the catalog standard (`STANDARD.md`), the same for every node:
 
 | Code | When | Retryable |
 |---|---|---|
-| `invalid_input` | 400 and other 4xx: a bad request, a content policy refusal of the request, an empty list; or neither `input` nor `inputs` (embed) | no |
+| `invalid_input` | 400 and other 4xx: a bad request, a content policy refusal of the request, an empty list; or, before any request, neither `input` nor `inputs` (embed), audio or an image that is not base64 or over 5 MB, a bad voice, format, size or `n`, neither text nor image (moderate); or an answer over 5 MB (speak, generate-image) | no |
 | `unauthorized` | 401: a wrong key (the message never carries the key, not even OpenAI's masked echo), or no `apiKey` on the connection | no |
 | `forbidden` | 403: the key may not use this model or region | no |
 | `not_found` | 404: an unknown model | no |
@@ -53,7 +115,7 @@ The common codes of the catalog standard (`STANDARD.md`), the same for both node
 | `quota_exceeded` | a 429 for an exhausted quota, credit or spend limit, since waiting does not help | no |
 | `rate_limited` | a 429 rate limit; the message carries OpenAI's `retry-after` | yes |
 | `upstream_unavailable` | 503 overloaded, 408, any 5xx, a dropped connection, nothing listening | yes |
-| `timeout` | no answer in time (300 s for chat, 120 s for embed) | no |
+| `timeout` | no answer in time (300 s for chat, transcribe and generate-image, 120 s for embed and speak, 60 s for moderate) | no |
 
 Each thrown error also carries `retryable: true | false`, as the contract's `retryable` says.
 
@@ -64,6 +126,12 @@ Each thrown error also carries `retryable: true | false`, as the contract's `ret
   `output`. It does not take the interface's `tools` yet.
 - `openai/embed@1` implements `llm/embed@1`: it takes `inputs` (a list) beside `input`, and `dimensions`, and `usage`
   also answers `input`.
+
+- `openai/transcribe@1` implements `audio/transcribe@1`: it takes `contentBase64`, `contentType` and `language`, not
+  `url`; it also takes `filename`, `model`, `prompt`, `temperature`, and segments may carry a `speaker`, and it
+  answers `language` and `durationSeconds` when the model says them.
+- `openai/speak@1` implements `speech/synthesize@1`: it also takes `format`, `instructions` and `speed` and answers
+  `characters`, as `elevenlabs/speak@1` does.
 
 ## Connection
 
@@ -80,7 +148,8 @@ blokctl connection add openai --name openai --field apiKey=<key>
 
 ## Calling twice
 
-A call changes nothing outside itself, so a restarted step asks again: it costs tokens, never a duplicate effect.
+A call changes nothing outside itself, so a restarted step asks again: it costs tokens (or another transcription,
+synthesis or set of images), never a duplicate effect.
 No idempotency key is sent.
 
 ## Use it
@@ -88,13 +157,19 @@ No idempotency key is sent.
 The nodes share `nodes/v1/openai/lib/client.ts`: eject `nodes/v1/openai/` whole.
 `examples/openai-ask.json` is ejected as `workflows/v1/openai-ask/openai-ask.json`: `POST /ai/openai/ask` for a
 signed-in caller, rate limited, every error code given a status. Change its `model` to one your account serves.
+`examples/openai-transcribe.json` (`POST /ai/openai/transcribe`, `{audioBase64}` of an ogg voice note) and
+`examples/openai-moderate.json` (`POST /ai/openai/moderate`, `{text}` → `{flagged, categories}`) work the same way.
 
 ## Fake and tests
 
-`fake/server.ts` is Chat Completions and Embeddings on `kit/fake-http.ts`: a wrong key answers 401, model
+`fake/server.ts` is Chat Completions, Embeddings, Audio (transcriptions and speech), Image generations and Moderations
+on `kit/fake-http.ts`: a wrong key answers 401, model
 `no-such-model` answers 404, model `fake-busy` answers 429 with `retry-after: 7`; replies echo the last message (or a
-value fitting the `json_schema`), and `max_completion_tokens` cuts them. A test scripts 503, 500, quota errors,
-refusals and dropped connections.
+value fitting the `json_schema`), and `max_completion_tokens` cuts them. Transcriptions answer `json`, `verbose_json` or `diarized_json` as asked and refuse an
+unknown file extension; speech answers text standing for the audio (`FAKE-<format>-<voice>:<text>`) and refuses an
+unknown voice; images answer `n` base64 images, and refuse `REFUSED_PROMPT` as `moderation_blocked`; moderation flags
+`HARMFUL`. A test scripts 503, 500, quota errors, refusals and dropped connections; `tests/client.test.ts` checks the
+timeout path the nodes share.
 
 ```bash
 bun test             # from this folder, against the fake
@@ -102,6 +177,11 @@ bun run fake         # the fake alone: prints its URL and key
 ```
 
 ## Changelog
+
+- 0.3.0 (Plane CAT-19): media nodes. `openai/transcribe@1` (implements `audio/transcribe@1`), `openai/speak@1`
+  (implements `speech/synthesize@1`), `openai/generate-image@1` and `openai/moderate@1`. `lib/client.ts` also sends
+  multipart and reads binary answers, each capped at 5 MB. `chat` and `embed` import `../lib/client.ts` with its
+  extension: without it an app's Node.js worker could not load them (`ERR_MODULE_NOT_FOUND`).
 
 - 0.2.0: the catalog standard v1. Errors are the common codes (`openai_refused` became `invalid_input`,
   `unauthorized`, `forbidden`, `not_found`, `conflict` or `quota_exceeded`; `openai_rate_limited` became

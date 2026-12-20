@@ -1,0 +1,57 @@
+{
+  "node": "openai/transcribe@1",
+  "connections": {
+    "openai": {
+      "apiKey": "fake-openai-key",
+      "apiBase": "http://127.0.0.1:9/v1"
+    }
+  },
+  "cases": [
+    {
+      "name": "not base64: invalid_input, nothing sent",
+      "input": {
+        "contentBase64": "not base64!",
+        "contentType": "audio/ogg"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "a contentType that is not audio: invalid_input, nothing sent",
+      "input": {
+        "contentBase64": "T2dnUw==",
+        "contentType": "text/plain"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "no apiKey on the connection: unauthorized",
+      "input": {
+        "contentBase64": "T2dnUw==",
+        "contentType": "audio/ogg"
+      },
+      "connections": {
+        "openai": {
+          "apiBase": "http://127.0.0.1:9/v1"
+        }
+      },
+      "expect": {
+        "error": "unauthorized"
+      }
+    },
+    {
+      "name": "the API is down: upstream_unavailable",
+      "input": {
+        "contentBase64": "T2dnUw==",
+        "contentType": "audio/ogg",
+        "language": "pt-BR"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}
