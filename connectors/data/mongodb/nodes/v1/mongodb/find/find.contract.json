@@ -1,6 +1,6 @@
 {
   "id": "mongodb/find@1",
-  "description": "Finds documents in a MongoDB collection (find with filter, projection, sort and limit). The filter, projection and sort are MongoDB Extended JSON ({\"$oid\": hex} for an ObjectId, {\"$date\": ISO} for a date); the documents come back in relaxed Extended JSON. The connection string comes from the mongodb connection (fields uri and database).",
+  "description": "Finds documents in a MongoDB collection (find with filter, projection, sort and limit). The filter, projection and sort are MongoDB Extended JSON ({\"$oid\": hex} for an ObjectId, {\"$date\": ISO} for a date); the documents come back in relaxed Extended JSON. The connection string comes from the mongodb connection (fields uri and database). A refused query or document fails with invalid_input, a wrong password with unauthorized, a user without the right with forbidden, no server in time with upstream_unavailable.",
   "input": {
     "type": "object",
     "properties": {
@@ -24,8 +24,8 @@
     "required": ["docs"],
     "additionalProperties": false
   },
-  "errors": ["mongodb_refused", "mongodb_unreachable"],
-  "retryable": ["mongodb_unreachable"],
+  "errors": ["invalid_input", "unauthorized", "forbidden", "upstream_unavailable"],
+  "retryable": ["upstream_unavailable"],
   "effects": [],
   "connections": { "mongodb": { "provider": "mongodb" } }
 }

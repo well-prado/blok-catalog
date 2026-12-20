@@ -272,23 +272,23 @@ Creates a deal, optionally associated with a contact (POST /crm/v3/objects/deals
 
 - Input: `contactId` string, `properties` object (required)
 - Output: `createdAt` string, `id` string, `status` string (required)
-- Errors: `hubspot_unauthorized`, `hubspot_refused`, `hubspot_not_found`, `hubspot_rate_limited`, `hubspot_unreachable`
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
 - Effects: `hubspot.write`
 - Connections: `hubspot`
 - Add: `blokctl node add hubspot/create-deal@1`
-- Version: 0.1.0 (connector hubspot)
+- Version: 0.2.0 (connector hubspot)
 
 ## hubspot/get-contact@1
 
-Reads one contact by its id or by email (GET /crm/v3/objects/contacts/{id}, idProperty email). An unknown contact is hubspot_not_found. Reads only.
+Reads one contact by its id or by email (GET /crm/v3/objects/contacts/{id}, idProperty email). An unknown contact is not_found. Reads only.
 
 - Input: `email` string, `id` string, `properties` array
 - Output: `archived` boolean, `createdAt` string, `id` string (required), `properties` any (required), `updatedAt` string
-- Errors: `hubspot_unauthorized`, `hubspot_refused`, `hubspot_not_found`, `hubspot_rate_limited`, `hubspot_unreachable`
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
 - Effects: none
 - Connections: `hubspot`
 - Add: `blokctl node add hubspot/get-contact@1`
-- Version: 0.1.0 (connector hubspot)
+- Version: 0.2.0 (connector hubspot)
 
 ## hubspot/upsert-contact@1
 
@@ -296,23 +296,23 @@ Creates or updates the contact with this email (POST /crm/v3/objects/contacts/ba
 
 - Input: `email` string (required), `properties` object
 - Output: `email` string (required), `id` string (required), `status` string (required)
-- Errors: `hubspot_unauthorized`, `hubspot_refused`, `hubspot_not_found`, `hubspot_rate_limited`, `hubspot_unreachable`
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
 - Effects: `hubspot.write`
 - Connections: `hubspot`
 - Add: `blokctl node add hubspot/upsert-contact@1`
-- Version: 0.1.0 (connector hubspot)
+- Version: 0.2.0 (connector hubspot)
 
 ## firebase/fcm-send@1
 
-Sends a push notification through Firebase Cloud Messaging (HTTP v1 messages:send) to one device token or to a topic. FCM takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent. A token FCM no longer knows fails with firebase_not_found (UNREGISTERED): delete it. The project and OAuth access token come from the firebase connection (fields projectId, accessToken; optional apiBase).
+Sends a push notification through Firebase Cloud Messaging (HTTP v1 messages:send) to one device token, a topic, or a list of tokens (one request each). FCM takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent. With token, a token FCM no longer knows fails with not_found (UNREGISTERED): delete it; with tokens, each token FCM refuses is in failed with its reason, and any other failure stops the batch. The project and OAuth access token come from the firebase connection (fields projectId, accessToken; optional apiBase).
 
-- Input: `data` object, `notification` object, `token` string, `topic` string
-- Output: `messageId` string, `status` string (required)
-- Errors: `firebase_not_found`, `firebase_refused`, `firebase_rate_limited`, `firebase_unreachable`
+- Input: `badge` integer, `body` string, `data` object, `notification` object, `title` string, `token` string, `tokens` array, `topic` string
+- Output: `failed` array (required), `messageId` string, `sent` integer (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
 - Effects: `firebase.fcm.send`
 - Connections: `firebase`
 - Add: `blokctl node add firebase/fcm-send@1`
-- Version: 0.1.0 (connector firebase)
+- Version: 0.2.0 (connector firebase)
 
 ## firebase/firestore-get@1
 
@@ -320,11 +320,11 @@ Reads one Cloud Firestore document by its path (REST v1 documents.get on the (de
 
 - Input: `path` string (required)
 - Output: `createTime` string (required), `data` any (required), `path` string (required), `updateTime` string (required)
-- Errors: `firebase_not_found`, `firebase_refused`, `firebase_rate_limited`, `firebase_unreachable`
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
 - Effects: none
 - Connections: `firebase`
 - Add: `blokctl node add firebase/firestore-get@1`
-- Version: 0.1.0 (connector firebase)
+- Version: 0.2.0 (connector firebase)
 
 ## firebase/firestore-set@1
 
@@ -332,83 +332,83 @@ Writes one Cloud Firestore document by its path (REST v1 documents.patch on the 
 
 - Input: `data` object (required), `merge` boolean, `path` string (required)
 - Output: `createTime` string (required), `path` string (required), `updateTime` string (required)
-- Errors: `firebase_refused`, `firebase_rate_limited`, `firebase_unreachable`
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
 - Effects: `firebase.firestore.write`
 - Connections: `firebase`
 - Add: `blokctl node add firebase/firestore-set@1`
-- Version: 0.1.0 (connector firebase)
+- Version: 0.2.0 (connector firebase)
 
 ## mongodb/find@1
 
-Finds documents in a MongoDB collection (find with filter, projection, sort and limit). The filter, projection and sort are MongoDB Extended JSON ({"$oid": hex} for an ObjectId, {"$date": ISO} for a date); the documents come back in relaxed Extended JSON. The connection string comes from the mongodb connection (fields uri and database).
+Finds documents in a MongoDB collection (find with filter, projection, sort and limit). The filter, projection and sort are MongoDB Extended JSON ({"$oid": hex} for an ObjectId, {"$date": ISO} for a date); the documents come back in relaxed Extended JSON. The connection string comes from the mongodb connection (fields uri and database). A refused query or document fails with invalid_input, a wrong password with unauthorized, a user without the right with forbidden, no server in time with upstream_unavailable.
 
 - Input: `collection` string (required), `filter` object, `limit` integer, `projection` object, `sort` object
 - Output: `docs` array (required)
-- Errors: `mongodb_refused`, `mongodb_unreachable`
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `upstream_unavailable`
 - Effects: none
 - Connections: `mongodb`
 - Add: `blokctl node add mongodb/find@1`
-- Version: 0.1.0 (connector mongodb)
+- Version: 0.2.0 (connector mongodb)
 
 ## mongodb/insert-one@1
 
-Inserts one document into a MongoDB collection (insertOne). The document is MongoDB Extended JSON. With idempotent true and no _id, the step key is the _id, so a replayed step inserts nothing twice and answers inserted again. Otherwise a step that has started before (a crash or timeout after it began) inserts nothing and answers status maybe_inserted. The connection string comes from the mongodb connection (fields uri and database).
+Inserts one document into a MongoDB collection (insertOne). The document is MongoDB Extended JSON. With idempotent true and no _id, the step key is the _id, so a replayed step inserts nothing twice and answers inserted again. Otherwise a step that has started before (a crash or timeout after it began) inserts nothing and answers status maybe_inserted. The connection string comes from the mongodb connection (fields uri and database). A duplicate unique key fails with conflict; a refused query or document fails with invalid_input, a wrong password with unauthorized, a user without the right with forbidden, no server in time with upstream_unavailable.
 
 - Input: `collection` string (required), `document` object (required), `idempotent` boolean
 - Output: `insertedId` any, `status` string (required)
-- Errors: `mongodb_duplicate_key`, `mongodb_refused`, `mongodb_unreachable`
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `conflict`, `upstream_unavailable`
 - Effects: `mongodb.write`
 - Connections: `mongodb`
 - Add: `blokctl node add mongodb/insert-one@1`
-- Version: 0.1.0 (connector mongodb)
+- Version: 0.2.0 (connector mongodb)
 
 ## mongodb/update-one@1
 
-Updates the first document a filter matches in a MongoDB collection (updateOne), or inserts one with upsert. The filter and update are MongoDB Extended JSON; the update uses operators ($set, $inc, ...). MongoDB takes no idempotency key: a step that has started before (a crash or timeout after it began) changes nothing and answers status maybe_applied. The connection string comes from the mongodb connection (fields uri and database).
+Updates the first document a filter matches in a MongoDB collection (updateOne), or inserts one with upsert. The filter and update are MongoDB Extended JSON; the update uses operators ($set, $inc, ...). MongoDB takes no idempotency key: a step that has started before (a crash or timeout after it began) changes nothing and answers status maybe_applied. The connection string comes from the mongodb connection (fields uri and database). A duplicate unique key fails with conflict; a refused query or document fails with invalid_input, a wrong password with unauthorized, a user without the right with forbidden, no server in time with upstream_unavailable.
 
 - Input: `collection` string (required), `filter` object (required), `update` object (required), `upsert` boolean
 - Output: `matched` integer, `modified` integer, `status` string (required), `upsertedId` any
-- Errors: `mongodb_duplicate_key`, `mongodb_refused`, `mongodb_unreachable`
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `conflict`, `upstream_unavailable`
 - Effects: `mongodb.write`
 - Connections: `mongodb`
 - Add: `blokctl node add mongodb/update-one@1`
-- Version: 0.1.0 (connector mongodb)
+- Version: 0.2.0 (connector mongodb)
 
 ## redis/get@1
 
-Reads a string key from Redis (GET). A missing key answers value null. The URL comes from the redis connection (field url).
+Reads a string key from Redis (GET). A missing key answers found false and value null. The URL comes from the redis connection (field url). A key holding another type (a list) fails with conflict; a wrong password with unauthorized; a server that does not answer, or answers LOADING/BUSY, with upstream_unavailable.
 
 - Input: `key` string (required)
-- Output: `value` ["string","null"] (required)
-- Errors: `redis_refused`, `redis_unreachable`
+- Output: `found` boolean (required), `value` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `conflict`, `upstream_unavailable`
 - Effects: none
 - Connections: `redis`
 - Add: `blokctl node add redis/get@1`
-- Version: 0.1.0 (connector redis)
+- Version: 0.2.0 (connector redis)
 
 ## redis/incr@1
 
-Adds 1 to an integer key in Redis (INCR; a missing key starts at 0) and answers the new value. With ttlSeconds the key expires that many seconds after it was created (a rate-limit window); later increments keep that expiry. Redis takes no idempotency key: a step that has started before (a crash or timeout after it began) adds nothing and answers status maybe_incremented. The URL comes from the redis connection (field url).
+Adds by (default 1) to an integer key in Redis (INCRBY; a missing key starts at 0) and answers the new value. With ttlSeconds the key expires that many seconds after it was created (a rate-limit window); later increments keep that expiry. Redis takes no idempotency key: a step that has started before (a crash or timeout after it began) adds nothing and answers status maybe_incremented with the counter's current value. A key that is not an integer fails with conflict. The URL comes from the redis connection (field url).
 
-- Input: `key` string (required), `ttlSeconds` integer
-- Output: `status` string (required), `value` integer
-- Errors: `redis_refused`, `redis_unreachable`
+- Input: `by` integer, `key` string (required), `ttlSeconds` integer
+- Output: `status` string (required), `value` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `conflict`, `upstream_unavailable`
 - Effects: `redis.write`
 - Connections: `redis`
 - Add: `blokctl node add redis/incr@1`
-- Version: 0.1.0 (connector redis)
+- Version: 0.2.0 (connector redis)
 
 ## redis/set@1
 
-Sets a string key in Redis (SET), with an optional expiry (EX) and only when absent (NX). A plain set is safe to repeat and runs on every start of its step; with onlyIfAbsent a step that has started before (a crash or timeout after it began) sets nothing and answers status maybe_set, since its earlier start may hold the key. The URL comes from the redis connection (field url).
+Sets a string key in Redis (SET), with an optional expiry (EX) and only when absent (NX). A plain set is safe to repeat and runs on every start of its step; with onlyIfAbsent a step that has started before (a crash or timeout after it began) sets nothing and answers status maybe_set, since its earlier start may hold the key. ok is true only when this call set the key. The URL comes from the redis connection (field url).
 
 - Input: `key` string (required), `onlyIfAbsent` boolean, `ttlSeconds` integer, `value` string (required)
-- Output: `status` string (required)
-- Errors: `redis_refused`, `redis_unreachable`
+- Output: `ok` boolean (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `upstream_unavailable`
 - Effects: `redis.write`
 - Connections: `redis`
 - Add: `blokctl node add redis/set@1`
-- Version: 0.1.0 (connector redis)
+- Version: 0.2.0 (connector redis)
 
 ## supabase/insert@1
 
@@ -416,11 +416,11 @@ Inserts rows into a Supabase table through PostgREST (POST /rest/v1/<table>), in
 
 - Input: `returning` boolean, `rows` array (required), `table` string (required)
 - Output: `count` integer, `rows` array, `status` string (required)
-- Errors: `supabase_not_found`, `supabase_refused`, `supabase_rate_limited`, `supabase_unreachable`
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
 - Effects: `supabase.write`
 - Connections: `supabase`
 - Add: `blokctl node add supabase/insert@1`
-- Version: 0.1.0 (connector supabase)
+- Version: 0.2.0 (connector supabase)
 
 ## supabase/select@1
 
@@ -428,11 +428,11 @@ Reads rows from a Supabase table through PostgREST (GET /rest/v1/<table>). Filte
 
 - Input: `filters` array, `limit` integer, `order` string, `select` string, `table` string (required)
 - Output: `rows` array (required)
-- Errors: `supabase_not_found`, `supabase_refused`, `supabase_rate_limited`, `supabase_unreachable`
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
 - Effects: none
 - Connections: `supabase`
 - Add: `blokctl node add supabase/select@1`
-- Version: 0.1.0 (connector supabase)
+- Version: 0.2.0 (connector supabase)
 
 ## supabase/storage-upload@1
 
@@ -440,11 +440,11 @@ Uploads a file to Supabase Storage (POST /storage/v1/object/<bucket>/<path>) fro
 
 - Input: `bucket` string (required), `content` string (required), `contentType` string, `encoding` string, `path` string (required), `upsert` boolean
 - Output: `bucket` string (required), `id` string, `path` string (required), `status` string (required)
-- Errors: `supabase_not_found`, `supabase_refused`, `supabase_rate_limited`, `supabase_unreachable`
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
 - Effects: `supabase.storage.write`
 - Connections: `supabase`
 - Add: `blokctl node add supabase/storage-upload@1`
-- Version: 0.1.0 (connector supabase)
+- Version: 0.2.0 (connector supabase)
 
 ## supabase/upsert@1
 
@@ -452,11 +452,11 @@ Inserts rows into a Supabase table or updates the ones whose conflict columns ma
 
 - Input: `onConflict` string, `returning` boolean, `rows` array (required), `table` string (required)
 - Output: `count` integer (required), `rows` array
-- Errors: `supabase_not_found`, `supabase_refused`, `supabase_rate_limited`, `supabase_unreachable`
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
 - Effects: `supabase.write`
 - Connections: `supabase`
 - Add: `blokctl node add supabase/upsert@1`
-- Version: 0.1.0 (connector supabase)
+- Version: 0.2.0 (connector supabase)
 
 ## github/add-comment@1
 
@@ -464,11 +464,11 @@ Comments on an issue or pull request (POST /repos/{owner}/{repo}/issues/{number}
 
 - Input: `body` string (required), `number` integer (required), `owner` string (required), `repo` string (required)
 - Output: `commentId` integer, `status` string (required), `url` string
-- Errors: `github_unauthorized`, `github_refused`, `github_not_found`, `github_rate_limited`, `github_unreachable`
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
 - Effects: `github.write`
 - Connections: `github`
 - Add: `blokctl node add github/add-comment@1`
-- Version: 0.1.0 (connector github)
+- Version: 0.2.0 (connector github)
 
 ## github/create-issue@1
 
@@ -476,11 +476,11 @@ Opens an issue in a repository (POST /repos/{owner}/{repo}/issues). The token co
 
 - Input: `assignees` array, `body` string, `labels` array, `owner` string (required), `repo` string (required), `title` string (required)
 - Output: `id` integer, `number` integer, `status` string (required), `url` string
-- Errors: `github_unauthorized`, `github_refused`, `github_not_found`, `github_rate_limited`, `github_unreachable`
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
 - Effects: `github.write`
 - Connections: `github`
 - Add: `blokctl node add github/create-issue@1`
-- Version: 0.1.0 (connector github)
+- Version: 0.2.0 (connector github)
 
 ## github/dispatch-workflow@1
 
@@ -488,23 +488,23 @@ Starts a GitHub Actions workflow that has a workflow_dispatch trigger (POST /rep
 
 - Input: `inputs` object, `owner` string (required), `ref` string (required), `repo` string (required), `workflow` string (required)
 - Output: `ref` string (required), `status` string (required), `workflow` string (required)
-- Errors: `github_unauthorized`, `github_refused`, `github_not_found`, `github_rate_limited`, `github_unreachable`
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
 - Effects: `github.dispatch`
 - Connections: `github`
 - Add: `blokctl node add github/dispatch-workflow@1`
-- Version: 0.1.0 (connector github)
+- Version: 0.2.0 (connector github)
 
 ## github/verify-webhook@1
 
-Checks a GitHub webhook delivery's X-Hub-Signature-256 (HMAC-SHA256 of the raw body under the webhook secret, compared in constant time) against the github connection's webhookSecret field. Throws github_bad_signature when it does not match. It needs the raw body as sent: on an http trigger, whose workflow sees the parsed body, use the trigger's own signature check instead.
+Checks a GitHub webhook delivery's X-Hub-Signature-256 (HMAC-SHA256 of the raw body under the webhook secret, compared in constant time) against the github connection's webhookSecret field. Throws invalid_signature when it does not match. It needs the raw body as sent: on an http trigger, whose workflow sees the parsed body, use the trigger's own signature check instead.
 
 - Input: `payload` string (required), `signature` string (required)
 - Output: `verified` boolean (required)
-- Errors: `github_bad_signature`
+- Errors: `invalid_signature`
 - Effects: none
 - Connections: `github`
 - Add: `blokctl node add github/verify-webhook@1`
-- Version: 0.1.0 (connector github)
+- Version: 0.2.0 (connector github)
 
 ## asaas/create-charge@1
 
@@ -620,11 +620,11 @@ Creates up to 10 records in one call (POST /v0/{baseId}/{table}). Airtable takes
 
 - Input: `baseId` string (required), `records` array (required), `table` string (required), `typecast` boolean
 - Output: `records` array, `status` string (required)
-- Errors: `airtable_unauthorized`, `airtable_refused`, `airtable_not_found`, `airtable_rate_limited`, `airtable_unreachable`
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
 - Effects: `airtable.write`
 - Connections: `airtable`
 - Add: `blokctl node add airtable/create-records@1`
-- Version: 0.1.0 (connector airtable)
+- Version: 0.2.0 (connector airtable)
 
 ## airtable/list-records@1
 
@@ -632,11 +632,11 @@ Lists one page of a table's records (GET /v0/{baseId}/{table}), optionally throu
 
 - Input: `baseId` string (required), `filterByFormula` string, `offset` string, `pageSize` integer, `table` string (required), `view` string
 - Output: `offset` ["string","null"] (required), `records` array (required)
-- Errors: `airtable_unauthorized`, `airtable_refused`, `airtable_not_found`, `airtable_rate_limited`, `airtable_unreachable`
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
 - Effects: none
 - Connections: `airtable`
 - Add: `blokctl node add airtable/list-records@1`
-- Version: 0.1.0 (connector airtable)
+- Version: 0.2.0 (connector airtable)
 
 ## airtable/update-records@1
 
@@ -644,35 +644,35 @@ Updates up to 10 records in one call (PATCH /v0/{baseId}/{table}): by record id,
 
 - Input: `baseId` string (required), `fieldsToMergeOn` array, `records` array (required), `table` string (required), `typecast` boolean
 - Output: `createdRecords` array (required), `records` array (required), `updatedRecords` array (required)
-- Errors: `airtable_unauthorized`, `airtable_refused`, `airtable_not_found`, `airtable_rate_limited`, `airtable_unreachable`
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
 - Effects: `airtable.write`
 - Connections: `airtable`
 - Add: `blokctl node add airtable/update-records@1`
-- Version: 0.1.0 (connector airtable)
+- Version: 0.2.0 (connector airtable)
 
 ## google-drive/download-file@1
 
-Downloads a Google Drive file's content (Drive API v3 files.get with alt=media) as text or base64. Google Docs, Sheets and Slides have no bytes to download (google_drive_refused). The OAuth access token comes from the drive connection (field accessToken; optional apiBase).
+Downloads a Google Drive file's content (Drive API v3 files.get with alt=media) as text or base64. Google Docs, Sheets and Slides have no bytes to download (provider_rejected, Drive's fileNotDownloadable). The OAuth access token comes from the drive connection (field accessToken; optional apiBase).
 
 - Input: `encoding` string, `fileId` string (required)
 - Output: `content` string (required), `encoding` string (required), `fileId` string (required), `mimeType` string (required), `size` integer (required)
-- Errors: `google_drive_unauthorized`, `google_drive_refused`, `google_drive_not_found`, `google_drive_rate_limited`, `google_drive_unreachable`
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
 - Effects: none
 - Connections: `drive`
 - Add: `blokctl node add google-drive/download-file@1`
-- Version: 0.1.0 (connector google-drive)
+- Version: 0.2.0 (connector google-drive)
 
 ## google-drive/list-files@1
 
-Lists Google Drive files that match a Drive search query (Drive API v3 files.list), a page at a time. The OAuth access token comes from the drive connection (field accessToken; optional apiBase). An expired token answers google_drive_unauthorized, so the app can refresh it and retry.
+Lists Google Drive files that match a Drive search query (Drive API v3 files.list), a page at a time. The OAuth access token comes from the drive connection (field accessToken; optional apiBase). An expired token answers unauthorized, so the app can refresh it and retry.
 
 - Input: `pageSize` integer, `pageToken` string, `query` string
 - Output: `files` array (required), `nextPageToken` string
-- Errors: `google_drive_unauthorized`, `google_drive_refused`, `google_drive_not_found`, `google_drive_rate_limited`, `google_drive_unreachable`
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
 - Effects: none
 - Connections: `drive`
 - Add: `blokctl node add google-drive/list-files@1`
-- Version: 0.1.0 (connector google-drive)
+- Version: 0.2.0 (connector google-drive)
 
 ## google-drive/upload-file@1
 
@@ -680,11 +680,11 @@ Uploads a file to Google Drive (Drive API v3 files.create, multipart upload, up 
 
 - Input: `content` string (required), `encoding` string, `mimeType` string (required), `name` string (required), `parentId` string
 - Output: `fileId` string, `mimeType` string, `name` string (required), `status` string (required)
-- Errors: `google_drive_unauthorized`, `google_drive_refused`, `google_drive_not_found`, `google_drive_rate_limited`, `google_drive_unreachable`
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
 - Effects: `drive.upload`
 - Connections: `drive`
 - Add: `blokctl node add google-drive/upload-file@1`
-- Version: 0.1.0 (connector google-drive)
+- Version: 0.2.0 (connector google-drive)
 
 ## google-sheets/append-rows@1
 
@@ -692,23 +692,23 @@ Appends rows after the table in a Google Sheet range (Sheets API spreadsheets.va
 
 - Input: `range` string (required), `rows` array (required), `spreadsheetId` string (required), `valueInputOption` string
 - Output: `spreadsheetId` string (required), `status` string (required), `updatedCells` integer, `updatedRange` string, `updatedRows` integer
-- Errors: `google_sheets_unauthorized`, `google_sheets_refused`, `google_sheets_not_found`, `google_sheets_rate_limited`, `google_sheets_unreachable`
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
 - Effects: `sheets.append`
 - Connections: `sheets`
 - Add: `blokctl node add google-sheets/append-rows@1`
-- Version: 0.1.0 (connector google-sheets)
+- Version: 0.2.0 (connector google-sheets)
 
 ## google-sheets/read-rows@1
 
-Reads a range of a Google Sheet (Sheets API spreadsheets.values.get) as rows of formatted strings; with headers: true, also as records keyed by the first row. The OAuth access token comes from the sheets connection (field accessToken; optional apiBase). An expired token answers google_sheets_unauthorized, so the app can refresh it and retry.
+Reads a range of a Google Sheet (Sheets API spreadsheets.values.get) as rows of formatted strings; with headers: true, also as records keyed by the first row. The OAuth access token comes from the sheets connection (field accessToken; optional apiBase). An expired token answers unauthorized, so the app can refresh it and retry.
 
 - Input: `headers` boolean, `range` string (required), `spreadsheetId` string (required)
 - Output: `range` string (required), `records` array, `rows` array (required)
-- Errors: `google_sheets_unauthorized`, `google_sheets_refused`, `google_sheets_not_found`, `google_sheets_rate_limited`, `google_sheets_unreachable`
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
 - Effects: none
 - Connections: `sheets`
 - Add: `blokctl node add google-sheets/read-rows@1`
-- Version: 0.1.0 (connector google-sheets)
+- Version: 0.2.0 (connector google-sheets)
 
 ## google-sheets/update-range@1
 
@@ -716,11 +716,11 @@ Writes values into a range of a Google Sheet (Sheets API spreadsheets.values.upd
 
 - Input: `range` string (required), `rows` array (required), `spreadsheetId` string (required), `valueInputOption` string
 - Output: `spreadsheetId` string (required), `updatedCells` integer (required), `updatedColumns` integer (required), `updatedRange` string (required), `updatedRows` integer (required)
-- Errors: `google_sheets_unauthorized`, `google_sheets_refused`, `google_sheets_not_found`, `google_sheets_rate_limited`, `google_sheets_unreachable`
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
 - Effects: `sheets.update`
 - Connections: `sheets`
 - Add: `blokctl node add google-sheets/update-range@1`
-- Version: 0.1.0 (connector google-sheets)
+- Version: 0.2.0 (connector google-sheets)
 
 ## notion/create-page@1
 
@@ -728,11 +728,11 @@ Creates a page in a Notion database (POST /v1/pages, Notion-Version 2022-06-28).
 
 - Input: `children` array, `databaseId` string (required), `properties` object (required)
 - Output: `createdTime` string, `id` string, `status` string (required), `url` string
-- Errors: `notion_unauthorized`, `notion_refused`, `notion_not_found`, `notion_rate_limited`, `notion_unreachable`
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
 - Effects: `notion.write`
 - Connections: `notion`
 - Add: `blokctl node add notion/create-page@1`
-- Version: 0.1.0 (connector notion)
+- Version: 0.2.0 (connector notion)
 
 ## notion/query-database@1
 
@@ -740,11 +740,11 @@ Lists the pages of a Notion database, one page of results at a time (POST /v1/da
 
 - Input: `databaseId` string (required), `filter` object, `pageSize` integer, `sorts` array, `startCursor` string
 - Output: `hasMore` boolean (required), `nextCursor` ["string","null"] (required), `results` array (required)
-- Errors: `notion_unauthorized`, `notion_refused`, `notion_not_found`, `notion_rate_limited`, `notion_unreachable`
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
 - Effects: none
 - Connections: `notion`
 - Add: `blokctl node add notion/query-database@1`
-- Version: 0.1.0 (connector notion)
+- Version: 0.2.0 (connector notion)
 
 ## notion/update-page@1
 
@@ -752,11 +752,11 @@ Sets property values of a Notion page, or archives and restores it (PATCH /v1/pa
 
 - Input: `archived` boolean, `pageId` string (required), `properties` object
 - Output: `archived` boolean (required), `id` string (required), `lastEditedTime` string, `url` string
-- Errors: `notion_unauthorized`, `notion_refused`, `notion_not_found`, `notion_rate_limited`, `notion_unreachable`
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
 - Effects: `notion.write`
 - Connections: `notion`
 - Add: `blokctl node add notion/update-page@1`
-- Version: 0.1.0 (connector notion)
+- Version: 0.2.0 (connector notion)
 
 ## s3/delete-object@1
 

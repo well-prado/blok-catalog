@@ -62,40 +62,47 @@ test("no accessToken in the connection: a configuration error, nothing sent", as
 });
 
 describe("errors", () => {
-  test("a missing document: firebase_not_found, in Firestore's words", async () => {
+  test("a missing document: not_found, in Firestore's words", async () => {
     const e = await fail(execute({ path: "users/nobody" }, ctx()));
-    expect(e.code).toBe("firebase_not_found");
+    expect(e.code).toBe("not_found");
     expect(e.message).toContain("users/nobody\" not found");
   });
 
-  test("a wrong token: firebase_refused, and the message does not carry it", async () => {
+  test("a wrong token: unauthorized, and the message does not carry it", async () => {
     const e = await fail(execute({ path: "users/ada" }, ctx(conn({ accessToken: "wrong-token-123" }))), "wrong-token-123");
-    expect(e.code).toBe("firebase_refused");
+    expect(e.code).toBe("unauthorized");
     expect(e.message).toContain("UNAUTHENTICATED");
   });
 
-  test("a project the token cannot reach: firebase_refused", async () => {
+  test("a project the token cannot reach: forbidden", async () => {
     const e = await fail(execute({ path: "users/ada" }, ctx(conn({ projectId: "other-project" }))));
-    expect(e).toMatchObject({ code: "firebase_refused" });
+    expect(e).toMatchObject({ code: "forbidden" });
     expect(e.message).toContain("PERMISSION_DENIED");
   });
 
-  test("429: firebase_rate_limited", async () => {
+  test("429: rate_limited", async () => {
     fake.script({ path: "/v1/projects/*/databases/*/documents/users/ada", status: 429, body: { error: { code: 429, status: "RESOURCE_EXHAUSTED", message: "Quota exceeded." } } });
-    expect((await fail(execute({ path: "users/ada" }, ctx()))).code).toBe("firebase_rate_limited");
+    expect((await fail(execute({ path: "users/ada" }, ctx()))).code).toBe("rate_limited");
   });
 
-  test("a 5xx: firebase_unreachable", async () => {
+  test("a 5xx: upstream_unavailable", async () => {
     fake.script({ path: "/v1/projects/*/databases/*/documents/users/ada", status: 503, body: { error: { code: 503, status: "UNAVAILABLE", message: "The service is currently unavailable." } } });
-    expect((await fail(execute({ path: "users/ada" }, ctx()))).code).toBe("firebase_unreachable");
+    expect((await fail(execute({ path: "users/ada" }, ctx()))).code).toBe("upstream_unavailable");
   });
 
-  test("a dropped connection: firebase_unreachable", async () => {
+  test("a dropped connection: upstream_unavailable", async () => {
     fake.script({ path: "/v1/projects/*/databases/*/documents/users/ada", drop: true, times: 2 }); // Bun's fetch may resend a GET once
-    expect((await fail(execute({ path: "users/ada" }, ctx()))).code).toBe("firebase_unreachable");
+    expect((await fail(execute({ path: "users/ada" }, ctx()))).code).toBe("upstream_unavailable");
   });
 
-  test("nothing listening: firebase_unreachable", async () => {
-    expect((await fail(execute({ path: "users/ada" }, ctx(conn({ apiBase: "http://127.0.0.1:1" }))))).code).toBe("firebase_unreachable");
+  test("nothing listening: upstream_unavailable", async () => {
+    expect((await fail(execute({ path: "users/ada" }, ctx(conn({ apiBase: "http://127.0.0.1:1" }))))).code).toBe("upstream_unavailable");
   });
+});
+
+test("each other status answers its common code", async () => {
+  for (const [status, code] of [[400, "invalid_input"], [418, "provider_rejected"]] as const) {
+    fake.script({ path: "/v1/projects/*/databases/*/documents/users/ada", status, body: { error: { code: status, status: "X", message: "no" } } });
+    expect((await fail(execute({ path: "users/ada" }, ctx()))).code).toBe(code);
+  }
 });

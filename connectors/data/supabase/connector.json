@@ -1,6 +1,6 @@
 {
   "name": "supabase",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "category": "data",
   "description": "Read and write a Supabase project's tables through PostgREST, and upload files to its Storage, over plain HTTP.",
   "keywords": ["supabase", "postgres", "postgrest", "database", "table", "rows", "select", "insert", "upsert", "storage", "upload", "file", "bucket"],

@@ -1,0 +1,10 @@
+{
+  "node": "firebase/fcm-send@1",
+  "connections": { "firebase": { "projectId": "demo-project", "accessToken": "fake-oauth-access-token", "apiBase": "http://127.0.0.1:9" } },
+  "cases": [
+    { "name": "neither token, topic nor tokens: invalid_input", "input": { "title": "Hi", "body": "There" }, "expect": { "error": "invalid_input" } },
+    { "name": "token and topic: invalid_input", "input": { "token": "device-1", "topic": "news", "title": "Hi", "body": "There" }, "expect": { "error": "invalid_input" } },
+    { "name": "a data value that is not a string: invalid_input, nothing sent", "input": { "topic": "news", "data": { "n": 1 } }, "expect": { "error": "invalid_input" } },
+    { "name": "nothing listening: upstream_unavailable", "input": { "tokens": ["device-1"], "title": "Hi", "body": "There", "badge": 1 }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

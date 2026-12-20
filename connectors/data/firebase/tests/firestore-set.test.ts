@@ -74,38 +74,46 @@ test("a replayed step writes again and leaves the same document", async () => {
 });
 
 describe("errors", () => {
-  test("merge with no field: firebase_refused, nothing sent (it would empty the document)", async () => {
+  test("merge with no field: invalid_input, nothing sent (it would empty the document)", async () => {
     const e = await fail(execute({ path: "users/ada", data: {}, merge: true }, ctx()));
-    expect(e.code).toBe("firebase_refused");
+    expect(e.code).toBe("invalid_input");
     expect(fake.requests).toHaveLength(0);
   });
 
-  test("an array inside an array: firebase_refused, in Firestore's words", async () => {
+  test("an array inside an array: invalid_input, in Firestore's words", async () => {
     const e = await fail(execute({ path: "users/ada", data: { grid: [[1, 2]] } }, ctx()));
-    expect(e).toMatchObject({ code: "firebase_refused" });
+    expect(e).toMatchObject({ code: "invalid_input" });
     expect(e.message).toContain("array value in an array value");
   });
 
-  test("a wrong token: firebase_refused, and the message does not carry it", async () => {
+  test("a wrong token: unauthorized, and the message does not carry it", async () => {
     const wrong = { firebase: { projectId: FAKE_PROJECT, accessToken: "wrong-token-123", apiBase: fake.url } };
     const e = await fail(execute({ path: "users/ada", data: { a: 1 } }, ctx({ connections: wrong })), "wrong-token-123");
-    expect(e.code).toBe("firebase_refused");
+    expect(e.code).toBe("unauthorized");
   });
 
-  test("429: firebase_rate_limited", async () => {
+  test("429: rate_limited", async () => {
     fake.script({ path: DOC, status: 429, body: { error: { code: 429, status: "RESOURCE_EXHAUSTED", message: "Quota exceeded." } } });
-    expect((await fail(execute({ path: "users/ada", data: { a: 1 } }, ctx()))).code).toBe("firebase_rate_limited");
+    expect((await fail(execute({ path: "users/ada", data: { a: 1 } }, ctx()))).code).toBe("rate_limited");
   });
 
-  test("a 5xx: firebase_unreachable, the write may have landed", async () => {
+  test("a 5xx: upstream_unavailable, the write may have landed", async () => {
     fake.script({ path: DOC, status: 500 });
     const e = await fail(execute({ path: "users/ada", data: { a: 1 } }, ctx()));
-    expect(e.code).toBe("firebase_unreachable");
+    expect(e.code).toBe("upstream_unavailable");
     expect(e.message).toContain("may have");
   });
 
-  test("a dropped connection: firebase_unreachable", async () => {
+  test("a dropped connection: upstream_unavailable", async () => {
     fake.script({ path: DOC, drop: true });
-    expect((await fail(execute({ path: "users/ada", data: { a: 1 } }, ctx()))).code).toBe("firebase_unreachable");
+    expect((await fail(execute({ path: "users/ada", data: { a: 1 } }, ctx()))).code).toBe("upstream_unavailable");
   });
+});
+
+test("each other status answers its common code", async () => {
+  const cases = [[403, "forbidden"], [404, "not_found"], [409, "conflict"], [412, "conflict"], [418, "provider_rejected"]] as const;
+  for (const [status, code] of cases) {
+    fake.script({ path: DOC, status, body: { error: { code: status, status: "X", message: "no" } } });
+    expect((await fail(execute({ path: "users/ada", data: { a: 1 } }, ctx()))).code).toBe(code);
+  }
 });

@@ -1,6 +1,6 @@
 {
   "id": "mongodb/update-one@1",
-  "description": "Updates the first document a filter matches in a MongoDB collection (updateOne), or inserts one with upsert. The filter and update are MongoDB Extended JSON; the update uses operators ($set, $inc, ...). MongoDB takes no idempotency key: a step that has started before (a crash or timeout after it began) changes nothing and answers status maybe_applied. The connection string comes from the mongodb connection (fields uri and database).",
+  "description": "Updates the first document a filter matches in a MongoDB collection (updateOne), or inserts one with upsert. The filter and update are MongoDB Extended JSON; the update uses operators ($set, $inc, ...). MongoDB takes no idempotency key: a step that has started before (a crash or timeout after it began) changes nothing and answers status maybe_applied. The connection string comes from the mongodb connection (fields uri and database). A duplicate unique key fails with conflict; a refused query or document fails with invalid_input, a wrong password with unauthorized, a user without the right with forbidden, no server in time with upstream_unavailable.",
   "input": {
     "type": "object",
     "properties": {
@@ -23,8 +23,8 @@
     "required": ["status"],
     "additionalProperties": false
   },
-  "errors": ["mongodb_duplicate_key", "mongodb_refused", "mongodb_unreachable"],
-  "retryable": ["mongodb_unreachable"],
+  "errors": ["invalid_input", "unauthorized", "forbidden", "conflict", "upstream_unavailable"],
+  "retryable": ["upstream_unavailable"],
   "effects": ["mongodb.write"],
   "connections": { "mongodb": { "provider": "mongodb" } }
 }

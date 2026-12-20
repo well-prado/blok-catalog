@@ -11,6 +11,15 @@ const TIMEOUT_MS = 10_000;
 
 const fail = (code: string, message: string) => Object.assign(new Error(message), { code });
 
+// A refused request's HTTP status as the catalog's common code (STANDARD.md).
+const refusedCode = (status: number) =>
+  status === 400 || status === 422 ? "invalid_input"
+  : status === 401 ? "unauthorized"
+  : status === 403 ? "forbidden"
+  : status === 404 ? "not_found"
+  : status === 409 || status === 412 ? "conflict"
+  : "provider_rejected";
+
 export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
   const conn = ctx.connections?.supabase;
   if (!conn?.url || !conn.serviceKey) throw new Error("the supabase connection needs its url and serviceKey fields");
@@ -32,7 +41,7 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
     });
     text = await res.text();
   } catch (e: any) {
-    throw fail("supabase_unreachable", `Supabase did not answer (${e?.code ?? e?.name}); the rows may have been inserted`);
+    throw fail("upstream_unavailable", `Supabase did not answer (${e?.code ?? e?.name}); the rows may have been inserted`);
   }
   let body: any = null;
   try {
@@ -44,8 +53,8 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
   }
 
   const said = `${body?.message ?? `HTTP ${res.status}`}${body?.code ? ` (${body.code})` : ""}`;
-  if (res.status === 404) throw fail("supabase_not_found", said);
-  if (res.status === 429) throw fail("supabase_rate_limited", `${said} (retry after ${res.headers.get("retry-after") ?? "?"} s)`);
-  if (res.status >= 400 && res.status < 500) throw fail("supabase_refused", said);
-  throw fail("supabase_unreachable", `${said}; the rows may have been inserted`);
+  if (res.status === 404) throw fail("not_found", said);
+  if (res.status === 429) throw fail("rate_limited", `${said} (retry after ${res.headers.get("retry-after") ?? "?"} s)`);
+  if (res.status < 500) throw fail(refusedCode(res.status), said);
+  throw fail("upstream_unavailable", `${said}; the rows may have been inserted`);
 }

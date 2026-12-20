@@ -27,12 +27,12 @@ test("a step that started before comments nothing and answers maybe_created", as
   expect(fake.requests).toHaveLength(0);
 });
 
-test("an unknown issue: github_not_found", async () => {
-  expect((await failure(execute({ ...at, number: 99, body: "x" }, ctx()), contract, FAKE_TOKEN)).code).toBe("github_not_found");
+test("an unknown issue: not_found", async () => {
+  expect((await failure(execute({ ...at, number: 99, body: "x" }, ctx()), contract, FAKE_TOKEN)).code).toBe("not_found");
 });
 
-test("an empty body (422): github_refused", async () => {
+test("an empty body (422): invalid_input", async () => {
   await createIssue({ ...at, title: "Broken" }, ctx());
   const e = await failure(execute({ ...at, number: 1, body: "" }, ctx()), contract, FAKE_TOKEN);
-  expect(e).toMatchObject({ code: "github_refused", message: "Validation Failed: body missing_field" });
+  expect(e).toMatchObject({ code: "invalid_input", message: "Validation Failed: body missing_field" });
 });

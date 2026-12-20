@@ -19,6 +19,15 @@ type Rec = { id: string; createdTime?: string; fields: unknown };
 const TIMEOUT_MS = 10_000;
 
 const fail = (code: string, message: string) => Object.assign(new Error(message), { code });
+
+// A refused request's HTTP status as the catalog's common code (STANDARD.md).
+const refusedCode = (status: number) =>
+  status === 400 || status === 422 ? "invalid_input"
+  : status === 401 ? "unauthorized"
+  : status === 403 ? "forbidden"
+  : status === 404 ? "not_found"
+  : status === 409 || status === 412 ? "conflict"
+  : "provider_rejected";
 const table = (i: { baseId: string; table: string }) => `/v0/${encodeURIComponent(i.baseId)}/${encodeURIComponent(i.table)}`;
 const record = (r: any): Rec => ({ id: r.id, createdTime: r.createdTime, fields: r.fields ?? {} });
 
@@ -35,7 +44,7 @@ async function airtable(conn: Conn, method: string, path: string, body?: unknown
     });
     text = await res.text();
   } catch (e: any) {
-    throw fail("airtable_unreachable", `Airtable did not answer (${e?.code ?? e?.name})${maybe}`);
+    throw fail("upstream_unavailable", `Airtable did not answer (${e?.code ?? e?.name})${maybe}`);
   }
   let data: any = null;
   try {
@@ -44,10 +53,10 @@ async function airtable(conn: Conn, method: string, path: string, body?: unknown
   if (res.ok) return data;
   const type = data?.error?.type;
   const said = data?.error?.message ?? data?.errors?.[0]?.message ?? (typeof data?.error === "string" ? data.error : `HTTP ${res.status}`);
-  if (res.status === 401) throw fail("airtable_unauthorized", said);
+  if (res.status === 401) throw fail("unauthorized", said);
   // Airtable answers an unknown base or table with this 403.
-  if (res.status === 404 || type === "INVALID_PERMISSIONS_OR_MODEL_NOT_FOUND") throw fail("airtable_not_found", said);
-  if (res.status === 429) throw fail("airtable_rate_limited", `${said} (retry after ${res.headers.get("retry-after") ?? 30} s)`);
-  if (res.status < 500) throw fail("airtable_refused", said);
-  throw fail("airtable_unreachable", `${said}${maybe}`);
+  if (res.status === 404 || type === "INVALID_PERMISSIONS_OR_MODEL_NOT_FOUND") throw fail("not_found", said);
+  if (res.status === 429) throw fail("rate_limited", `${said} (retry after ${res.headers.get("retry-after") ?? 30} s)`);
+  if (res.status < 500) throw fail(refusedCode(res.status), said);
+  throw fail("upstream_unavailable", `${said}${maybe}`);
 }

@@ -1,5 +1,5 @@
 // The google-sheets nodes' one call to the Sheets API: the bearer token from the step's `sheets` connection, a
-// timeout, and Google's error answers mapped to the codes the contracts declare. No message carries the token.
+// timeout, and Google's error answers mapped to the catalog's common codes (STANDARD.md). No message carries the token.
 export type SheetsCtx = {
   stepStarts?: number | null;
   connections?: { sheets?: { accessToken?: string; apiBase?: string } };
@@ -9,6 +9,15 @@ export type Cell = string | number | boolean;
 const TIMEOUT_MS = 30_000;
 
 const fail = (code: string, message: string) => Object.assign(new Error(message), { code });
+
+// A refused request's HTTP status as the catalog's common code (STANDARD.md).
+const refusedCode = (status: number) =>
+  status === 400 || status === 422 ? "invalid_input"
+  : status === 401 ? "unauthorized"
+  : status === 403 ? "forbidden"
+  : status === 404 ? "not_found"
+  : status === 409 || status === 412 ? "conflict"
+  : "provider_rejected";
 
 // `maybe` ends the message of a failure after which the write may still have happened.
 export async function sheets(ctx: SheetsCtx, method: string, path: string, body?: unknown, maybe = ""): Promise<any> {
@@ -27,7 +36,7 @@ export async function sheets(ctx: SheetsCtx, method: string, path: string, body?
     status = res.status;
     text = await res.text();
   } catch (e: any) {
-    throw fail("google_sheets_unreachable", `Google Sheets did not answer (${e?.code ?? e?.name})${maybe}`);
+    throw fail("upstream_unavailable", `Google Sheets did not answer (${e?.code ?? e?.name})${maybe}`);
   }
   let json: any = null;
   try {
@@ -35,11 +44,11 @@ export async function sheets(ctx: SheetsCtx, method: string, path: string, body?
   } catch {}
   if (status >= 200 && status < 300) return json;
   const said = String(json?.error?.message ?? `HTTP ${status}`).replaceAll(conn.accessToken, "***");
-  if (status === 401) throw fail("google_sheets_unauthorized", said); // expired or revoked: refresh it and retry
-  if (status === 429) throw fail("google_sheets_rate_limited", said);
-  if (status === 404) throw fail("google_sheets_not_found", said);
-  if (status >= 400 && status < 500) throw fail("google_sheets_refused", said);
-  throw fail("google_sheets_unreachable", `${said}${maybe}`);
+  if (status === 401) throw fail("unauthorized", said); // expired or revoked: refresh it and retry
+  if (status === 429) throw fail("rate_limited", said);
+  if (status === 404) throw fail("not_found", said);
+  if (status < 500) throw fail(refusedCode(status), said);
+  throw fail("upstream_unavailable", `${said}${maybe}`);
 }
 
 // A range is one path segment: its ":" and spaces are escaped, its "!" and quotes are not.

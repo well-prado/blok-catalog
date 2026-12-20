@@ -1,6 +1,6 @@
 {
   "id": "google-drive/list-files@1",
-  "description": "Lists Google Drive files that match a Drive search query (Drive API v3 files.list), a page at a time. The OAuth access token comes from the drive connection (field accessToken; optional apiBase). An expired token answers google_drive_unauthorized, so the app can refresh it and retry.",
+  "description": "Lists Google Drive files that match a Drive search query (Drive API v3 files.list), a page at a time. The OAuth access token comes from the drive connection (field accessToken; optional apiBase). An expired token answers unauthorized, so the app can refresh it and retry.",
   "input": {
     "type": "object",
     "properties": {
@@ -34,8 +34,8 @@
     "required": ["files"],
     "additionalProperties": false
   },
-  "errors": ["google_drive_unauthorized", "google_drive_refused", "google_drive_not_found", "google_drive_rate_limited", "google_drive_unreachable"],
-  "retryable": ["google_drive_rate_limited", "google_drive_unreachable"],
+  "errors": ["invalid_input", "unauthorized", "forbidden", "not_found", "conflict", "provider_rejected", "rate_limited", "upstream_unavailable"],
+  "retryable": ["rate_limited", "upstream_unavailable"],
   "effects": [],
   "connections": { "drive": { "provider": "google" } }
 }

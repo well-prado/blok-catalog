@@ -16,6 +16,6 @@ export default async function execute(input: Input, ctx: Ctx): Promise<{ docs: u
       .toArray();
     return { docs: docs.map((d) => EJSON.serialize(d)) };
   } catch (e) {
-    throw failure(e);
+    throw failure(e, ctx);
   }
 }

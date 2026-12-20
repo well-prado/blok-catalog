@@ -5,9 +5,15 @@ REST APIs with plain HTTP (no SDK).
 
 | Node | What it does | Errors | Effects |
 |---|---|---|---|
-| `firebase/firestore-get@1` | Firestore REST v1 `documents.get` on the `(default)` database: `{path}` → `{path, data, createTime, updateTime}`, the fields as plain JSON | `firebase_not_found` (no such document), `firebase_refused` (4xx: a wrong token, a project the token cannot reach), `firebase_rate_limited` (429), `firebase_unreachable` (no answer, a dropped connection, a 5xx) | none |
-| `firebase/firestore-set@1` | `documents.patch`, creating the document when missing: `{path, data, merge?}` → `{path, createTime, updateTime}`. Without `merge` the document becomes `data`; with it, an `updateMask` names every leaf of `data`, so only those fields change, nested maps included | `firebase_refused` (an empty merge, a value Firestore refuses such as an array inside an array, a wrong token), `firebase_rate_limited`, `firebase_unreachable` | `firebase.firestore.write` |
-| `firebase/fcm-send@1` | FCM HTTP v1 `messages:send` to one device `token` or a `topic`: `{token \| topic, notification?: {title, body, image}, data?}` → `{status: "sent", messageId}` | `firebase_not_found` (`UNREGISTERED`: the token is gone, so the app should forget it), `firebase_refused` (neither or both of token and topic, a non-string `data` value, a wrong token), `firebase_rate_limited` (`QUOTA_EXCEEDED`), `firebase_unreachable` | `firebase.fcm.send` |
+| `firebase/firestore-get@1` | Firestore REST v1 `documents.get` on the `(default)` database: `{path}` → `{path, data, createTime, updateTime}`, the fields as plain JSON | `not_found` (no such document), `invalid_input`, `unauthorized` (a wrong or expired token), `forbidden` (a project the token cannot reach), `provider_rejected` (another 4xx), `rate_limited` (429), `upstream_unavailable` (no answer, a dropped connection, a 5xx) | none |
+| `firebase/firestore-set@1` | `documents.patch`, creating the document when missing: `{path, data, merge?}` → `{path, createTime, updateTime}`. Without `merge` the document becomes `data`; with it, an `updateMask` names every leaf of `data`, so only those fields change, nested maps included | `invalid_input` (an empty merge, a value Firestore refuses such as an array inside an array), `unauthorized`, `forbidden`, `not_found`, `conflict` (409 `ABORTED`, 412 `FAILED_PRECONDITION`), `provider_rejected`, `rate_limited`, `upstream_unavailable` | `firebase.firestore.write` |
+| `firebase/fcm-send@1` (implements `push/send@1`) | FCM HTTP v1 `messages:send` to one device `token`, a `topic`, or `tokens` (one request each): `{token \| topic \| tokens, notification?: {title, body, image}, title?, body?, badge?, data?}` → `{status: "sent", messageId?, sent, failed: [{token, reason}]}` | `invalid_input` (no target or two, a non-string `data` value, FCM's `INVALID_ARGUMENT`), `unauthorized`, `forbidden` (`SENDER_ID_MISMATCH`), `not_found` (`UNREGISTERED` with `token`: the token is gone, so the app should forget it), `provider_rejected`, `rate_limited` (`QUOTA_EXCEEDED`), `upstream_unavailable` | `firebase.fcm.send` |
+
+Errors are the catalog's common codes (STANDARD.md), the message in Google's words (`STATUS: message (FCM errorCode)`).
+`fcm-send` with `tokens` puts each token FCM refuses (400 or 404: `UNREGISTERED`, `INVALID_ARGUMENT`) in `failed` with
+FCM's `errorCode` and goes on; any other failure (a wrong access token, 429, a 5xx) stops the batch, the message
+saying how many went out before. `title`, `body` and `badge` are the `push/send@1` fields: `title`/`body` fill
+`notification` (its own fields win), `badge` sets the APNs badge and Android's `notification_count`.
 
 `path` is a document path, an even number of segments (`users/ada`, `users/ada/orders/42`); each segment is
 URL-encoded. Values map both ways: whole numbers up to 2^53 are integers (an int64 past that reads back as a string,
@@ -41,7 +47,22 @@ blokctl connection add firebase --name firebase --field projectId=<project id> -
 - **fcm-send**: FCM takes no idempotency key and has no way to read whether a message went out. So the node sends
   only when `ctx.stepStarts` is 1. A step that has started before (a crash or a timeout after it began) sends nothing
   and answers `{"status": "maybe_sent"}`: the workflow decides whether a possible duplicate is worth a second send.
-  `firebase_unreachable` also says the message may have been sent.
+  `upstream_unavailable` also says the message may have been sent; its retry finds `stepStarts` above 1 and answers
+  `maybe_sent` (`sent: 0, failed: []`), never a second send.
+
+## Steps
+
+```json
+{ "name": "profile", "node": "firebase/firestore-get@1", "inputs": { "path": "users/${auth.subject}" }, "connect": { "firebase": "firebase" } }
+```
+
+```json
+{ "name": "save", "node": "firebase/firestore-set@1", "inputs": { "path": "users/${auth.subject}", "data": { "name": "${request.body.name}" }, "merge": true }, "connect": { "firebase": "firebase" } }
+```
+
+```json
+{ "name": "push", "node": "firebase/fcm-send@1", "inputs": { "tokens": "${devices.tokens}", "title": "Order shipped", "body": "It is on its way", "badge": 1 }, "connect": { "firebase": "firebase" } }
+```
 
 ## Use it
 
@@ -62,3 +83,12 @@ a message with no target or two, and a non-string data value, and answers 404 `U
 bun test             # from this folder, against the fake
 bun run fake         # the fake alone: prints its URL, project and token, to bind as apiBase, projectId and accessToken
 ```
+
+## Changelog
+
+- 0.2.0: catalog standard v1. Common error codes: `firebase_refused` is now `invalid_input`, `unauthorized`,
+  `forbidden`, `conflict` or `provider_rejected` by Google's HTTP status; `firebase_not_found` is `not_found`;
+  `firebase_rate_limited` is `rate_limited`; `firebase_unreachable` is `upstream_unavailable`. `fcm-send` implements
+  `push/send@1`: it also takes `tokens`, `title`, `body` and `badge`, and answers `sent` and `failed`; a non-string
+  `data` value is refused before anything is sent. A `<node>.test.json` beside each contract.
+- 0.1.0: first release.

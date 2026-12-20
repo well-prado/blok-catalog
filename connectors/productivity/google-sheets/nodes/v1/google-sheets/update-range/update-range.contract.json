@@ -33,8 +33,8 @@
     "required": ["spreadsheetId", "updatedRange", "updatedRows", "updatedColumns", "updatedCells"],
     "additionalProperties": false
   },
-  "errors": ["google_sheets_unauthorized", "google_sheets_refused", "google_sheets_not_found", "google_sheets_rate_limited", "google_sheets_unreachable"],
-  "retryable": ["google_sheets_rate_limited", "google_sheets_unreachable"],
+  "errors": ["invalid_input", "unauthorized", "forbidden", "not_found", "conflict", "provider_rejected", "rate_limited", "upstream_unavailable"],
+  "retryable": ["rate_limited", "upstream_unavailable"],
   "effects": ["sheets.update"],
   "connections": { "sheets": { "provider": "google" } }
 }

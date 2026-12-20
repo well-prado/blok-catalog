@@ -1,6 +1,6 @@
 {
   "id": "google-drive/download-file@1",
-  "description": "Downloads a Google Drive file's content (Drive API v3 files.get with alt=media) as text or base64. Google Docs, Sheets and Slides have no bytes to download (google_drive_refused). The OAuth access token comes from the drive connection (field accessToken; optional apiBase).",
+  "description": "Downloads a Google Drive file's content (Drive API v3 files.get with alt=media) as text or base64. Google Docs, Sheets and Slides have no bytes to download (provider_rejected, Drive's fileNotDownloadable). The OAuth access token comes from the drive connection (field accessToken; optional apiBase).",
   "input": {
     "type": "object",
     "properties": {
@@ -22,8 +22,8 @@
     "required": ["fileId", "mimeType", "encoding", "content", "size"],
     "additionalProperties": false
   },
-  "errors": ["google_drive_unauthorized", "google_drive_refused", "google_drive_not_found", "google_drive_rate_limited", "google_drive_unreachable"],
-  "retryable": ["google_drive_rate_limited", "google_drive_unreachable"],
+  "errors": ["invalid_input", "unauthorized", "forbidden", "not_found", "conflict", "provider_rejected", "rate_limited", "upstream_unavailable"],
+  "retryable": ["rate_limited", "upstream_unavailable"],
   "effects": [],
   "connections": { "drive": { "provider": "google" } }
 }

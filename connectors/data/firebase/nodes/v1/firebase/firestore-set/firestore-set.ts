@@ -11,6 +11,17 @@ const TIMEOUT_MS = 10_000;
 
 const fail = (code: string, message: string) => Object.assign(new Error(message), { code });
 
+// An HTTP status as the catalog's common code (STANDARD.md).
+const codeFor = (status: number) =>
+  status === 400 || status === 422 ? "invalid_input"
+  : status === 401 ? "unauthorized"
+  : status === 403 ? "forbidden"
+  : status === 404 ? "not_found"
+  : status === 409 || status === 412 ? "conflict"
+  : status === 429 ? "rate_limited"
+  : status >= 500 ? "upstream_unavailable"
+  : "provider_rejected";
+
 function value(x: unknown): object {
   if (x === null || x === undefined) return { nullValue: null };
   if (typeof x === "boolean") return { booleanValue: x };
@@ -35,7 +46,7 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
   const query = new URLSearchParams();
   if (input.merge) for (const p of leaves(input.data)) query.append("updateMask.fieldPaths", p);
   // A patch with no mask replaces the whole document: never let an empty merge empty it.
-  if (input.merge && !query.size) throw fail("firebase_refused", "merge needs at least one field in data; nothing was written");
+  if (input.merge && !query.size) throw fail("invalid_input", "merge needs at least one field in data; nothing was written");
 
   const base = (conn.apiBase ?? "https://firestore.googleapis.com").replace(/\/+$/, "");
   const doc = input.path.split("/").map(encodeURIComponent).join("/");
@@ -53,7 +64,7 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
     );
     text = await res.text();
   } catch (e: any) {
-    throw fail("firebase_unreachable", `Firestore did not answer (${e?.code ?? e?.name}); the write may have landed`);
+    throw fail("upstream_unavailable", `Firestore did not answer (${e?.code ?? e?.name}); the write may have landed`);
   }
   let body: any = null;
   try {
@@ -62,7 +73,7 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
   if (res.status === 200 && body?.name) return { path: input.path, createTime: body.createTime, updateTime: body.updateTime };
 
   const said = body?.error ? `${body.error.status}: ${body.error.message}` : `HTTP ${res.status}`;
-  if (res.status === 429) throw fail("firebase_rate_limited", `${said} (retry after ${res.headers.get("retry-after") ?? "?"} s)`);
-  if (res.status >= 400 && res.status < 500) throw fail("firebase_refused", said);
-  throw fail("firebase_unreachable", `${said}; the write may have landed`);
+  const code = codeFor(res.status);
+  if (code === "rate_limited") throw fail(code, `${said} (retry after ${res.headers.get("retry-after") ?? "?"} s)`);
+  throw fail(code, code === "upstream_unavailable" ? `${said}; the write may have landed` : said);
 }

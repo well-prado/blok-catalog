@@ -8,10 +8,12 @@ Lists, creates and upserts records in Airtable tables through the Airtable Web A
 | `airtable/create-records@1` | `POST /v0/{baseId}/{table}`, 1 to 10 records: `{baseId, table, records: [{fields}], typecast?}` → `{status: "created", records}` | `airtable.write` |
 | `airtable/update-records@1` | `PATCH /v0/{baseId}/{table}`, 1 to 10 records, by `id` or upserted on `fieldsToMergeOn` (`performUpsert`): → `{records, createdRecords, updatedRecords}` | `airtable.write` |
 
-Errors, the same on every node: `airtable_unauthorized` (401), `airtable_not_found` (404, or Airtable's 403
-`INVALID_PERMISSIONS_OR_MODEL_NOT_FOUND` for an unknown base or table), `airtable_refused` (422: an unknown field, a bad
-formula, a missing id, two records matching the merge fields; other 4xx), `airtable_rate_limited` (429: Airtable asks
-for 30 s), `airtable_unreachable` (no answer, a dropped connection, a 5xx).
+Errors, the same on every node, are the catalog's common codes (STANDARD.md), the message in Airtable's words:
+`invalid_input` (400, 422: an unknown field, a bad formula, a missing id, two records matching the merge fields),
+`unauthorized` (401), `forbidden` (another 403), `not_found` (404, or Airtable's 403
+`INVALID_PERMISSIONS_OR_MODEL_NOT_FOUND` for an unknown base or table), `conflict` (409), `provider_rejected` (any
+other 4xx), `rate_limited` (429: Airtable asks for 30 s), `upstream_unavailable` (no answer, a dropped connection, a
+5xx).
 
 ## Connection
 
@@ -28,10 +30,24 @@ blokctl connection add airtable --name airtable --field token=<personal access t
 ## Writing twice
 
 Airtable takes no idempotency key. So `create-records` creates only when `ctx.stepStarts` is 1; a step that has started
-before answers `{"status": "maybe_created"}`, and `airtable_unreachable` says the records may have been created. For a
+before answers `{"status": "maybe_created"}`, and `upstream_unavailable` says the records may have been created. For a
 write that may repeat, use `update-records` with `fieldsToMergeOn` (e.g. `["Email"]`): Airtable updates the record whose
 merge fields match and creates one only when none does, so a replay writes the same row again. On a replay after a lost
 answer, the record created the first time shows under `updatedRecords`.
+
+## Steps
+
+```json
+{ "name": "contacts", "node": "airtable/list-records@1", "inputs": { "baseId": "appXXXXXXXXXXXXXX", "table": "Contacts", "filterByFormula": "{Status} = 'Active'", "pageSize": 50 }, "connect": { "airtable": "airtable" } }
+```
+
+```json
+{ "name": "add", "node": "airtable/create-records@1", "inputs": { "baseId": "appXXXXXXXXXXXXXX", "table": "Contacts", "records": [{ "fields": { "Email": "${request.body.email}" } }], "typecast": true }, "connect": { "airtable": "airtable" } }
+```
+
+```json
+{ "name": "save", "node": "airtable/update-records@1", "inputs": { "baseId": "appXXXXXXXXXXXXXX", "table": "Contacts", "records": [{ "fields": { "Email": "${request.body.email}", "Name": "${request.body.name}" } }], "fieldsToMergeOn": ["Email"] }, "connect": { "airtable": "airtable" } }
+```
 
 ## Use it
 
@@ -50,3 +66,11 @@ answer, the record created the first time shows under `updatedRecords`.
 bun test             # from this folder, against the fake
 bun run fake         # the fake alone: prints its URL, token, base and table
 ```
+
+## Changelog
+
+- 0.2.0: catalog standard v1. Common error codes: `airtable_refused` is now `invalid_input`, `forbidden`,
+  `conflict` or `provider_rejected` by HTTP status; `airtable_unauthorized`, `airtable_not_found`,
+  `airtable_rate_limited` and `airtable_unreachable` are `unauthorized`, `not_found`, `rate_limited` and
+  `upstream_unavailable`. A `<node>.test.json` beside each contract.
+- 0.1.0: first release.

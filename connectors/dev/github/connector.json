@@ -1,6 +1,6 @@
 {
   "name": "github",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "category": "dev",
   "description": "Open issues, comment, start GitHub Actions workflows and verify webhook signatures through the GitHub REST API.",
   "keywords": ["github", "git", "issue", "comment", "actions", "workflow", "ci", "webhook", "devops", "repository"],

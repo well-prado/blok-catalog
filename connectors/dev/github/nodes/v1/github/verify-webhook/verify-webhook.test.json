@@ -1,0 +1,21 @@
+{
+  "node": "github/verify-webhook@1",
+  "connections": { "github": { "token": "fake-github-token", "webhookSecret": "fake-webhook-secret" } },
+  "cases": [
+    {
+      "name": "the signature GitHub computes: verified",
+      "input": { "payload": "{\"action\":\"opened\",\"number\":1}", "signature": "sha256=7b34e8ccefb564ca808543f369aba3d6c4479bbc44a1a7f1b642346b1c0c7d14" },
+      "expect": { "output": { "verified": true } }
+    },
+    {
+      "name": "a changed payload: invalid_signature",
+      "input": { "payload": "{\"action\":\"closed\",\"number\":1}", "signature": "sha256=7b34e8ccefb564ca808543f369aba3d6c4479bbc44a1a7f1b642346b1c0c7d14" },
+      "expect": { "error": "invalid_signature" }
+    },
+    {
+      "name": "a signature of another length: invalid_signature",
+      "input": { "payload": "{\"action\":\"opened\",\"number\":1}", "signature": "sha1=abc" },
+      "expect": { "error": "invalid_signature" }
+    }
+  ]
+}

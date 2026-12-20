@@ -1,0 +1,7 @@
+{
+  "node": "google-sheets/append-rows@1",
+  "connections": { "sheets": { "accessToken": "fake-sheets-token", "apiBase": "http://127.0.0.1:9" } },
+  "cases": [
+    { "name": "nothing listening: upstream_unavailable", "input": { "spreadsheetId": "sheet-1", "range": "Sheet1", "rows": [["Ada", "ada@example.com"]] }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

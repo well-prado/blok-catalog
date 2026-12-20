@@ -1,6 +1,6 @@
 {
   "name": "mongodb",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "category": "data",
   "description": "Find, insert and update documents in a MongoDB database with the official driver.",
   "keywords": ["mongodb", "mongo", "database", "nosql", "document", "collection", "find", "insert", "update", "upsert"],
