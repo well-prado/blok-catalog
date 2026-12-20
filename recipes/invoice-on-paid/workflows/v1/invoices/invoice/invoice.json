@@ -1,0 +1,151 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "InvoiceRead",
+  "description": "One invoice for the back office (admin role): status, Focus NFe's word, number, verification code, PDF and XML links, the city hall's messages, how many checks it took, when it was authorized and e-mailed; 404 when there is none.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "GET",
+      "path": "/invoices/:id",
+      "status": 200,
+      "auth": {
+        "mode": "required",
+        "roles": [
+          "admin"
+        ]
+      },
+      "errors": {
+        "sql_expect_failed": 404
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "inv",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "invoices/one",
+        "params": {
+          "id": "${request.params.id}"
+        },
+        "expect": 1
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "amountCents": {
+                  "type": "integer"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "customerName": {
+                  "type": "string"
+                },
+                "customerDocument": {
+                  "type": "string"
+                },
+                "customerEmail": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "providerStatus": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "number": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "verificationCode": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "pdfUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "xmlUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "messages": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "checks": {
+                  "type": "integer"
+                },
+                "createdAt": {
+                  "type": "string"
+                },
+                "authorizedAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "emailedAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "amountCents",
+                "description",
+                "customerName",
+                "customerDocument",
+                "customerEmail",
+                "status",
+                "providerStatus",
+                "number",
+                "verificationCode",
+                "pdfUrl",
+                "xmlUrl",
+                "messages",
+                "checks",
+                "createdAt",
+                "authorizedAt",
+                "emailedAt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "rowsAffected": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rows"
+        ],
+        "additionalProperties": true
+      }
+    }
+  ],
+  "result": "${inv.rows.0}"
+}

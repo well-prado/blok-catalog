@@ -1,0 +1,183 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "InvoiceEmail",
+  "description": "Sends the customer the authorized NFS-e's number and PDF link through Resend (the step key is Resend's idempotency key, and the job id is the invoice's, so it goes once), then marks the invoice e-mailed.",
+  "version": "1.0.0",
+  "trigger": {
+    "queue": {
+      "name": "invoice-email",
+      "concurrency": 4
+    }
+  },
+  "steps": [
+    {
+      "name": "inv",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "invoices/one",
+        "params": {
+          "id": "${request.body.id}"
+        },
+        "expect": 1
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "amountCents": {
+                  "type": "integer"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "customerName": {
+                  "type": "string"
+                },
+                "customerDocument": {
+                  "type": "string"
+                },
+                "customerEmail": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "providerStatus": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "number": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "verificationCode": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "pdfUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "xmlUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "messages": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "checks": {
+                  "type": "integer"
+                },
+                "createdAt": {
+                  "type": "string"
+                },
+                "authorizedAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "emailedAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "amountCents",
+                "description",
+                "customerName",
+                "customerDocument",
+                "customerEmail",
+                "status",
+                "providerStatus",
+                "number",
+                "verificationCode",
+                "pdfUrl",
+                "xmlUrl",
+                "messages",
+                "checks",
+                "createdAt",
+                "authorizedAt",
+                "emailedAt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "rowsAffected": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rows"
+        ],
+        "additionalProperties": true
+      }
+    },
+    {
+      "name": "page",
+      "node": "render/template@1",
+      "inputs": {
+        "template": "invoice-email.html",
+        "data": {
+          "customerName": "${inv.rows.0.customerName}",
+          "number": "${inv.rows.0.number}",
+          "description": "${inv.rows.0.description}",
+          "pdfUrl": "${inv.rows.0.pdfUrl}",
+          "verificationCode": "${inv.rows.0.verificationCode}"
+        }
+      }
+    },
+    {
+      "name": "sent",
+      "node": "resend/send-email@1",
+      "inputs": {
+        "from": "${env.BLOK_PUBLIC_INVOICE_FROM}",
+        "to": [
+          "${inv.rows.0.customerEmail}"
+        ],
+        "subject": "Nota fiscal nº ${inv.rows.0.number}",
+        "html": "${page.text}"
+      },
+      "connect": {
+        "resend": "resend"
+      }
+    },
+    {
+      "name": "emailed",
+      "node": "db/write@1",
+      "inputs": {
+        "query": "invoices/emailed",
+        "params": {
+          "id": "${request.body.id}"
+        }
+      }
+    }
+  ],
+  "result": {
+    "id": "${request.body.id}",
+    "emailId": "${sent.id}"
+  }
+}

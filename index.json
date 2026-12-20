@@ -28824,6 +28824,54 @@
     {
       "blocks": [],
       "connectors": [
+        "focusnfe",
+        "resend"
+      ],
+      "description": "Issues the NFS-e of each confirmed payment with Focus NFe and e-mails it: a signed event (or the app's payment webhook) queues the issue once per payment, a job polls Focus until the city hall authorizes the note, keeps its status, number and links, and Resend sends the customer the PDF link once.",
+      "files": [
+        "migrations/invoices.sql",
+        "queries/invoices/claim.sql",
+        "queries/invoices/emailed.sql",
+        "queries/invoices/give-up.sql",
+        "queries/invoices/one.sql",
+        "queries/invoices/record.sql",
+        "queries/invoices/tick.sql",
+        "templates/invoice-email.html",
+        "workflows/v1/invoices/check/check.json",
+        "workflows/v1/invoices/email/email.json",
+        "workflows/v1/invoices/invoice/invoice.json",
+        "workflows/v1/invoices/issue/issue.json",
+        "workflows/v1/invoices/payment/payment.json"
+      ],
+      "keywords": [
+        "nfse",
+        "nfs-e",
+        "nota-fiscal",
+        "invoice",
+        "fiscal",
+        "focusnfe",
+        "nfeio",
+        "payment",
+        "paid",
+        "email",
+        "resend",
+        "queue",
+        "brazil"
+      ],
+      "name": "invoice-on-paid",
+      "path": "recipes/invoice-on-paid",
+      "setup": [
+        "blokctl connection add focusnfe --name focusnfe --field token=<token> --field sandbox=true --field cnpj=<issuer CNPJ> --field inscricaoMunicipal=<IM> --field codigoMunicipio=<IBGE code>",
+        "blokctl connection add resend --name resend --field apiKey=<re_...>",
+        "Set BLOK_PUBLIC_NFSE_SERVICE_CODE (the LC 116 item your city takes, e.g. 0107) and BLOK_PUBLIC_INVOICE_FROM (e.g. Notas <notas@example.com>, a domain verified in Resend)",
+        "Set INVOICE_EVENTS_SECRET (whsec_<base64>) for POST /invoices/payments, or queue invoice-issue from your own payment webhook (see the README)",
+        "The issue, check and e-mail jobs run under blokctl serve --workers (or blokctl dev --workers)"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "blocks": [],
+      "connectors": [
         "asaas"
       ],
       "description": "Pix checkout on Asaas: a signed-in buyer's order is charged once (Idempotency-Key required, one charge per order id), the route answers the Pix copia e cola and QR code, and Asaas's webhook, checked by its access token, marks the order paid once however often it is delivered.",

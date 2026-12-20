@@ -1,0 +1,213 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "InvoiceIssue",
+  "description": "One issue job: sends the invoice's NFS-e to Focus NFe with the payment id as its ref (Focus refuses a second note with the same ref, and a retried step reads the one it made), keeps the answer, then queues the first status check (Focus authorizes at the city hall later) or, when it came back authorized, the e-mail.",
+  "version": "1.0.0",
+  "trigger": {
+    "queue": {
+      "name": "invoice-issue",
+      "concurrency": 4
+    }
+  },
+  "steps": [
+    {
+      "name": "inv",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "invoices/one",
+        "params": {
+          "id": "${request.body.id}"
+        },
+        "expect": 1
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "amountCents": {
+                  "type": "integer"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "customerName": {
+                  "type": "string"
+                },
+                "customerDocument": {
+                  "type": "string"
+                },
+                "customerEmail": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "providerStatus": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "number": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "verificationCode": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "pdfUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "xmlUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "messages": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "checks": {
+                  "type": "integer"
+                },
+                "createdAt": {
+                  "type": "string"
+                },
+                "authorizedAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "emailedAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "amountCents",
+                "description",
+                "customerName",
+                "customerDocument",
+                "customerEmail",
+                "status",
+                "providerStatus",
+                "number",
+                "verificationCode",
+                "pdfUrl",
+                "xmlUrl",
+                "messages",
+                "checks",
+                "createdAt",
+                "authorizedAt",
+                "emailedAt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "rowsAffected": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rows"
+        ],
+        "additionalProperties": true
+      }
+    },
+    {
+      "name": "nfse",
+      "node": "focusnfe/issue-nfse@1",
+      "inputs": {
+        "ref": "${request.body.id}",
+        "amountCents": "${inv.rows.0.amountCents}",
+        "service": {
+          "description": "${inv.rows.0.description}",
+          "serviceCode": "${env.BLOK_PUBLIC_NFSE_SERVICE_CODE}"
+        },
+        "customer": {
+          "name": "${inv.rows.0.customerName}",
+          "document": "${inv.rows.0.customerDocument}",
+          "email": "${inv.rows.0.customerEmail}"
+        }
+      },
+      "connect": {
+        "focusnfe": "focusnfe"
+      }
+    },
+    {
+      "name": "messages",
+      "node": "json/stringify@1",
+      "inputs": {
+        "value": "${nfse.messages}"
+      }
+    },
+    {
+      "name": "recorded",
+      "node": "db/write@1",
+      "inputs": {
+        "query": "invoices/record",
+        "params": {
+          "id": "${request.body.id}",
+          "status": "${nfse.status}",
+          "providerStatus": "${nfse.providerStatus}",
+          "number": "${nfse.number}",
+          "verificationCode": "${nfse.verificationCode}",
+          "pdfUrl": "${nfse.pdfUrl}",
+          "xmlUrl": "${nfse.xmlUrl}",
+          "messages": "${messages.text}"
+        }
+      }
+    },
+    {
+      "name": "check",
+      "node": "queue/enqueue@1",
+      "if": "${nfse.status} == processing || ${nfse.status} == maybe_sent",
+      "inputs": {
+        "queue": "invoice-check",
+        "id": "nfse-check:${request.body.id}:0",
+        "delay": "30s",
+        "payload": {
+          "id": "${request.body.id}"
+        }
+      }
+    },
+    {
+      "name": "mail",
+      "node": "queue/enqueue@1",
+      "if": "${nfse.status} == authorized",
+      "inputs": {
+        "queue": "invoice-email",
+        "id": "nfse-mail:${request.body.id}",
+        "payload": {
+          "id": "${request.body.id}"
+        }
+      }
+    }
+  ],
+  "result": {
+    "id": "${request.body.id}",
+    "status": "${nfse.status}"
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "InvoiceCheck",
+  "description": "One status check of a note Focus NFe is still processing: counts it, reads the note by its ref and keeps what it says; still processing, it queues the next check in 30 s (up to 20 checks, then the invoice is gave_up); authorized, it queues the e-mail once.",
+  "version": "1.0.0",
+  "trigger": {
+    "queue": {
+      "name": "invoice-check",
+      "concurrency": 4
+    }
+  },
+  "steps": [
+    {
+      "name": "tick",
+      "node": "db/write@1",
+      "inputs": {
+        "query": "invoices/tick",
+        "params": {
+          "id": "${request.body.id}"
+        },
+        "expect": 1
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "checks": {
+                  "type": "integer"
+                },
+                "status": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "checks",
+                "status"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "rowsAffected": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rows"
+        ],
+        "additionalProperties": true
+      }
+    },
+    {
+      "name": "note",
+      "node": "focusnfe/get@1",
+      "inputs": {
+        "id": "${request.body.id}",
+        "kind": "nfse"
+      },
+      "connect": {
+        "focusnfe": "focusnfe"
+      }
+    },
+    {
+      "name": "messages",
+      "node": "json/stringify@1",
+      "inputs": {
+        "value": "${note.messages}"
+      }
+    },
+    {
+      "name": "recorded",
+      "node": "db/write@1",
+      "inputs": {
+        "query": "invoices/record",
+        "params": {
+          "id": "${request.body.id}",
+          "status": "${note.status}",
+          "providerStatus": "${note.providerStatus}",
+          "number": "${note.number}",
+          "verificationCode": "${note.verificationCode}",
+          "pdfUrl": "${note.pdfUrl}",
+          "xmlUrl": "${note.xmlUrl}",
+          "messages": "${messages.text}"
+        }
+      }
+    },
+    {
+      "name": "again",
+      "node": "queue/enqueue@1",
+      "if": "${note.status} == processing && ${tick.rows.0.checks} < 20",
+      "inputs": {
+        "queue": "invoice-check",
+        "id": "nfse-check:${request.body.id}:${tick.rows.0.checks}",
+        "delay": "30s",
+        "payload": {
+          "id": "${request.body.id}"
+        }
+      }
+    },
+    {
+      "name": "gaveUp",
+      "node": "db/write@1",
+      "if": "${note.status} == processing && ${tick.rows.0.checks} >= 20",
+      "inputs": {
+        "query": "invoices/give-up",
+        "params": {
+          "id": "${request.body.id}"
+        }
+      }
+    },
+    {
+      "name": "mail",
+      "node": "queue/enqueue@1",
+      "if": "${note.status} == authorized",
+      "inputs": {
+        "queue": "invoice-email",
+        "id": "nfse-mail:${request.body.id}",
+        "payload": {
+          "id": "${request.body.id}"
+        }
+      }
+    }
+  ],
+  "result": {
+    "id": "${request.body.id}",
+    "status": "${note.status}",
+    "checks": "${tick.rows.0.checks}"
+  }
+}
