@@ -1,0 +1,36 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "MercadoPagoWebhook",
+  "description": "Receives a Mercado Pago notification: checks its x-signature, then reads the payment it names (a notification says only that something changed). Ejected as workflows/v1/mercadopago-webhook/mercadopago-webhook.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/webhooks/mercadopago",
+      "status": 200,
+      "rateLimit": { "limit": 600, "per": "1m" },
+      "errors": { "invalid_signature": 401, "not_found": 200, "rate_limited": 503, "upstream_unavailable": 503, "timeout": 503 }
+    }
+  },
+  "steps": [
+    {
+      "name": "verify",
+      "node": "mercadopago/verify-webhook@1",
+      "inputs": {
+        "headers": "${request.headers}",
+        "rawBody": "${request.body}",
+        "query": "${request.query}",
+        "maxAgeSeconds": 600
+      },
+      "connect": { "mercadopago": "mercadopago" }
+    },
+    {
+      "name": "payment",
+      "if": "${verify.type} == 'payment'",
+      "node": "mercadopago/get-payment@1",
+      "inputs": { "id": "${verify.dataId}" },
+      "connect": { "mercadopago": "mercadopago" }
+    }
+  ],
+  "result": { "received": true }
+}

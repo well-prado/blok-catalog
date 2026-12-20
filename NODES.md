@@ -926,6 +926,66 @@ Compares an Asaas webhook's asaas-access-token header, in constant time, with th
 - Add: `blokctl node add asaas/verify-webhook@1`
 - Version: 0.2.0 (connector asaas)
 
+## mercadopago/create-payment@1
+
+Creates a Mercado Pago payment (POST /v1/payments): Pix (answers the copia e cola code and QR), boleto (the linha digitável and its page) or a tokenized card (installments, brand, issuer). amountCents is whole cents, sent as the decimal transaction_amount digit by digit (1999 is 19.99). ctx.stepKey goes as the X-Idempotency-Key header, so a retried or replayed step answers the payment the first start made and never charges twice. A declined card is not an error: it answers status rejected with providerStatusDetail.
+
+- Input: `amountCents` integer (required), `cardToken` string, `currency` string, `customer` object (required), `description` string, `dueDate` string, `externalReference` string, `installments` integer, `issuerId` string, `method` string (required), `notificationUrl` string, `paymentMethodId` string
+- Output: `amountCents` ["integer","null"] (required), `boleto` object, `checkoutUrl` string, `dateApproved` ["string","null"] (required), `dateCreated` ["string","null"] (required), `externalReference` ["string","null"] (required), `id` string (required), `paymentMethodId` ["string","null"] (required), `paymentTypeId` ["string","null"] (required), `pix` object, `provider` string (required), `providerStatusDetail` ["string","null"] (required), `refundedCents` integer (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `conflict`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `payment.charge`
+- Connections: `mercadopago`
+- Add: `blokctl node add mercadopago/create-payment@1`
+- Version: 0.1.0 (connector mercadopago)
+
+## mercadopago/create-preference@1
+
+Creates a Checkout Pro preference (POST /checkout/preferences): items with unit prices in whole cents, the payer, back URLs, notification URL and your external reference. Answers initPoint, the page to send the buyer to. ctx.stepKey goes as X-Idempotency-Key; a preference charges nothing until the buyer pays on it.
+
+- Input: `autoReturn` string, `backUrls` object, `expiresAt` string, `externalReference` string, `items` array (required), `notificationUrl` string, `payer` object, `statementDescriptor` string
+- Output: `externalReference` ["string","null"] (required), `id` string (required), `initPoint` string (required), `sandboxInitPoint` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `conflict`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `payment.checkout`
+- Connections: `mercadopago`
+- Add: `blokctl node add mercadopago/create-preference@1`
+- Version: 0.1.0 (connector mercadopago)
+
+## mercadopago/get-payment@1
+
+Reads a Mercado Pago payment (GET /v1/payments/{id}): its status as Mercado Pago says it, status_detail, amounts in cents, and the Pix or boleto data. Changes nothing.
+
+- Input: `id` string (required)
+- Output: `amountCents` ["integer","null"] (required), `boleto` object, `checkoutUrl` string, `dateApproved` ["string","null"] (required), `dateCreated` ["string","null"] (required), `externalReference` ["string","null"] (required), `id` string (required), `paymentMethodId` ["string","null"] (required), `paymentTypeId` ["string","null"] (required), `pix` object, `provider` string (required), `providerStatusDetail` ["string","null"] (required), `refundedCents` integer (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `mercadopago`
+- Add: `blokctl node add mercadopago/get-payment@1`
+- Version: 0.1.0 (connector mercadopago)
+
+## mercadopago/refund@1
+
+Refunds a Mercado Pago payment (POST /v1/payments/{id}/refunds): all of what is left, or amountCents of it. ctx.stepKey goes as the X-Idempotency-Key header, so a retried or replayed step answers the refund the first start made and never refunds twice.
+
+- Input: `amountCents` integer, `id` string (required)
+- Output: `amountCents` ["integer","null"] (required), `dateCreated` ["string","null"] (required), `id` string (required), `paymentId` string (required), `provider` string (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `payment.refund`
+- Connections: `mercadopago`
+- Add: `blokctl node add mercadopago/refund@1`
+- Version: 0.1.0 (connector mercadopago)
+
+## mercadopago/verify-webhook@1
+
+Checks a Mercado Pago webhook: the x-signature header (ts=...,v1=...) must be the HMAC-SHA256, with the mercadopago connection's webhookSecret, of the manifest `id:<data.id>;request-id:<x-request-id>;ts:<ts>;` (a part left out when its value is absent), compared in constant time. data.id comes from the query string (data.id) or else from the body. maxAgeSeconds, when given, refuses an older ts. Answers the parsed event; changes nothing.
+
+- Input: `headers` object (required), `maxAgeSeconds` integer, `query` object, `rawBody` ["string","object"] (required)
+- Output: `action` ["string","null"] (required), `dataId` ["string","null"] (required), `event` any (required), `requestId` ["string","null"] (required), `ts` string (required), `type` ["string","null"] (required), `valid` boolean (required)
+- Errors: `invalid_signature`
+- Effects: none
+- Connections: `mercadopago`
+- Add: `blokctl node add mercadopago/verify-webhook@1`
+- Version: 0.1.0 (connector mercadopago)
+
 ## stripe/create-customer@1
 
 Creates a Stripe customer (POST /v1/customers). The secret key comes from the stripe connection (field secretKey; optional apiBase). ctx.stepKey goes as the Idempotency-Key header, so a retried or replayed step answers the customer the first start created and Stripe keeps one. Errors are the common codes; rate_limited, upstream_unavailable and timeout (Stripe may have acted) are retryable, since the same key replays the first answer.

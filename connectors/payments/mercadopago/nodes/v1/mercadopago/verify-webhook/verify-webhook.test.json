@@ -1,0 +1,132 @@
+{
+  "node": "mercadopago/verify-webhook@1",
+  "connections": {
+    "mercadopago": {
+      "accessToken": "TEST-case-token",
+      "webhookSecret": "whsec"
+    }
+  },
+  "cases": [
+    {
+      "name": "a valid signature, data.id from the query",
+      "input": {
+        "headers": {
+          "x-signature": "ts=1766235600,v1=cc6ab32a03c02842be86b21d8376259fd3950d33aeca34199f486b8178428286",
+          "x-request-id": "req-1"
+        },
+        "rawBody": "{\"action\":\"payment.updated\",\"type\":\"payment\",\"data\":{\"id\":\"123456\"}}",
+        "query": {
+          "data.id": "123456",
+          "type": "payment"
+        }
+      },
+      "expect": {
+        "output": {
+          "valid": true,
+          "dataId": "123456",
+          "type": "payment",
+          "action": "payment.updated",
+          "requestId": "req-1",
+          "ts": "1766235600"
+        }
+      }
+    },
+    {
+      "name": "a valid signature, data.id from the body, headers in another case",
+      "input": {
+        "headers": {
+          "X-Signature": "ts=1766235600,v1=cc6ab32a03c02842be86b21d8376259fd3950d33aeca34199f486b8178428286",
+          "X-Request-Id": "req-1"
+        },
+        "rawBody": "{\"action\":\"payment.updated\",\"type\":\"payment\",\"data\":{\"id\":\"123456\"}}"
+      },
+      "expect": {
+        "output": {
+          "valid": true,
+          "dataId": "123456"
+        }
+      }
+    },
+    {
+      "name": "signed with another secret",
+      "input": {
+        "headers": {
+          "x-signature": "ts=1766235600,v1=e10338940dc0721ae0393d4209ec3ca16663759b1c9aa05caeaa86d98f30e2fb",
+          "x-request-id": "req-1"
+        },
+        "rawBody": "{\"action\":\"payment.updated\",\"type\":\"payment\",\"data\":{\"id\":\"123456\"}}"
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "another data.id than the one signed",
+      "input": {
+        "headers": {
+          "x-signature": "ts=1766235600,v1=cc6ab32a03c02842be86b21d8376259fd3950d33aeca34199f486b8178428286",
+          "x-request-id": "req-1"
+        },
+        "rawBody": "{\"action\":\"payment.updated\",\"type\":\"payment\",\"data\":{\"id\":\"123456\"}}",
+        "query": {
+          "data.id": "999"
+        }
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "another request id than the one signed",
+      "input": {
+        "headers": {
+          "x-signature": "ts=1766235600,v1=cc6ab32a03c02842be86b21d8376259fd3950d33aeca34199f486b8178428286",
+          "x-request-id": "req-2"
+        },
+        "rawBody": "{\"action\":\"payment.updated\",\"type\":\"payment\",\"data\":{\"id\":\"123456\"}}"
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "no x-signature header",
+      "input": {
+        "headers": {
+          "x-request-id": "req-1"
+        },
+        "rawBody": "{\"action\":\"payment.updated\",\"type\":\"payment\",\"data\":{\"id\":\"123456\"}}"
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "a malformed x-signature",
+      "input": {
+        "headers": {
+          "x-signature": "v1=abc",
+          "x-request-id": "req-1"
+        },
+        "rawBody": "{\"action\":\"payment.updated\",\"type\":\"payment\",\"data\":{\"id\":\"123456\"}}"
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "a valid signature older than maxAgeSeconds",
+      "input": {
+        "headers": {
+          "x-signature": "ts=1704908010,v1=318fc06067f96e2f03ac69784997625d69afa7a6c451df1c99c1ecbfbc46ded7",
+          "x-request-id": "req-1"
+        },
+        "rawBody": "{\"action\":\"payment.updated\",\"type\":\"payment\",\"data\":{\"id\":\"123456\"}}",
+        "maxAgeSeconds": 300
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    }
+  ]
+}

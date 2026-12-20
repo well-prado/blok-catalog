@@ -8558,6 +8558,809 @@
     {
       "category": "payments",
       "connections": {
+        "mercadopago": {
+          "fields": {
+            "accessToken": "The account's access token, TEST-... or APP_USR-... (secret).",
+            "apiBase": "Optional. Default https://api.mercadopago.com.",
+            "webhookSecret": "Optional. The webhook's secret signature from Your integrations > Webhooks (secret). Only verify-webhook reads it."
+          },
+          "provider": "mercadopago"
+        }
+      },
+      "dependencies": {},
+      "description": "Take payments in Brazil with Mercado Pago: Pix, boleto and tokenized card payments, refunds, Checkout Pro preferences and webhook signature checks, each write keyed by the step so a retry never charges twice.",
+      "keywords": [
+        "mercadopago",
+        "mercado pago",
+        "payment",
+        "payments",
+        "pix",
+        "boleto",
+        "card",
+        "checkout",
+        "checkout pro",
+        "refund",
+        "webhook",
+        "brazil",
+        "brl"
+      ],
+      "name": "mercadopago",
+      "nodes": [
+        {
+          "connections": {
+            "mercadopago": {
+              "provider": "mercadopago"
+            }
+          },
+          "description": "Creates a Mercado Pago payment (POST /v1/payments): Pix (answers the copia e cola code and QR), boleto (the linha digitável and its page) or a tokenized card (installments, brand, issuer). amountCents is whole cents, sent as the decimal transaction_amount digit by digit (1999 is 19.99). ctx.stepKey goes as the X-Idempotency-Key header, so a retried or replayed step answers the payment the first start made and never charges twice. A declined card is not an error: it answers status rejected with providerStatusDetail.",
+          "effects": [
+            "payment.charge"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "conflict",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "mercadopago/create-payment@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "amountCents": {
+                "description": "Whole cents: 1999 is R$ 19,99.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "cardToken": {
+                "description": "The card token from Mercado Pago's card form (method card).",
+                "type": "string"
+              },
+              "currency": {
+                "description": "Mercado Pago Brazil charges in BRL only.",
+                "enum": [
+                  "BRL"
+                ],
+                "type": "string"
+              },
+              "customer": {
+                "additionalProperties": false,
+                "properties": {
+                  "address": {
+                    "additionalProperties": false,
+                    "description": "Boleto asks for it.",
+                    "properties": {
+                      "city": {
+                        "type": "string"
+                      },
+                      "federalUnit": {
+                        "maxLength": 2,
+                        "minLength": 2,
+                        "type": "string"
+                      },
+                      "neighborhood": {
+                        "type": "string"
+                      },
+                      "streetName": {
+                        "type": "string"
+                      },
+                      "streetNumber": {
+                        "type": "string"
+                      },
+                      "zipCode": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "document": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "number": {
+                        "pattern": "^[0-9.\\-/]+$",
+                        "type": "string"
+                      },
+                      "type": {
+                        "enum": [
+                          "CPF",
+                          "CNPJ"
+                        ],
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "number"
+                    ],
+                    "type": "object"
+                  },
+                  "email": {
+                    "minLength": 3,
+                    "type": "string"
+                  },
+                  "firstName": {
+                    "type": "string"
+                  },
+                  "lastName": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "email"
+                ],
+                "type": "object"
+              },
+              "description": {
+                "maxLength": 600,
+                "type": "string"
+              },
+              "dueDate": {
+                "description": "YYYY-MM-DD (end of that day, Brasília time) or an ISO date-time: the Pix or boleto's date_of_expiration.",
+                "type": "string"
+              },
+              "externalReference": {
+                "description": "Your order id: webhooks and searches carry it.",
+                "maxLength": 256,
+                "type": "string"
+              },
+              "installments": {
+                "description": "Card only; default 1.",
+                "maximum": 24,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "issuerId": {
+                "description": "Card only: the issuer the card form chose.",
+                "type": "string"
+              },
+              "method": {
+                "enum": [
+                  "pix",
+                  "boleto",
+                  "card"
+                ],
+                "type": "string"
+              },
+              "notificationUrl": {
+                "description": "Where Mercado Pago posts this payment's notifications (https).",
+                "type": "string"
+              },
+              "paymentMethodId": {
+                "description": "Card: the brand (visa, master, ...). Boleto: default bolbradesco. Pix: always pix.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "amountCents",
+              "method",
+              "customer"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "amountCents": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "boleto": {
+                "additionalProperties": false,
+                "properties": {
+                  "barcode": {
+                    "type": "string"
+                  },
+                  "expiresAt": {
+                    "type": "string"
+                  },
+                  "line": {
+                    "description": "The linha digitável (transaction_details.digitable_line, else barcode.content).",
+                    "type": "string"
+                  },
+                  "url": {
+                    "description": "The boleto page (transaction_details.external_resource_url).",
+                    "type": "string"
+                  }
+                },
+                "required": [],
+                "type": "object"
+              },
+              "checkoutUrl": {
+                "description": "Mercado Pago's page for the payer (the Pix ticket_url).",
+                "type": "string"
+              },
+              "dateApproved": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "dateCreated": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "externalReference": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "id": {
+                "description": "The Mercado Pago payment id.",
+                "type": "string"
+              },
+              "paymentMethodId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "paymentTypeId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "pix": {
+                "additionalProperties": false,
+                "properties": {
+                  "copyPaste": {
+                    "description": "The Pix copia e cola code (point_of_interaction.transaction_data.qr_code).",
+                    "type": "string"
+                  },
+                  "expiresAt": {
+                    "description": "date_of_expiration.",
+                    "type": "string"
+                  },
+                  "qrCode": {
+                    "description": "The QR code as a base64 PNG (qr_code_base64).",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "copyPaste"
+                ],
+                "type": "object"
+              },
+              "provider": {
+                "const": "mercadopago",
+                "type": "string"
+              },
+              "providerStatusDetail": {
+                "description": "Mercado Pago's status_detail, e.g. accredited, pending_waiting_transfer, cc_rejected_insufficient_amount.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "refundedCents": {
+                "type": "integer"
+              },
+              "status": {
+                "description": "Mercado Pago's own status: pending, approved, authorized, in_process, in_mediation, rejected, cancelled, refunded, charged_back.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "status",
+              "provider",
+              "providerStatusDetail",
+              "amountCents",
+              "refundedCents",
+              "paymentMethodId",
+              "paymentTypeId",
+              "externalReference",
+              "dateCreated",
+              "dateApproved"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "mercadopago": {
+              "provider": "mercadopago"
+            }
+          },
+          "description": "Creates a Checkout Pro preference (POST /checkout/preferences): items with unit prices in whole cents, the payer, back URLs, notification URL and your external reference. Answers initPoint, the page to send the buyer to. ctx.stepKey goes as X-Idempotency-Key; a preference charges nothing until the buyer pays on it.",
+          "effects": [
+            "payment.checkout"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "conflict",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "mercadopago/create-preference@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "autoReturn": {
+                "description": "Sends the buyer back to backUrls by itself; needs backUrls.success.",
+                "enum": [
+                  "approved",
+                  "all"
+                ],
+                "type": "string"
+              },
+              "backUrls": {
+                "additionalProperties": false,
+                "properties": {
+                  "failure": {
+                    "type": "string"
+                  },
+                  "pending": {
+                    "type": "string"
+                  },
+                  "success": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "expiresAt": {
+                "description": "ISO date-time after which the preference takes no payment.",
+                "type": "string"
+              },
+              "externalReference": {
+                "maxLength": 256,
+                "type": "string"
+              },
+              "items": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "categoryId": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "pictureUrl": {
+                      "type": "string"
+                    },
+                    "quantity": {
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    "title": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "unitPriceCents": {
+                      "minimum": 1,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "quantity",
+                    "unitPriceCents"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 100,
+                "minItems": 1,
+                "type": "array"
+              },
+              "notificationUrl": {
+                "type": "string"
+              },
+              "payer": {
+                "additionalProperties": false,
+                "properties": {
+                  "email": {
+                    "type": "string"
+                  },
+                  "firstName": {
+                    "type": "string"
+                  },
+                  "lastName": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "statementDescriptor": {
+                "maxLength": 22,
+                "type": "string"
+              }
+            },
+            "required": [
+              "items"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "externalReference": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "initPoint": {
+                "type": "string"
+              },
+              "sandboxInitPoint": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "initPoint",
+              "sandboxInitPoint",
+              "externalReference"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "mercadopago": {
+              "provider": "mercadopago"
+            }
+          },
+          "description": "Reads a Mercado Pago payment (GET /v1/payments/{id}): its status as Mercado Pago says it, status_detail, amounts in cents, and the Pix or boleto data. Changes nothing.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "mercadopago/get-payment@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "description": "The payment id.",
+                "pattern": "^[0-9]+$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "amountCents": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "boleto": {
+                "additionalProperties": false,
+                "properties": {
+                  "barcode": {
+                    "type": "string"
+                  },
+                  "expiresAt": {
+                    "type": "string"
+                  },
+                  "line": {
+                    "description": "The linha digitável (transaction_details.digitable_line, else barcode.content).",
+                    "type": "string"
+                  },
+                  "url": {
+                    "description": "The boleto page (transaction_details.external_resource_url).",
+                    "type": "string"
+                  }
+                },
+                "required": [],
+                "type": "object"
+              },
+              "checkoutUrl": {
+                "description": "Mercado Pago's page for the payer (the Pix ticket_url).",
+                "type": "string"
+              },
+              "dateApproved": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "dateCreated": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "externalReference": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "id": {
+                "description": "The Mercado Pago payment id.",
+                "type": "string"
+              },
+              "paymentMethodId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "paymentTypeId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "pix": {
+                "additionalProperties": false,
+                "properties": {
+                  "copyPaste": {
+                    "description": "The Pix copia e cola code (point_of_interaction.transaction_data.qr_code).",
+                    "type": "string"
+                  },
+                  "expiresAt": {
+                    "description": "date_of_expiration.",
+                    "type": "string"
+                  },
+                  "qrCode": {
+                    "description": "The QR code as a base64 PNG (qr_code_base64).",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "copyPaste"
+                ],
+                "type": "object"
+              },
+              "provider": {
+                "const": "mercadopago",
+                "type": "string"
+              },
+              "providerStatusDetail": {
+                "description": "Mercado Pago's status_detail, e.g. accredited, pending_waiting_transfer, cc_rejected_insufficient_amount.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "refundedCents": {
+                "type": "integer"
+              },
+              "status": {
+                "description": "Mercado Pago's own status: pending, approved, authorized, in_process, in_mediation, rejected, cancelled, refunded, charged_back.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "status",
+              "provider",
+              "providerStatusDetail",
+              "amountCents",
+              "refundedCents",
+              "paymentMethodId",
+              "paymentTypeId",
+              "externalReference",
+              "dateCreated",
+              "dateApproved"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "mercadopago": {
+              "provider": "mercadopago"
+            }
+          },
+          "description": "Refunds a Mercado Pago payment (POST /v1/payments/{id}/refunds): all of what is left, or amountCents of it. ctx.stepKey goes as the X-Idempotency-Key header, so a retried or replayed step answers the refund the first start made and never refunds twice.",
+          "effects": [
+            "payment.refund"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "mercadopago/refund@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "amountCents": {
+                "description": "A partial refund in whole cents; everything left when absent.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "id": {
+                "description": "The payment id.",
+                "pattern": "^[0-9]+$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "amountCents": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "dateCreated": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "id": {
+                "description": "The refund id.",
+                "type": "string"
+              },
+              "paymentId": {
+                "type": "string"
+              },
+              "provider": {
+                "const": "mercadopago",
+                "type": "string"
+              },
+              "status": {
+                "description": "The refund's status as Mercado Pago says it (approved, in_process, rejected, cancelled).",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "status",
+              "provider",
+              "paymentId",
+              "amountCents",
+              "dateCreated"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "mercadopago": {
+              "provider": "mercadopago"
+            }
+          },
+          "description": "Checks a Mercado Pago webhook: the x-signature header (ts=...,v1=...) must be the HMAC-SHA256, with the mercadopago connection's webhookSecret, of the manifest `id:<data.id>;request-id:<x-request-id>;ts:<ts>;` (a part left out when its value is absent), compared in constant time. data.id comes from the query string (data.id) or else from the body. maxAgeSeconds, when given, refuses an older ts. Answers the parsed event; changes nothing.",
+          "effects": [],
+          "errors": [
+            "invalid_signature"
+          ],
+          "id": "mercadopago/verify-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "headers": {
+                "description": "The request headers (any case); x-signature and x-request-id are read.",
+                "type": "object"
+              },
+              "maxAgeSeconds": {
+                "description": "Refuse a signature whose ts is older than this (or this far in the future).",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "query": {
+                "additionalProperties": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "description": "The request's query values, e.g. {\"data.id\": \"123\", \"type\": \"payment\"}.",
+                "type": "object"
+              },
+              "rawBody": {
+                "description": "The request body: the raw text, or the parsed JSON object (Mercado Pago's signature does not cover the body; it is read for data.id, type and action).",
+                "type": [
+                  "string",
+                  "object"
+                ]
+              }
+            },
+            "required": [
+              "headers",
+              "rawBody"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "description": "payment.created, payment.updated, ...",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "dataId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "event": {
+                "description": "The parsed body (null when it is not JSON)."
+              },
+              "requestId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "ts": {
+                "type": "string"
+              },
+              "type": {
+                "description": "payment, merchant_order, ...",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "valid": {
+                "const": true,
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "valid",
+              "event",
+              "dataId",
+              "type",
+              "action",
+              "requestId",
+              "ts"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/payments/mercadopago",
+      "version": "0.1.0"
+    },
+    {
+      "category": "payments",
+      "connections": {
         "stripe": {
           "fields": {
             "apiBase": "Optional. Default https://api.stripe.com.",

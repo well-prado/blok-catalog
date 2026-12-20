@@ -1,0 +1,91 @@
+{
+  "node": "mercadopago/create-payment@1",
+  "connections": {
+    "mercadopago": {
+      "accessToken": "TEST-case-token",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "a card payment without cardToken",
+      "input": {
+        "amountCents": 1999,
+        "method": "card",
+        "customer": {
+          "email": "ana@example.com"
+        }
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "a fraction of a cent",
+      "input": {
+        "amountCents": 19.5,
+        "method": "pix",
+        "customer": {
+          "email": "ana@example.com"
+        }
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "zero cents",
+      "input": {
+        "amountCents": 0,
+        "method": "pix",
+        "customer": {
+          "email": "ana@example.com"
+        }
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "a currency other than BRL",
+      "input": {
+        "amountCents": 1999,
+        "method": "pix",
+        "currency": "USD",
+        "customer": {
+          "email": "ana@example.com"
+        }
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "a due date that is no date",
+      "input": {
+        "amountCents": 1999,
+        "method": "boleto",
+        "dueDate": "next week",
+        "customer": {
+          "email": "ana@example.com"
+        }
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "Mercado Pago down: nothing was sent",
+      "input": {
+        "amountCents": 1999,
+        "method": "pix",
+        "customer": {
+          "email": "ana@example.com"
+        }
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

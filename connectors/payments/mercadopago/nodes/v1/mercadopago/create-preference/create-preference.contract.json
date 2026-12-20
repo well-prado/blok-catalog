@@ -1,0 +1,158 @@
+{
+  "id": "mercadopago/create-preference@1",
+  "description": "Creates a Checkout Pro preference (POST /checkout/preferences): items with unit prices in whole cents, the payer, back URLs, notification URL and your external reference. Answers initPoint, the page to send the buyer to. ctx.stepKey goes as X-Idempotency-Key; a preference charges nothing until the buyer pays on it.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "items": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 100,
+        "items": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "quantity": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "unitPriceCents": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "id": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "pictureUrl": {
+              "type": "string"
+            },
+            "categoryId": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "title",
+            "quantity",
+            "unitPriceCents"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "payer": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "backUrls": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "string"
+          },
+          "failure": {
+            "type": "string"
+          },
+          "pending": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "autoReturn": {
+        "type": "string",
+        "enum": [
+          "approved",
+          "all"
+        ],
+        "description": "Sends the buyer back to backUrls by itself; needs backUrls.success."
+      },
+      "notificationUrl": {
+        "type": "string"
+      },
+      "externalReference": {
+        "type": "string",
+        "maxLength": 256
+      },
+      "statementDescriptor": {
+        "type": "string",
+        "maxLength": 22
+      },
+      "expiresAt": {
+        "type": "string",
+        "description": "ISO date-time after which the preference takes no payment."
+      }
+    },
+    "required": [
+      "items"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "initPoint": {
+        "type": "string"
+      },
+      "sandboxInitPoint": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "externalReference": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "id",
+      "initPoint",
+      "sandboxInitPoint",
+      "externalReference"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "conflict",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "payment.checkout"
+  ],
+  "connections": {
+    "mercadopago": {
+      "provider": "mercadopago"
+    }
+  }
+}
