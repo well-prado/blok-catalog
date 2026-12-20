@@ -3406,6 +3406,815 @@
       "version": "0.1.0"
     },
     {
+      "category": "finance",
+      "connections": {
+        "openexchangerates": {
+          "fields": {
+            "apiBase": "Optional. Default https://openexchangerates.org.",
+            "appId": "An Open Exchange Rates App ID (secret)."
+          },
+          "provider": "openexchangerates"
+        }
+      },
+      "dependencies": {},
+      "description": "Read the latest currency exchange rates from Open Exchange Rates, as exact decimal strings for money conversion.",
+      "keywords": [
+        "open exchange rates",
+        "openexchangerates",
+        "exchange rate",
+        "currency",
+        "fx",
+        "forex",
+        "money",
+        "conversion",
+        "cotação",
+        "câmbio",
+        "finance"
+      ],
+      "name": "openexchangerates",
+      "nodes": [
+        {
+          "connections": {
+            "openexchangerates": {
+              "provider": "openexchangerates"
+            }
+          },
+          "description": "The latest exchange rates from Open Exchange Rates (GET /api/latest.json): how much of each currency one unit of base buys. Each rate is a decimal string exactly as Open Exchange Rates published it (never a binary float), ready for money/convert; with one symbol, rate holds it alone. The App ID comes from the openexchangerates connection (field appId; optional apiBase). A read: nothing changes there.",
+          "effects": [
+            "openexchangerates.read"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "openexchangerates/rates@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "base": {
+                "description": "The base currency; default USD (another base needs a paid plan).",
+                "pattern": "^[A-Za-z]{3}$",
+                "type": "string"
+              },
+              "symbols": {
+                "description": "Only these currencies, e.g. [\"BRL\"]; all of them when left out.",
+                "items": {
+                  "pattern": "^[A-Za-z]{3}$",
+                  "type": "string"
+                },
+                "maxItems": 200,
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "base": {
+                "type": "string"
+              },
+              "date": {
+                "description": "The same moment as an ISO 8601 UTC time.",
+                "type": "string"
+              },
+              "rate": {
+                "description": "The one rate, when exactly one symbol was asked for.",
+                "type": "string"
+              },
+              "rates": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "currency": {
+                      "type": "string"
+                    },
+                    "rate": {
+                      "description": "A plain decimal string, e.g. \"5.4321\": units of currency for one unit of base.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "currency",
+                    "rate"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "timestamp": {
+                "description": "When the rates were published, in Unix seconds.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "base",
+              "timestamp",
+              "date",
+              "rates"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/finance/openexchangerates",
+      "version": "0.1.0"
+    },
+    {
+      "category": "geo",
+      "connections": {
+        "googleMaps": {
+          "fields": {
+            "apiBase": "Optional. One base for both APIs (a proxy, or the fake); default https://maps.googleapis.com for Geocoding and https://routes.googleapis.com for Routes.",
+            "apiKey": "A Google Maps Platform API key with the Geocoding API and the Routes API enabled (secret)."
+          },
+          "provider": "google-maps"
+        }
+      },
+      "dependencies": {},
+      "description": "Geocode addresses and coordinates, and compute distance and travel time matrices, with the Google Maps Platform (Geocoding API and Routes API).",
+      "keywords": [
+        "google maps",
+        "maps",
+        "geocode",
+        "geocoding",
+        "reverse geocoding",
+        "address",
+        "coordinates",
+        "latitude",
+        "longitude",
+        "distance",
+        "distance matrix",
+        "route matrix",
+        "travel time",
+        "routes",
+        "geo"
+      ],
+      "name": "google-maps",
+      "nodes": [
+        {
+          "connections": {
+            "googleMaps": {
+              "provider": "google-maps"
+            }
+          },
+          "description": "Distance in metres and travel time in seconds from each origin to each destination, with the Google Maps Routes API (computeRouteMatrix). A place is an address or lat and lng. Up to 25 origins and 25 destinations (100 elements in TRANSIT). The API key comes from the googleMaps connection (field apiKey; optional apiBase). A read: nothing changes at Google.",
+          "effects": [
+            "google-maps.read"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "google-maps/distance@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "destinations": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "address": {
+                      "maxLength": 1024,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "lat": {
+                      "maximum": 90,
+                      "minimum": -90,
+                      "type": "number"
+                    },
+                    "lng": {
+                      "maximum": 180,
+                      "minimum": -180,
+                      "type": "number"
+                    }
+                  },
+                  "type": "object"
+                },
+                "maxItems": 25,
+                "minItems": 1,
+                "type": "array"
+              },
+              "language": {
+                "maxLength": 10,
+                "minLength": 2,
+                "type": "string"
+              },
+              "origins": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "address": {
+                      "maxLength": 1024,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "lat": {
+                      "maximum": 90,
+                      "minimum": -90,
+                      "type": "number"
+                    },
+                    "lng": {
+                      "maximum": 180,
+                      "minimum": -180,
+                      "type": "number"
+                    }
+                  },
+                  "type": "object"
+                },
+                "maxItems": 25,
+                "minItems": 1,
+                "type": "array"
+              },
+              "trafficAware": {
+                "description": "DRIVE and TWO_WHEELER only: use live traffic (TRAFFIC_AWARE, billed higher). Default false.",
+                "type": "boolean"
+              },
+              "travelMode": {
+                "description": "Default DRIVE.",
+                "enum": [
+                  "DRIVE",
+                  "WALK",
+                  "BICYCLE",
+                  "TWO_WHEELER",
+                  "TRANSIT"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "origins",
+              "destinations"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "elements": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "destination": {
+                      "description": "Index in destinations.",
+                      "type": "integer"
+                    },
+                    "distanceMeters": {
+                      "type": "integer"
+                    },
+                    "durationSeconds": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "description": "Google's reason when status is error.",
+                      "type": "string"
+                    },
+                    "origin": {
+                      "description": "Index in origins.",
+                      "type": "integer"
+                    },
+                    "status": {
+                      "enum": [
+                        "ok",
+                        "no_route",
+                        "error"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "origin",
+                    "destination",
+                    "status"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "elements"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "googleMaps": {
+              "provider": "google-maps"
+            }
+          },
+          "description": "Turns an address into coordinates, or coordinates into an address, with the Google Maps Geocoding API (the first result). Give address, or lat and lng. The API key comes from the googleMaps connection (field apiKey; optional apiBase). A read: nothing changes at Google.",
+          "effects": [
+            "google-maps.read"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "google-maps/geocode@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "address": {
+                "description": "The address to find. Leave out with lat and lng.",
+                "maxLength": 1024,
+                "minLength": 1,
+                "type": "string"
+              },
+              "language": {
+                "description": "The language of the answer, e.g. pt-BR.",
+                "maxLength": 10,
+                "minLength": 2,
+                "type": "string"
+              },
+              "lat": {
+                "description": "Latitude, for a reverse lookup (with lng).",
+                "maximum": 90,
+                "minimum": -90,
+                "type": "number"
+              },
+              "lng": {
+                "description": "Longitude, for a reverse lookup (with lat).",
+                "maximum": 180,
+                "minimum": -180,
+                "type": "number"
+              },
+              "region": {
+                "description": "A ccTLD region bias for an address, e.g. br.",
+                "maxLength": 2,
+                "minLength": 2,
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "components": {
+                "additionalProperties": false,
+                "properties": {
+                  "city": {
+                    "type": "string"
+                  },
+                  "country": {
+                    "type": "string"
+                  },
+                  "countryCode": {
+                    "type": "string"
+                  },
+                  "neighborhood": {
+                    "type": "string"
+                  },
+                  "postalCode": {
+                    "type": "string"
+                  },
+                  "route": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "type": "string"
+                  },
+                  "stateCode": {
+                    "type": "string"
+                  },
+                  "streetNumber": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "formatted": {
+                "type": "string"
+              },
+              "lat": {
+                "type": "number"
+              },
+              "lng": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "lat",
+              "lng",
+              "formatted",
+              "components"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/geo/google-maps",
+      "version": "0.1.0"
+    },
+    {
+      "category": "geo",
+      "connections": {
+        "ipinfo": {
+          "fields": {
+            "apiBase": "Optional. Default https://ipinfo.io.",
+            "token": "An IPinfo access token (secret)."
+          },
+          "provider": "ipinfo"
+        }
+      },
+      "dependencies": {},
+      "description": "Look up where an IP address is (country, region, city, coordinates, network, time zone) with IPinfo.",
+      "keywords": [
+        "ipinfo",
+        "ip",
+        "ip address",
+        "geolocation",
+        "ip lookup",
+        "country",
+        "city",
+        "timezone",
+        "asn",
+        "geo"
+      ],
+      "name": "ipinfo",
+      "nodes": [
+        {
+          "connections": {
+            "ipinfo": {
+              "provider": "ipinfo"
+            }
+          },
+          "description": "Where an IP address is: country, region, city, coordinates, network (org) and time zone, from IPinfo (GET /{ip}). A private or reserved address answers bogon true and nothing else. The token comes from the ipinfo connection (field token; optional apiBase). A read: nothing changes at IPinfo.",
+          "effects": [
+            "ipinfo.read"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "ipinfo/lookup@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "ip": {
+                "description": "An IPv4 or IPv6 address, e.g. ${request.ip}.",
+                "maxLength": 45,
+                "minLength": 2,
+                "type": "string"
+              }
+            },
+            "required": [
+              "ip"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "bogon": {
+                "description": "A private, loopback or reserved address: no place to answer.",
+                "type": "boolean"
+              },
+              "city": {
+                "type": "string"
+              },
+              "country": {
+                "description": "ISO 3166 alpha-2, e.g. BR.",
+                "type": "string"
+              },
+              "hostname": {
+                "type": "string"
+              },
+              "ip": {
+                "type": "string"
+              },
+              "lat": {
+                "type": "number"
+              },
+              "lng": {
+                "type": "number"
+              },
+              "loc": {
+                "description": "\"lat,lng\" as IPinfo gives it.",
+                "type": "string"
+              },
+              "org": {
+                "description": "The network, e.g. AS15169 Google LLC.",
+                "type": "string"
+              },
+              "postal": {
+                "type": "string"
+              },
+              "region": {
+                "type": "string"
+              },
+              "timezone": {
+                "description": "IANA time zone, e.g. America/Sao_Paulo.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "ip",
+              "bogon"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/geo/ipinfo",
+      "version": "0.1.0"
+    },
+    {
+      "category": "geo",
+      "connections": {
+        "mapbox": {
+          "fields": {
+            "accessToken": "A Mapbox access token with the default public scopes (secret: restrict it to your server's use).",
+            "apiBase": "Optional. Default https://api.mapbox.com."
+          },
+          "provider": "mapbox"
+        }
+      },
+      "dependencies": {},
+      "description": "Geocode addresses and reverse-geocode coordinates with the Mapbox Geocoding API v6.",
+      "keywords": [
+        "mapbox",
+        "maps",
+        "geocode",
+        "geocoding",
+        "reverse geocoding",
+        "address",
+        "coordinates",
+        "latitude",
+        "longitude",
+        "geo"
+      ],
+      "name": "mapbox",
+      "nodes": [
+        {
+          "connections": {
+            "mapbox": {
+              "provider": "mapbox"
+            }
+          },
+          "description": "Turns an address into coordinates, or coordinates into an address, with the Mapbox Geocoding API v6 (the first result; a reverse lookup answers the address nearest the point). Give address, or lat and lng. The access token comes from the mapbox connection (field accessToken; optional apiBase). A read: nothing changes at Mapbox.",
+          "effects": [
+            "mapbox.read"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "mapbox/geocode@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "address": {
+                "description": "The address to find (Mapbox takes up to 256 characters and 20 words). Leave out with lat and lng.",
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              "country": {
+                "description": "Limit an address search to one ISO 3166 alpha-2 country, e.g. br.",
+                "maxLength": 2,
+                "minLength": 2,
+                "type": "string"
+              },
+              "language": {
+                "description": "An IETF language tag for the answer, e.g. pt.",
+                "maxLength": 10,
+                "minLength": 2,
+                "type": "string"
+              },
+              "lat": {
+                "description": "Latitude, for a reverse lookup (with lng).",
+                "maximum": 90,
+                "minimum": -90,
+                "type": "number"
+              },
+              "lng": {
+                "description": "Longitude, for a reverse lookup (with lat).",
+                "maximum": 180,
+                "minimum": -180,
+                "type": "number"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "components": {
+                "additionalProperties": false,
+                "properties": {
+                  "city": {
+                    "type": "string"
+                  },
+                  "country": {
+                    "type": "string"
+                  },
+                  "countryCode": {
+                    "type": "string"
+                  },
+                  "neighborhood": {
+                    "type": "string"
+                  },
+                  "postalCode": {
+                    "type": "string"
+                  },
+                  "route": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "type": "string"
+                  },
+                  "stateCode": {
+                    "type": "string"
+                  },
+                  "streetNumber": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "formatted": {
+                "type": "string"
+              },
+              "lat": {
+                "type": "number"
+              },
+              "lng": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "lat",
+              "lng",
+              "formatted",
+              "components"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/geo/mapbox",
+      "version": "0.1.0"
+    },
+    {
+      "category": "language",
+      "connections": {
+        "deepl": {
+          "fields": {
+            "apiBase": "Optional. Default https://api-free.deepl.com for a key ending in :fx, else https://api.deepl.com.",
+            "authKey": "A DeepL API authentication key (secret). One ending in :fx is a Free API key."
+          },
+          "provider": "deepl"
+        }
+      },
+      "dependencies": {},
+      "description": "Translate texts with DeepL (Free or Pro API, chosen by the key).",
+      "keywords": [
+        "deepl",
+        "translate",
+        "translation",
+        "language",
+        "localization",
+        "i18n",
+        "machine translation"
+      ],
+      "name": "deepl",
+      "nodes": [
+        {
+          "connections": {
+            "deepl": {
+              "provider": "deepl"
+            }
+          },
+          "description": "Translates up to 50 texts into one target language with DeepL (POST /v2/translate). A key ending in :fx calls the Free API (api-free.deepl.com), any other the Pro API (api.deepl.com). The key comes from the deepl connection (field authKey; optional apiBase). Changes nothing at DeepL, but each character counts against the plan's quota.",
+          "effects": [
+            "deepl.read"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "deepl/translate@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "context": {
+                "description": "Text around the texts that helps the translation; not translated or billed.",
+                "maxLength": 4000,
+                "type": "string"
+              },
+              "formality": {
+                "enum": [
+                  "default",
+                  "more",
+                  "less",
+                  "prefer_more",
+                  "prefer_less"
+                ],
+                "type": "string"
+              },
+              "sourceLang": {
+                "description": "The source language, e.g. EN; DeepL detects it when left out.",
+                "maxLength": 2,
+                "minLength": 2,
+                "type": "string"
+              },
+              "tagHandling": {
+                "description": "Translate the text of markup, keeping its tags.",
+                "enum": [
+                  "xml",
+                  "html"
+                ],
+                "type": "string"
+              },
+              "targetLang": {
+                "description": "DeepL's target language code, e.g. PT-BR, EN-US, DE.",
+                "maxLength": 7,
+                "minLength": 2,
+                "type": "string"
+              },
+              "text": {
+                "description": "The texts, translated in order; at most 128 KiB in all.",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "text",
+              "targetLang"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "translations": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "detectedSourceLang": {
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "text"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "translations"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/language/deepl",
+      "version": "0.1.0"
+    },
+    {
       "category": "payments",
       "connections": {
         "asaas": {

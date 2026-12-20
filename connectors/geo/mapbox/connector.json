@@ -1,0 +1,18 @@
+{
+  "name": "mapbox",
+  "version": "0.1.0",
+  "category": "geo",
+  "description": "Geocode addresses and reverse-geocode coordinates with the Mapbox Geocoding API v6.",
+  "keywords": ["mapbox", "maps", "geocode", "geocoding", "reverse geocoding", "address", "coordinates", "latitude", "longitude", "geo"],
+  "nodes": ["mapbox/geocode@1"],
+  "connections": {
+    "mapbox": {
+      "provider": "mapbox",
+      "fields": {
+        "accessToken": "A Mapbox access token with the default public scopes (secret: restrict it to your server's use).",
+        "apiBase": "Optional. Default https://api.mapbox.com."
+      }
+    }
+  },
+  "dependencies": {}
+}

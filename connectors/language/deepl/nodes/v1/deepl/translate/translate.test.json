@@ -1,0 +1,9 @@
+{
+  "node": "deepl/translate@1",
+  "connections": { "deepl": { "authKey": "00000000-0000-0000-0000-000000000000:fx", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    { "name": "no text is refused before sending", "input": { "text": [], "targetLang": "DE" }, "expect": { "error": "invalid_input" } },
+    { "name": "a target that is not a language code is refused", "input": { "text": ["Hello"], "targetLang": "german" }, "expect": { "error": "invalid_input" } },
+    { "name": "nothing listening at apiBase", "input": { "text": ["Hello"], "targetLang": "PT-BR" }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

@@ -506,6 +506,78 @@ Checks a GitHub webhook delivery's X-Hub-Signature-256 (HMAC-SHA256 of the raw b
 - Add: `blokctl node add github/verify-webhook@1`
 - Version: 0.1.0 (connector github)
 
+## openexchangerates/rates@1
+
+The latest exchange rates from Open Exchange Rates (GET /api/latest.json): how much of each currency one unit of base buys. Each rate is a decimal string exactly as Open Exchange Rates published it (never a binary float), ready for money/convert; with one symbol, rate holds it alone. The App ID comes from the openexchangerates connection (field appId; optional apiBase). A read: nothing changes there.
+
+- Input: `base` string, `symbols` array
+- Output: `base` string (required), `date` string (required), `rate` string, `rates` array (required), `timestamp` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `openexchangerates.read`
+- Connections: `openexchangerates`
+- Add: `blokctl node add openexchangerates/rates@1`
+- Version: 0.1.0 (connector openexchangerates)
+
+## google-maps/distance@1
+
+Distance in metres and travel time in seconds from each origin to each destination, with the Google Maps Routes API (computeRouteMatrix). A place is an address or lat and lng. Up to 25 origins and 25 destinations (100 elements in TRANSIT). The API key comes from the googleMaps connection (field apiKey; optional apiBase). A read: nothing changes at Google.
+
+- Input: `destinations` array (required), `language` string, `origins` array (required), `trafficAware` boolean, `travelMode` string
+- Output: `elements` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `google-maps.read`
+- Connections: `googleMaps`
+- Add: `blokctl node add google-maps/distance@1`
+- Version: 0.1.0 (connector google-maps)
+
+## google-maps/geocode@1
+
+Turns an address into coordinates, or coordinates into an address, with the Google Maps Geocoding API (the first result). Give address, or lat and lng. The API key comes from the googleMaps connection (field apiKey; optional apiBase). A read: nothing changes at Google.
+
+- Input: `address` string, `language` string, `lat` number, `lng` number, `region` string
+- Output: `components` object (required), `formatted` string (required), `lat` number (required), `lng` number (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `google-maps.read`
+- Connections: `googleMaps`
+- Add: `blokctl node add google-maps/geocode@1`
+- Version: 0.1.0 (connector google-maps)
+
+## ipinfo/lookup@1
+
+Where an IP address is: country, region, city, coordinates, network (org) and time zone, from IPinfo (GET /{ip}). A private or reserved address answers bogon true and nothing else. The token comes from the ipinfo connection (field token; optional apiBase). A read: nothing changes at IPinfo.
+
+- Input: `ip` string (required)
+- Output: `bogon` boolean (required), `city` string, `country` string, `hostname` string, `ip` string (required), `lat` number, `lng` number, `loc` string, `org` string, `postal` string, `region` string, `timezone` string
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `ipinfo.read`
+- Connections: `ipinfo`
+- Add: `blokctl node add ipinfo/lookup@1`
+- Version: 0.1.0 (connector ipinfo)
+
+## mapbox/geocode@1
+
+Turns an address into coordinates, or coordinates into an address, with the Mapbox Geocoding API v6 (the first result; a reverse lookup answers the address nearest the point). Give address, or lat and lng. The access token comes from the mapbox connection (field accessToken; optional apiBase). A read: nothing changes at Mapbox.
+
+- Input: `address` string, `country` string, `language` string, `lat` number, `lng` number
+- Output: `components` object (required), `formatted` string (required), `lat` number (required), `lng` number (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `mapbox.read`
+- Connections: `mapbox`
+- Add: `blokctl node add mapbox/geocode@1`
+- Version: 0.1.0 (connector mapbox)
+
+## deepl/translate@1
+
+Translates up to 50 texts into one target language with DeepL (POST /v2/translate). A key ending in :fx calls the Free API (api-free.deepl.com), any other the Pro API (api.deepl.com). The key comes from the deepl connection (field authKey; optional apiBase). Changes nothing at DeepL, but each character counts against the plan's quota.
+
+- Input: `context` string, `formality` string, `sourceLang` string, `tagHandling` string, `targetLang` string (required), `text` array (required)
+- Output: `translations` array (required)
+- Errors: `invalid_input`, `unauthorized`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `deepl.read`
+- Connections: `deepl`
+- Add: `blokctl node add deepl/translate@1`
+- Version: 0.1.0 (connector deepl)
+
 ## asaas/create-charge@1
 
 Creates an Asaas charge (POST /v3/payments) by Pix, boleto or card token; value in reais (decimal, as Asaas takes it). Asaas takes no idempotency key: externalReference is ctx.stepKey when none is given, and a step that has started before first looks the charge up by it and answers the one it finds. When none is listed, a Pix or boleto charge is created; a card charge is never sent again (it may still be in flight) and the node fails with asaas_maybe_acted.

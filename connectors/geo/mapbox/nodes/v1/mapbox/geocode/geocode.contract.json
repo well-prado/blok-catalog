@@ -1,0 +1,117 @@
+{
+  "id": "mapbox/geocode@1",
+  "implements": "geo/geocode@1",
+  "description": "Turns an address into coordinates, or coordinates into an address, with the Mapbox Geocoding API v6 (the first result; a reverse lookup answers the address nearest the point). Give address, or lat and lng. The access token comes from the mapbox connection (field accessToken; optional apiBase). A read: nothing changes at Mapbox.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "address": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256,
+        "description": "The address to find (Mapbox takes up to 256 characters and 20 words). Leave out with lat and lng."
+      },
+      "lat": {
+        "type": "number",
+        "minimum": -90,
+        "maximum": 90,
+        "description": "Latitude, for a reverse lookup (with lng)."
+      },
+      "lng": {
+        "type": "number",
+        "minimum": -180,
+        "maximum": 180,
+        "description": "Longitude, for a reverse lookup (with lat)."
+      },
+      "language": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 10,
+        "description": "An IETF language tag for the answer, e.g. pt."
+      },
+      "country": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 2,
+        "description": "Limit an address search to one ISO 3166 alpha-2 country, e.g. br."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "lat": {
+        "type": "number"
+      },
+      "lng": {
+        "type": "number"
+      },
+      "formatted": {
+        "type": "string"
+      },
+      "components": {
+        "type": "object",
+        "properties": {
+          "streetNumber": {
+            "type": "string"
+          },
+          "route": {
+            "type": "string"
+          },
+          "neighborhood": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "stateCode": {
+            "type": "string"
+          },
+          "postalCode": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string"
+          },
+          "countryCode": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "lat",
+      "lng",
+      "formatted",
+      "components"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "mapbox.read"
+  ],
+  "connections": {
+    "mapbox": {
+      "provider": "mapbox"
+    }
+  }
+}
