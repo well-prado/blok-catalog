@@ -9653,7 +9653,9 @@
                 "type": "string"
               },
               "provider": {
-                "const": "msgraph",
+                "enum": [
+                  "msgraph"
+                ],
                 "type": "string"
               },
               "status": {
