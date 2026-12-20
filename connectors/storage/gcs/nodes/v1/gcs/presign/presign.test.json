@@ -1,0 +1,17 @@
+{
+  "node": "gcs/presign@1",
+  "connections": { "gcs": { "bucket": "files", "accessToken": "ya29.test-access-token", "apiBase": "http://127.0.0.1:9" } },
+  "cases": [
+    { "name": "an accessToken alone cannot sign a URL: unauthorized", "input": { "key": "a.txt" }, "expect": { "error": "unauthorized" } },
+    {
+      "name": "a service account whose private_key cannot sign is unauthorized",
+      "input": { "key": "a.txt" },
+      "connections": { "gcs": { "bucket": "files", "serviceAccountJson": "{\"client_email\": \"blok@example.iam.gserviceaccount.com\", \"private_key\": \"not a key\"}" } },
+      "expect": { "error": "unauthorized" }
+    },
+    { "name": "expiresIn over 7 days is invalid_input", "input": { "key": "a", "expiresIn": 604801 }, "expect": { "error": "invalid_input" } },
+    { "name": "expiresIn 0 is invalid_input", "input": { "key": "a", "expiresIn": 0 }, "expect": { "error": "invalid_input" } },
+    { "name": "an unknown method is invalid_input", "input": { "key": "a", "method": "DELETE" }, "expect": { "error": "invalid_input" } },
+    { "name": "an empty key is invalid_input", "input": { "key": "" }, "expect": { "error": "invalid_input" } }
+  ]
+}

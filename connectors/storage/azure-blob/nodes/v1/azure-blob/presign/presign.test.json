@@ -1,0 +1,41 @@
+{
+  "node": "azure-blob/presign@1",
+  "connections": {
+    "azure-blob": { "accountName": "blokfake", "accountKey": "Ymxvay1jYXRhbG9nIHRlc3Qga2V5LCBub3QgYSBzZWNyZXQ=", "container": "files" }
+  },
+  "cases": [
+    {
+      "name": "a sasToken connection answers the blob URL with its token, expiring with it",
+      "input": { "key": "reports/2026 q4.pdf" },
+      "connections": { "azure-blob": { "accountName": "blokfake", "sasToken": "?sv=2022-11-02&se=2030-01-01T00:00:00Z&sr=c&sp=r&sig=ZmFrZQ%3D%3D", "container": "files" } },
+      "expect": {
+        "output": {
+          "url": "https://blokfake.blob.core.windows.net/files/reports/2026%20q4.pdf?sv=2022-11-02&se=2030-01-01T00:00:00Z&sr=c&sp=r&sig=ZmFrZQ%3D%3D",
+          "method": "GET",
+          "expiresAt": "2030-01-01T00:00:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "a PUT URL answers the headers the uploader sends",
+      "input": { "key": "up.bin", "method": "PUT", "contentType": "image/png" },
+      "connections": { "azure-blob": { "accountName": "blokfake", "sasToken": "sv=2022-11-02&se=2030-01-01T00:00:00Z&sr=c&sp=cw&sig=ZmFrZQ%3D%3D", "container": "files", "apiBase": "http://127.0.0.1:10000/blokfake" } },
+      "expect": {
+        "output": {
+          "url": "http://127.0.0.1:10000/blokfake/files/up.bin?sv=2022-11-02&se=2030-01-01T00:00:00Z&sr=c&sp=cw&sig=ZmFrZQ%3D%3D",
+          "method": "PUT",
+          "headers": { "x-ms-blob-type": "BlockBlob", "content-type": "image/png" }
+        }
+      }
+    },
+    { "name": "expiresIn over 7 days is invalid_input", "input": { "key": "a", "expiresIn": 604801 }, "expect": { "error": "invalid_input" } },
+    { "name": "expiresIn 0 is invalid_input", "input": { "key": "a", "expiresIn": 0 }, "expect": { "error": "invalid_input" } },
+    { "name": "an unknown method is invalid_input", "input": { "key": "a", "method": "DELETE" }, "expect": { "error": "invalid_input" } },
+    {
+      "name": "no accountKey nor sasToken is unauthorized",
+      "input": { "key": "a" },
+      "connections": { "azure-blob": { "accountName": "blokfake", "container": "files" } },
+      "expect": { "error": "unauthorized" }
+    }
+  ]
+}

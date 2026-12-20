@@ -1,0 +1,16 @@
+{
+  "node": "azure-blob/delete@1",
+  "connections": {
+    "azure-blob": { "accountName": "blokfake", "accountKey": "Ymxvay1jYXRhbG9nIHRlc3Qga2V5LCBub3QgYSBzZWNyZXQ=", "container": "files", "apiBase": "http://127.0.0.1:9" }
+  },
+  "cases": [
+    { "name": "an empty key is invalid_input", "input": { "key": "" }, "expect": { "error": "invalid_input" } },
+    {
+      "name": "no accountKey nor sasToken is unauthorized",
+      "input": { "key": "a.txt" },
+      "connections": { "azure-blob": { "accountName": "blokfake", "container": "files" } },
+      "expect": { "error": "unauthorized" }
+    },
+    { "name": "nothing listening is upstream_unavailable", "input": { "key": "a.txt" }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}
