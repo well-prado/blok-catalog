@@ -1,0 +1,18 @@
+{
+  "name": "ipinfo",
+  "version": "0.1.0",
+  "category": "geo",
+  "description": "Look up where an IP address is (country, region, city, coordinates, network, time zone) with IPinfo.",
+  "keywords": ["ipinfo", "ip", "ip address", "geolocation", "ip lookup", "country", "city", "timezone", "asn", "geo"],
+  "nodes": ["ipinfo/lookup@1"],
+  "connections": {
+    "ipinfo": {
+      "provider": "ipinfo",
+      "fields": {
+        "token": "An IPinfo access token (secret).",
+        "apiBase": "Optional. Default https://ipinfo.io."
+      }
+    }
+  },
+  "dependencies": {}
+}

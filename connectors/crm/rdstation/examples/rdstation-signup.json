@@ -1,0 +1,47 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "RdStationSignup",
+  "description": "Records a newsletter signup as an RD Station conversion, with the LGPD consent the caller gave, then tags the contact. Ejected as workflows/v1/rdstation-signup/rdstation-signup.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/crm/rdstation/signup",
+      "status": 200,
+      "auth": { "mode": "required" },
+      "rateLimit": { "limit": 30, "per": "1m", "by": "subject" },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "rate_limited": 429,
+        "upstream_unavailable": 502,
+        "timeout": 504
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "convert",
+      "node": "rdstation/conversion@1",
+      "inputs": {
+        "conversionIdentifier": "newsletter-signup",
+        "email": "${request.body.email}",
+        "name": "${request.body.name}",
+        "legalBases": [{ "category": "communications", "type": "consent", "status": "granted" }]
+      },
+      "connect": { "rdstation": "rdstation" }
+    },
+    {
+      "name": "contact",
+      "node": "rdstation/upsert-contact@1",
+      "inputs": {
+        "email": "${request.body.email}",
+        "tags": ["newsletter"]
+      },
+      "connect": { "rdstation": "rdstation" }
+    }
+  ]
+}

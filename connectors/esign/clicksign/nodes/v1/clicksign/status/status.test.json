@@ -1,0 +1,29 @@
+{
+  "node": "clicksign/status@1",
+  "connections": {
+    "clicksign": {
+      "accessToken": "fake-clicksign-access-token",
+      "apiBase": "http://127.0.0.1:1"
+    }
+  },
+  "cases": [
+    {
+      "name": "Clicksign unreachable: upstream_unavailable",
+      "input": {
+        "envelopeId": "00000000-0000-4000-8000-000000000001"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    },
+    {
+      "name": "another envelope, Clicksign still unreachable",
+      "input": {
+        "envelopeId": "6bb80fa1-4836-424a-9441-0108a7c54d04"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "id": "docusign/status@1",
+  "implements": "esign/status@1",
+  "description": "Reads a DocuSign envelope's status (GET /restapi/v2.1/accounts/{accountId}/envelopes/{envelopeId}) and maps it to the common set: created to draft; sent, delivered and correct to sent; completed (and signed) to signed; declined to declined; voided to expired when its voidedReason says it expired, else canceled; deleted to canceled; timedout to expired. providerStatus keeps DocuSign's word. Reads only. The token, account id and base URI come from the docusign connection.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "envelopeId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "pattern": "^[^/?#]+$",
+        "description": "The envelopeId docusign/send@1 answered."
+      }
+    },
+    "required": [
+      "envelopeId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "envelopeId": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "draft",
+          "sent",
+          "signed",
+          "declined",
+          "canceled",
+          "expired"
+        ],
+        "description": "The common status: draft, sent (waiting for signatures), signed (all signed), declined, canceled, expired."
+      },
+      "providerStatus": {
+        "type": "string",
+        "description": "The provider's own status, as it said it."
+      },
+      "statusChangedAt": {
+        "type": "string"
+      },
+      "completedAt": {
+        "type": "string"
+      },
+      "voidedReason": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "envelopeId",
+      "status",
+      "providerStatus"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "docusign.read"
+  ],
+  "connections": {
+    "docusign": {
+      "provider": "docusign"
+    }
+  },
+  "uses": {
+    "modules": [
+      "docusign/lib@1"
+    ]
+  }
+}

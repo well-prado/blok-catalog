@@ -1,0 +1,4 @@
+{
+  "id": "calcom/lib@1",
+  "description": "The calcom nodes' shared HTTP client: auth, timeout, error codes."
+}

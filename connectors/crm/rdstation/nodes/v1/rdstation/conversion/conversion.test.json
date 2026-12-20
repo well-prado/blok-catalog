@@ -1,0 +1,9 @@
+{
+  "node": "rdstation/conversion@1",
+  "connections": { "rdstation": { "apiKey": "fake-rd-public-key", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    { "name": "an address that is not an e-mail is refused before any call", "input": { "conversionIdentifier": "newsletter", "email": "nope" }, "expect": { "error": "invalid_input" } },
+    { "name": "a custom field without cf_ is refused before any call", "input": { "conversionIdentifier": "newsletter", "email": "ana@example.com", "customFields": { "plan": "pro" } }, "expect": { "error": "invalid_input" } },
+    { "name": "nothing listening: upstream_unavailable", "input": { "conversionIdentifier": "newsletter", "email": "ana@example.com" }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

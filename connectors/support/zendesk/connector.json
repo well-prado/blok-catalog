@@ -1,0 +1,21 @@
+{
+  "name": "zendesk",
+  "version": "0.1.0",
+  "category": "support",
+  "description": "Open Zendesk Support tickets, safe to retry with Zendesk's Idempotency-Key.",
+  "keywords": ["zendesk", "support", "ticket", "helpdesk", "customer service", "atendimento", "chamado"],
+  "nodes": ["zendesk/create-ticket@1"],
+  "connections": {
+    "zendesk": {
+      "provider": "zendesk",
+      "fields": {
+        "subdomain": "Your Zendesk subdomain: acme for https://acme.zendesk.com.",
+        "email": "The agent's email, used with apiToken (Basic auth \"{email}/token:{apiToken}\").",
+        "apiToken": "An API token from Admin Center > Apps and integrations > Zendesk API (secret). Not needed with oauthToken.",
+        "oauthToken": "Optional. An OAuth access token (Bearer), instead of email and apiToken (secret).",
+        "apiBase": "Optional. Another base URL (the fake in tests); default https://{subdomain}.zendesk.com."
+      }
+    }
+  },
+  "dependencies": {}
+}

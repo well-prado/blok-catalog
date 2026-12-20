@@ -1,0 +1,49 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "KmsReveal",
+  "description": "Decrypts a ciphertext kms-protect made for the same caller (the encryption context names them, so another caller's ciphertext fails). Ejected as workflows/v1/kms-reveal/kms-reveal.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/security/kms/reveal",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 30,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 502,
+        "provider_rejected": 502,
+        "rate_limited": 429,
+        "upstream_unavailable": 502,
+        "timeout": 504
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "reveal",
+      "node": "aws-kms/decrypt@1",
+      "inputs": {
+        "ciphertextBase64": "${request.body.ciphertextBase64}",
+        "encryptionContext": {
+          "subject": "${auth.subject}"
+        }
+      },
+      "connect": {
+        "kms": "kms"
+      }
+    }
+  ],
+  "result": {
+    "plaintextBase64": "${reveal.value}"
+  }
+}

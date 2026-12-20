@@ -1,0 +1,9 @@
+{
+  "node": "ipinfo/lookup@1",
+  "connections": { "ipinfo": { "token": "fake-ipinfo-token", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    { "name": "a host name is refused before sending", "input": { "ip": "example.com" }, "expect": { "error": "invalid_input" } },
+    { "name": "an out-of-range IPv4 is refused before sending", "input": { "ip": "300.1.1.1" }, "expect": { "error": "invalid_input" } },
+    { "name": "nothing listening at apiBase", "input": { "ip": "8.8.8.8" }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

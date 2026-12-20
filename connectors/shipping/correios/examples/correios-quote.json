@@ -1,0 +1,39 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "CorreiosQuote",
+  "description": "Quotes SEDEX and PAC for a package from the store's CEP to the buyer's. Ejected as workflows/v1/correios-quote/correios-quote.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/shipping/correios/quote",
+      "status": 200,
+      "auth": { "mode": "required" },
+      "rateLimit": { "limit": 30, "per": "1m", "by": "subject" },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "rate_limited": 429,
+        "upstream_unavailable": 503,
+        "timeout": 504
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "quote",
+      "node": "correios/quote@1",
+      "inputs": {
+        "from": { "postalCode": "${env.BLOK_PUBLIC_STORE_CEP}" },
+        "to": { "postalCode": "${request.body.postalCode}" },
+        "weightGrams": "${request.body.weightGrams}",
+        "heightCm": "${request.body.heightCm}",
+        "widthCm": "${request.body.widthCm}",
+        "lengthCm": "${request.body.lengthCm}"
+      },
+      "connect": { "correios": "correios" }
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "id": "deepl/translate@1",
+  "description": "Translates up to 50 texts into one target language with DeepL (POST /v2/translate). A key ending in :fx calls the Free API (api-free.deepl.com), any other the Pro API (api.deepl.com). The key comes from the deepl connection (field authKey; optional apiBase). Changes nothing at DeepL, but each character counts against the plan's quota.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "text": { "type": "array", "minItems": 1, "maxItems": 50, "items": { "type": "string" }, "description": "The texts, translated in order; at most 128 KiB in all." },
+      "targetLang": { "type": "string", "minLength": 2, "maxLength": 7, "description": "DeepL's target language code, e.g. PT-BR, EN-US, DE." },
+      "sourceLang": { "type": "string", "minLength": 2, "maxLength": 2, "description": "The source language, e.g. EN; DeepL detects it when left out." },
+      "formality": { "type": "string", "enum": ["default", "more", "less", "prefer_more", "prefer_less"] },
+      "tagHandling": { "type": "string", "enum": ["xml", "html"], "description": "Translate the text of markup, keeping its tags." },
+      "context": { "type": "string", "maxLength": 4000, "description": "Text around the texts that helps the translation; not translated or billed." }
+    },
+    "required": ["text", "targetLang"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "translations": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "text": { "type": "string" },
+            "detectedSourceLang": { "type": "string" }
+          },
+          "required": ["text"],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": ["translations"],
+    "additionalProperties": false
+  },
+  "errors": ["invalid_input", "unauthorized", "quota_exceeded", "rate_limited", "upstream_unavailable", "timeout"],
+  "retryable": ["rate_limited", "upstream_unavailable", "timeout"],
+  "effects": ["deepl.read"],
+  "connections": { "deepl": { "provider": "deepl" } }
+}

@@ -1,0 +1,105 @@
+{
+  "node": "web/fetch-readable@1",
+  "cases": [
+    {
+      "name": "html: the article as Markdown, links made absolute, nav, scripts and footer left out",
+      "input": {
+        "html": "<html><head><title>Old &amp; New</title><meta property=\"og:title\" content=\"Caf&eacute; &#8212; Guide\"><script>alert(1)</script></head><body><nav><a href=\"/\">Home</a></nav><article><h1>Caf&eacute; guide</h1><p>Read <a href=\"/beans?x=1\">the <b>beans</b></a> &amp; <em>enjoy</em>.<br>Line two</p><ul><li>One</li><li>Two<ol><li>a</li><li>b</li></ol></li></ul><blockquote><p>Quoted</p><p>Again</p></blockquote><pre><code>let x = 1;\nx++;</code></pre><img src=\"/i.png\" alt=\"pic\"><p>5*3</p></article><footer>(c) 2026</footer></body></html>",
+        "baseUrl": "https://example.com/a/b"
+      },
+      "expect": {
+        "output": {
+          "title": "Café — Guide",
+          "markdown": "# Café guide\n\nRead [the **beans**](https://example.com/beans?x=1) & _enjoy_.\nLine two\n\n- One\n- Two\n  1. a\n  2. b\n\n> Quoted\n>\n> Again\n\n```\nlet x = 1;\nx++;\n```\n\n![pic](https://example.com/i.png)\n\n5\\*3",
+          "contentType": "text/html",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "name": "html: no article or main, the body; the title from <title>",
+      "input": {
+        "html": "<html><head><title> Hello </title></head><body><h2>Hi</h2><p>There</p><a href=\"javascript:alert(1)\">x</a></body></html>"
+      },
+      "expect": {
+        "output": {
+          "title": "Hello",
+          "markdown": "## Hi\n\nThere\n\nx"
+        }
+      }
+    },
+    {
+      "name": "a loopback address is refused (SSRF)",
+      "input": {
+        "url": "http://127.0.0.1:8080/admin"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "localhost resolves to loopback: refused",
+      "input": {
+        "url": "http://localhost/"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "the cloud metadata address is refused",
+      "input": {
+        "url": "http://169.254.169.254/latest/meta-data/"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "a private IPv4 is refused",
+      "input": {
+        "url": "https://10.0.0.5/"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "IPv6 loopback and unique-local are refused",
+      "input": {
+        "url": "http://[fd12::1]/"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "loopback written as a number is refused",
+      "input": {
+        "url": "http://2130706433/"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "a scheme other than http and https is refused",
+      "input": {
+        "url": "file:///etc/passwd"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "both url and html",
+      "input": {
+        "url": "https://example.com/",
+        "html": "<p>x</p>"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "id": "intercom/create-conversation@1",
+  "description": "Starts an Intercom conversation as a user or lead (POST /conversations): the message lands in the team inbox. The access token comes from the intercom connection (accessToken; optional apiVersion, default 2.11, and apiBase for the EU or AU region). Intercom takes no idempotency key on this call: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "from": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "user",
+              "contact",
+              "lead"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The Intercom contact id."
+          }
+        },
+        "required": [
+          "type",
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "body": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 65000,
+        "description": "The first message (HTML or plain text)."
+      },
+      "createdAt": {
+        "type": "integer",
+        "description": "Optional. When the message was sent, in Unix seconds."
+      }
+    },
+    "required": [
+      "from",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "maybe_created"
+        ]
+      },
+      "messageId": {
+        "type": "string"
+      },
+      "conversationId": {
+        "type": "string"
+      },
+      "createdAt": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "intercom.send"
+  ],
+  "connections": {
+    "intercom": {
+      "provider": "intercom"
+    }
+  },
+  "reuse": {
+    "checked": [
+      "http/request@1",
+      "data/map@1",
+      "blokctl catalog search"
+    ],
+    "why": "A catalog connector node: http/request@1 cannot skip the send on a replayed step (Intercom takes no idempotency key) nor map Intercom's error.list to the common error codes."
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "node": "brevo/add-contact@1",
+  "connections": { "brevo": { "apiKey": "fake-brevo-api-key", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    { "name": "an address that is not an e-mail is refused before any call", "input": { "email": "ana at example.com" }, "expect": { "error": "invalid_input" } },
+    { "name": "nothing listening: upstream_unavailable", "input": { "email": "ana@example.com", "listIds": [2] }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

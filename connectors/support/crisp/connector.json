@@ -1,0 +1,20 @@
+{
+  "name": "crisp",
+  "version": "0.1.0",
+  "category": "support",
+  "description": "Send messages and private notes into Crisp chat conversations with a plugin token.",
+  "keywords": ["crisp", "support", "chat", "live chat", "message", "conversation", "atendimento"],
+  "nodes": ["crisp/send-message@1"],
+  "connections": {
+    "crisp": {
+      "provider": "crisp",
+      "fields": {
+        "identifier": "The plugin token's identifier (Crisp Marketplace) (secret).",
+        "key": "The plugin token's key (secret).",
+        "tier": "Optional. The X-Crisp-Tier header; default plugin.",
+        "apiBase": "Optional. Another base URL (the fake in tests); default https://api.crisp.chat."
+      }
+    }
+  },
+  "dependencies": {}
+}

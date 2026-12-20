@@ -1,0 +1,31 @@
+{
+  "id": "aws-kms/encrypt@1",
+  "description": "Encrypts up to 4 KB (a data key, a document number) with an AWS KMS key (TrentService.Encrypt on the KMS JSON API, signed with SigV4; no SDK). The credentials come from the kms connection (fields accessKeyId, secretAccessKey, region; sessionToken and apiBase optional). The same encryptionContext must be given to decrypt. Changes nothing in KMS.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "keyId": { "type": "string", "minLength": 1, "maxLength": 2048, "description": "Key id, key ARN, alias/name or alias ARN." },
+      "plaintextBase64": { "type": "string", "minLength": 4, "maxLength": 5464, "description": "Standard base64 of at most 4096 bytes." },
+      "encryptionContext": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Authenticated, non-secret key-value pairs (e.g. tenantId) bound to the ciphertext." },
+      "algorithm": { "type": "string", "enum": ["SYMMETRIC_DEFAULT", "RSAES_OAEP_SHA_1", "RSAES_OAEP_SHA_256", "SM2PKE"], "description": "Default SYMMETRIC_DEFAULT; an RSA key needs one of the RSAES ones." }
+    },
+    "required": ["keyId", "plaintextBase64"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "ciphertextBase64": { "type": "string", "description": "KMS's CiphertextBlob, standard base64. For a symmetric key it names its key, so decrypt needs no keyId." },
+      "keyId": { "type": "string", "description": "The key's ARN." },
+      "algorithm": { "type": "string" }
+    },
+    "required": ["ciphertextBase64", "keyId", "algorithm"],
+    "additionalProperties": false
+  },
+  "errors": ["invalid_input", "unauthorized", "forbidden", "not_found", "provider_rejected", "rate_limited", "upstream_unavailable", "timeout"],
+  "retryable": ["rate_limited", "upstream_unavailable", "timeout"],
+  "effects": ["aws-kms.read"],
+  "reuse": { "checked": ["http/request@1", "catalog: s3", "blokctl catalog search kms"], "why": "KMS needs a SigV4-signed JSON 1.1 request; http/request@1 signs nothing, and the s3 connector covers only object storage." },
+  "uses": { "modules": ["aws-kms/lib@1"] },
+  "connections": { "kms": { "provider": "aws" } }
+}

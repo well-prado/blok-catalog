@@ -1,0 +1,19 @@
+{
+  "name": "intercom",
+  "version": "0.1.0",
+  "category": "support",
+  "description": "Start Intercom conversations as a user or lead, landing in the team inbox.",
+  "keywords": ["intercom", "support", "conversation", "inbox", "chat", "customer service", "atendimento"],
+  "nodes": ["intercom/create-conversation@1"],
+  "connections": {
+    "intercom": {
+      "provider": "intercom",
+      "fields": {
+        "accessToken": "An Intercom access token (Developer Hub app, or OAuth) (secret).",
+        "apiVersion": "Optional. The Intercom-Version header; default 2.11.",
+        "apiBase": "Optional. https://api.eu.intercom.io or https://api.au.intercom.io for those regions, or the fake; default https://api.intercom.io."
+      }
+    }
+  },
+  "dependencies": {}
+}

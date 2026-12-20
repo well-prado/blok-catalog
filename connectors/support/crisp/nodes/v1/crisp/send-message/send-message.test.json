@@ -1,0 +1,9 @@
+{
+  "node": "crisp/send-message@1",
+  "connections": { "crisp": { "identifier": "fake-crisp-identifier", "key": "fake-crisp-key", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    { "name": "a session id that is not session_<uuid> is refused", "input": { "websiteId": "8c842203-7ed8-4e29-a608-7cf78a7d2fcc", "sessionId": "abc", "text": "Hi" }, "expect": { "error": "invalid_input" } },
+    { "name": "empty text is refused", "input": { "websiteId": "8c842203-7ed8-4e29-a608-7cf78a7d2fcc", "sessionId": "session_700c65e1-85e2-465a-b9ac-ecb5ec2c9881", "text": "" }, "expect": { "error": "invalid_input" } },
+    { "name": "nothing listening: upstream_unavailable", "input": { "websiteId": "8c842203-7ed8-4e29-a608-7cf78a7d2fcc", "sessionId": "session_700c65e1-85e2-465a-b9ac-ecb5ec2c9881", "text": "Hi" }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

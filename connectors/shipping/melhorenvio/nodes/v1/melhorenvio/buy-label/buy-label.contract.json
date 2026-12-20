@@ -1,0 +1,317 @@
+{
+  "id": "melhorenvio/buy-label@1",
+  "description": "Buys a shipping label on Melhor Envio and SPENDS THE ACCOUNT'S BALANCE: puts the shipment in the cart (POST /api/v2/me/cart), pays it (POST /api/v2/me/shipment/checkout), generates the label (POST /api/v2/me/shipment/generate) and gets its print URL (POST /api/v2/me/shipment/print). Melhor Envio takes no idempotency key: a step that has started before buys nothing and answers maybe_bought; the order is tagged with ctx.stepKey (or reference); when checkout may have charged without an answer the node answers maybe_bought with the orderId to reconcile (melhorenvio/track@1), never an error; once paid, a failed generate answers status paid. Money in integer cents.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "serviceId": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "From melhorenvio/quote@1."
+      },
+      "agencyId": {
+        "type": "integer",
+        "description": "The drop-off agency, for carriers that need one (Jadlog, LATAM Cargo)."
+      },
+      "from": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "phone": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "document": {
+            "type": "string",
+            "description": "CPF."
+          },
+          "companyDocument": {
+            "type": "string",
+            "description": "CNPJ."
+          },
+          "stateRegister": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string",
+            "minLength": 1
+          },
+          "number": {
+            "type": "string",
+            "minLength": 1
+          },
+          "complement": {
+            "type": "string"
+          },
+          "district": {
+            "type": "string",
+            "minLength": 1
+          },
+          "city": {
+            "type": "string",
+            "minLength": 1
+          },
+          "stateAbbr": {
+            "type": "string",
+            "pattern": "^[A-Z]{2}$"
+          },
+          "postalCode": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "address",
+          "number",
+          "district",
+          "city",
+          "stateAbbr",
+          "postalCode"
+        ],
+        "additionalProperties": false
+      },
+      "to": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "phone": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "document": {
+            "type": "string",
+            "description": "CPF."
+          },
+          "companyDocument": {
+            "type": "string",
+            "description": "CNPJ."
+          },
+          "stateRegister": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string",
+            "minLength": 1
+          },
+          "number": {
+            "type": "string",
+            "minLength": 1
+          },
+          "complement": {
+            "type": "string"
+          },
+          "district": {
+            "type": "string",
+            "minLength": 1
+          },
+          "city": {
+            "type": "string",
+            "minLength": 1
+          },
+          "stateAbbr": {
+            "type": "string",
+            "pattern": "^[A-Z]{2}$"
+          },
+          "postalCode": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "address",
+          "number",
+          "district",
+          "city",
+          "stateAbbr",
+          "postalCode"
+        ],
+        "additionalProperties": false
+      },
+      "volumes": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "weightGrams": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            },
+            "heightCm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "widthCm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "lengthCm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "weightGrams",
+            "heightCm",
+            "widthCm",
+            "lengthCm"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "maxItems": 20
+      },
+      "products": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "quantity": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "unitaryValueCents": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "name",
+            "quantity",
+            "unitaryValueCents"
+          ],
+          "additionalProperties": false
+        },
+        "maxItems": 100
+      },
+      "insuranceValueCents": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "receipt": {
+        "type": "boolean"
+      },
+      "ownHand": {
+        "type": "boolean"
+      },
+      "nonCommercial": {
+        "type": "boolean",
+        "description": "true when no NF-e goes with it (declaração de conteúdo)."
+      },
+      "invoiceKey": {
+        "type": "string",
+        "pattern": "^\\d{44}$",
+        "description": "The NF-e key, for a commercial shipment."
+      },
+      "reference": {
+        "type": "string",
+        "maxLength": 255,
+        "description": "The order's tag; default ctx.stepKey."
+      }
+    },
+    "required": [
+      "serviceId",
+      "from",
+      "to",
+      "volumes"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "generated",
+          "paid",
+          "maybe_bought"
+        ],
+        "description": "generated: paid and the label made; paid: paid, the label not generated yet (generate it in the panel); maybe_bought: may have been paid, reconcile by orderId or tag before buying again."
+      },
+      "tag": {
+        "type": "string"
+      },
+      "orderId": {
+        "type": "string"
+      },
+      "protocol": {
+        "type": "string"
+      },
+      "purchaseId": {
+        "type": "string"
+      },
+      "priceCents": {
+        "type": "integer"
+      },
+      "currency": {
+        "type": "string",
+        "enum": [
+          "BRL"
+        ]
+      },
+      "labelUrl": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "melhorenvio.write"
+  ],
+  "connections": {
+    "melhorenvio": {
+      "provider": "melhorenvio"
+    }
+  },
+  "uses": {
+    "modules": [
+      "melhorenvio/lib@1"
+    ]
+  },
+  "reuse": {
+    "checked": [
+      "http/request@1",
+      "data/map@1",
+      "blokctl catalog search"
+    ],
+    "why": "A catalog connector node: four calls (cart, checkout, generate, print) where a checkout without an answer must become maybe_bought with the order id, not a failure; http/request@1 steps cannot express that."
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "zapsign",
+  "version": "0.1.0",
+  "category": "esign",
+  "description": "Send PDFs for electronic signature with ZapSign (API v1) and read a document's status. Implements esign/send@1 and esign/status@1.",
+  "keywords": ["zapsign", "esign", "e-signature", "assinatura", "assinatura-eletronica", "signature", "sign", "contract", "contrato", "pdf", "brasil"],
+  "nodes": ["zapsign/send@1", "zapsign/status@1"],
+  "connections": {
+    "zapsign": {
+      "provider": "zapsign",
+      "fields": {
+        "apiToken": "The account's API token, from Settings → Integration → ZapSign API (secret).",
+        "apiBase": "Optional. Default https://api.zapsign.com.br; https://sandbox.api.zapsign.com.br for the sandbox."
+      }
+    }
+  },
+  "dependencies": {}
+}

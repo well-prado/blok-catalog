@@ -1,0 +1,32 @@
+{
+  "id": "salesforce/query@1",
+  "description": "Runs a SOQL query in Salesforce (GET /services/data/vXX.X/query?q=, or queryAll with all: true) and answers one page of records (up to 2,000); pass the answer's nextRecordsUrl back, without soql, for the next page. The token comes from the salesforce connection (fields instanceUrl and accessToken; apiVersion and apiBase optional). Reads only.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "soql": { "type": "string", "minLength": 1, "maxLength": 100000, "description": "SELECT Id, Name FROM Account WHERE ... Quote values yourself: the node sends the text as it is." },
+      "nextRecordsUrl": { "type": "string", "description": "A previous answer's nextRecordsUrl: the next page of that query." },
+      "all": { "type": "boolean", "description": "queryAll: include deleted and archived records." }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "totalSize": { "type": "integer", "description": "How many records the whole query matched." },
+      "done": { "type": "boolean", "description": "false while there are more pages." },
+      "records": {
+        "type": "array",
+        "items": { "description": "A record as Salesforce returns it: the selected fields by API name, plus attributes {type, url}." }
+      },
+      "nextRecordsUrl": { "type": ["string", "null"], "description": "The next page's locator; null on the last page." }
+    },
+    "required": ["totalSize", "done", "records", "nextRecordsUrl"],
+    "additionalProperties": false
+  },
+  "errors": ["invalid_input", "unauthorized", "forbidden", "provider_rejected", "quota_exceeded", "rate_limited", "upstream_unavailable", "timeout"],
+  "retryable": ["rate_limited", "upstream_unavailable", "timeout"],
+  "effects": ["salesforce.read"],
+  "uses": { "modules": ["salesforce/lib@1"] },
+  "connections": { "salesforce": { "provider": "salesforce" } }
+}

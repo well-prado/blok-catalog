@@ -1,0 +1,134 @@
+{
+  "id": "rss/read@1",
+  "description": "Reads an RSS 2.0, RSS 1.0 (RDF) or Atom feed from an http or https URL and answers its title and newest items as {title, link, published, summary, id}, link absolute, published in ISO 8601, summary plain text of at most 500 characters. Refuses URLs whose host resolves to a loopback, private, link-local or cloud metadata address, at every redirect too (SSRF); never expands a DTD entity. At most limit items (default 20), maxBytes read and timeoutMs in all. Or give xml (and baseUrl) to parse a feed you already have, with no network.",
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "url": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048,
+        "description": "The feed's http or https URL."
+      },
+      "xml": {
+        "type": "string",
+        "maxLength": 5000000,
+        "description": "A feed to parse instead of fetching."
+      },
+      "baseUrl": {
+        "type": "string",
+        "maxLength": 2048,
+        "description": "With xml: what relative links resolve against."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Default 20: the first items, in the feed's order."
+      },
+      "maxBytes": {
+        "type": "integer",
+        "minimum": 1024,
+        "maximum": 5000000,
+        "description": "Default 2000000; a longer feed is refused."
+      },
+      "timeoutMs": {
+        "type": "integer",
+        "minimum": 1000,
+        "maximum": 20000,
+        "description": "For the whole fetch, redirects included. Default 10000."
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "format",
+      "title",
+      "items",
+      "truncated"
+    ],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "The URL after redirects."
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "rss",
+          "atom",
+          "rdf"
+        ]
+      },
+      "title": {
+        "type": "string"
+      },
+      "link": {
+        "type": "string",
+        "description": "The site the feed is about."
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "summary"
+          ],
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "link": {
+              "type": "string"
+            },
+            "published": {
+              "type": "string",
+              "description": "ISO 8601 UTC; left out when the feed has no date it can read."
+            },
+            "summary": {
+              "type": "string"
+            },
+            "id": {
+              "type": "string",
+              "description": "The item's guid or Atom id."
+            }
+          }
+        }
+      },
+      "truncated": {
+        "type": "boolean",
+        "description": "The feed has more items than limit."
+      }
+    }
+  },
+  "errors": [
+    "invalid_input",
+    "forbidden",
+    "not_found",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "web.read"
+  ],
+  "reuse": {
+    "checked": [
+      "http/request@1",
+      "data/map@1",
+      "blokctl node search rss feed"
+    ],
+    "why": "http/request@1 answers the raw XML and data/map@1 cannot parse it; this node adds the SSRF guard, a byte cap and RSS 2.0, RSS 1.0 and Atom parsing without DTD entities."
+  }
+}

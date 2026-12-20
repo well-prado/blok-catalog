@@ -1,0 +1,9 @@
+{
+  "node": "aws-kms/encrypt@1",
+  "connections": { "kms": { "accessKeyId": "AKIDEXAMPLE", "secretAccessKey": "fake-secret-access-key", "region": "us-east-1", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    { "name": "plaintext that is not base64 is refused before any call", "input": { "keyId": "alias/app-data", "plaintextBase64": "not base64!" }, "expect": { "error": "invalid_input" } },
+    { "name": "a key id with spaces is refused before any call", "input": { "keyId": "alias/app data", "plaintextBase64": "aGVsbG8=" }, "expect": { "error": "invalid_input" } },
+    { "name": "nothing listening: upstream_unavailable", "input": { "keyId": "alias/app-data", "plaintextBase64": "aGVsbG8=" }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

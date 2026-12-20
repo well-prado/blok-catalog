@@ -1,0 +1,19 @@
+{
+  "name": "docusign",
+  "version": "0.1.0",
+  "category": "esign",
+  "description": "Send documents for electronic signature with DocuSign (eSignature REST API v2.1) and read an envelope's status. Implements esign/send@1 and esign/status@1.",
+  "keywords": ["docusign", "esign", "e-signature", "signature", "sign", "contract", "envelope", "document", "assinatura"],
+  "nodes": ["docusign/send@1", "docusign/status@1"],
+  "connections": {
+    "docusign": {
+      "provider": "docusign",
+      "fields": {
+        "accessToken": "A DocuSign OAuth access token with the signature scope (secret). The app mints and refreshes it (JWT grant or authorization code).",
+        "accountId": "The API account id (a GUID), from the userinfo endpoint or Apps and Keys.",
+        "apiBase": "The account's base URI from userinfo, e.g. https://na3.docusign.net. Default https://demo.docusign.net, the developer sandbox: set it for production."
+      }
+    }
+  },
+  "dependencies": {}
+}

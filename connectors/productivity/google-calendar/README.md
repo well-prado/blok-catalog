@@ -1,0 +1,116 @@
+# google-calendar
+
+Creates Google Calendar events, with a Google Meet link when asked, and asks when calendars are busy, through the
+Calendar API v3 over plain `fetch` (no googleapis package).
+
+| Node | What it does | Effects |
+|---|---|---|
+| `google-calendar/create-event@1` | `events.insert` (`conferenceDataVersion=1`): `{calendarId?: "primary", summary, description?, location?, start: {dateTime \| date, timeZone?}, end, attendees?: [{email, displayName?, optional?}], meet?, sendUpdates?: "all" \| "externalOnly" \| "none"}` → `{status: "created" \| "existing", eventId, eventStatus, htmlLink, iCalUID, start, end, meetUrl?, meetStatus?}` | `google-calendar.write` |
+| `google-calendar/freebusy@1` | `freebusy.query`: `{timeMin, timeMax, calendarIds: [..], timeZone?}` → `{timeMin, timeMax, calendars: [{id, busy: [{start, end}], errors: [{domain, reason}]}]}`. A calendar the token cannot see comes back with `errors: [{reason: "notFound"}]`, not as a node error | `google-calendar.read` |
+
+Errors, in Google's words and never with the token (the catalog's common codes):
+
+- `invalid_input`: the node refused the input before calling (start and end not both `dateTime` or both `date`;
+  `timeMin` after `timeMax`), or Google answered another 4xx (400 `badRequest`, an id it cannot read).
+- `unauthorized`: 401, the token expired or was revoked. Refresh it and retry.
+- `forbidden`: 403 without a rate or quota reason: a token without a Calendar scope, a calendar the account may not write.
+- `not_found` (create-event): 404, no such calendar for this account.
+- `conflict` (create-event): Google says the event id exists (409) but the event cannot be read back.
+- `quota_exceeded`: 403 `quotaExceeded` / `dailyLimitExceeded` ("Calendar usage limits exceeded"): does not clear soon.
+- `rate_limited`: 429, or a 403 `rateLimitExceeded` / `userRateLimitExceeded`; the message carries `Retry-After`.
+- `upstream_unavailable`: a 5xx, a dropped connection, nothing listening (then "nothing was sent").
+- `timeout`: no answer in 15 s.
+
+`rate_limited`, `upstream_unavailable` and `timeout` are `retryable` on both nodes: freebusy only reads, and
+create-event is idempotent (below).
+
+## Connection
+
+`calendar`, provider `google`:
+
+- `accessToken`: a Google OAuth 2.0 access token with a Calendar scope (`calendar.events` to create events,
+  `calendar.readonly` or `calendar.freebusy` for freebusy). Sent only as the `Authorization: Bearer` header.
+- `apiBase` (optional): the fake, or a proxy. Default `https://www.googleapis.com`.
+
+As in `google-drive`, getting and refreshing the token (a service account with domain-wide delegation, or a user's
+consent and refresh token) is the app's job in v0.1: it binds the current token, and refreshes it on `unauthorized`.
+
+```bash
+blokctl connection add google --name google --field accessToken=<access token>
+```
+
+## Creating twice
+
+Google Calendar lets the client choose an event's `id` (base32hex: `0-9a-v`, 5 to 1024 characters) and refuses a
+second insert with that id with 409. `create-event` sends `id` = the SHA-256 hex of `ctx.stepKey` (64 hex digits, all
+valid base32hex), so a step retried or replayed after a crash or a timeout reaches Google, gets 409, reads the event
+with that id and answers it with `status: "existing"`. No second event, no second invitation. The Meet
+`conferenceData.createRequest.requestId` is the `stepKey` too. Outside a run (no `stepKey`) the id is random.
+
+Google keeps an id even after the event is deleted: a step whose event was deleted gets 409 and reads it back with
+`eventStatus: "cancelled"`; one Google cannot read back at all answers `conflict`.
+
+Google makes the Meet link asynchronously: `meetStatus: "pending"` means read the event again later for `meetUrl`.
+
+## Shared code
+
+The nodes share `nodes/v1/google-calendar/lib/client.ts` (the HTTP call, its timeout and the error mapping), a module with
+`module.json` id `google-calendar/lib@1` that each contract lists in `"uses": {"modules": [..]}`, so `blokctl check` sees
+no import leaving a node's folder and `blokctl node add` brings the module along.
+
+## Use it
+
+`examples/calendar-schedule.json` is ejected as `workflows/v1/calendar-schedule/calendar-schedule.json`: `POST
+/calendar/meetings` for a signed-in caller, rate limited, every error code given a status. It books with
+`create-event` and a Meet link; put a `freebusy` step before it to show the caller the busy slots first.
+
+## Fake and tests
+
+`fake/server.ts` is `events.insert`, `events.get` and `freebusy.query` on `kit/fake-http.ts`: calendars `primary`
+and `team@example.com`, a duplicate id answers 409 `duplicate`, a wrong token 401, `NO_SCOPE_TOKEN` 403
+`insufficientPermissions`, an unknown calendar 404 (and `notFound` inside a freebusy answer); a Meet request with
+`conferenceDataVersion=1` gets a `hangoutLink`. A test scripts 400, 403 quota and rate reasons, 429, 5xx, a dropped
+connection, and a server that never answers (with the node's timeout lowered).
+
+Each node also carries `<name>.test.json` (the cases `blokctl test` runs in an app): input refused before calling, and
+`apiBase` at `127.0.0.1:1` answering `upstream_unavailable`.
+
+```bash
+bun test             # from this folder, against the fake
+bun run fake         # the fake alone: prints its URL and token, to bind as apiBase and accessToken
+```
+
+## Example steps
+
+One step per node, as the `examples/` workflows use them:
+
+```json
+[
+  {
+    "name": "book",
+    "node": "google-calendar/create-event@1",
+    "inputs": {
+      "calendarId": "${request.body.calendarId}",
+      "summary": "${request.body.summary}",
+      "start": {
+        "dateTime": "${request.body.start}"
+      },
+      "end": {
+        "dateTime": "${request.body.end}"
+      },
+      "attendees": "${request.body.attendees}",
+      "meet": true,
+      "sendUpdates": "all"
+    },
+    "connect": {
+      "calendar": "google"
+    }
+  }
+]
+```
+
+## Changelog
+
+### 0.1.0 - 2026-12-20
+
+- First release: `google-calendar/create-event@1` (idempotent by an event id from the step key, optional Google Meet) and `google-calendar/freebusy@1`.

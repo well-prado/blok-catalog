@@ -1,0 +1,18 @@
+{
+  "name": "deepl",
+  "version": "0.1.0",
+  "category": "language",
+  "description": "Translate texts with DeepL (Free or Pro API, chosen by the key).",
+  "keywords": ["deepl", "translate", "translation", "language", "localization", "i18n", "machine translation"],
+  "nodes": ["deepl/translate@1"],
+  "connections": {
+    "deepl": {
+      "provider": "deepl",
+      "fields": {
+        "authKey": "A DeepL API authentication key (secret). One ending in :fx is a Free API key.",
+        "apiBase": "Optional. Default https://api-free.deepl.com for a key ending in :fx, else https://api.deepl.com."
+      }
+    }
+  },
+  "dependencies": {}
+}

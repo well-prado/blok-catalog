@@ -1,0 +1,35 @@
+{
+  "id": "ipinfo/lookup@1",
+  "description": "Where an IP address is: country, region, city, coordinates, network (org) and time zone, from IPinfo (GET /{ip}). A private or reserved address answers bogon true and nothing else. The token comes from the ipinfo connection (field token; optional apiBase). A read: nothing changes at IPinfo.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "ip": { "type": "string", "minLength": 2, "maxLength": 45, "description": "An IPv4 or IPv6 address, e.g. ${request.ip}." }
+    },
+    "required": ["ip"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "ip": { "type": "string" },
+      "bogon": { "type": "boolean", "description": "A private, loopback or reserved address: no place to answer." },
+      "hostname": { "type": "string" },
+      "city": { "type": "string" },
+      "region": { "type": "string" },
+      "country": { "type": "string", "description": "ISO 3166 alpha-2, e.g. BR." },
+      "postal": { "type": "string" },
+      "loc": { "type": "string", "description": "\"lat,lng\" as IPinfo gives it." },
+      "lat": { "type": "number" },
+      "lng": { "type": "number" },
+      "org": { "type": "string", "description": "The network, e.g. AS15169 Google LLC." },
+      "timezone": { "type": "string", "description": "IANA time zone, e.g. America/Sao_Paulo." }
+    },
+    "required": ["ip", "bogon"],
+    "additionalProperties": false
+  },
+  "errors": ["invalid_input", "unauthorized", "forbidden", "quota_exceeded", "rate_limited", "upstream_unavailable", "timeout"],
+  "retryable": ["rate_limited", "upstream_unavailable", "timeout"],
+  "effects": ["ipinfo.read"],
+  "connections": { "ipinfo": { "provider": "ipinfo" } }
+}

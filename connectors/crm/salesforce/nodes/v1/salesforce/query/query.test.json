@@ -1,0 +1,9 @@
+{
+  "node": "salesforce/query@1",
+  "connections": { "salesforce": { "instanceUrl": "http://127.0.0.1:1", "accessToken": "fake-salesforce-token" } },
+  "cases": [
+    { "name": "neither soql nor nextRecordsUrl is refused before any call", "input": {}, "expect": { "error": "invalid_input" } },
+    { "name": "a nextRecordsUrl on another host is refused before any call", "input": { "nextRecordsUrl": "https://evil.example.com/services/data/v62.0/query/01g-2000" }, "expect": { "error": "invalid_input" } },
+    { "name": "nothing listening: upstream_unavailable", "input": { "soql": "SELECT Id FROM Account LIMIT 1" }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

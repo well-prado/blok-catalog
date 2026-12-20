@@ -1,0 +1,18 @@
+{
+  "name": "openexchangerates",
+  "version": "0.1.0",
+  "category": "finance",
+  "description": "Read the latest currency exchange rates from Open Exchange Rates, as exact decimal strings for money conversion.",
+  "keywords": ["open exchange rates", "openexchangerates", "exchange rate", "currency", "fx", "forex", "money", "conversion", "cotação", "câmbio", "finance"],
+  "nodes": ["openexchangerates/rates@1"],
+  "connections": {
+    "openexchangerates": {
+      "provider": "openexchangerates",
+      "fields": {
+        "appId": "An Open Exchange Rates App ID (secret).",
+        "apiBase": "Optional. Default https://openexchangerates.org."
+      }
+    }
+  },
+  "dependencies": {}
+}

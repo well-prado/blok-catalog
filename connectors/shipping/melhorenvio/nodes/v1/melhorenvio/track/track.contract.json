@@ -1,0 +1,122 @@
+{
+  "id": "melhorenvio/track@1",
+  "description": "The state of Melhor Envio orders (POST /api/v2/me/shipment/tracking): status (pending, released, posted, delivered, canceled, ...), the carrier's tracking code and when it was paid, generated, posted and delivered. Order ids Melhor Envio does not know come back in notFound. A read.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "orderIds": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9-]+$"
+        },
+        "minItems": 1,
+        "maxItems": 100
+      }
+    },
+    "required": [
+      "orderIds"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "shipments": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "orderId": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            },
+            "protocol": {
+              "type": "string"
+            },
+            "tracking": {
+              "type": "string"
+            },
+            "melhorenvioTracking": {
+              "type": "string"
+            },
+            "createdAt": {
+              "type": "string"
+            },
+            "paidAt": {
+              "type": "string"
+            },
+            "generatedAt": {
+              "type": "string"
+            },
+            "postedAt": {
+              "type": "string"
+            },
+            "deliveredAt": {
+              "type": "string"
+            },
+            "canceledAt": {
+              "type": "string"
+            },
+            "expiredAt": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "orderId",
+            "status"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "notFound": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "shipments",
+      "notFound"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "melhorenvio.read"
+  ],
+  "connections": {
+    "melhorenvio": {
+      "provider": "melhorenvio"
+    }
+  },
+  "uses": {
+    "modules": [
+      "melhorenvio/lib@1"
+    ]
+  },
+  "reuse": {
+    "checked": [
+      "http/request@1",
+      "data/map@1",
+      "blokctl catalog search"
+    ],
+    "why": "A catalog connector node: it reads Melhor Envio's keyed-by-order answer into a closed list and the ids it does not know."
+  }
+}

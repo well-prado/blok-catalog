@@ -1,0 +1,111 @@
+{
+  "id": "crisp/send-message@1",
+  "description": "Sends a message into a Crisp conversation (POST /v1/website/{website_id}/conversation/{session_id}/message): a text the visitor sees, or a private note for operators. Authenticates with the crisp connection's plugin token (identifier and key, Basic auth, X-Crisp-Tier plugin by default). Crisp takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "websiteId": {
+        "type": "string",
+        "description": "The Crisp website id (a UUID)."
+      },
+      "sessionId": {
+        "type": "string",
+        "description": "The conversation, session_<uuid>."
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 10000
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "text",
+          "note"
+        ],
+        "description": "note is private to operators. Default text."
+      },
+      "from": {
+        "type": "string",
+        "enum": [
+          "operator",
+          "user"
+        ],
+        "description": "Default operator."
+      },
+      "origin": {
+        "type": "string",
+        "description": "Default chat; urn:... for a custom channel."
+      },
+      "nickname": {
+        "type": "string",
+        "maxLength": 200,
+        "description": "Optional. The sender name shown."
+      },
+      "avatar": {
+        "type": "string",
+        "description": "Optional. The sender avatar URL."
+      }
+    },
+    "required": [
+      "websiteId",
+      "sessionId",
+      "text"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      },
+      "sessionId": {
+        "type": "string"
+      },
+      "fingerprint": {
+        "type": "integer",
+        "description": "The message's id in the conversation."
+      }
+    },
+    "required": [
+      "status",
+      "sessionId"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "crisp.send"
+  ],
+  "connections": {
+    "crisp": {
+      "provider": "crisp"
+    }
+  },
+  "reuse": {
+    "checked": [
+      "http/request@1",
+      "data/map@1",
+      "blokctl catalog search"
+    ],
+    "why": "A catalog connector node: http/request@1 cannot skip the send on a replayed step (Crisp takes no idempotency key) nor map Crisp's reasons to the common error codes."
+  }
+}

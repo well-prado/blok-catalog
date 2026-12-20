@@ -1,0 +1,52 @@
+// The Pipedrive API v1 for the pipedrive nodes: the connection, the base URL and Pipedrive's error shape.
+// The API token travels only in the api_token query parameter, never in an error message.
+import { type Answer, fail, refuse, send } from "./http.ts";
+
+export { fail };
+export type Conn = { apiToken?: string; companyDomain?: string; apiBase?: string };
+export type Ctx = { stepKey?: string | null; stepStarts?: number | null; connections?: { pipedrive?: Conn } };
+
+export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function base(conn: Conn) {
+  if (conn.apiBase) return conn.apiBase.replace(/\/+$/, "");
+  if (conn.companyDomain) {
+    if (!/^[a-z0-9][a-z0-9-]*$/i.test(conn.companyDomain)) throw new Error("the pipedrive connection's companyDomain must be the subdomain alone (acme for acme.pipedrive.com)");
+    return `https://${conn.companyDomain}.pipedrive.com`;
+  }
+  return "https://api.pipedrive.com";
+}
+
+// Checks the connection before anything is sent: a missing token is a configuration error (no code), not a business one.
+export function connection(ctx: Ctx): Conn & { apiToken: string } {
+  const conn = ctx.connections?.pipedrive;
+  if (!conn?.apiToken) throw new Error("the pipedrive connection has no apiToken field");
+  return conn as Conn & { apiToken: string };
+}
+
+const said = (a: Answer) =>
+  typeof a.body?.error === "string" && a.body.error ? a.body.error : `HTTP ${a.status}`;
+
+// One call; answers Pipedrive's `data` on success, else throws one of `declared`.
+export async function call(
+  ctx: Ctx,
+  method: string,
+  path: string,
+  declared: readonly string[],
+  opts: { query?: Record<string, string | number | boolean | undefined>; body?: unknown } = {},
+): Promise<any> {
+  const conn = connection(ctx);
+  const url = new URL(base(conn) + path);
+  for (const [k, v] of Object.entries(opts.query ?? {})) if (v !== undefined) url.searchParams.set(k, String(v));
+  url.searchParams.set("api_token", conn.apiToken);
+  const a = await send(url.toString(), {
+    method,
+    headers: { accept: "application/json", ...(opts.body === undefined ? {} : { "content-type": "application/json" }) },
+    body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
+  });
+  if (a.status >= 200 && a.status < 300 && a.body?.success !== false) return a.body?.data ?? null;
+  refuse(a, said(a), declared);
+}
+
+// Drops undefined values, so Pipedrive never sees a key the step did not give.
+export const defined = (o: Record<string, unknown>) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));
