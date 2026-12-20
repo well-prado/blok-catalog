@@ -1,7 +1,7 @@
 // openai/embed@1: OpenAI Embeddings (POST {apiBase}/embeddings) for one text or a list, on OpenAI or any
 // OpenAI-compatible provider; implements llm/embed@1. The key comes only from the step's `openai` connection. Nothing
 // changes outside the call.
-import { type Ctx, fail, post } from "../lib/client";
+import { type Ctx, fail, post } from "../lib/client.ts";
 
 type Input = { model: string; input?: string | string[]; inputs?: string[]; dimensions?: number };
 type Output = { vectors: number[][]; usage: { inputTokens: number; input: number } };

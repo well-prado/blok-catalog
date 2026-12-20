@@ -1,0 +1,35 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "OpenAIModerate",
+  "description": "Checks a signed-in caller's text with OpenAI Moderation before the app keeps it. Ejected as workflows/v1/openai-moderate/openai-moderate.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/ai/openai/moderate",
+      "status": 200,
+      "auth": { "mode": "required" },
+      "rateLimit": { "limit": 30, "per": "1m", "by": "subject" },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 502,
+        "conflict": 409,
+        "quota_exceeded": 503,
+        "rate_limited": 429,
+        "upstream_unavailable": 503,
+        "timeout": 504
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "check",
+      "node": "openai/moderate@1",
+      "inputs": { "text": "${request.body.text}" },
+      "connect": { "openai": "openai" }
+    }
+  ],
+  "result": { "flagged": "${check.flagged}", "categories": "${check.categories}" }
+}

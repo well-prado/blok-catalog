@@ -264,7 +264,7 @@ One OpenAI Chat Completions call (POST {apiBase}/chat/completions), or the same 
 - Effects: `network`
 - Connections: `openai`
 - Add: `blokctl node add openai/chat@1`
-- Version: 0.2.0 (connector openai)
+- Version: 0.3.0 (connector openai)
 
 ## openai/embed@1
 
@@ -276,7 +276,55 @@ OpenAI Embeddings (POST {apiBase}/embeddings) for one text or a list, or the sam
 - Effects: `network`
 - Connections: `openai`
 - Add: `blokctl node add openai/embed@1`
-- Version: 0.2.0 (connector openai)
+- Version: 0.3.0 (connector openai)
+
+## openai/generate-image@1
+
+Makes images from a prompt with OpenAI (POST {apiBase}/images/generations). model defaults to gpt-image-2; n is 1 to 4. Answers each image as contentBase64 with its contentType, and the tokens billed when OpenAI says them. The images together are at most 5 MB: more is refused (ask for fewer, smaller, jpeg or webp ones, or a lower compression). The key comes from the openai connection (apiKey; optional apiBase and organization). Errors are the common codes (a prompt the safety system refuses is invalid_input); rate_limited and upstream_unavailable are retryable. Changes nothing: a retry only costs other images.
+
+- Input: `background` string, `compression` integer, `format` string, `model` string, `n` integer, `prompt` string (required), `quality` string, `size` string
+- Output: `images` array (required), `usage` object
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `network`
+- Connections: `openai`
+- Add: `blokctl node add openai/generate-image@1`
+- Version: 0.3.0 (connector openai)
+
+## openai/moderate@1
+
+Says whether a text, an image or both are harmful, with OpenAI Moderation (POST {apiBase}/moderations; free on OpenAI). model defaults to omni-moderation-latest, which reads text and images. Answers flagged, the flagged categories and a score (0-1) per category, named as OpenAI does in camelCase (hate/threatening is hateThreatening, self-harm/intent is selfHarmIntent). The key comes from the openai connection (apiKey; optional apiBase and organization). Errors are the common codes; rate_limited and upstream_unavailable are retryable. Changes nothing.
+
+- Input: `imageBase64` string, `imageContentType` string, `model` string, `text` string
+- Output: `categories` array (required), `flagged` boolean (required), `scores` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `network`
+- Connections: `openai`
+- Add: `blokctl node add openai/moderate@1`
+- Version: 0.3.0 (connector openai)
+
+## openai/speak@1
+
+Reads text aloud with OpenAI text-to-speech (POST {apiBase}/audio/speech): an answer in voice, e.g. a WhatsApp voice reply (format opus). model defaults to gpt-4o-mini-tts, which takes instructions on tone. Answers the audio as contentBase64 (at most 5 MB; longer audio is refused) with its contentType and the characters sent. The key comes from the openai connection (apiKey; optional apiBase and organization). Errors are the common codes; rate_limited and upstream_unavailable are retryable. Changes nothing: a retry only costs another synthesis.
+
+- Input: `format` string, `instructions` string, `model` string, `speed` number, `text` string (required), `voice` string (required)
+- Output: `characters` integer (required), `contentBase64` string (required), `contentType` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `network`
+- Connections: `openai`
+- Add: `blokctl node add openai/speak@1`
+- Version: 0.3.0 (connector openai)
+
+## openai/transcribe@1
+
+Transcribes recorded audio to text with OpenAI (POST {apiBase}/audio/transcriptions, multipart): a WhatsApp voice note, a call, a meeting. Give the audio as contentBase64 (at most 5 MB) with its contentType (audio/ogg, audio/mpeg, audio/wav, audio/webm, audio/mp4, audio/flac) or a filename with its extension. model defaults to gpt-transcribe; whisper-1 answers segments, gpt-4o-transcribe-diarize answers segments with a speaker. Answers the transcript, and the segments, language and duration when the model gives them. The key comes from the openai connection (apiKey; optional apiBase and organization). Errors are the common codes; rate_limited and upstream_unavailable are retryable. Changes nothing: a retry only costs another transcription.
+
+- Input: `contentBase64` string (required), `contentType` string, `filename` string, `language` string, `model` string, `prompt` string, `temperature` number
+- Output: `durationSeconds` number, `language` string, `segments` array, `text` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `network`
+- Connections: `openai`
+- Add: `blokctl node add openai/transcribe@1`
+- Version: 0.3.0 (connector openai)
 
 ## openrouter/chat@1
 

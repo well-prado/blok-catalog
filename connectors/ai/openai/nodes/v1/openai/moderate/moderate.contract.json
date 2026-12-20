@@ -1,0 +1,161 @@
+{
+  "id": "openai/moderate@1",
+  "description": "Says whether a text, an image or both are harmful, with OpenAI Moderation (POST {apiBase}/moderations; free on OpenAI). model defaults to omni-moderation-latest, which reads text and images. Answers flagged, the flagged categories and a score (0-1) per category, named as OpenAI does in camelCase (hate/threatening is hateThreatening, self-harm/intent is selfHarmIntent). The key comes from the openai connection (apiKey; optional apiBase and organization). Errors are the common codes; rate_limited and upstream_unavailable are retryable. Changes nothing.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100000,
+        "description": "The text to check."
+      },
+      "imageBase64": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 6990508,
+        "description": "An image to check, in base64 (at most 5 MB)."
+      },
+      "imageContentType": {
+        "type": "string",
+        "enum": [
+          "image/png",
+          "image/jpeg",
+          "image/gif",
+          "image/webp"
+        ],
+        "default": "image/png"
+      },
+      "model": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "default": "omni-moderation-latest",
+        "description": "omni-moderation-latest (text and images), or a dated omni-moderation model."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "flagged": {
+        "type": "boolean",
+        "description": "True when any category is flagged."
+      },
+      "categories": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "The flagged categories' names (selfHarmIntent...)."
+      },
+      "scores": {
+        "type": "object",
+        "properties": {
+          "harassment": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "harassmentThreatening": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "hate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "hateThreatening": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "illicit": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "illicitViolent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "selfHarm": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "selfHarmInstructions": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "selfHarmIntent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "sexual": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "sexualMinors": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "violence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "violenceGraphic": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "additionalProperties": false,
+        "description": "Each category's score that the model gave (an image alone has no score for text-only categories such as hate)."
+      }
+    },
+    "required": [
+      "flagged",
+      "categories",
+      "scores"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "network"
+  ],
+  "connections": {
+    "openai": {
+      "provider": "openai"
+    }
+  },
+  "uses": {
+    "modules": [
+      "openai/lib@1"
+    ]
+  }
+}
