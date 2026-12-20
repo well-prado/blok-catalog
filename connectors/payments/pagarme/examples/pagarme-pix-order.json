@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "PagarmePixOrder",
+  "description": "Charges the signed-in caller by Pix with Pagar.me and answers the copy-paste code and QR. ctx.stepKey is the Idempotency-Key and the order code, so a replayed step answers the same charge. Ejected as workflows/v1/pagarme-pix-order/pagarme-pix-order.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/pagarme/pix",
+      "status": 201,
+      "auth": { "mode": "required" },
+      "idempotency": { "required": true },
+      "rateLimit": { "limit": 10, "per": "1m" },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 402,
+        "rate_limited": 429,
+        "upstream_unavailable": 503,
+        "timeout": 504
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "charge",
+      "node": "pagarme/create-order@1",
+      "inputs": {
+        "amountCents": "${request.body.amountCents}",
+        "currency": "BRL",
+        "method": "pix",
+        "customer": {
+          "name": "${request.body.name}",
+          "document": "${request.body.document}",
+          "email": "${request.body.email}",
+          "phone": "${request.body.phone}"
+        },
+        "description": "${request.body.description}"
+      },
+      "connect": { "pagarme": "pagarme" }
+    }
+  ],
+  "result": {
+    "chargeId": "${charge.id}",
+    "status": "${charge.status}",
+    "copyPaste": "${charge.pix.copyPaste}",
+    "qrCode": "${charge.pix.qrCode}",
+    "expiresAt": "${charge.pix.expiresAt}"
+  }
+}

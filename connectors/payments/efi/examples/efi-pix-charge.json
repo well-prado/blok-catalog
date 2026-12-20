@@ -1,0 +1,47 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "EfiPixCharge",
+  "description": "Charges the signed-in caller by Pix with Efí and answers the copy-paste code and the QR image. The txid comes from the step key, so a replayed step answers the same charge. Ejected as workflows/v1/efi-pix-charge/efi-pix-charge.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/efi/pix",
+      "status": 201,
+      "auth": { "mode": "required" },
+      "idempotency": { "required": true },
+      "rateLimit": { "limit": 10, "per": "1m" },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "rate_limited": 429,
+        "upstream_unavailable": 503,
+        "timeout": 504
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "charge",
+      "node": "efi/pix-create-charge@1",
+      "inputs": {
+        "amountCents": "${request.body.amountCents}",
+        "currency": "BRL",
+        "method": "pix",
+        "customer": { "name": "${request.body.name}", "document": "${request.body.document}" },
+        "description": "${request.body.description}"
+      },
+      "connect": { "efi": "efi" }
+    }
+  ],
+  "result": {
+    "txid": "${charge.id}",
+    "status": "${charge.status}",
+    "copyPaste": "${charge.pix.copyPaste}",
+    "qrCode": "${charge.pix.qrCode}",
+    "expiresAt": "${charge.pix.expiresAt}"
+  }
+}

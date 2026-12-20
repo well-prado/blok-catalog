@@ -1,0 +1,50 @@
+{
+  "node": "efi/pix-refund@1",
+  "connections": {
+    "efi": {
+      "clientId": "Client_Id_case",
+      "clientSecret": "Client_Secret_case",
+      "certificatePem": "case certificate",
+      "privateKeyPem": "case key",
+      "pixKey": "pix@example.com",
+      "apiBase": "http://127.0.0.1:1",
+      "webhookHmac": "hmac_case_secret"
+    }
+  },
+  "cases": [
+    {
+      "name": "neither id nor endToEndId is refused locally",
+      "input": {
+        "amountCents": 100
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "a connection without client credentials is unauthorized",
+      "input": {
+        "endToEndId": "E1"
+      },
+      "connections": {
+        "efi": {
+          "pixKey": "pix@example.com",
+          "apiBase": "http://127.0.0.1:1"
+        }
+      },
+      "expect": {
+        "error": "unauthorized"
+      }
+    },
+    {
+      "name": "nothing listening is upstream_unavailable",
+      "input": {
+        "endToEndId": "E1",
+        "amountCents": 100
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

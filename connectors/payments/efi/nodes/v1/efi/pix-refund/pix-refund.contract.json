@@ -1,0 +1,154 @@
+{
+  "id": "efi/pix-refund@1",
+  "implements": "payment/refund@1",
+  "description": "Refunds a received Pix with Efí (a devolução: PUT /v2/pix/:e2eId/devolucao/:id), all that is left or amountCents; give the charge's txid (id) or the Pix's endToEndId. The devolução id is derived from ctx.stepKey: the Pix is read first and a devolução already carrying that id is answered without sending, and a PUT that finds the id taken reads it back, so a retry never refunds twice. An amount above what is left is invalid_input before sending; a refund Efí does not carry out (NAO_REALIZADO) is provider_rejected.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[a-zA-Z0-9]{26,35}$",
+        "description": "The charge's txid: its first Pix is refunded."
+      },
+      "endToEndId": {
+        "type": "string",
+        "pattern": "^[a-zA-Z0-9]{1,35}$",
+        "description": "The Pix to refund."
+      },
+      "amountCents": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Cents; all that is left when absent."
+      }
+    },
+    "required": [],
+    "additionalProperties": false,
+    "anyOf": [
+      {
+        "required": [
+          "id"
+        ]
+      },
+      {
+        "required": [
+          "endToEndId"
+        ]
+      }
+    ]
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The charge's txid (null for a Pix received without one)."
+      },
+      "endToEndId": {
+        "type": "string",
+        "description": "The Pix refunded."
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "paid",
+          "partially_refunded",
+          "refunded"
+        ]
+      },
+      "provider": {
+        "type": "string",
+        "const": "efi",
+        "description": "The payment/* family's provider name."
+      },
+      "amountCents": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "What the Pix paid, in cents."
+      },
+      "refundedCents": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Refunded or being refunded in all, this refund included, in cents."
+      },
+      "refund": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The devolução id (derived from ctx.stepKey)."
+          },
+          "rtrId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The return's id in the Pix system."
+          },
+          "amountCents": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "This refund, in cents."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "processing",
+              "refunded",
+              "failed"
+            ]
+          },
+          "providerStatus": {
+            "type": "string",
+            "description": "EM_PROCESSAMENTO, DEVOLVIDO or NAO_REALIZADO."
+          }
+        },
+        "required": [
+          "id",
+          "rtrId",
+          "amountCents",
+          "status",
+          "providerStatus"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "id",
+      "endToEndId",
+      "status",
+      "provider",
+      "amountCents",
+      "refundedCents",
+      "refund"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "efi.refund"
+  ],
+  "timeoutMs": 45000,
+  "connections": {
+    "efi": {
+      "provider": "efi"
+    }
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "node": "pagarme/create-order@1",
+  "connections": {
+    "pagarme": {
+      "secretKey": "sk_test_fake_case_key",
+      "apiBase": "http://127.0.0.1:1",
+      "webhookUser": "hook_user",
+      "webhookPassword": "hook_password_case"
+    }
+  },
+  "cases": [
+    {
+      "name": "a Pix charge without a phone is refused before anything is sent",
+      "input": {
+        "amountCents": 4990,
+        "currency": "BRL",
+        "method": "pix",
+        "customer": {
+          "name": "Ana Souza",
+          "document": "12345678909",
+          "email": "ana@example.com"
+        }
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "a card charge without a token is refused locally",
+      "input": {
+        "amountCents": 4990,
+        "currency": "BRL",
+        "method": "card",
+        "customer": {
+          "name": "Ana Souza",
+          "document": "12345678909",
+          "email": "ana@example.com",
+          "phone": "+5511999998888"
+        }
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "a connection without secretKey is unauthorized",
+      "input": {
+        "amountCents": 4990,
+        "currency": "BRL",
+        "method": "pix",
+        "customer": {
+          "name": "Ana Souza",
+          "document": "12345678909",
+          "email": "ana@example.com",
+          "phone": "+5511999998888"
+        }
+      },
+      "connections": {
+        "pagarme": {
+          "apiBase": "http://127.0.0.1:1"
+        }
+      },
+      "expect": {
+        "error": "unauthorized"
+      }
+    },
+    {
+      "name": "nothing listening is upstream_unavailable",
+      "input": {
+        "amountCents": 4990,
+        "currency": "BRL",
+        "method": "pix",
+        "customer": {
+          "name": "Ana Souza",
+          "document": "12345678909",
+          "email": "ana@example.com",
+          "phone": "+5511999998888"
+        }
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}
