@@ -1,0 +1,36 @@
+{
+  "id": "oidc/refresh@1",
+  "description": "Renews an OpenID Connect provider's tokens with a refresh_token. An id_token in the answer is checked (signature, iss, aud, exp) and its sub answered as subject. tokens.refreshToken is the rotated one, or the one given when the provider keeps it (Google). A revoked or expired refresh token is provider_rejected (invalid_grant): sign the user in again.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "refreshToken": { "type": "string", "minLength": 1 },
+      "scopes": { "type": "array", "items": { "type": "string" }, "description": "Narrow the new access token (optional)." }
+    },
+    "required": ["refreshToken"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "subject": { "type": "string" },
+      "tokens": {
+        "type": "object",
+        "properties": {
+          "accessToken": { "type": "string" },
+          "refreshToken": { "type": "string" },
+          "idToken": { "type": "string" },
+          "expiresIn": { "type": "integer" }
+        },
+        "required": ["accessToken"],
+        "additionalProperties": false
+      }
+    },
+    "required": ["tokens"],
+    "additionalProperties": false
+  },
+  "errors": ["invalid_input", "unauthorized", "forbidden", "provider_rejected", "invalid_signature", "rate_limited", "upstream_unavailable", "timeout"],
+  "retryable": ["rate_limited", "upstream_unavailable"],
+  "effects": ["oidc.token"],
+  "connections": { "oidc": { "provider": "oidc" } }
+}

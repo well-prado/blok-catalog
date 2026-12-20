@@ -554,6 +554,66 @@ Checks a GitHub webhook delivery's X-Hub-Signature-256 (HMAC-SHA256 of the raw b
 - Add: `blokctl node add github/verify-webhook@1`
 - Version: 0.2.0 (connector github)
 
+## github-oauth/authorize-url@1
+
+Makes the URL that sends a user to sign in with GitHub (an OAuth App, or a GitHub App's user authorization), with PKCE S256 and the caller's state. Made here, without a request. With no codeVerifier in the input it makes one and answers it: keep it with the state for github-oauth/exchange-code@1.
+
+- Input: `allowSignup` boolean, `codeVerifier` string, `login` string, `prompt` string, `redirectUri` string (required), `scopes` array, `state` string (required)
+- Output: `codeChallenge` string (required), `codeVerifier` string (required), `url` string (required)
+- Errors: `invalid_input`
+- Effects: none
+- Connections: `github-oauth`
+- Add: `blokctl node add github-oauth/authorize-url@1`
+- Version: 0.1.0 (connector github-oauth)
+
+## github-oauth/exchange-code@1
+
+Trades the code from GitHub's sign-in redirect for a user token (login/oauth/access_token), reads /user and /user/emails and answers the profile: subject (GitHub's numeric user id, stable across renames), login, the primary verified e-mail (emailVerified false when only the public e-mail is readable), name, picture (avatar), granted scopes and tokens.
+
+- Input: `code` string (required), `codeVerifier` string, `redirectUri` string (required)
+- Output: `email` string, `emailVerified` boolean (required), `login` string (required), `name` string, `picture` string, `scopes` array (required), `subject` string (required), `tokens` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `github-oauth.token`
+- Connections: `github-oauth`
+- Add: `blokctl node add github-oauth/exchange-code@1`
+- Version: 0.1.0 (connector github-oauth)
+
+## oidc/authorize-url@1
+
+Makes the URL that sends a user to sign in with an OpenID Connect provider (Google, Microsoft, Apple or any issuer), with PKCE S256 and the caller's state. The authorization endpoint comes from the oidc connection (authorizationEndpoint) or the issuer's discovery document (cached a few minutes). With no codeVerifier in the input it makes one and answers it: keep it with the state for oidc/exchange-code@1.
+
+- Input: `codeVerifier` string, `extraParams` object, `loginHint` string, `nonce` string, `prompt` string, `redirectUri` string (required), `responseMode` string, `scopes` array, `state` string (required)
+- Output: `codeChallenge` string (required), `codeVerifier` string (required), `url` string (required)
+- Errors: `invalid_input`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `oidc`
+- Add: `blokctl node add oidc/authorize-url@1`
+- Version: 0.1.0 (connector oidc)
+
+## oidc/exchange-code@1
+
+Trades the code from an OpenID Connect sign-in redirect for tokens, checks the id_token (RS256 or ES256 signature by a key of the issuer's JWKS, iss, aud = clientId, exp, nonce when given) and answers the user's normalized profile: subject (the provider's stable user id, unique per issuer), email, emailVerified, name, picture, tokens. Apple's client secret is an ES256 JWT made per call from the connection's teamId, keyId and privateKey.
+
+- Input: `code` string (required), `codeVerifier` string, `nonce` string, `redirectUri` string (required)
+- Output: `email` string, `emailVerified` boolean (required), `issuer` string (required), `name` string, `picture` string, `subject` string (required), `tokens` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `provider_rejected`, `invalid_signature`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `oidc.token`
+- Connections: `oidc`
+- Add: `blokctl node add oidc/exchange-code@1`
+- Version: 0.1.0 (connector oidc)
+
+## oidc/refresh@1
+
+Renews an OpenID Connect provider's tokens with a refresh_token. An id_token in the answer is checked (signature, iss, aud, exp) and its sub answered as subject. tokens.refreshToken is the rotated one, or the one given when the provider keeps it (Google). A revoked or expired refresh token is provider_rejected (invalid_grant): sign the user in again.
+
+- Input: `refreshToken` string (required), `scopes` array
+- Output: `subject` string, `tokens` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `provider_rejected`, `invalid_signature`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `oidc.token`
+- Connections: `oidc`
+- Add: `blokctl node add oidc/refresh@1`
+- Version: 0.1.0 (connector oidc)
+
 ## asaas/create-charge@1
 
 Creates an Asaas charge (POST /v3/payments) by Pix, boleto or card token; value in reais (decimal, as Asaas takes it). Asaas takes no idempotency key: externalReference is ctx.stepKey when none is given, and a step that has started before first looks the charge up by it and answers the one it finds. When none is listed, a Pix or boleto charge is created; a card charge is never sent again (it may still be in flight) and the node fails with timeout. A declined card is provider_rejected. Errors are the common codes: rate_limited and upstream_unavailable (429, a 5xx, a request that never left) are retryable; timeout (no answer: it may have acted) is not, since Asaas takes no idempotency key.

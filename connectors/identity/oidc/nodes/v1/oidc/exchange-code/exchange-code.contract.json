@@ -1,0 +1,44 @@
+{
+  "id": "oidc/exchange-code@1",
+  "implements": "identity/exchange-code@1",
+  "description": "Trades the code from an OpenID Connect sign-in redirect for tokens, checks the id_token (RS256 or ES256 signature by a key of the issuer's JWKS, iss, aud = clientId, exp, nonce when given) and answers the user's normalized profile: subject (the provider's stable user id, unique per issuer), email, emailVerified, name, picture, tokens. Apple's client secret is an ES256 JWT made per call from the connection's teamId, keyId and privateKey.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "code": { "type": "string", "minLength": 1 },
+      "redirectUri": { "type": "string", "minLength": 1, "description": "The same redirectUri authorize-url used." },
+      "codeVerifier": { "type": "string", "description": "The codeVerifier authorize-url answered." },
+      "nonce": { "type": "string", "description": "The nonce authorize-url sent; the id_token must carry it." }
+    },
+    "required": ["code", "redirectUri"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "subject": { "type": "string" },
+      "issuer": { "type": "string", "description": "The id_token's iss: subject is unique only together with it." },
+      "email": { "type": "string" },
+      "emailVerified": { "type": "boolean", "description": "False when the provider says nothing (Microsoft)." },
+      "name": { "type": "string" },
+      "picture": { "type": "string" },
+      "tokens": {
+        "type": "object",
+        "properties": {
+          "accessToken": { "type": "string" },
+          "refreshToken": { "type": "string" },
+          "idToken": { "type": "string" },
+          "expiresIn": { "type": "integer" }
+        },
+        "required": ["accessToken"],
+        "additionalProperties": false
+      }
+    },
+    "required": ["subject", "issuer", "emailVerified", "tokens"],
+    "additionalProperties": false
+  },
+  "errors": ["invalid_input", "unauthorized", "forbidden", "provider_rejected", "invalid_signature", "rate_limited", "upstream_unavailable", "timeout"],
+  "retryable": ["rate_limited", "upstream_unavailable"],
+  "effects": ["oidc.token"],
+  "connections": { "oidc": { "provider": "oidc" } }
+}
