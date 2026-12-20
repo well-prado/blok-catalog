@@ -854,6 +854,66 @@ Sets property values of a Notion page, or archives and restores it (PATCH /v1/pa
 - Add: `blokctl node add notion/update-page@1`
 - Version: 0.1.0 (connector notion)
 
+## aws-kms/decrypt@1
+
+Decrypts a ciphertext AWS KMS made (TrentService.Decrypt on the KMS JSON API, signed with SigV4; no SDK). The credentials come from the kms connection (fields accessKeyId, secretAccessKey, region; sessionToken and apiBase optional). The plaintext is the output field value: it goes into the run's journal, and BLOK's log redaction does not hide value unless blok.json redact names it. Changes nothing in KMS.
+
+- Input: `algorithm` string, `ciphertextBase64` string (required), `encryptionContext` object, `keyId` string
+- Output: `algorithm` string (required), `keyId` string (required), `value` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `aws-kms.read`
+- Connections: `kms`
+- Add: `blokctl node add aws-kms/decrypt@1`
+- Version: 0.1.0 (connector aws-kms)
+
+## aws-kms/encrypt@1
+
+Encrypts up to 4 KB (a data key, a document number) with an AWS KMS key (TrentService.Encrypt on the KMS JSON API, signed with SigV4; no SDK). The credentials come from the kms connection (fields accessKeyId, secretAccessKey, region; sessionToken and apiBase optional). The same encryptionContext must be given to decrypt. Changes nothing in KMS.
+
+- Input: `algorithm` string, `encryptionContext` object, `keyId` string (required), `plaintextBase64` string (required)
+- Output: `algorithm` string (required), `ciphertextBase64` string (required), `keyId` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `aws-kms.read`
+- Connections: `kms`
+- Add: `blokctl node add aws-kms/encrypt@1`
+- Version: 0.1.0 (connector aws-kms)
+
+## azure-keyvault/decrypt@1
+
+Decrypts with an Azure Key Vault RSA key what azure-keyvault/encrypt@1 produced (POST {vaultUrl}/keys/{key}/{version}/decrypt?api-version=7.4; RSA-OAEP-256 by default). Pass the keyVersion encrypt answered. The token comes from the keyvault connection by client credentials (fields tenantId, clientId, clientSecret, vaultUrl; authBase and apiBase optional). The plaintext is the output field value: it goes into the run's journal, and BLOK's log redaction does not hide value unless blok.json redact names it. Changes nothing in the vault.
+
+- Input: `algorithm` string, `ciphertextBase64` string (required), `key` string (required), `version` string
+- Output: `algorithm` string (required), `keyVersion` ["string","null"] (required), `kid` string (required), `value` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `azure-keyvault.read`
+- Connections: `keyvault`
+- Add: `blokctl node add azure-keyvault/decrypt@1`
+- Version: 0.1.0 (connector azure-keyvault)
+
+## azure-keyvault/encrypt@1
+
+Encrypts a small payload (a data key, a document number) with an Azure Key Vault RSA key (POST {vaultUrl}/keys/{key}/{version?}/encrypt?api-version=7.4; RSA-OAEP-256 by default). The token comes from the keyvault connection by client credentials (fields tenantId, clientId, clientSecret, vaultUrl; authBase and apiBase optional). Keep the answered keyVersion with the ciphertext for decrypt. Changes nothing in the vault.
+
+- Input: `algorithm` string, `key` string (required), `plaintextBase64` string (required), `version` string
+- Output: `algorithm` string (required), `ciphertextBase64` string (required), `keyVersion` ["string","null"] (required), `kid` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `azure-keyvault.read`
+- Connections: `keyvault`
+- Add: `blokctl node add azure-keyvault/encrypt@1`
+- Version: 0.1.0 (connector azure-keyvault)
+
+## azure-keyvault/get-secret@1
+
+Reads a secret from Azure Key Vault (GET {vaultUrl}/secrets/{name}/{version?}?api-version=7.4), with a token the keyvault connection gets by client credentials (fields tenantId, clientId, clientSecret, vaultUrl; authBase and apiBase optional). The secret's value is the output field value: it goes into the run's journal like any step output, and BLOK's log redaction hides keys named secret, password or token but not value (add it to blok.json redact). Reads only.
+
+- Input: `name` string (required), `version` string
+- Output: `contentType` ["string","null"] (required), `enabled` ["boolean","null"] (required), `expires` ["string","null"] (required), `id` string (required), `updated` ["string","null"] (required), `value` string (required), `version` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `azure-keyvault.read`
+- Connections: `keyvault`
+- Add: `blokctl node add azure-keyvault/get-secret@1`
+- Version: 0.1.0 (connector azure-keyvault)
+
 ## s3/delete-object@1
 
 Deletes an object from the s3 connection's bucket. Deleting a key that is not there succeeds too (S3 answers the same), so a replayed step is harmless.

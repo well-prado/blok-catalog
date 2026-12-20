@@ -1,0 +1,8 @@
+{
+  "node": "aws-kms/decrypt@1",
+  "connections": { "kms": { "accessKeyId": "AKIDEXAMPLE", "secretAccessKey": "fake-secret-access-key", "region": "us-east-1", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    { "name": "ciphertext that is not base64 is refused before any call", "input": { "ciphertextBase64": "%%%%" }, "expect": { "error": "invalid_input" } },
+    { "name": "nothing listening: upstream_unavailable", "input": { "ciphertextBase64": "aGVsbG8=" }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

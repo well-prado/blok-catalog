@@ -6484,6 +6484,514 @@
       "version": "0.1.0"
     },
     {
+      "category": "security",
+      "connections": {
+        "kms": {
+          "fields": {
+            "accessKeyId": "The IAM access key id.",
+            "apiBase": "Optional. Default https://kms.<region>.amazonaws.com (a VPC endpoint, or the fake in the tests).",
+            "region": "The key's region, e.g. us-east-1.",
+            "secretAccessKey": "The IAM secret access key (secret). It only signs requests; it is never sent.",
+            "sessionToken": "Optional. The session token of temporary credentials (STS, an assumed role) (secret)."
+          },
+          "provider": "aws"
+        }
+      },
+      "dependencies": {},
+      "description": "Encrypt and decrypt with AWS KMS keys through the KMS JSON API, signed with a hand-written SigV4 (no SDK).",
+      "keywords": [
+        "aws",
+        "kms",
+        "key management",
+        "encryption",
+        "decrypt",
+        "envelope encryption",
+        "data key",
+        "sigv4",
+        "security",
+        "secrets"
+      ],
+      "name": "aws-kms",
+      "nodes": [
+        {
+          "connections": {
+            "kms": {
+              "provider": "aws"
+            }
+          },
+          "description": "Decrypts a ciphertext AWS KMS made (TrentService.Decrypt on the KMS JSON API, signed with SigV4; no SDK). The credentials come from the kms connection (fields accessKeyId, secretAccessKey, region; sessionToken and apiBase optional). The plaintext is the output field value: it goes into the run's journal, and BLOK's log redaction does not hide value unless blok.json redact names it. Changes nothing in KMS.",
+          "effects": [
+            "aws-kms.read"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "aws-kms/decrypt@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "algorithm": {
+                "enum": [
+                  "SYMMETRIC_DEFAULT",
+                  "RSAES_OAEP_SHA_1",
+                  "RSAES_OAEP_SHA_256",
+                  "SM2PKE"
+                ],
+                "type": "string"
+              },
+              "ciphertextBase64": {
+                "description": "encrypt's ciphertextBase64.",
+                "maxLength": 8192,
+                "minLength": 4,
+                "type": "string"
+              },
+              "encryptionContext": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "The same pairs encrypt was given.",
+                "type": "object"
+              },
+              "keyId": {
+                "description": "Needed for an asymmetric key; for a symmetric one it pins which key may decrypt.",
+                "maxLength": 2048,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "ciphertextBase64"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "algorithm": {
+                "type": "string"
+              },
+              "keyId": {
+                "description": "The ARN of the key that decrypted.",
+                "type": "string"
+              },
+              "value": {
+                "description": "The plaintext, standard base64. Sensitive: it is journaled with the run.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "value",
+              "keyId",
+              "algorithm"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "kms": {
+              "provider": "aws"
+            }
+          },
+          "description": "Encrypts up to 4 KB (a data key, a document number) with an AWS KMS key (TrentService.Encrypt on the KMS JSON API, signed with SigV4; no SDK). The credentials come from the kms connection (fields accessKeyId, secretAccessKey, region; sessionToken and apiBase optional). The same encryptionContext must be given to decrypt. Changes nothing in KMS.",
+          "effects": [
+            "aws-kms.read"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "aws-kms/encrypt@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "algorithm": {
+                "description": "Default SYMMETRIC_DEFAULT; an RSA key needs one of the RSAES ones.",
+                "enum": [
+                  "SYMMETRIC_DEFAULT",
+                  "RSAES_OAEP_SHA_1",
+                  "RSAES_OAEP_SHA_256",
+                  "SM2PKE"
+                ],
+                "type": "string"
+              },
+              "encryptionContext": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Authenticated, non-secret key-value pairs (e.g. tenantId) bound to the ciphertext.",
+                "type": "object"
+              },
+              "keyId": {
+                "description": "Key id, key ARN, alias/name or alias ARN.",
+                "maxLength": 2048,
+                "minLength": 1,
+                "type": "string"
+              },
+              "plaintextBase64": {
+                "description": "Standard base64 of at most 4096 bytes.",
+                "maxLength": 5464,
+                "minLength": 4,
+                "type": "string"
+              }
+            },
+            "required": [
+              "keyId",
+              "plaintextBase64"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "algorithm": {
+                "type": "string"
+              },
+              "ciphertextBase64": {
+                "description": "KMS's CiphertextBlob, standard base64. For a symmetric key it names its key, so decrypt needs no keyId.",
+                "type": "string"
+              },
+              "keyId": {
+                "description": "The key's ARN.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "ciphertextBase64",
+              "keyId",
+              "algorithm"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/security/aws-kms",
+      "version": "0.1.0"
+    },
+    {
+      "category": "security",
+      "connections": {
+        "keyvault": {
+          "fields": {
+            "apiBase": "Optional. Overrides vaultUrl as the base (the tests point it at the fake).",
+            "authBase": "Optional. The token authority; default https://login.microsoftonline.com (the tests point it at the fake).",
+            "clientId": "The service principal's application (client) id.",
+            "clientSecret": "The service principal's client secret (secret).",
+            "tenantId": "The Microsoft Entra tenant id (or domain) of the service principal.",
+            "vaultUrl": "The vault, e.g. https://acme-prod.vault.azure.net."
+          },
+          "provider": "azure-keyvault"
+        }
+      },
+      "dependencies": {},
+      "description": "Read secrets and encrypt or decrypt with RSA keys in Azure Key Vault, signed in by a service principal's client credentials.",
+      "keywords": [
+        "azure",
+        "key vault",
+        "keyvault",
+        "secret",
+        "secrets",
+        "encryption",
+        "decrypt",
+        "kms",
+        "envelope encryption",
+        "rsa",
+        "security"
+      ],
+      "name": "azure-keyvault",
+      "nodes": [
+        {
+          "connections": {
+            "keyvault": {
+              "provider": "azure-keyvault"
+            }
+          },
+          "description": "Decrypts with an Azure Key Vault RSA key what azure-keyvault/encrypt@1 produced (POST {vaultUrl}/keys/{key}/{version}/decrypt?api-version=7.4; RSA-OAEP-256 by default). Pass the keyVersion encrypt answered. The token comes from the keyvault connection by client credentials (fields tenantId, clientId, clientSecret, vaultUrl; authBase and apiBase optional). The plaintext is the output field value: it goes into the run's journal, and BLOK's log redaction does not hide value unless blok.json redact names it. Changes nothing in the vault.",
+          "effects": [
+            "azure-keyvault.read"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "azure-keyvault/decrypt@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "algorithm": {
+                "description": "The one encrypt used; default RSA-OAEP-256.",
+                "enum": [
+                  "RSA-OAEP-256",
+                  "RSA-OAEP",
+                  "RSA1_5"
+                ],
+                "type": "string"
+              },
+              "ciphertextBase64": {
+                "description": "encrypt's ciphertextBase64.",
+                "maxLength": 1400,
+                "minLength": 4,
+                "type": "string"
+              },
+              "key": {
+                "description": "The key's name.",
+                "maxLength": 127,
+                "minLength": 1,
+                "type": "string"
+              },
+              "version": {
+                "description": "The key version that encrypted (encrypt's keyVersion); the current one when absent.",
+                "maxLength": 64,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "key",
+              "ciphertextBase64"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "algorithm": {
+                "type": "string"
+              },
+              "keyVersion": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "kid": {
+                "type": "string"
+              },
+              "value": {
+                "description": "The plaintext, standard base64. Sensitive: it is journaled with the run.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kid",
+              "keyVersion",
+              "algorithm",
+              "value"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "keyvault": {
+              "provider": "azure-keyvault"
+            }
+          },
+          "description": "Encrypts a small payload (a data key, a document number) with an Azure Key Vault RSA key (POST {vaultUrl}/keys/{key}/{version?}/encrypt?api-version=7.4; RSA-OAEP-256 by default). The token comes from the keyvault connection by client credentials (fields tenantId, clientId, clientSecret, vaultUrl; authBase and apiBase optional). Keep the answered keyVersion with the ciphertext for decrypt. Changes nothing in the vault.",
+          "effects": [
+            "azure-keyvault.read"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "azure-keyvault/encrypt@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "algorithm": {
+                "description": "Default RSA-OAEP-256.",
+                "enum": [
+                  "RSA-OAEP-256",
+                  "RSA-OAEP",
+                  "RSA1_5"
+                ],
+                "type": "string"
+              },
+              "key": {
+                "description": "The key's name.",
+                "maxLength": 127,
+                "minLength": 1,
+                "type": "string"
+              },
+              "plaintextBase64": {
+                "description": "Standard base64 of the bytes to encrypt: at most 190 bytes for a 2048-bit key with RSA-OAEP-256, 446 for 4096-bit.",
+                "maxLength": 1000,
+                "minLength": 4,
+                "type": "string"
+              },
+              "version": {
+                "description": "A key version; the current one when absent.",
+                "maxLength": 64,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "key",
+              "plaintextBase64"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "algorithm": {
+                "type": "string"
+              },
+              "ciphertextBase64": {
+                "description": "Standard base64.",
+                "type": "string"
+              },
+              "keyVersion": {
+                "description": "That version alone, to pass to decrypt.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "kid": {
+                "description": "The key version that encrypted: https://<vault>/keys/<name>/<version>.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kid",
+              "keyVersion",
+              "algorithm",
+              "ciphertextBase64"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "keyvault": {
+              "provider": "azure-keyvault"
+            }
+          },
+          "description": "Reads a secret from Azure Key Vault (GET {vaultUrl}/secrets/{name}/{version?}?api-version=7.4), with a token the keyvault connection gets by client credentials (fields tenantId, clientId, clientSecret, vaultUrl; authBase and apiBase optional). The secret's value is the output field value: it goes into the run's journal like any step output, and BLOK's log redaction hides keys named secret, password or token but not value (add it to blok.json redact). Reads only.",
+          "effects": [
+            "azure-keyvault.read"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "azure-keyvault/get-secret@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "description": "The secret's name: letters, digits and -.",
+                "maxLength": 127,
+                "minLength": 1,
+                "type": "string"
+              },
+              "version": {
+                "description": "A version id; the current version when absent.",
+                "maxLength": 64,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "contentType": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "enabled": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "expires": {
+                "description": "ISO 8601; null when it never expires.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "id": {
+                "description": "The secret's identifier, https://<vault>/secrets/<name>/<version>.",
+                "type": "string"
+              },
+              "updated": {
+                "description": "ISO 8601.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "value": {
+                "description": "The secret's value. Sensitive: it is journaled with the run.",
+                "type": "string"
+              },
+              "version": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "value",
+              "id",
+              "version",
+              "contentType",
+              "enabled",
+              "updated",
+              "expires"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/security/azure-keyvault",
+      "version": "0.1.0"
+    },
+    {
       "category": "storage",
       "connections": {
         "s3": {
