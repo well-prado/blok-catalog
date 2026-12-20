@@ -8829,7 +8829,9 @@
                 "type": "object"
               },
               "provider": {
-                "const": "mercadopago",
+                "enum": [
+                  "mercadopago"
+                ],
                 "type": "string"
               },
               "providerStatusDetail": {
@@ -9138,7 +9140,9 @@
                 "type": "object"
               },
               "provider": {
-                "const": "mercadopago",
+                "enum": [
+                  "mercadopago"
+                ],
                 "type": "string"
               },
               "providerStatusDetail": {
@@ -9235,7 +9239,9 @@
                 "type": "string"
               },
               "provider": {
-                "const": "mercadopago",
+                "enum": [
+                  "mercadopago"
+                ],
                 "type": "string"
               },
               "status": {
@@ -9313,10 +9319,8 @@
                 ]
               },
               "dataId": {
-                "type": [
-                  "string",
-                  "null"
-                ]
+                "description": "The id the notification names (data.id), \"\" when it names none.",
+                "type": "string"
               },
               "event": {
                 "description": "The parsed body (null when it is not JSON)."
@@ -9338,7 +9342,9 @@
                 ]
               },
               "valid": {
-                "const": true,
+                "enum": [
+                  true
+                ],
                 "type": "boolean"
               }
             },

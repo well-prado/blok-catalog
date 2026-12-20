@@ -8,8 +8,20 @@
       "method": "POST",
       "path": "/webhooks/mercadopago",
       "status": 200,
-      "rateLimit": { "limit": 600, "per": "1m" },
-      "errors": { "invalid_signature": 401, "not_found": 200, "rate_limited": 503, "upstream_unavailable": 503, "timeout": 503 }
+      "rateLimit": {
+        "limit": 600,
+        "per": "1m"
+      },
+      "errors": {
+        "invalid_signature": 401,
+        "not_found": 200,
+        "rate_limited": 503,
+        "upstream_unavailable": 503,
+        "timeout": 503,
+        "invalid_input": 200,
+        "unauthorized": 503,
+        "forbidden": 503
+      }
     }
   },
   "steps": [
@@ -22,15 +34,23 @@
         "query": "${request.query}",
         "maxAgeSeconds": 600
       },
-      "connect": { "mercadopago": "mercadopago" }
+      "connect": {
+        "mercadopago": "mercadopago"
+      }
     },
     {
       "name": "payment",
-      "if": "${verify.type} == 'payment'",
+      "if": "${verify.type} == \"payment\"",
       "node": "mercadopago/get-payment@1",
-      "inputs": { "id": "${verify.dataId}" },
-      "connect": { "mercadopago": "mercadopago" }
+      "inputs": {
+        "id": "${verify.dataId}"
+      },
+      "connect": {
+        "mercadopago": "mercadopago"
+      }
     }
   ],
-  "result": { "received": true }
+  "result": {
+    "received": true
+  }
 }

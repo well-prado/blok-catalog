@@ -979,7 +979,7 @@ Refunds a Mercado Pago payment (POST /v1/payments/{id}/refunds): all of what is 
 Checks a Mercado Pago webhook: the x-signature header (ts=...,v1=...) must be the HMAC-SHA256, with the mercadopago connection's webhookSecret, of the manifest `id:<data.id>;request-id:<x-request-id>;ts:<ts>;` (a part left out when its value is absent), compared in constant time. data.id comes from the query string (data.id) or else from the body. maxAgeSeconds, when given, refuses an older ts. Answers the parsed event; changes nothing.
 
 - Input: `headers` object (required), `maxAgeSeconds` integer, `query` object, `rawBody` ["string","object"] (required)
-- Output: `action` ["string","null"] (required), `dataId` ["string","null"] (required), `event` any (required), `requestId` ["string","null"] (required), `ts` string (required), `type` ["string","null"] (required), `valid` boolean (required)
+- Output: `action` ["string","null"] (required), `dataId` string (required), `event` any (required), `requestId` ["string","null"] (required), `ts` string (required), `type` ["string","null"] (required), `valid` boolean (required)
 - Errors: `invalid_signature`
 - Effects: none
 - Connections: `mercadopago`

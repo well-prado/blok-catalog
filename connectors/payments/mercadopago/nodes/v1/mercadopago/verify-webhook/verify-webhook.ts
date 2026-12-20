@@ -50,5 +50,5 @@ export default async function execute(input: Input, ctx: Ctx) {
     if (Math.abs(Date.now() / 1000 - seconds) > input.maxAgeSeconds) throw fail("invalid_signature", `x-signature ts is more than ${input.maxAgeSeconds} s away`);
   }
   const s = (v: unknown) => (typeof v === "string" && v ? v : null);
-  return { valid: true as const, event, dataId, type: s(event?.type) ?? s(input.query?.type), action: s(event?.action), requestId, ts };
+  return { valid: true as const, event, dataId: dataId ?? "", type: s(event?.type) ?? s(input.query?.type), action: s(event?.action), requestId, ts };
 }

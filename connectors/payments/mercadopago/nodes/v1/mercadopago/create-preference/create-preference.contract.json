@@ -154,5 +154,10 @@
     "mercadopago": {
       "provider": "mercadopago"
     }
+  },
+  "uses": {
+    "modules": [
+      "mercadopago/lib@1"
+    ]
   }
 }

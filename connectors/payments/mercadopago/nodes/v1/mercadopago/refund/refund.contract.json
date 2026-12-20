@@ -34,7 +34,9 @@
       },
       "provider": {
         "type": "string",
-        "const": "mercadopago"
+        "enum": [
+          "mercadopago"
+        ]
       },
       "paymentId": {
         "type": "string"
@@ -84,5 +86,10 @@
     "mercadopago": {
       "provider": "mercadopago"
     }
+  },
+  "uses": {
+    "modules": [
+      "mercadopago/lib@1"
+    ]
   }
 }

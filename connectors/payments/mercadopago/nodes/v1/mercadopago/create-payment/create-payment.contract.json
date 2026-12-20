@@ -148,7 +148,9 @@
       },
       "provider": {
         "type": "string",
-        "const": "mercadopago"
+        "enum": [
+          "mercadopago"
+        ]
       },
       "providerStatusDetail": {
         "type": [
@@ -279,5 +281,10 @@
     "mercadopago": {
       "provider": "mercadopago"
     }
+  },
+  "uses": {
+    "modules": [
+      "mercadopago/lib@1"
+    ]
   }
 }

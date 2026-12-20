@@ -154,7 +154,7 @@ hex in `x-signature: ts=...,v1=...`). The node takes `data.id` from the query st
 body's `data.id`, lower-cases an alphanumeric one as Mercado Pago does, leaves out a part whose value is absent,
 and compares in constant time. `maxAgeSeconds` (optional) refuses a `ts` further from now than that (a `ts` in
 milliseconds is read as such). Any mismatch is `invalid_signature`. It answers
-`{valid: true, event, dataId, type, action, requestId, ts}`; a notification only says that something changed, so read
+`{valid: true, event, dataId, type, action, requestId, ts}` (`dataId` is `""` when the notification names no id); a notification only says that something changed, so read
 the payment with `get-payment` before acting on it. The signature does not cover the body, so `rawBody` may be the raw
 text or the parsed object.
 

@@ -43,16 +43,16 @@
     "properties": {
       "valid": {
         "type": "boolean",
-        "const": true
+        "enum": [
+          true
+        ]
       },
       "event": {
         "description": "The parsed body (null when it is not JSON)."
       },
       "dataId": {
-        "type": [
-          "string",
-          "null"
-        ]
+        "type": "string",
+        "description": "The id the notification names (data.id), \"\" when it names none."
       },
       "type": {
         "type": [
@@ -97,5 +97,10 @@
     "mercadopago": {
       "provider": "mercadopago"
     }
+  },
+  "uses": {
+    "modules": [
+      "mercadopago/lib@1"
+    ]
   }
 }
