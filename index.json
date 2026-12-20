@@ -1899,6 +1899,239 @@
     {
       "category": "crm",
       "connections": {
+        "brevo": {
+          "fields": {
+            "apiBase": "Optional. Default https://api.brevo.com; the tests point it at the fake.",
+            "apiKey": "A Brevo API key, xkeysib-... (secret). Sent in the api-key header."
+          },
+          "provider": "brevo"
+        }
+      },
+      "dependencies": {},
+      "description": "Add contacts to lists and send transactional e-mail through Brevo (formerly Sendinblue).",
+      "keywords": [
+        "brevo",
+        "sendinblue",
+        "email",
+        "transactional email",
+        "marketing",
+        "newsletter",
+        "contact",
+        "list",
+        "crm"
+      ],
+      "name": "brevo",
+      "nodes": [
+        {
+          "connections": {
+            "brevo": {
+              "provider": "brevo"
+            }
+          },
+          "description": "Creates a Brevo contact and adds it to lists (POST /v3/contacts), or updates the existing contact with that e-mail (updateEnabled, true by default): 201 created, 204 updated. The API key comes from the brevo connection (field apiKey; optional apiBase). With updateEnabled false an existing e-mail answers conflict.",
+          "effects": [
+            "brevo.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "brevo/add-contact@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "attributes": {
+                "description": "Contact attributes by name, uppercase as Brevo shows them: FIRSTNAME, LASTNAME, SMS, or your own.",
+                "type": "object"
+              },
+              "email": {
+                "maxLength": 320,
+                "minLength": 3,
+                "type": "string"
+              },
+              "emailBlacklisted": {
+                "type": "boolean"
+              },
+              "extId": {
+                "description": "Your own id for the contact (ext_id).",
+                "type": "string"
+              },
+              "listIds": {
+                "description": "Lists to add the contact to.",
+                "items": {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "maxItems": 100,
+                "type": "array"
+              },
+              "smsBlacklisted": {
+                "type": "boolean"
+              },
+              "updateEnabled": {
+                "description": "Update an existing contact instead of answering conflict. Default true.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "email"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "description": "Brevo's contact id; null on an update (Brevo answers 204 without a body).",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "created",
+                  "updated"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "id"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "brevo": {
+              "provider": "brevo"
+            }
+          },
+          "description": "Sends a transactional e-mail through Brevo (POST /v3/smtp/email). The API key comes from the brevo connection (field apiKey; optional apiBase). The step's key travels as Brevo's idempotencyKey, so a step retried within Brevo's 15-minute window sends the e-mail once.",
+          "effects": [
+            "brevo.send"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "brevo/send-email@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "attachments": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "contentBase64": {
+                      "maxLength": 7000000,
+                      "type": "string"
+                    },
+                    "filename": {
+                      "maxLength": 255,
+                      "minLength": 1,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "filename",
+                    "contentBase64"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 20,
+                "type": "array"
+              },
+              "from": {
+                "description": "A sender verified in Brevo: hello@example.com or \"Name <hello@example.com>\".",
+                "minLength": 3,
+                "type": "string"
+              },
+              "html": {
+                "type": "string"
+              },
+              "replyTo": {
+                "type": "string"
+              },
+              "subject": {
+                "maxLength": 998,
+                "minLength": 1,
+                "type": "string"
+              },
+              "tags": {
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 10,
+                "type": "array"
+              },
+              "text": {
+                "description": "Plain text body; give html, text or both.",
+                "type": "string"
+              },
+              "to": {
+                "description": "ana@example.com or \"Ana <ana@example.com>\".",
+                "items": {
+                  "minLength": 3,
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "to",
+              "from",
+              "subject"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "description": "Brevo's messageId, <...@smtp-relay.mailin.fr>.",
+                "type": "string"
+              },
+              "provider": {
+                "enum": [
+                  "brevo"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "provider"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/crm/brevo",
+      "version": "0.1.0"
+    },
+    {
+      "category": "crm",
+      "connections": {
         "hubspot": {
           "fields": {
             "apiBase": "Optional. Default https://api.hubapi.com; the tests point it at the fake.",
@@ -2127,6 +2360,723 @@
         }
       ],
       "path": "connectors/crm/hubspot",
+      "version": "0.1.0"
+    },
+    {
+      "category": "crm",
+      "connections": {
+        "pipedrive": {
+          "fields": {
+            "apiBase": "Optional. Overrides the base URL (the tests point it at the fake); default https://api.pipedrive.com.",
+            "apiToken": "A personal API token (Settings > Personal preferences > API) (secret). Sent as the api_token query parameter.",
+            "companyDomain": "Optional. The company subdomain (acme for acme.pipedrive.com); the base becomes https://<companyDomain>.pipedrive.com."
+          },
+          "provider": "pipedrive"
+        }
+      },
+      "dependencies": {},
+      "description": "Upsert people by e-mail and create deals in Pipedrive CRM through the API v1.",
+      "keywords": [
+        "pipedrive",
+        "crm",
+        "sales",
+        "lead",
+        "person",
+        "contact",
+        "deal",
+        "pipeline",
+        "funnel"
+      ],
+      "name": "pipedrive",
+      "nodes": [
+        {
+          "connections": {
+            "pipedrive": {
+              "provider": "pipedrive"
+            }
+          },
+          "description": "Creates a Pipedrive deal (POST /api/v1/deals), optionally linked to a person and an organization and placed in a pipeline stage. The API token comes from the pipedrive connection (field apiToken; companyDomain or apiBase optional). Pipedrive takes no idempotency key: a step that has started before (a crash or timeout after it began) creates nothing and answers status maybe_created.",
+          "effects": [
+            "pipedrive.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "pipedrive/create-deal@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "currency": {
+                "description": "ISO 4217 code, e.g. BRL; the company's default when absent.",
+                "type": "string"
+              },
+              "expectedCloseDate": {
+                "description": "YYYY-MM-DD.",
+                "type": "string"
+              },
+              "fields": {
+                "description": "Custom fields by their API key (the 40-character hash), sent as they are.",
+                "type": "object"
+              },
+              "orgId": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "ownerId": {
+                "description": "The Pipedrive user who owns the deal (user_id).",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "personId": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "pipelineId": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "stageId": {
+                "description": "The stage; the pipeline's first stage when absent.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "status": {
+                "enum": [
+                  "open",
+                  "won",
+                  "lost"
+                ],
+                "type": "string"
+              },
+              "title": {
+                "maxLength": 255,
+                "minLength": 1,
+                "type": "string"
+              },
+              "value": {
+                "description": "The deal's value, in currency units (not cents).",
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "title"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "addTime": {
+                "description": "Pipedrive's creation time, UTC, YYYY-MM-DD HH:MM:SS.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "dealId": {
+                "type": "integer"
+              },
+              "pipelineId": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "stageId": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "status": {
+                "description": "maybe_created: the step had started before; nothing was sent this time.",
+                "enum": [
+                  "created",
+                  "maybe_created"
+                ],
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "title"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "pipedrive": {
+              "provider": "pipedrive"
+            }
+          },
+          "description": "Finds a Pipedrive person by exact e-mail (GET /api/v1/persons/search) and updates them, or creates one (POST /api/v1/persons). The API token comes from the pipedrive connection (field apiToken; companyDomain or apiBase optional). Searching first makes a retried step find the person its first start created instead of creating another (Pipedrive's search index can lag a few seconds behind a create).",
+          "effects": [
+            "pipedrive.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "pipedrive/upsert-person@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "email": {
+                "description": "The person's e-mail: the key the search matches exactly.",
+                "maxLength": 320,
+                "minLength": 3,
+                "type": "string"
+              },
+              "fields": {
+                "description": "Custom fields by their API key (the 40-character hash), sent as they are.",
+                "type": "object"
+              },
+              "name": {
+                "description": "The person's name; a new person without one is named by the e-mail.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "orgId": {
+                "description": "The organization the person belongs to.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "ownerId": {
+                "description": "The Pipedrive user who owns the person.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "phone": {
+                "description": "Set as the primary phone.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "email"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "personId": {
+                "type": "integer"
+              },
+              "status": {
+                "description": "existing: found, and the step gave nothing to change.",
+                "enum": [
+                  "created",
+                  "updated",
+                  "existing"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "personId",
+              "name"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/crm/pipedrive",
+      "version": "0.1.0"
+    },
+    {
+      "category": "crm",
+      "connections": {
+        "rdstation": {
+          "fields": {
+            "accessToken": "An OAuth access token of an RD App (secret), used by rdstation/upsert-contact@1. RD's tokens last 24 hours: refresh it outside the step.",
+            "apiBase": "Optional. Default https://api.rd.services; the tests point it at the fake.",
+            "apiKey": "The account's public API key for conversions (secret), used by rdstation/conversion@1. Sent as the api_key query parameter."
+          },
+          "provider": "rdstation"
+        }
+      },
+      "dependencies": {},
+      "description": "Record lead conversions and upsert contacts by e-mail in RD Station Marketing.",
+      "keywords": [
+        "rdstation",
+        "rd station",
+        "marketing",
+        "crm",
+        "lead",
+        "conversion",
+        "contact",
+        "lgpd",
+        "brazil"
+      ],
+      "name": "rdstation",
+      "nodes": [
+        {
+          "connections": {
+            "rdstation": {
+              "provider": "rdstation"
+            }
+          },
+          "description": "Records a lead's conversion in RD Station Marketing (POST /platform/conversions, event_type CONVERSION): creates or updates the lead by e-mail and logs the conversion under its identifier, e.g. a form name. The public API key comes from the rdstation connection (field apiKey; optional apiBase). RD takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent.",
+          "effects": [
+            "rdstation.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "rdstation/conversion@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "city": {
+                "type": "string"
+              },
+              "companyName": {
+                "type": "string"
+              },
+              "conversionIdentifier": {
+                "description": "The conversion's name in RD, e.g. newsletter-signup.",
+                "maxLength": 255,
+                "minLength": 1,
+                "type": "string"
+              },
+              "country": {
+                "type": "string"
+              },
+              "customFields": {
+                "description": "Custom fields by RD API identifier, each starting with cf_.",
+                "type": "object"
+              },
+              "email": {
+                "maxLength": 320,
+                "minLength": 3,
+                "type": "string"
+              },
+              "jobTitle": {
+                "type": "string"
+              },
+              "legalBases": {
+                "description": "LGPD legal bases for communications.",
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "category": {
+                      "enum": [
+                        "communications"
+                      ],
+                      "type": "string"
+                    },
+                    "status": {
+                      "enum": [
+                        "granted",
+                        "declined"
+                      ],
+                      "type": "string"
+                    },
+                    "type": {
+                      "enum": [
+                        "consent",
+                        "pre_existent_contract",
+                        "legitimate_interest",
+                        "judicial_process",
+                        "vital_interest",
+                        "public_interest"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "category",
+                    "type",
+                    "status"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "mobilePhone": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "phone": {
+                "description": "personal_phone.",
+                "type": "string"
+              },
+              "state": {
+                "type": "string"
+              },
+              "tags": {
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              "trafficSource": {
+                "description": "traffic_source, e.g. the __trf.src cookie or a UTM source.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "conversionIdentifier",
+              "email"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "eventUuid": {
+                "description": "RD's id for the event.",
+                "type": "string"
+              },
+              "status": {
+                "description": "maybe_sent: the step had started before; nothing was sent this time.",
+                "enum": [
+                  "sent",
+                  "maybe_sent"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "rdstation": {
+              "provider": "rdstation"
+            }
+          },
+          "description": "Creates or updates an RD Station Marketing contact by e-mail (PATCH /platform/contacts/email:{email}). The OAuth access token comes from the rdstation connection (field accessToken; optional apiBase); RD's tokens last 24 hours, so an expired one answers unauthorized. The same PATCH twice leaves the same contact: a retried step is safe.",
+          "effects": [
+            "rdstation.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "rdstation/upsert-contact@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "bio": {
+                "type": "string"
+              },
+              "city": {
+                "type": "string"
+              },
+              "country": {
+                "type": "string"
+              },
+              "customFields": {
+                "description": "Custom fields by RD API identifier, each starting with cf_.",
+                "type": "object"
+              },
+              "email": {
+                "description": "The contact's key.",
+                "maxLength": 320,
+                "minLength": 3,
+                "type": "string"
+              },
+              "jobTitle": {
+                "type": "string"
+              },
+              "mobilePhone": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "phone": {
+                "description": "personal_phone.",
+                "type": "string"
+              },
+              "state": {
+                "type": "string"
+              },
+              "tags": {
+                "description": "The contact's tags, lowercase in RD.",
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              "website": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "email"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "tags": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "uuid": {
+                "description": "RD's id for the contact.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "uuid",
+              "email",
+              "name",
+              "tags"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/crm/rdstation",
+      "version": "0.1.0"
+    },
+    {
+      "category": "crm",
+      "connections": {
+        "salesforce": {
+          "fields": {
+            "accessToken": "An OAuth access token (secret), from a Connected App flow (client credentials or JWT bearer). It expires: refresh it outside the step.",
+            "apiBase": "Optional. Overrides instanceUrl as the base (the tests point it at the fake).",
+            "apiVersion": "Optional. The REST API version, e.g. v62.0 (the default).",
+            "instanceUrl": "The org's instance URL, e.g. https://acme.my.salesforce.com (the instance_url of the OAuth token answer)."
+          },
+          "provider": "salesforce"
+        }
+      },
+      "dependencies": {},
+      "description": "Upsert Salesforce records by external id and run SOQL queries through the REST API.",
+      "keywords": [
+        "salesforce",
+        "crm",
+        "sobject",
+        "soql",
+        "lead",
+        "contact",
+        "account",
+        "opportunity",
+        "upsert",
+        "query"
+      ],
+      "name": "salesforce",
+      "nodes": [
+        {
+          "connections": {
+            "salesforce": {
+              "provider": "salesforce"
+            }
+          },
+          "description": "Runs a SOQL query in Salesforce (GET /services/data/vXX.X/query?q=, or queryAll with all: true) and answers one page of records (up to 2,000); pass the answer's nextRecordsUrl back, without soql, for the next page. The token comes from the salesforce connection (fields instanceUrl and accessToken; apiVersion and apiBase optional). Reads only.",
+          "effects": [
+            "salesforce.read"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "salesforce/query@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "all": {
+                "description": "queryAll: include deleted and archived records.",
+                "type": "boolean"
+              },
+              "nextRecordsUrl": {
+                "description": "A previous answer's nextRecordsUrl: the next page of that query.",
+                "type": "string"
+              },
+              "soql": {
+                "description": "SELECT Id, Name FROM Account WHERE ... Quote values yourself: the node sends the text as it is.",
+                "maxLength": 100000,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "done": {
+                "description": "false while there are more pages.",
+                "type": "boolean"
+              },
+              "nextRecordsUrl": {
+                "description": "The next page's locator; null on the last page.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "records": {
+                "items": {
+                  "description": "A record as Salesforce returns it: the selected fields by API name, plus attributes {type, url}."
+                },
+                "type": "array"
+              },
+              "totalSize": {
+                "description": "How many records the whole query matched.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "totalSize",
+              "done",
+              "records",
+              "nextRecordsUrl"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "salesforce": {
+              "provider": "salesforce"
+            }
+          },
+          "description": "Creates or updates one Salesforce record by an external id field (PATCH /services/data/vXX.X/sobjects/{sObject}/{externalIdField}/{value}): 201 created, 200 or 204 updated. The token comes from the salesforce connection (fields instanceUrl and accessToken; apiVersion and apiBase optional). Keyed by the external id, the same upsert twice leaves one record, so a retried step is safe.",
+          "effects": [
+            "salesforce.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "salesforce/upsert@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "externalId": {
+                "description": "The value to match.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "externalIdField": {
+                "description": "A field marked External ID (or Id), e.g. Email__c or External_Id__c.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "fields": {
+                "description": "The fields to set, by API name. Leave the external id field out: it is in the path.",
+                "type": "object"
+              },
+              "sobject": {
+                "description": "The sObject API name: Contact, Lead, Account, Order__c.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "sobject",
+              "externalIdField",
+              "externalId",
+              "fields"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "description": "The record id; null when Salesforce answered an update with 204 and no body (API versions before 46.0).",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "created",
+                  "updated"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "id"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/crm/salesforce",
       "version": "0.1.0"
     },
     {

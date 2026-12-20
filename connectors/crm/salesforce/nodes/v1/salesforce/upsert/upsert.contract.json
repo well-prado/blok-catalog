@@ -1,0 +1,29 @@
+{
+  "id": "salesforce/upsert@1",
+  "description": "Creates or updates one Salesforce record by an external id field (PATCH /services/data/vXX.X/sobjects/{sObject}/{externalIdField}/{value}): 201 created, 200 or 204 updated. The token comes from the salesforce connection (fields instanceUrl and accessToken; apiVersion and apiBase optional). Keyed by the external id, the same upsert twice leaves one record, so a retried step is safe.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "sobject": { "type": "string", "minLength": 1, "description": "The sObject API name: Contact, Lead, Account, Order__c." },
+      "externalIdField": { "type": "string", "minLength": 1, "description": "A field marked External ID (or Id), e.g. Email__c or External_Id__c." },
+      "externalId": { "type": "string", "minLength": 1, "description": "The value to match." },
+      "fields": { "type": "object", "description": "The fields to set, by API name. Leave the external id field out: it is in the path." }
+    },
+    "required": ["sobject", "externalIdField", "externalId", "fields"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": { "type": "string", "enum": ["created", "updated"] },
+      "id": { "type": ["string", "null"], "description": "The record id; null when Salesforce answered an update with 204 and no body (API versions before 46.0)." }
+    },
+    "required": ["status", "id"],
+    "additionalProperties": false
+  },
+  "errors": ["invalid_input", "unauthorized", "forbidden", "not_found", "conflict", "provider_rejected", "quota_exceeded", "rate_limited", "upstream_unavailable", "timeout"],
+  "retryable": ["rate_limited", "upstream_unavailable", "timeout"],
+  "effects": ["salesforce.write"],
+  "uses": { "modules": ["salesforce/lib@1"] },
+  "connections": { "salesforce": { "provider": "salesforce" } }
+}

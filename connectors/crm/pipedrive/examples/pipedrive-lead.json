@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "PipedriveLead",
+  "description": "Turns a lead into a Pipedrive person (found by e-mail or created) and an open deal linked to them. Ejected as workflows/v1/pipedrive-lead/pipedrive-lead.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/crm/pipedrive/lead",
+      "status": 200,
+      "auth": { "mode": "required" },
+      "rateLimit": { "limit": 30, "per": "1m", "by": "subject" },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "provider_rejected": 422,
+        "quota_exceeded": 503,
+        "rate_limited": 429,
+        "upstream_unavailable": 502,
+        "timeout": 504
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "person",
+      "node": "pipedrive/upsert-person@1",
+      "inputs": {
+        "email": "${request.body.email}",
+        "name": "${request.body.name}"
+      },
+      "connect": { "pipedrive": "pipedrive" }
+    },
+    {
+      "name": "deal",
+      "node": "pipedrive/create-deal@1",
+      "inputs": {
+        "title": "${request.body.dealTitle}",
+        "personId": "${person.personId}"
+      },
+      "connect": { "pipedrive": "pipedrive" }
+    }
+  ]
+}

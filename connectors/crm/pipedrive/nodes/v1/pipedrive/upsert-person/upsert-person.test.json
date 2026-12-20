@@ -1,0 +1,8 @@
+{
+  "node": "pipedrive/upsert-person@1",
+  "connections": { "pipedrive": { "apiToken": "fake-pipedrive-token", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    { "name": "an address that is not an e-mail is refused before any call", "input": { "email": "not-an-email" }, "expect": { "error": "invalid_input" } },
+    { "name": "nothing listening: upstream_unavailable", "input": { "email": "ana@example.com", "name": "Ana" }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

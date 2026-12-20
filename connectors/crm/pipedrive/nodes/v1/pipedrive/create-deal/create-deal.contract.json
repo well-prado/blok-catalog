@@ -1,0 +1,40 @@
+{
+  "id": "pipedrive/create-deal@1",
+  "description": "Creates a Pipedrive deal (POST /api/v1/deals), optionally linked to a person and an organization and placed in a pipeline stage. The API token comes from the pipedrive connection (field apiToken; companyDomain or apiBase optional). Pipedrive takes no idempotency key: a step that has started before (a crash or timeout after it began) creates nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "title": { "type": "string", "minLength": 1, "maxLength": 255 },
+      "value": { "type": "number", "minimum": 0, "description": "The deal's value, in currency units (not cents)." },
+      "currency": { "type": "string", "description": "ISO 4217 code, e.g. BRL; the company's default when absent." },
+      "personId": { "type": "integer", "minimum": 1 },
+      "orgId": { "type": "integer", "minimum": 1 },
+      "pipelineId": { "type": "integer", "minimum": 1 },
+      "stageId": { "type": "integer", "minimum": 1, "description": "The stage; the pipeline's first stage when absent." },
+      "ownerId": { "type": "integer", "minimum": 1, "description": "The Pipedrive user who owns the deal (user_id)." },
+      "status": { "type": "string", "enum": ["open", "won", "lost"] },
+      "expectedCloseDate": { "type": "string", "description": "YYYY-MM-DD." },
+      "fields": { "type": "object", "description": "Custom fields by their API key (the 40-character hash), sent as they are." }
+    },
+    "required": ["title"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": { "type": "string", "enum": ["created", "maybe_created"], "description": "maybe_created: the step had started before; nothing was sent this time." },
+      "title": { "type": "string" },
+      "dealId": { "type": "integer" },
+      "pipelineId": { "type": ["integer", "null"] },
+      "stageId": { "type": ["integer", "null"] },
+      "addTime": { "type": ["string", "null"], "description": "Pipedrive's creation time, UTC, YYYY-MM-DD HH:MM:SS." }
+    },
+    "required": ["status", "title"],
+    "additionalProperties": false
+  },
+  "errors": ["invalid_input", "unauthorized", "forbidden", "provider_rejected", "quota_exceeded", "rate_limited", "upstream_unavailable", "timeout"],
+  "retryable": ["rate_limited", "upstream_unavailable"],
+  "effects": ["pipedrive.write"],
+  "uses": { "modules": ["pipedrive/lib@1"] },
+  "connections": { "pipedrive": { "provider": "pipedrive" } }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "pipedrive",
+  "version": "0.1.0",
+  "category": "crm",
+  "description": "Upsert people by e-mail and create deals in Pipedrive CRM through the API v1.",
+  "keywords": ["pipedrive", "crm", "sales", "lead", "person", "contact", "deal", "pipeline", "funnel"],
+  "nodes": ["pipedrive/create-deal@1", "pipedrive/upsert-person@1"],
+  "connections": {
+    "pipedrive": {
+      "provider": "pipedrive",
+      "fields": {
+        "apiToken": "A personal API token (Settings > Personal preferences > API) (secret). Sent as the api_token query parameter.",
+        "companyDomain": "Optional. The company subdomain (acme for acme.pipedrive.com); the base becomes https://<companyDomain>.pipedrive.com.",
+        "apiBase": "Optional. Overrides the base URL (the tests point it at the fake); default https://api.pipedrive.com."
+      }
+    }
+  },
+  "dependencies": {}
+}

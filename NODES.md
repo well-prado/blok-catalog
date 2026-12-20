@@ -266,6 +266,30 @@ Checks that a webhook really comes from Meta: the X-Hub-Signature-256 header mus
 - Add: `blokctl node add whatsapp-cloud/verify-webhook@1`
 - Version: 0.1.0 (connector whatsapp-cloud)
 
+## brevo/add-contact@1
+
+Creates a Brevo contact and adds it to lists (POST /v3/contacts), or updates the existing contact with that e-mail (updateEnabled, true by default): 201 created, 204 updated. The API key comes from the brevo connection (field apiKey; optional apiBase). With updateEnabled false an existing e-mail answers conflict.
+
+- Input: `attributes` object, `email` string (required), `emailBlacklisted` boolean, `extId` string, `listIds` array, `smsBlacklisted` boolean, `updateEnabled` boolean
+- Output: `id` ["integer","null"] (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `brevo.write`
+- Connections: `brevo`
+- Add: `blokctl node add brevo/add-contact@1`
+- Version: 0.1.0 (connector brevo)
+
+## brevo/send-email@1
+
+Sends a transactional e-mail through Brevo (POST /v3/smtp/email). The API key comes from the brevo connection (field apiKey; optional apiBase). The step's key travels as Brevo's idempotencyKey, so a step retried within Brevo's 15-minute window sends the e-mail once.
+
+- Input: `attachments` array, `from` string (required), `html` string, `replyTo` string, `subject` string (required), `tags` array, `text` string, `to` array (required)
+- Output: `id` string (required), `provider` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `brevo.send`
+- Connections: `brevo`
+- Add: `blokctl node add brevo/send-email@1`
+- Version: 0.1.0 (connector brevo)
+
 ## hubspot/create-deal@1
 
 Creates a deal, optionally associated with a contact (POST /crm/v3/objects/deals). HubSpot takes no idempotency key: a step that has started before (a crash or timeout after it began) creates nothing and answers status maybe_created.
@@ -301,6 +325,78 @@ Creates or updates the contact with this email (POST /crm/v3/objects/contacts/ba
 - Connections: `hubspot`
 - Add: `blokctl node add hubspot/upsert-contact@1`
 - Version: 0.1.0 (connector hubspot)
+
+## pipedrive/create-deal@1
+
+Creates a Pipedrive deal (POST /api/v1/deals), optionally linked to a person and an organization and placed in a pipeline stage. The API token comes from the pipedrive connection (field apiToken; companyDomain or apiBase optional). Pipedrive takes no idempotency key: a step that has started before (a crash or timeout after it began) creates nothing and answers status maybe_created.
+
+- Input: `currency` string, `expectedCloseDate` string, `fields` object, `orgId` integer, `ownerId` integer, `personId` integer, `pipelineId` integer, `stageId` integer, `status` string, `title` string (required), `value` number
+- Output: `addTime` ["string","null"], `dealId` integer, `pipelineId` ["integer","null"], `stageId` ["integer","null"], `status` string (required), `title` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `pipedrive.write`
+- Connections: `pipedrive`
+- Add: `blokctl node add pipedrive/create-deal@1`
+- Version: 0.1.0 (connector pipedrive)
+
+## pipedrive/upsert-person@1
+
+Finds a Pipedrive person by exact e-mail (GET /api/v1/persons/search) and updates them, or creates one (POST /api/v1/persons). The API token comes from the pipedrive connection (field apiToken; companyDomain or apiBase optional). Searching first makes a retried step find the person its first start created instead of creating another (Pipedrive's search index can lag a few seconds behind a create).
+
+- Input: `email` string (required), `fields` object, `name` string, `orgId` integer, `ownerId` integer, `phone` string
+- Output: `name` ["string","null"] (required), `personId` integer (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `pipedrive.write`
+- Connections: `pipedrive`
+- Add: `blokctl node add pipedrive/upsert-person@1`
+- Version: 0.1.0 (connector pipedrive)
+
+## rdstation/conversion@1
+
+Records a lead's conversion in RD Station Marketing (POST /platform/conversions, event_type CONVERSION): creates or updates the lead by e-mail and logs the conversion under its identifier, e.g. a form name. The public API key comes from the rdstation connection (field apiKey; optional apiBase). RD takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent.
+
+- Input: `city` string, `companyName` string, `conversionIdentifier` string (required), `country` string, `customFields` object, `email` string (required), `jobTitle` string, `legalBases` array, `mobilePhone` string, `name` string, `phone` string, `state` string, `tags` array, `trafficSource` string
+- Output: `eventUuid` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `rdstation.write`
+- Connections: `rdstation`
+- Add: `blokctl node add rdstation/conversion@1`
+- Version: 0.1.0 (connector rdstation)
+
+## rdstation/upsert-contact@1
+
+Creates or updates an RD Station Marketing contact by e-mail (PATCH /platform/contacts/email:{email}). The OAuth access token comes from the rdstation connection (field accessToken; optional apiBase); RD's tokens last 24 hours, so an expired one answers unauthorized. The same PATCH twice leaves the same contact: a retried step is safe.
+
+- Input: `bio` string, `city` string, `country` string, `customFields` object, `email` string (required), `jobTitle` string, `mobilePhone` string, `name` string, `phone` string, `state` string, `tags` array, `website` string
+- Output: `email` string (required), `name` ["string","null"] (required), `tags` array (required), `uuid` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `rdstation.write`
+- Connections: `rdstation`
+- Add: `blokctl node add rdstation/upsert-contact@1`
+- Version: 0.1.0 (connector rdstation)
+
+## salesforce/query@1
+
+Runs a SOQL query in Salesforce (GET /services/data/vXX.X/query?q=, or queryAll with all: true) and answers one page of records (up to 2,000); pass the answer's nextRecordsUrl back, without soql, for the next page. The token comes from the salesforce connection (fields instanceUrl and accessToken; apiVersion and apiBase optional). Reads only.
+
+- Input: `all` boolean, `nextRecordsUrl` string, `soql` string
+- Output: `done` boolean (required), `nextRecordsUrl` ["string","null"] (required), `records` array (required), `totalSize` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `salesforce.read`
+- Connections: `salesforce`
+- Add: `blokctl node add salesforce/query@1`
+- Version: 0.1.0 (connector salesforce)
+
+## salesforce/upsert@1
+
+Creates or updates one Salesforce record by an external id field (PATCH /services/data/vXX.X/sobjects/{sObject}/{externalIdField}/{value}): 201 created, 200 or 204 updated. The token comes from the salesforce connection (fields instanceUrl and accessToken; apiVersion and apiBase optional). Keyed by the external id, the same upsert twice leaves one record, so a retried step is safe.
+
+- Input: `externalId` string (required), `externalIdField` string (required), `fields` object (required), `sobject` string (required)
+- Output: `id` ["string","null"] (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `salesforce.write`
+- Connections: `salesforce`
+- Add: `blokctl node add salesforce/upsert@1`
+- Version: 0.1.0 (connector salesforce)
 
 ## firebase/fcm-send@1
 
