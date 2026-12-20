@@ -1,0 +1,13 @@
+{
+  "name": "pix-checkout",
+  "version": "1.0.0",
+  "description": "Pix checkout on Asaas: a signed-in buyer's order is charged once (Idempotency-Key required, one charge per order id), the route answers the Pix copia e cola and QR code, and Asaas's webhook, checked by its access token, marks the order paid once however often it is delivered.",
+  "keywords": ["pix", "checkout", "payment", "pagamento", "cobranca", "qrcode", "qr", "copia-e-cola", "asaas", "webhook", "order", "idempotency", "brazil"],
+  "connectors": ["asaas"],
+  "blocks": [],
+  "setup": [
+    "blokctl connection add asaas --name asaas --field apiKey=<$aact_... key> --field webhookToken=<32+ characters> (add --field apiBase=https://api-sandbox.asaas.com/v3 for a sandbox key)",
+    "In Asaas's webhook settings, point the payment webhook at https://<your host>/webhooks/asaas with the same webhookToken as its access token",
+    "A checkout that hit an Asaas outage is retried under blokctl serve --workers (or blokctl dev --workers)"
+  ]
+}

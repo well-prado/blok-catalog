@@ -16754,7 +16754,7 @@
         }
       },
       "dependencies": {},
-      "description": "Charge in Brazil with Asaas: customers, Pix, boleto and card-token charges, refunds and the webhook token check; a replayed step looks its charge up before it could charge twice.",
+      "description": "Charge in Brazil with Asaas: customers, Pix, boleto and card-token charges, the Pix copia e cola and QR, refunds and the webhook token check; a replayed step looks its charge up before it could charge twice.",
       "keywords": [
         "asaas",
         "payment",
@@ -17203,6 +17203,85 @@
               "provider": "asaas"
             }
           },
+          "description": "Reads the Pix copia e cola and QR code of an Asaas charge (GET /v3/payments/{id}/pixQrCode): payload (the EMV text the payer pastes in their bank's app), encodedImage (the QR as a PNG in base64) and expirationDate. Works for a PIX charge (and a BOLETO one where Pix on boletos is on). Only reads. Errors are the common codes; rate_limited and upstream_unavailable are retryable.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "asaas/get-pix-qrcode@1",
+          "input": {
+            "additionalProperties": false,
+            "oneOf": [
+              {
+                "required": [
+                  "chargeId"
+                ]
+              },
+              {
+                "required": [
+                  "id"
+                ]
+              }
+            ],
+            "properties": {
+              "chargeId": {
+                "description": "The charge's id (pay_...).",
+                "minLength": 1,
+                "type": "string"
+              },
+              "id": {
+                "description": "The same as chargeId; chargeId wins.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "chargeId": {
+                "type": "string"
+              },
+              "encodedImage": {
+                "description": "The QR code as a PNG, base64 (no data: prefix).",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "expirationDate": {
+                "description": "When the QR stops being payable, as Asaas writes it (yyyy-MM-dd HH:mm:ss, Brasília time).",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "payload": {
+                "description": "The Pix copia e cola (EMV BR Code text).",
+                "type": "string"
+              }
+            },
+            "required": [
+              "chargeId",
+              "payload",
+              "encodedImage",
+              "expirationDate"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "asaas": {
+              "provider": "asaas"
+            }
+          },
           "description": "Refunds a paid Asaas charge (POST /v3/payments/{id}/refund), all of what is left or value reais (or amountCents); answers the charge after it; implements payment/refund@1. Asaas takes no idempotency key: the refund's description is ctx.stepKey when none is given, and a step that has started before never sends again: it reads the charge and answers it when a refund carrying that description is there (Asaas keeps it on Pix refunds), else fails with timeout. A charge that cannot be refunded is provider_rejected. Errors are the common codes: rate_limited and upstream_unavailable (429, a 5xx, a request that never left) are retryable; timeout (no answer: it may have acted) is not, since Asaas takes no idempotency key.",
           "effects": [
             "asaas.refund"
@@ -17430,7 +17509,7 @@
         }
       ],
       "path": "connectors/payments/asaas",
-      "version": "0.2.0"
+      "version": "0.3.0"
     },
     {
       "category": "payments",
@@ -28739,6 +28818,51 @@
         "Set BLOK_PUBLIC_PLANE_WORKSPACE (the workspace slug) and BLOK_PUBLIC_PLANE_PROJECT_ID (the project's UUID)",
         "Optional: blokctl connection add sentry --name sentry --field dsn=<DSN> and BLOK_PUBLIC_ERRORS_TO_SENTRY=on to report each error to Sentry too",
         "The tickets are made from a queue: run blokctl serve --workers (or blokctl dev --workers)"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "blocks": [],
+      "connectors": [
+        "asaas"
+      ],
+      "description": "Pix checkout on Asaas: a signed-in buyer's order is charged once (Idempotency-Key required, one charge per order id), the route answers the Pix copia e cola and QR code, and Asaas's webhook, checked by its access token, marks the order paid once however often it is delivered.",
+      "files": [
+        "migrations/pix_orders.sql",
+        "queries/pix/claim.sql",
+        "queries/pix/customer.sql",
+        "queries/pix/known-customer.sql",
+        "queries/pix/mine.sql",
+        "queries/pix/payment-event.sql",
+        "queries/pix/pending.sql",
+        "queries/pix/release.sql",
+        "queries/pix/save-customer.sql",
+        "workflows/v1/pix/asaas-webhook/asaas-webhook.json",
+        "workflows/v1/pix/checkout/checkout.json",
+        "workflows/v1/pix/new-customer/new-customer.json",
+        "workflows/v1/pix/order/order.json"
+      ],
+      "keywords": [
+        "pix",
+        "checkout",
+        "payment",
+        "pagamento",
+        "cobranca",
+        "qrcode",
+        "qr",
+        "copia-e-cola",
+        "asaas",
+        "webhook",
+        "order",
+        "idempotency",
+        "brazil"
+      ],
+      "name": "pix-checkout",
+      "path": "recipes/pix-checkout",
+      "setup": [
+        "blokctl connection add asaas --name asaas --field apiKey=<$aact_... key> --field webhookToken=<32+ characters> (add --field apiBase=https://api-sandbox.asaas.com/v3 for a sandbox key)",
+        "In Asaas's webhook settings, point the payment webhook at https://<your host>/webhooks/asaas with the same webhookToken as its access token",
+        "A checkout that hit an Asaas outage is retried under blokctl serve --workers (or blokctl dev --workers)"
       ],
       "version": "1.0.0"
     },

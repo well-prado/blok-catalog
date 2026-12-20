@@ -1,0 +1,89 @@
+{
+  "id": "asaas/get-pix-qrcode@1",
+  "description": "Reads the Pix copia e cola and QR code of an Asaas charge (GET /v3/payments/{id}/pixQrCode): payload (the EMV text the payer pastes in their bank's app), encodedImage (the QR as a PNG in base64) and expirationDate. Works for a PIX charge (and a BOLETO one where Pix on boletos is on). Only reads. Errors are the common codes; rate_limited and upstream_unavailable are retryable.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "chargeId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The charge's id (pay_...)."
+      },
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The same as chargeId; chargeId wins."
+      }
+    },
+    "oneOf": [
+      {
+        "required": [
+          "chargeId"
+        ]
+      },
+      {
+        "required": [
+          "id"
+        ]
+      }
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "chargeId": {
+        "type": "string"
+      },
+      "payload": {
+        "type": "string",
+        "description": "The Pix copia e cola (EMV BR Code text)."
+      },
+      "encodedImage": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The QR code as a PNG, base64 (no data: prefix)."
+      },
+      "expirationDate": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "When the QR stops being payable, as Asaas writes it (yyyy-MM-dd HH:mm:ss, Brasília time)."
+      }
+    },
+    "required": [
+      "chargeId",
+      "payload",
+      "encodedImage",
+      "expirationDate"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "idempotent": true,
+  "connections": {
+    "asaas": {
+      "provider": "asaas"
+    }
+  },
+  "uses": {
+    "modules": [
+      "asaas/lib@1"
+    ]
+  }
+}
