@@ -1,0 +1,18 @@
+{
+  "name": "mcp",
+  "version": "0.1.0",
+  "category": "ai",
+  "description": "A Model Context Protocol client over Streamable HTTP: list a remote MCP server's tools and call one, so a workflow (or a model through llm/chat@1 tools) can use any MCP server.",
+  "keywords": ["mcp", "model-context-protocol", "tools", "agent", "llm", "ai", "json-rpc", "streamable-http"],
+  "nodes": ["mcp/list-tools@1", "mcp/call-tool@1"],
+  "connections": {
+    "mcp": {
+      "provider": "mcp",
+      "fields": {
+        "url": "The server's Streamable HTTP endpoint, e.g. https://mcp.example.com/mcp.",
+        "token": "Optional (secret). Sent as Authorization: Bearer <token>."
+      }
+    }
+  },
+  "dependencies": {}
+}

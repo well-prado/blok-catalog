@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "McpAsk",
+  "description": "One agent step for a signed-in caller: lists an MCP server's tools, lets Claude pick one, calls it and answers with Claude's last reply. Ejected as workflows/v1/mcp-ask/mcp-ask.json; needs the anthropic connector's anthropic/message@2 too.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/ai/mcp/ask",
+      "status": 200,
+      "auth": { "mode": "required" },
+      "rateLimit": { "limit": 10, "per": "1m", "by": "subject" },
+      "errors": {
+        "invalid_input": 422,
+        "provider_rejected": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 502,
+        "quota_exceeded": 503,
+        "rate_limited": 429,
+        "upstream_unavailable": 502,
+        "timeout": 504
+      }
+    }
+  },
+  "steps": [
+    { "name": "tools", "node": "mcp/list-tools@1", "inputs": {}, "connect": { "mcp": "mcp" } },
+    {
+      "name": "plan",
+      "node": "anthropic/message@2",
+      "inputs": {
+        "model": "claude-opus-5-5",
+        "maxTokens": 2000,
+        "messages": [{ "role": "user", "content": "${request.body.question}" }],
+        "tools": "${tools.tools}"
+      },
+      "connect": { "anthropic": "anthropic" }
+    },
+    {
+      "name": "call",
+      "if": "${plan.stopReason == 'tool_use'}",
+      "node": "mcp/call-tool@1",
+      "inputs": { "name": "${plan.toolCalls.0.name}", "arguments": "${plan.toolCalls.0.input}" },
+      "connect": { "mcp": "mcp" }
+    }
+  ],
+  "result": { "answer": "${plan.text}", "toolResult": "${call.text}", "toolFailed": "${call.isError}" }
+}

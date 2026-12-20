@@ -14,6 +14,18 @@ Turns a title into a URL slug: lowercase ASCII words joined by dashes, accents r
 - Add: `blokctl node add text/slugify@1`
 - Version: 1.0.0 (published alone)
 
+## anthropic/count-tokens@1
+
+Counts the input tokens a Claude Messages request would use (POST {apiBase}/v1/messages/count_tokens, anthropic-version 2023-06-01): the same model, system, messages and tools anthropic/message@2 takes. Free; changes nothing. The key comes from the anthropic connection (apiKey; optional apiBase).
+
+- Input: `messages` array (required), `model` string (required), `system` string, `timeoutMs` integer, `tools` array
+- Output: `inputTokens` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `anthropic`
+- Add: `blokctl node add anthropic/count-tokens@1`
+- Version: 0.1.0 (connector anthropic)
+
 ## anthropic/message@1
 
 One Claude Messages API call (POST {apiBase}/v1/messages, anthropic-version 2026-10-21); implements llm/chat@1. The app names the model and maxTokens. Answers the reply's text blocks joined, the stop reason and token usage. A reply cut by maxTokens (stopReason max_tokens) or declined (stopReason refusal) is an answer, not an error. The key comes from the anthropic connection (apiKey; optional apiBase). Errors are the common codes: rate_limited and upstream_unavailable (429, 5xx, 529 overloaded, no answer) are retryable.
@@ -25,6 +37,42 @@ One Claude Messages API call (POST {apiBase}/v1/messages, anthropic-version 2026
 - Connections: `anthropic`
 - Add: `blokctl node add anthropic/message@1`
 - Version: 0.2.0 (connector anthropic)
+
+## anthropic/message@2
+
+One Claude Messages API call (POST {apiBase}/v1/messages, anthropic-version 2023-06-01) with tool use, structured output and prompt caching. The app names model and maxTokens; no defaults. tool_use blocks come back as toolCalls; schema becomes output_config.format json_schema (constrained decoding, no forced tool) and the parsed reply comes back as json; cacheSystem marks the system prompt cache_control ephemeral. A reply cut by maxTokens (stopReason max_tokens) or declined (stopReason refusal) is an answer. message is the reply's content blocks, to append as is for the next turn (thinking blocks included). The key comes from the anthropic connection (apiKey; optional apiBase).
+
+- Input: `cacheSystem` boolean, `effort` string, `maxTokens` integer (required), `messages` array (required), `model` string (required), `schema` object, `stopSequences` array, `system` string, `temperature` number, `timeoutMs` integer, `toolChoice` any, `tools` array
+- Output: `json` any, `message` object (required), `refusalCategory` string, `stopReason` string (required), `text` string (required), `toolCalls` array, `usage` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `anthropic`
+- Add: `blokctl node add anthropic/message@2`
+- Version: 0.1.0 (connector anthropic)
+
+## azure-openai/chat@1
+
+One Azure OpenAI Chat Completions call (POST {endpoint}/openai/deployments/{deployment}/chat/completions?api-version=..., header api-key). model is the deployment name (deployment overrides it). Tools come back as toolCalls; schema becomes a strict json_schema response_format and the parsed reply comes back as json. A reply cut by maxTokens (stopReason max_tokens) or withheld by the content filter (stopReason refusal) is an answer; a prompt the content filter blocks is provider_rejected. The key comes from the azure-openai connection (endpoint, apiKey, optional apiVersion).
+
+- Input: `apiVersion` string, `deployment` string, `maxTokens` integer, `messages` array (required), `model` string (required), `schema` object, `schemaName` string, `system` string, `temperature` number, `timeoutMs` integer, `toolChoice` any, `tools` array
+- Output: `json` any, `message` object (required), `refusal` string, `stopReason` string (required), `text` string (required), `toolCalls` array, `usage` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `azure-openai`
+- Add: `blokctl node add azure-openai/chat@1`
+- Version: 0.1.0 (connector azure-openai)
+
+## azure-openai/embed@1
+
+Azure OpenAI Embeddings (POST {endpoint}/openai/deployments/{deployment}/embeddings?api-version=..., header api-key) for a list of texts. model is the deployment name (deployment overrides it). Answers one vector per text, in input order. The key comes from the azure-openai connection (endpoint, apiKey, optional apiVersion).
+
+- Input: `apiVersion` string, `deployment` string, `dimensions` integer, `inputs` array (required), `model` string (required), `timeoutMs` integer
+- Output: `usage` object (required), `vectors` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `azure-openai`
+- Add: `blokctl node add azure-openai/embed@1`
+- Version: 0.1.0 (connector azure-openai)
 
 ## gemini/embed@1
 
@@ -50,6 +98,30 @@ One Gemini generateContent call (POST {apiBase}/models/{model}:generateContent);
 - Add: `blokctl node add gemini/generate@1`
 - Version: 0.2.0 (connector gemini)
 
+## mcp/call-tool@1
+
+Calls one tool on an MCP server over Streamable HTTP (initialize, notifications/initialized, tools/call, then the session is closed). A tool that fails answers isError true with its content (an answer, not an error); a JSON-RPC error is invalid_input, or not_found for an unknown tool. MCP takes no idempotency key: a step that has started before calls nothing and answers status maybe_called, unless repeatable says the tool is safe to call twice. The server comes from the mcp connection (url; optional token, sent as Bearer).
+
+- Input: `arguments` object, `name` string (required), `repeatable` boolean, `timeoutMs` integer
+- Output: `content` array (required), `isError` boolean (required), `status` string (required), `structuredContent` any, `text` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `mcp.call`
+- Connections: `mcp`
+- Add: `blokctl node add mcp/call-tool@1`
+- Version: 0.1.0 (connector mcp)
+
+## mcp/list-tools@1
+
+Lists the tools an MCP server offers, over Streamable HTTP (JSON-RPC 2.0 by POST: initialize, notifications/initialized, tools/list for every page, then the session is closed). Each tool's {name, description, inputSchema} is the shape llm/chat@1 nodes take in tools. The server comes from the mcp connection (url; optional token, sent as Bearer).
+
+- Input: `timeoutMs` integer
+- Output: `protocolVersion` string (required), `server` object (required), `tools` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `mcp`
+- Add: `blokctl node add mcp/list-tools@1`
+- Version: 0.1.0 (connector mcp)
+
 ## openai/chat@1
 
 One OpenAI Chat Completions call (POST {apiBase}/chat/completions), or the same call on any OpenAI-compatible provider through apiBase; implements llm/chat@1. The app names the model. system, when given, goes first as a system message. With jsonSchema (or schema) the answer is constrained to that schema (strict structured output) and returned parsed as json. A reply cut by maxTokens is an answer with finishReason (and stopReason) length, not an error. The key comes from the openai connection (apiKey; optional apiBase and organization). Errors are the common codes; rate_limited and upstream_unavailable are retryable.
@@ -73,6 +145,18 @@ OpenAI Embeddings (POST {apiBase}/embeddings) for one text or a list, or the sam
 - Connections: `openai`
 - Add: `blokctl node add openai/embed@1`
 - Version: 0.2.0 (connector openai)
+
+## openrouter/chat@1
+
+One OpenRouter Chat Completions call (POST {apiBase}/chat/completions, default https://openrouter.ai/api/v1): any model OpenRouter routes (anthropic/claude-opus-5-5, openai/..., meta-llama/...). Tools come back as toolCalls; schema becomes a strict json_schema response_format and the parsed reply comes back as json. Out of credits is quota_exceeded, a moderation block provider_rejected. The key comes from the openrouter connection (apiKey; optional apiBase, referer, title).
+
+- Input: `maxTokens` integer, `messages` array (required), `model` string (required), `models` array, `schema` object, `schemaName` string, `system` string, `temperature` number, `timeoutMs` integer, `toolChoice` any, `tools` array
+- Output: `json` any, `message` object (required), `model` string, `refusal` string, `stopReason` string (required), `text` string (required), `toolCalls` array, `usage` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `openrouter`
+- Add: `blokctl node add openrouter/chat@1`
+- Version: 0.1.0 (connector openrouter)
 
 ## discord/send-message@1
 

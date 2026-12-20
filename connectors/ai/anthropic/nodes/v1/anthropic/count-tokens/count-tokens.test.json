@@ -1,0 +1,16 @@
+{
+  "node": "anthropic/count-tokens@1",
+  "connections": { "anthropic": { "apiKey": "fake-anthropic-key", "apiBase": "http://127.0.0.1:9" } },
+  "cases": [
+    {
+      "name": "a tool message without toolCallId: invalid_input before any call",
+      "input": { "model": "claude-opus-5-5", "messages": [{ "role": "user", "content": "hi" }, { "role": "tool", "content": "x" }] },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "the API is down: upstream_unavailable",
+      "input": { "model": "claude-opus-5-5", "messages": [{ "role": "user", "content": "hi" }] },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}
