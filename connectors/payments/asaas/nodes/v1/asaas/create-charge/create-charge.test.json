@@ -36,6 +36,18 @@
       "expect": {
         "error": "upstream_unavailable"
       }
+    },
+    {
+      "name": "a card charge without creditCardToken and remoteIp: invalid_input, nothing sent",
+      "input": {
+        "customer": "cus_000000000001",
+        "billingType": "CREDIT_CARD",
+        "value": 49.9,
+        "dueDate": "2099-01-10"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
     }
   ]
 }

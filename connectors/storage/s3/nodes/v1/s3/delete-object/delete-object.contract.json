@@ -24,7 +24,7 @@
       },
       "deleted": {
         "type": "boolean",
-        "const": true,
+        "enum": [true],
         "description": "The key holds nothing now (S3 does not say whether it held something)."
       }
     },

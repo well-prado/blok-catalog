@@ -108,7 +108,7 @@
         "description": "Mailgun's message id, without the angle brackets. Empty when status is maybe_sent."
       },
       "provider": {
-        "const": "mailgun"
+        "enum": ["mailgun"]
       }
     },
     "required": [

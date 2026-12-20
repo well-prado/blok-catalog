@@ -31,7 +31,7 @@
       "contentBase64": { "type": "string", "maxLength": 6990508, "description": "The filled PDF." },
       "pageCount": { "type": "integer", "minimum": 1 },
       "size": { "type": "integer", "description": "The PDF's size in bytes." },
-      "filled": { "type": "array", "items": { "type": "string" }, "description": "The field names filled, in input order." }
+      "filled": { "type": "array", "items": { "type": "string" }, "description": "The field names filled, sorted (a JSON object has no order the host keeps)." }
     }
   },
   "errors": ["invalid_input", "invalid_pdf", "encrypted_pdf", "too_large"],

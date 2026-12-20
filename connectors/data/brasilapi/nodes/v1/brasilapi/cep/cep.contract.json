@@ -35,5 +35,5 @@
   "errors": ["invalid_input", "not_found", "rate_limited", "upstream_unavailable"],
   "retryable": ["rate_limited", "upstream_unavailable"],
   "effects": [],
-  "connections": { "brasilapi": { "provider": "brasilapi" } }
+  "connections": { "brasilapi": { "provider": "brasilapi", "optional": true } }
 }

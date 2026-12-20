@@ -29,5 +29,5 @@
   "errors": ["invalid_input", "not_found", "rate_limited", "upstream_unavailable"],
   "retryable": ["rate_limited", "upstream_unavailable"],
   "effects": [],
-  "connections": { "viacep": { "provider": "viacep" } }
+  "connections": { "viacep": { "provider": "viacep", "optional": true } }
 }

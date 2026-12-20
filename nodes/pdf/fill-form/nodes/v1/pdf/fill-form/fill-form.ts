@@ -107,5 +107,5 @@ export default async function execute(input: Input): Promise<Output> {
   }
   const contentBase64 = Buffer.from(bytes).toString("base64");
   if (contentBase64.length > MAX_BASE64) throw fail("too_large", `the filled PDF has ${bytes.length} bytes, over 5 MB`);
-  return { contentBase64, pageCount: doc.getPageCount(), size: bytes.length, filled: Object.keys(input.fields) };
+  return { contentBase64, pageCount: doc.getPageCount(), size: bytes.length, filled: Object.keys(input.fields).sort() };
 }

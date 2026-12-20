@@ -40,11 +40,11 @@
     "properties": {
       "verified": {
         "type": "boolean",
-        "const": true
+        "enum": [true]
       },
       "valid": {
         "type": "boolean",
-        "const": true,
+        "enum": [true],
         "description": "verified again, as payment/verify-webhook@1 names it."
       },
       "event": {

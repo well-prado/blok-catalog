@@ -17,7 +17,7 @@
   "output": {
     "type": "object",
     "properties": {
-      "accepted": { "type": "boolean", "const": true },
+      "accepted": { "type": "boolean", "enum": [true] },
       "uuid": { "type": "string", "description": "The event's uuid." }
     },
     "required": ["accepted", "uuid"],

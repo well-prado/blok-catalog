@@ -246,6 +246,24 @@ function checkErrors(prefix: string | null, file: string, k: any, add: (r: Rule,
   for (const e of MUST_RETRY) if (errors.includes(e) && !retryable.includes(e)) add("standard", file, `"${e}" must be in "retryable"`);
 }
 
+// JSON Schema keywords the BLOK host does not check: a contract using one promises what nothing enforces.
+const UNCHECKED = ["const", "if", "then", "else", "dependentRequired", "dependentSchemas", "patternProperties", "$defs", "unevaluatedProperties"];
+function checkKeywords(file: string, k: any, add: (r: Rule, at: string, m: string) => void) {
+  const seen = new Set<string>();
+  const walk = (v: any) => {
+    if (Array.isArray(v)) return v.forEach(walk);
+    if (!v || typeof v !== "object") return;
+    for (const [key, val] of Object.entries(v)) {
+      if (UNCHECKED.includes(key)) seen.add(key);
+      // "properties" holds field names, not keywords: walk only their schemas.
+      if (key === "properties" && val && typeof val === "object") Object.values(val).forEach(walk);
+      else walk(val);
+    }
+  };
+  walk([k.input, k.output]);
+  for (const key of seen) add("standard", file, `uses "${key}", which BLOK does not check (use "enum": [value] for a const)`);
+}
+
 function checkImplements(root: string, file: string, k: any, add: (r: Rule, at: string, m: string) => void) {
   if (k.implements === undefined) return;
   const path = typeof k.implements === "string" ? interfacePath(k.implements) : null;
@@ -284,6 +302,7 @@ function checkStandard(root: string, c: Found, add: (r: Rule, at: string, m: str
   const prefix = c.name.replace(/-/g, "_");
   for (const { file, contract } of c.contracts) {
     checkErrors(prefix, file, contract, add);
+    checkKeywords(file, contract, add);
     checkImplements(root, file, contract, add);
     checkCases(root, file, contract, add);
   }
@@ -332,6 +351,7 @@ export function checkCatalog(root: string): Problem[] {
   for (const p of findNodes(root)) {
     for (const { file, contract } of p.contracts) {
       checkErrors(null, file, contract, add);
+      checkKeywords(file, contract, add);
       checkImplements(root, file, contract, add);
     }
     checkNodePack(root, p, add);

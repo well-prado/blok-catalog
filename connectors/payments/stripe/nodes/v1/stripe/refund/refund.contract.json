@@ -77,7 +77,7 @@
       },
       "provider": {
         "type": "string",
-        "const": "stripe"
+        "enum": ["stripe"]
       },
       "amount": {
         "type": "integer"

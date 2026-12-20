@@ -16,10 +16,10 @@
         "output": {
           "pageCount": 1,
           "filled": [
-            "name",
             "agree",
-            "plan",
-            "color"
+            "color",
+            "name",
+            "plan"
           ]
         }
       }

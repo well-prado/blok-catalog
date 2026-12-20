@@ -112,7 +112,7 @@
         "description": "SES's MessageId. Empty when status is maybe_sent."
       },
       "provider": {
-        "const": "ses"
+        "enum": ["ses"]
       }
     },
     "required": [

@@ -112,7 +112,7 @@
         "description": "Postmark's MessageID. Empty when status is maybe_sent."
       },
       "provider": {
-        "const": "postmark"
+        "enum": ["postmark"]
       }
     },
     "required": [

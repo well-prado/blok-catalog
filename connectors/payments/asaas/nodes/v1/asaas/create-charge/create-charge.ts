@@ -23,6 +23,8 @@ export default async function execute(input: Input, ctx: Ctx) {
   const api = asaas(ctx);
   const ref = input.externalReference ?? ctx.stepKey ?? undefined;
   const card = input.billingType === "CREDIT_CARD";
+  if (card && (!input.creditCardToken || !input.remoteIp))
+    throw fail("invalid_input", "a CREDIT_CARD charge needs creditCardToken and remoteIp");
   const look = async () => (ref ? api.byReference("/payments", ref) : null);
 
   if ((ctx.stepStarts ?? 1) > 1) {

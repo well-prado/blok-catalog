@@ -29,7 +29,7 @@
   "output": {
     "type": "object",
     "properties": {
-      "accepted": { "type": "boolean", "const": true },
+      "accepted": { "type": "boolean", "enum": [true] },
       "id": { "type": "string", "pattern": "^[0-9a-f]{32}$", "description": "The event_id, to find the event in Sentry." }
     },
     "required": ["accepted", "id"],

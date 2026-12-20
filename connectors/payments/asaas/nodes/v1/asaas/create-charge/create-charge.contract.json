@@ -48,19 +48,7 @@
       "value",
       "dueDate"
     ],
-    "if": {
-      "properties": {
-        "billingType": {
-          "const": "CREDIT_CARD"
-        }
-      }
-    },
-    "then": {
-      "required": [
-        "creditCardToken",
-        "remoteIp"
-      ]
-    },
+    "oneOf": [ { "properties": { "billingType": { "enum": ["PIX", "BOLETO"] } } }, { "properties": { "billingType": { "enum": ["CREDIT_CARD"] } }, "required": ["creditCardToken", "remoteIp"] } ],
     "additionalProperties": false
   },
   "output": {
@@ -75,7 +63,7 @@
       },
       "provider": {
         "type": "string",
-        "const": "asaas"
+        "enum": ["asaas"]
       },
       "customer": {
         "type": "string"

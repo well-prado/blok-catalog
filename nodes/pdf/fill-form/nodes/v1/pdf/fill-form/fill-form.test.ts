@@ -30,7 +30,7 @@ test("the values land in the fields", async () => {
     contentBase64: await formPdf(),
     fields: { "client.name": "Ana Souza", age: 42, agree: "yes", tags: ["a", "c"], color: "red" },
   });
-  expect(out.filled).toEqual(["client.name", "age", "agree", "tags", "color"]);
+  expect(out.filled).toEqual(["age", "agree", "client.name", "color", "tags"]);
   const form = await reload(out.contentBase64);
   expect(form.getTextField("client.name").getText()).toBe("Ana Souza");
   expect(form.getTextField("age").getText()).toBe("42");

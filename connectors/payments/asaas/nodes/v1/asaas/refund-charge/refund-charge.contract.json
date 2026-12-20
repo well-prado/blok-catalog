@@ -53,7 +53,7 @@
       },
       "provider": {
         "type": "string",
-        "const": "asaas"
+        "enum": ["asaas"]
       },
       "customer": {
         "type": "string"

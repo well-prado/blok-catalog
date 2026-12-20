@@ -108,7 +108,7 @@
         "description": "SendGrid's X-Message-Id. Empty when status is maybe_sent."
       },
       "provider": {
-        "const": "sendgrid"
+        "enum": ["sendgrid"]
       }
     },
     "required": [

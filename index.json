@@ -2691,7 +2691,9 @@
                 "type": "string"
               },
               "provider": {
-                "const": "mailgun"
+                "enum": [
+                  "mailgun"
+                ]
               },
               "status": {
                 "description": "maybe_sent: the step started before (a retry or a replay), so it sent nothing this time; the first start may have sent the e-mail.",
@@ -2861,7 +2863,9 @@
                 "type": "string"
               },
               "provider": {
-                "const": "postmark"
+                "enum": [
+                  "postmark"
+                ]
               },
               "status": {
                 "description": "maybe_sent: the step started before (a retry or a replay), so it sent nothing this time; the first start may have sent the e-mail.",
@@ -3158,7 +3162,9 @@
                 "type": "string"
               },
               "provider": {
-                "const": "sendgrid"
+                "enum": [
+                  "sendgrid"
+                ]
               },
               "status": {
                 "description": "maybe_sent: the step started before (a retry or a replay), so it sent nothing this time; the first start may have sent the e-mail.",
@@ -3333,7 +3339,9 @@
                 "type": "string"
               },
               "provider": {
-                "const": "ses"
+                "enum": [
+                  "ses"
+                ]
               },
               "status": {
                 "description": "maybe_sent: the step started before (a retry or a replay), so it sent nothing this time; the first start may have sent the e-mail.",
@@ -4656,6 +4664,7 @@
         {
           "connections": {
             "brasilapi": {
+              "optional": true,
               "provider": "brasilapi"
             }
           },
@@ -4719,6 +4728,7 @@
         {
           "connections": {
             "brasilapi": {
+              "optional": true,
               "provider": "brasilapi"
             }
           },
@@ -4815,6 +4825,7 @@
         {
           "connections": {
             "brasilapi": {
+              "optional": true,
               "provider": "brasilapi"
             }
           },
@@ -5061,6 +5072,7 @@
         {
           "connections": {
             "brasilapi": {
+              "optional": true,
               "provider": "brasilapi"
             }
           },
@@ -6232,6 +6244,7 @@
         {
           "connections": {
             "viacep": {
+              "optional": true,
               "provider": "viacep"
             }
           },
@@ -7539,7 +7552,9 @@
             "additionalProperties": false,
             "properties": {
               "accepted": {
-                "const": true,
+                "enum": [
+                  true
+                ],
                 "type": "boolean"
               },
               "uuid": {
@@ -7688,7 +7703,9 @@
             "additionalProperties": false,
             "properties": {
               "accepted": {
-                "const": true,
+                "enum": [
+                  true
+                ],
                 "type": "boolean"
               },
               "uuid": {
@@ -7825,7 +7842,9 @@
             "additionalProperties": false,
             "properties": {
               "accepted": {
-                "const": true,
+                "enum": [
+                  true
+                ],
                 "type": "boolean"
               },
               "id": {
@@ -7898,13 +7917,31 @@
           "id": "asaas/create-charge@1",
           "input": {
             "additionalProperties": false,
-            "if": {
-              "properties": {
-                "billingType": {
-                  "const": "CREDIT_CARD"
+            "oneOf": [
+              {
+                "properties": {
+                  "billingType": {
+                    "enum": [
+                      "PIX",
+                      "BOLETO"
+                    ]
+                  }
                 }
+              },
+              {
+                "properties": {
+                  "billingType": {
+                    "enum": [
+                      "CREDIT_CARD"
+                    ]
+                  }
+                },
+                "required": [
+                  "creditCardToken",
+                  "remoteIp"
+                ]
               }
-            },
+            ],
             "properties": {
               "billingType": {
                 "enum": [
@@ -7950,12 +7987,6 @@
               "value",
               "dueDate"
             ],
-            "then": {
-              "required": [
-                "creditCardToken",
-                "remoteIp"
-              ]
-            },
             "type": "object"
           },
           "output": {
@@ -8015,7 +8046,9 @@
                 "type": "boolean"
               },
               "provider": {
-                "const": "asaas",
+                "enum": [
+                  "asaas"
+                ],
                 "type": "string"
               },
               "refundedValue": {
@@ -8248,7 +8281,9 @@
                 "type": "boolean"
               },
               "provider": {
-                "const": "asaas",
+                "enum": [
+                  "asaas"
+                ],
                 "type": "string"
               },
               "refundedValue": {
@@ -8403,7 +8438,9 @@
                 "type": "boolean"
               },
               "provider": {
-                "const": "asaas",
+                "enum": [
+                  "asaas"
+                ],
                 "type": "string"
               },
               "refundedValue": {
@@ -8493,12 +8530,16 @@
                 "description": "rawBody parsed; null when none was given or it is not JSON."
               },
               "valid": {
-                "const": true,
                 "description": "verified again, as payment/verify-webhook@1 names it.",
+                "enum": [
+                  true
+                ],
                 "type": "boolean"
               },
               "verified": {
-                "const": true,
+                "enum": [
+                  true
+                ],
                 "type": "boolean"
               }
             },
@@ -8824,7 +8865,9 @@
                 ]
               },
               "provider": {
-                "const": "stripe",
+                "enum": [
+                  "stripe"
+                ],
                 "type": "string"
               },
               "refundId": {
@@ -8953,12 +8996,16 @@
                 ]
               },
               "valid": {
-                "const": true,
                 "description": "verified again, as payment/verify-webhook@1 names it.",
+                "enum": [
+                  true
+                ],
                 "type": "boolean"
               },
               "verified": {
-                "const": true,
+                "enum": [
+                  true
+                ],
                 "type": "boolean"
               }
             },
@@ -11225,8 +11272,10 @@
             "additionalProperties": false,
             "properties": {
               "deleted": {
-                "const": true,
                 "description": "The key holds nothing now (S3 does not say whether it held something).",
+                "enum": [
+                  true
+                ],
                 "type": "boolean"
               },
               "key": {
@@ -11499,7 +11548,9 @@
                         "type": "string"
                       },
                       "type": {
-                        "const": "title"
+                        "enum": [
+                          "title"
+                        ]
                       }
                     },
                     "required": [
@@ -11532,7 +11583,9 @@
                         "type": "string"
                       },
                       "type": {
-                        "const": "paragraph"
+                        "enum": [
+                          "paragraph"
+                        ]
                       }
                     },
                     "required": [
@@ -11567,7 +11620,9 @@
                         "type": "number"
                       },
                       "type": {
-                        "const": "table"
+                        "enum": [
+                          "table"
+                        ]
                       },
                       "widths": {
                         "description": "Relative column widths, one per column; equal columns when absent or of another length.",
@@ -11602,7 +11657,9 @@
                         "type": "string"
                       },
                       "type": {
-                        "const": "image"
+                        "enum": [
+                          "image"
+                        ]
                       },
                       "width": {
                         "description": "Width in points (1/72 inch); the image's own size, at most the text width, when absent.",
@@ -11620,7 +11677,9 @@
                     "additionalProperties": false,
                     "properties": {
                       "type": {
-                        "const": "pageBreak"
+                        "enum": [
+                          "pageBreak"
+                        ]
                       }
                     },
                     "required": [
@@ -11907,7 +11966,7 @@
               "type": "string"
             },
             "filled": {
-              "description": "The field names filled, in input order.",
+              "description": "The field names filled, sorted (a JSON object has no order the host keeps).",
               "items": {
                 "type": "string"
               },
