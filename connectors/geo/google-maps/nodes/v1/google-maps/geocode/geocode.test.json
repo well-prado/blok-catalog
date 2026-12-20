@@ -1,0 +1,9 @@
+{
+  "node": "google-maps/geocode@1",
+  "connections": { "googleMaps": { "apiKey": "fake-maps-key", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    { "name": "neither address nor point is refused before sending", "input": { "language": "pt-BR" }, "expect": { "error": "invalid_input" } },
+    { "name": "both address and point are refused before sending", "input": { "address": "Av. Paulista, 1578", "lat": -23.56, "lng": -46.65 }, "expect": { "error": "invalid_input" } },
+    { "name": "nothing listening at apiBase", "input": { "address": "Av. Paulista, 1578" }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

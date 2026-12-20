@@ -5706,6 +5706,1095 @@
       "version": "0.1.0"
     },
     {
+      "category": "finance",
+      "connections": {
+        "openexchangerates": {
+          "fields": {
+            "apiBase": "Optional. Default https://openexchangerates.org.",
+            "appId": "An Open Exchange Rates App ID (secret)."
+          },
+          "provider": "openexchangerates"
+        }
+      },
+      "dependencies": {},
+      "description": "Read the latest currency exchange rates from Open Exchange Rates, as exact decimal strings for money conversion.",
+      "keywords": [
+        "open exchange rates",
+        "openexchangerates",
+        "exchange rate",
+        "currency",
+        "fx",
+        "forex",
+        "money",
+        "conversion",
+        "cotação",
+        "câmbio",
+        "finance"
+      ],
+      "name": "openexchangerates",
+      "nodes": [
+        {
+          "connections": {
+            "openexchangerates": {
+              "provider": "openexchangerates"
+            }
+          },
+          "description": "The latest exchange rates from Open Exchange Rates (GET /api/latest.json): how much of each currency one unit of base buys. Each rate is a decimal string exactly as Open Exchange Rates published it (never a binary float), ready for money/convert; with one symbol, rate holds it alone. The App ID comes from the openexchangerates connection (field appId; optional apiBase). A read: nothing changes there.",
+          "effects": [
+            "openexchangerates.read"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "openexchangerates/rates@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "base": {
+                "description": "The base currency; default USD (another base needs a paid plan).",
+                "pattern": "^[A-Za-z]{3}$",
+                "type": "string"
+              },
+              "symbols": {
+                "description": "Only these currencies, e.g. [\"BRL\"]; all of them when left out.",
+                "items": {
+                  "pattern": "^[A-Za-z]{3}$",
+                  "type": "string"
+                },
+                "maxItems": 200,
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "base": {
+                "type": "string"
+              },
+              "date": {
+                "description": "The same moment as an ISO 8601 UTC time.",
+                "type": "string"
+              },
+              "rate": {
+                "description": "The one rate, when exactly one symbol was asked for.",
+                "type": "string"
+              },
+              "rates": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "currency": {
+                      "type": "string"
+                    },
+                    "rate": {
+                      "description": "A plain decimal string, e.g. \"5.4321\": units of currency for one unit of base.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "currency",
+                    "rate"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "timestamp": {
+                "description": "When the rates were published, in Unix seconds.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "base",
+              "timestamp",
+              "date",
+              "rates"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/finance/openexchangerates",
+      "version": "0.1.0"
+    },
+    {
+      "category": "geo",
+      "connections": {
+        "googleMaps": {
+          "fields": {
+            "apiBase": "Optional. One base for both APIs (a proxy, or the fake); default https://maps.googleapis.com for Geocoding and https://routes.googleapis.com for Routes.",
+            "apiKey": "A Google Maps Platform API key with the Geocoding API and the Routes API enabled (secret)."
+          },
+          "provider": "google-maps"
+        }
+      },
+      "dependencies": {},
+      "description": "Geocode addresses and coordinates, and compute distance and travel time matrices, with the Google Maps Platform (Geocoding API and Routes API).",
+      "keywords": [
+        "google maps",
+        "maps",
+        "geocode",
+        "geocoding",
+        "reverse geocoding",
+        "address",
+        "coordinates",
+        "latitude",
+        "longitude",
+        "distance",
+        "distance matrix",
+        "route matrix",
+        "travel time",
+        "routes",
+        "geo"
+      ],
+      "name": "google-maps",
+      "nodes": [
+        {
+          "connections": {
+            "googleMaps": {
+              "provider": "google-maps"
+            }
+          },
+          "description": "Distance in metres and travel time in seconds from each origin to each destination, with the Google Maps Routes API (computeRouteMatrix). A place is an address or lat and lng. Up to 25 origins and 25 destinations (100 elements in TRANSIT). The API key comes from the googleMaps connection (field apiKey; optional apiBase). A read: nothing changes at Google.",
+          "effects": [
+            "google-maps.read"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "google-maps/distance@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "destinations": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "address": {
+                      "maxLength": 1024,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "lat": {
+                      "maximum": 90,
+                      "minimum": -90,
+                      "type": "number"
+                    },
+                    "lng": {
+                      "maximum": 180,
+                      "minimum": -180,
+                      "type": "number"
+                    }
+                  },
+                  "type": "object"
+                },
+                "maxItems": 25,
+                "minItems": 1,
+                "type": "array"
+              },
+              "language": {
+                "maxLength": 10,
+                "minLength": 2,
+                "type": "string"
+              },
+              "origins": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "address": {
+                      "maxLength": 1024,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "lat": {
+                      "maximum": 90,
+                      "minimum": -90,
+                      "type": "number"
+                    },
+                    "lng": {
+                      "maximum": 180,
+                      "minimum": -180,
+                      "type": "number"
+                    }
+                  },
+                  "type": "object"
+                },
+                "maxItems": 25,
+                "minItems": 1,
+                "type": "array"
+              },
+              "trafficAware": {
+                "description": "DRIVE and TWO_WHEELER only: use live traffic (TRAFFIC_AWARE, billed higher). Default false.",
+                "type": "boolean"
+              },
+              "travelMode": {
+                "description": "Default DRIVE.",
+                "enum": [
+                  "DRIVE",
+                  "WALK",
+                  "BICYCLE",
+                  "TWO_WHEELER",
+                  "TRANSIT"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "origins",
+              "destinations"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "elements": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "destination": {
+                      "description": "Index in destinations.",
+                      "type": "integer"
+                    },
+                    "distanceMeters": {
+                      "type": "integer"
+                    },
+                    "durationSeconds": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "description": "Google's reason when status is error.",
+                      "type": "string"
+                    },
+                    "origin": {
+                      "description": "Index in origins.",
+                      "type": "integer"
+                    },
+                    "status": {
+                      "enum": [
+                        "ok",
+                        "no_route",
+                        "error"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "origin",
+                    "destination",
+                    "status"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "elements"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "googleMaps": {
+              "provider": "google-maps"
+            }
+          },
+          "description": "Turns an address into coordinates, or coordinates into an address, with the Google Maps Geocoding API (the first result). Give address, or lat and lng. The API key comes from the googleMaps connection (field apiKey; optional apiBase). A read: nothing changes at Google.",
+          "effects": [
+            "google-maps.read"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "google-maps/geocode@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "address": {
+                "description": "The address to find. Leave out with lat and lng.",
+                "maxLength": 1024,
+                "minLength": 1,
+                "type": "string"
+              },
+              "language": {
+                "description": "The language of the answer, e.g. pt-BR.",
+                "maxLength": 10,
+                "minLength": 2,
+                "type": "string"
+              },
+              "lat": {
+                "description": "Latitude, for a reverse lookup (with lng).",
+                "maximum": 90,
+                "minimum": -90,
+                "type": "number"
+              },
+              "lng": {
+                "description": "Longitude, for a reverse lookup (with lat).",
+                "maximum": 180,
+                "minimum": -180,
+                "type": "number"
+              },
+              "region": {
+                "description": "A ccTLD region bias for an address, e.g. br.",
+                "maxLength": 2,
+                "minLength": 2,
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "components": {
+                "additionalProperties": false,
+                "properties": {
+                  "city": {
+                    "type": "string"
+                  },
+                  "country": {
+                    "type": "string"
+                  },
+                  "countryCode": {
+                    "type": "string"
+                  },
+                  "neighborhood": {
+                    "type": "string"
+                  },
+                  "postalCode": {
+                    "type": "string"
+                  },
+                  "route": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "type": "string"
+                  },
+                  "stateCode": {
+                    "type": "string"
+                  },
+                  "streetNumber": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "formatted": {
+                "type": "string"
+              },
+              "lat": {
+                "type": "number"
+              },
+              "lng": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "lat",
+              "lng",
+              "formatted",
+              "components"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/geo/google-maps",
+      "version": "0.1.0"
+    },
+    {
+      "category": "geo",
+      "connections": {
+        "ipinfo": {
+          "fields": {
+            "apiBase": "Optional. Default https://ipinfo.io.",
+            "token": "An IPinfo access token (secret)."
+          },
+          "provider": "ipinfo"
+        }
+      },
+      "dependencies": {},
+      "description": "Look up where an IP address is (country, region, city, coordinates, network, time zone) with IPinfo.",
+      "keywords": [
+        "ipinfo",
+        "ip",
+        "ip address",
+        "geolocation",
+        "ip lookup",
+        "country",
+        "city",
+        "timezone",
+        "asn",
+        "geo"
+      ],
+      "name": "ipinfo",
+      "nodes": [
+        {
+          "connections": {
+            "ipinfo": {
+              "provider": "ipinfo"
+            }
+          },
+          "description": "Where an IP address is: country, region, city, coordinates, network (org) and time zone, from IPinfo (GET /{ip}). A private or reserved address answers bogon true and nothing else. The token comes from the ipinfo connection (field token; optional apiBase). A read: nothing changes at IPinfo.",
+          "effects": [
+            "ipinfo.read"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "ipinfo/lookup@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "ip": {
+                "description": "An IPv4 or IPv6 address, e.g. ${request.ip}.",
+                "maxLength": 45,
+                "minLength": 2,
+                "type": "string"
+              }
+            },
+            "required": [
+              "ip"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "bogon": {
+                "description": "A private, loopback or reserved address: no place to answer.",
+                "type": "boolean"
+              },
+              "city": {
+                "type": "string"
+              },
+              "country": {
+                "description": "ISO 3166 alpha-2, e.g. BR.",
+                "type": "string"
+              },
+              "hostname": {
+                "type": "string"
+              },
+              "ip": {
+                "type": "string"
+              },
+              "lat": {
+                "type": "number"
+              },
+              "lng": {
+                "type": "number"
+              },
+              "loc": {
+                "description": "\"lat,lng\" as IPinfo gives it.",
+                "type": "string"
+              },
+              "org": {
+                "description": "The network, e.g. AS15169 Google LLC.",
+                "type": "string"
+              },
+              "postal": {
+                "type": "string"
+              },
+              "region": {
+                "type": "string"
+              },
+              "timezone": {
+                "description": "IANA time zone, e.g. America/Sao_Paulo.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "ip",
+              "bogon"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/geo/ipinfo",
+      "version": "0.1.0"
+    },
+    {
+      "category": "geo",
+      "connections": {
+        "mapbox": {
+          "fields": {
+            "accessToken": "A Mapbox access token with the default public scopes (secret: restrict it to your server's use).",
+            "apiBase": "Optional. Default https://api.mapbox.com."
+          },
+          "provider": "mapbox"
+        }
+      },
+      "dependencies": {},
+      "description": "Geocode addresses and reverse-geocode coordinates with the Mapbox Geocoding API v6.",
+      "keywords": [
+        "mapbox",
+        "maps",
+        "geocode",
+        "geocoding",
+        "reverse geocoding",
+        "address",
+        "coordinates",
+        "latitude",
+        "longitude",
+        "geo"
+      ],
+      "name": "mapbox",
+      "nodes": [
+        {
+          "connections": {
+            "mapbox": {
+              "provider": "mapbox"
+            }
+          },
+          "description": "Turns an address into coordinates, or coordinates into an address, with the Mapbox Geocoding API v6 (the first result; a reverse lookup answers the address nearest the point). Give address, or lat and lng. The access token comes from the mapbox connection (field accessToken; optional apiBase). A read: nothing changes at Mapbox.",
+          "effects": [
+            "mapbox.read"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "mapbox/geocode@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "address": {
+                "description": "The address to find (Mapbox takes up to 256 characters and 20 words). Leave out with lat and lng.",
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              "country": {
+                "description": "Limit an address search to one ISO 3166 alpha-2 country, e.g. br.",
+                "maxLength": 2,
+                "minLength": 2,
+                "type": "string"
+              },
+              "language": {
+                "description": "An IETF language tag for the answer, e.g. pt.",
+                "maxLength": 10,
+                "minLength": 2,
+                "type": "string"
+              },
+              "lat": {
+                "description": "Latitude, for a reverse lookup (with lng).",
+                "maximum": 90,
+                "minimum": -90,
+                "type": "number"
+              },
+              "lng": {
+                "description": "Longitude, for a reverse lookup (with lat).",
+                "maximum": 180,
+                "minimum": -180,
+                "type": "number"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "components": {
+                "additionalProperties": false,
+                "properties": {
+                  "city": {
+                    "type": "string"
+                  },
+                  "country": {
+                    "type": "string"
+                  },
+                  "countryCode": {
+                    "type": "string"
+                  },
+                  "neighborhood": {
+                    "type": "string"
+                  },
+                  "postalCode": {
+                    "type": "string"
+                  },
+                  "route": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "type": "string"
+                  },
+                  "stateCode": {
+                    "type": "string"
+                  },
+                  "streetNumber": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "formatted": {
+                "type": "string"
+              },
+              "lat": {
+                "type": "number"
+              },
+              "lng": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "lat",
+              "lng",
+              "formatted",
+              "components"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/geo/mapbox",
+      "version": "0.1.0"
+    },
+    {
+      "category": "language",
+      "connections": {
+        "deepl": {
+          "fields": {
+            "apiBase": "Optional. Default https://api-free.deepl.com for a key ending in :fx, else https://api.deepl.com.",
+            "authKey": "A DeepL API authentication key (secret). One ending in :fx is a Free API key."
+          },
+          "provider": "deepl"
+        }
+      },
+      "dependencies": {},
+      "description": "Translate texts with DeepL (Free or Pro API, chosen by the key).",
+      "keywords": [
+        "deepl",
+        "translate",
+        "translation",
+        "language",
+        "localization",
+        "i18n",
+        "machine translation"
+      ],
+      "name": "deepl",
+      "nodes": [
+        {
+          "connections": {
+            "deepl": {
+              "provider": "deepl"
+            }
+          },
+          "description": "Translates up to 50 texts into one target language with DeepL (POST /v2/translate). A key ending in :fx calls the Free API (api-free.deepl.com), any other the Pro API (api.deepl.com). The key comes from the deepl connection (field authKey; optional apiBase). Changes nothing at DeepL, but each character counts against the plan's quota.",
+          "effects": [
+            "deepl.read"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "deepl/translate@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "context": {
+                "description": "Text around the texts that helps the translation; not translated or billed.",
+                "maxLength": 4000,
+                "type": "string"
+              },
+              "formality": {
+                "enum": [
+                  "default",
+                  "more",
+                  "less",
+                  "prefer_more",
+                  "prefer_less"
+                ],
+                "type": "string"
+              },
+              "sourceLang": {
+                "description": "The source language, e.g. EN; DeepL detects it when left out.",
+                "maxLength": 2,
+                "minLength": 2,
+                "type": "string"
+              },
+              "tagHandling": {
+                "description": "Translate the text of markup, keeping its tags.",
+                "enum": [
+                  "xml",
+                  "html"
+                ],
+                "type": "string"
+              },
+              "targetLang": {
+                "description": "DeepL's target language code, e.g. PT-BR, EN-US, DE.",
+                "maxLength": 7,
+                "minLength": 2,
+                "type": "string"
+              },
+              "text": {
+                "description": "The texts, translated in order; at most 128 KiB in all.",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "text",
+              "targetLang"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "translations": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "detectedSourceLang": {
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "text"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "translations"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/language/deepl",
+      "version": "0.1.0"
+    },
+    {
+      "category": "media",
+      "connections": {
+        "azureVision": {
+          "fields": {
+            "apiBase": "Optional. Overrides endpoint (a proxy, or the fake).",
+            "endpoint": "The Azure AI Vision (or multi-service AI) resource's endpoint, e.g. https://<name>.cognitiveservices.azure.com.",
+            "key": "One of the resource's keys (secret)."
+          },
+          "provider": "azure-vision"
+        }
+      },
+      "dependencies": {},
+      "description": "Read the text in images (OCR) with Azure AI Vision Image Analysis 4.0.",
+      "keywords": [
+        "azure",
+        "azure ai vision",
+        "computer vision",
+        "ocr",
+        "text recognition",
+        "read",
+        "image",
+        "receipt",
+        "document",
+        "handwriting"
+      ],
+      "name": "azure-vision",
+      "nodes": [
+        {
+          "connections": {
+            "azureVision": {
+              "provider": "azure-vision"
+            }
+          },
+          "description": "Reads the printed and handwritten text in an image with Azure AI Vision Image Analysis 4.0 (the synchronous read feature, POST {endpoint}/computervision/imageanalysis:analyze?features=read&api-version=2024-02-01): all the text, and each line with its bounding polygon and confidence. Give the image as contentBase64 (at most 5 MB) or as a public url. The key comes from the azureVision connection (endpoint, key; optional apiBase). A read: nothing is stored at Azure.",
+          "effects": [
+            "azure-vision.read"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "azure-vision/ocr@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "contentBase64": {
+                "description": "JPEG, PNG, GIF, BMP, WEBP, ICO, TIFF or MPO bytes in base64 (a data: URI is taken too).",
+                "maxLength": 7000000,
+                "minLength": 1,
+                "type": "string"
+              },
+              "url": {
+                "description": "An http(s) URL Azure can download the image from.",
+                "maxLength": 2048,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "height": {
+                "type": "integer"
+              },
+              "lines": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "confidence": {
+                      "description": "The mean of its words' confidence, 0 to 1.",
+                      "type": "number"
+                    },
+                    "polygon": {
+                      "description": "The corners, clockwise from the top left, in pixels.",
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "x": {
+                            "type": "number"
+                          },
+                          "y": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "x",
+                          "y"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "text",
+                    "polygon"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "modelVersion": {
+                "type": "string"
+              },
+              "text": {
+                "description": "Every line, in reading order, joined by newlines.",
+                "type": "string"
+              },
+              "width": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "text",
+              "lines"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/media/azure-vision",
+      "version": "0.1.0"
+    },
+    {
+      "category": "media",
+      "connections": {
+        "cloudinary": {
+          "fields": {
+            "apiBase": "Optional. Default https://api.cloudinary.com.",
+            "apiKey": "The API key of the environment.",
+            "apiSecret": "The API secret (secret): it signs each upload and is never sent.",
+            "cloudName": "The product environment's cloud name (Console > Settings)."
+          },
+          "provider": "cloudinary"
+        }
+      },
+      "dependencies": {},
+      "description": "Upload images to Cloudinary with signed requests, once per step, with optional incoming transformations.",
+      "keywords": [
+        "cloudinary",
+        "image",
+        "upload",
+        "media",
+        "cdn",
+        "photo",
+        "storage",
+        "transformation",
+        "asset"
+      ],
+      "name": "cloudinary",
+      "nodes": [
+        {
+          "connections": {
+            "cloudinary": {
+              "provider": "cloudinary"
+            }
+          },
+          "description": "Uploads an image to Cloudinary (POST /v1_1/{cloud}/image/upload, signed with SHA-1 of the parameters and the API secret) and answers its public id and HTTPS URL. The public id is the one given, else one derived from ctx.stepKey, and overwrite is false: a retried or replayed step finds the image already there and answers status existing instead of uploading it twice. An optional incoming transformation (Cloudinary syntax, e.g. c_limit,w_1600) is applied before storing. Credentials come from the cloudinary connection (cloudName, apiKey, apiSecret; optional apiBase).",
+          "effects": [
+            "cloudinary.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "cloudinary/upload@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "contentBase64": {
+                "description": "The image bytes in base64, or a data: URI; at most 5 MB.",
+                "maxLength": 7000000,
+                "minLength": 1,
+                "type": "string"
+              },
+              "folder": {
+                "maxLength": 255,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_][A-Za-z0-9_/-]*$",
+                "type": "string"
+              },
+              "mimeType": {
+                "description": "Needed only when the bytes are not PNG, JPEG, GIF, WebP or AVIF.",
+                "pattern": "^image/[a-z0-9.+-]+$",
+                "type": "string"
+              },
+              "publicId": {
+                "description": "The id to store it under; default derived from the step.",
+                "maxLength": 255,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./-]*$",
+                "type": "string"
+              },
+              "tags": {
+                "items": {
+                  "maxLength": 255,
+                  "minLength": 1,
+                  "pattern": "^[^,]+$",
+                  "type": "string"
+                },
+                "maxItems": 20,
+                "type": "array"
+              },
+              "transformation": {
+                "description": "An incoming transformation, e.g. c_limit,w_1600,h_1600/q_auto.",
+                "maxLength": 1000,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "contentBase64"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "assetId": {
+                "type": "string"
+              },
+              "bytes": {
+                "type": "integer"
+              },
+              "format": {
+                "type": "string"
+              },
+              "height": {
+                "type": "integer"
+              },
+              "publicId": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "uploaded",
+                  "existing"
+                ],
+                "type": "string"
+              },
+              "url": {
+                "description": "The HTTPS delivery URL.",
+                "type": "string"
+              },
+              "version": {
+                "type": "integer"
+              },
+              "width": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "status",
+              "publicId",
+              "url"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/media/cloudinary",
+      "version": "0.1.0"
+    },
+    {
       "category": "payments",
       "connections": {
         "asaas": {
@@ -11338,6 +12427,480 @@
     {
       "connections": {},
       "contract": {
+        "description": "Reads a PNG, JPEG, WebP or GIF image's format, width, height and size from its header, with no package and no decoding, and whether it carries EXIF or text metadata. With stripMetadata it also answers the same image without that metadata (EXIF with any GPS position, XMP, PNG text chunks), its pixels untouched. Answers invalid_input for anything else.",
+        "effects": [],
+        "errors": [
+          "invalid_input"
+        ],
+        "id": "image/info@1",
+        "input": {
+          "additionalProperties": false,
+          "properties": {
+            "contentBase64": {
+              "description": "The image bytes in base64 (a data: URI is taken too); at most 5 MB.",
+              "maxLength": 7000000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "stripMetadata": {
+              "description": "Also answer contentBase64 without EXIF, XMP and text metadata. Default false.",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "contentBase64"
+          ],
+          "type": "object"
+        },
+        "output": {
+          "additionalProperties": false,
+          "properties": {
+            "animated": {
+              "description": "GIF with more than one frame, animated WebP, or APNG.",
+              "type": "boolean"
+            },
+            "bytes": {
+              "description": "The size of the image given.",
+              "type": "integer"
+            },
+            "contentBase64": {
+              "description": "With stripMetadata: the image without its metadata.",
+              "type": "string"
+            },
+            "format": {
+              "enum": [
+                "png",
+                "jpeg",
+                "webp",
+                "gif"
+              ],
+              "type": "string"
+            },
+            "hasMetadata": {
+              "description": "It carries EXIF, XMP or PNG text metadata.",
+              "type": "boolean"
+            },
+            "height": {
+              "type": "integer"
+            },
+            "mimeType": {
+              "type": "string"
+            },
+            "strippedBytes": {
+              "description": "With stripMetadata: the size after stripping.",
+              "type": "integer"
+            },
+            "width": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "format",
+            "mimeType",
+            "width",
+            "height",
+            "bytes",
+            "hasMetadata"
+          ],
+          "type": "object"
+        },
+        "reuse": {
+          "checked": [
+            "encode/base64@1",
+            "blokctl node search image size"
+          ],
+          "why": "No built-in or catalog node reads image headers; this one parses PNG, JPEG, WebP and GIF headers with no package."
+        }
+      },
+      "dependencies": {},
+      "description": "Reads a PNG, JPEG, WebP or GIF image's format, width, height and size from its header, with no package and no decoding, and whether it carries EXIF or text metadata. With stripMetadata it also answers the same image without that metadata (EXIF with any GPS position, XMP, PNG text chunks), its pixels untouched. Answers invalid_input for anything else.",
+      "effects": [],
+      "errors": [
+        "invalid_input"
+      ],
+      "files": [
+        "info.contract.json",
+        "info.test.json",
+        "info.ts"
+      ],
+      "id": "image/info@1",
+      "keywords": [
+        "dimensions",
+        "exif",
+        "gif",
+        "height",
+        "image",
+        "info",
+        "jpeg",
+        "metadata",
+        "png",
+        "strip",
+        "webp",
+        "width"
+      ],
+      "name": "image/info",
+      "path": "nodes/image/info",
+      "version": "1.0.0"
+    },
+    {
+      "connections": {},
+      "contract": {
+        "description": "Resizes, crops and re-encodes an image (JPEG, PNG, WebP, AVIF, GIF or TIFF in; WebP, AVIF, PNG or JPEG out) with sharp. Turns it upright by its EXIF orientation and drops its metadata. Crop is taken first, then resize. Up to 5 MB in and 50 megapixels. Pure: nothing outside changes.",
+        "effects": [],
+        "errors": [
+          "invalid_input"
+        ],
+        "id": "image/transform@1",
+        "input": {
+          "additionalProperties": false,
+          "properties": {
+            "contentBase64": {
+              "description": "The image bytes in base64 (a data: URI is taken too); at most 5 MB.",
+              "maxLength": 7000000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "crop": {
+              "additionalProperties": false,
+              "description": "A rectangle of the upright image, in pixels.",
+              "properties": {
+                "height": {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "left": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "top": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "width": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "left",
+                "top",
+                "width",
+                "height"
+              ],
+              "type": "object"
+            },
+            "format": {
+              "description": "Default: the input's, if it is one of these, else png.",
+              "enum": [
+                "webp",
+                "avif",
+                "png",
+                "jpeg"
+              ],
+              "type": "string"
+            },
+            "quality": {
+              "description": "For webp, avif and jpeg; default the encoder's (80, 50, 80).",
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "resize": {
+              "additionalProperties": false,
+              "description": "A box to fit the image in: width, height or both.",
+              "properties": {
+                "fit": {
+                  "description": "Default inside: the whole image, within the box.",
+                  "enum": [
+                    "cover",
+                    "contain",
+                    "inside",
+                    "outside",
+                    "fill"
+                  ],
+                  "type": "string"
+                },
+                "height": {
+                  "maximum": 8192,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "width": {
+                  "maximum": 8192,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "withoutEnlargement": {
+                  "description": "Never make it bigger. Default true.",
+                  "type": "boolean"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "required": [
+            "contentBase64"
+          ],
+          "type": "object"
+        },
+        "output": {
+          "additionalProperties": false,
+          "properties": {
+            "bytes": {
+              "type": "integer"
+            },
+            "contentBase64": {
+              "type": "string"
+            },
+            "format": {
+              "enum": [
+                "webp",
+                "avif",
+                "png",
+                "jpeg"
+              ],
+              "type": "string"
+            },
+            "height": {
+              "type": "integer"
+            },
+            "mimeType": {
+              "type": "string"
+            },
+            "width": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "contentBase64",
+            "format",
+            "mimeType",
+            "width",
+            "height",
+            "bytes"
+          ],
+          "type": "object"
+        },
+        "reuse": {
+          "checked": [
+            "http/request@1",
+            "encode/base64@1",
+            "blokctl node search image resize"
+          ],
+          "why": "No built-in or catalog node decodes or encodes images; this one runs sharp (libvips) in-process and makes no HTTP call."
+        },
+        "uses": {
+          "packages": {
+            "sharp": "^0.33"
+          }
+        }
+      },
+      "dependencies": {
+        "sharp": "^0.33"
+      },
+      "description": "Resizes, crops and re-encodes an image (JPEG, PNG, WebP, AVIF, GIF or TIFF in; WebP, AVIF, PNG or JPEG out) with sharp. Turns it upright by its EXIF orientation and drops its metadata. Crop is taken first, then resize. Up to 5 MB in and 50 megapixels. Pure: nothing outside changes.",
+      "effects": [],
+      "errors": [
+        "invalid_input"
+      ],
+      "files": [
+        "transform.contract.json",
+        "transform.test.json",
+        "transform.ts"
+      ],
+      "id": "image/transform@1",
+      "keywords": [
+        "avif",
+        "compress",
+        "convert",
+        "crop",
+        "image",
+        "jpeg",
+        "png",
+        "resize",
+        "sharp",
+        "thumbnail",
+        "transform",
+        "webp"
+      ],
+      "name": "image/transform",
+      "path": "nodes/image/transform",
+      "version": "1.0.0"
+    },
+    {
+      "connections": {},
+      "contract": {
+        "description": "Reads an RSS 2.0, RSS 1.0 (RDF) or Atom feed from an http or https URL and answers its title and newest items as {title, link, published, summary, id}, link absolute, published in ISO 8601, summary plain text of at most 500 characters. Refuses URLs whose host resolves to a loopback, private, link-local or cloud metadata address, at every redirect too (SSRF); never expands a DTD entity. At most limit items (default 20), maxBytes read and timeoutMs in all. Or give xml (and baseUrl) to parse a feed you already have, with no network.",
+        "effects": [
+          "web.read"
+        ],
+        "errors": [
+          "invalid_input",
+          "forbidden",
+          "not_found",
+          "provider_rejected",
+          "rate_limited",
+          "upstream_unavailable",
+          "timeout"
+        ],
+        "id": "rss/read@1",
+        "input": {
+          "additionalProperties": false,
+          "properties": {
+            "baseUrl": {
+              "description": "With xml: what relative links resolve against.",
+              "maxLength": 2048,
+              "type": "string"
+            },
+            "limit": {
+              "description": "Default 20: the first items, in the feed's order.",
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "maxBytes": {
+              "description": "Default 2000000; a longer feed is refused.",
+              "maximum": 5000000,
+              "minimum": 1024,
+              "type": "integer"
+            },
+            "timeoutMs": {
+              "description": "For the whole fetch, redirects included. Default 10000.",
+              "maximum": 20000,
+              "minimum": 1000,
+              "type": "integer"
+            },
+            "url": {
+              "description": "The feed's http or https URL.",
+              "maxLength": 2048,
+              "minLength": 1,
+              "type": "string"
+            },
+            "xml": {
+              "description": "A feed to parse instead of fetching.",
+              "maxLength": 5000000,
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "output": {
+          "additionalProperties": false,
+          "properties": {
+            "format": {
+              "enum": [
+                "rss",
+                "atom",
+                "rdf"
+              ],
+              "type": "string"
+            },
+            "items": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "description": "The item's guid or Atom id.",
+                    "type": "string"
+                  },
+                  "link": {
+                    "type": "string"
+                  },
+                  "published": {
+                    "description": "ISO 8601 UTC; left out when the feed has no date it can read.",
+                    "type": "string"
+                  },
+                  "summary": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "title",
+                  "summary"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "link": {
+              "description": "The site the feed is about.",
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "truncated": {
+              "description": "The feed has more items than limit.",
+              "type": "boolean"
+            },
+            "url": {
+              "description": "The URL after redirects.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "format",
+            "title",
+            "items",
+            "truncated"
+          ],
+          "type": "object"
+        },
+        "retryable": [
+          "rate_limited",
+          "upstream_unavailable",
+          "timeout"
+        ],
+        "reuse": {
+          "checked": [
+            "http/request@1",
+            "data/map@1",
+            "blokctl node search rss feed"
+          ],
+          "why": "http/request@1 answers the raw XML and data/map@1 cannot parse it; this node adds the SSRF guard, a byte cap and RSS 2.0, RSS 1.0 and Atom parsing without DTD entities."
+        }
+      },
+      "dependencies": {},
+      "description": "Reads an RSS 2.0, RSS 1.0 (RDF) or Atom feed from an http or https URL and answers its title and newest items as {title, link, published, summary, id}, link absolute, published in ISO 8601, summary plain text of at most 500 characters. Refuses URLs whose host resolves to a loopback, private, link-local or cloud metadata address, at every redirect too (SSRF); never expands a DTD entity. At most limit items (default 20), maxBytes read and timeoutMs in all. Or give xml (and baseUrl) to parse a feed you already have, with no network.",
+      "effects": [
+        "web.read"
+      ],
+      "errors": [
+        "invalid_input",
+        "forbidden",
+        "not_found",
+        "provider_rejected",
+        "rate_limited",
+        "upstream_unavailable",
+        "timeout"
+      ],
+      "files": [
+        "read.contract.json",
+        "read.test.json",
+        "read.ts"
+      ],
+      "id": "rss/read@1",
+      "keywords": [
+        "atom",
+        "blog",
+        "feed",
+        "news",
+        "podcast",
+        "read",
+        "rss",
+        "syndication",
+        "xml"
+      ],
+      "name": "rss/read",
+      "path": "nodes/rss/read",
+      "version": "1.0.0"
+    },
+    {
+      "connections": {},
+      "contract": {
         "description": "Turns a title into a URL slug: lowercase ASCII words joined by dashes, accents removed, at most maxLength characters (cut at a dash). Answers empty_slug when nothing is left.",
         "effects": [],
         "errors": [
@@ -11403,6 +12966,141 @@
       ],
       "name": "text/slugify",
       "path": "nodes/text/slugify",
+      "version": "1.0.0"
+    },
+    {
+      "connections": {},
+      "contract": {
+        "description": "Fetches a web page (http or https) and answers its title and main content (the article, else main, else body; scripts, navigation, footers and forms left out) as Markdown with absolute links. Refuses URLs whose host resolves to a loopback, private, link-local or cloud metadata address, at every redirect too (SSRF). At most maxBytes read (the rest cut, truncated true) and timeoutMs in all. Or give html (and baseUrl) to convert HTML you already have, with no network.",
+        "effects": [
+          "web.read"
+        ],
+        "errors": [
+          "invalid_input",
+          "forbidden",
+          "not_found",
+          "provider_rejected",
+          "rate_limited",
+          "upstream_unavailable",
+          "timeout"
+        ],
+        "id": "web/fetch-readable@1",
+        "input": {
+          "additionalProperties": false,
+          "properties": {
+            "baseUrl": {
+              "description": "With html: what relative links resolve against.",
+              "maxLength": 2048,
+              "type": "string"
+            },
+            "html": {
+              "description": "HTML to convert instead of fetching.",
+              "maxLength": 5000000,
+              "type": "string"
+            },
+            "maxBytes": {
+              "description": "Default 2000000.",
+              "maximum": 5000000,
+              "minimum": 1024,
+              "type": "integer"
+            },
+            "timeoutMs": {
+              "description": "For the whole fetch, redirects included. Default 10000.",
+              "maximum": 20000,
+              "minimum": 1000,
+              "type": "integer"
+            },
+            "url": {
+              "description": "An http or https URL.",
+              "maxLength": 2048,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "output": {
+          "additionalProperties": false,
+          "properties": {
+            "bytes": {
+              "description": "The bytes read.",
+              "type": "integer"
+            },
+            "contentType": {
+              "type": "string"
+            },
+            "markdown": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "truncated": {
+              "description": "The page was longer than maxBytes: the rest was not read.",
+              "type": "boolean"
+            },
+            "url": {
+              "description": "The URL after redirects.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "title",
+            "markdown",
+            "contentType",
+            "bytes",
+            "truncated"
+          ],
+          "type": "object"
+        },
+        "retryable": [
+          "rate_limited",
+          "upstream_unavailable",
+          "timeout"
+        ],
+        "reuse": {
+          "checked": [
+            "http/request@1",
+            "blokctl node search readable html markdown"
+          ],
+          "why": "http/request@1 answers the raw body; this node adds the SSRF guard at every redirect, a byte cap, and the HTML-to-Markdown extraction of the main content."
+        }
+      },
+      "dependencies": {},
+      "description": "Fetches a web page (http or https) and answers its title and main content (the article, else main, else body; scripts, navigation, footers and forms left out) as Markdown with absolute links. Refuses URLs whose host resolves to a loopback, private, link-local or cloud metadata address, at every redirect too (SSRF). At most maxBytes read (the rest cut, truncated true) and timeoutMs in all. Or give html (and baseUrl) to convert HTML you already have, with no network.",
+      "effects": [
+        "web.read"
+      ],
+      "errors": [
+        "invalid_input",
+        "forbidden",
+        "not_found",
+        "provider_rejected",
+        "rate_limited",
+        "upstream_unavailable",
+        "timeout"
+      ],
+      "files": [
+        "fetch-readable.contract.json",
+        "fetch-readable.test.json",
+        "fetch-readable.ts"
+      ],
+      "id": "web/fetch-readable@1",
+      "keywords": [
+        "article",
+        "fetch",
+        "fetch readable",
+        "html",
+        "markdown",
+        "page",
+        "readability",
+        "scrape",
+        "ssrf",
+        "url",
+        "web"
+      ],
+      "name": "web/fetch-readable",
+      "path": "nodes/web/fetch-readable",
       "version": "1.0.0"
     }
   ],

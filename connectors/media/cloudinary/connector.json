@@ -1,0 +1,20 @@
+{
+  "name": "cloudinary",
+  "version": "0.1.0",
+  "category": "media",
+  "description": "Upload images to Cloudinary with signed requests, once per step, with optional incoming transformations.",
+  "keywords": ["cloudinary", "image", "upload", "media", "cdn", "photo", "storage", "transformation", "asset"],
+  "nodes": ["cloudinary/upload@1"],
+  "connections": {
+    "cloudinary": {
+      "provider": "cloudinary",
+      "fields": {
+        "cloudName": "The product environment's cloud name (Console > Settings).",
+        "apiKey": "The API key of the environment.",
+        "apiSecret": "The API secret (secret): it signs each upload and is never sent.",
+        "apiBase": "Optional. Default https://api.cloudinary.com."
+      }
+    }
+  },
+  "dependencies": {}
+}

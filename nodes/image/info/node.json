@@ -1,0 +1,31 @@
+{
+  "connections": {},
+  "dependencies": {},
+  "description": "Reads a PNG, JPEG, WebP or GIF image's format, width, height and size from its header, with no package and no decoding, and whether it carries EXIF or text metadata. With stripMetadata it also answers the same image without that metadata (EXIF with any GPS position, XMP, PNG text chunks), its pixels untouched. Answers invalid_input for anything else.",
+  "effects": [],
+  "errors": [
+    "invalid_input"
+  ],
+  "files": [
+    "info.contract.json",
+    "info.test.json",
+    "info.ts"
+  ],
+  "id": "image/info@1",
+  "keywords": [
+    "dimensions",
+    "exif",
+    "gif",
+    "height",
+    "image",
+    "info",
+    "jpeg",
+    "metadata",
+    "png",
+    "strip",
+    "webp",
+    "width"
+  ],
+  "name": "image/info",
+  "version": "1.0.0"
+}

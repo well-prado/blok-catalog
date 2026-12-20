@@ -1,0 +1,33 @@
+{
+  "connections": {},
+  "dependencies": {
+    "sharp": "^0.33"
+  },
+  "description": "Resizes, crops and re-encodes an image (JPEG, PNG, WebP, AVIF, GIF or TIFF in; WebP, AVIF, PNG or JPEG out) with sharp. Turns it upright by its EXIF orientation and drops its metadata. Crop is taken first, then resize. Up to 5 MB in and 50 megapixels. Pure: nothing outside changes.",
+  "effects": [],
+  "errors": [
+    "invalid_input"
+  ],
+  "files": [
+    "transform.contract.json",
+    "transform.test.json",
+    "transform.ts"
+  ],
+  "id": "image/transform@1",
+  "keywords": [
+    "avif",
+    "compress",
+    "convert",
+    "crop",
+    "image",
+    "jpeg",
+    "png",
+    "resize",
+    "sharp",
+    "thumbnail",
+    "transform",
+    "webp"
+  ],
+  "name": "image/transform",
+  "version": "1.0.0"
+}

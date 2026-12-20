@@ -1,0 +1,120 @@
+{
+  "node": "image/info@1",
+  "cases": [
+    {
+      "name": "a PNG's size from IHDR",
+      "input": {
+        "contentBase64": "iVBORw0KGgoAAAANSUhEUgAAAAMAAAACCAIAAAASFvFNAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAEklEQVR4nGM4w8AAQVDqDAMDADSsBMlTWEdmAAAAAElFTkSuQmCC"
+      },
+      "expect": {
+        "output": {
+          "format": "png",
+          "mimeType": "image/png",
+          "width": 3,
+          "height": 2,
+          "bytes": 96,
+          "animated": false,
+          "hasMetadata": false
+        }
+      }
+    },
+    {
+      "name": "a data: URI is taken too",
+      "input": {
+        "contentBase64": "data:image/gif;base64,R0lGODlhAwACAIAAAExpccwAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQFAAAAACwAAAAAAwACAAACAoxfADs="
+      },
+      "expect": {
+        "output": {
+          "format": "gif",
+          "width": 3,
+          "height": 2,
+          "bytes": 62,
+          "hasMetadata": false
+        }
+      }
+    },
+    {
+      "name": "a JPEG with EXIF, stripped",
+      "input": {
+        "contentBase64": "/9j/4QDORXhpZgAASUkqAAgAAAAHABIBAwABAAAAAQAAABoBBQABAAAAYgAAABsBBQABAAAAagAAACgBAwABAAAAAgAAABMCAwABAAAAAQAAAJiCAgAFAAAAcgAAAGmHBAABAAAAeAAAAAAAAAA4YwAA6AMAADhjAADoAwAAQmxvawAABgAAkAcABAAAADAyMTABkQcABAAAAAECAwAAoAcABAAAADAxMDABoAMAAQAAAP//AAACoAQAAQAAAAMAAAADoAQAAQAAAAIAAAAAAAAA/9sAQwAQCwwODAoQDg0OEhEQExgoGhgWFhgxIyUdKDozPTw5Mzg3QEhcTkBEV0U3OFBtUVdfYmdoZz5NcXlwZHhcZWdj/9sAQwEREhIYFRgvGhovY0I4QmNjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2Nj/8AAEQgAAgADAwEiAAIRAQMRAf/EABUAAQEAAAAAAAAAAAAAAAAAAAAG/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/EABUBAQEAAAAAAAAAAAAAAAAAAAUG/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8AnQB6wf/Z",
+        "stripMetadata": true
+      },
+      "expect": {
+        "output": {
+          "format": "jpeg",
+          "mimeType": "image/jpeg",
+          "width": 3,
+          "height": 2,
+          "bytes": 477,
+          "hasMetadata": true,
+          "strippedBytes": 269,
+          "contentBase64": "/9j/2wBDABALDA4MChAODQ4SERATGCgaGBYWGDEjJR0oOjM9PDkzODdASFxOQERXRTc4UG1RV19iZ2hnPk1xeXBkeFxlZ2P/2wBDARESEhgVGC8aGi9jQjhCY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2P/wAARCAACAAMDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAb/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAABQb/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdAHrB/9k="
+        }
+      }
+    },
+    {
+      "name": "a PNG with an eXIf chunk, stripped",
+      "input": {
+        "contentBase64": "iVBORw0KGgoAAAANSUhEUgAAAAMAAAACCAIAAAASFvFNAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAxmVYSWZJSSoACAAAAAcAEgEDAAEAAAABAAAAGgEFAAEAAABiAAAAGwEFAAEAAABqAAAAKAEDAAEAAAACAAAAEwIDAAEAAAABAAAAmIICAAUAAAByAAAAaYcEAAEAAAB4AAAAAAAAADhjAADoAwAAOGMAAOgDAABCbG9rAAAGAACQBwAEAAAAMDIxMAGRBwAEAAAAAQIDAACgBwAEAAAAMDEwMAGgAwABAAAA//8AAAKgBAABAAAAAwAAAAOgBAABAAAAAgAAAAAAAADxj91UAAAAEklEQVR4nGM4w8AAQVDqDAMDADSsBMlTWEdmAAAAAElFTkSuQmCC",
+        "stripMetadata": true
+      },
+      "expect": {
+        "output": {
+          "format": "png",
+          "hasMetadata": true,
+          "strippedBytes": 96,
+          "contentBase64": "iVBORw0KGgoAAAANSUhEUgAAAAMAAAACCAIAAAASFvFNAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAEklEQVR4nGM4w8AAQVDqDAMDADSsBMlTWEdmAAAAAElFTkSuQmCC"
+        }
+      }
+    },
+    {
+      "name": "a lossy WebP with EXIF, stripped and its RIFF size fixed",
+      "input": {
+        "contentBase64": "UklGRh4BAABXRUJQVlA4WAoAAAAIAAAAAgAAAQAAVlA4ICwAAACQAQCdASoDAAIAAsBMJaACdLoAA5gA/vA4Q+K31A0U3/1aH/q0P/VofrcAAEVYSUbMAAAARXhpZgAASUkqAAgAAAAHABIBAwABAAAAAQAAABoBBQABAAAAYgAAABsBBQABAAAAagAAACgBAwABAAAAAgAAABMCAwABAAAAAQAAAJiCAgAFAAAAcgAAAGmHBAABAAAAeAAAAAAAAAA4YwAA6AMAADhjAADoAwAAQmxvawAABgAAkAcABAAAADAyMTABkQcABAAAAAECAwAAoAcABAAAADAxMDABoAMAAQAAAP//AAACoAQAAQAAAAMAAAADoAQAAQAAAAIAAAAAAAAA",
+        "stripMetadata": true
+      },
+      "expect": {
+        "output": {
+          "format": "webp",
+          "width": 3,
+          "height": 2,
+          "bytes": 294,
+          "hasMetadata": true,
+          "strippedBytes": 82
+        }
+      }
+    },
+    {
+      "name": "a lossless WebP (VP8L)",
+      "input": {
+        "contentBase64": "UklGRhwAAABXRUJQVlA4TA8AAAAvAkAAAAcQZY7+ByKi/wEA"
+      },
+      "expect": {
+        "output": {
+          "format": "webp",
+          "width": 3,
+          "height": 2,
+          "hasMetadata": false
+        }
+      }
+    },
+    {
+      "name": "not an image",
+      "input": {
+        "contentBase64": "SGVsbG8sIHdvcmxkIQ=="
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "not base64",
+      "input": {
+        "contentBase64": "%%% not base64 %%%"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

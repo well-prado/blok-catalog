@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "GoogleMapsDistance",
+  "description": "Geocodes a delivery address and answers the driving distance and time from the store to it, for the signed-in caller. Ejected as workflows/v1/google-maps-distance/google-maps-distance.json; set the store's coordinates to yours.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/geo/delivery-distance",
+      "status": 200,
+      "auth": { "mode": "required" },
+      "rateLimit": { "limit": 30, "per": "1m", "by": "subject" },
+      "errors": {
+        "invalid_input": 400,
+        "not_found": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "quota_exceeded": 503,
+        "rate_limited": 429,
+        "upstream_unavailable": 502,
+        "timeout": 504
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "place",
+      "node": "google-maps/geocode@1",
+      "inputs": { "address": "${request.body.address}", "region": "br", "language": "pt-BR" },
+      "connect": { "googleMaps": "googleMaps" }
+    },
+    {
+      "name": "route",
+      "node": "google-maps/distance@1",
+      "inputs": {
+        "origins": [{ "lat": -23.5613, "lng": -46.6565 }],
+        "destinations": [{ "lat": "${place.lat}", "lng": "${place.lng}" }],
+        "travelMode": "DRIVE"
+      },
+      "connect": { "googleMaps": "googleMaps" }
+    }
+  ]
+}
