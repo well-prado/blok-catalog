@@ -434,6 +434,54 @@ Creates or updates the contact with this email (POST /crm/v3/objects/contacts/ba
 - Add: `blokctl node add hubspot/upsert-contact@1`
 - Version: 0.2.0 (connector hubspot)
 
+## brasilapi/banks@1
+
+Lists the banks and payment institutions in Brazil's payment system on BrasilAPI (GET /api/banks/v1): each one's COMPE code (null for an institution without one), ISPB, short and full name. Public API, no key: the optional brasilapi connection only sets apiBase.
+
+- Input: none
+- Output: `banks` array (required)
+- Errors: `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `brasilapi`
+- Add: `blokctl node add brasilapi/banks@1`
+- Version: 0.1.0 (connector brasilapi)
+
+## brasilapi/cep@1
+
+Looks up a Brazilian postal code (CEP) on BrasilAPI (GET /api/cep/v2/{cep}): street, neighborhood, city, state and, when BrasilAPI has them, the coordinates. The CEP is checked locally (8 digits, a hyphen allowed) before any request. Public API, no key: the optional brasilapi connection only sets apiBase.
+
+- Input: `cep` string (required)
+- Output: `cep` string (required), `city` string (required), `location` ["object","null"] (required), `neighborhood` ["string","null"] (required), `service` ["string","null"] (required), `state` string (required), `street` ["string","null"] (required)
+- Errors: `invalid_input`, `not_found`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `brasilapi`
+- Add: `blokctl node add brasilapi/cep@1`
+- Version: 0.1.0 (connector brasilapi)
+
+## brasilapi/cnpj@1
+
+Looks up a Brazilian company by CNPJ on BrasilAPI (GET /api/cnpj/v1/{cnpj}, Receita Federal data): legal and trade name, registration status, opening date, legal nature, main and secondary CNAE activities, address and a summary of its partners (name, role, since when). The CNPJ is checked locally first (14 characters with valid check digits; punctuation and the alphanumeric CNPJ of July 2026 accepted). Public API, no key: the optional brasilapi connection only sets apiBase.
+
+- Input: `cnpj` string (required)
+- Output: `address` object (required), `cnpj` string (required), `legalName` string (required), `legalNature` ["string","null"] (required), `mainActivity` ["object","null"] (required), `openedAt` ["string","null"] (required), `partners` array (required), `secondaryActivities` array (required), `shareCapital` ["number","null"] (required), `size` ["string","null"] (required), `status` ["string","null"] (required), `statusDate` ["string","null"] (required), `tradeName` ["string","null"] (required)
+- Errors: `invalid_input`, `not_found`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `brasilapi`
+- Add: `blokctl node add brasilapi/cnpj@1`
+- Version: 0.1.0 (connector brasilapi)
+
+## brasilapi/holidays@1
+
+Lists Brazil's national holidays of a year on BrasilAPI (GET /api/feriados/v1/{year}), Carnival and Easter-based ones included: date, name and type. The year is checked locally (1900 to 2199, what BrasilAPI covers). Public API, no key: the optional brasilapi connection only sets apiBase.
+
+- Input: `year` integer (required)
+- Output: `holidays` array (required), `year` integer (required)
+- Errors: `invalid_input`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `brasilapi`
+- Add: `blokctl node add brasilapi/holidays@1`
+- Version: 0.1.0 (connector brasilapi)
+
 ## firebase/fcm-send@1
 
 Sends a push notification through Firebase Cloud Messaging (HTTP v1 messages:send) to one device token, a topic, or a list of tokens (one request each). FCM takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent. With token, a token FCM no longer knows fails with not_found (UNREGISTERED): delete it; with tokens, each token FCM refuses is in failed with its reason, and any other failure stops the batch. The project and OAuth access token come from the firebase connection (fields projectId, accessToken; optional apiBase).
@@ -589,6 +637,18 @@ Inserts rows into a Supabase table or updates the ones whose conflict columns ma
 - Connections: `supabase`
 - Add: `blokctl node add supabase/upsert@1`
 - Version: 0.2.0 (connector supabase)
+
+## viacep/lookup@1
+
+Looks up a Brazilian postal code (CEP) on ViaCEP (GET /ws/{cep}/json/): street, complement, neighborhood, city, state and the city's IBGE code, DDD and region. The CEP is checked locally (8 digits, a hyphen allowed) before any request; ViaCEP's {"erro": true} answer is not_found. Public API, no key: the optional viacep connection only sets apiBase.
+
+- Input: `cep` string (required)
+- Output: `cep` string (required), `city` string (required), `complement` ["string","null"] (required), `ddd` ["string","null"] (required), `ibgeCode` ["string","null"] (required), `neighborhood` ["string","null"] (required), `region` ["string","null"] (required), `state` string (required), `stateName` ["string","null"] (required), `street` ["string","null"] (required)
+- Errors: `invalid_input`, `not_found`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `viacep`
+- Add: `blokctl node add viacep/lookup@1`
+- Version: 0.1.0 (connector viacep)
 
 ## github/add-comment@1
 

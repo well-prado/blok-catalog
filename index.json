@@ -3255,6 +3255,512 @@
     {
       "category": "data",
       "connections": {
+        "brasilapi": {
+          "fields": {
+            "apiBase": "Optional. A BrasilAPI mirror or the fake; default https://brasilapi.com.br. The whole connection is optional: without it the nodes call the public API."
+          },
+          "provider": "brasilapi"
+        }
+      },
+      "dependencies": {},
+      "description": "Brazilian public data from BrasilAPI: postal codes (CEP) with coordinates, companies by CNPJ, the bank list and national holidays. No key needed.",
+      "keywords": [
+        "brasilapi",
+        "brazil",
+        "brasil",
+        "cep",
+        "cnpj",
+        "address",
+        "zipcode",
+        "company",
+        "receita",
+        "banks",
+        "bancos",
+        "ispb",
+        "holidays",
+        "feriados"
+      ],
+      "name": "brasilapi",
+      "nodes": [
+        {
+          "connections": {
+            "brasilapi": {
+              "provider": "brasilapi"
+            }
+          },
+          "description": "Lists the banks and payment institutions in Brazil's payment system on BrasilAPI (GET /api/banks/v1): each one's COMPE code (null for an institution without one), ISPB, short and full name. Public API, no key: the optional brasilapi connection only sets apiBase.",
+          "effects": [],
+          "errors": [
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "brasilapi/banks@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "banks": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "description": "COMPE code (1 is Banco do Brasil); null when the institution has none.",
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "fullName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "ispb": {
+                      "description": "8 digits.",
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "ispb",
+                    "name",
+                    "fullName"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "banks"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "brasilapi": {
+              "provider": "brasilapi"
+            }
+          },
+          "description": "Looks up a Brazilian postal code (CEP) on BrasilAPI (GET /api/cep/v2/{cep}): street, neighborhood, city, state and, when BrasilAPI has them, the coordinates. The CEP is checked locally (8 digits, a hyphen allowed) before any request. Public API, no key: the optional brasilapi connection only sets apiBase.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "brasilapi/cep@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "cep": {
+                "description": "8 digits, with or without the hyphen: 01001000 or 01001-000.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "cep"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "cep": {
+                "description": "8 digits, no hyphen.",
+                "type": "string"
+              },
+              "city": {
+                "type": "string"
+              },
+              "location": {
+                "additionalProperties": false,
+                "description": "null when BrasilAPI has no coordinates for the CEP.",
+                "properties": {
+                  "latitude": {
+                    "type": "number"
+                  },
+                  "longitude": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "latitude",
+                  "longitude"
+                ],
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "neighborhood": {
+                "description": "null for a CEP that covers a whole city.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "service": {
+                "description": "The source BrasilAPI answered from (correios, viacep, widenet, ...).",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "state": {
+                "description": "UF, two letters.",
+                "type": "string"
+              },
+              "street": {
+                "description": "null for a CEP that covers a whole city.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "cep",
+              "state",
+              "city",
+              "neighborhood",
+              "street",
+              "service",
+              "location"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "brasilapi": {
+              "provider": "brasilapi"
+            }
+          },
+          "description": "Looks up a Brazilian company by CNPJ on BrasilAPI (GET /api/cnpj/v1/{cnpj}, Receita Federal data): legal and trade name, registration status, opening date, legal nature, main and secondary CNAE activities, address and a summary of its partners (name, role, since when). The CNPJ is checked locally first (14 characters with valid check digits; punctuation and the alphanumeric CNPJ of July 2026 accepted). Public API, no key: the optional brasilapi connection only sets apiBase.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "brasilapi/cnpj@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "cnpj": {
+                "description": "14 characters, with or without punctuation: 19131243000197 or 19.131.243/0001-97.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "cnpj"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "address": {
+                "additionalProperties": false,
+                "properties": {
+                  "cep": {
+                    "description": "8 digits.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "city": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "complement": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "ibgeCode": {
+                    "description": "The city's IBGE code.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "neighborhood": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "number": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "state": {
+                    "description": "UF, two letters.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "street": {
+                    "description": "Street type and name: RUA DOUTOR LUIZ DE FREITAS MELRO.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "street",
+                  "number",
+                  "complement",
+                  "neighborhood",
+                  "city",
+                  "state",
+                  "cep",
+                  "ibgeCode"
+                ],
+                "type": "object"
+              },
+              "cnpj": {
+                "description": "14 characters, no punctuation.",
+                "type": "string"
+              },
+              "legalName": {
+                "description": "Razão social.",
+                "type": "string"
+              },
+              "legalNature": {
+                "description": "Natureza jurídica, as Receita names it.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "mainActivity": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "description": "CNAE, 7 digits.",
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "description"
+                ],
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "openedAt": {
+                "description": "Data de início de atividade, YYYY-MM-DD.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "partners": {
+                "description": "Quadro de sócios e administradores, summarized (no document numbers).",
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "role": {
+                      "description": "Qualificação: Sócio-Administrador, Diretor, ...",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "since": {
+                      "description": "Data de entrada na sociedade, YYYY-MM-DD.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "role",
+                    "since"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "secondaryActivities": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "description"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "shareCapital": {
+                "description": "Capital social, in BRL.",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "size": {
+                "description": "Porte, as Receita names it (MICRO EMPRESA, EMPRESA DE PEQUENO PORTE, DEMAIS).",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "status": {
+                "description": "Situação cadastral: ATIVA, BAIXADA, INAPTA, SUSPENSA or NULA.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "statusDate": {
+                "description": "YYYY-MM-DD.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "tradeName": {
+                "description": "Nome fantasia; null when the company has none.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "cnpj",
+              "legalName",
+              "tradeName",
+              "status",
+              "statusDate",
+              "openedAt",
+              "legalNature",
+              "size",
+              "shareCapital",
+              "mainActivity",
+              "secondaryActivities",
+              "address",
+              "partners"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "brasilapi": {
+              "provider": "brasilapi"
+            }
+          },
+          "description": "Lists Brazil's national holidays of a year on BrasilAPI (GET /api/feriados/v1/{year}), Carnival and Easter-based ones included: date, name and type. The year is checked locally (1900 to 2199, what BrasilAPI covers). Public API, no key: the optional brasilapi connection only sets apiBase.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "brasilapi/holidays@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "year": {
+                "maximum": 2199,
+                "minimum": 1900,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "year"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "holidays": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "date": {
+                      "description": "YYYY-MM-DD.",
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "description": "national, as BrasilAPI says it.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "date",
+                    "name",
+                    "type"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "year": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "year",
+              "holidays"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/data/brasilapi",
+      "version": "0.1.0"
+    },
+    {
+      "category": "data",
+      "connections": {
         "firebase": {
           "fields": {
             "accessToken": "An OAuth 2 access token (secret) with the datastore and firebase.messaging scopes. The app mints and refreshes it (it lasts about an hour); this connector does not.",
@@ -4326,6 +4832,141 @@
       ],
       "path": "connectors/data/supabase",
       "version": "0.2.0"
+    },
+    {
+      "category": "data",
+      "connections": {
+        "viacep": {
+          "fields": {
+            "apiBase": "Optional. A ViaCEP mirror or the fake; default https://viacep.com.br. The whole connection is optional: without it the node calls the public API."
+          },
+          "provider": "viacep"
+        }
+      },
+      "dependencies": {},
+      "description": "Brazilian postal code (CEP) lookup on ViaCEP: street, neighborhood, city, state, IBGE code and DDD. No key needed.",
+      "keywords": [
+        "viacep",
+        "cep",
+        "brazil",
+        "brasil",
+        "address",
+        "endereco",
+        "zipcode",
+        "postal",
+        "ibge"
+      ],
+      "name": "viacep",
+      "nodes": [
+        {
+          "connections": {
+            "viacep": {
+              "provider": "viacep"
+            }
+          },
+          "description": "Looks up a Brazilian postal code (CEP) on ViaCEP (GET /ws/{cep}/json/): street, complement, neighborhood, city, state and the city's IBGE code, DDD and region. The CEP is checked locally (8 digits, a hyphen allowed) before any request; ViaCEP's {\"erro\": true} answer is not_found. Public API, no key: the optional viacep connection only sets apiBase.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "viacep/lookup@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "cep": {
+                "description": "8 digits, with or without the hyphen: 01001000 or 01001-000.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "cep"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "cep": {
+                "description": "8 digits, no hyphen.",
+                "type": "string"
+              },
+              "city": {
+                "description": "Localidade.",
+                "type": "string"
+              },
+              "complement": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "ddd": {
+                "description": "The area code.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "ibgeCode": {
+                "description": "The city's IBGE code.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "neighborhood": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "region": {
+                "description": "Norte, Nordeste, Centro-Oeste, Sudeste or Sul, when ViaCEP gives it.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "state": {
+                "description": "UF, two letters.",
+                "type": "string"
+              },
+              "stateName": {
+                "description": "The state's full name, when ViaCEP gives it.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "street": {
+                "description": "Logradouro; null for a CEP that covers a whole city.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "cep",
+              "street",
+              "complement",
+              "neighborhood",
+              "city",
+              "state",
+              "stateName",
+              "region",
+              "ibgeCode",
+              "ddd"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/data/viacep",
+      "version": "0.1.0"
     },
     {
       "category": "dev",
