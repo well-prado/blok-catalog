@@ -1,0 +1,106 @@
+{
+  "id": "mercadopago/verify-webhook@1",
+  "implements": "payment/verify-webhook@1",
+  "description": "Checks a Mercado Pago webhook: the x-signature header (ts=...,v1=...) must be the HMAC-SHA256, with the mercadopago connection's webhookSecret, of the manifest `id:<data.id>;request-id:<x-request-id>;ts:<ts>;` (a part left out when its value is absent), compared in constant time. data.id comes from the query string (data.id) or else from the body. maxAgeSeconds, when given, refuses an older ts. Answers the parsed event; changes nothing.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "headers": {
+        "type": "object",
+        "description": "The request headers (any case); x-signature and x-request-id are read."
+      },
+      "rawBody": {
+        "type": [
+          "string",
+          "object"
+        ],
+        "description": "The request body: the raw text, or the parsed JSON object (Mercado Pago's signature does not cover the body; it is read for data.id, type and action)."
+      },
+      "query": {
+        "type": "object",
+        "additionalProperties": {
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "description": "The request's query values, e.g. {\"data.id\": \"123\", \"type\": \"payment\"}."
+      },
+      "maxAgeSeconds": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Refuse a signature whose ts is older than this (or this far in the future)."
+      }
+    },
+    "required": [
+      "headers",
+      "rawBody"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "valid": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "event": {
+        "description": "The parsed body (null when it is not JSON)."
+      },
+      "dataId": {
+        "type": "string",
+        "description": "The id the notification names (data.id), \"\" when it names none."
+      },
+      "type": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "payment, merchant_order, ..."
+      },
+      "action": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "payment.created, payment.updated, ..."
+      },
+      "requestId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "ts": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "valid",
+      "event",
+      "dataId",
+      "type",
+      "action",
+      "requestId",
+      "ts"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_signature"
+  ],
+  "effects": [],
+  "connections": {
+    "mercadopago": {
+      "provider": "mercadopago"
+    }
+  },
+  "uses": {
+    "modules": [
+      "mercadopago/lib@1"
+    ]
+  }
+}

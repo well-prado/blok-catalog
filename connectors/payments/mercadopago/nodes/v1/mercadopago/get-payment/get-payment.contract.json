@@ -1,0 +1,169 @@
+{
+  "id": "mercadopago/get-payment@1",
+  "implements": "payment/get@1",
+  "description": "Reads a Mercado Pago payment (GET /v1/payments/{id}): its status as Mercado Pago says it, status_detail, amounts in cents, and the Pix or boleto data. Changes nothing.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[0-9]+$",
+        "description": "The payment id."
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "The Mercado Pago payment id."
+      },
+      "status": {
+        "type": "string",
+        "description": "Mercado Pago's own status: pending, approved, authorized, in_process, in_mediation, rejected, cancelled, refunded, charged_back."
+      },
+      "provider": {
+        "type": "string",
+        "enum": [
+          "mercadopago"
+        ]
+      },
+      "providerStatusDetail": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Mercado Pago's status_detail, e.g. accredited, pending_waiting_transfer, cc_rejected_insufficient_amount."
+      },
+      "amountCents": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "refundedCents": {
+        "type": "integer"
+      },
+      "paymentMethodId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "paymentTypeId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "externalReference": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "dateCreated": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "dateApproved": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "pix": {
+        "type": "object",
+        "properties": {
+          "copyPaste": {
+            "type": "string",
+            "description": "The Pix copia e cola code (point_of_interaction.transaction_data.qr_code)."
+          },
+          "qrCode": {
+            "type": "string",
+            "description": "The QR code as a base64 PNG (qr_code_base64)."
+          },
+          "expiresAt": {
+            "type": "string",
+            "description": "date_of_expiration."
+          }
+        },
+        "required": [
+          "copyPaste"
+        ],
+        "additionalProperties": false
+      },
+      "boleto": {
+        "type": "object",
+        "properties": {
+          "line": {
+            "type": "string",
+            "description": "The linha digitável (transaction_details.digitable_line, else barcode.content)."
+          },
+          "url": {
+            "type": "string",
+            "description": "The boleto page (transaction_details.external_resource_url)."
+          },
+          "barcode": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "checkoutUrl": {
+        "type": "string",
+        "description": "Mercado Pago's page for the payer (the Pix ticket_url)."
+      }
+    },
+    "required": [
+      "id",
+      "status",
+      "provider",
+      "providerStatusDetail",
+      "amountCents",
+      "refundedCents",
+      "paymentMethodId",
+      "paymentTypeId",
+      "externalReference",
+      "dateCreated",
+      "dateApproved"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [],
+  "connections": {
+    "mercadopago": {
+      "provider": "mercadopago"
+    }
+  },
+  "uses": {
+    "modules": [
+      "mercadopago/lib@1"
+    ]
+  }
+}
