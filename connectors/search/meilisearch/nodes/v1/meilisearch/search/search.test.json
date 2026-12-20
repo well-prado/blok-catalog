@@ -1,0 +1,22 @@
+{
+  "node": "meilisearch/search@1",
+  "connections": { "meilisearch": { "apiKey": "fake-meili-key", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    {
+      "name": "a cursor no search answered is invalid_input",
+      "input": { "index": "products", "q": "shoes", "cursor": "abc" },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "no apiBase in the connection is unauthorized",
+      "input": { "index": "products", "q": "shoes" },
+      "connections": { "meilisearch": { "apiKey": "fake-meili-key" } },
+      "expect": { "error": "unauthorized" }
+    },
+    {
+      "name": "nothing listening is upstream_unavailable",
+      "input": { "index": "products", "q": "shoes" },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

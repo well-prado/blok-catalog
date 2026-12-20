@@ -1,0 +1,17 @@
+{
+  "node": "paypal/capture-order@1",
+  "connections": { "paypal": { "clientId": "fake-client-id", "clientSecret": "fake-client-secret", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    {
+      "name": "no clientId or clientSecret in the connection",
+      "input": { "orderId": "5O190127TN364715T" },
+      "connections": { "paypal": { "apiBase": "http://127.0.0.1:1" } },
+      "expect": { "error": "unauthorized" }
+    },
+    {
+      "name": "nothing listening at apiBase",
+      "input": { "orderId": "5O190127TN364715T" },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

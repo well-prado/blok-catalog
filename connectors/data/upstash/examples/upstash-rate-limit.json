@@ -1,0 +1,36 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "UpstashRateLimit",
+  "description": "Counts the signed-in caller's requests in a one-minute window kept in Upstash and answers the count. Ejected as workflows/v1/upstash-rate-limit/upstash-rate-limit.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/usage/hit",
+      "status": 200,
+      "auth": { "mode": "required" },
+      "rateLimit": { "limit": 120, "per": "1m", "by": "subject" },
+      "errors": {
+        "invalid_input": 400,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "quota_exceeded": 503,
+        "rate_limited": 429,
+        "upstream_unavailable": 503,
+        "timeout": 504
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "count",
+      "node": "upstash/incr@1",
+      "inputs": {
+        "key": "hits:${auth.subject}",
+        "ttlSeconds": 60
+      },
+      "connect": { "upstash": "upstash" }
+    }
+  ],
+  "result": { "hits": "${count.value}" }
+}

@@ -1,0 +1,125 @@
+{
+  "id": "paypal/create-order@1",
+  "description": "Creates a PayPal checkout order (Orders v2, POST /v2/checkout/orders) with intent CAPTURE: amountCents in the currency's minor units becomes PayPal's decimal string exactly (JPY whole yen; HUF and TWD must be whole units, PayPal takes no decimals there). Answers the order id, its status and the link the buyer opens to approve it; nothing is charged until paypal/capture-order@1. The OAuth2 token comes from the paypal connection (clientId, clientSecret; optional sandbox, apiBase) and is cached per connection. ctx.stepKey goes as PayPal-Request-Id, so a retried or replayed step answers the same order.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "amountCents": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 99999999999,
+        "description": "Minor units of the currency (ISO 4217): 4990 with USD is 49.90; JPY counts whole yen."
+      },
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Za-z]{3}$",
+        "description": "ISO 4217, e.g. USD, EUR, BRL."
+      },
+      "description": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 127
+      },
+      "referenceId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256,
+        "description": "purchase_units[0].reference_id."
+      },
+      "customId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 127,
+        "description": "Your own id (an order id); comes back in webhooks."
+      },
+      "invoiceId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 127,
+        "description": "Must be unique per PayPal account."
+      },
+      "returnUrl": {
+        "type": "string",
+        "format": "uri",
+        "description": "Where PayPal sends the buyer after approving. With it (or cancelUrl) the order uses payment_source.paypal.experience_context."
+      },
+      "cancelUrl": {
+        "type": "string",
+        "format": "uri"
+      },
+      "brandName": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 127
+      }
+    },
+    "required": [
+      "amountCents",
+      "currency"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "The PayPal order id."
+      },
+      "status": {
+        "type": "string",
+        "description": "CREATED, or PAYER_ACTION_REQUIRED with returnUrl/cancelUrl."
+      },
+      "approveUrl": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The approve (or payer-action) link: send the buyer there."
+      },
+      "amountCents": {
+        "type": "integer"
+      },
+      "currency": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "status",
+      "approveUrl",
+      "amountCents",
+      "currency"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "paypal.order"
+  ],
+  "connections": {
+    "paypal": {
+      "provider": "paypal"
+    }
+  },
+  "uses": {
+    "modules": [
+      "paypal/lib@1"
+    ]
+  }
+}

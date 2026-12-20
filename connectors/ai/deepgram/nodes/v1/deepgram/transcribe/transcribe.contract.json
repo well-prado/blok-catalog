@@ -1,0 +1,46 @@
+{
+  "id": "deepgram/transcribe@1",
+  "implements": "audio/transcribe@1",
+  "description": "Transcribes recorded audio to text with Deepgram's pre-recorded API (POST /v1/listen): a WhatsApp voice note, a call, a meeting. Give the audio either as contentBase64 (at most 5 MB, with its contentType, e.g. audio/ogg) or as a public https url Deepgram fetches itself; audioBase64 is the audio/transcribe@1 name of contentBase64. Answers the transcript, its segments (one per utterance, with the speaker when diarize is on) and the audio's duration. The key comes from the deepgram connection (apiKey; optional apiBase). Sends no message and changes nothing: a retry only costs another paid transcription.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "contentBase64": { "type": "string", "minLength": 1, "maxLength": 6990508, "description": "The audio bytes in base64, at most 5 MB decoded." },
+      "audioBase64": { "type": "string", "minLength": 1, "maxLength": 6990508, "description": "audio/transcribe@1's name for contentBase64; give one of the two." },
+      "contentType": { "type": "string", "pattern": "^(audio|video)/[A-Za-z0-9.+-]+(;.*)?$", "description": "The audio's media type, e.g. audio/ogg (WhatsApp voice notes), audio/mpeg, audio/wav. Default audio/*: Deepgram detects it." },
+      "url": { "type": "string", "pattern": "^https?://", "maxLength": 2048, "description": "A public URL of the audio, instead of contentBase64." },
+      "model": { "type": "string", "minLength": 1, "maxLength": 64, "default": "nova-3", "description": "Deepgram model, e.g. nova-3, nova-2, whisper-large." },
+      "language": { "type": "string", "minLength": 2, "maxLength": 16, "description": "BCP-47 code (pt-BR, en, es, multi). Absent: the model's default (en for nova-3)." },
+      "diarize": { "type": "boolean", "default": false, "description": "Tell speakers apart: each segment carries its speaker number." },
+      "smartFormat": { "type": "boolean", "default": true, "description": "Punctuation, numerals, dates and currency written as text." }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "text": { "type": "string", "description": "The whole transcript (empty when nothing was said)." },
+      "segments": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "start": { "type": "number" },
+            "end": { "type": "number" },
+            "text": { "type": "string" },
+            "speaker": { "type": "integer" }
+          },
+          "required": ["start", "end", "text"],
+          "additionalProperties": false
+        }
+      },
+      "durationSeconds": { "type": "number" }
+    },
+    "required": ["text", "durationSeconds"],
+    "additionalProperties": false
+  },
+  "errors": ["invalid_input", "unauthorized", "forbidden", "not_found", "quota_exceeded", "rate_limited", "upstream_unavailable", "timeout"],
+  "retryable": ["rate_limited", "upstream_unavailable", "timeout"],
+  "effects": ["deepgram.transcribe"],
+  "connections": { "deepgram": { "provider": "deepgram" } }
+}

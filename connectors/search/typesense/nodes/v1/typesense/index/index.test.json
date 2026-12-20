@@ -1,0 +1,17 @@
+{
+  "node": "typesense/index@1",
+  "connections": { "typesense": { "apiKey": "fake-typesense-key", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    {
+      "name": "no apiKey in the connection is unauthorized",
+      "input": { "index": "products", "documents": [{ "id": "1", "title": "Red shoes" }] },
+      "connections": { "typesense": { "apiBase": "http://127.0.0.1:1" } },
+      "expect": { "error": "unauthorized" }
+    },
+    {
+      "name": "nothing listening is upstream_unavailable",
+      "input": { "index": "products", "documents": [{ "id": "1", "title": "Red shoes" }] },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

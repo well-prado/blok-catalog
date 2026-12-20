@@ -1,0 +1,32 @@
+{
+  "id": "sns/send-sms@1",
+  "implements": "sms/send@1",
+  "description": "Sends an SMS through Amazon SNS (Query API Action=Publish with PhoneNumber, POST https://sns.<region>.amazonaws.com/), signed with AWS Signature Version 4 written by hand (no SDK). Credentials and region come from the sns connection (accessKeyId, secretAccessKey, optional sessionToken, region; optional apiBase). sender, smsType and originationNumber go as the AWS.SNS.SMS.SenderID, AWS.SNS.SMS.SMSType and AWS.MM.SMS.OriginationNumber message attributes. sent means SNS accepted it (its MessageId); delivery shows in SNS's delivery status logs. SNS takes no idempotency key for an SMS: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent, with the step key as id.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "to": { "type": "string", "pattern": "^\\+[1-9][0-9]{6,14}$", "description": "The recipient in E.164, e.g. +5511999990000." },
+      "text": { "type": "string", "minLength": 1, "maxLength": 1600 },
+      "sender": { "type": "string", "pattern": "^(?=.*[A-Za-z])[A-Za-z0-9-]{1,11}$", "description": "An alphanumeric sender id (1 to 11 characters, at least one letter), where the destination country supports one." },
+      "smsType": { "type": "string", "enum": ["Transactional", "Promotional"], "description": "Transactional is delivered first; default is the account's setting." },
+      "originationNumber": { "type": "string", "pattern": "^\\+[1-9][0-9]{6,14}$", "description": "A number of the account to send from, in E.164." }
+    },
+    "required": ["to", "text"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": { "type": "string", "enum": ["sent", "maybe_sent"] },
+      "provider": { "type": "string", "enum": ["sns"] },
+      "to": { "type": "string" },
+      "id": { "type": "string", "description": "SNS's MessageId when sent; on maybe_sent the step key (a fresh uuid outside a run), since SNS gave none." }
+    },
+    "required": ["status", "provider", "to", "id"],
+    "additionalProperties": false
+  },
+  "errors": ["invalid_input", "unauthorized", "forbidden", "not_found", "provider_rejected", "rate_limited", "upstream_unavailable", "timeout"],
+  "retryable": ["rate_limited", "upstream_unavailable"],
+  "effects": ["sns.send"],
+  "connections": { "sns": { "provider": "aws" } }
+}

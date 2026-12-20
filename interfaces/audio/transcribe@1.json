@@ -1,0 +1,68 @@
+{
+  "$comment": "A family interface: a provider node says \"implements\": \"audio/transcribe@1\" in its contract (STANDARD.md).",
+  "id": "audio/transcribe@1",
+  "description": "Turns speech into text. The audio comes as contentBase64 (5 MB at most) or a public url.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "contentBase64": {
+        "type": "string"
+      },
+      "contentType": {
+        "type": "string"
+      },
+      "url": {
+        "type": "string"
+      },
+      "language": {
+        "type": "string"
+      }
+    },
+    "required": [],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string"
+      },
+      "segments": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "start": {
+              "type": "number"
+            },
+            "end": {
+              "type": "number"
+            },
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "start",
+            "end",
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "text"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout",
+    "quota_exceeded"
+  ]
+}

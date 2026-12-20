@@ -1,0 +1,87 @@
+{
+  "id": "algolia/index@1",
+  "implements": "search/index@1",
+  "description": "Saves records in an Algolia index with one batch of updateObject (POST /1/indexes/{index}/batch): each document replaces the record with its objectID, or adds it; a missing index is created. A document without objectID takes it from idField (default id). Algolia indexes asynchronously: the node answers the task id. Saving the same records again is safe. The app id and key come from the algolia connection (fields appId and apiKey; apiBase optional).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "index": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The index name."
+      },
+      "documents": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 1000,
+        "items": {
+          "type": "object",
+          "description": "A record: any JSON object with objectID or the idField."
+        }
+      },
+      "idField": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The field to take objectID from when a document has none; default id."
+      }
+    },
+    "required": [
+      "index",
+      "documents"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "enqueued"
+        ]
+      },
+      "taskId": {
+        "type": "string",
+        "description": "The Algolia task id; GET /1/indexes/{index}/task/{taskId} tells when it is published."
+      },
+      "count": {
+        "type": "integer",
+        "description": "How many records were sent."
+      }
+    },
+    "required": [
+      "status",
+      "taskId",
+      "count"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "quota_exceeded",
+    "not_found",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "algolia.write"
+  ],
+  "connections": {
+    "algolia": {
+      "provider": "algolia"
+    }
+  },
+  "uses": {
+    "modules": [
+      "algolia/lib@1"
+    ]
+  }
+}

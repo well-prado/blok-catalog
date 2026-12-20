@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "TiktokConversion",
+  "description": "Reports a sale of the signed-in caller to TikTok from the server (Events API 2.0). Ejected as workflows/v1/tiktok-conversion/tiktok-conversion.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/conversions/tiktok",
+      "status": 202,
+      "auth": { "mode": "required" },
+      "rateLimit": { "limit": 60, "per": "1m", "by": "subject" },
+      "errors": {
+        "invalid_input": 400,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "rate_limited": 429,
+        "upstream_unavailable": 503,
+        "timeout": 504
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "tiktok",
+      "node": "tiktok/send-event@1",
+      "inputs": {
+        "event": "purchase",
+        "eventId": "${request.body.orderId}",
+        "valueCents": "${request.body.valueCents}",
+        "currency": "${request.body.currency}",
+        "eventSourceUrl": "${request.body.pageUrl}",
+        "user": {
+          "email": "${request.body.email}",
+          "ip": "${request.ip}",
+          "userAgent": "${request.headers.user-agent}",
+          "externalId": "${auth.subject}"
+        },
+        "click": { "ttclid": "${request.body.ttclid}" }
+      },
+      "connect": { "tiktok": "tiktok" }
+    }
+  ],
+  "result": { "accepted": "${tiktok.accepted}", "provider": "${tiktok.provider}" }
+}

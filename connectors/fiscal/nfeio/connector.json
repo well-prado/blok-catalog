@@ -1,0 +1,20 @@
+{
+  "name": "nfeio",
+  "version": "0.1.0",
+  "category": "fiscal",
+  "description": "Issue Brazilian service invoices (NFS-e) with NFE.io (API v1): issue with an externalId a replayed step reads back instead of sending twice, read, cancel, and the X-Hub-Signature webhook check, behind the shared fiscal/issue, fiscal/get and fiscal/cancel interfaces.",
+  "keywords": ["nfeio", "nfe.io", "nfse", "nota fiscal", "nota-fiscal", "invoice", "fiscal", "service invoice", "webhook", "brazil", "imposto"],
+  "nodes": ["nfeio/cancel@1", "nfeio/get@1", "nfeio/issue-nfse@1", "nfeio/verify-webhook@1"],
+  "connections": {
+    "nfeio": {
+      "provider": "nfeio",
+      "fields": {
+        "apiKey": "The NFE.io API key (secret). Sent as the Authorization header.",
+        "companyId": "The id of the issuing company registered at NFE.io.",
+        "webhookSecret": "Optional. The secret set on the NFE.io webhook (secret, 32 to 64 characters). Only verify-webhook reads it.",
+        "apiBase": "Optional. Default https://api.nfe.io/v1 (the tests point it at the fake)."
+      }
+    }
+  },
+  "dependencies": {}
+}

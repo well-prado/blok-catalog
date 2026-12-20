@@ -1,0 +1,52 @@
+{
+  "$comment": "A family interface: a provider node says \"implements\": \"search/index@1\" in its contract (STANDARD.md).",
+  "id": "search/index@1",
+  "description": "Adds or replaces documents in a search index (by their primary key).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "index": {
+        "type": "string"
+      },
+      "documents": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      }
+    },
+    "required": [
+      "index",
+      "documents"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string"
+      },
+      "count": {
+        "type": "integer"
+      },
+      "taskId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status",
+      "count"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout",
+    "not_found"
+  ]
+}

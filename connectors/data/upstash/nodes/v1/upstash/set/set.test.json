@@ -1,0 +1,22 @@
+{
+  "node": "upstash/set@1",
+  "connections": { "upstash": { "url": "http://127.0.0.1:1", "token": "fake-upstash-token" } },
+  "cases": [
+    {
+      "name": "an empty key is invalid_input",
+      "input": { "key": "", "value": "hi" },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "no token in the connection is unauthorized",
+      "input": { "key": "greeting", "value": "hi", "ttlSeconds": 60 },
+      "connections": { "upstash": { "url": "http://127.0.0.1:1" } },
+      "expect": { "error": "unauthorized" }
+    },
+    {
+      "name": "nothing listening is upstream_unavailable",
+      "input": { "key": "greeting", "value": "hi", "ttlSeconds": 60 },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

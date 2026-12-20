@@ -1,0 +1,175 @@
+{
+  "id": "pagarme/verify-webhook@1",
+  "implements": "payment/verify-webhook@1",
+  "description": "Verifies a Pagar.me v5 webhook, which carries no signature: headers.authorization must hold the Basic auth user and password set on the webhook (webhookUser/webhookPassword on the connection, constant-time compare; a mismatch is invalid_signature), and with confirm (default true) the charge or order the event names is read again from Pagar.me and answered from that read, never from rawBody. With confirm false the credentials are required and the body is answered as is (confirmed false). Changes nothing.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "headers": {
+        "type": "object",
+        "description": "The request's headers (${request.headers}); only authorization is read, in any case."
+      },
+      "rawBody": {
+        "type": [
+          "string",
+          "object"
+        ],
+        "maxLength": 1048576,
+        "description": "The body Pagar.me posted: its JSON text, or the parsed object (${request.body}). Nothing in it is trusted: no signature covers it."
+      },
+      "confirm": {
+        "type": "boolean",
+        "description": "Read the charge or order again from Pagar.me; true when absent."
+      }
+    },
+    "required": [
+      "headers",
+      "rawBody"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "valid": {
+        "type": "boolean",
+        "enum": [
+          true
+        ],
+        "description": "Always true: a webhook that fails verification is an error (invalid_signature)."
+      },
+      "confirmed": {
+        "type": "boolean",
+        "description": "Whether payments come from a fresh read of Pagar.me (true) or the payload (false)."
+      },
+      "event": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The webhook delivery id (hook_...)."
+          },
+          "type": {
+            "type": "string",
+            "description": "The event type, e.g. charge.paid, order.paid, charge.refunded."
+          }
+        },
+        "required": [
+          "id",
+          "type"
+        ],
+        "additionalProperties": false,
+        "description": "payment/verify-webhook@1's event: its id and type. The charge's state is in payments, read again from Pagar.me unless confirm is false."
+      },
+      "hookId": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The webhook delivery id (hook_...)."
+      },
+      "payments": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "The charge id."
+            },
+            "orderId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "processing",
+                "paid",
+                "partially_refunded",
+                "refunded",
+                "canceled",
+                "failed",
+                "chargeback"
+              ],
+              "description": "The payment/* family status; Pagar.me's own is providerStatus."
+            },
+            "providerStatus": {
+              "type": "string"
+            },
+            "method": {
+              "type": "string"
+            },
+            "amountCents": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Cents."
+            },
+            "paidCents": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Cents."
+            },
+            "refundedCents": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Cents."
+            }
+          },
+          "required": [
+            "id",
+            "orderId",
+            "status",
+            "providerStatus",
+            "method",
+            "amountCents",
+            "paidCents",
+            "refundedCents"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "valid",
+      "confirmed",
+      "event",
+      "hookId",
+      "payments"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "invalid_signature",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [],
+  "idempotent": true,
+  "connections": {
+    "pagarme": {
+      "provider": "pagarme"
+    }
+  },
+  "uses": {
+    "modules": [
+      "pagarme/lib@1"
+    ]
+  }
+}

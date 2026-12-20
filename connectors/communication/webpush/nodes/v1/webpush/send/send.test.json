@@ -1,0 +1,105 @@
+{
+  "node": "webpush/send@1",
+  "connections": {
+    "webpush": {
+      "vapidPublicKey": "BDt09yJmRVCWjsjggaduJZmpbpUy1-3UZzHtLyyWAgEcmAbfbhGuw-DlCt_XuK9ga6YvIDwa2Ly80IUMpcXFkAo",
+      "vapidPrivateKey": "MQXaU4Xddv56LXXsn05h438dgxxEL4Dxd16LvwcjNSQ",
+      "subject": "mailto:ops@example.com",
+      "insecureEndpoints": "true"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening at the endpoint: upstream_unavailable",
+      "input": {
+        "tokens": [
+          "{\"endpoint\":\"http://127.0.0.1:1/push/a\",\"keys\":{\"p256dh\":\"BAdKqozpjYWMtkQsinM_FqTNxZApDBga8t8YNvj8B5EXMJf-qXnF_ZuXFU322Zgxrk3X-d8KHFNNcjC1nKI6JT4\",\"auth\":\"qN9WPYpfUJUJaO-bbnWSAg\"}}"
+        ],
+        "title": "Hi",
+        "body": "There"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    },
+    {
+      "name": "a token that is not a PushSubscription fails alone, before any request",
+      "input": {
+        "tokens": [
+          "not a subscription"
+        ],
+        "title": "Hi",
+        "body": "There"
+      },
+      "expect": {
+        "output": {
+          "status": "sent",
+          "sent": 0,
+          "failed": [
+            {
+              "token": "not a subscription",
+              "reason": "invalid_token"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "an endpoint on an IP address without insecureEndpoints fails alone, never requested",
+      "input": {
+        "tokens": [
+          "{\"endpoint\":\"https://169.254.169.254/push/a\",\"keys\":{\"p256dh\":\"BAdKqozpjYWMtkQsinM_FqTNxZApDBga8t8YNvj8B5EXMJf-qXnF_ZuXFU322Zgxrk3X-d8KHFNNcjC1nKI6JT4\",\"auth\":\"6fDIdOXNOGHyUhOpwItJVA\"}}"
+        ],
+        "title": "Hi",
+        "body": "There"
+      },
+      "connections": {
+        "webpush": {
+          "vapidPublicKey": "BDt09yJmRVCWjsjggaduJZmpbpUy1-3UZzHtLyyWAgEcmAbfbhGuw-DlCt_XuK9ga6YvIDwa2Ly80IUMpcXFkAo",
+          "vapidPrivateKey": "MQXaU4Xddv56LXXsn05h438dgxxEL4Dxd16LvwcjNSQ",
+          "subject": "mailto:ops@example.com"
+        }
+      },
+      "expect": {
+        "output": {
+          "status": "sent",
+          "sent": 0
+        }
+      }
+    },
+    {
+      "name": "a payload over 4 KB: invalid_input",
+      "input": {
+        "tokens": [
+          "{\"endpoint\":\"http://127.0.0.1:1/push/a\",\"keys\":{\"p256dh\":\"BAdKqozpjYWMtkQsinM_FqTNxZApDBga8t8YNvj8B5EXMJf-qXnF_ZuXFU322Zgxrk3X-d8KHFNNcjC1nKI6JT4\",\"auth\":\"9L-f08_soGTSZOfWdAxdKA\"}}"
+        ],
+        "title": "Hi",
+        "body": "There",
+        "data": {
+          "big": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "a connection without its VAPID keys: unauthorized",
+      "input": {
+        "tokens": [
+          "{\"endpoint\":\"http://127.0.0.1:1/push/a\",\"keys\":{\"p256dh\":\"BAdKqozpjYWMtkQsinM_FqTNxZApDBga8t8YNvj8B5EXMJf-qXnF_ZuXFU322Zgxrk3X-d8KHFNNcjC1nKI6JT4\",\"auth\":\"0gLJDXdl23K-3ny1Uy40CA\"}}"
+        ],
+        "title": "Hi",
+        "body": "There"
+      },
+      "connections": {
+        "webpush": {
+          "subject": "mailto:ops@example.com"
+        }
+      },
+      "expect": {
+        "error": "unauthorized"
+      }
+    }
+  ]
+}

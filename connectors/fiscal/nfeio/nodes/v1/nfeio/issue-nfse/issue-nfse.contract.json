@@ -1,0 +1,268 @@
+{
+  "id": "nfeio/issue-nfse@1",
+  "implements": "fiscal/issue@1",
+  "description": "Issues an NFS-e with NFE.io (POST /v1/companies/:companyId/serviceinvoices). Issuing is queued: the output is status processing and the workflow polls nfeio/get@1. The invoice carries externalId (input, else derived from ctx.stepKey); NFE.io takes no idempotency key, so a step that has started before sends nothing: it reads the invoice by externalId and answers it, or answers status maybe_sent with an id get can still resolve. amountCents is sent as an exact decimal.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "externalId": {
+        "type": "string",
+        "description": "Your id for this invoice (1-64 of A-Z a-z 0-9 . _ -); derived from ctx.stepKey when absent.",
+        "pattern": "^[A-Za-z0-9._-]{1,64}$"
+      },
+      "amountCents": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Total in centavos (4990 is R$ 49,90); sent to the provider as an exact decimal."
+      },
+      "service": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "Discriminação: what was provided.",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "serviceCode": {
+            "type": "string",
+            "description": "Item of the LC 116 list (item_lista_servico / cityServiceCode as the city takes it), e.g. 0107.",
+            "minLength": 1
+          },
+          "municipalTaxCode": {
+            "type": "string",
+            "description": "Código tributário do município, when the city asks for one."
+          },
+          "issRate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "ISS rate in percent (5 is 5%), when the city asks for one."
+          },
+          "issWithheld": {
+            "type": "boolean",
+            "description": "ISS retido pelo tomador. Default false."
+          }
+        },
+        "required": [
+          "description",
+          "serviceCode"
+        ],
+        "additionalProperties": false
+      },
+      "customer": {
+        "type": "object",
+        "description": "The tomador / destinatário.",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Nome or razão social.",
+            "minLength": 1,
+            "maxLength": 115
+          },
+          "document": {
+            "type": "string",
+            "description": "CPF (11 digits) or CNPJ (14 digits), digits only.",
+            "pattern": "^(\\d{11}|\\d{14})$"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "address": {
+            "type": "object",
+            "properties": {
+              "street": {
+                "type": "string",
+                "description": "Logradouro."
+              },
+              "number": {
+                "type": "string",
+                "description": "Número (\"S/N\" when none)."
+              },
+              "complement": {
+                "type": "string"
+              },
+              "district": {
+                "type": "string",
+                "description": "Bairro."
+              },
+              "cityCode": {
+                "type": "string",
+                "description": "IBGE code of the city, 7 digits.",
+                "pattern": "^\\d{7}$"
+              },
+              "city": {
+                "type": "string",
+                "description": "City name (NF-e needs it)."
+              },
+              "state": {
+                "type": "string",
+                "description": "UF, two capital letters.",
+                "pattern": "^[A-Z]{2}$"
+              },
+              "postalCode": {
+                "type": "string",
+                "description": "CEP, 8 digits.",
+                "pattern": "^\\d{8}$"
+              }
+            },
+            "required": [
+              "street",
+              "number",
+              "district",
+              "cityCode",
+              "state",
+              "postalCode"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "name",
+          "document"
+        ],
+        "additionalProperties": false
+      },
+      "municipalCode": {
+        "type": "string",
+        "description": "Accepted for fiscal/issue@1; NFE.io takes the issuer's city from the company registered at NFE.io.",
+        "pattern": "^\\d{7}$"
+      },
+      "issuedAt": {
+        "type": "string",
+        "description": "issuedOn, ISO 8601; NFE.io's when absent.",
+        "format": "date-time"
+      }
+    },
+    "required": [
+      "amountCents",
+      "service",
+      "customer"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "The invoice id to pass to get and cancel."
+      },
+      "kind": {
+        "type": "string",
+        "enum": [
+          "nfse",
+          "nfe"
+        ]
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "processing",
+          "authorized",
+          "rejected",
+          "cancelling",
+          "cancelled",
+          "maybe_sent"
+        ],
+        "description": "processing: queued at the provider, poll get; authorized; rejected (messages say why; fix and issue with a new ref); cancelling; cancelled; maybe_sent (issue only: a replayed step that could not tell whether the first start sent it, nothing sent now: poll get with the id)."
+      },
+      "providerStatus": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The provider's own status word."
+      },
+      "number": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Número da nota, once authorized."
+      },
+      "verificationCode": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Código de verificação (NFS-e)."
+      },
+      "accessKey": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Chave de acesso (NF-e, 44 digits)."
+      },
+      "pdfUrl": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "DANFSE / DANFE PDF, once authorized."
+      },
+      "xmlUrl": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The authorized XML."
+      },
+      "messages": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "The provider's messages (why it was rejected)."
+      },
+      "externalId": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The externalId the invoice carries."
+      }
+    },
+    "required": [
+      "id",
+      "kind",
+      "status",
+      "providerStatus",
+      "number",
+      "verificationCode",
+      "accessKey",
+      "pdfUrl",
+      "xmlUrl",
+      "messages",
+      "externalId"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "nfeio.invoice"
+  ],
+  "connections": {
+    "nfeio": {
+      "provider": "nfeio"
+    }
+  },
+  "uses": {
+    "modules": [
+      "nfeio/lib@1"
+    ]
+  }
+}

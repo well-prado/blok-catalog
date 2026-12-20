@@ -1,0 +1,1 @@
+{ "id": "nfeio/lib@1", "description": "The nfeio HTTP client, errors and invoice mapping the nfeio nodes share.", "uses": { "packages": {} } }

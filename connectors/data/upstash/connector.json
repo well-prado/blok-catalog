@@ -1,0 +1,18 @@
+{
+  "name": "upstash",
+  "version": "0.1.0",
+  "category": "data",
+  "description": "Get, set (with expiry) and increment keys in Upstash Redis over its REST API: serverless key-value storage with no connection to hold.",
+  "keywords": ["upstash", "redis", "kv", "key-value", "cache", "counter", "rate-limit", "ttl", "serverless", "rest"],
+  "nodes": ["upstash/get@1", "upstash/incr@1", "upstash/set@1"],
+  "connections": {
+    "upstash": {
+      "provider": "upstash",
+      "fields": {
+        "url": "The database's REST URL from the Upstash console (UPSTASH_REDIS_REST_URL), e.g. https://xxx.upstash.io; the tests point it at the fake.",
+        "token": "The database's REST token (UPSTASH_REDIS_REST_TOKEN; secret). A read-only token serves get only."
+      }
+    }
+  },
+  "dependencies": {}
+}

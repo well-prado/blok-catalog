@@ -1,0 +1,86 @@
+{
+  "id": "upstash/set@1",
+  "implements": "kv/set@1",
+  "description": "Sets a string key in Upstash Redis over its REST API (SET), with an expiry (EX) when ttlSeconds is given. Setting the same value again leaves the same state, so a repeated step is safe. Answers ok and the value the key now holds. The REST URL and token come from the upstash connection (fields url and token).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "key": {
+        "type": "string",
+        "minLength": 1
+      },
+      "value": {
+        "type": "string"
+      },
+      "ttlSeconds": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Expire the key this many seconds from now; default never."
+      }
+    },
+    "required": [
+      "key",
+      "value"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "ok": {
+        "type": "boolean",
+        "enum": [
+          true
+        ],
+        "description": "Always true: Upstash answered OK."
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "set"
+        ]
+      },
+      "found": {
+        "type": "boolean",
+        "description": "Always true: the key now holds value."
+      },
+      "value": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "ok",
+      "status",
+      "found",
+      "value"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "upstash.write"
+  ],
+  "connections": {
+    "upstash": {
+      "provider": "upstash"
+    }
+  },
+  "uses": {
+    "modules": [
+      "upstash/lib@1"
+    ]
+  }
+}

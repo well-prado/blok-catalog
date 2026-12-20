@@ -1,0 +1,19 @@
+{
+  "name": "vonage",
+  "version": "0.1.0",
+  "category": "communication",
+  "description": "Send SMS through Vonage's (Nexmo) SMS API.",
+  "keywords": ["vonage", "nexmo", "sms", "text message", "phone", "notification", "messaging", "otp"],
+  "nodes": ["vonage/send-sms@1"],
+  "connections": {
+    "vonage": {
+      "provider": "vonage",
+      "fields": {
+        "apiKey": "The account's API key from the Vonage dashboard.",
+        "apiSecret": "The account's API secret (secret).",
+        "apiBase": "Optional. Default https://rest.nexmo.com."
+      }
+    }
+  },
+  "dependencies": {}
+}

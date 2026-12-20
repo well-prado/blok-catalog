@@ -1,0 +1,8 @@
+{
+  "node": "focusnfe/cancel@1",
+  "connections": { "focusnfe": { "token": "fake-focusnfe-token", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    { "name": "no token in the connection is unauthorized", "input": { "id": "pedido-1", "reason": "Pedido cancelado pelo cliente" }, "connections": { "focusnfe": { "apiBase": "http://127.0.0.1:1" } }, "expect": { "error": "unauthorized" } },
+    { "name": "nothing listening at apiBase is upstream_unavailable", "input": { "id": "pedido-1", "reason": "Pedido cancelado pelo cliente" }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

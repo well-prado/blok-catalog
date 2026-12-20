@@ -1,0 +1,21 @@
+{
+  "name": "sns",
+  "version": "0.1.0",
+  "category": "communication",
+  "description": "Send SMS through Amazon SNS (Publish to a phone number), signed with AWS Signature Version 4 written by hand: no SDK.",
+  "keywords": ["sns", "aws", "amazon", "sms", "text message", "phone", "notification", "messaging", "otp", "sigv4"],
+  "nodes": ["sns/send-sms@1"],
+  "connections": {
+    "sns": {
+      "provider": "aws",
+      "fields": {
+        "accessKeyId": "An IAM access key id allowed sns:Publish.",
+        "secretAccessKey": "Its secret access key (secret).",
+        "sessionToken": "Optional. The session token of temporary credentials (secret).",
+        "region": "The AWS region that sends the SMS, e.g. us-east-1 or sa-east-1.",
+        "apiBase": "Optional. Default https://sns.<region>.amazonaws.com."
+      }
+    }
+  },
+  "dependencies": {}
+}

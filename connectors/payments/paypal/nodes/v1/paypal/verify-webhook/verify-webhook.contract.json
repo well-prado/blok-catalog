@@ -1,0 +1,101 @@
+{
+  "id": "paypal/verify-webhook@1",
+  "implements": "payment/verify-webhook@1",
+  "description": "Checks that a webhook came from PayPal: asks PayPal (POST /v1/notifications/verify-webhook-signature) with the PAYPAL-TRANSMISSION-ID, -TIME, -SIG, PAYPAL-CERT-URL and PAYPAL-AUTH-ALGO headers (read from headers in any case), the paypal connection's webhookId and the event exactly as it arrived (rawBody). A transmission time further than toleranceSeconds (300) from now, a missing header or a FAILURE answer is invalid_signature; no webhookId in the connection is unauthorized. Answers valid: true with the event, its id, type and resource id; changes nothing.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "headers": {
+        "type": "object",
+        "description": "The request's headers (${request.headers}); PAYPAL-* names are matched in any case."
+      },
+      "rawBody": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 1048576,
+        "description": "The raw request body, byte for byte as it arrived."
+      },
+      "toleranceSeconds": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 86400,
+        "default": 300
+      }
+    },
+    "required": [
+      "headers",
+      "rawBody"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "valid": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "event": {
+        "description": "The verified event (a JSON object), parsed from rawBody."
+      },
+      "eventId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "type": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "event_type, e.g. PAYMENT.CAPTURE.COMPLETED."
+      },
+      "resourceId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "createdAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "valid",
+      "event"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "invalid_signature",
+    "unauthorized",
+    "forbidden",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [],
+  "idempotent": true,
+  "connections": {
+    "paypal": {
+      "provider": "paypal"
+    }
+  },
+  "uses": {
+    "modules": [
+      "paypal/lib@1"
+    ]
+  }
+}

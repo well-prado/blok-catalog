@@ -1,0 +1,19 @@
+{
+  "name": "onesignal",
+  "version": "0.1.0",
+  "category": "communication",
+  "description": "Send push notifications through OneSignal to subscription ids or segments, with an idempotency key from the step.",
+  "keywords": ["onesignal", "push", "notification", "push-notification", "mobile", "web-push", "segments", "alert"],
+  "nodes": ["onesignal/send@1"],
+  "connections": {
+    "onesignal": {
+      "provider": "onesignal",
+      "fields": {
+        "appId": "The OneSignal app id (a UUID).",
+        "apiKey": "The app's App API key (secret). Sent as Authorization: Key ..",
+        "apiBase": "Optional. Default https://api.onesignal.com (the fake in tests)."
+      }
+    }
+  },
+  "dependencies": {}
+}

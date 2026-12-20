@@ -1,0 +1,18 @@
+{
+  "name": "meilisearch",
+  "version": "0.1.0",
+  "category": "search",
+  "description": "Index, search (filters, facets, sort) and delete documents in Meilisearch, self-hosted or Meilisearch Cloud.",
+  "keywords": ["meilisearch", "search", "full-text", "index", "facets", "filter", "typo-tolerant", "search-engine"],
+  "nodes": ["meilisearch/delete@1", "meilisearch/index@1", "meilisearch/search@1"],
+  "connections": {
+    "meilisearch": {
+      "provider": "meilisearch",
+      "fields": {
+        "apiKey": "An API key with the actions the nodes need (documents.add, documents.delete, search), or the master key (secret).",
+        "apiBase": "Required. The server URL: a self-hosted instance or the Meilisearch Cloud project URL."
+      }
+    }
+  },
+  "dependencies": {}
+}

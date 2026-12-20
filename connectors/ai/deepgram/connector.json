@@ -1,0 +1,18 @@
+{
+  "name": "deepgram",
+  "version": "0.1.0",
+  "category": "ai",
+  "description": "Transcribe recorded audio (a WhatsApp voice note, a call, a meeting) to text with Deepgram's pre-recorded speech-to-text API.",
+  "keywords": ["deepgram", "speech-to-text", "stt", "transcribe", "transcription", "audio", "voice", "whatsapp", "ai"],
+  "nodes": ["deepgram/transcribe@1"],
+  "connections": {
+    "deepgram": {
+      "provider": "deepgram",
+      "fields": {
+        "apiKey": "The Deepgram API key (secret). Sent only in the Authorization header.",
+        "apiBase": "Optional. Base URL; default https://api.deepgram.com (https://api.eu.deepgram.com for the EU endpoint)."
+      }
+    }
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,20 @@
+{
+  "name": "pagarme",
+  "version": "0.1.0",
+  "category": "payments",
+  "description": "Charge in Brazil with Pagar.me (Core API v5), behind the payment/* interfaces: an order with one Pix, boleto or card-token charge, read it, refund or cancel it, and verify its webhooks (Basic auth credentials plus a fresh read of the charge). Amounts in cents; ctx.stepKey is the Idempotency-Key and the order code, so a replayed step never charges twice.",
+  "keywords": ["pagarme", "pagar.me", "stone", "payment", "payments", "pix", "boleto", "card", "charge", "refund", "estorno", "brazil", "cobranca", "webhook"],
+  "nodes": ["pagarme/create-order@1", "pagarme/get-charge@1", "pagarme/refund@1", "pagarme/verify-webhook@1"],
+  "connections": {
+    "pagarme": {
+      "provider": "pagarme",
+      "fields": {
+        "secretKey": "The account's secret key, sk_... (secret; sk_test_... for the test environment). Sent as the Basic auth user with an empty password.",
+        "apiBase": "Optional. Default https://api.pagar.me/core/v5 (the same host serves test keys).",
+        "webhookUser": "Optional. The Basic auth user set on the Pagar.me webhook; only verify-webhook reads it.",
+        "webhookPassword": "Optional. The Basic auth password set on the Pagar.me webhook (secret); only verify-webhook reads it."
+      }
+    }
+  },
+  "dependencies": {}
+}

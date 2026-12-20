@@ -1,0 +1,22 @@
+{
+  "node": "paypal/refund@1",
+  "connections": { "paypal": { "clientId": "fake-client-id", "clientSecret": "fake-client-secret", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    {
+      "name": "a partial refund without the currency is refused before anything is sent",
+      "input": { "id": "3C679366HH908993F", "amountCents": 1000 },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "no clientId or clientSecret in the connection",
+      "input": { "id": "3C679366HH908993F" },
+      "connections": { "paypal": { "apiBase": "http://127.0.0.1:1" } },
+      "expect": { "error": "unauthorized" }
+    },
+    {
+      "name": "nothing listening at apiBase",
+      "input": { "id": "3C679366HH908993F", "amountCents": 1000, "currency": "USD" },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

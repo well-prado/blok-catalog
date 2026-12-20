@@ -1,0 +1,83 @@
+{
+  "node": "meta-capi/send-event@1",
+  "connections": {
+    "metaCapi": {
+      "pixelId": "1234567890",
+      "accessToken": "fake-meta-capi-access-token",
+      "apiBase": "http://127.0.0.1:1"
+    }
+  },
+  "cases": [
+    {
+      "name": "valueCents without currency is refused before any request",
+      "input": {
+        "event": "purchase",
+        "eventId": "order-1",
+        "valueCents": 1000
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "a malformed emailHash is refused before any request",
+      "input": {
+        "event": "purchase",
+        "eventId": "order-1",
+        "user": {
+          "emailHash": "not-a-hash"
+        }
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "a connection without accessToken is unauthorized",
+      "input": {
+        "event": "purchase",
+        "eventId": "order-1"
+      },
+      "connections": {
+        "metaCapi": {
+          "pixelId": "1234567890",
+          "apiBase": "http://127.0.0.1:1"
+        }
+      },
+      "expect": {
+        "error": "unauthorized"
+      }
+    },
+    {
+      "name": "nothing listening at apiBase is upstream_unavailable",
+      "input": {
+        "event": "purchase",
+        "eventId": "order-1",
+        "valueCents": 1000,
+        "currency": "BRL"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    },
+    {
+      "name": "null optional fields (an absent ${request.body.x}) are accepted and read as not given",
+      "input": {
+        "event": "purchase",
+        "eventId": "order-1",
+        "valueCents": null,
+        "currency": null,
+        "user": {
+          "email": null,
+          "ip": null
+        },
+        "click": {
+          "fbclid": null
+        }
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

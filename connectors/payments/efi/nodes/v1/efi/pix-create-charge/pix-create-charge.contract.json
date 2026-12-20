@@ -1,0 +1,221 @@
+{
+  "id": "efi/pix-create-charge@1",
+  "implements": "payment/charge@1",
+  "description": "Creates an immediate Pix charge with Efí (PUT /v2/cob/:txid, valor.original converted exactly from cents) and reads its QR code (GET /v2/loc/:id/qrcode); answers the charge in the payment/* shape with the copy-paste code and the QR image. Method pix only. The txid is derived from ctx.stepKey (or given), so a step that has started before reads that txid first and a PUT that finds it taken reads it back: a retry never makes a second charge. A txid naming a charge of another amount is conflict. OAuth2 client_credentials over mTLS with the account's certificate.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "amountCents": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Cents: 4990 is R$ 49,90."
+      },
+      "currency": {
+        "type": "string",
+        "enum": [
+          "BRL"
+        ]
+      },
+      "method": {
+        "type": "string",
+        "enum": [
+          "pix"
+        ]
+      },
+      "customer": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "document": {
+            "type": "string",
+            "description": "CPF (11 digits) or CNPJ (14), punctuation allowed."
+          }
+        },
+        "required": [
+          "name",
+          "document"
+        ],
+        "additionalProperties": false
+      },
+      "description": {
+        "type": "string",
+        "maxLength": 140,
+        "description": "solicitacaoPagador: shown to the payer."
+      },
+      "expiresInSeconds": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "calendario.expiracao; 3600 when absent."
+      },
+      "txid": {
+        "type": "string",
+        "pattern": "^[a-zA-Z0-9]{26,35}$",
+        "description": "Your txid; derived from ctx.stepKey when absent."
+      }
+    },
+    "required": [
+      "amountCents",
+      "currency",
+      "method"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "The txid: give it to pix-get and pix-refund."
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "paid",
+          "partially_refunded",
+          "refunded",
+          "canceled"
+        ],
+        "description": "The payment/* family status; Efí's own is providerStatus."
+      },
+      "provider": {
+        "type": "string",
+        "enum": [
+          "efi"
+        ],
+        "description": "The payment/* family's provider name."
+      },
+      "providerStatus": {
+        "type": "string",
+        "description": "Efí's cob status: ATIVA, CONCLUIDA, REMOVIDA_PELO_USUARIO_RECEBEDOR, REMOVIDA_PELO_PSP."
+      },
+      "method": {
+        "type": "string",
+        "enum": [
+          "pix"
+        ]
+      },
+      "amountCents": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "The charge amount (valor.original), in cents."
+      },
+      "paidCents": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Received so far (its pix[]), in cents."
+      },
+      "refundedCents": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Refunded or being refunded (devoluções not NAO_REALIZADO), in cents."
+      },
+      "currency": {
+        "type": "string",
+        "enum": [
+          "BRL"
+        ]
+      },
+      "endToEndId": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The received Pix's end-to-end id, once paid."
+      },
+      "pix": {
+        "type": "object",
+        "properties": {
+          "copyPaste": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The Pix copia e cola (EMV) code."
+          },
+          "qrCode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The QR code image as a data:image/png;base64 URL (create only; null on pix-get)."
+          },
+          "expiresAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "ISO 8601: criacao + expiracao."
+          },
+          "location": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The payload location (loc)."
+          },
+          "viewUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Efí's page that shows the QR (create only)."
+          }
+        },
+        "required": [
+          "copyPaste",
+          "qrCode",
+          "expiresAt",
+          "location",
+          "viewUrl"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "id",
+      "status",
+      "provider",
+      "providerStatus",
+      "method",
+      "amountCents",
+      "paidCents",
+      "refundedCents",
+      "currency",
+      "endToEndId",
+      "pix"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "efi.charge"
+  ],
+  "timeoutMs": 45000,
+  "connections": {
+    "efi": {
+      "provider": "efi"
+    }
+  },
+  "uses": {
+    "modules": [
+      "efi/lib@1"
+    ]
+  }
+}

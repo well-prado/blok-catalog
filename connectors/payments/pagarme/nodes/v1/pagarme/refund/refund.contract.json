@@ -1,0 +1,258 @@
+{
+  "id": "pagarme/refund@1",
+  "implements": "payment/refund@1",
+  "description": "Refunds (estorno) a paid Pagar.me charge, or cancels an unpaid one: DELETE /core/v5/charges/{id}, all that is left or amountCents. ctx.stepKey is sent as Idempotency-Key. The charge is read first: an amount above what is left is invalid_input before anything is sent, and a step that has started before whose charge is already fully canceled answers it without sending again. Answers the charge after it.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "The charge id (ch_...)."
+      },
+      "amountCents": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Cents; all that is left when absent."
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "The Pagar.me charge id (ch_...): give it to get-charge and refund."
+      },
+      "orderId": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The order it belongs to (or_...)."
+      },
+      "code": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The order code: yours, else derived from ctx.stepKey."
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "processing",
+          "paid",
+          "partially_refunded",
+          "refunded",
+          "canceled",
+          "failed",
+          "chargeback"
+        ],
+        "description": "The payment/* family status; Pagar.me's own is providerStatus."
+      },
+      "provider": {
+        "type": "string",
+        "enum": [
+          "pagarme"
+        ],
+        "description": "The payment/* family's provider name."
+      },
+      "providerStatus": {
+        "type": "string",
+        "description": "Pagar.me's charge status: pending, paid, canceled, processing, failed, overpaid, underpaid, chargedback."
+      },
+      "method": {
+        "type": "string",
+        "enum": [
+          "pix",
+          "boleto",
+          "card"
+        ]
+      },
+      "amountCents": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "The charge amount, in cents."
+      },
+      "paidCents": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Paid so far, in cents."
+      },
+      "refundedCents": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Canceled or refunded so far (canceled_amount), in cents."
+      },
+      "currency": {
+        "type": "string"
+      },
+      "pix": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "copyPaste": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The Pix copia e cola (EMV) code."
+          },
+          "qrCode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A URL of the QR code image."
+          },
+          "expiresAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "ISO 8601."
+          }
+        },
+        "required": [
+          "copyPaste",
+          "qrCode",
+          "expiresAt"
+        ],
+        "additionalProperties": false
+      },
+      "boleto": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "line": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The digitable line."
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The boleto page."
+          },
+          "pdf": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The boleto PDF."
+          },
+          "dueAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "line",
+          "url",
+          "pdf",
+          "dueAt"
+        ],
+        "additionalProperties": false
+      },
+      "card": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "brand": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lastFour": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "acquirerMessage": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "brand",
+          "lastFour",
+          "acquirerMessage"
+        ],
+        "additionalProperties": false
+      },
+      "requestedCents": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "What this step asked to refund (all that was left when amountCents was absent)."
+      }
+    },
+    "required": [
+      "id",
+      "orderId",
+      "code",
+      "status",
+      "provider",
+      "providerStatus",
+      "method",
+      "amountCents",
+      "paidCents",
+      "refundedCents",
+      "currency",
+      "pix",
+      "boleto",
+      "card",
+      "requestedCents"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "pagarme.refund"
+  ],
+  "connections": {
+    "pagarme": {
+      "provider": "pagarme"
+    }
+  },
+  "uses": {
+    "modules": [
+      "pagarme/lib@1"
+    ]
+  }
+}

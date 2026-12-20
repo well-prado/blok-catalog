@@ -1,0 +1,85 @@
+{
+  "node": "efi/pix-create-charge@1",
+  "connections": {
+    "efi": {
+      "clientId": "Client_Id_case",
+      "clientSecret": "Client_Secret_case",
+      "certificatePem": "case certificate",
+      "privateKeyPem": "case key",
+      "pixKey": "pix@example.com",
+      "apiBase": "http://127.0.0.1:1",
+      "webhookHmac": "hmac_case_secret"
+    }
+  },
+  "cases": [
+    {
+      "name": "a card charge is refused: Pix only",
+      "input": {
+        "amountCents": 4990,
+        "currency": "BRL",
+        "method": "card"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "a fractional amount is refused before anything is sent",
+      "input": {
+        "amountCents": 49.9,
+        "currency": "BRL",
+        "method": "pix"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "a connection without client credentials is unauthorized",
+      "input": {
+        "amountCents": 4990,
+        "currency": "BRL",
+        "method": "pix"
+      },
+      "connections": {
+        "efi": {
+          "pixKey": "pix@example.com",
+          "apiBase": "http://127.0.0.1:1"
+        }
+      },
+      "expect": {
+        "error": "unauthorized"
+      }
+    },
+    {
+      "name": "the real API without the account's certificate is unauthorized (mTLS)",
+      "input": {
+        "amountCents": 4990,
+        "currency": "BRL",
+        "method": "pix"
+      },
+      "connections": {
+        "efi": {
+          "clientId": "Client_Id_case",
+          "clientSecret": "Client_Secret_case",
+          "pixKey": "pix@example.com",
+          "sandbox": "true"
+        }
+      },
+      "expect": {
+        "error": "unauthorized"
+      }
+    },
+    {
+      "name": "nothing listening is upstream_unavailable",
+      "input": {
+        "amountCents": 4990,
+        "currency": "BRL",
+        "method": "pix"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

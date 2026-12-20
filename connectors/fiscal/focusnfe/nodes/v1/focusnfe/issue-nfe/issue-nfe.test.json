@@ -1,0 +1,34 @@
+{
+  "node": "focusnfe/issue-nfe@1",
+  "connections": { "focusnfe": { "token": "fake-focusnfe-token", "apiBase": "http://127.0.0.1:1", "cnpj": "12345678000199" } },
+  "cases": [
+    {
+      "name": "amountCents that is not the items' sum is invalid_input, nothing sent",
+      "input": {
+        "ref": "pedido-2", "amountCents": 1,
+        "items": [{ "code": "SKU-1", "description": "Caneca", "ncm": "69120000", "cfop": "5102", "quantity": 3, "unitPriceCents": 1990 }],
+        "customer": { "name": "Ana Souza", "document": "12345678909", "address": { "street": "Rua das Flores", "number": "100", "district": "Centro", "cityCode": "3550308", "city": "São Paulo", "state": "SP", "postalCode": "01001000" } }
+      },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "no token in the connection is unauthorized",
+      "input": {
+        "ref": "pedido-2", "amountCents": 5970,
+        "items": [{ "code": "SKU-1", "description": "Caneca", "ncm": "69120000", "cfop": "5102", "quantity": 3, "unitPriceCents": 1990 }],
+        "customer": { "name": "Ana Souza", "document": "12345678909", "address": { "street": "Rua das Flores", "number": "100", "district": "Centro", "cityCode": "3550308", "city": "São Paulo", "state": "SP", "postalCode": "01001000" } }
+      },
+      "connections": { "focusnfe": { "apiBase": "http://127.0.0.1:1", "cnpj": "12345678000199" } },
+      "expect": { "error": "unauthorized" }
+    },
+    {
+      "name": "nothing listening at apiBase is upstream_unavailable",
+      "input": {
+        "ref": "pedido-2", "amountCents": 5970,
+        "items": [{ "code": "SKU-1", "description": "Caneca", "ncm": "69120000", "cfop": "5102", "quantity": 3, "unitPriceCents": 1990 }],
+        "customer": { "name": "Ana Souza", "document": "12345678909", "address": { "street": "Rua das Flores", "number": "100", "district": "Centro", "cityCode": "3550308", "city": "São Paulo", "state": "SP", "postalCode": "01001000" } }
+      },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

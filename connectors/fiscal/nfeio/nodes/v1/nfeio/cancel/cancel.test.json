@@ -1,0 +1,8 @@
+{
+  "node": "nfeio/cancel@1",
+  "connections": { "nfeio": { "apiKey": "fake-nfeio-key", "companyId": "co_fake", "webhookSecret": "fake-nfeio-webhook-secret-for-tests-01", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    { "name": "no apiKey in the connection is unauthorized", "input": { "id": "inv_1" }, "connections": { "nfeio": { "companyId": "co_fake", "apiBase": "http://127.0.0.1:1" } }, "expect": { "error": "unauthorized" } },
+    { "name": "nothing listening at apiBase is upstream_unavailable", "input": { "id": "inv_1", "reason": "Pedido cancelado pelo cliente" }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

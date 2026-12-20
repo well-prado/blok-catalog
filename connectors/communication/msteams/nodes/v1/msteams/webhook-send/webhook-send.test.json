@@ -1,0 +1,28 @@
+{
+  "node": "msteams/webhook-send@1",
+  "connections": { "msteams": { "webhookUrl": "http://127.0.0.1:1/workflows/x/triggers/manual/paths/invoke?sig=fake-sig" } },
+  "cases": [
+    {
+      "name": "threadId is refused before anything is posted",
+      "input": { "text": "hi", "threadId": "1700000000" },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "a webhookUrl that is not https is refused",
+      "input": { "text": "hi" },
+      "connections": { "msteams": { "webhookUrl": "http://example.com/webhookb2/x" } },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "no webhookUrl in the connection is unauthorized",
+      "input": { "text": "hi" },
+      "connections": { "msteams": {} },
+      "expect": { "error": "unauthorized" }
+    },
+    {
+      "name": "nothing listening at the webhook is upstream_unavailable",
+      "input": { "text": "hi", "channel": "general" },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

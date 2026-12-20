@@ -1,0 +1,20 @@
+{
+  "name": "ga4",
+  "version": "0.1.0",
+  "category": "marketing",
+  "description": "Send sales and other events to Google Analytics 4 from the server through the Measurement Protocol, so ad blockers cannot drop them; a validate mode checks an event against GA4's debug endpoint.",
+  "keywords": ["ga4", "google-analytics", "analytics", "measurement-protocol", "conversions", "conversion", "purchase", "server-side", "tracking", "marketing", "events"],
+  "nodes": ["ga4/send-event@1"],
+  "connections": {
+    "ga4": {
+      "provider": "ga4",
+      "fields": {
+        "measurementId": "The web data stream's measurement id, G-XXXXXXX (Admin > Data streams).",
+        "apiSecret": "A Measurement Protocol API secret of that stream (Admin > Data streams > Measurement Protocol API secrets) (secret). Sent in the query string, as GA4 requires.",
+        "timeoutMs": "Optional. How long to wait for GA4; default 10000.",
+        "apiBase": "Optional. Default https://www.google-analytics.com (https://region1.google-analytics.com for EU collection)."
+      }
+    }
+  },
+  "dependencies": {}
+}

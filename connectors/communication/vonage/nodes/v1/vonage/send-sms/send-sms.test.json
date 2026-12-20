@@ -1,0 +1,27 @@
+{
+  "node": "vonage/send-sms@1",
+  "connections": { "vonage": { "apiKey": "a1b2c3d4", "apiSecret": "fake-vonage-secret", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    {
+      "name": "a number not in E.164 is refused before anything is sent",
+      "input": { "to": "07700900000", "text": "hi", "sender": "Acme" },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "no sender is refused before anything is sent",
+      "input": { "to": "+447700900000", "text": "hi" },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "no apiSecret in the connection is unauthorized",
+      "input": { "to": "+447700900000", "text": "hi", "sender": "Acme" },
+      "connections": { "vonage": { "apiKey": "a1b2c3d4", "apiBase": "http://127.0.0.1:1" } },
+      "expect": { "error": "unauthorized" }
+    },
+    {
+      "name": "nothing listening at apiBase is upstream_unavailable",
+      "input": { "to": "+447700900000", "text": "hi", "sender": "Acme" },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

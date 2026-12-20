@@ -1,0 +1,23 @@
+{
+  "node": "focusnfe/issue-nfse@1",
+  "connections": { "focusnfe": { "token": "fake-focusnfe-token", "apiBase": "http://127.0.0.1:1", "cnpj": "12345678000199", "inscricaoMunicipal": "123456", "codigoMunicipio": "3550308" } },
+  "cases": [
+    {
+      "name": "no issuer in the input or the connection is invalid_input, nothing sent",
+      "input": { "ref": "pedido-1", "amountCents": 4990, "service": { "description": "Plano Pro", "serviceCode": "0107" }, "customer": { "name": "Ana Souza", "document": "12345678909" } },
+      "connections": { "focusnfe": { "token": "fake-focusnfe-token", "apiBase": "http://127.0.0.1:1" } },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "no token in the connection is unauthorized",
+      "input": { "ref": "pedido-1", "amountCents": 4990, "service": { "description": "Plano Pro", "serviceCode": "0107" }, "customer": { "name": "Ana Souza", "document": "12345678909" } },
+      "connections": { "focusnfe": { "apiBase": "http://127.0.0.1:1", "cnpj": "12345678000199", "codigoMunicipio": "3550308" } },
+      "expect": { "error": "unauthorized" }
+    },
+    {
+      "name": "nothing listening at apiBase is upstream_unavailable",
+      "input": { "ref": "pedido-1", "amountCents": 4990, "service": { "description": "Plano Pro", "serviceCode": "0107" }, "customer": { "name": "Ana Souza", "document": "12345678909" } },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "node": "paypal/create-order@1",
+  "connections": { "paypal": { "clientId": "fake-client-id", "clientSecret": "fake-client-secret", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    {
+      "name": "HUF with a fraction of a forint is refused before anything is sent",
+      "input": { "amountCents": 150050, "currency": "HUF" },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "no clientId or clientSecret in the connection",
+      "input": { "amountCents": 4990, "currency": "USD" },
+      "connections": { "paypal": { "apiBase": "http://127.0.0.1:1" } },
+      "expect": { "error": "unauthorized" }
+    },
+    {
+      "name": "nothing listening at apiBase",
+      "input": { "amountCents": 4990, "currency": "USD" },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

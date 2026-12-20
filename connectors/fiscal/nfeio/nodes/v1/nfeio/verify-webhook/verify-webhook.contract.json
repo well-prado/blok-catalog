@@ -1,0 +1,54 @@
+{
+  "id": "nfeio/verify-webhook@1",
+  "description": "Checks an NFE.io webhook's X-Hub-Signature header (read from headers in any case: sha1= and the HMAC-SHA1 of rawBody with the nfeio connection's webhookSecret, hex, any case) in constant time; a bad or missing signature is invalid_signature. NFE.io signs no timestamp: deduplicate by the X-Hook-Id header. Changes nothing.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "headers": {
+        "type": "object",
+        "description": "The request's headers (${request.headers}); X-Hub-Signature is matched in any case."
+      },
+      "rawBody": {
+        "type": "string",
+        "description": "The raw request body, exactly as received (not re-serialized JSON).",
+        "maxLength": 5242880
+      }
+    },
+    "required": [
+      "headers",
+      "rawBody"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "valid": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      }
+    },
+    "required": [
+      "valid"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_signature",
+    "unauthorized"
+  ],
+  "effects": [],
+  "idempotent": true,
+  "connections": {
+    "nfeio": {
+      "provider": "nfeio"
+    }
+  },
+  "uses": {
+    "modules": [
+      "nfeio/lib@1"
+    ]
+  }
+}

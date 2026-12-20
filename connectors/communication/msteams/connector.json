@@ -1,0 +1,17 @@
+{
+  "name": "msteams",
+  "version": "0.1.0",
+  "category": "communication",
+  "description": "Post a message or an Adaptive Card into a Microsoft Teams channel through an incoming webhook or a Teams Workflows webhook URL.",
+  "keywords": ["teams", "microsoft teams", "msteams", "chat", "channel", "message", "adaptive card", "webhook", "notification", "alert"],
+  "nodes": ["msteams/webhook-send@1"],
+  "connections": {
+    "msteams": {
+      "provider": "msteams",
+      "fields": {
+        "webhookUrl": "The channel's webhook URL (secret: it carries its own signature): a Teams Workflows 'post to a channel when a webhook request is received' URL, or a legacy incoming webhook (…/webhookb2/…)."
+      }
+    }
+  },
+  "dependencies": {}
+}

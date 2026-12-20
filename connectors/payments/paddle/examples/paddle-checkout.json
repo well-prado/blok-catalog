@@ -1,0 +1,38 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "PaddleCheckout",
+  "description": "Starts a Paddle checkout for the signed-in caller: a transaction for one catalog price, answered with the checkout url the browser opens (Paddle.js). A retried step finds the transaction it already made. Ejected as workflows/v1/paddle-checkout/paddle-checkout.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/paddle/checkout",
+      "status": 201,
+      "auth": { "mode": "required" },
+      "idempotency": { "required": true },
+      "rateLimit": { "limit": 10, "per": "1m" },
+      "errors": {
+        "invalid_input": 400,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "rate_limited": 429,
+        "upstream_unavailable": 503,
+        "timeout": 504
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "txn",
+      "node": "paddle/create-transaction@1",
+      "inputs": {
+        "items": [{ "priceId": "${request.body.priceId}", "quantity": 1 }],
+        "reference": "${auth.subject}"
+      },
+      "connect": { "paddle": "paddle" }
+    }
+  ],
+  "result": { "outcome": "${txn.outcome}", "transactionId": "${txn.id}", "status": "${txn.status}", "checkoutUrl": "${txn.checkoutUrl}" }
+}

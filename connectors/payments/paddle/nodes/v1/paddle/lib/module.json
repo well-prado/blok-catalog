@@ -1,0 +1,1 @@
+{ "id": "paddle/lib@1", "description": "The paddle HTTP client, error mapping and shared helpers the paddle nodes use.", "uses": { "packages": {} } }

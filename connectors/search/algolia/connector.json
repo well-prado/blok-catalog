@@ -1,0 +1,19 @@
+{
+  "name": "algolia",
+  "version": "0.1.0",
+  "category": "search",
+  "description": "Save, search (filters, facets) and delete records in an Algolia index through the Search REST API.",
+  "keywords": ["algolia", "search", "full-text", "index", "facets", "filter", "instant-search", "search-engine"],
+  "nodes": ["algolia/delete@1", "algolia/index@1", "algolia/search@1"],
+  "connections": {
+    "algolia": {
+      "provider": "algolia",
+      "fields": {
+        "appId": "The Algolia application id.",
+        "apiKey": "An API key with the addObject, deleteObject and search ACLs on the indexes, or the Write API key (secret).",
+        "apiBase": "Optional. One host for every call (the fake in tests); default https://{appId}.algolia.net for writes and https://{appId}-dsn.algolia.net for searches."
+      }
+    }
+  },
+  "dependencies": {}
+}

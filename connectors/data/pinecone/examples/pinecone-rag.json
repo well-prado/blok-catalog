@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "PineconeRag",
+  "description": "Indexes a chunk for the signed-in caller and answers the chunks nearest a query vector, both in Pinecone (the vectors come from an embed node such as voyage/embed@1). Ejected as workflows/v1/pinecone-rag/pinecone-rag.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/pinecone/rag",
+      "status": 200,
+      "auth": { "mode": "required" },
+      "rateLimit": { "limit": 30, "per": "1m", "by": "subject" },
+      "errors": {
+        "invalid_input": 400,
+        "unauthorized": 502,
+        "quota_exceeded": 503,
+        "forbidden": 502,
+        "not_found": 404,
+        "rate_limited": 429,
+        "upstream_unavailable": 503,
+        "timeout": 504
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "store",
+      "node": "pinecone/upsert@1",
+      "inputs": {
+        "namespace": "docs",
+        "items": [
+          {
+            "id": "${request.body.chunkId}",
+            "vector": "${request.body.chunkVector}",
+            "metadata": { "owner": "${auth.subject}", "text": "${request.body.chunkText}" }
+          }
+        ]
+      },
+      "connect": { "pinecone": "pinecone" }
+    },
+    {
+      "name": "search",
+      "node": "pinecone/query@1",
+      "inputs": {
+        "namespace": "docs",
+        "vector": "${request.body.queryVector}",
+        "topK": 5,
+        "filter": { "owner": "${auth.subject}" }
+      },
+      "connect": { "pinecone": "pinecone" }
+    }
+  ],
+  "result": { "matches": "${search.matches}" }
+}

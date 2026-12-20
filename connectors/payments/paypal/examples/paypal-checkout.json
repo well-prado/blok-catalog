@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "PayPalCheckout",
+  "description": "Starts a PayPal payment for the signed-in caller: an Orders v2 order keyed by the step, whose approveUrl the browser opens. Capture it with paypal/capture-order@1 when PayPal sends the buyer back. Ejected as workflows/v1/paypal-checkout/paypal-checkout.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/paypal/checkout",
+      "status": 201,
+      "auth": { "mode": "required" },
+      "idempotency": { "required": true },
+      "rateLimit": { "limit": 10, "per": "1m" },
+      "errors": {
+        "invalid_input": 400,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "rate_limited": 429,
+        "upstream_unavailable": 503,
+        "timeout": 504
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "order",
+      "node": "paypal/create-order@1",
+      "inputs": {
+        "amountCents": "${request.body.amountCents}",
+        "currency": "${request.body.currency}",
+        "customId": "${request.body.orderId}",
+        "returnUrl": "${request.body.returnUrl}",
+        "cancelUrl": "${request.body.cancelUrl}"
+      },
+      "connect": { "paypal": "paypal" }
+    }
+  ],
+  "result": { "orderId": "${order.id}", "status": "${order.status}", "approveUrl": "${order.approveUrl}" }
+}

@@ -1,0 +1,22 @@
+{
+  "node": "cohere/rerank@1",
+  "connections": { "cohere": { "apiKey": "fake-cohere-key", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    {
+      "name": "no documents: invalid_input, nothing sent",
+      "input": { "model": "rerank-v3.5", "query": "pix refunds", "documents": [] },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "no apiKey in the connection: unauthorized",
+      "input": { "model": "rerank-v3.5", "query": "pix refunds", "documents": ["a", "b"] },
+      "connections": { "cohere": { "apiBase": "http://127.0.0.1:1" } },
+      "expect": { "error": "unauthorized" }
+    },
+    {
+      "name": "nothing listening at apiBase: upstream_unavailable",
+      "input": { "model": "rerank-v3.5", "query": "pix refunds", "documents": ["Pix refunds take one day", "How to cancel a boleto"], "topN": 1 },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

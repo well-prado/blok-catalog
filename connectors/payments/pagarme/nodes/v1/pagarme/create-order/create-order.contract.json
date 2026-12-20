@@ -1,0 +1,358 @@
+{
+  "id": "pagarme/create-order@1",
+  "implements": "payment/charge@1",
+  "description": "Creates a Pagar.me order (POST /core/v5/orders) with one charge by Pix, boleto or card token, amount in cents, and answers the charge in the payment/* shape (Pix copy-paste and QR, boleto line and URL). ctx.stepKey is sent as Idempotency-Key and the order code is yours or derived from ctx.stepKey: a step that has started before lists orders by that code first and answers the one it finds, never a second order. A refused card is provider_rejected. Pix needs customer email and phone; boleto needs customer address.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "amountCents": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Cents: 4990 is R$ 49,90."
+      },
+      "currency": {
+        "type": "string",
+        "enum": [
+          "BRL"
+        ]
+      },
+      "method": {
+        "type": "string",
+        "enum": [
+          "pix",
+          "boleto",
+          "card"
+        ]
+      },
+      "customer": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "document": {
+            "type": "string",
+            "description": "CPF (11 digits) or CNPJ (14), punctuation allowed."
+          },
+          "email": {
+            "type": "string",
+            "description": "Pagar.me requires it."
+          },
+          "phone": {
+            "type": "string",
+            "description": "Brazilian mobile, e.g. +5511999998888. Required for pix."
+          },
+          "address": {
+            "type": "object",
+            "properties": {
+              "line1": {
+                "type": "string",
+                "description": "Street, number, neighbourhood: Pagar.me's line_1."
+              },
+              "line2": {
+                "type": "string"
+              },
+              "zipCode": {
+                "type": "string"
+              },
+              "city": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string",
+                "description": "UF, 2 letters."
+              },
+              "country": {
+                "type": "string",
+                "description": "ISO 3166-1 alpha-2; BR when absent."
+              }
+            },
+            "required": [
+              "line1",
+              "zipCode",
+              "city",
+              "state"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "name",
+          "document"
+        ],
+        "additionalProperties": false
+      },
+      "cardToken": {
+        "type": "string",
+        "description": "card only: a token from Pagar.me's tokenization (tokenizecard.js); never raw card data."
+      },
+      "dueDate": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+        "description": "boleto only: YYYY-MM-DD."
+      },
+      "description": {
+        "type": "string",
+        "description": "The item's description; the boleto's instructions."
+      },
+      "code": {
+        "type": "string",
+        "maxLength": 52,
+        "description": "Your order code (an order id); derived from ctx.stepKey when absent."
+      },
+      "expiresInSeconds": {
+        "type": "integer",
+        "minimum": 60,
+        "description": "pix only: QR lifetime; 3600 when absent."
+      },
+      "installments": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 24,
+        "description": "card only; 1 when absent."
+      },
+      "statementDescriptor": {
+        "type": "string",
+        "maxLength": 13,
+        "description": "card only: the text on the card statement."
+      }
+    },
+    "required": [
+      "amountCents",
+      "currency",
+      "method",
+      "customer"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "The Pagar.me charge id (ch_...): give it to get-charge and refund."
+      },
+      "orderId": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The order it belongs to (or_...)."
+      },
+      "code": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The order code: yours, else derived from ctx.stepKey."
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "processing",
+          "paid",
+          "partially_refunded",
+          "refunded",
+          "canceled",
+          "failed",
+          "chargeback"
+        ],
+        "description": "The payment/* family status; Pagar.me's own is providerStatus."
+      },
+      "provider": {
+        "type": "string",
+        "enum": [
+          "pagarme"
+        ],
+        "description": "The payment/* family's provider name."
+      },
+      "providerStatus": {
+        "type": "string",
+        "description": "Pagar.me's charge status: pending, paid, canceled, processing, failed, overpaid, underpaid, chargedback."
+      },
+      "method": {
+        "type": "string",
+        "enum": [
+          "pix",
+          "boleto",
+          "card"
+        ]
+      },
+      "amountCents": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "The charge amount, in cents."
+      },
+      "paidCents": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Paid so far, in cents."
+      },
+      "refundedCents": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Canceled or refunded so far (canceled_amount), in cents."
+      },
+      "currency": {
+        "type": "string"
+      },
+      "pix": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "copyPaste": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The Pix copia e cola (EMV) code."
+          },
+          "qrCode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A URL of the QR code image."
+          },
+          "expiresAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "ISO 8601."
+          }
+        },
+        "required": [
+          "copyPaste",
+          "qrCode",
+          "expiresAt"
+        ],
+        "additionalProperties": false
+      },
+      "boleto": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "line": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The digitable line."
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The boleto page."
+          },
+          "pdf": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The boleto PDF."
+          },
+          "dueAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "line",
+          "url",
+          "pdf",
+          "dueAt"
+        ],
+        "additionalProperties": false
+      },
+      "card": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "brand": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lastFour": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "acquirerMessage": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "brand",
+          "lastFour",
+          "acquirerMessage"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "id",
+      "orderId",
+      "code",
+      "status",
+      "provider",
+      "providerStatus",
+      "method",
+      "amountCents",
+      "paidCents",
+      "refundedCents",
+      "currency",
+      "pix",
+      "boleto",
+      "card"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "pagarme.charge"
+  ],
+  "timeoutMs": 60000,
+  "connections": {
+    "pagarme": {
+      "provider": "pagarme"
+    }
+  },
+  "uses": {
+    "modules": [
+      "pagarme/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "node": "qdrant/query@1",
+  "connections": { "qdrant": { "apiBase": "http://127.0.0.1:1", "apiKey": "fake-qdrant-key" } },
+  "cases": [
+    {
+      "name": "topK 0: invalid_input, nothing sent",
+      "input": { "collection": "docs", "vector": [1, 0, 0], "topK": 0 },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "an empty vector: invalid_input",
+      "input": { "collection": "docs", "vector": [], "topK": 3 },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "nothing listening at apiBase: upstream_unavailable",
+      "input": { "collection": "docs", "vector": [1, 0, 0], "topK": 3, "filter": { "source": "a.md" } },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

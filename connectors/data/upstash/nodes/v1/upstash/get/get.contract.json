@@ -1,0 +1,59 @@
+{
+  "id": "upstash/get@1",
+  "implements": "kv/get@1",
+  "description": "Reads a string key from Upstash Redis over its REST API (GET). A missing key answers found false and no value. Reads only. The REST URL and token come from the upstash connection (fields url and token).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "key": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "key"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "found": {
+        "type": "boolean"
+      },
+      "value": {
+        "type": "string",
+        "description": "The key's value; absent when found is false."
+      }
+    },
+    "required": [
+      "found"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [],
+  "connections": {
+    "upstash": {
+      "provider": "upstash"
+    }
+  },
+  "uses": {
+    "modules": [
+      "upstash/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "node": "paddle/get-subscription@1",
+  "connections": { "paddle": { "apiKey": "fake-api-key", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    {
+      "name": "no apiKey in the connection",
+      "input": { "id": "sub_fake1" },
+      "connections": { "paddle": { "apiBase": "http://127.0.0.1:1" } },
+      "expect": { "error": "unauthorized" }
+    },
+    {
+      "name": "nothing listening at apiBase",
+      "input": { "id": "sub_fake1" },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}
