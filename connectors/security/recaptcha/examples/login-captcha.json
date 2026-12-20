@@ -1,0 +1,30 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "LoginCaptcha",
+  "description": "Checks the reCAPTCHA v3 token of a login form, for the action login and a score of 0.5 or more. Ejected as workflows/v1/login-captcha/login-captcha.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/login/captcha",
+      "status": 200,
+      "auth": { "mode": "optional" },
+      "rateLimit": { "limit": 20, "per": "1m" },
+      "errors": { "unauthorized": 500, "invalid_input": 400, "rate_limited": 503, "upstream_unavailable": 503, "timeout": 503 }
+    }
+  },
+  "steps": [
+    {
+      "name": "captcha",
+      "node": "recaptcha/verify@1",
+      "inputs": {
+        "token": "${request.body.captchaToken}",
+        "remoteIp": "${request.ip}",
+        "expectedAction": "login",
+        "minScore": 0.5
+      },
+      "connect": { "recaptcha": "recaptcha" }
+    }
+  ],
+  "result": { "human": "${captcha.ok}", "score": "${captcha.score}", "reasons": "${captcha.reasons}" }
+}

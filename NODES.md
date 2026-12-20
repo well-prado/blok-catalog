@@ -506,6 +506,54 @@ Checks a GitHub webhook delivery's X-Hub-Signature-256 (HMAC-SHA256 of the raw b
 - Add: `blokctl node add github/verify-webhook@1`
 - Version: 0.1.0 (connector github)
 
+## posthog/capture@1
+
+Records one product event in PostHog (POST {apiBase}/i/v0/e/ with the project key). The event's uuid is ctx.stepKey turned into a UUID, which PostHog deduplicates on, so a retried step records one event. groups adds the event to group analytics ($groups). The key comes from the posthog connection (field apiKey; optional host or apiBase).
+
+- Input: `distinctId` string (required), `event` string (required), `groups` object, `properties` object, `timestamp` string
+- Output: `accepted` boolean (required), `uuid` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `analytics.track`
+- Connections: `posthog`
+- Add: `blokctl node add posthog/capture@1`
+- Version: 0.1.0 (connector posthog)
+
+## posthog/flag@1
+
+Evaluates one PostHog feature flag for a distinctId (POST {apiBase}/flags?v=2, asking for that flag only) and answers whether it is on, its variant (multivariate flags) and its payload. A flag the project does not have, or one that is off, answers enabled false. personProperties and groupProperties let PostHog evaluate without waiting for ingested data. A read: a lost answer is upstream_unavailable. The key comes from the posthog connection (field apiKey; optional host or apiBase).
+
+- Input: `distinctId` string (required), `groupProperties` object, `groups` object, `key` string (required), `personProperties` object
+- Output: `enabled` boolean (required), `key` string (required), `payload` string, `reason` string, `variant` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `posthog`
+- Add: `blokctl node add posthog/flag@1`
+- Version: 0.1.0 (connector posthog)
+
+## posthog/identify@1
+
+Sets a person's properties in PostHog with an $identify event (set as $set, setOnce as $set_once), POST {apiBase}/i/v0/e/. With anonymousId it also merges that anonymous visitor's events into the person. The event's uuid is ctx.stepKey turned into a UUID, so a retried step records one event. The key comes from the posthog connection (field apiKey; optional host or apiBase).
+
+- Input: `anonymousId` string, `distinctId` string (required), `set` object, `setOnce` object
+- Output: `accepted` boolean (required), `uuid` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `analytics.identify`
+- Connections: `posthog`
+- Add: `blokctl node add posthog/identify@1`
+- Version: 0.1.0 (connector posthog)
+
+## sentry/capture@1
+
+Reports an error to Sentry as one event through the envelope endpoint (POST {apiBase or the DSN's host}/api/<project>/envelope/, authenticated by X-Sentry-Auth with the DSN's public key). The run's context goes with it: runId in tags (blok.run_id), stepKey and attempt in extra (blok.step_key, blok.attempt). A V8 stack becomes Sentry frames; any other stack goes in extra.stack. The event_id is ctx.stepKey hashed (32 hex), so a retried step sends the same id and Sentry keeps one event. The DSN comes from the sentry connection (field dsn; optional apiBase).
+
+- Input: `environment` string, `error` object (required), `extra` object, `fingerprint` array, `level` string, `release` string, `tags` object, `user` object
+- Output: `accepted` boolean (required), `id` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `sentry.event`
+- Connections: `sentry`
+- Add: `blokctl node add sentry/capture@1`
+- Version: 0.1.0 (connector sentry)
+
 ## asaas/create-charge@1
 
 Creates an Asaas charge (POST /v3/payments) by Pix, boleto or card token; value in reais (decimal, as Asaas takes it). Asaas takes no idempotency key: externalReference is ctx.stepKey when none is given, and a step that has started before first looks the charge up by it and answers the one it finds. When none is listed, a Pix or boleto charge is created; a card charge is never sent again (it may still be in flight) and the node fails with asaas_maybe_acted.
@@ -757,6 +805,42 @@ Sets property values of a Notion page, or archives and restores it (PATCH /v1/pa
 - Connections: `notion`
 - Add: `blokctl node add notion/update-page@1`
 - Version: 0.1.0 (connector notion)
+
+## hcaptcha/verify@1
+
+Checks an hCaptcha token from a form with siteverify (POST {apiBase}/siteverify). A refused token is an answer, ok false with hCaptcha's error-codes in reasons; so is an Enterprise risk score over maxScore (score-above-threshold). A wrong secret, or one that is not the sitekey's, is unauthorized. The secret comes from the hcaptcha connection (field secret; optional apiBase).
+
+- Input: `hostname` string, `maxScore` number, `remoteIp` string, `sitekey` string, `token` string (required)
+- Output: `challengeTs` string, `hostname` string, `ok` boolean (required), `provider` string (required), `reasons` array (required), `score` number
+- Errors: `invalid_input`, `unauthorized`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `hcaptcha`
+- Add: `blokctl node add hcaptcha/verify@1`
+- Version: 0.1.0 (connector hcaptcha)
+
+## recaptcha/verify@1
+
+Checks a Google reCAPTCHA token from a form (v3 with score and action, or v2) with siteverify (POST {apiBase}/recaptcha/api/siteverify). A refused token is an answer, ok false with Google's error-codes in reasons; so is a v3 score under minScore (score-below-threshold) and a token made for another action (action-mismatch). A wrong secret is unauthorized. The secret comes from the recaptcha connection (field secret; optional apiBase).
+
+- Input: `action` string, `expectedAction` string, `hostname` string, `minScore` number, `remoteIp` string, `token` string (required)
+- Output: `action` string, `challengeTs` string, `hostname` string, `ok` boolean (required), `provider` string (required), `reasons` array (required), `score` number
+- Errors: `invalid_input`, `unauthorized`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `recaptcha`
+- Add: `blokctl node add recaptcha/verify@1`
+- Version: 0.1.0 (connector recaptcha)
+
+## turnstile/verify@1
+
+Checks a Cloudflare Turnstile token from a form (POST {apiBase}/turnstile/v0/siteverify). A refused token is an answer, ok false with Turnstile's error-codes in reasons (and action-mismatch or hostname-mismatch when the token was made for another action or site), never an error. A wrong secret is unauthorized. ctx.stepKey goes as Siteverify's idempotency_key, so a retried step gets the same verdict for the same token. The secret comes from the turnstile connection (field secret; optional apiBase).
+
+- Input: `action` string, `hostname` string, `remoteIp` string, `token` string (required)
+- Output: `action` string, `challengeTs` string, `hostname` string, `ok` boolean (required), `provider` string (required), `reasons` array (required)
+- Errors: `invalid_input`, `unauthorized`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `turnstile`
+- Add: `blokctl node add turnstile/verify@1`
+- Version: 0.1.0 (connector turnstile)
 
 ## s3/delete-object@1
 
