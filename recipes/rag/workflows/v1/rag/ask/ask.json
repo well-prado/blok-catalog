@@ -1,0 +1,108 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "RagAsk",
+  "description": "Answers the signed-in user's question from their own documents: embeds the question with OpenAI, finds the 5 closest chunks in Qdrant (filtered by owner, so nobody reads another user's documents), and asks Claude to answer from those excerpts only, citing them; answers the reply and its sources (document, title, chunk, score, text).",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/rag/ask",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 30,
+        "per": "1m",
+        "by": "subject"
+      },
+      "body": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "additionalProperties": false
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 502,
+        "conflict": 502,
+        "quota_exceeded": 502,
+        "rate_limited": 503,
+        "upstream_unavailable": 503,
+        "timeout": 504
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "q",
+      "node": "openai/embed@1",
+      "inputs": {
+        "model": "text-embedding-3-small",
+        "input": "${request.body.question}"
+      },
+      "connect": {
+        "openai": "openai"
+      }
+    },
+    {
+      "name": "found",
+      "node": "qdrant/query@1",
+      "inputs": {
+        "collection": "${env.BLOK_PUBLIC_RAG_COLLECTION}",
+        "vector": "${q.vectors.0}",
+        "topK": 5,
+        "filter": {
+          "owner": "${auth.subject}"
+        }
+      },
+      "connect": {
+        "qdrant": "qdrant"
+      }
+    },
+    {
+      "name": "prompt",
+      "node": "render/template@1",
+      "inputs": {
+        "template": "rag-question.txt",
+        "data": {
+          "question": "${request.body.question}",
+          "matches": "${found.matches}"
+        }
+      }
+    },
+    {
+      "name": "answer",
+      "node": "anthropic/message@1",
+      "inputs": {
+        "model": "claude-opus-5-5",
+        "system": "You answer questions about the user's own documents, from the excerpts you are given and nothing else.",
+        "messages": [
+          {
+            "role": "user",
+            "content": "${prompt.text}"
+          }
+        ],
+        "maxTokens": 1024
+      },
+      "connect": {
+        "anthropic": "anthropic"
+      }
+    }
+  ],
+  "result": {
+    "answer": "${answer.text}",
+    "stopReason": "${answer.stopReason}",
+    "sources": "${found.matches}"
+  }
+}

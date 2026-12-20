@@ -1,0 +1,333 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "LoginGoogleCallback",
+  "description": "Google sends the browser back here with code and state. The state must be the one in this browser's cookie and one this app made and has not used (once/claim@1; 400 invalid_state otherwise); oidc/exchange-code@1 trades the code with the kept PKCE verifier and checks the id_token (signature, issuer, audience, expiry, nonce). An unverified e-mail is refused (403). The provider account is linked to a user by (issuer, subject): the one it was linked to, else the @blok/auth user with that e-mail, else a new one. Then an @blok/auth session is set as cookies (blok_session, the 15-minute access token from jwt/sign@1; blok_refresh, the 30-day refresh token) and the browser goes to /.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "GET",
+      "path": "/auth/google/callback",
+      "query": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "state": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "code",
+          "state"
+        ],
+        "additionalProperties": true
+      },
+      "errors": {
+        "invalid_input": 400,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "provider_rejected": 401,
+        "invalid_signature": 401,
+        "rate_limited": 503,
+        "upstream_unavailable": 503,
+        "timeout": 504,
+        "invalid_state": 400,
+        "email_not_verified": 403,
+        "random_unavailable": 503,
+        "key_missing": 500,
+        "key_invalid": 500,
+        "unknown_timezone": 500,
+        "sql_expect_failed": 500
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "browser",
+      "node": "data/map@1",
+      "inputs": {
+        "state": "${request.cookies.oidc_state}"
+      }
+    },
+    {
+      "fail": "invalid_state",
+      "message": "This sign-in was not started in this browser; start again.",
+      "if": "${browser.state} != ${request.query.state}"
+    },
+    {
+      "name": "once",
+      "node": "once/claim@1",
+      "inputs": {
+        "key": "oidc-state:${request.query.state}",
+        "ttlMs": 86400000
+      }
+    },
+    {
+      "fail": "invalid_state",
+      "message": "This sign-in was used already; start again.",
+      "if": "${once.first} == false"
+    },
+    {
+      "name": "now",
+      "node": "time/now@1"
+    },
+    {
+      "name": "flow",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "login-google/flow",
+        "params": {
+          "state": "${request.query.state}",
+          "now": "${now.iso}"
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "found": {
+                  "type": "integer"
+                },
+                "nonce": {
+                  "type": "string"
+                },
+                "verifier": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "found",
+                "nonce",
+                "verifier"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "rowsAffected": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rows"
+        ],
+        "additionalProperties": true
+      }
+    },
+    {
+      "fail": "invalid_state",
+      "message": "This sign-in expired or is unknown; start again.",
+      "if": "${flow.rows.0.found} == 0"
+    },
+    {
+      "name": "profile",
+      "node": "oidc/exchange-code@1",
+      "inputs": {
+        "code": "${request.query.code}",
+        "redirectUri": "${env.BLOK_PUBLIC_URL}/auth/google/callback",
+        "codeVerifier": "${flow.rows.0.verifier}",
+        "nonce": "${flow.rows.0.nonce}"
+      },
+      "connect": {
+        "oidc": "google"
+      }
+    },
+    {
+      "fail": "email_not_verified",
+      "message": "Your Google account's e-mail is not verified.",
+      "if": "${profile.emailVerified} == false"
+    },
+    {
+      "name": "newId",
+      "node": "id/uuid@1",
+      "inputs": {
+        "version": 7,
+        "prefix": "usr_"
+      }
+    },
+    {
+      "name": "family",
+      "node": "id/uuid@1",
+      "inputs": {
+        "version": 4
+      }
+    },
+    {
+      "name": "refresh",
+      "node": "crypto/random@1",
+      "inputs": {
+        "bytes": 32,
+        "prefix": "rt_"
+      }
+    },
+    {
+      "name": "refreshHash",
+      "node": "crypto/hash@1",
+      "inputs": {
+        "value": "${refresh.value}"
+      }
+    },
+    {
+      "transaction": "signin",
+      "steps": [
+        {
+          "name": "spent",
+          "node": "db/write@1",
+          "inputs": {
+            "query": "login-google/flow-spend",
+            "params": {
+              "state": "${request.query.state}"
+            }
+          }
+        },
+        {
+          "name": "link",
+          "node": "db/write@1",
+          "inputs": {
+            "query": "login-google/link",
+            "params": {
+              "issuer": "${profile.issuer}",
+              "subject": "${profile.subject}",
+              "email": "${profile.email}",
+              "newId": "${newId.id}",
+              "now": "${now.iso}"
+            }
+          },
+          "output": {
+            "type": "object",
+            "properties": {
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "userId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "userId"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "rowsAffected": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "rows"
+            ],
+            "additionalProperties": true
+          }
+        },
+        {
+          "name": "made",
+          "node": "db/write@1",
+          "inputs": {
+            "query": "login-google/user",
+            "params": {
+              "id": "${link.rows.0.userId}",
+              "email": "${profile.email}",
+              "now": "${now.iso}"
+            }
+          }
+        },
+        {
+          "name": "user",
+          "node": "db/query@1",
+          "inputs": {
+            "query": "login-google/user-one",
+            "params": {
+              "id": "${link.rows.0.userId}"
+            },
+            "expect": 1
+          },
+          "output": {
+            "type": "object",
+            "properties": {
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "email"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "rowsAffected": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "rows"
+            ],
+            "additionalProperties": true
+          }
+        },
+        {
+          "name": "stored",
+          "node": "db/write@1",
+          "inputs": {
+            "query": "login-google/session",
+            "params": {
+              "hash": "${refreshHash.hash}",
+              "family": "${family.id}",
+              "user": "${user.rows.0.id}",
+              "now": "${now.unix}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "session",
+      "node": "jwt/sign@1",
+      "inputs": {
+        "subject": "${user.rows.0.id}",
+        "claims": {
+          "email": "${user.rows.0.email}"
+        },
+        "expiresIn": 900
+      },
+      "connect": {
+        "key": "jwt"
+      }
+    }
+  ],
+  "response": {
+    "redirect": "/",
+    "cookies": {
+      "blok_session": {
+        "value": "${session.token}",
+        "maxAge": 900
+      },
+      "blok_refresh": {
+        "value": "${refresh.value}",
+        "maxAge": 2592000
+      },
+      "oidc_state": {
+        "value": "",
+        "maxAge": 0
+      }
+    }
+  }
+}

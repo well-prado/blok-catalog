@@ -1,0 +1,65 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "ReportRequest",
+  "description": "Asks for a CSV report of the signed-in user's rows: keeps it queued and queues its build in one transaction; 202 {id, status: queued}. Poll GET /reports/:id until it is ready.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/reports",
+      "status": 202,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 5,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "random_unavailable": 503
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "id",
+      "node": "id/uuid@1",
+      "inputs": {
+        "version": 7,
+        "prefix": "rpt_"
+      }
+    },
+    {
+      "transaction": "queue",
+      "steps": [
+        {
+          "name": "queued",
+          "node": "db/write@1",
+          "inputs": {
+            "query": "reports/queue",
+            "params": {
+              "id": "${id.id}",
+              "owner": "${auth.subject}"
+            }
+          }
+        },
+        {
+          "name": "job",
+          "node": "queue/enqueue@1",
+          "inputs": {
+            "queue": "csv-report",
+            "id": "csv-report:${id.id}",
+            "payload": {
+              "id": "${id.id}"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "result": {
+    "id": "${id.id}",
+    "status": "queued"
+  }
+}

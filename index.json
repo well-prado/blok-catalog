@@ -16754,7 +16754,7 @@
         }
       },
       "dependencies": {},
-      "description": "Charge in Brazil with Asaas: customers, Pix, boleto and card-token charges, refunds and the webhook token check; a replayed step looks its charge up before it could charge twice.",
+      "description": "Charge in Brazil with Asaas: customers, Pix, boleto and card-token charges, the Pix copia e cola and QR, refunds and the webhook token check; a replayed step looks its charge up before it could charge twice.",
       "keywords": [
         "asaas",
         "payment",
@@ -17203,6 +17203,85 @@
               "provider": "asaas"
             }
           },
+          "description": "Reads the Pix copia e cola and QR code of an Asaas charge (GET /v3/payments/{id}/pixQrCode): payload (the EMV text the payer pastes in their bank's app), encodedImage (the QR as a PNG in base64) and expirationDate. Works for a PIX charge (and a BOLETO one where Pix on boletos is on). Only reads. Errors are the common codes; rate_limited and upstream_unavailable are retryable.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "asaas/get-pix-qrcode@1",
+          "input": {
+            "additionalProperties": false,
+            "oneOf": [
+              {
+                "required": [
+                  "chargeId"
+                ]
+              },
+              {
+                "required": [
+                  "id"
+                ]
+              }
+            ],
+            "properties": {
+              "chargeId": {
+                "description": "The charge's id (pay_...).",
+                "minLength": 1,
+                "type": "string"
+              },
+              "id": {
+                "description": "The same as chargeId; chargeId wins.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "chargeId": {
+                "type": "string"
+              },
+              "encodedImage": {
+                "description": "The QR code as a PNG, base64 (no data: prefix).",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "expirationDate": {
+                "description": "When the QR stops being payable, as Asaas writes it (yyyy-MM-dd HH:mm:ss, Brasília time).",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "payload": {
+                "description": "The Pix copia e cola (EMV BR Code text).",
+                "type": "string"
+              }
+            },
+            "required": [
+              "chargeId",
+              "payload",
+              "encodedImage",
+              "expirationDate"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "asaas": {
+              "provider": "asaas"
+            }
+          },
           "description": "Refunds a paid Asaas charge (POST /v3/payments/{id}/refund), all of what is left or value reais (or amountCents); answers the charge after it; implements payment/refund@1. Asaas takes no idempotency key: the refund's description is ctx.stepKey when none is given, and a step that has started before never sends again: it reads the charge and answers it when a refund carrying that description is there (Asaas keeps it on Pix refunds), else fails with timeout. A charge that cannot be refunded is provider_rejected. Errors are the common codes: rate_limited and upstream_unavailable (429, a 5xx, a request that never left) are retryable; timeout (no answer: it may have acted) is not, since Asaas takes no idempotency key.",
           "effects": [
             "asaas.refund"
@@ -17430,7 +17509,7 @@
         }
       ],
       "path": "connectors/payments/asaas",
-      "version": "0.2.0"
+      "version": "0.3.0"
     },
     {
       "category": "payments",
@@ -28630,6 +28709,59 @@
     {
       "blocks": [],
       "connectors": [
+        "meta-capi",
+        "google-ads",
+        "ga4",
+        "tiktok"
+      ],
+      "description": "Server-side ad conversions: each sale is sent to every ad platform turned on (Meta Conversions API, Google Ads, GA4, TikTok), each from its own queue, with the pixel's event id for dedupe and the buyer's e-mail and phone hashed with SHA-256 before anything is stored or sent, once per sale and platform.",
+      "files": [
+        "migrations/ad_sales.sql",
+        "queries/ads/delivered.sql",
+        "queries/ads/deliveries.sql",
+        "queries/ads/has-click.sql",
+        "queries/ads/queue-delivery.sql",
+        "queries/ads/record-sale.sql",
+        "queries/ads/sale.sql",
+        "workflows/v1/ads/ga4/ga4.json",
+        "workflows/v1/ads/google/google.json",
+        "workflows/v1/ads/meta/meta.json",
+        "workflows/v1/ads/sale/sale.json",
+        "workflows/v1/ads/status/status.json",
+        "workflows/v1/ads/tiktok/tiktok.json"
+      ],
+      "keywords": [
+        "conversions",
+        "conversion-api",
+        "capi",
+        "meta",
+        "facebook",
+        "google-ads",
+        "ga4",
+        "tiktok",
+        "pixel",
+        "dedupe",
+        "ads",
+        "marketing",
+        "attribution",
+        "purchase",
+        "sha256"
+      ],
+      "name": "ad-conversions",
+      "path": "recipes/ad-conversions",
+      "setup": [
+        "Set AD_EVENTS_SECRET (whsec_<base64>) for POST /ad-conversions/sales, or call workflows/ads/sale@1 as a step from your payment webhook (see the README)",
+        "For each platform you use, add its connection and turn it on: blokctl connection add meta-capi --name metaCapi --field pixelId=<dataset id> --field accessToken=<token> and BLOK_PUBLIC_ADS_META=on",
+        "blokctl connection add google-ads --name googleAds --field developerToken=<token> --field customerId=<id> --field conversionAction=customers/<id>/conversionActions/<id> --field accessToken=<token> (or clientId, clientSecret, refreshToken) and BLOK_PUBLIC_ADS_GOOGLE=on",
+        "blokctl connection add ga4 --name ga4 --field measurementId=G-XXXXXXX --field apiSecret=<secret> and BLOK_PUBLIC_ADS_GA4=on",
+        "blokctl connection add tiktok --name tiktok --field pixelCode=<pixel code> --field accessToken=<token> and BLOK_PUBLIC_ADS_TIKTOK=on",
+        "The sends run from queues: blokctl serve --workers (or blokctl dev --workers)"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "blocks": [],
+      "connectors": [
         "google-calendar",
         "resend"
       ],
@@ -28673,6 +28805,48 @@
     },
     {
       "blocks": [],
+      "connectors": [
+        "turnstile",
+        "resend"
+      ],
+      "description": "A public contact form: checks a captcha token (Cloudflare Turnstile; reCAPTCHA or hCaptcha by the same captcha/verify@1 interface), rate limits each IP with limit/check@1, keeps the message in a table and e-mails it to the team through Resend from a queue.",
+      "files": [
+        "migrations/contact_messages.sql",
+        "queries/contact/notified.sql",
+        "queries/contact/one.sql",
+        "queries/contact/save.sql",
+        "templates/contact-message.txt",
+        "workflows/v1/contact/notify/notify.json",
+        "workflows/v1/contact/submit/submit.json"
+      ],
+      "keywords": [
+        "contact",
+        "contato",
+        "form",
+        "formulario",
+        "fale-conosco",
+        "captcha",
+        "turnstile",
+        "recaptcha",
+        "hcaptcha",
+        "spam",
+        "rate-limit",
+        "email",
+        "resend",
+        "queue"
+      ],
+      "name": "contact-form",
+      "path": "recipes/contact-form",
+      "setup": [
+        "blokctl connection add turnstile --name captcha --field secret=<Turnstile secret key>",
+        "blokctl connection add resend --name resend --field apiKey=<re_...>",
+        "Set BLOK_PUBLIC_CONTACT_TO (the team's address, e.g. contato@example.com) and BLOK_PUBLIC_CONTACT_FROM (e.g. Site <site@example.com>, a domain verified in Resend)",
+        "The e-mails go out from a queue: run blokctl serve --workers (or blokctl dev --workers)"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "blocks": [],
       "connectors": [],
       "description": "A JSON API over one table, owned per user: list, read, create-or-replace and delete notes with db/query@1 and db/write@1, no node code.",
       "files": [
@@ -28697,6 +28871,49 @@
       "name": "crud-api",
       "path": "recipes/crud-api",
       "setup": [],
+      "version": "1.0.0"
+    },
+    {
+      "blocks": [],
+      "connectors": [
+        "s3"
+      ],
+      "description": "A CSV export of the signed-in user's rows, built in a queue: csv/write@1 writes it (formulas escaped, a BOM for Excel), s3/put-object@1 stores it, the report's status can be polled, and once it is ready a presigned download link that expires in 10 minutes.",
+      "files": [
+        "migrations/reports.sql",
+        "queries/reports/failed.sql",
+        "queries/reports/job.sql",
+        "queries/reports/mine.sql",
+        "queries/reports/queue.sql",
+        "queries/reports/ready.sql",
+        "queries/reports/rows.sql",
+        "queries/reports/running.sql",
+        "workflows/v1/reports/build/build.json",
+        "workflows/v1/reports/one/one.json",
+        "workflows/v1/reports/request/request.json"
+      ],
+      "keywords": [
+        "csv",
+        "report",
+        "relatorio",
+        "export",
+        "exportar",
+        "download",
+        "spreadsheet",
+        "planilha",
+        "excel",
+        "queue",
+        "s3",
+        "presigned url",
+        "storage"
+      ],
+      "name": "csv-report",
+      "path": "recipes/csv-report",
+      "setup": [
+        "blokctl connection add s3 --name s3 --field accessKeyId=<id> --field secretAccessKey=<secret> --field bucket=<bucket> --field region=<region> (add --field endpoint=<url> for R2 or MinIO)",
+        "Point queries/reports/rows.sql at your own table (it reads the example table entries)",
+        "The reports are built from a queue: run blokctl serve --workers (or blokctl dev --workers)"
+      ],
       "version": "1.0.0"
     },
     {
@@ -28739,6 +28956,320 @@
         "Set BLOK_PUBLIC_PLANE_WORKSPACE (the workspace slug) and BLOK_PUBLIC_PLANE_PROJECT_ID (the project's UUID)",
         "Optional: blokctl connection add sentry --name sentry --field dsn=<DSN> and BLOK_PUBLIC_ERRORS_TO_SENTRY=on to report each error to Sentry too",
         "The tickets are made from a queue: run blokctl serve --workers (or blokctl dev --workers)"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "blocks": [],
+      "connectors": [
+        "s3"
+      ],
+      "description": "Direct-to-storage uploads for signed-in users: a presigned PUT URL from the s3 connector (any storage/presign@1 node: Azure Blob, GCS), a pending row per file and user, and a confirm route that checks the object is in the bucket before marking it ready and handing out a short download link.",
+      "files": [
+        "migrations/uploads.sql",
+        "queries/uploads/mine.sql",
+        "queries/uploads/ready.sql",
+        "queries/uploads/start.sql",
+        "workflows/v1/uploads/complete/complete.json",
+        "workflows/v1/uploads/one/one.json",
+        "workflows/v1/uploads/start/start.json"
+      ],
+      "keywords": [
+        "upload",
+        "file",
+        "files",
+        "arquivo",
+        "presigned url",
+        "s3",
+        "r2",
+        "minio",
+        "storage",
+        "attachment",
+        "anexo",
+        "image",
+        "direct upload"
+      ],
+      "name": "file-upload",
+      "path": "recipes/file-upload",
+      "setup": [
+        "blokctl connection add s3 --name s3 --field accessKeyId=<id> --field secretAccessKey=<secret> --field bucket=<bucket> --field region=<region> (add --field endpoint=<url> for R2 or MinIO)",
+        "Allow the browser's origin to PUT in the bucket's CORS rules (AllowedMethods PUT, AllowedHeaders Content-Type)",
+        "Optional: blokctl node add image/info@1 to check images (format, width, height) when they are confirmed; see the README"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "blocks": [],
+      "connectors": [
+        "focusnfe",
+        "resend"
+      ],
+      "description": "Issues the NFS-e of each confirmed payment with Focus NFe and e-mails it: a signed event (or the app's payment webhook) queues the issue once per payment, a job polls Focus until the city hall authorizes the note, keeps its status, number and links, and Resend sends the customer the PDF link once.",
+      "files": [
+        "migrations/invoices.sql",
+        "queries/invoices/claim.sql",
+        "queries/invoices/emailed.sql",
+        "queries/invoices/give-up.sql",
+        "queries/invoices/one.sql",
+        "queries/invoices/record.sql",
+        "queries/invoices/tick.sql",
+        "templates/invoice-email.html",
+        "workflows/v1/invoices/check/check.json",
+        "workflows/v1/invoices/email/email.json",
+        "workflows/v1/invoices/invoice/invoice.json",
+        "workflows/v1/invoices/issue/issue.json",
+        "workflows/v1/invoices/payment/payment.json"
+      ],
+      "keywords": [
+        "nfse",
+        "nfs-e",
+        "nota-fiscal",
+        "invoice",
+        "fiscal",
+        "focusnfe",
+        "nfeio",
+        "payment",
+        "paid",
+        "email",
+        "resend",
+        "queue",
+        "brazil"
+      ],
+      "name": "invoice-on-paid",
+      "path": "recipes/invoice-on-paid",
+      "setup": [
+        "blokctl connection add focusnfe --name focusnfe --field token=<token> --field sandbox=true --field cnpj=<issuer CNPJ> --field inscricaoMunicipal=<IM> --field codigoMunicipio=<IBGE code>",
+        "blokctl connection add resend --name resend --field apiKey=<re_...>",
+        "Set BLOK_PUBLIC_NFSE_SERVICE_CODE (the LC 116 item your city takes, e.g. 0107) and BLOK_PUBLIC_INVOICE_FROM (e.g. Notas <notas@example.com>, a domain verified in Resend)",
+        "Set INVOICE_EVENTS_SECRET (whsec_<base64>) for POST /invoices/payments, or queue invoice-issue from your own payment webhook (see the README)",
+        "The issue, check and e-mail jobs run under blokctl serve --workers (or blokctl dev --workers)"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "blocks": [
+        "@blok/auth"
+      ],
+      "connectors": [
+        "resend"
+      ],
+      "description": "Passwordless sign-in by a 6-digit code sent by e-mail: otp/code@1 makes the code and its keyed hash, crypto/hmac-verify@1 checks it, limit/check@1 caps sends and attempts, once/claim@1 spends it once, and the session is an @blok/auth session (the same access token, a refresh token POST /auth/refresh renews) for the user in @blok/auth's user table.",
+      "files": [
+        "migrations/login_codes.sql",
+        "queries/login-code/open.sql",
+        "queries/login-code/save.sql",
+        "queries/login-code/session.sql",
+        "queries/login-code/spend.sql",
+        "queries/login-code/supersede.sql",
+        "queries/login-code/user.sql",
+        "templates/login-code.html",
+        "workflows/v1/login-code/send/send.json",
+        "workflows/v1/login-code/verify/verify.json"
+      ],
+      "keywords": [
+        "login",
+        "signin",
+        "passwordless",
+        "magic code",
+        "otp",
+        "one-time code",
+        "codigo",
+        "email",
+        "auth",
+        "session",
+        "jwt",
+        "resend"
+      ],
+      "name": "login-with-code",
+      "path": "recipes/login-with-code",
+      "setup": [
+        "blokctl connection add secret --name otp --field secret=$(openssl rand -base64 48) (the key the codes are hashed with)",
+        "blokctl connection add resend --name resend --field apiKey=<re_...>",
+        "Set BLOK_PUBLIC_LOGIN_FROM (e.g. App <login@example.com>, a domain verified in Resend)",
+        "blokctl serve signs the session with BLOK_JWT_SECRET (its jwt connection); under blokctl dev set BLOK_JWT_SECRET and blokctl connection add jwt --name jwt --field secret=<the same value>",
+        "Add \"code\" to blok.json \"redact\" so the codes never show in logs or the Studio"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "blocks": [
+        "@blok/auth"
+      ],
+      "connectors": [
+        "oidc"
+      ],
+      "description": "Sign in with Google (or any OpenID Connect provider) by the authorization code flow with PKCE: oidc/authorize-url@1 and oidc/exchange-code@1, state, nonce and verifier kept in the database and spent once with once/claim@1, the user found or made by the provider account or its verified e-mail, and an @blok/auth session (access token and refresh token) set as cookies.",
+      "files": [
+        "migrations/oidc_logins.sql",
+        "queries/login-google/flow-save.sql",
+        "queries/login-google/flow-spend.sql",
+        "queries/login-google/flow.sql",
+        "queries/login-google/link.sql",
+        "queries/login-google/session.sql",
+        "queries/login-google/user-one.sql",
+        "queries/login-google/user.sql",
+        "workflows/v1/login-google/callback/callback.json",
+        "workflows/v1/login-google/renew/renew.json",
+        "workflows/v1/login-google/start/start.json"
+      ],
+      "keywords": [
+        "login",
+        "signin",
+        "sso",
+        "google",
+        "oidc",
+        "openid",
+        "oauth",
+        "pkce",
+        "social login",
+        "microsoft",
+        "apple",
+        "keycloak",
+        "auth",
+        "session"
+      ],
+      "name": "login-with-google",
+      "path": "recipes/login-with-google",
+      "setup": [
+        "blokctl connection add oidc --name google --field preset=google --field clientId=<id> --field clientSecret=<secret>",
+        "In Google Cloud, add https://<your host>/auth/google/callback to the OAuth client's authorized redirect URIs, and set BLOK_PUBLIC_URL=https://<your host>",
+        "blokctl serve signs the session with BLOK_JWT_SECRET (its jwt connection); under blokctl dev set BLOK_JWT_SECRET and blokctl connection add jwt --name jwt --field secret=<the same value>"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "blocks": [],
+      "connectors": [],
+      "description": "Webhooks for your users: each user subscribes URLs to event types; an event makes one delivery per endpoint, each sent from a queue, signed as Standard Webhooks, leased with db/claim@1 so it never goes out twice at once, retried with backoff up to 6 attempts, with a delivery history per user.",
+      "files": [
+        "migrations/webhook_endpoints.sql",
+        "queries/webhooks/add-endpoint.sql",
+        "queries/webhooks/attempt-failed.sql",
+        "queries/webhooks/count-attempt.sql",
+        "queries/webhooks/delivered.sql",
+        "queries/webhooks/deliveries.sql",
+        "queries/webhooks/endpoints.sql",
+        "queries/webhooks/fan-out.sql",
+        "queries/webhooks/remove-endpoint.sql",
+        "workflows/v1/webhooks/add-endpoint/add-endpoint.json",
+        "workflows/v1/webhooks/attempt/attempt.json",
+        "workflows/v1/webhooks/deliver/deliver.json",
+        "workflows/v1/webhooks/deliveries/deliveries.json",
+        "workflows/v1/webhooks/emit/emit.json",
+        "workflows/v1/webhooks/endpoints/endpoints.json",
+        "workflows/v1/webhooks/remove-endpoint/remove-endpoint.json"
+      ],
+      "keywords": [
+        "webhooks",
+        "outbound",
+        "standard-webhooks",
+        "svix",
+        "subscriptions",
+        "events",
+        "delivery",
+        "retry",
+        "backoff",
+        "signature",
+        "hmac",
+        "queue"
+      ],
+      "name": "outbound-webhooks",
+      "path": "recipes/outbound-webhooks",
+      "setup": [
+        "blokctl connection add secret --name webhooks --field secret=whsec_<base64 of 24+ random bytes> (the signing secret; give your users the same value to verify with)",
+        "The deliveries go out from a queue: run blokctl serve --workers (or blokctl dev --workers)",
+        "blokctl serve refuses deliveries to loopback, private and metadata addresses (a user's URL could point inside your network); BLOK_HTTP_ALLOW_PRIVATE=1 only for local receivers in development"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "blocks": [],
+      "connectors": [
+        "asaas"
+      ],
+      "description": "Pix checkout on Asaas: a signed-in buyer's order is charged once (Idempotency-Key required, one charge per order id), the route answers the Pix copia e cola and QR code, and Asaas's webhook, checked by its access token, marks the order paid once however often it is delivered.",
+      "files": [
+        "migrations/pix_orders.sql",
+        "queries/pix/claim.sql",
+        "queries/pix/customer.sql",
+        "queries/pix/known-customer.sql",
+        "queries/pix/mine.sql",
+        "queries/pix/payment-event.sql",
+        "queries/pix/pending.sql",
+        "queries/pix/release.sql",
+        "queries/pix/save-customer.sql",
+        "workflows/v1/pix/asaas-webhook/asaas-webhook.json",
+        "workflows/v1/pix/checkout/checkout.json",
+        "workflows/v1/pix/new-customer/new-customer.json",
+        "workflows/v1/pix/order/order.json"
+      ],
+      "keywords": [
+        "pix",
+        "checkout",
+        "payment",
+        "pagamento",
+        "cobranca",
+        "qrcode",
+        "qr",
+        "copia-e-cola",
+        "asaas",
+        "webhook",
+        "order",
+        "idempotency",
+        "brazil"
+      ],
+      "name": "pix-checkout",
+      "path": "recipes/pix-checkout",
+      "setup": [
+        "blokctl connection add asaas --name asaas --field apiKey=<$aact_... key> --field webhookToken=<32+ characters> (add --field apiBase=https://api-sandbox.asaas.com/v3 for a sandbox key)",
+        "In Asaas's webhook settings, point the payment webhook at https://<your host>/webhooks/asaas with the same webhookToken as its access token",
+        "A checkout that hit an Asaas outage is retried under blokctl serve --workers (or blokctl dev --workers)"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "blocks": [],
+      "connectors": [
+        "openai",
+        "qdrant",
+        "anthropic"
+      ],
+      "description": "Questions answered from your own PDFs (RAG): a signed-in user uploads a PDF, its text is chunked, embedded with OpenAI and stored in Qdrant under its owner; a question is embedded, its closest chunks found among the asker's documents only, and Claude answers from them, with the sources.",
+      "files": [
+        "migrations/rag_documents.sql",
+        "queries/rag/add.sql",
+        "queries/rag/mine.sql",
+        "queries/rag/ready.sql",
+        "templates/rag-question.txt",
+        "workflows/v1/rag/ask/ask.json",
+        "workflows/v1/rag/documents/documents.json",
+        "workflows/v1/rag/index-chunk/index-chunk.json",
+        "workflows/v1/rag/ingest/ingest.json"
+      ],
+      "keywords": [
+        "rag",
+        "retrieval",
+        "embeddings",
+        "vector",
+        "semantic-search",
+        "qdrant",
+        "openai",
+        "anthropic",
+        "claude",
+        "llm",
+        "pdf",
+        "documents",
+        "question-answering",
+        "chunk"
+      ],
+      "name": "rag",
+      "path": "recipes/rag",
+      "setup": [
+        "blokctl node add pdf/extract-text@1 (the PDF text extraction this recipe's ingest uses: a single catalog node, not a connector)",
+        "blokctl connection add openai --name openai --field apiKey=<sk-...>",
+        "blokctl connection add qdrant --name qdrant --field apiBase=https://<cluster>.cloud.qdrant.io:6333 --field apiKey=<key>",
+        "blokctl connection add anthropic --name anthropic --field apiKey=<sk-ant-...>",
+        "Create a Qdrant collection with 1536-dimension cosine vectors (text-embedding-3-small) and a keyword index on owner, and set BLOK_PUBLIC_RAG_COLLECTION to its name"
       ],
       "version": "1.0.0"
     },

@@ -1,0 +1,152 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "WebhookAttempt",
+  "description": "Called as a step by the deliver job (no trigger): counts the attempt, signs the payload as Standard Webhooks (webhook-id is the delivery id on every attempt, so the receiver can drop a repeat), POSTs it with http/request@1 and marks it delivered on a 2xx. Any failure (a non-2xx, no answer, a refused address) records the error and either queues the next attempt after a backoff (30 s, 2 min, 10 min, 1 h, 6 h) or, after the sixth, marks the delivery failed.",
+  "version": "1.0.0",
+  "steps": [
+    {
+      "name": "counted",
+      "node": "db/write@1",
+      "inputs": {
+        "query": "webhooks/count-attempt",
+        "params": {
+          "id": "${request.body.id}"
+        },
+        "expect": 1
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "attempts": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "attempts"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "rowsAffected": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rows"
+        ],
+        "additionalProperties": true
+      }
+    },
+    {
+      "name": "signed",
+      "node": "webhook/sign@1",
+      "inputs": {
+        "payload": "${request.body.payload}",
+        "id": "${request.body.id}"
+      },
+      "connect": {
+        "key": "webhooks"
+      }
+    },
+    {
+      "name": "sent",
+      "node": "http/request@1",
+      "inputs": {
+        "method": "POST",
+        "url": "${request.body.url}",
+        "timeoutMs": 15000,
+        "headers": {
+          "content-type": "application/json",
+          "user-agent": "blok-webhooks",
+          "webhook-id": "${signed.headers.webhook-id}",
+          "webhook-timestamp": "${signed.headers.webhook-timestamp}",
+          "webhook-signature": "${signed.headers.webhook-signature}"
+        },
+        "body": "${request.body.payload}"
+      },
+      "onError": [
+        {
+          "name": "failed",
+          "node": "db/write@1",
+          "inputs": {
+            "query": "webhooks/attempt-failed",
+            "params": {
+              "id": "${request.body.id}",
+              "error": "${error.code}: ${error.message}"
+            },
+            "expect": 1
+          },
+          "output": {
+            "type": "object",
+            "properties": {
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "attempts": {
+                      "type": "integer"
+                    },
+                    "delay": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "attempts",
+                    "delay"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "rowsAffected": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "rows"
+            ],
+            "additionalProperties": true
+          }
+        },
+        {
+          "name": "retry",
+          "node": "queue/enqueue@1",
+          "if": "${failed.rows.0.status} == pending",
+          "inputs": {
+            "queue": "webhook-deliver",
+            "id": "deliver:${request.body.id}:${failed.rows.0.attempts}",
+            "delay": "${failed.rows.0.delay}",
+            "payload": {
+              "id": "${request.body.id}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "done",
+      "node": "db/write@1",
+      "inputs": {
+        "query": "webhooks/delivered",
+        "params": {
+          "id": "${request.body.id}",
+          "status": "${sent.status}"
+        }
+      }
+    }
+  ],
+  "result": {
+    "id": "${request.body.id}",
+    "status": "${sent.status}",
+    "attempts": "${counted.rows.0.attempts}"
+  }
+}

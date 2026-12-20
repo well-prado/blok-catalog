@@ -12,6 +12,9 @@ export const CARD_OK = "tok_fake_ok"; // a card token that charges
 export const CARD_DECLINED = "tok_fake_declined"; // one the issuer refuses
 
 type Obj = Record<string, any>;
+// A charge's Pix copia e cola and QR image in the fake: not a valid BR Code, but each charge's own.
+export const fakePixPayload = (pid: string) => `00020101021226820014br.gov.bcb.pix2560fake.asaas.test/qr/${pid}5204000053039865802BR6304FAKE`;
+export const fakePixImage = (pid: string) => Buffer.from(`PNG-FAKE-${pid}`).toString("base64");
 const refuse = (status: number, code: string, description: string) => Response.json({ errors: [{ code, description }] }, { status });
 const notFound = () => new Response(null, { status: 404 }); // seen: GET of an unknown id is a 404 with no body
 const round2 = (x: number) => Math.round((x + Number.EPSILON) * 100) / 100;
@@ -85,6 +88,14 @@ export function startFakeAsaas() {
     return Response.json(p);
   }
 
+  // The Pix copia e cola and QR of a charge, as GET /v3/payments/{id}/pixQrCode answers: a card charge has none.
+  function pixQrCode(pid: string) {
+    const p = payments.get(pid);
+    if (!p || p.deleted) return notFound();
+    if (p.billingType === "CREDIT_CARD") return refuse(400, "invalid_billingType", "Esta cobrança não possui QR Code Pix.");
+    return Response.json({ encodedImage: fakePixImage(pid), payload: fakePixPayload(pid), expirationDate: `${p.dueDate} 23:59:59`, description: p.description });
+  }
+
   function route(req: Recorded): Response {
     const b = req.body && typeof req.body === "object" ? req.body : {};
     const [, what, pid, action] = /^\/v3\/(customers|payments)(?:\/([^/]+))?(?:\/([^/]+))?$/.exec(req.path) ?? [];
@@ -94,6 +105,7 @@ export function startFakeAsaas() {
     if (what === "payments" && !pid && req.method === "GET") return page(filtered(payments.values(), req.query, ["externalReference", "customer"]), req.query);
     if (what === "payments" && pid && !action && req.method === "GET") return payments.has(pid) ? Response.json(payments.get(pid)) : notFound();
     if (what === "payments" && pid && action === "refund" && req.method === "POST") return refund(pid, b);
+    if (what === "payments" && pid && action === "pixQrCode" && req.method === "GET") return pixQrCode(pid);
     return notFound();
   }
 

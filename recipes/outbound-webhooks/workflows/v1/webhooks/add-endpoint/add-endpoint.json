@@ -1,0 +1,131 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "WebhookAddEndpoint",
+  "description": "Subscribes a URL of the signed-in user to event types (or [\"*\"] for all). Every delivery is signed as Standard Webhooks with the app's signing secret (the `webhooks` key connection), whose verification secret the user gets from the app's docs or settings page.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/webhooks/endpoints",
+      "status": 201,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 20,
+        "per": "1m",
+        "by": "subject"
+      },
+      "body": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "pattern": "^https?://[^\\s]+$",
+            "maxLength": 2000
+          },
+          "events": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.*-]{1,100}$"
+            }
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "url",
+          "events"
+        ],
+        "additionalProperties": false
+      },
+      "errors": {
+        "random_unavailable": 500
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "eid",
+      "node": "id/uuid@1",
+      "inputs": {
+        "version": 7,
+        "prefix": "ep_",
+        "dashes": false
+      }
+    },
+    {
+      "name": "events",
+      "node": "json/stringify@1",
+      "inputs": {
+        "value": "${request.body.events}"
+      }
+    },
+    {
+      "name": "added",
+      "node": "db/write@1",
+      "inputs": {
+        "query": "webhooks/add-endpoint",
+        "params": {
+          "id": "${eid.id}",
+          "owner": "${auth.subject}",
+          "url": "${request.body.url}",
+          "events": "${events.text}",
+          "description": "${request.body.description}"
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "events": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "createdAt": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "url",
+                "events",
+                "description",
+                "createdAt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "rowsAffected": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rows"
+        ],
+        "additionalProperties": true
+      }
+    }
+  ],
+  "result": "${added.rows.0}"
+}

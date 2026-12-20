@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "PixOrder",
+  "description": "One of the signed-in buyer's Pix orders: status (creating, pending, paid, refunded, canceled), the copia e cola and QR code to show again while it is pending, and when it was paid; 404 when it is not theirs or not there.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "GET",
+      "path": "/checkout/pix/:id",
+      "status": 200,
+      "auth": { "mode": "required" },
+      "errors": { "sql_expect_failed": 404 }
+    }
+  },
+  "steps": [
+    {
+      "name": "mine",
+      "node": "db/query@1",
+      "inputs": { "query": "pix/mine", "params": { "id": "${request.params.id}", "owner": "${auth.subject}" }, "expect": 1 },
+      "output": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "orderId": { "type": "string" },
+                "status": { "type": "string" },
+                "amountCents": { "type": "integer" },
+                "description": { "type": "string" },
+                "chargeId": { "type": ["string", "null"] },
+                "copiaECola": { "type": ["string", "null"] },
+                "qrCodePng": { "type": ["string", "null"] },
+                "expiresAt": { "type": ["string", "null"] },
+                "invoiceUrl": { "type": ["string", "null"] },
+                "createdAt": { "type": "string" },
+                "paidAt": { "type": ["string", "null"] }
+              },
+              "required": ["orderId", "status", "amountCents", "description", "chargeId", "copiaECola", "qrCodePng", "expiresAt", "invoiceUrl", "createdAt", "paidAt"],
+              "additionalProperties": false
+            }
+          },
+          "rowsAffected": { "type": "integer" }
+        },
+        "required": ["rows"],
+        "additionalProperties": true
+      }
+    }
+  ],
+  "result": "${mine.rows.0}"
+}

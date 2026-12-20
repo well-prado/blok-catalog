@@ -1,0 +1,13 @@
+{
+  "name": "login-with-google",
+  "version": "1.0.0",
+  "description": "Sign in with Google (or any OpenID Connect provider) by the authorization code flow with PKCE: oidc/authorize-url@1 and oidc/exchange-code@1, state, nonce and verifier kept in the database and spent once with once/claim@1, the user found or made by the provider account or its verified e-mail, and an @blok/auth session (access token and refresh token) set as cookies.",
+  "keywords": ["login", "signin", "sso", "google", "oidc", "openid", "oauth", "pkce", "social login", "microsoft", "apple", "keycloak", "auth", "session"],
+  "connectors": ["oidc"],
+  "blocks": ["@blok/auth"],
+  "setup": [
+    "blokctl connection add oidc --name google --field preset=google --field clientId=<id> --field clientSecret=<secret>",
+    "In Google Cloud, add https://<your host>/auth/google/callback to the OAuth client's authorized redirect URIs, and set BLOK_PUBLIC_URL=https://<your host>",
+    "blokctl serve signs the session with BLOK_JWT_SECRET (its jwt connection); under blokctl dev set BLOK_JWT_SECRET and blokctl connection add jwt --name jwt --field secret=<the same value>"
+  ]
+}
