@@ -1,0 +1,27 @@
+{
+  "node": "gotenberg/html-to-pdf@1",
+  "connections": { "gotenberg": { "url": "http://127.0.0.1:9" } },
+  "cases": [
+    {
+      "name": "Gotenberg down: upstream_unavailable",
+      "input": { "html": "<h1>Hello</h1>", "paper": "A4", "marginTop": "1cm", "printBackground": true },
+      "expect": { "error": "upstream_unavailable" }
+    },
+    {
+      "name": "no url in the connection: unauthorized, nothing sent",
+      "input": { "html": "<h1>Hello</h1>" },
+      "connections": { "gotenberg": {} },
+      "expect": { "error": "unauthorized" }
+    },
+    {
+      "name": "an asset named like the page: invalid_input, nothing sent",
+      "input": { "html": "<h1>Hello</h1>", "assets": [{ "filename": "index.html", "contentBase64": "PGgxPg==" }] },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "an asset that is not base64: invalid_input, nothing sent",
+      "input": { "html": "<img src=\"logo.png\">", "assets": [{ "filename": "logo.png", "contentBase64": "not base64!" }] },
+      "expect": { "error": "invalid_input" }
+    }
+  ]
+}

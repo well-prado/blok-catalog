@@ -1,0 +1,105 @@
+{
+  "node": "pdf/extract-text@1",
+  "cases": [
+    {
+      "name": "text of every page",
+      "input": {
+        "contentBase64": "JVBERi0xLjcKJYGBgYEKCjUgMCBvYmoKPDwKL0ZpbHRlciAvRmxhdGVEZWNvZGUKL0xlbmd0aCA5MQo+PgpzdHJlYW0KeJwr5HIK4TJQAMGidC59j9ScstSSzOREXXMDSwsTCwNzC0sFQyOFkDQuIxOFEB8uQ7BSQwVDAwVTA4WQXC4bE0MzZ3MDMwszQzuFkCyuEC0u1xCuQC4Ao/QTqAplbmRzdHJlYW0KZW5kb2JqCgo3IDAgb2JqCjw8Ci9GaWx0ZXIgL0ZsYXRlRGVjb2RlCi9MZW5ndGggODgKPj4Kc3RyZWFtCnicK+RyCuEyUADBonQufY/UnLLUkszkRF1LcxMjMwsjUzMLBUMjhZA0LiMThRAfLkOwUkMFQwMFUwOFkFwuG6AyU3MTM0M7hZAsrhAtLtcQrkAuAHtWEy4KZW5kc3RyZWFtCmVuZG9iagoKOCAwIG9iago8PAovRmlsdGVyIC9GbGF0ZURlY29kZQovVHlwZSAvT2JqU3RtCi9OIDUKL0ZpcnN0IDI2Ci9MZW5ndGggMjU5Cj4+CnN0cmVhbQp4nLWQ0UoDMRBF3/MV8wMyyTabzUIptKVVEFFaQUF8SHfDklISabJS/97MdrX0WXxIyNzcmbkcARwKKDlMQEuQIJQCBRNZwnTK8PnrwwI+mc5GhveujfCWPRw22UP3O8Nl6H2Cgs1m7NKxNMkcQsfOrSDIfO1YB58YbvtdGkoSBcOFiZZ+AO/s4dMm1xiGK9+E1vkO8MX5uY/uR7ieSKto4dHm/vNG3NgY+mOTI5BvmEyP3+E3Fa+11LzSdQYwhsTXx93eNoOVytUp3W6TSXYUSHuwrTOLcMo8OBHkHEQ+mcfc+5CI08DGp5yGqnLk9ffIdSULpYtS6X+OXF0ifwNSZJTNCmVuZHN0cmVhbQplbmRvYmoKCjkgMCBvYmoKPDwKL1NpemUgMTAKL1Jvb3QgMiAwIFIKL0ZpbHRlciAvRmxhdGVEZWNvZGUKL1R5cGUgL1hSZWYKL0xlbmd0aCA0NAovVyBbIDEgMiAyIF0KL0luZGV4IFsgMCAxMCBdCj4+CnN0cmVhbQp4nCXIoREAIBADwUtAIOmNUrH09pDBrFigygwICg5NzH9dbJDWwwcuc7QEFAplbmRzdHJlYW0KZW5kb2JqCgpzdGFydHhyZWYKNzAwCiUlRU9G"
+      },
+      "expect": {
+        "output": {
+          "pageCount": 2,
+          "pages": [
+            {
+              "page": 1,
+              "text": "Alpha"
+            },
+            {
+              "page": 2,
+              "text": "Beta"
+            }
+          ],
+          "text": "Alpha\n\nBeta"
+        }
+      }
+    },
+    {
+      "name": "only the pages asked for",
+      "input": {
+        "contentBase64": "JVBERi0xLjcKJYGBgYEKCjUgMCBvYmoKPDwKL0ZpbHRlciAvRmxhdGVEZWNvZGUKL0xlbmd0aCA5MQo+PgpzdHJlYW0KeJwr5HIK4TJQAMGidC59j9ScstSSzOREXXMDSwsTCwNzC0sFQyOFkDQuIxOFEB8uQ7BSQwVDAwVTA4WQXC4bE0MzZ3MDMwszQzuFkCyuEC0u1xCuQC4Ao/QTqAplbmRzdHJlYW0KZW5kb2JqCgo3IDAgb2JqCjw8Ci9GaWx0ZXIgL0ZsYXRlRGVjb2RlCi9MZW5ndGggODgKPj4Kc3RyZWFtCnicK+RyCuEyUADBonQufY/UnLLUkszkRF1LcxMjMwsjUzMLBUMjhZA0LiMThRAfLkOwUkMFQwMFUwOFkFwuG6AyU3MTM0M7hZAsrhAtLtcQrkAuAHtWEy4KZW5kc3RyZWFtCmVuZG9iagoKOCAwIG9iago8PAovRmlsdGVyIC9GbGF0ZURlY29kZQovVHlwZSAvT2JqU3RtCi9OIDUKL0ZpcnN0IDI2Ci9MZW5ndGggMjU5Cj4+CnN0cmVhbQp4nLWQ0UoDMRBF3/MV8wMyyTabzUIptKVVEFFaQUF8SHfDklISabJS/97MdrX0WXxIyNzcmbkcARwKKDlMQEuQIJQCBRNZwnTK8PnrwwI+mc5GhveujfCWPRw22UP3O8Nl6H2Cgs1m7NKxNMkcQsfOrSDIfO1YB58YbvtdGkoSBcOFiZZ+AO/s4dMm1xiGK9+E1vkO8MX5uY/uR7ieSKto4dHm/vNG3NgY+mOTI5BvmEyP3+E3Fa+11LzSdQYwhsTXx93eNoOVytUp3W6TSXYUSHuwrTOLcMo8OBHkHEQ+mcfc+5CI08DGp5yGqnLk9ffIdSULpYtS6X+OXF0ifwNSZJTNCmVuZHN0cmVhbQplbmRvYmoKCjkgMCBvYmoKPDwKL1NpemUgMTAKL1Jvb3QgMiAwIFIKL0ZpbHRlciAvRmxhdGVEZWNvZGUKL1R5cGUgL1hSZWYKL0xlbmd0aCA0NAovVyBbIDEgMiAyIF0KL0luZGV4IFsgMCAxMCBdCj4+CnN0cmVhbQp4nCXIoREAIBADwUtAIOmNUrH09pDBrFigygwICg5NzH9dbJDWwwcuc7QEFAplbmRzdHJlYW0KZW5kb2JqCgpzdGFydHhyZWYKNzAwCiUlRU9G",
+        "pages": [
+          2
+        ]
+      },
+      "expect": {
+        "output": {
+          "pageCount": 2,
+          "pages": [
+            {
+              "page": 2,
+              "text": "Beta"
+            }
+          ],
+          "text": "Beta"
+        }
+      }
+    },
+    {
+      "name": "maxPages stops early",
+      "input": {
+        "contentBase64": "JVBERi0xLjcKJYGBgYEKCjUgMCBvYmoKPDwKL0ZpbHRlciAvRmxhdGVEZWNvZGUKL0xlbmd0aCA5MQo+PgpzdHJlYW0KeJwr5HIK4TJQAMGidC59j9ScstSSzOREXXMDSwsTCwNzC0sFQyOFkDQuIxOFEB8uQ7BSQwVDAwVTA4WQXC4bE0MzZ3MDMwszQzuFkCyuEC0u1xCuQC4Ao/QTqAplbmRzdHJlYW0KZW5kb2JqCgo3IDAgb2JqCjw8Ci9GaWx0ZXIgL0ZsYXRlRGVjb2RlCi9MZW5ndGggODgKPj4Kc3RyZWFtCnicK+RyCuEyUADBonQufY/UnLLUkszkRF1LcxMjMwsjUzMLBUMjhZA0LiMThRAfLkOwUkMFQwMFUwOFkFwuG6AyU3MTM0M7hZAsrhAtLtcQrkAuAHtWEy4KZW5kc3RyZWFtCmVuZG9iagoKOCAwIG9iago8PAovRmlsdGVyIC9GbGF0ZURlY29kZQovVHlwZSAvT2JqU3RtCi9OIDUKL0ZpcnN0IDI2Ci9MZW5ndGggMjU5Cj4+CnN0cmVhbQp4nLWQ0UoDMRBF3/MV8wMyyTabzUIptKVVEFFaQUF8SHfDklISabJS/97MdrX0WXxIyNzcmbkcARwKKDlMQEuQIJQCBRNZwnTK8PnrwwI+mc5GhveujfCWPRw22UP3O8Nl6H2Cgs1m7NKxNMkcQsfOrSDIfO1YB58YbvtdGkoSBcOFiZZ+AO/s4dMm1xiGK9+E1vkO8MX5uY/uR7ieSKto4dHm/vNG3NgY+mOTI5BvmEyP3+E3Fa+11LzSdQYwhsTXx93eNoOVytUp3W6TSXYUSHuwrTOLcMo8OBHkHEQ+mcfc+5CI08DGp5yGqnLk9ffIdSULpYtS6X+OXF0ifwNSZJTNCmVuZHN0cmVhbQplbmRvYmoKCjkgMCBvYmoKPDwKL1NpemUgMTAKL1Jvb3QgMiAwIFIKL0ZpbHRlciAvRmxhdGVEZWNvZGUKL1R5cGUgL1hSZWYKL0xlbmd0aCA0NAovVyBbIDEgMiAyIF0KL0luZGV4IFsgMCAxMCBdCj4+CnN0cmVhbQp4nCXIoREAIBADwUtAIOmNUrH09pDBrFigygwICg5NzH9dbJDWwwcuc7QEFAplbmRzdHJlYW0KZW5kb2JqCgpzdGFydHhyZWYKNzAwCiUlRU9G",
+        "maxPages": 1
+      },
+      "expect": {
+        "output": {
+          "pages": [
+            {
+              "page": 1,
+              "text": "Alpha"
+            }
+          ],
+          "text": "Alpha"
+        }
+      }
+    },
+    {
+      "name": "a page the PDF does not have",
+      "input": {
+        "contentBase64": "JVBERi0xLjcKJYGBgYEKCjUgMCBvYmoKPDwKL0ZpbHRlciAvRmxhdGVEZWNvZGUKL0xlbmd0aCA5Nwo+PgpzdHJlYW0KeJwr5HIK4TJQAMGidC59j9ScstSSzOREXXMDSwsTCwNzC0sFQyOFkDQuIxOFEB8uQ7BSQwVDAwVTA4WQXC4bUwMzQzNzM1MjAzM3M1czUzuFkCyuEC0u1xCuQC4AHuEU9gplbmRzdHJlYW0KZW5kb2JqCgo2IDAgb2JqCjw8Ci9GaWx0ZXIgL0ZsYXRlRGVjb2RlCi9UeXBlIC9PYmpTdG0KL04gNAovRmlyc3QgMjAKL0xlbmd0aCAyMzQKPj4Kc3RyZWFtCnicVVDRSgMxEHzPV+wPyCZ6elcohba0CiJKKyiID+ndcqSUjTR7Uv/ebDyVPgSys7Ozs+PAwiVUFVxB3UAF7sbCdGrw+euDAJ98T8ngfegSvOWuhQ28G1zGgQWcmc3MP3fpxR9ib36GwCn5nLGOLAa3w05KqaAzuPCJtAN4R4dPktB6gytuYxe4B3wJPOcUfoFzRV2lC4+kfspG3FCKw7HNFpRXlPXzJ35R20lTNbZuJvno0SS+Pu721BaqlquT3G7FC42AYg/UBb+Ip5yE1dSsBZdfzmPOHEUTKtmwZDdaXY955eFvTk5ixQplbmRzdHJlYW0KZW5kb2JqCgo3IDAgb2JqCjw8Ci9TaXplIDgKL1Jvb3QgMiAwIFIKL0ZpbHRlciAvRmxhdGVEZWNvZGUKL1R5cGUgL1hSZWYKL0xlbmd0aCAzOAovVyBbIDEgMiAyIF0KL0luZGV4IFsgMCA4IF0KPj4Kc3RyZWFtCnicFcSxDQAgCACwgomJm/9/wnUoHYrutJliymmFS6hfHh5TbAL8CmVuZHN0cmVhbQplbmRvYmoKCnN0YXJ0eHJlZgo1MjEKJSVFT0Y=",
+        "pages": [
+          3
+        ]
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "not a PDF",
+      "input": {
+        "contentBase64": "aGVsbG8gd29ybGQ="
+      },
+      "expect": {
+        "error": "invalid_pdf"
+      }
+    },
+    {
+      "name": "a broken PDF",
+      "input": {
+        "contentBase64": "JVBERi0xLjQKZ2FyYmFnZQ=="
+      },
+      "expect": {
+        "error": "invalid_pdf"
+      }
+    },
+    {
+      "name": "an encrypted PDF",
+      "input": {
+        "contentBase64": "JVBERi0xLjcKJYGBgYEKCjEgMCBvYmoKPDwKL1R5cGUgL1BhZ2VzCi9LaWRzIFsgNCAwIFIgXQovQ291bnQgMQo+PgplbmRvYmoKCjIgMCBvYmoKPDwKL1R5cGUgL0NhdGFsb2cKL1BhZ2VzIDEgMCBSCj4+CmVuZG9iagoKMyAwIG9iago8PAovVHlwZSAvRm9udAovU3VidHlwZSAvVHlwZTEKL0Jhc2VGb250IC9IZWx2ZXRpY2EKL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcKPj4KZW5kb2JqCgo0IDAgb2JqCjw8Ci9UeXBlIC9QYWdlCi9QYXJlbnQgMSAwIFIKL1Jlc291cmNlcyA8PAovRm9udCA8PAovSGVsdmV0aWNhLTcwOTg0ODA3ODkgMyAwIFIKPj4KL1hPYmplY3QgPDwKPj4KL0V4dEdTdGF0ZSA8PAo+Pgo+PgovTWVkaWFCb3ggWyAwIDAgMjAwIDEwMCBdCi9Bbm5vdHMgWyBdCi9Db250ZW50cyBbIDUgMCBSIF0KPj4KZW5kb2JqCgo1IDAgb2JqCjw8Ci9GaWx0ZXIgL0ZsYXRlRGVjb2RlCi9MZW5ndGggOTMKPj4Kc3RyZWFtCnicK+RyCuEyUADBonQufY/UnLLUkszkRF1zA0sLEwsDcwtLBUMjhZA0LiMThRAfLkOwUkMFQwMFUwOFkFwuG1NjM1MzY3MjM1NzEzuFkCyuEC0u1xCuQC4AyyAUCQplbmRzdHJlYW0KZW5kb2JqCgo2IDAgb2JqCjw8Ci9GaWx0ZXIgL1N0YW5kYXJkCi9WIDEKL1IgMgovTyA8MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMD4KL1UgPDExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTE+Ci9QIC00Cj4+CmVuZG9iagoKeHJlZgowIDcKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDE2IDAwMDAwIG4gCjAwMDAwMDAwNzYgMDAwMDAgbiAKMDAwMDAwMDEyNiAwMDAwMCBuIAowMDAwMDAwMjI0IDAwMDAwIG4gCjAwMDAwMDA0MTkgMDAwMDAgbiAKMDAwMDAwMDU4NCAwMDAwMCBuIAoKdHJhaWxlcgo8PAovU2l6ZSA3Ci9Sb290IDIgMCBSCi9FbmNyeXB0IDYgMCBSCi9JRCBbIDxhYmFiYWJhYmFiYWJhYmFiYWJhYmFiYWJhYmFiYWJhYj4gPGFiYWJhYmFiYWJhYmFiYWJhYmFiYWJhYmFiYWJhYmFiPiBdCj4+CgpzdGFydHhyZWYKNzgwCiUlRU9G"
+      },
+      "expect": {
+        "error": "encrypted_pdf"
+      }
+    }
+  ]
+}

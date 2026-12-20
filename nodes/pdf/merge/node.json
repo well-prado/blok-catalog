@@ -1,0 +1,32 @@
+{
+  "connections": {},
+  "dependencies": {
+    "pdf-lib": "1.17.1"
+  },
+  "description": "Joins PDFs (contentBase64 each), in the order given, into one PDF; pages picks and orders the pages taken from a document (1-based, repeats allowed), all of them when absent. Answers the merged PDF as contentBase64 with its pageCount and size in bytes. A document that is not a readable PDF answers invalid_pdf, a password-protected one encrypted_pdf.",
+  "effects": [],
+  "errors": [
+    "invalid_input",
+    "invalid_pdf",
+    "encrypted_pdf",
+    "too_large"
+  ],
+  "files": [
+    "merge.contract.json",
+    "merge.test.json",
+    "merge.test.ts",
+    "merge.ts"
+  ],
+  "id": "pdf/merge@1",
+  "keywords": [
+    "combine",
+    "concatenate",
+    "document",
+    "join",
+    "merge",
+    "pages",
+    "pdf"
+  ],
+  "name": "pdf/merge",
+  "version": "1.0.0"
+}

@@ -4,7 +4,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { RULES, checkCatalog, type Rule } from "./checks";
-import { findConnectors, readJson } from "./index";
+import { findConnectors, findNodes, readJson } from "./index";
 
 const root = join(import.meta.dir, "..");
 const run = (cmd: string[], cwd = root) =>
@@ -15,11 +15,13 @@ const report = (ok: boolean, name: string) => {
   if (!ok) red++;
 };
 
-// A connector with packages of its own keeps its lockfile in its folder, so adding one touches no root file.
+// A connector or a single node (nodes/<family>/<name>/) with packages of its own keeps its lockfile in its folder, so
+// adding one touches no root file.
 const hasPackages = (dir: string) =>
   existsSync(join(dir, "bun.lock")) ||
   (existsSync(join(dir, "package.json")) && Object.keys(readJson(join(dir, "package.json")).dependencies ?? {}).length > 0);
-const installs = [root, ...findConnectors(root).map((c) => join(root, c.dir)).filter(hasPackages)];
+const packs = [...findConnectors(root), ...findNodes(root)].map((c) => join(root, c.dir));
+const installs = [root, ...packs.filter(hasPackages)];
 for (const dir of installs) {
   if (!run(["bun", "install", "--frozen-lockfile"], dir)) {
     console.log(`✗ install in ${dir}`);

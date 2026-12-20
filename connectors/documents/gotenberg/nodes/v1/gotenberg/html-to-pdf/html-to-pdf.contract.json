@@ -1,0 +1,235 @@
+{
+  "id": "gotenberg/html-to-pdf@1",
+  "description": "Renders an HTML page to PDF with a self-hosted Gotenberg (Chromium): POST /forms/chromium/convert/html with html as index.html, optional headerHtml/footerHtml and assets (images, CSS, fonts the page links to by file name). Paper as a preset (A4, Letter, ...) or paperWidth/paperHeight, margins (a number is inches, or a string with in, mm, cm, pt or px), landscape, printBackground, scale, pageRanges, waitDelay. The url and an optional basic-auth username/password come from the gotenberg connection. Answers the PDF as contentBase64 with its size in bytes and pageCount. The conversion changes nothing outside its answer, so a timeout is retried.",
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "html"
+    ],
+    "properties": {
+      "html": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 5242880,
+        "description": "The page, sent as index.html."
+      },
+      "headerHtml": {
+        "type": "string",
+        "maxLength": 1048576,
+        "description": "A full HTML document repeated at the top of every page (Chromium's header template: pageNumber and totalPages classes)."
+      },
+      "footerHtml": {
+        "type": "string",
+        "maxLength": 1048576,
+        "description": "A full HTML document repeated at the bottom of every page."
+      },
+      "assets": {
+        "type": "array",
+        "maxItems": 50,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "filename",
+            "contentBase64"
+          ],
+          "properties": {
+            "filename": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "description": "The name the page links to (<img src=\"logo.png\">), no path."
+            },
+            "contentBase64": {
+              "type": "string",
+              "maxLength": 6990508
+            },
+            "contentType": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "paper": {
+        "type": "string",
+        "enum": [
+          "A3",
+          "A4",
+          "A5",
+          "Letter",
+          "Legal",
+          "Tabloid"
+        ],
+        "description": "A paper size; paperWidth/paperHeight win when given. Gotenberg's default is Letter."
+      },
+      "paperWidth": {
+        "oneOf": [
+          {
+            "type": "number",
+            "minimum": 0,
+            "description": "Inches."
+          },
+          {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d+)?(in|mm|cm|pt|px)?$",
+            "description": "A length with its unit: 210mm, 1cm, 0.5in."
+          }
+        ]
+      },
+      "paperHeight": {
+        "oneOf": [
+          {
+            "type": "number",
+            "minimum": 0,
+            "description": "Inches."
+          },
+          {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d+)?(in|mm|cm|pt|px)?$",
+            "description": "A length with its unit: 210mm, 1cm, 0.5in."
+          }
+        ]
+      },
+      "marginTop": {
+        "oneOf": [
+          {
+            "type": "number",
+            "minimum": 0,
+            "description": "Inches."
+          },
+          {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d+)?(in|mm|cm|pt|px)?$",
+            "description": "A length with its unit: 210mm, 1cm, 0.5in."
+          }
+        ]
+      },
+      "marginBottom": {
+        "oneOf": [
+          {
+            "type": "number",
+            "minimum": 0,
+            "description": "Inches."
+          },
+          {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d+)?(in|mm|cm|pt|px)?$",
+            "description": "A length with its unit: 210mm, 1cm, 0.5in."
+          }
+        ]
+      },
+      "marginLeft": {
+        "oneOf": [
+          {
+            "type": "number",
+            "minimum": 0,
+            "description": "Inches."
+          },
+          {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d+)?(in|mm|cm|pt|px)?$",
+            "description": "A length with its unit: 210mm, 1cm, 0.5in."
+          }
+        ]
+      },
+      "marginRight": {
+        "oneOf": [
+          {
+            "type": "number",
+            "minimum": 0,
+            "description": "Inches."
+          },
+          {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d+)?(in|mm|cm|pt|px)?$",
+            "description": "A length with its unit: 210mm, 1cm, 0.5in."
+          }
+        ]
+      },
+      "landscape": {
+        "type": "boolean"
+      },
+      "printBackground": {
+        "type": "boolean",
+        "description": "Print background colors and images (off by default, as in Chrome's print)."
+      },
+      "preferCssPageSize": {
+        "type": "boolean",
+        "description": "The page's CSS @page size wins over paper."
+      },
+      "scale": {
+        "type": "number",
+        "minimum": 0.1,
+        "maximum": 2
+      },
+      "pageRanges": {
+        "type": "string",
+        "pattern": "^\\s*\\d+(\\s*-\\s*\\d+)?(\\s*,\\s*\\d+(\\s*-\\s*\\d+)?)*\\s*$",
+        "description": "Pages to keep, e.g. 1-5, 8."
+      },
+      "waitDelay": {
+        "type": "string",
+        "pattern": "^\\d+(\\.\\d+)?(ms|s)$",
+        "description": "Wait before printing, for scripts that draw the page: 500ms, 2s."
+      },
+      "emulatedMediaType": {
+        "type": "string",
+        "enum": [
+          "print",
+          "screen"
+        ]
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "contentBase64",
+      "size"
+    ],
+    "properties": {
+      "contentBase64": {
+        "type": "string",
+        "maxLength": 6990508,
+        "description": "The PDF."
+      },
+      "size": {
+        "type": "integer",
+        "description": "The PDF's size in bytes."
+      },
+      "pageCount": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "When the PDF's page tree can be read (always, for Chromium's PDFs)."
+      },
+      "trace": {
+        "type": "string",
+        "description": "Gotenberg-Trace: the id Gotenberg logged the conversion under."
+      }
+    }
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout",
+    "gotenberg_too_large"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [],
+  "connections": {
+    "gotenberg": {
+      "provider": "gotenberg"
+    }
+  }
+}
