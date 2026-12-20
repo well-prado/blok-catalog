@@ -1,0 +1,240 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "AdSendGoogleAds",
+  "description": "Uploads one sale to Google Ads as a click conversion (orderId = eventId; only queued when the sale has a gclid, gbraid or wbraid). eventTime is the sale's, so a resend is answered duplicate, never counted twice.",
+  "version": "1.0.0",
+  "trigger": {
+    "queue": {
+      "name": "ad-google-ads",
+      "concurrency": 4
+    }
+  },
+  "steps": [
+    {
+      "name": "sale",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "ads/sale",
+        "params": {
+          "eventId": "${request.body.eventId}"
+        },
+        "expect": 1
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "eventId": {
+                  "type": "string"
+                },
+                "event": {
+                  "type": "string"
+                },
+                "valueCents": {
+                  "type": "integer"
+                },
+                "currency": {
+                  "type": "string"
+                },
+                "eventTime": {
+                  "type": "integer"
+                },
+                "emailHash": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "phoneHash": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "phoneDigitsHash": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "ip": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "userAgent": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "eventSourceUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "gaClientId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "fbc": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "fbp": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "fbclid": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "gclid": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "gbraid": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "wbraid": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "ttclid": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "ttp": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "createdAt": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "eventId",
+                "event",
+                "valueCents",
+                "currency",
+                "eventTime",
+                "emailHash",
+                "phoneHash",
+                "phoneDigitsHash",
+                "ip",
+                "userAgent",
+                "eventSourceUrl",
+                "gaClientId",
+                "fbc",
+                "fbp",
+                "fbclid",
+                "gclid",
+                "gbraid",
+                "wbraid",
+                "ttclid",
+                "ttp",
+                "createdAt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "rowsAffected": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rows"
+        ],
+        "additionalProperties": true
+      }
+    },
+    {
+      "name": "sent",
+      "node": "google-ads/upload-conversion@1",
+      "inputs": {
+        "event": "${sale.rows.0.event}",
+        "eventId": "${sale.rows.0.eventId}",
+        "valueCents": "${sale.rows.0.valueCents}",
+        "currency": "${sale.rows.0.currency}",
+        "eventTime": "${sale.rows.0.eventTime}",
+        "user": {
+          "emailHash": "${sale.rows.0.emailHash}",
+          "phoneHash": "${sale.rows.0.phoneHash}"
+        },
+        "click": {
+          "gclid": "${sale.rows.0.gclid}",
+          "gbraid": "${sale.rows.0.gbraid}",
+          "wbraid": "${sale.rows.0.wbraid}"
+        }
+      },
+      "connect": {
+        "googleAds": "googleAds"
+      },
+      "onError": [
+        {
+          "name": "failed",
+          "node": "db/write@1",
+          "inputs": {
+            "query": "ads/delivered",
+            "params": {
+              "eventId": "${request.body.eventId}",
+              "provider": "google-ads",
+              "status": "failed",
+              "detail": "${error.code}: ${error.message}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "answer",
+      "node": "json/stringify@1",
+      "inputs": {
+        "value": "${sent}"
+      }
+    },
+    {
+      "name": "done",
+      "node": "db/write@1",
+      "inputs": {
+        "query": "ads/delivered",
+        "params": {
+          "eventId": "${request.body.eventId}",
+          "provider": "google-ads",
+          "status": "sent",
+          "detail": "${answer.text}"
+        }
+      }
+    }
+  ],
+  "result": {
+    "eventId": "${request.body.eventId}",
+    "provider": "google-ads",
+    "accepted": "${sent.accepted}"
+  }
+}

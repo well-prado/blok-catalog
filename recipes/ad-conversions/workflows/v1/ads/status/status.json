@@ -1,0 +1,243 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "AdSaleStatus",
+  "description": "For the back office (role admin): a sale's deliveries to each ad platform (queued, sent with the platform's answer, or failed with the error); 404 for an unknown sale.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "GET",
+      "path": "/ad-conversions/sales/:eventId",
+      "status": 200,
+      "auth": {
+        "mode": "required",
+        "roles": [
+          "admin"
+        ]
+      },
+      "errors": {
+        "sql_expect_failed": 404
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "sale",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "ads/sale",
+        "params": {
+          "eventId": "${request.params.eventId}"
+        },
+        "expect": 1
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "eventId": {
+                  "type": "string"
+                },
+                "event": {
+                  "type": "string"
+                },
+                "valueCents": {
+                  "type": "integer"
+                },
+                "currency": {
+                  "type": "string"
+                },
+                "eventTime": {
+                  "type": "integer"
+                },
+                "emailHash": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "phoneHash": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "phoneDigitsHash": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "ip": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "userAgent": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "eventSourceUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "gaClientId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "fbc": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "fbp": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "fbclid": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "gclid": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "gbraid": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "wbraid": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "ttclid": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "ttp": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "createdAt": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "eventId",
+                "event",
+                "valueCents",
+                "currency",
+                "eventTime",
+                "emailHash",
+                "phoneHash",
+                "phoneDigitsHash",
+                "ip",
+                "userAgent",
+                "eventSourceUrl",
+                "gaClientId",
+                "fbc",
+                "fbp",
+                "fbclid",
+                "gclid",
+                "gbraid",
+                "wbraid",
+                "ttclid",
+                "ttp",
+                "createdAt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "rowsAffected": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rows"
+        ],
+        "additionalProperties": true
+      }
+    },
+    {
+      "name": "deliveries",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "ads/deliveries",
+        "params": {
+          "eventId": "${request.params.eventId}"
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "provider": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "detail": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "updatedAt": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "provider",
+                "status",
+                "detail",
+                "updatedAt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "rowsAffected": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rows"
+        ],
+        "additionalProperties": true
+      }
+    }
+  ],
+  "result": {
+    "sale": "${sale.rows.0}",
+    "deliveries": "${deliveries.rows}"
+  }
+}
