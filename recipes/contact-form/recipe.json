@@ -1,0 +1,14 @@
+{
+  "name": "contact-form",
+  "version": "1.0.0",
+  "description": "A public contact form: checks a captcha token (Cloudflare Turnstile; reCAPTCHA or hCaptcha by the same captcha/verify@1 interface), rate limits each IP with limit/check@1, keeps the message in a table and e-mails it to the team through Resend from a queue.",
+  "keywords": ["contact", "contato", "form", "formulario", "fale-conosco", "captcha", "turnstile", "recaptcha", "hcaptcha", "spam", "rate-limit", "email", "resend", "queue"],
+  "connectors": ["turnstile", "resend"],
+  "blocks": [],
+  "setup": [
+    "blokctl connection add turnstile --name captcha --field secret=<Turnstile secret key>",
+    "blokctl connection add resend --name resend --field apiKey=<re_...>",
+    "Set BLOK_PUBLIC_CONTACT_TO (the team's address, e.g. contato@example.com) and BLOK_PUBLIC_CONTACT_FROM (e.g. Site <site@example.com>, a domain verified in Resend)",
+    "The e-mails go out from a queue: run blokctl serve --workers (or blokctl dev --workers)"
+  ]
+}

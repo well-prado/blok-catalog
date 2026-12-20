@@ -1,0 +1,148 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "ContactSubmit",
+  "description": "The public contact form: counts the sender's IP with limit/check@1 (5 messages an hour; the 6th is a 429 before anything else runs), checks the e-mail, checks the captcha token with Cloudflare Turnstile (any captcha/verify@1 node fits), then keeps the message and queues the team's e-mail in one transaction. A token Turnstile refuses (wrong, expired or used before) is a 400 and nothing is kept.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/contact",
+      "status": 201,
+      "body": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "email": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 254
+          },
+          "subject": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000
+          },
+          "captchaToken": {
+            "type": "string",
+            "maxLength": 2048,
+            "description": "The widget's token: cf-turnstile-response (g-recaptcha-response, h-captcha-response for the others)."
+          }
+        },
+        "required": [
+          "name",
+          "email",
+          "message",
+          "captchaToken"
+        ],
+        "additionalProperties": false
+      },
+      "errors": {
+        "too_many_messages": 429,
+        "captcha_failed": 400,
+        "invalid_input": 400,
+        "unauthorized": 502,
+        "rate_limited": 503,
+        "upstream_unavailable": 503,
+        "timeout": 504,
+        "random_unavailable": 503
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "limit",
+      "node": "limit/check@1",
+      "inputs": {
+        "key": "contact:${request.ip}",
+        "limit": 5,
+        "windowMs": 3600000
+      }
+    },
+    {
+      "fail": "too_many_messages",
+      "message": "Too many messages from this address; try again later.",
+      "if": "${limit.allowed} == false"
+    },
+    {
+      "name": "email",
+      "node": "validate/email@1",
+      "inputs": {
+        "email": "${request.body.email}"
+      }
+    },
+    {
+      "fail": "invalid_input",
+      "message": "This is not a valid e-mail address.",
+      "field": "email",
+      "if": "${email.valid} == false"
+    },
+    {
+      "name": "captcha",
+      "node": "turnstile/verify@1",
+      "inputs": {
+        "token": "${request.body.captchaToken}",
+        "remoteIp": "${request.ip}"
+      },
+      "connect": {
+        "turnstile": "captcha"
+      }
+    },
+    {
+      "fail": "captcha_failed",
+      "message": "The captcha did not pass; solve it again.",
+      "field": "captchaToken",
+      "if": "${captcha.ok} == false"
+    },
+    {
+      "name": "id",
+      "node": "id/uuid@1",
+      "inputs": {
+        "version": 7,
+        "prefix": "msg_"
+      }
+    },
+    {
+      "transaction": "keep",
+      "steps": [
+        {
+          "name": "saved",
+          "node": "db/write@1",
+          "inputs": {
+            "query": "contact/save",
+            "params": {
+              "id": "${id.id}",
+              "name": "${request.body.name}",
+              "email": "${email.email}",
+              "subject": "${request.body.subject}",
+              "message": "${request.body.message}",
+              "ip": "${request.ip}"
+            }
+          }
+        },
+        {
+          "name": "mail",
+          "node": "queue/enqueue@1",
+          "inputs": {
+            "queue": "contact-notify",
+            "id": "contact-notify:${id.id}",
+            "payload": {
+              "id": "${id.id}"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "result": {
+    "id": "${id.id}",
+    "status": "received"
+  }
+}

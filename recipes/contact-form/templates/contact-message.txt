@@ -1,0 +1,12 @@
+Nova mensagem pelo formulário de contato.
+
+De: {{name}} <{{email}}>
+{{#subject}}Assunto: {{subject}}
+{{/subject}}
+Recebida em: {{createdAt}} (UTC)
+IP: {{ip}}
+
+{{message}}
+
+--
+Mensagem {{id}}. Responda este e-mail para falar com {{name}}.
