@@ -1,0 +1,29 @@
+{
+  "node": "mercadopago/get-payment@1",
+  "connections": {
+    "mercadopago": {
+      "accessToken": "TEST-case-token",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "an id that is not a payment id",
+      "input": {
+        "id": "../users"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "Mercado Pago down",
+      "input": {
+        "id": "1000000001"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

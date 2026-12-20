@@ -1,0 +1,88 @@
+{
+  "id": "mercadopago/refund@1",
+  "implements": "payment/refund@1",
+  "description": "Refunds a Mercado Pago payment (POST /v1/payments/{id}/refunds): all of what is left, or amountCents of it. ctx.stepKey goes as the X-Idempotency-Key header, so a retried or replayed step answers the refund the first start made and never refunds twice.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[0-9]+$",
+        "description": "The payment id."
+      },
+      "amountCents": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "A partial refund in whole cents; everything left when absent."
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "The refund id."
+      },
+      "status": {
+        "type": "string",
+        "description": "The refund's status as Mercado Pago says it (approved, in_process, rejected, cancelled)."
+      },
+      "provider": {
+        "type": "string",
+        "const": "mercadopago"
+      },
+      "paymentId": {
+        "type": "string"
+      },
+      "amountCents": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "dateCreated": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "id",
+      "status",
+      "provider",
+      "paymentId",
+      "amountCents",
+      "dateCreated"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "payment.refund"
+  ],
+  "connections": {
+    "mercadopago": {
+      "provider": "mercadopago"
+    }
+  }
+}

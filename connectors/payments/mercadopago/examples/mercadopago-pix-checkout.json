@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "MercadoPagoPixCheckout",
+  "description": "Charges the signed-in caller by Pix with Mercado Pago and answers the copia e cola code. The payment carries the step key as X-Idempotency-Key, so a retried or replayed request never charges twice. Ejected as workflows/v1/mercadopago-pix-checkout/mercadopago-pix-checkout.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/mercadopago/pix",
+      "status": 201,
+      "auth": { "mode": "required" },
+      "idempotency": { "required": true },
+      "rateLimit": { "limit": 10, "per": "1m" },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "conflict": 409,
+        "rate_limited": 429,
+        "upstream_unavailable": 502,
+        "timeout": 503
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "pay",
+      "node": "mercadopago/create-payment@1",
+      "inputs": {
+        "amountCents": "${request.body.amountCents}",
+        "method": "pix",
+        "customer": { "email": "${request.body.email}" },
+        "description": "${request.body.description}",
+        "externalReference": "${request.body.orderId}",
+        "notificationUrl": "${env.BLOK_PUBLIC_MERCADOPAGO_WEBHOOK_URL}"
+      },
+      "connect": { "mercadopago": "mercadopago" }
+    }
+  ],
+  "result": { "paymentId": "${pay.id}", "status": "${pay.status}", "pix": "${pay.pix}" }
+}

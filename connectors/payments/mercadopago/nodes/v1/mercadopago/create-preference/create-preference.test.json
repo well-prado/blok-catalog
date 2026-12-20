@@ -1,0 +1,66 @@
+{
+  "node": "mercadopago/create-preference@1",
+  "connections": {
+    "mercadopago": {
+      "accessToken": "TEST-case-token",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "no items",
+      "input": {
+        "items": []
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "a price in fractions of a cent",
+      "input": {
+        "items": [
+          {
+            "title": "Camiseta",
+            "quantity": 1,
+            "unitPriceCents": 49.9
+          }
+        ]
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "autoReturn without a success URL",
+      "input": {
+        "items": [
+          {
+            "title": "Camiseta",
+            "quantity": 1,
+            "unitPriceCents": 4990
+          }
+        ],
+        "autoReturn": "approved"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "Mercado Pago down: nothing was sent",
+      "input": {
+        "items": [
+          {
+            "title": "Camiseta",
+            "quantity": 1,
+            "unitPriceCents": 4990
+          }
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}
