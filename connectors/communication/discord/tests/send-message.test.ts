@@ -49,9 +49,14 @@ test("posts once, with the token only in the Authorization header, and answers t
   expect(fake.requests[0]!.headers.get("authorization")).toBe(`Bot ${FAKE_BOT_TOKEN}`);
 });
 
-test("a channel id is sent as one path segment, never as a path", async () => {
-  await failure(execute({ channelId: "1/../../users/@me", content: "hi" }, ctx()));
-  expect(fake.requests[0]!.path).toBe(`/api/v10/channels/${encodeURIComponent("1/../../users/@me")}/messages`);
+test("a channel id that is not a snowflake is refused before any request: never a path", async () => {
+  expect((await failure(execute({ channelId: "1/../../users/@me", content: "hi" }, ctx()))).code).toBe("invalid_input");
+  expect(fake.requests).toHaveLength(0);
+});
+
+test("nothing to send (no content, no embeds): invalid_input before any request", async () => {
+  expect((await failure(execute({ channelId: CHANNEL }, ctx()))).code).toBe("invalid_input");
+  expect(fake.requests).toHaveLength(0);
 });
 
 test("a step that started before posts nothing and answers maybe_sent", async () => {
@@ -75,46 +80,54 @@ test("no botToken in the connection: a configuration error, nothing posted", asy
 });
 
 describe("errors", () => {
-  test("an unknown channel: discord_refused, in Discord's words", async () => {
+  test("an unknown channel (404): not_found, in Discord's words", async () => {
     const e = await failure(execute({ channelId: UNKNOWN_CHANNEL, content: "hi" }, ctx()));
-    expect(e).toMatchObject({ code: "discord_refused", message: "Unknown Channel (code 10003)" });
+    expect(e).toMatchObject({ code: "not_found", message: "Unknown Channel (code 10003)" });
   });
 
-  test("a wrong token: discord_refused, and the message does not carry it", async () => {
+  test("a wrong token (401): unauthorized, and the message does not carry it", async () => {
     const wrong = { discord: { botToken: "wrong-bot-token", apiBase: `${fake.url}/api/v10` } };
     const e = await failure(execute({ channelId: CHANNEL, content: "hi" }, ctx({ connections: wrong })));
-    expect(e).toMatchObject({ code: "discord_refused", message: "401: Unauthorized (code 0)" });
+    expect(e).toMatchObject({ code: "unauthorized", message: "401: Unauthorized (code 0)" });
     expect(e.message).not.toContain("wrong-bot-token");
   });
 
-  test("content over 2000 characters: discord_refused", async () => {
+  test("content over 2000 characters (400): invalid_input", async () => {
     const e = await failure(execute({ channelId: CHANNEL, content: "x".repeat(2001) }, ctx()));
-    expect(e).toMatchObject({ code: "discord_refused", message: "Invalid Form Body (code 50035)" });
+    expect(e).toMatchObject({ code: "invalid_input", message: "Invalid Form Body (code 50035)" });
   });
 
-  test("429: discord_rate_limited, with Discord's retry_after", async () => {
+  test("a channel the bot may not post in (403): forbidden", async () => {
+    fake.script({ path: "/api/v10/channels/*/messages", status: 403, body: { message: "Missing Permissions", code: 50013 } });
+    expect(await failure(execute({ channelId: CHANNEL, content: "hi" }, ctx()))).toMatchObject({
+      code: "forbidden",
+      message: "Missing Permissions (code 50013)",
+    });
+  });
+
+  test("429: rate_limited, with Discord's retry_after", async () => {
     fake.script({ path: MESSAGES, status: 429, body: { message: "You are being rate limited.", retry_after: 0.25, global: false } });
     const e = await failure(execute({ channelId: CHANNEL, content: "hi" }, ctx()));
-    expect(e.code).toBe("discord_rate_limited");
+    expect(e.code).toBe("rate_limited");
     expect(e.message).toContain("retry after 0.25 s");
   });
 
-  test("a 5xx: discord_unreachable, the message may have been sent", async () => {
+  test("a 5xx: upstream_unavailable, the message may have been sent", async () => {
     fake.script({ path: MESSAGES, status: 500 });
     const e = await failure(execute({ channelId: CHANNEL, content: "hi" }, ctx()));
-    expect(e.code).toBe("discord_unreachable");
+    expect(e.code).toBe("upstream_unavailable");
     expect(e.message).toContain("may have been sent");
   });
 
-  test("a dropped connection: discord_unreachable", async () => {
+  test("a dropped connection: upstream_unavailable", async () => {
     fake.script({ path: MESSAGES, drop: true });
-    expect((await failure(execute({ channelId: CHANNEL, content: "hi" }, ctx()))).code).toBe("discord_unreachable");
+    expect((await failure(execute({ channelId: CHANNEL, content: "hi" }, ctx()))).code).toBe("upstream_unavailable");
   });
 
-  test("nothing listening: discord_unreachable", async () => {
+  test("nothing listening: upstream_unavailable", async () => {
     const down = { discord: { botToken: FAKE_BOT_TOKEN, apiBase: "http://127.0.0.1:1" } };
     expect((await failure(execute({ channelId: CHANNEL, content: "hi" }, ctx({ connections: down })))).code).toBe(
-      "discord_unreachable",
+      "upstream_unavailable",
     );
   });
 });

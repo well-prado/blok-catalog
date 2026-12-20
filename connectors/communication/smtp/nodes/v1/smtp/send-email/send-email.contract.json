@@ -1,38 +1,146 @@
 {
   "id": "smtp/send-email@1",
-  "description": "Sends an email through an SMTP server with nodemailer. Host and login come from the smtp connection (host, port, user, password, secure). SMTP takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent.",
+  "description": "Sends an email through an SMTP server with nodemailer. It implements email/send@1. Host and login come from the smtp connection (host, port, user, password, secure). SMTP takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent. Errors, by the server's reply code: unauthorized (530, 534, 535: a login missing or refused), forbidden (a 5.7.x policy refusal, e.g. relay denied), invalid_input (501, 553, 555: a malformed address; an empty to or from), provider_rejected (550 mailbox unknown, 552, 554 and other 5xx), rate_limited (450/451/452 with \"too many\" or \"try again later\"), upstream_unavailable (421 and any other 4xx; a refused or closed connection, a TLS failure; the email may have been sent), timeout (no answer in time: the email may have been sent).",
+  "implements": "email/send@1",
   "input": {
     "type": "object",
     "properties": {
-      "from": { "type": "string", "minLength": 1, "description": "hello@example.com or \"Name <hello@example.com>\"." },
+      "from": {
+        "type": "string",
+        "minLength": 1,
+        "description": "hello@example.com or \"Name <hello@example.com>\"."
+      },
       "to": {
         "anyOf": [
-          { "type": "string", "minLength": 1 },
-          { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          }
         ],
         "description": "One address (or a comma-separated list), or a list of addresses."
       },
-      "subject": { "type": "string", "minLength": 1 },
-      "text": { "type": "string" },
-      "html": { "type": "string", "description": "Give text, html or both." },
-      "replyTo": { "type": "string" }
+      "subject": {
+        "type": "string",
+        "minLength": 1
+      },
+      "text": {
+        "type": "string"
+      },
+      "html": {
+        "type": "string",
+        "description": "Give text, html or both."
+      },
+      "replyTo": {
+        "type": "string"
+      },
+      "cc": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        ],
+        "description": "Copy recipients: one address, a comma-separated list or a list."
+      },
+      "bcc": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        ],
+        "description": "Blind copy recipients."
+      }
     },
-    "required": ["from", "to", "subject"],
+    "required": [
+      "from",
+      "to",
+      "subject"
+    ],
     "additionalProperties": false
   },
   "output": {
     "type": "object",
     "properties": {
-      "status": { "type": "string", "enum": ["sent", "maybe_sent"] },
-      "messageId": { "type": "string", "description": "The Message-ID header the email went out with." },
-      "accepted": { "type": "array", "items": { "type": "string" }, "description": "Recipients the server took." },
-      "rejected": { "type": "array", "items": { "type": "string" }, "description": "Recipients the server refused while taking the others." }
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      },
+      "messageId": {
+        "type": "string",
+        "description": "The Message-ID header the email went out with."
+      },
+      "accepted": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Recipients the server took."
+      },
+      "rejected": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Recipients the server refused while taking the others."
+      },
+      "id": {
+        "type": "string",
+        "description": "The Message-ID (email/send@1's id); empty when maybe_sent."
+      },
+      "provider": {
+        "type": "string",
+        "enum": [
+          "smtp"
+        ]
+      }
     },
-    "required": ["status"],
+    "required": [
+      "status",
+      "id",
+      "provider"
+    ],
     "additionalProperties": false
   },
-  "errors": ["smtp_refused", "smtp_rate_limited", "smtp_unreachable"],
-  "retryable": ["smtp_rate_limited", "smtp_unreachable"],
-  "effects": ["smtp.send"],
-  "connections": { "smtp": { "provider": "smtp" } }
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "smtp.send"
+  ],
+  "connections": {
+    "smtp": {
+      "provider": "smtp"
+    }
+  }
 }

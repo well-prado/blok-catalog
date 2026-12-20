@@ -1,34 +1,88 @@
 {
   "id": "whatsapp-cloud/send-template@1",
-  "description": "Sends an approved WhatsApp message template through the WhatsApp Business Cloud API (POST /<phoneNumberId>/messages): the only kind of message that may open a conversation. The access token and phone number id come from the whatsapp connection (optional apiBase, default https://graph.facebook.com/v27.0). sent means Meta accepted it: delivery arrives later as a status webhook. The Cloud API takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent.",
+  "description": "Sends an approved WhatsApp message template through the WhatsApp Business Cloud API (POST /<phoneNumberId>/messages): the only kind of message that may open a conversation. The access token and phone number id come from the whatsapp connection (optional apiBase, default https://graph.facebook.com/v27.0). sent means Meta accepted it: delivery arrives later as a status webhook. The Cloud API takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent. A send that fails with upstream_unavailable or timeout may have gone out. Errors (by Graph's HTTP status and error code): invalid_input (#100, #131008, #131009 and other 4xx: a bad parameter), unauthorized (401, #190: a wrong or expired token), forbidden (403, #10, #200-#299: a permission missing), not_found (404, #132001 template not found, an unknown phone number id), provider_rejected (Meta's rules: #131030 recipient not allowed, #131047 the 24-hour window closed, #131026 undeliverable, #368 blocked, #131042 billing), conflict (409), rate_limited (429, or a throttling code: #4, #80007, #130429, #131048, #131056), upstream_unavailable (5xx, #131000, #131016, connection refused), timeout (no answer in time).",
   "input": {
     "type": "object",
     "properties": {
-      "to": { "type": "string", "minLength": 1, "description": "The recipient's phone number in international format (e.g. +5511999990000) or WhatsApp id." },
-      "name": { "type": "string", "minLength": 1, "description": "The template's name, as approved in WhatsApp Manager." },
-      "language": { "type": "string", "minLength": 2, "description": "The template language code it was approved in, e.g. en_US or pt_BR." },
+      "to": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The recipient's phone number in international format (e.g. +5511999990000) or WhatsApp id."
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The template's name, as approved in WhatsApp Manager."
+      },
+      "language": {
+        "type": "string",
+        "minLength": 2,
+        "description": "The template language code it was approved in, e.g. en_US or pt_BR."
+      },
       "components": {
         "type": "array",
         "description": "The template's parameters, in the Cloud API's shape: [{\"type\": \"body\", \"parameters\": [{\"type\": \"text\", \"text\": \"Ana\"}]}].",
-        "items": { "type": "object" }
+        "items": {
+          "type": "object"
+        }
       }
     },
-    "required": ["to", "name", "language"],
+    "required": [
+      "to",
+      "name",
+      "language"
+    ],
     "additionalProperties": false
   },
   "output": {
     "type": "object",
     "properties": {
-      "status": { "type": "string", "enum": ["sent", "maybe_sent"] },
-      "to": { "type": "string" },
-      "waId": { "type": "string", "description": "The recipient's WhatsApp id, as Meta resolved it." },
-      "messageId": { "type": "string", "description": "The wamid: status webhooks and replies refer to it." }
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      },
+      "to": {
+        "type": "string"
+      },
+      "waId": {
+        "type": "string",
+        "description": "The recipient's WhatsApp id, as Meta resolved it."
+      },
+      "messageId": {
+        "type": "string",
+        "description": "The wamid: status webhooks and replies refer to it."
+      }
     },
-    "required": ["status", "to"],
+    "required": [
+      "status",
+      "to"
+    ],
     "additionalProperties": false
   },
-  "errors": ["whatsapp_refused", "whatsapp_rate_limited", "whatsapp_unreachable"],
-  "retryable": ["whatsapp_rate_limited", "whatsapp_unreachable"],
-  "effects": ["whatsapp.send"],
-  "connections": { "whatsapp": { "provider": "whatsapp-cloud" } }
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "whatsapp.send"
+  ],
+  "connections": {
+    "whatsapp": {
+      "provider": "whatsapp-cloud"
+    }
+  }
 }

@@ -1,0 +1,7 @@
+{
+  "node": "gmail/list-messages@1",
+  "connections": { "gmail": { "accessToken": "ya29.fake", "apiBase": "http://127.0.0.1:9" } },
+  "cases": [
+    { "name": "Gmail unreachable: upstream_unavailable", "input": { "query": "is:unread" }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

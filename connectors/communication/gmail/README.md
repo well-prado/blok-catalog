@@ -5,18 +5,46 @@ package).
 
 | Node | What it does | Effects |
 |---|---|---|
-| `gmail/send@1` | `users.messages.send`: `{to, subject, text?, html?, cc?, replyTo?}` → `{status: "sent", to, messageId, threadId}`. Builds the RFC 2822 message (text, html, or both as `multipart/alternative`; UTF-8 bodies in base64, a non-ASCII subject as an RFC 2047 word) and sends it base64url-encoded as `raw` | `gmail.send` |
+| `gmail/send@1` | `users.messages.send`: `{to, subject, text?, html?, cc?, bcc?, replyTo?, from?}` → `{status: "sent", to, messageId, threadId, id, provider: "gmail"}`; `to`, `cc` and `bcc` are one line of addresses or a list. Builds the RFC 2822 message (text, html, or both as `multipart/alternative`; UTF-8 bodies in base64, a non-ASCII subject as an RFC 2047 word) and sends it base64url-encoded as `raw`. Implements `email/send@1` | `gmail.send` |
 | `gmail/list-messages@1` | `users.messages.list`: `{query?, maxResults?, pageToken?}` → `{messages: [{id, threadId}], nextPageToken?, resultSizeEstimate}`, newest first. `query` is Gmail's search box syntax | none |
 
-Errors, each in Google's words and never with the token:
+Errors are the catalog's common codes (`STANDARD.md`), each in Google's words and never with the token:
 
-- `gmail_invalid_message` (send): a line break in `to`, `cc`, `replyTo` or `subject` (it would let the caller add
-  headers of its own, such as a `Bcc`), or neither `text` nor `html`. Nothing is sent.
-- `gmail_unauthorized`: 401, the token expired or was revoked. Refresh it and retry.
-- `gmail_refused`: another 4xx: an address Gmail cannot read (`Invalid To header`), a token without the scope (403).
-- `gmail_not_found`: 404.
-- `gmail_rate_limited`: 429, or a 403 whose reason is `rateLimitExceeded` / `userRateLimitExceeded`.
-- `gmail_unreachable`: no answer, a dropped connection, a 5xx. After a send it says the message may have been sent.
+- `invalid_input`: a line break in `to`, `cc`, `bcc`, `replyTo`, `from` or `subject` (it would let the caller add
+  headers of its own), an empty `to`, or neither `text` nor `html`: nothing is sent. Also Gmail's 400 (`Invalid To
+  header`).
+- `unauthorized`: 401, the token expired or was revoked. Refresh it and retry.
+- `forbidden`: 403, a token without the scope.
+- `not_found`: 404; `conflict`: 409.
+- `quota_exceeded`: a 403 `dailyLimitExceeded`, the account's daily sending limit. Not retried.
+- `rate_limited` (retryable): 429, or a 403 whose reason is `rateLimitExceeded` / `userRateLimitExceeded`.
+- `upstream_unavailable` (retryable): a refused or dropped connection, a 5xx. After a send it says the message may
+  have been sent.
+- `timeout`: no answer in 30 s. Retryable for `list-messages` (a read); for `send` the message may have been sent.
+
+`send` implements `email/send@1` (`interfaces/email/send@1.json`): `id` is Gmail's message id (empty when
+`maybe_sent`). `from` must be the account's address or one of its send-as aliases; Gmail puts the account's address
+in place of any other.
+
+## Example step
+
+```json
+{
+  "name": "mail",
+  "node": "gmail/send@1",
+  "inputs": { "to": ["${request.body.email}"], "subject": "Your receipt", "html": "<p>Thanks!</p>" },
+  "connect": { "gmail": "google" }
+}
+```
+
+```json
+{
+  "name": "unread",
+  "node": "gmail/list-messages@1",
+  "inputs": { "query": "is:unread newer_than:1d", "maxResults": 20 },
+  "connect": { "gmail": "google" }
+}
+```
 
 ## Connection
 
@@ -29,7 +57,7 @@ Errors, each in Google's words and never with the token:
 
 Getting and refreshing the token (a user's consent and refresh token, or a Workspace service account with
 domain-wide delegation) is out of scope for v0.1: the app does it and binds the current token. An access token lives
-about an hour, so an app that holds one for longer refreshes it on `gmail_unauthorized`.
+about an hour, so an app that holds one for longer refreshes it on `unauthorized`.
 
 ```bash
 blokctl connection add google --name google --field accessToken=<access token>
@@ -43,7 +71,7 @@ whether a possible duplicate is worth a second send (`list-messages` with `in:se
 
 ## Limits
 
-No attachments. Addresses go out as given, so a display name must be ASCII.
+No attachments (`email/send@1`'s `attachments` is not taken). Addresses go out as given, so a display name must be ASCII.
 
 ## Use it
 
@@ -61,3 +89,15 @@ for the tests. A test scripts 404, 429, a 403 rate limit, 5xx or a dropped conne
 bun test             # from this folder, against the fake
 bun run fake         # the fake alone: prints its URL and token, to bind as apiBase and accessToken
 ```
+
+Each contract has a `<node>.test.json` beside it with the cases `blokctl test` runs without network.
+
+## Changelog
+
+- 0.2.0: catalog standard v1. Errors are the common codes: `gmail_invalid_message` became `invalid_input`,
+  `gmail_unauthorized` `unauthorized`, `gmail_not_found` `not_found`, `gmail_rate_limited` `rate_limited`,
+  `gmail_unreachable` `upstream_unavailable`, and `gmail_refused` became `invalid_input`/`forbidden`/`conflict`/
+  `quota_exceeded` by Google's status and reason; no answer in time is `timeout`. `send` implements `email/send@1`:
+  new optional `from` and `bcc`, `to` and `cc` also take a list, the output adds `id` and `provider`.
+  `<node>.test.json` files.
+- 0.1.0: `gmail/send@1`, `gmail/list-messages@1`.

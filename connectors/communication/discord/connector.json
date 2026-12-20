@@ -1,6 +1,6 @@
 {
   "name": "discord",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "category": "communication",
   "description": "Post Discord messages through a webhook, or to a channel with a bot.",
   "keywords": ["discord", "bot", "chat", "message", "notification", "messaging", "alert", "webhook", "channel", "embed"],

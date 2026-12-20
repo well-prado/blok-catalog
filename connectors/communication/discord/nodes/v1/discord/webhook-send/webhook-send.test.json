@@ -1,0 +1,8 @@
+{
+  "node": "discord/webhook-send@1",
+  "connections": { "discord": { "webhookUrl": "http://127.0.0.1:9/api/webhooks/1100000000000000001/fake-discord-webhook-token" } },
+  "cases": [
+    { "name": "nothing to send: invalid_input", "input": { "username": "Deployer" }, "expect": { "error": "invalid_input" } },
+    { "name": "Discord unreachable: upstream_unavailable", "input": { "text": "hi" }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

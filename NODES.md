@@ -76,195 +76,195 @@ OpenAI Embeddings (POST {apiBase}/embeddings) for one text or a list, or the sam
 
 ## discord/send-message@1
 
-Posts a message to a Discord channel with a bot (Create Message, POST /channels/{id}/messages). The bot token comes from the discord connection (field botToken; optional apiBase). Discord keeps no idempotency key past a few minutes: a step that has started before posts nothing and answers status maybe_sent. Give content, embeds or both.
+Posts a message to a Discord channel with a bot (Create Message, POST /channels/{id}/messages). The bot token comes from the discord connection (field botToken; optional apiBase). Discord keeps no idempotency key past a few minutes: a step that has started before posts nothing and answers status maybe_sent. Give content, embeds or both. Not chat/post@1: it requires channelId, which that interface does not have. Errors (by Discord's HTTP status): invalid_input (400, e.g. Invalid Form Body 50035; nothing to send), unauthorized (401: a wrong token), forbidden (403: Missing Permissions/Access), not_found (404: Unknown Channel, Unknown Webhook), conflict (409), rate_limited (429, with Discord's retry_after), upstream_unavailable (5xx, connection refused), timeout (no answer in time: the message may have been sent).
 
 - Input: `channelId` string (required), `content` string, `embeds` array
 - Output: `channelId` string (required), `messageId` string, `status` string (required), `timestamp` string
-- Errors: `discord_refused`, `discord_rate_limited`, `discord_unreachable`
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `rate_limited`, `upstream_unavailable`, `timeout`
 - Effects: `discord.send`
 - Connections: `discord`
 - Add: `blokctl node add discord/send-message@1`
-- Version: 0.1.0 (connector discord)
+- Version: 0.2.0 (connector discord)
 
 ## discord/webhook-send@1
 
-Posts a message through a Discord webhook (Execute Webhook with wait=true, so it answers the message id). The webhook URL comes from the discord connection (field webhookUrl) and never appears in an error. Discord takes no idempotency key: a step that has started before posts nothing and answers status maybe_sent. Give content, embeds or both.
+Posts a message through a Discord webhook (Execute Webhook with wait=true, so it answers the message id). The webhook URL comes from the discord connection (field webhookUrl) and never appears in an error. Discord takes no idempotency key: a step that has started before posts nothing and answers status maybe_sent. Give content, embeds or both. It implements chat/post@1 (text is an alias of content, threadId posts in a thread). Errors (by Discord's HTTP status): invalid_input (400, e.g. Invalid Form Body 50035; nothing to send), unauthorized (401: a wrong token), forbidden (403: Missing Permissions/Access), not_found (404: Unknown Channel, Unknown Webhook), conflict (409), rate_limited (429, with Discord's retry_after), upstream_unavailable (5xx, connection refused), timeout (no answer in time: the message may have been sent).
 
-- Input: `content` string, `embeds` array, `username` string
-- Output: `channelId` string, `messageId` string, `status` string (required), `timestamp` string
-- Errors: `discord_refused`, `discord_rate_limited`, `discord_unreachable`
+- Input: `content` string, `embeds` array, `text` string, `threadId` string, `username` string
+- Output: `channelId` string, `id` string (required), `messageId` string, `provider` string (required), `status` string (required), `timestamp` string
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `rate_limited`, `upstream_unavailable`, `timeout`
 - Effects: `discord.send`
 - Connections: `discord`
 - Add: `blokctl node add discord/webhook-send@1`
-- Version: 0.1.0 (connector discord)
+- Version: 0.2.0 (connector discord)
 
 ## gmail/list-messages@1
 
-Lists the ids of the messages in the connected Gmail account that a Gmail search matches (Gmail API users.messages.list), newest first, a page at a time. The OAuth access token comes from the gmail connection (field accessToken; optional apiBase). An expired token answers gmail_unauthorized, so the app can refresh it and retry.
+Lists the ids of the messages in the connected Gmail account that a Gmail search matches (Gmail API users.messages.list), newest first, a page at a time. The OAuth access token comes from the gmail connection (field accessToken; optional apiBase). An expired token answers unauthorized, so the app can refresh it and retry. Errors: invalid_input (400, a query Gmail cannot read), unauthorized (401), forbidden (403: a token without gmail.readonly), not_found (404), conflict (409), quota_exceeded (403 dailyLimitExceeded), rate_limited (429, or a 403 rateLimitExceeded), upstream_unavailable (5xx, connection refused), timeout (no answer in time; a read, so safe to retry).
 
 - Input: `maxResults` integer, `pageToken` string, `query` string
 - Output: `messages` array (required), `nextPageToken` string, `resultSizeEstimate` integer (required)
-- Errors: `gmail_unauthorized`, `gmail_refused`, `gmail_not_found`, `gmail_rate_limited`, `gmail_unreachable`
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
 - Effects: none
 - Connections: `gmail`
 - Add: `blokctl node add gmail/list-messages@1`
-- Version: 0.1.0 (connector gmail)
+- Version: 0.2.0 (connector gmail)
 
 ## gmail/send@1
 
-Sends an email from the connected Gmail account (Gmail API users.messages.send): builds the RFC 2822 message (text, html or both as multipart/alternative; cc and reply-to optional) and sends it base64url-encoded. Header fields with a line break are refused (gmail_invalid_message). The OAuth access token comes from the gmail connection (field accessToken; optional apiBase). Gmail takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent.
+Sends an email from the connected Gmail account (Gmail API users.messages.send): builds the RFC 2822 message (text, html or both as multipart/alternative; cc, bcc, reply-to and a send-as from optional) and sends it base64url-encoded. It implements email/send@1. Header fields with a line break, an empty to, or neither text nor html are refused before sending (invalid_input). The OAuth access token comes from the gmail connection (field accessToken; optional apiBase). Gmail takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent. Errors: invalid_input (400, e.g. Invalid To header), unauthorized (401: the token expired or was revoked; refresh it), forbidden (403: a token without the gmail.send scope), not_found (404), conflict (409), quota_exceeded (403 dailyLimitExceeded: the account's daily limit), rate_limited (429, or a 403 rateLimitExceeded), upstream_unavailable (5xx, connection refused), timeout (no answer in time: the message may have been sent).
 
-- Input: `cc` string, `html` string, `replyTo` string, `subject` string (required), `text` string, `to` string (required)
-- Output: `messageId` string, `status` string (required), `threadId` string, `to` string (required)
-- Errors: `gmail_invalid_message`, `gmail_unauthorized`, `gmail_refused`, `gmail_not_found`, `gmail_rate_limited`, `gmail_unreachable`
+- Input: `bcc` any, `cc` any, `from` string, `html` string, `replyTo` string, `subject` string (required), `text` string, `to` any (required)
+- Output: `id` string (required), `messageId` string, `provider` string (required), `status` string (required), `threadId` string, `to` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
 - Effects: `gmail.send`
 - Connections: `gmail`
 - Add: `blokctl node add gmail/send@1`
-- Version: 0.1.0 (connector gmail)
+- Version: 0.2.0 (connector gmail)
 
 ## resend/send-email@1
 
-Sends an email through the Resend API (POST /emails). The API key comes from the resend connection (field apiKey; optional apiBase). The step's key travels as Resend's Idempotency-Key, so a replayed step gets the first send's id and no second email (Resend keeps keys 24 hours).
+Sends an email through the Resend API (POST /emails). The API key comes from the resend connection (field apiKey; optional apiBase). The step's key travels as Resend's Idempotency-Key, so a replayed step gets the first send's id and no second email (Resend keeps keys 24 hours); that is why timeout is retryable here. Errors: invalid_input (400/422, a bad field), unauthorized (missing or invalid API key), forbidden (a restricted key, an unverified sender domain), conflict (the same step key with another email), quota_exceeded (the daily or monthly quota), rate_limited (429), upstream_unavailable (5xx, connection refused), timeout (no answer in time).
 
-- Input: `from` string (required), `html` string, `replyTo` string, `subject` string (required), `text` string, `to` any (required)
-- Output: `id` string (required)
-- Errors: `resend_refused`, `resend_rate_limited`, `resend_unreachable`
+- Input: `bcc` array, `cc` array, `from` string (required), `html` string, `replyTo` string, `subject` string (required), `text` string, `to` any (required)
+- Output: `id` string (required), `provider` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `conflict`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
 - Effects: `resend.send`
 - Connections: `resend`
 - Add: `blokctl node add resend/send-email@1`
-- Version: 0.1.0 (connector resend)
+- Version: 0.2.0 (connector resend)
 
 ## slack/send-message@1
 
-Posts a message to a Slack channel, DM or thread with a bot (Web API chat.postMessage). The bot token comes from the slack connection (field botToken; optional apiBase). Slack takes no idempotency key: a step that has started before (a crash or timeout after it began) posts nothing and answers status maybe_sent.
+Posts a message to a Slack channel, DM or thread with a bot (Web API chat.postMessage). The bot token comes from the slack connection (field botToken; optional apiBase). Slack takes no idempotency key: a step that has started before (a crash or timeout after it began) posts nothing and answers status maybe_sent. It implements chat/post@1. Errors (Slack's error word decides): invalid_input (no_text, msg_too_long, invalid_blocks, invalid_payload), unauthorized (not_authed, invalid_auth, token_revoked; a webhook's no_service), forbidden (missing_scope, not_in_channel, restricted_action, action_prohibited), not_found (channel_not_found, message_not_found), conflict (is_archived, channel_is_archived, edit_window_closed), provider_rejected (any other refusal), rate_limited (429 or rate_limited), upstream_unavailable (5xx, internal_error, connection refused), timeout (no answer in time).
 
-- Input: `blocks` array, `channel` string (required), `text` string (required), `threadTs` string
-- Output: `channel` string (required), `status` string (required), `ts` string
-- Errors: `slack_refused`, `slack_rate_limited`, `slack_unreachable`
+- Input: `blocks` array, `channel` string (required), `text` string (required), `threadId` string, `threadTs` string
+- Output: `channel` string (required), `id` string (required), `provider` string (required), `status` string (required), `ts` string
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
 - Effects: `slack.send`
 - Connections: `slack`
 - Add: `blokctl node add slack/send-message@1`
-- Version: 0.1.0 (connector slack)
+- Version: 0.2.0 (connector slack)
 
 ## slack/update-message@1
 
-Replaces the text (and blocks) of a message the bot posted (Web API chat.update). The bot token comes from the slack connection (field botToken; optional apiBase). Setting a message to the same content twice changes nothing, so a replayed step simply updates again.
+Replaces the text (and blocks) of a message the bot posted (Web API chat.update). The bot token comes from the slack connection (field botToken; optional apiBase). Setting a message to the same content twice changes nothing, so a replayed step simply updates again. Because an update is idempotent, timeout is retryable. Errors (Slack's error word decides): invalid_input (no_text, msg_too_long, invalid_blocks, invalid_payload), unauthorized (not_authed, invalid_auth, token_revoked; a webhook's no_service), forbidden (missing_scope, not_in_channel, restricted_action, action_prohibited), not_found (channel_not_found, message_not_found), conflict (is_archived, channel_is_archived, edit_window_closed), provider_rejected (any other refusal), rate_limited (429 or rate_limited), upstream_unavailable (5xx, internal_error, connection refused), timeout (no answer in time).
 
 - Input: `blocks` array, `channel` string (required), `text` string (required), `ts` string (required)
 - Output: `channel` string (required), `ts` string (required)
-- Errors: `slack_refused`, `slack_rate_limited`, `slack_unreachable`
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
 - Effects: `slack.update`
 - Connections: `slack`
 - Add: `blokctl node add slack/update-message@1`
-- Version: 0.1.0 (connector slack)
+- Version: 0.2.0 (connector slack)
 
 ## slack/webhook-send@1
 
-Posts a message through a Slack incoming webhook (the channel is fixed by the webhook). The webhook URL comes from the slack connection (field webhookUrl) and never appears in an error. A webhook takes no idempotency key and answers no message id: a step that has started before posts nothing and answers status maybe_sent.
+Posts a message through a Slack incoming webhook (the channel is fixed by the webhook). The webhook URL comes from the slack connection (field webhookUrl) and never appears in an error. A webhook takes no idempotency key and answers no message id: a step that has started before posts nothing and answers status maybe_sent. Not chat/post@1: a webhook answers no message id. Errors (Slack's error word decides): invalid_input (no_text, msg_too_long, invalid_blocks, invalid_payload), unauthorized (not_authed, invalid_auth, token_revoked; a webhook's no_service), forbidden (missing_scope, not_in_channel, restricted_action, action_prohibited), not_found (channel_not_found, message_not_found), conflict (is_archived, channel_is_archived, edit_window_closed), provider_rejected (any other refusal), rate_limited (429 or rate_limited), upstream_unavailable (5xx, internal_error, connection refused), timeout (no answer in time).
 
 - Input: `blocks` array, `text` string (required)
 - Output: `status` string (required)
-- Errors: `slack_refused`, `slack_rate_limited`, `slack_unreachable`
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
 - Effects: `slack.send`
 - Connections: `slack`
 - Add: `blokctl node add slack/webhook-send@1`
-- Version: 0.1.0 (connector slack)
+- Version: 0.2.0 (connector slack)
 
 ## smtp/send-email@1
 
-Sends an email through an SMTP server with nodemailer. Host and login come from the smtp connection (host, port, user, password, secure). SMTP takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent.
+Sends an email through an SMTP server with nodemailer. It implements email/send@1. Host and login come from the smtp connection (host, port, user, password, secure). SMTP takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent. Errors, by the server's reply code: unauthorized (530, 534, 535: a login missing or refused), forbidden (a 5.7.x policy refusal, e.g. relay denied), invalid_input (501, 553, 555: a malformed address; an empty to or from), provider_rejected (550 mailbox unknown, 552, 554 and other 5xx), rate_limited (450/451/452 with "too many" or "try again later"), upstream_unavailable (421 and any other 4xx; a refused or closed connection, a TLS failure; the email may have been sent), timeout (no answer in time: the email may have been sent).
 
-- Input: `from` string (required), `html` string, `replyTo` string, `subject` string (required), `text` string, `to` any (required)
-- Output: `accepted` array, `messageId` string, `rejected` array, `status` string (required)
-- Errors: `smtp_refused`, `smtp_rate_limited`, `smtp_unreachable`
+- Input: `bcc` any, `cc` any, `from` string (required), `html` string, `replyTo` string, `subject` string (required), `text` string, `to` any (required)
+- Output: `accepted` array, `id` string (required), `messageId` string, `provider` string (required), `rejected` array, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
 - Effects: `smtp.send`
 - Connections: `smtp`
 - Add: `blokctl node add smtp/send-email@1`
-- Version: 0.1.0 (connector smtp)
+- Version: 0.2.0 (connector smtp)
 
 ## telegram/send-message@1
 
-Sends a text message with a Telegram bot (Bot API sendMessage). The bot token comes from the telegram connection (field token; optional apiBase for a self-hosted Bot API server). Telegram takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent.
+Sends a text message with a Telegram bot (Bot API sendMessage). The bot token comes from the telegram connection (field token; optional apiBase for a self-hosted Bot API server). Telegram takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent. Errors: invalid_input (400), unauthorized (401, a wrong token), forbidden (403, the bot was blocked or is not in the chat), not_found (chat not found), conflict (409), rate_limited (429, with Telegram's retry_after), upstream_unavailable (5xx, connection refused), timeout (no answer in time: the message may have been sent). Not chat/post@1: it requires chatId, which that interface does not have.
 
 - Input: `chatId` string (required), `disableNotification` boolean, `parseMode` string, `text` string (required)
 - Output: `chatId` string (required), `date` integer, `messageId` integer, `status` string (required)
-- Errors: `telegram_refused`, `telegram_rate_limited`, `telegram_unreachable`
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `rate_limited`, `upstream_unavailable`, `timeout`
 - Effects: `telegram.send`
 - Connections: `telegram`
 - Add: `blokctl node add telegram/send-message@1`
-- Version: 0.1.0 (connector telegram)
+- Version: 0.2.0 (connector telegram)
 
 ## twilio/send-sms@1
 
-Sends an SMS through Twilio's Programmable Messaging REST API (POST /2010-04-01/Accounts/<AccountSid>/Messages.json, Basic auth, form-encoded). Account SID and auth token come from the twilio connection (optional apiBase, default https://api.twilio.com). Give from (a Twilio number or sender id) or messagingServiceSid. sent means Twilio accepted it (twilioStatus queued or accepted): delivery arrives later on the status callback. Twilio takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent.
+Sends an SMS through Twilio's Programmable Messaging REST API (POST /2010-04-01/Accounts/<AccountSid>/Messages.json, Basic auth, form-encoded). It implements sms/send@1: text and sender are that interface's names for body and from. Account SID and auth token come from the twilio connection (optional apiBase, default https://api.twilio.com). Give body (or text), and from (or sender) or messagingServiceSid; a missing one is refused before sending (invalid_input). sent means Twilio accepted it (twilioStatus queued or accepted): delivery arrives later on the status callback. Twilio takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent. Errors: invalid_input (400, e.g. 21211 invalid number), unauthorized (401/20003), forbidden (403; 21408 region not enabled, 21608 trial to an unverified number), not_found (404), provider_rejected (21610 the recipient replied STOP, 21612, 21614 and other undeliverable routes), conflict (409), rate_limited (429/20429), upstream_unavailable (5xx, connection refused), timeout (no answer in time: the message may have been sent).
 
-- Input: `body` string (required), `from` string, `messagingServiceSid` string, `to` string (required)
-- Output: `sid` string, `status` string (required), `to` string (required), `twilioStatus` string
-- Errors: `twilio_refused`, `twilio_rate_limited`, `twilio_unreachable`
+- Input: `body` string, `from` string, `messagingServiceSid` string, `sender` string, `text` string, `to` string (required)
+- Output: `id` string (required), `provider` string (required), `sid` string, `status` string (required), `to` string (required), `twilioStatus` string
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
 - Effects: `twilio.send`
 - Connections: `twilio`
 - Add: `blokctl node add twilio/send-sms@1`
-- Version: 0.1.0 (connector twilio)
+- Version: 0.2.0 (connector twilio)
 
 ## twilio/verify-webhook@1
 
-Checks that a webhook really comes from Twilio: X-Twilio-Signature must be the base64 HMAC-SHA1, keyed by the auth token, of the full URL Twilio called (query string included) followed by every POST parameter's name and value sorted by name, compared in constant time. The auth token comes from the twilio connection. Fails with twilio_bad_signature; changes nothing.
+Checks that a webhook really comes from Twilio: X-Twilio-Signature must be the base64 HMAC-SHA1, keyed by the auth token, of the full URL Twilio called (query string included) followed by every POST parameter's name and value sorted by name, compared in constant time. The auth token comes from the twilio connection. Fails with invalid_signature; changes nothing.
 
 - Input: `params` object, `signature` string (required), `url` string (required)
 - Output: `status` string (required)
-- Errors: `twilio_bad_signature`
+- Errors: `invalid_signature`
 - Effects: none
 - Connections: `twilio`
 - Add: `blokctl node add twilio/verify-webhook@1`
-- Version: 0.1.0 (connector twilio)
+- Version: 0.2.0 (connector twilio)
 
 ## whatsapp-cloud/mark-read@1
 
-Marks an incoming WhatsApp message (and the ones before it) as read, so the sender sees blue ticks (Cloud API POST /<phoneNumberId>/messages with status read). The access token and phone number id come from the whatsapp connection. Marking a message read twice changes nothing, so a step that runs again simply marks it again.
+Marks an incoming WhatsApp message (and the ones before it) as read, so the sender sees blue ticks (Cloud API POST /<phoneNumberId>/messages with status read). The access token and phone number id come from the whatsapp connection. Marking a message read twice changes nothing, so a step that runs again simply marks it again. A read receipt is idempotent, so timeout is retryable. Errors (by Graph's HTTP status and error code): invalid_input (#100, #131008, #131009 and other 4xx: a bad parameter), unauthorized (401, #190: a wrong or expired token), forbidden (403, #10, #200-#299: a permission missing), not_found (404, #132001 template not found, an unknown phone number id), provider_rejected (Meta's rules: #131030 recipient not allowed, #131047 the 24-hour window closed, #131026 undeliverable, #368 blocked, #131042 billing), conflict (409), rate_limited (429, or a throttling code: #4, #80007, #130429, #131048, #131056), upstream_unavailable (5xx, #131000, #131016, connection refused), timeout (no answer in time).
 
 - Input: `messageId` string (required)
 - Output: `messageId` string (required), `status` string (required)
-- Errors: `whatsapp_refused`, `whatsapp_rate_limited`, `whatsapp_unreachable`
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
 - Effects: `whatsapp.read`
 - Connections: `whatsapp`
 - Add: `blokctl node add whatsapp-cloud/mark-read@1`
-- Version: 0.1.0 (connector whatsapp-cloud)
+- Version: 0.2.0 (connector whatsapp-cloud)
 
 ## whatsapp-cloud/send-template@1
 
-Sends an approved WhatsApp message template through the WhatsApp Business Cloud API (POST /<phoneNumberId>/messages): the only kind of message that may open a conversation. The access token and phone number id come from the whatsapp connection (optional apiBase, default https://graph.facebook.com/v27.0). sent means Meta accepted it: delivery arrives later as a status webhook. The Cloud API takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent.
+Sends an approved WhatsApp message template through the WhatsApp Business Cloud API (POST /<phoneNumberId>/messages): the only kind of message that may open a conversation. The access token and phone number id come from the whatsapp connection (optional apiBase, default https://graph.facebook.com/v27.0). sent means Meta accepted it: delivery arrives later as a status webhook. The Cloud API takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent. A send that fails with upstream_unavailable or timeout may have gone out. Errors (by Graph's HTTP status and error code): invalid_input (#100, #131008, #131009 and other 4xx: a bad parameter), unauthorized (401, #190: a wrong or expired token), forbidden (403, #10, #200-#299: a permission missing), not_found (404, #132001 template not found, an unknown phone number id), provider_rejected (Meta's rules: #131030 recipient not allowed, #131047 the 24-hour window closed, #131026 undeliverable, #368 blocked, #131042 billing), conflict (409), rate_limited (429, or a throttling code: #4, #80007, #130429, #131048, #131056), upstream_unavailable (5xx, #131000, #131016, connection refused), timeout (no answer in time).
 
 - Input: `components` array, `language` string (required), `name` string (required), `to` string (required)
 - Output: `messageId` string, `status` string (required), `to` string (required), `waId` string
-- Errors: `whatsapp_refused`, `whatsapp_rate_limited`, `whatsapp_unreachable`
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
 - Effects: `whatsapp.send`
 - Connections: `whatsapp`
 - Add: `blokctl node add whatsapp-cloud/send-template@1`
-- Version: 0.1.0 (connector whatsapp-cloud)
+- Version: 0.2.0 (connector whatsapp-cloud)
 
 ## whatsapp-cloud/send-text@1
 
-Sends a WhatsApp text message through the WhatsApp Business Cloud API (POST /<phoneNumberId>/messages). The access token and phone number id come from the whatsapp connection (optional apiBase, default https://graph.facebook.com/v27.0). Free-form text reaches only someone who wrote to the number in the last 24 hours; otherwise send a template. sent means Meta accepted it: delivery arrives later as a status webhook. The Cloud API takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent.
+Sends a WhatsApp text message through the WhatsApp Business Cloud API (POST /<phoneNumberId>/messages). The access token and phone number id come from the whatsapp connection (optional apiBase, default https://graph.facebook.com/v27.0). Free-form text reaches only someone who wrote to the number in the last 24 hours; otherwise send a template. sent means Meta accepted it: delivery arrives later as a status webhook. The Cloud API takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent. A send that fails with upstream_unavailable or timeout may have gone out. Errors (by Graph's HTTP status and error code): invalid_input (#100, #131008, #131009 and other 4xx: a bad parameter), unauthorized (401, #190: a wrong or expired token), forbidden (403, #10, #200-#299: a permission missing), not_found (404, #132001 template not found, an unknown phone number id), provider_rejected (Meta's rules: #131030 recipient not allowed, #131047 the 24-hour window closed, #131026 undeliverable, #368 blocked, #131042 billing), conflict (409), rate_limited (429, or a throttling code: #4, #80007, #130429, #131048, #131056), upstream_unavailable (5xx, #131000, #131016, connection refused), timeout (no answer in time).
 
 - Input: `body` string (required), `previewUrl` boolean, `to` string (required)
 - Output: `messageId` string, `status` string (required), `to` string (required), `waId` string
-- Errors: `whatsapp_refused`, `whatsapp_rate_limited`, `whatsapp_unreachable`
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
 - Effects: `whatsapp.send`
 - Connections: `whatsapp`
 - Add: `blokctl node add whatsapp-cloud/send-text@1`
-- Version: 0.1.0 (connector whatsapp-cloud)
+- Version: 0.2.0 (connector whatsapp-cloud)
 
 ## whatsapp-cloud/verify-webhook@1
 
-Checks that a webhook really comes from Meta: the X-Hub-Signature-256 header must be sha256=<hex HMAC-SHA256 of the raw body, keyed by the app secret>, compared in constant time. The app secret comes from the whatsapp connection (field appSecret). The body must be the raw text exactly as it arrived; a re-serialized JSON object will not match. Fails with whatsapp_bad_signature; changes nothing.
+Checks that a webhook really comes from Meta: the X-Hub-Signature-256 header must be sha256=<hex HMAC-SHA256 of the raw body, keyed by the app secret>, compared in constant time. The app secret comes from the whatsapp connection (field appSecret). The body must be the raw text exactly as it arrived; a re-serialized JSON object will not match. Fails with invalid_signature; changes nothing.
 
 - Input: `body` string (required), `signature` string (required)
 - Output: `status` string (required)
-- Errors: `whatsapp_bad_signature`
+- Errors: `invalid_signature`
 - Effects: none
 - Connections: `whatsapp`
 - Add: `blokctl node add whatsapp-cloud/verify-webhook@1`
-- Version: 0.1.0 (connector whatsapp-cloud)
+- Version: 0.2.0 (connector whatsapp-cloud)
 
 ## hubspot/create-deal@1
 

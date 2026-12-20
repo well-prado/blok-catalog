@@ -1,0 +1,16 @@
+{
+  "node": "resend/send-email@1",
+  "connections": { "resend": { "apiKey": "re_fake_test_key", "apiBase": "http://127.0.0.1:9" } },
+  "cases": [
+    {
+      "name": "no body (neither html nor text): invalid_input, nothing sent",
+      "input": { "from": "hello@example.com", "to": "ana@example.com", "subject": "Hi" },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "Resend unreachable: upstream_unavailable",
+      "input": { "from": "hello@example.com", "to": "ana@example.com", "subject": "Hi", "text": "Hi Ana" },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

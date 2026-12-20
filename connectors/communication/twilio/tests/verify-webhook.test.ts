@@ -14,7 +14,7 @@ const params = { MessageSid: "SM1", AccountSid: "AC1", From: "+15551234567", To:
 async function refused(p: Promise<unknown>) {
   const e: any = await p.then(() => null, (e) => e);
   expect(e).toBeInstanceOf(Error);
-  expect(e.code).toBe("twilio_bad_signature");
+  expect(e.code).toBe("invalid_signature");
   expect(contract.errors).toContain(e.code);
   expect(String(e.message)).not.toContain(FAKE_AUTH_TOKEN);
 }

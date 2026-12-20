@@ -1,28 +1,77 @@
 {
   "id": "slack/update-message@1",
-  "description": "Replaces the text (and blocks) of a message the bot posted (Web API chat.update). The bot token comes from the slack connection (field botToken; optional apiBase). Setting a message to the same content twice changes nothing, so a replayed step simply updates again.",
+  "description": "Replaces the text (and blocks) of a message the bot posted (Web API chat.update). The bot token comes from the slack connection (field botToken; optional apiBase). Setting a message to the same content twice changes nothing, so a replayed step simply updates again. Because an update is idempotent, timeout is retryable. Errors (Slack's error word decides): invalid_input (no_text, msg_too_long, invalid_blocks, invalid_payload), unauthorized (not_authed, invalid_auth, token_revoked; a webhook's no_service), forbidden (missing_scope, not_in_channel, restricted_action, action_prohibited), not_found (channel_not_found, message_not_found), conflict (is_archived, channel_is_archived, edit_window_closed), provider_rejected (any other refusal), rate_limited (429 or rate_limited), upstream_unavailable (5xx, internal_error, connection refused), timeout (no answer in time).",
   "input": {
     "type": "object",
     "properties": {
-      "channel": { "type": "string", "minLength": 1, "description": "The channel id the message is in." },
-      "ts": { "type": "string", "minLength": 1, "description": "The message's ts, as slack/send-message@1 answered it." },
-      "text": { "type": "string", "minLength": 1, "maxLength": 40000 },
-      "blocks": { "type": "array", "maxItems": 50, "items": { "type": "object" } }
+      "channel": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The channel id the message is in."
+      },
+      "ts": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The message's ts, as slack/send-message@1 answered it."
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40000
+      },
+      "blocks": {
+        "type": "array",
+        "maxItems": 50,
+        "items": {
+          "type": "object"
+        }
+      }
     },
-    "required": ["channel", "ts", "text"],
+    "required": [
+      "channel",
+      "ts",
+      "text"
+    ],
     "additionalProperties": false
   },
   "output": {
     "type": "object",
     "properties": {
-      "channel": { "type": "string" },
-      "ts": { "type": "string" }
+      "channel": {
+        "type": "string"
+      },
+      "ts": {
+        "type": "string"
+      }
     },
-    "required": ["channel", "ts"],
+    "required": [
+      "channel",
+      "ts"
+    ],
     "additionalProperties": false
   },
-  "errors": ["slack_refused", "slack_rate_limited", "slack_unreachable"],
-  "retryable": ["slack_rate_limited", "slack_unreachable"],
-  "effects": ["slack.update"],
-  "connections": { "slack": { "provider": "slack" } }
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "slack.update"
+  ],
+  "connections": {
+    "slack": {
+      "provider": "slack"
+    }
+  }
 }

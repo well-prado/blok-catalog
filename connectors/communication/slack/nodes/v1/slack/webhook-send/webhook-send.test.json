@@ -1,0 +1,8 @@
+{
+  "node": "slack/webhook-send@1",
+  "connections": { "slack": { "webhookUrl": "http://127.0.0.1:9/services/T0FAKE/B0FAKE/fakewebhooksecret" } },
+  "cases": [
+    { "name": "blank text: invalid_input, nothing posted", "input": { "text": "" }, "expect": { "error": "invalid_input" } },
+    { "name": "Slack unreachable: upstream_unavailable", "input": { "text": "hi" }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}
