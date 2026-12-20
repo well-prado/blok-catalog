@@ -1,0 +1,38 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "AlgoliaCatalog",
+  "description": "Saves a product to the Algolia products index for a signed-in caller, then answers the task id. Ejected as workflows/v1/algolia-catalog/algolia-catalog.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "PUT",
+      "path": "/products/index",
+      "status": 202,
+      "auth": { "mode": "required" },
+      "rateLimit": { "limit": 30, "per": "1m", "by": "subject" },
+      "errors": {
+        "invalid_input": 400,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "quota_exceeded": 507,
+        "not_found": 404,
+        "rate_limited": 429,
+        "upstream_unavailable": 503,
+        "timeout": 504
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "save",
+      "node": "algolia/index@1",
+      "inputs": {
+        "index": "products",
+        "documents": ["${request.body.product}"],
+        "idField": "sku"
+      },
+      "connect": { "algolia": "algolia" }
+    }
+  ],
+  "result": { "taskId": "${save.taskId}" }
+}

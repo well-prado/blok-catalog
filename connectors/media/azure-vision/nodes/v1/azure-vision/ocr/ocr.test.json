@@ -1,0 +1,9 @@
+{
+  "node": "azure-vision/ocr@1",
+  "connections": { "azureVision": { "endpoint": "http://127.0.0.1:1", "key": "fake-azure-vision-key" } },
+  "cases": [
+    { "name": "neither contentBase64 nor url is refused before sending", "input": {}, "expect": { "error": "invalid_input" } },
+    { "name": "a url that is not http(s) is refused before sending", "input": { "url": "file:///etc/passwd" }, "expect": { "error": "invalid_input" } },
+    { "name": "nothing listening at the endpoint", "input": { "url": "https://example.com/receipt.jpg" }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

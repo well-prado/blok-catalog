@@ -1,0 +1,9 @@
+{
+  "node": "openexchangerates/rates@1",
+  "connections": { "openexchangerates": { "appId": "fake-oxr-app-id", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    { "name": "a symbol that is not a currency code is refused before sending", "input": { "symbols": ["R$"] }, "expect": { "error": "invalid_input" } },
+    { "name": "a base that is not a currency code is refused before sending", "input": { "base": "DOLLAR" }, "expect": { "error": "invalid_input" } },
+    { "name": "nothing listening at apiBase", "input": { "symbols": ["BRL"] }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

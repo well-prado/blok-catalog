@@ -1,0 +1,27 @@
+{
+  "node": "elevenlabs/speak@1",
+  "connections": { "elevenlabs": { "apiKey": "el-fake-key", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    {
+      "name": "a voice that is not an id: refused before any request",
+      "input": { "text": "Oi", "voice": "../../v1/user" },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "an outputFormat that is not codec_samplerate: refused before any request",
+      "input": { "text": "Oi", "voice": "21m00Tcm4TlvDq8Ikwm7", "outputFormat": "flac" },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "no apiKey in the connection: unauthorized",
+      "input": { "text": "Oi", "voice": "21m00Tcm4TlvDq8Ikwm7" },
+      "connections": { "elevenlabs": { "apiBase": "http://127.0.0.1:1" } },
+      "expect": { "error": "unauthorized" }
+    },
+    {
+      "name": "nothing listening at apiBase: upstream_unavailable",
+      "input": { "text": "Oi", "voice": "21m00Tcm4TlvDq8Ikwm7" },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

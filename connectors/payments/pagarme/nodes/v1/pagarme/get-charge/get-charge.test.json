@@ -1,0 +1,45 @@
+{
+  "node": "pagarme/get-charge@1",
+  "connections": {
+    "pagarme": {
+      "secretKey": "sk_test_fake_case_key",
+      "apiBase": "http://127.0.0.1:1",
+      "webhookUser": "hook_user",
+      "webhookPassword": "hook_password_case"
+    }
+  },
+  "cases": [
+    {
+      "name": "a malformed id is refused locally",
+      "input": {
+        "id": "../orders"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "a connection without secretKey is unauthorized",
+      "input": {
+        "id": "ch_1"
+      },
+      "connections": {
+        "pagarme": {
+          "apiBase": "http://127.0.0.1:1"
+        }
+      },
+      "expect": {
+        "error": "unauthorized"
+      }
+    },
+    {
+      "name": "nothing listening is upstream_unavailable",
+      "input": {
+        "id": "ch_1"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

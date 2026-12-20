@@ -1,0 +1,238 @@
+{
+  "id": "ga4/send-event@1",
+  "implements": "conversion/send@1",
+  "description": "Sends an event (a purchase) to Google Analytics 4 from the server through the Measurement Protocol (POST /mp/collect with measurement_id and api_secret; value in currency units, transaction_id = eventId). The Measurement Protocol answers 2xx even to a malformed event or a wrong api_secret, so accepted: true means only that Google received it: set validate true to send it to /debug/mp/collect instead, which records nothing and answers its validation messages. GA4 drops a purchase whose transaction_id it has seen, so a purchase is safe to send twice; any other event is sent only on a step's first start (a replayed step answers maybe_sent). Connection ga4: measurementId, apiSecret, optional apiBase.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "event": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100,
+        "description": "The event: a common name (purchase, lead, sign_up, add_to_cart, begin_checkout, add_payment_info, view_item, search, subscribe, contact) is mapped onto the provider's standard event; any other name is sent as given."
+      },
+      "eventId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "description": "Your id for this conversion (an order id): the provider's dedupe key, also against the browser pixel when the pixel sends the same id."
+      },
+      "valueCents": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0,
+        "description": "The value in integer cents; needs currency."
+      },
+      "currency": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^[A-Z]{3}$",
+        "description": "ISO 4217, e.g. BRL."
+      },
+      "eventTime": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 1000000000,
+        "description": "When it happened, Unix seconds; default now."
+      },
+      "user": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "emailHash": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[A-Fa-f0-9]{64}$",
+            "description": "SHA-256 hex of the normalised email (trimmed, lowercased)."
+          },
+          "phoneHash": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[A-Fa-f0-9]{64}$",
+            "description": "SHA-256 hex of the normalised phone, in the provider's own normal form (see README)."
+          },
+          "ip": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 45
+          },
+          "userAgent": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1000
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 320,
+            "description": "Plain email: normalised and hashed here, never sent in clear."
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 40,
+            "description": "Plain phone with country code: normalised and hashed here, never sent in clear."
+          }
+        },
+        "additionalProperties": false
+      },
+      "click": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "fbclid": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500
+          },
+          "gclid": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500
+          },
+          "ttclid": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500
+          }
+        },
+        "additionalProperties": false
+      },
+      "clientId": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 100,
+        "description": "The browser's GA client id (from the _ga cookie, e.g. 123.456): ties the event to the visit. Without it a stable id is derived from eventId and the event is not attributed to a session."
+      },
+      "userId": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 256,
+        "description": "Your user id (GA4 user_id)."
+      },
+      "validate": {
+        "type": [
+          "boolean",
+          "null"
+        ],
+        "description": "Send to /debug/mp/collect: nothing is recorded; answers the validation messages."
+      }
+    },
+    "required": [
+      "event",
+      "eventId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "accepted": {
+        "type": "boolean"
+      },
+      "provider": {
+        "type": "string",
+        "enum": [
+          "ga4"
+        ]
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "validated",
+          "maybe_sent"
+        ]
+      },
+      "eventName": {
+        "type": "string"
+      },
+      "validationMessages": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "fieldPath": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "validationCode": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "accepted",
+      "provider",
+      "status",
+      "eventName"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "ga4.event"
+  ],
+  "connections": {
+    "ga4": {
+      "provider": "ga4"
+    }
+  },
+  "reuse": {
+    "checked": [
+      "http/request@1",
+      "crypto/hash@1",
+      "blokctl node search conversion",
+      "blokctl catalog search ga4"
+    ],
+    "why": "One conversion/send@1 step: it normalises and SHA-256 hashes user data the provider's own way, maps the common event names, maps the provider's error answers (some arrive as HTTP 200) onto the common codes and decides when a resend is safe (dedupe key, else maybe_sent); http/request@1 plus crypto/hash@1 steps cannot do that in one closed contract."
+  }
+}

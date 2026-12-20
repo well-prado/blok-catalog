@@ -1,0 +1,4 @@
+{
+  "id": "docusign/lib@1",
+  "description": "The docusign nodes' shared HTTP client: auth, timeout, error codes."
+}

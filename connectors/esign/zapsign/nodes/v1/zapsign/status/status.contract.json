@@ -1,0 +1,109 @@
+{
+  "id": "zapsign/status@1",
+  "implements": "esign/status@1",
+  "description": "Reads a ZapSign document's status (GET /api/v1/docs/{token}/) and maps it to the common set: pending to sent (expired once its date_limit_to_sign has passed), signed to signed, refused to declined, a deleted document to canceled; providerStatus keeps ZapSign's word. Also each signer's status and the signed file's link. Reads only. The API token comes from the zapsign connection (field apiToken; optional apiBase).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "envelopeId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "pattern": "^[^/?#]+$",
+        "description": "The document token zapsign/send@1 answered as envelopeId."
+      }
+    },
+    "required": [
+      "envelopeId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "envelopeId": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "draft",
+          "sent",
+          "signed",
+          "declined",
+          "canceled",
+          "expired"
+        ],
+        "description": "The common status: draft, sent (waiting for signatures), signed (all signed), declined, canceled, expired."
+      },
+      "providerStatus": {
+        "type": "string",
+        "description": "The provider's own status, as it said it."
+      },
+      "signers": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "email": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string",
+              "description": "ZapSign's signer status: new, link-opened, signed."
+            },
+            "signUrl": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "email",
+            "status"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "signedFileUrl": {
+        "type": "string",
+        "description": "The signed PDF; ZapSign's link expires 60 minutes after it is given."
+      }
+    },
+    "required": [
+      "envelopeId",
+      "status",
+      "providerStatus"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout",
+    "invalid_input"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "zapsign.read"
+  ],
+  "connections": {
+    "zapsign": {
+      "provider": "zapsign"
+    }
+  },
+  "uses": {
+    "modules": [
+      "zapsign/lib@1"
+    ]
+  }
+}

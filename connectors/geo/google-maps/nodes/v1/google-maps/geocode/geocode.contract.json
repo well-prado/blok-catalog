@@ -1,0 +1,123 @@
+{
+  "id": "google-maps/geocode@1",
+  "implements": "geo/geocode@1",
+  "description": "Turns an address into coordinates, or coordinates into an address, with the Google Maps Geocoding API (the first result). Give address, or lat and lng. The API key comes from the googleMaps connection (field apiKey; optional apiBase). A read: nothing changes at Google.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "address": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1024,
+        "description": "The address to find. Leave out with lat and lng."
+      },
+      "lat": {
+        "type": "number",
+        "minimum": -90,
+        "maximum": 90,
+        "description": "Latitude, for a reverse lookup (with lng)."
+      },
+      "lng": {
+        "type": "number",
+        "minimum": -180,
+        "maximum": 180,
+        "description": "Longitude, for a reverse lookup (with lat)."
+      },
+      "language": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 10,
+        "description": "The language of the answer, e.g. pt-BR."
+      },
+      "region": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 2,
+        "description": "A ccTLD region bias for an address, e.g. br."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "lat": {
+        "type": "number"
+      },
+      "lng": {
+        "type": "number"
+      },
+      "formatted": {
+        "type": "string"
+      },
+      "components": {
+        "type": "object",
+        "properties": {
+          "streetNumber": {
+            "type": "string"
+          },
+          "route": {
+            "type": "string"
+          },
+          "neighborhood": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "stateCode": {
+            "type": "string"
+          },
+          "postalCode": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string"
+          },
+          "countryCode": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "lat",
+      "lng",
+      "formatted",
+      "components"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "google-maps.read"
+  ],
+  "connections": {
+    "googleMaps": {
+      "provider": "google-maps"
+    }
+  },
+  "uses": {
+    "modules": [
+      "google-maps/lib@1"
+    ]
+  }
+}

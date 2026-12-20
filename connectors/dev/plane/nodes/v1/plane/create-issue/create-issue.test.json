@@ -1,0 +1,9 @@
+{
+  "node": "plane/create-issue@1",
+  "connections": { "plane": { "apiKey": "plane_api_fake", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    { "name": "a project id that is not a UUID is refused before any call", "input": { "workspaceSlug": "acme", "projectId": "ENG", "name": "Bug" }, "expect": { "error": "invalid_input" } },
+    { "name": "an empty name is refused", "input": { "workspaceSlug": "acme", "projectId": "4af68566-94a4-4eb3-b39c-2f1d1a6ab2d3", "name": " " }, "expect": { "error": "invalid_input" } },
+    { "name": "nothing listening: upstream_unavailable", "input": { "workspaceSlug": "acme", "projectId": "4af68566-94a4-4eb3-b39c-2f1d1a6ab2d3", "name": "Checkout fails on Safari" }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

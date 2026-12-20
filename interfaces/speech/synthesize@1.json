@@ -1,0 +1,50 @@
+{
+  "$comment": "A family interface: a provider node says \"implements\": \"speech/synthesize@1\" in its contract (STANDARD.md).",
+  "id": "speech/synthesize@1",
+  "description": "Turns text into speech, answered as contentBase64 (5 MB at most).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string"
+      },
+      "voice": {
+        "type": "string"
+      },
+      "model": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "text",
+      "voice"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "contentBase64": {
+        "type": "string"
+      },
+      "contentType": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "contentBase64",
+      "contentType"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout",
+    "not_found",
+    "quota_exceeded"
+  ]
+}

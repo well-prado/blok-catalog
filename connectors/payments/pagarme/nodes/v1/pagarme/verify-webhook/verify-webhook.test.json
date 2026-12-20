@@ -1,0 +1,106 @@
+{
+  "node": "pagarme/verify-webhook@1",
+  "connections": {
+    "pagarme": {
+      "secretKey": "sk_test_fake_case_key",
+      "apiBase": "http://127.0.0.1:1",
+      "webhookUser": "hook_user",
+      "webhookPassword": "hook_password_case"
+    }
+  },
+  "cases": [
+    {
+      "name": "the configured credentials, unconfirmed: the payload answered",
+      "input": {
+        "headers": {
+          "Authorization": "Basic aG9va191c2VyOmhvb2tfcGFzc3dvcmRfY2FzZQ==",
+          "content-type": "application/json"
+        },
+        "rawBody": "{\"id\":\"hook_1\",\"type\":\"charge.paid\",\"data\":{\"id\":\"ch_1\",\"amount\":4990,\"paid_amount\":4990,\"status\":\"paid\",\"payment_method\":\"pix\"}}",
+        "confirm": false
+      },
+      "expect": {
+        "output": {
+          "confirmed": false,
+          "event": {
+            "id": "hook_1",
+            "type": "charge.paid"
+          },
+          "hookId": "hook_1",
+          "payments": [
+            {
+              "id": "ch_1",
+              "status": "paid",
+              "amountCents": 4990
+            }
+          ],
+          "valid": true
+        }
+      }
+    },
+    {
+      "name": "wrong credentials are invalid_signature",
+      "input": {
+        "headers": {
+          "authorization": "Basic aG9va191c2VyOndyb25n"
+        },
+        "rawBody": "{\"id\":\"hook_1\",\"type\":\"charge.paid\",\"data\":{\"id\":\"ch_1\",\"amount\":4990,\"paid_amount\":4990,\"status\":\"paid\",\"payment_method\":\"pix\"}}"
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "no Authorization header is invalid_signature",
+      "input": {
+        "headers": {},
+        "rawBody": "{\"id\":\"hook_1\",\"type\":\"charge.paid\",\"data\":{\"id\":\"ch_1\",\"amount\":4990,\"paid_amount\":4990,\"status\":\"paid\",\"payment_method\":\"pix\"}}",
+        "confirm": false
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "a body that is not JSON is invalid_input",
+      "input": {
+        "headers": {
+          "authorization": "Basic aG9va191c2VyOmhvb2tfcGFzc3dvcmRfY2FzZQ=="
+        },
+        "rawBody": "not json"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "confirming with nothing listening is upstream_unavailable",
+      "input": {
+        "headers": {
+          "authorization": "Basic aG9va191c2VyOmhvb2tfcGFzc3dvcmRfY2FzZQ=="
+        },
+        "rawBody": "{\"id\":\"hook_1\",\"type\":\"charge.paid\",\"data\":{\"id\":\"ch_1\",\"amount\":4990,\"paid_amount\":4990,\"status\":\"paid\",\"payment_method\":\"pix\"}}"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    },
+    {
+      "name": "no webhook credentials and confirm false is unauthorized: nothing to verify with",
+      "connections": {
+        "pagarme": {
+          "secretKey": "sk_test_fake_case_key",
+          "apiBase": "http://127.0.0.1:1"
+        }
+      },
+      "input": {
+        "headers": {},
+        "rawBody": "{\"id\":\"hook_1\",\"type\":\"charge.paid\",\"data\":{\"id\":\"ch_1\",\"amount\":4990,\"paid_amount\":4990,\"status\":\"paid\",\"payment_method\":\"pix\"}}",
+        "confirm": false
+      },
+      "expect": {
+        "error": "unauthorized"
+      }
+    }
+  ]
+}

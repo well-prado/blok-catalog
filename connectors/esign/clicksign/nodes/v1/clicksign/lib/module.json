@@ -1,0 +1,4 @@
+{
+  "id": "clicksign/lib@1",
+  "description": "The clicksign nodes' shared HTTP client: auth, timeout, error codes."
+}

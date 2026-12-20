@@ -1,0 +1,224 @@
+{
+  "id": "tiktok/send-event@1",
+  "implements": "conversion/send@1",
+  "description": "Reports a conversion to TikTok from the server through Events API 2.0 (POST business-api.tiktok.com/open_api/v1.3/event/track/, event_source web). Email, phone and externalId are SHA-256 hashed (plain values normalised and hashed here), ttclid ties it to the ad click, event_id is eventId: TikTok dedupes an event with the same event_id (also against the pixel), so sending twice is safe. Connection tiktok: pixelCode, accessToken, optional apiBase, testEventCode.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "event": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100,
+        "description": "The event: a common name (purchase, lead, sign_up, add_to_cart, begin_checkout, add_payment_info, view_item, search, subscribe, contact) is mapped onto the provider's standard event; any other name is sent as given."
+      },
+      "eventId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "description": "Your id for this conversion (an order id): the provider's dedupe key, also against the browser pixel when the pixel sends the same id."
+      },
+      "valueCents": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0,
+        "description": "The value in integer cents; needs currency."
+      },
+      "currency": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^[A-Z]{3}$",
+        "description": "ISO 4217, e.g. BRL."
+      },
+      "eventTime": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 1000000000,
+        "description": "When it happened, Unix seconds; default now."
+      },
+      "user": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "emailHash": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[A-Fa-f0-9]{64}$",
+            "description": "SHA-256 hex of the normalised email (trimmed, lowercased)."
+          },
+          "phoneHash": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[A-Fa-f0-9]{64}$",
+            "description": "SHA-256 hex of the normalised phone, in the provider's own normal form (see README)."
+          },
+          "ip": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 45
+          },
+          "userAgent": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1000
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 320,
+            "description": "Plain email: normalised and hashed here, never sent in clear."
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 40,
+            "description": "Plain phone with country code: normalised and hashed here, never sent in clear."
+          },
+          "externalId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200,
+            "description": "Your user id: hashed here."
+          },
+          "ttp": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200,
+            "description": "The _ttp cookie."
+          }
+        },
+        "additionalProperties": false
+      },
+      "click": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "fbclid": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500
+          },
+          "gclid": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500
+          },
+          "ttclid": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500
+          }
+        },
+        "additionalProperties": false
+      },
+      "eventSourceUrl": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 2000,
+        "description": "The page where it happened."
+      },
+      "testEventCode": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 100,
+        "description": "Shows the event in Events Manager > Test events (wins over the connection's)."
+      }
+    },
+    "required": [
+      "event",
+      "eventId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "accepted": {
+        "type": "boolean"
+      },
+      "provider": {
+        "type": "string",
+        "enum": [
+          "tiktok"
+        ]
+      },
+      "eventName": {
+        "type": "string"
+      },
+      "requestId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "accepted",
+      "provider",
+      "eventName"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "tiktok.conversion"
+  ],
+  "connections": {
+    "tiktok": {
+      "provider": "tiktok"
+    }
+  },
+  "reuse": {
+    "checked": [
+      "http/request@1",
+      "crypto/hash@1",
+      "blokctl node search conversion",
+      "blokctl catalog search tiktok"
+    ],
+    "why": "One conversion/send@1 step: it normalises and SHA-256 hashes user data the provider's own way, maps the common event names, maps the provider's error answers (some arrive as HTTP 200) onto the common codes and decides when a resend is safe (dedupe key, else maybe_sent); http/request@1 plus crypto/hash@1 steps cannot do that in one closed contract."
+  }
+}

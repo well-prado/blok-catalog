@@ -1,0 +1,240 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "BookingBook",
+  "description": "Books the 30-minute slot that starts at start (RFC 3339, on the hour or the half hour) on the booking calendar: refuses a past or busy slot, holds it in bookings (one row per slot: a second booking is a 409), creates the Google Calendar event (with a Google Meet link when meet is true), confirms the row and queues the confirmation e-mail in one transaction. A booking that fails for good frees the slot (undo); a Google outage is retried in the background, and create-event never makes the event twice.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/bookings",
+      "status": 201,
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "ip"
+      },
+      "body": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:(00|30):00(\\.0+)?(Z|[+-]\\d{2}:\\d{2})$",
+            "description": "The slot's start, RFC 3339 with its offset, on :00 or :30."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "email": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 254
+          },
+          "meet": {
+            "type": "boolean",
+            "description": "Add a Google Meet link. Default false."
+          }
+        },
+        "required": [
+          "start",
+          "name",
+          "email"
+        ],
+        "additionalProperties": false
+      },
+      "errors": {
+        "invalid_date": 400,
+        "invalid_input": 400,
+        "sql_constraint_failed": 409,
+        "conflict": 409,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 502,
+        "quota_exceeded": 503,
+        "rate_limited": 503,
+        "upstream_unavailable": 503,
+        "timeout": 504,
+        "unknown_timezone": 500,
+        "random_unavailable": 503,
+        "sql_expect_failed": 409
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "email",
+      "node": "validate/email@1",
+      "inputs": {
+        "email": "${request.body.email}"
+      }
+    },
+    {
+      "fail": "invalid_input",
+      "message": "This is not a valid e-mail address.",
+      "field": "email",
+      "if": "${email.valid} == false"
+    },
+    {
+      "name": "start",
+      "node": "time/add@1",
+      "inputs": {
+        "date": "${request.body.start}"
+      }
+    },
+    {
+      "name": "end",
+      "node": "time/add@1",
+      "inputs": {
+        "date": "${request.body.start}",
+        "minutes": 30
+      }
+    },
+    {
+      "name": "now",
+      "node": "time/now@1"
+    },
+    {
+      "fail": "invalid_input",
+      "message": "That time has passed.",
+      "field": "start",
+      "if": "${start.unixMs} <= ${now.unixMs}"
+    },
+    {
+      "name": "busy",
+      "node": "google-calendar/freebusy@1",
+      "inputs": {
+        "timeMin": "${start.iso}",
+        "timeMax": "${end.iso}",
+        "calendarIds": [
+          "${env.BLOK_PUBLIC_BOOKING_CALENDAR}"
+        ]
+      },
+      "connect": {
+        "calendar": "google"
+      }
+    },
+    {
+      "name": "seen",
+      "node": "data/map@1",
+      "inputs": {
+        "busy": [
+          "${busy.calendars.0.busy.0}"
+        ],
+        "error": [
+          "${busy.calendars.0.errors.0}"
+        ]
+      }
+    },
+    {
+      "fail": "forbidden",
+      "message": "The booking calendar cannot be read with this connection.",
+      "if": "${seen.error.0} != null"
+    },
+    {
+      "fail": "conflict",
+      "message": "That slot is taken.",
+      "field": "start",
+      "if": "${seen.busy.0} != null"
+    },
+    {
+      "name": "id",
+      "node": "id/uuid@1",
+      "inputs": {
+        "version": 7,
+        "prefix": "bk_"
+      }
+    },
+    {
+      "name": "claim",
+      "node": "db/write@1",
+      "inputs": {
+        "query": "booking/claim",
+        "params": {
+          "id": "${id.id}",
+          "calendar": "${env.BLOK_PUBLIC_BOOKING_CALENDAR}",
+          "start": "${start.iso}",
+          "end": "${end.iso}",
+          "name": "${request.body.name}",
+          "email": "${request.body.email}"
+        }
+      },
+      "undo": [
+        {
+          "name": "release",
+          "node": "db/write@1",
+          "inputs": {
+            "query": "booking/release",
+            "params": {
+              "id": "${id.id}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "event",
+      "node": "google-calendar/create-event@1",
+      "inputs": {
+        "calendarId": "${env.BLOK_PUBLIC_BOOKING_CALENDAR}",
+        "summary": "${request.body.name}",
+        "description": "Booked by ${request.body.name} <${request.body.email}> (booking ${id.id}).",
+        "start": {
+          "dateTime": "${start.iso}"
+        },
+        "end": {
+          "dateTime": "${end.iso}"
+        },
+        "attendees": [
+          {
+            "email": "${request.body.email}",
+            "displayName": "${request.body.name}"
+          }
+        ],
+        "meet": "${request.body.meet}",
+        "sendUpdates": "none"
+      },
+      "connect": {
+        "calendar": "google"
+      }
+    },
+    {
+      "transaction": "confirm",
+      "steps": [
+        {
+          "name": "confirmed",
+          "node": "db/write@1",
+          "inputs": {
+            "query": "booking/confirm",
+            "params": {
+              "id": "${id.id}",
+              "event": "${event.eventId}",
+              "link": "${event.htmlLink}",
+              "meet": "${event.meetUrl}"
+            },
+            "expect": 1
+          }
+        },
+        {
+          "name": "mail",
+          "node": "queue/enqueue@1",
+          "inputs": {
+            "queue": "booking-confirmation",
+            "id": "booking-confirmation:${id.id}",
+            "payload": {
+              "id": "${id.id}"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "result": {
+    "id": "${id.id}",
+    "start": "${start.iso}",
+    "end": "${end.iso}",
+    "status": "confirmed",
+    "eventId": "${event.eventId}",
+    "meetUrl": "${event.meetUrl}"
+  }
+}

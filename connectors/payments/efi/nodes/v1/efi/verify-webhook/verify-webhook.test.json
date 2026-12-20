@@ -1,0 +1,130 @@
+{
+  "node": "efi/verify-webhook@1",
+  "connections": {
+    "efi": {
+      "clientId": "Client_Id_case",
+      "clientSecret": "Client_Secret_case",
+      "certificatePem": "case certificate",
+      "privateKeyPem": "case key",
+      "pixKey": "pix@example.com",
+      "apiBase": "http://127.0.0.1:1",
+      "webhookHmac": "hmac_case_secret"
+    }
+  },
+  "cases": [
+    {
+      "name": "the registered hmac, unconfirmed: the payload answered in cents",
+      "input": {
+        "headers": {
+          "content-type": "application/json"
+        },
+        "rawBody": "{\"pix\":[{\"endToEndId\":\"E09089356202612171300000000001\",\"txid\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"chave\":\"pix@example.com\",\"valor\":\"49.90\",\"horario\":\"2026-12-17T13:00:00.000Z\"}]}",
+        "hmac": "hmac_case_secret",
+        "confirm": false
+      },
+      "expect": {
+        "output": {
+          "confirmed": false,
+          "event": {
+            "type": "pix"
+          },
+          "payments": [
+            {
+              "endToEndId": "E09089356202612171300000000001",
+              "amountCents": 4990,
+              "status": "paid"
+            }
+          ],
+          "valid": true
+        }
+      }
+    },
+    {
+      "name": "Efí's registration test is verified with no payments",
+      "input": {
+        "headers": {
+          "content-type": "application/json"
+        },
+        "rawBody": "{\"evento\":\"teste_webhook\"}",
+        "hmac": "hmac_case_secret"
+      },
+      "expect": {
+        "output": {
+          "event": {
+            "type": "teste_webhook"
+          },
+          "payments": [],
+          "valid": true
+        }
+      }
+    },
+    {
+      "name": "the hmac forwarded in an x-efi-hmac header, unconfirmed",
+      "input": {
+        "headers": {
+          "X-Efi-Hmac": "hmac_case_secret"
+        },
+        "rawBody": "{\"pix\":[{\"endToEndId\":\"E09089356202612171300000000001\",\"txid\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"chave\":\"pix@example.com\",\"valor\":\"49.90\",\"horario\":\"2026-12-17T13:00:00.000Z\"}]}",
+        "confirm": false
+      },
+      "expect": {
+        "output": {
+          "valid": true,
+          "confirmed": false,
+          "event": {
+            "type": "pix"
+          }
+        }
+      }
+    },
+    {
+      "name": "a wrong hmac is invalid_signature",
+      "input": {
+        "headers": {
+          "content-type": "application/json"
+        },
+        "rawBody": "{\"pix\":[{\"endToEndId\":\"E09089356202612171300000000001\",\"txid\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"chave\":\"pix@example.com\",\"valor\":\"49.90\",\"horario\":\"2026-12-17T13:00:00.000Z\"}]}",
+        "hmac": "wrong"
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "no hmac at all is invalid_signature",
+      "input": {
+        "headers": {},
+        "rawBody": "{\"pix\":[{\"endToEndId\":\"E09089356202612171300000000001\",\"txid\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"chave\":\"pix@example.com\",\"valor\":\"49.90\",\"horario\":\"2026-12-17T13:00:00.000Z\"}]}"
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "a body that is not JSON is invalid_input",
+      "input": {
+        "headers": {
+          "content-type": "application/json"
+        },
+        "rawBody": "not json",
+        "hmac": "hmac_case_secret"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "confirming with nothing listening is upstream_unavailable",
+      "input": {
+        "headers": {
+          "content-type": "application/json"
+        },
+        "rawBody": "{\"pix\":[{\"endToEndId\":\"E09089356202612171300000000001\",\"txid\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"chave\":\"pix@example.com\",\"valor\":\"49.90\",\"horario\":\"2026-12-17T13:00:00.000Z\"}]}",
+        "hmac": "hmac_case_secret"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

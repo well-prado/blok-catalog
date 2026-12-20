@@ -1,0 +1,62 @@
+{
+  "node": "paypal/verify-webhook@1",
+  "connections": { "paypal": { "clientId": "fake-client-id", "clientSecret": "fake-client-secret", "webhookId": "WH-FAKE-0001", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    {
+      "name": "a missing PAYPAL-TRANSMISSION-SIG header is refused without asking PayPal",
+      "input": {
+        "headers": {
+          "paypal-transmission-id": "tx-1",
+          "paypal-transmission-time": "2026-01-01T00:00:00Z",
+          "paypal-cert-url": "https://api.paypal.com/v1/notifications/certs/CERT-1",
+          "paypal-auth-algo": "SHA256withRSA"
+        },
+        "rawBody": "{\"id\":\"WH-1\",\"event_type\":\"PAYMENT.CAPTURE.COMPLETED\"}"
+      },
+      "expect": { "error": "invalid_signature" }
+    },
+    {
+      "name": "a delivery older than the tolerance is refused without asking PayPal (headers in any case)",
+      "input": {
+        "headers": {
+          "PAYPAL-TRANSMISSION-ID": "tx-1",
+          "Paypal-Transmission-Time": "2020-01-01T00:00:00Z",
+          "paypal-transmission-sig": "c2lnbmF0dXJl",
+          "PAYPAL-CERT-URL": "https://api.paypal.com/v1/notifications/certs/CERT-1",
+          "paypal-auth-algo": "SHA256withRSA"
+        },
+        "rawBody": "{\"id\":\"WH-1\",\"event_type\":\"PAYMENT.CAPTURE.COMPLETED\"}"
+      },
+      "expect": { "error": "invalid_signature" }
+    },
+    {
+      "name": "a body that is not a JSON object",
+      "input": {
+        "headers": {
+          "paypal-transmission-id": "tx-1",
+          "paypal-transmission-time": "2020-01-01T00:00:00Z",
+          "paypal-transmission-sig": "c2lnbmF0dXJl",
+          "paypal-cert-url": "https://api.paypal.com/v1/notifications/certs/CERT-1",
+          "paypal-auth-algo": "SHA256withRSA"
+        },
+        "rawBody": "not json"
+      },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "no webhookId in the connection",
+      "input": {
+        "headers": {
+          "paypal-transmission-id": "tx-1",
+          "paypal-transmission-time": "2020-01-01T00:00:00Z",
+          "paypal-transmission-sig": "c2lnbmF0dXJl",
+          "paypal-cert-url": "https://api.paypal.com/v1/notifications/certs/CERT-1",
+          "paypal-auth-algo": "SHA256withRSA"
+        },
+        "rawBody": "{\"id\":\"WH-1\"}"
+      },
+      "connections": { "paypal": { "clientId": "fake-client-id", "clientSecret": "fake-client-secret" } },
+      "expect": { "error": "unauthorized" }
+    }
+  ]
+}

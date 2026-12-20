@@ -1,0 +1,21 @@
+{
+  "name": "tiktok",
+  "version": "0.1.0",
+  "category": "marketing",
+  "description": "Report sales and leads to TikTok ads from the server through Events API 2.0, so ad blockers cannot drop them; hashed user data, ttclid, event_id dedupe with the pixel.",
+  "keywords": ["tiktok", "events-api", "conversions", "conversion", "pixel", "ads", "attribution", "server-side", "tracking", "marketing", "purchase", "ttclid"],
+  "nodes": ["tiktok/send-event@1"],
+  "connections": {
+    "tiktok": {
+      "provider": "tiktok",
+      "fields": {
+        "pixelCode": "The pixel code (event_source_id) from TikTok Events Manager.",
+        "accessToken": "An Events API access token generated in Events Manager > the pixel's Settings (secret). Sent in the Access-Token header.",
+        "testEventCode": "Optional. A code from Events Manager > Test events: every event shows there (remove it in production).",
+        "timeoutMs": "Optional. How long to wait for TikTok; default 10000.",
+        "apiBase": "Optional. Default https://business-api.tiktok.com."
+      }
+    }
+  },
+  "dependencies": {}
+}

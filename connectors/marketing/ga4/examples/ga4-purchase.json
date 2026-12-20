@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "Ga4Purchase",
+  "description": "Sends a purchase of the signed-in caller to Google Analytics 4 from the server (Measurement Protocol). Ejected as workflows/v1/ga4-purchase/ga4-purchase.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/conversions/ga4",
+      "status": 202,
+      "auth": { "mode": "required" },
+      "rateLimit": { "limit": 60, "per": "1m", "by": "subject" },
+      "errors": {
+        "invalid_input": 400,
+        "unauthorized": 502,
+        "rate_limited": 429,
+        "upstream_unavailable": 503,
+        "timeout": 504
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "ga4",
+      "node": "ga4/send-event@1",
+      "inputs": {
+        "event": "purchase",
+        "eventId": "${request.body.orderId}",
+        "valueCents": "${request.body.valueCents}",
+        "currency": "${request.body.currency}",
+        "clientId": "${request.body.gaClientId}",
+        "userId": "${auth.subject}",
+        "user": {
+          "email": "${request.body.email}",
+          "ip": "${request.ip}",
+          "userAgent": "${request.headers.user-agent}"
+        }
+      },
+      "connect": { "ga4": "ga4" }
+    }
+  ],
+  "result": { "accepted": "${ga4.accepted}", "status": "${ga4.status}", "provider": "${ga4.provider}" }
+}

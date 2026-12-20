@@ -1,0 +1,50 @@
+{
+  "node": "openai/moderate@1",
+  "connections": {
+    "openai": {
+      "apiKey": "fake-openai-key",
+      "apiBase": "http://127.0.0.1:9/v1"
+    }
+  },
+  "cases": [
+    {
+      "name": "neither text nor image: invalid_input, nothing sent",
+      "input": {},
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "an image that is not base64: invalid_input, nothing sent",
+      "input": {
+        "imageBase64": "not base64!"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "no apiKey on the connection: unauthorized",
+      "input": {
+        "text": "hello"
+      },
+      "connections": {
+        "openai": {
+          "apiBase": "http://127.0.0.1:9/v1"
+        }
+      },
+      "expect": {
+        "error": "unauthorized"
+      }
+    },
+    {
+      "name": "the API is down: upstream_unavailable",
+      "input": {
+        "text": "hello"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "node": "google-ads/upload-conversion@1",
+  "connections": {
+    "googleAds": {
+      "developerToken": "fake-developer-token",
+      "customerId": "123-456-7890",
+      "conversionAction": "customers/1234567890/conversionActions/555",
+      "accessToken": "fake-access-token",
+      "apiBase": "http://127.0.0.1:1"
+    }
+  },
+  "cases": [
+    {
+      "name": "no gclid, gbraid or wbraid is refused before any request",
+      "input": {
+        "event": "purchase",
+        "eventId": "order-1",
+        "valueCents": 1000,
+        "currency": "BRL"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "valueCents without currency is refused before any request",
+      "input": {
+        "event": "purchase",
+        "eventId": "order-1",
+        "valueCents": 1000,
+        "click": {
+          "gclid": "Cj0-test"
+        }
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "a connection without developerToken is unauthorized",
+      "input": {
+        "event": "purchase",
+        "eventId": "order-1",
+        "click": {
+          "gclid": "Cj0-test"
+        }
+      },
+      "connections": {
+        "googleAds": {
+          "customerId": "1234567890",
+          "conversionAction": "customers/1234567890/conversionActions/555",
+          "accessToken": "fake-access-token",
+          "apiBase": "http://127.0.0.1:1"
+        }
+      },
+      "expect": {
+        "error": "unauthorized"
+      }
+    },
+    {
+      "name": "nothing listening at apiBase is upstream_unavailable",
+      "input": {
+        "event": "purchase",
+        "eventId": "order-1",
+        "eventTime": 1766000000,
+        "valueCents": 1000,
+        "currency": "BRL",
+        "click": {
+          "gclid": "Cj0-test"
+        }
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

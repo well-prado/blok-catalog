@@ -1,0 +1,270 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "LoginCodeVerify",
+  "description": "Signs in with the code sent by POST /auth/code: caps attempts with limit/check@1 (5 per e-mail in 15 minutes; 429 after), checks the code against the e-mail's latest unexpired hash with crypto/hmac-verify@1 (401 invalid_code for a wrong, expired, superseded or used code), spends it once with once/claim@1, finds or makes the @blok/auth user of that e-mail and answers an @blok/auth session: a 15-minute access token signed with jwt/sign@1 by the jwt connection (BLOK_JWT_SECRET under blokctl serve) and a 30-day refresh token for POST /auth/refresh.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/auth/code/verify",
+      "status": 200,
+      "body": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 254
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^[0-9]{6}$"
+          }
+        },
+        "required": [
+          "email",
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "errors": {
+        "invalid_input": 400,
+        "invalid_code": 401,
+        "too_many_attempts": 429,
+        "key_missing": 500,
+        "key_invalid": 500,
+        "random_unavailable": 503,
+        "sql_constraint_failed": 409,
+        "unknown_timezone": 500
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "email",
+      "node": "validate/email@1",
+      "inputs": {
+        "email": "${request.body.email}"
+      }
+    },
+    {
+      "fail": "invalid_input",
+      "message": "This is not a valid e-mail address.",
+      "field": "email",
+      "if": "${email.valid} == false"
+    },
+    {
+      "name": "attempts",
+      "node": "limit/check@1",
+      "inputs": {
+        "key": "login-code:verify:${email.email}",
+        "limit": 5,
+        "windowMs": 900000
+      }
+    },
+    {
+      "fail": "too_many_attempts",
+      "message": "Too many attempts; ask for a new code in a few minutes.",
+      "if": "${attempts.allowed} == false"
+    },
+    {
+      "name": "now",
+      "node": "time/now@1"
+    },
+    {
+      "name": "pending",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "login-code/open",
+        "params": {
+          "email": "${email.email}",
+          "now": "${now.iso}"
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "hash": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "hash"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "rowsAffected": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rows"
+        ],
+        "additionalProperties": true
+      }
+    },
+    {
+      "name": "check",
+      "node": "crypto/hmac-verify@1",
+      "inputs": {
+        "value": "${email.email}:${request.body.code}",
+        "signature": "${pending.rows.0.hash}"
+      },
+      "connect": {
+        "key": "otp"
+      }
+    },
+    {
+      "fail": "invalid_code",
+      "message": "This code is wrong or no longer works; ask for a new one.",
+      "field": "code",
+      "if": "${check.valid} == false"
+    },
+    {
+      "name": "once",
+      "node": "once/claim@1",
+      "inputs": {
+        "key": "login-code:${pending.rows.0.id}",
+        "ttlMs": 86400000
+      }
+    },
+    {
+      "fail": "invalid_code",
+      "message": "This code is wrong or no longer works; ask for a new one.",
+      "field": "code",
+      "if": "${once.first} == false"
+    },
+    {
+      "name": "newId",
+      "node": "id/uuid@1",
+      "inputs": {
+        "version": 7,
+        "prefix": "usr_"
+      }
+    },
+    {
+      "name": "family",
+      "node": "id/uuid@1",
+      "inputs": {
+        "version": 4
+      }
+    },
+    {
+      "name": "refresh",
+      "node": "crypto/random@1",
+      "inputs": {
+        "bytes": 32,
+        "prefix": "rt_"
+      }
+    },
+    {
+      "name": "refreshHash",
+      "node": "crypto/hash@1",
+      "inputs": {
+        "value": "${refresh.value}"
+      }
+    },
+    {
+      "transaction": "signin",
+      "steps": [
+        {
+          "name": "spent",
+          "node": "db/write@1",
+          "inputs": {
+            "query": "login-code/spend",
+            "params": {
+              "id": "${pending.rows.0.id}",
+              "now": "${now.iso}"
+            }
+          }
+        },
+        {
+          "name": "user",
+          "node": "db/write@1",
+          "inputs": {
+            "query": "login-code/user",
+            "params": {
+              "id": "${newId.id}",
+              "email": "${email.email}",
+              "now": "${now.iso}"
+            }
+          },
+          "output": {
+            "type": "object",
+            "properties": {
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "email"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "rowsAffected": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "rows"
+            ],
+            "additionalProperties": true
+          }
+        },
+        {
+          "name": "stored",
+          "node": "db/write@1",
+          "inputs": {
+            "query": "login-code/session",
+            "params": {
+              "hash": "${refreshHash.hash}",
+              "family": "${family.id}",
+              "user": "${user.rows.0.id}",
+              "now": "${now.unix}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "session",
+      "node": "jwt/sign@1",
+      "inputs": {
+        "subject": "${user.rows.0.id}",
+        "claims": {
+          "email": "${user.rows.0.email}"
+        },
+        "expiresIn": 900
+      },
+      "connect": {
+        "key": "jwt"
+      }
+    }
+  ],
+  "result": {
+    "userId": "${user.rows.0.id}",
+    "token": "${session.token}",
+    "expiresIn": 900,
+    "refreshToken": "${refresh.value}"
+  }
+}

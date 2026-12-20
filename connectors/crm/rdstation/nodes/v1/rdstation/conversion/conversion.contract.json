@@ -1,0 +1,52 @@
+{
+  "id": "rdstation/conversion@1",
+  "description": "Records a lead's conversion in RD Station Marketing (POST /platform/conversions, event_type CONVERSION): creates or updates the lead by e-mail and logs the conversion under its identifier, e.g. a form name. The public API key comes from the rdstation connection (field apiKey; optional apiBase). RD takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "conversionIdentifier": { "type": "string", "minLength": 1, "maxLength": 255, "description": "The conversion's name in RD, e.g. newsletter-signup." },
+      "email": { "type": "string", "minLength": 3, "maxLength": 320 },
+      "name": { "type": "string" },
+      "jobTitle": { "type": "string" },
+      "phone": { "type": "string", "description": "personal_phone." },
+      "mobilePhone": { "type": "string" },
+      "companyName": { "type": "string" },
+      "city": { "type": "string" },
+      "state": { "type": "string" },
+      "country": { "type": "string" },
+      "tags": { "type": "array", "items": { "type": "string", "minLength": 1 }, "maxItems": 50 },
+      "trafficSource": { "type": "string", "description": "traffic_source, e.g. the __trf.src cookie or a UTM source." },
+      "customFields": { "type": "object", "description": "Custom fields by RD API identifier, each starting with cf_." },
+      "legalBases": {
+        "type": "array",
+        "description": "LGPD legal bases for communications.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "category": { "type": "string", "enum": ["communications"] },
+            "type": { "type": "string", "enum": ["consent", "pre_existent_contract", "legitimate_interest", "judicial_process", "vital_interest", "public_interest"] },
+            "status": { "type": "string", "enum": ["granted", "declined"] }
+          },
+          "required": ["category", "type", "status"],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": ["conversionIdentifier", "email"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": { "type": "string", "enum": ["sent", "maybe_sent"], "description": "maybe_sent: the step had started before; nothing was sent this time." },
+      "eventUuid": { "type": "string", "description": "RD's id for the event." }
+    },
+    "required": ["status"],
+    "additionalProperties": false
+  },
+  "errors": ["invalid_input", "unauthorized", "forbidden", "provider_rejected", "rate_limited", "upstream_unavailable", "timeout"],
+  "retryable": ["rate_limited", "upstream_unavailable"],
+  "effects": ["rdstation.write"],
+  "uses": { "modules": ["rdstation/lib@1"] },
+  "connections": { "rdstation": { "provider": "rdstation" } }
+}

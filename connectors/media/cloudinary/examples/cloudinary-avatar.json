@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "CloudinaryAvatar",
+  "description": "Uploads the signed-in caller's avatar to Cloudinary, limited to 512x512. Ejected as workflows/v1/cloudinary-avatar/cloudinary-avatar.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/me/avatar",
+      "status": 201,
+      "auth": { "mode": "required" },
+      "rateLimit": { "limit": 5, "per": "1m", "by": "subject" },
+      "errors": {
+        "invalid_input": 400,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 502,
+        "rate_limited": 429,
+        "upstream_unavailable": 502,
+        "timeout": 504
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "avatar",
+      "node": "cloudinary/upload@1",
+      "inputs": {
+        "contentBase64": "${request.body.contentBase64}",
+        "folder": "avatars",
+        "tags": ["avatar"],
+        "transformation": "c_limit,w_512,h_512"
+      },
+      "connect": { "cloudinary": "cloudinary" }
+    }
+  ]
+}

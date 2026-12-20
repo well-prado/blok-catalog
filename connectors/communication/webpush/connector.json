@@ -1,0 +1,20 @@
+{
+  "name": "webpush",
+  "version": "0.1.0",
+  "category": "communication",
+  "description": "Send browser push notifications with the Web Push protocol: VAPID-signed, aes128gcm-encrypted, no packages.",
+  "keywords": ["webpush", "web-push", "push", "notification", "push-notification", "browser", "vapid", "pwa", "service-worker", "alert"],
+  "nodes": ["webpush/send@1"],
+  "connections": {
+    "webpush": {
+      "provider": "webpush",
+      "fields": {
+        "vapidPublicKey": "The VAPID public key, base64url (65-byte uncompressed P-256 point): the applicationServerKey the browser subscribed with.",
+        "vapidPrivateKey": "The VAPID private key, base64url (32 bytes) (secret).",
+        "subject": "A contact for the push services: mailto:you@example.com or an https: URL.",
+        "insecureEndpoints": "Optional, for tests only: true lets endpoints be http and IP addresses or localhost."
+      }
+    }
+  },
+  "dependencies": {}
+}

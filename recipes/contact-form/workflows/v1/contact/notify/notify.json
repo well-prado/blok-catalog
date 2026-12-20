@@ -1,0 +1,63 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "ContactNotify",
+  "description": "Queued by each message the contact form kept: renders templates/contact-message.txt and e-mails it to BLOK_PUBLIC_CONTACT_TO from BLOK_PUBLIC_CONTACT_FROM with resend/send-email@1 (any email/send@1 node fits), reply-to the sender, then marks the message notified. A durable job: while Resend is down it retries, and Resend's idempotency key (the step key) keeps it at one e-mail.",
+  "version": "1.0.0",
+  "trigger": { "queue": { "name": "contact-notify", "concurrency": 4 } },
+  "steps": [
+    {
+      "name": "msg",
+      "node": "db/query@1",
+      "inputs": { "query": "contact/one", "params": { "id": "${request.body.id}" }, "expect": 1 },
+      "output": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string" },
+                "name": { "type": "string" },
+                "email": { "type": "string" },
+                "subject": { "type": ["string", "null"] },
+                "message": { "type": "string" },
+                "ip": { "type": ["string", "null"] },
+                "status": { "type": "string" },
+                "createdAt": { "type": "string" }
+              },
+              "required": ["id", "name", "email", "subject", "message", "ip", "status", "createdAt"],
+              "additionalProperties": false
+            }
+          },
+          "rowsAffected": { "type": "integer" }
+        },
+        "required": ["rows"],
+        "additionalProperties": true
+      }
+    },
+    {
+      "name": "body",
+      "node": "render/template@1",
+      "inputs": { "template": "contact-message.txt", "data": "${msg.rows.0}" }
+    },
+    {
+      "name": "send",
+      "node": "resend/send-email@1",
+      "inputs": {
+        "from": "${env.BLOK_PUBLIC_CONTACT_FROM}",
+        "to": ["${env.BLOK_PUBLIC_CONTACT_TO}"],
+        "replyTo": "${msg.rows.0.email}",
+        "subject": "Contato: ${msg.rows.0.name}",
+        "text": "${body.text}"
+      },
+      "connect": { "resend": "resend" }
+    },
+    {
+      "name": "notified",
+      "node": "db/write@1",
+      "inputs": { "query": "contact/notified", "params": { "id": "${msg.rows.0.id}", "emailId": "${send.id}" } }
+    }
+  ],
+  "result": { "id": "${msg.rows.0.id}", "emailId": "${send.id}" }
+}

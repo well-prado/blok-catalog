@@ -1,0 +1,58 @@
+{
+  "node": "openai/speak@1",
+  "connections": {
+    "openai": {
+      "apiKey": "fake-openai-key",
+      "apiBase": "http://127.0.0.1:9/v1"
+    }
+  },
+  "cases": [
+    {
+      "name": "a voice that is not a name or an id: invalid_input, nothing sent",
+      "input": {
+        "text": "Oi",
+        "voice": "../../v1/x"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "a format OpenAI does not make: invalid_input, nothing sent",
+      "input": {
+        "text": "Oi",
+        "voice": "coral",
+        "format": "ogg"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "no apiKey on the connection: unauthorized",
+      "input": {
+        "text": "Oi",
+        "voice": "coral"
+      },
+      "connections": {
+        "openai": {
+          "apiBase": "http://127.0.0.1:9/v1"
+        }
+      },
+      "expect": {
+        "error": "unauthorized"
+      }
+    },
+    {
+      "name": "the API is down: upstream_unavailable",
+      "input": {
+        "text": "Oi",
+        "voice": "coral",
+        "format": "opus"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

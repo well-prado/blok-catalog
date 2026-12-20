@@ -1,0 +1,51 @@
+{
+  "$comment": "A family interface: a provider node says \"implements\": \"esign/status@1\" in its contract (STANDARD.md).",
+  "id": "esign/status@1",
+  "description": "Reads where a signature envelope stands: draft, sent, signed, declined, canceled or expired.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "envelopeId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "envelopeId"
+    ]
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "envelopeId": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "draft",
+          "sent",
+          "signed",
+          "declined",
+          "canceled",
+          "expired"
+        ]
+      },
+      "providerStatus": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "envelopeId",
+      "status",
+      "providerStatus"
+    ]
+  },
+  "errors": [
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ]
+}

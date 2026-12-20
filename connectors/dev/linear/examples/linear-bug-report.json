@@ -1,0 +1,39 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "LinearBugReport",
+  "description": "Files a bug report from the app as a Linear issue. Ejected as workflows/v1/linear-bug-report/linear-bug-report.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/bugs",
+      "status": 201,
+      "auth": { "mode": "required" },
+      "rateLimit": { "limit": 10, "per": "1m", "by": "subject" },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "provider_rejected": 422,
+        "quota_exceeded": 503,
+        "rate_limited": 429,
+        "upstream_unavailable": 503,
+        "timeout": 504
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "issue",
+      "node": "linear/create-issue@1",
+      "inputs": {
+        "teamId": "${env.BLOK_PUBLIC_LINEAR_TEAM_ID}",
+        "title": "${request.body.title}",
+        "description": "${request.body.description}",
+        "priority": 3
+      },
+      "connect": { "linear": "linear" }
+    }
+  ]
+}

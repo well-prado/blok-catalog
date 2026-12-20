@@ -1,0 +1,18 @@
+{
+  "name": "cohere",
+  "version": "0.1.0",
+  "category": "ai",
+  "description": "Rerank search results with Cohere Rerank (API v2): the documents most relevant to a query, best first.",
+  "keywords": ["cohere", "rerank", "reranker", "relevance", "rag", "search", "ai"],
+  "nodes": ["cohere/rerank@1"],
+  "connections": {
+    "cohere": {
+      "provider": "cohere",
+      "fields": {
+        "apiKey": "The Cohere API key (secret); sent as a bearer token.",
+        "apiBase": "Optional. Default https://api.cohere.com (the node adds /v2/rerank)."
+      }
+    }
+  },
+  "dependencies": {}
+}

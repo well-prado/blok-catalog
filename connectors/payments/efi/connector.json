@@ -1,0 +1,24 @@
+{
+  "name": "efi",
+  "version": "0.1.0",
+  "category": "payments",
+  "description": "Pix in Brazil with Efí (Gerencianet) Pix API, behind the payment/* interfaces: an immediate Pix charge with its QR code, read it, refund it (devolução) and verify the Pix webhook (hmac on the registered URL plus a fresh read of each Pix). OAuth2 client credentials over mTLS with the account's certificate; amounts in cents, converted exactly to Efí's decimal strings; the txid and devolução id come from ctx.stepKey, so a replayed step never charges or refunds twice.",
+  "keywords": ["efi", "efipay", "gerencianet", "pix", "cob", "qrcode", "payment", "payments", "charge", "refund", "devolucao", "brazil", "cobranca", "webhook"],
+  "nodes": ["efi/pix-create-charge@1", "efi/pix-get@1", "efi/pix-refund@1", "efi/verify-webhook@1"],
+  "connections": {
+    "efi": {
+      "provider": "efi",
+      "fields": {
+        "clientId": "The application's Client_Id (Efí dashboard > API > Aplicações).",
+        "clientSecret": "The application's Client_Secret (secret).",
+        "certificatePem": "The account's certificate (the .p12 Efí issues, converted to PEM: the certificate part), sent on every request (mTLS).",
+        "privateKeyPem": "The certificate's private key in PEM (secret).",
+        "pixKey": "The account's Pix key (chave) that receives the charges.",
+        "sandbox": "Optional. true for Efí's homologation API (https://pix-h.api.efipay.com.br, with a homologation certificate and credentials).",
+        "apiBase": "Optional. Overrides the base URL (default https://pix.api.efipay.com.br). The tests point it at the fake over plain HTTP, where no certificate is sent.",
+        "webhookHmac": "Optional. The secret put in the registered webhook URL as ?hmac=<secret>&ignorar= (secret); only verify-webhook reads it."
+      }
+    }
+  },
+  "dependencies": {}
+}

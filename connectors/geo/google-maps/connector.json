@@ -1,0 +1,18 @@
+{
+  "name": "google-maps",
+  "version": "0.1.0",
+  "category": "geo",
+  "description": "Geocode addresses and coordinates, and compute distance and travel time matrices, with the Google Maps Platform (Geocoding API and Routes API).",
+  "keywords": ["google maps", "maps", "geocode", "geocoding", "reverse geocoding", "address", "coordinates", "latitude", "longitude", "distance", "distance matrix", "route matrix", "travel time", "routes", "geo"],
+  "nodes": ["google-maps/distance@1", "google-maps/geocode@1"],
+  "connections": {
+    "googleMaps": {
+      "provider": "google-maps",
+      "fields": {
+        "apiKey": "A Google Maps Platform API key with the Geocoding API and the Routes API enabled (secret).",
+        "apiBase": "Optional. One base for both APIs (a proxy, or the fake); default https://maps.googleapis.com for Geocoding and https://routes.googleapis.com for Routes."
+      }
+    }
+  },
+  "dependencies": {}
+}

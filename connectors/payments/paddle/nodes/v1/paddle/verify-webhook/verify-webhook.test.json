@@ -1,0 +1,62 @@
+{
+  "node": "paddle/verify-webhook@1",
+  "connections": {
+    "paddle": {
+      "apiKey": "fake-api-key",
+      "webhookSecret": "fake-ntf-secret"
+    }
+  },
+  "cases": [
+    {
+      "name": "a genuine signature from 2025-12-20, long past the tolerance, is refused",
+      "input": {
+        "headers": {
+          "paddle-signature": "ts=1766232000;h1=ea5d860b363b83547a165c276caf561c5ac93ff12fa770b55ef2cd10be740aa6"
+        },
+        "rawBody": "{\"event_id\":\"evt_01fake\",\"event_type\":\"transaction.completed\",\"occurred_at\":\"2026-12-20T12:00:00.000Z\",\"notification_id\":\"ntf_01fake\",\"data\":{\"id\":\"txn_01fake\"}}"
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "a signature under another secret is refused (header in any case)",
+      "input": {
+        "headers": {
+          "Paddle-Signature": "ts=1766232000;h1=9ae1c2c48742991ece7ecb99f3b41b96501c9f6536ec9d7c65fcba1d6b026e9c"
+        },
+        "rawBody": "{\"event_id\":\"evt_01fake\",\"event_type\":\"transaction.completed\",\"occurred_at\":\"2026-12-20T12:00:00.000Z\",\"notification_id\":\"ntf_01fake\",\"data\":{\"id\":\"txn_01fake\"}}"
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "no Paddle-Signature header",
+      "input": {
+        "headers": {},
+        "rawBody": "{\"event_id\":\"evt_01fake\",\"event_type\":\"transaction.completed\",\"occurred_at\":\"2026-12-20T12:00:00.000Z\",\"notification_id\":\"ntf_01fake\",\"data\":{\"id\":\"txn_01fake\"}}"
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "no webhookSecret in the connection",
+      "input": {
+        "headers": {
+          "paddle-signature": "ts=1766232000;h1=ea5d860b363b83547a165c276caf561c5ac93ff12fa770b55ef2cd10be740aa6"
+        },
+        "rawBody": "{\"event_id\":\"evt_01fake\",\"event_type\":\"transaction.completed\",\"occurred_at\":\"2026-12-20T12:00:00.000Z\",\"notification_id\":\"ntf_01fake\",\"data\":{\"id\":\"txn_01fake\"}}"
+      },
+      "connections": {
+        "paddle": {
+          "apiKey": "fake-api-key"
+        }
+      },
+      "expect": {
+        "error": "unauthorized"
+      }
+    }
+  ]
+}

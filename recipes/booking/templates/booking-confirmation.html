@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="pt-BR">
+<body style="font-family: Helvetica, Arial, sans-serif; font-size: 15px; color: #111">
+  <p>Olá {{name}},</p>
+  <p>Seu horário está confirmado: <strong>{{start}}</strong> até <strong>{{end}}</strong> (UTC).</p>
+  {{#meetUrl}}<p>Entre pela chamada do Google Meet: <a href="{{meetUrl}}">{{meetUrl}}</a></p>{{/meetUrl}}
+  {{#eventLink}}<p><a href="{{eventLink}}">Ver no Google Agenda</a></p>{{/eventLink}}
+  <p>Reserva {{id}}</p>
+</body>
+</html>

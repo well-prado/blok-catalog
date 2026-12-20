@@ -1,0 +1,19 @@
+{
+  "name": "pinecone",
+  "version": "0.1.0",
+  "category": "data",
+  "description": "Store and search embeddings in a Pinecone index through its data-plane REST API: upsert vectors with metadata, query the nearest with a filter.",
+  "keywords": ["pinecone", "vector", "embedding", "rag", "semantic", "search", "similarity", "database"],
+  "nodes": ["pinecone/query@1", "pinecone/upsert@1"],
+  "connections": {
+    "pinecone": {
+      "provider": "pinecone",
+      "fields": {
+        "apiKey": "The Pinecone API key (secret); sent as the Api-Key header.",
+        "indexHost": "The index's data-plane host, as the console or describe_index shows it (e.g. my-index-abc123.svc.aped-1234.pinecone.io); https:// is added when it has no scheme.",
+        "apiBase": "Optional. A base URL that wins over indexHost (a proxy, or the fake in tests)."
+      }
+    }
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,60 @@
+{
+  "$comment": "A family interface: a provider node says \"implements\": \"conversion/send@1\" in its contract (STANDARD.md).",
+  "id": "conversion/send@1",
+  "description": "Reports a conversion (a sale, a lead) to an ad platform from the server; eventId lets the platform drop a duplicate of the browser pixel's event.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "event": {
+        "type": "string"
+      },
+      "eventId": {
+        "type": "string"
+      },
+      "valueCents": {
+        "type": "integer"
+      },
+      "currency": {
+        "type": "string"
+      },
+      "eventTime": {
+        "type": "integer"
+      },
+      "user": {
+        "type": "object"
+      },
+      "click": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "event",
+      "eventId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "accepted": {
+        "type": "boolean"
+      },
+      "provider": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "accepted",
+      "provider"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ]
+}

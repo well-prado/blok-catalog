@@ -1,0 +1,117 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "UploadOne",
+  "description": "One of the signed-in user's uploads: filename, type, size, status; once it is ready, a download link that works for 5 minutes (s3/presign@1 GET). Someone else's upload is a 404.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "GET",
+      "path": "/uploads/:id",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "errors": {
+        "sql_expect_failed": 404,
+        "invalid_input": 500,
+        "unauthorized": 500
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "upload",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "uploads/mine",
+        "params": {
+          "id": "${request.params.id}",
+          "owner": "${auth.subject}"
+        },
+        "expect": 1
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "key": {
+                  "type": "string"
+                },
+                "filename": {
+                  "type": "string"
+                },
+                "contentType": {
+                  "type": "string"
+                },
+                "size": {
+                  "type": "integer"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "createdAt": {
+                  "type": "string"
+                },
+                "readyAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "key",
+                "filename",
+                "contentType",
+                "size",
+                "status",
+                "createdAt",
+                "readyAt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "rowsAffected": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rows"
+        ],
+        "additionalProperties": true
+      }
+    },
+    {
+      "name": "link",
+      "node": "s3/presign@1",
+      "inputs": {
+        "key": "${upload.rows.0.key}",
+        "method": "GET",
+        "expiresIn": 300
+      },
+      "connect": {
+        "s3": "s3"
+      },
+      "if": "${upload.rows.0.status} == ready"
+    }
+  ],
+  "result": {
+    "id": "${upload.rows.0.id}",
+    "filename": "${upload.rows.0.filename}",
+    "contentType": "${upload.rows.0.contentType}",
+    "size": "${upload.rows.0.size}",
+    "status": "${upload.rows.0.status}",
+    "createdAt": "${upload.rows.0.createdAt}",
+    "readyAt": "${upload.rows.0.readyAt}",
+    "downloadUrl": "${link.url}",
+    "downloadExpiresAt": "${link.expiresAt}"
+  }
+}

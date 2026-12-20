@@ -1,0 +1,4 @@
+{
+  "id": "google-calendar/lib@1",
+  "description": "The google-calendar nodes' shared HTTP client: auth, timeout, error codes."
+}

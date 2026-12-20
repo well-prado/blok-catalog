@@ -1,0 +1,21 @@
+{
+  "name": "paddle",
+  "version": "0.1.0",
+  "category": "payments",
+  "description": "Sell SaaS with Paddle Billing as merchant of record (it collects and remits sales tax and VAT): create a checkout transaction for catalog prices, read and cancel subscriptions, and check webhook signatures. A retried create looks for the transaction it already made instead of making a second one.",
+  "keywords": ["paddle", "payment", "payments", "billing", "subscription", "saas", "merchant of record", "checkout", "vat", "sales tax", "webhook", "global"],
+  "nodes": ["paddle/cancel-subscription@1", "paddle/create-transaction@1", "paddle/get-subscription@1", "paddle/verify-webhook@1"],
+  "connections": {
+    "paddle": {
+      "provider": "paddle",
+      "fields": {
+        "apiKey": "A Paddle Billing API key, pdl_live_apikey_... or pdl_sdbx_apikey_... (secret).",
+        "webhookSecret": "Optional. The notification destination's secret key, pdl_ntfset_... (secret). Only verify-webhook reads it.",
+        "sandbox": "Optional. true for https://sandbox-api.paddle.com; default live https://api.paddle.com.",
+        "apiBase": "Optional. Overrides the host (the tests point it at the fake).",
+        "timeoutMs": "Optional. Per-request timeout; default 10000."
+      }
+    }
+  },
+  "dependencies": {}
+}

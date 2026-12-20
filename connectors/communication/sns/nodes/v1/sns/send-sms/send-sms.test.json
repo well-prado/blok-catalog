@@ -1,0 +1,24 @@
+{
+  "node": "sns/send-sms@1",
+  "connections": {
+    "sns": { "accessKeyId": "AKIDFAKESNS", "secretAccessKey": "fake-sns-secret-access-key", "region": "us-east-1", "apiBase": "http://127.0.0.1:1" }
+  },
+  "cases": [
+    {
+      "name": "a number not in E.164 is refused before anything is sent",
+      "input": { "to": "11999990000", "text": "hi" },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "no region in the connection is unauthorized",
+      "input": { "to": "+5511999990000", "text": "hi" },
+      "connections": { "sns": { "accessKeyId": "AKIDFAKESNS", "secretAccessKey": "fake-sns-secret-access-key", "apiBase": "http://127.0.0.1:1" } },
+      "expect": { "error": "unauthorized" }
+    },
+    {
+      "name": "nothing listening at apiBase is upstream_unavailable",
+      "input": { "to": "+5511999990000", "text": "hi", "smsType": "Transactional" },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

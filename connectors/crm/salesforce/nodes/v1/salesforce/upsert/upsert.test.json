@@ -1,0 +1,9 @@
+{
+  "node": "salesforce/upsert@1",
+  "connections": { "salesforce": { "instanceUrl": "http://127.0.0.1:1", "accessToken": "fake-salesforce-token" } },
+  "cases": [
+    { "name": "an sObject name with a slash is refused before any call", "input": { "sobject": "Contact/../Account", "externalIdField": "Email__c", "externalId": "ana@example.com", "fields": {} }, "expect": { "error": "invalid_input" } },
+    { "name": "a field name that is not an API name is refused before any call", "input": { "sobject": "Contact", "externalIdField": "Email__c", "externalId": "ana@example.com", "fields": { "Last Name": "Souza" } }, "expect": { "error": "invalid_input" } },
+    { "name": "nothing listening: upstream_unavailable", "input": { "sobject": "Contact", "externalIdField": "Email__c", "externalId": "ana@example.com", "fields": { "LastName": "Souza" } }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

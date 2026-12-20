@@ -1,0 +1,27 @@
+{
+  "node": "typesense/search@1",
+  "connections": { "typesense": { "apiKey": "fake-typesense-key", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    {
+      "name": "a search without queryBy is invalid_input",
+      "input": { "index": "products", "q": "shoes" },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "a cursor no search answered is invalid_input",
+      "input": { "index": "products", "q": "shoes", "queryBy": "title", "cursor": "page-two" },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "no apiBase in the connection is unauthorized",
+      "input": { "index": "products", "q": "shoes", "queryBy": "title" },
+      "connections": { "typesense": { "apiKey": "fake-typesense-key" } },
+      "expect": { "error": "unauthorized" }
+    },
+    {
+      "name": "nothing listening is upstream_unavailable",
+      "input": { "index": "products", "q": "shoes", "queryBy": "title" },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

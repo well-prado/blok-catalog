@@ -1,0 +1,22 @@
+{
+  "name": "meta-capi",
+  "version": "0.1.0",
+  "category": "marketing",
+  "description": "Report sales and leads to Meta (Facebook/Instagram ads) from the server through the Conversions API, so ad blockers cannot drop them; hashed user data, fbc from fbclid, event_id dedupe with the pixel.",
+  "keywords": ["meta", "facebook", "instagram", "capi", "conversions", "conversion", "pixel", "ads", "attribution", "server-side", "tracking", "marketing", "purchase"],
+  "nodes": ["meta-capi/send-event@1"],
+  "connections": {
+    "metaCapi": {
+      "provider": "meta-capi",
+      "fields": {
+        "pixelId": "The dataset (pixel) id from Events Manager.",
+        "accessToken": "A Conversions API access token generated in Events Manager > Settings (secret). Sent in the request body, never the URL.",
+        "apiVersion": "Optional. The Graph API version; default v26.0.",
+        "testEventCode": "Optional. A code from Events Manager > Test events: every event shows there (remove it in production).",
+        "timeoutMs": "Optional. How long to wait for Meta; default 10000.",
+        "apiBase": "Optional. Default https://graph.facebook.com."
+      }
+    }
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,60 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "VoyageEmbedRerank",
+  "description": "Embeds the signed-in caller's chunks with Voyage as documents (to store with qdrant/upsert@1 or pinecone/upsert@1) and reranks them for a question, answering the 3 best. Ejected as workflows/v1/voyage-embed-rerank/voyage-embed-rerank.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/voyage/rank",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 30,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 400,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "rate_limited": 429,
+        "upstream_unavailable": 503,
+        "timeout": 504
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "embed",
+      "node": "voyage/embed@1",
+      "inputs": {
+        "model": "voyage-3.5",
+        "inputs": "${request.body.chunks}",
+        "inputType": "document"
+      },
+      "connect": {
+        "voyage": "voyage"
+      }
+    },
+    {
+      "name": "rank",
+      "node": "voyage/rerank@1",
+      "inputs": {
+        "model": "rerank-2.5",
+        "query": "${request.body.question}",
+        "documents": "${request.body.chunks}",
+        "topN": 3
+      },
+      "connect": {
+        "voyage": "voyage"
+      }
+    }
+  ],
+  "result": {
+    "vectors": "${embed.vectors}",
+    "results": "${rank.results}"
+  }
+}

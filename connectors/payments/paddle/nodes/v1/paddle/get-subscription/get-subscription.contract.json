@@ -1,0 +1,165 @@
+{
+  "id": "paddle/get-subscription@1",
+  "description": "Reads a Paddle Billing subscription (GET /subscriptions/{id}): its status, customer, next billing date, current period, items and any scheduled change (a cancel at the period's end shows here). The API key comes from the paddle connection (apiKey; optional sandbox, apiBase). Changes nothing.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^sub_[A-Za-z0-9]+$",
+        "maxLength": 64,
+        "description": "The subscription id, sub_..."
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "description": "active, trialing, past_due, paused or canceled."
+      },
+      "customerId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "currency": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "nextBilledAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "canceledAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "currentPeriod": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "startsAt": {
+            "type": "string"
+          },
+          "endsAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "startsAt",
+          "endsAt"
+        ],
+        "additionalProperties": false
+      },
+      "scheduledChange": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "description": "A change Paddle will make: action cancel, pause or resume, at effectiveAt.",
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "effectiveAt": {
+            "type": "string"
+          },
+          "resumeAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "action",
+          "effectiveAt",
+          "resumeAt"
+        ],
+        "additionalProperties": false
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "priceId": {
+              "type": "string"
+            },
+            "quantity": {
+              "type": "integer"
+            },
+            "status": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "priceId",
+            "quantity",
+            "status"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "id",
+      "status",
+      "customerId",
+      "currency",
+      "nextBilledAt",
+      "canceledAt",
+      "currentPeriod",
+      "scheduledChange",
+      "items"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [],
+  "idempotent": true,
+  "connections": {
+    "paddle": {
+      "provider": "paddle"
+    }
+  },
+  "uses": {
+    "modules": [
+      "paddle/lib@1"
+    ]
+  }
+}

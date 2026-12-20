@@ -1,0 +1,38 @@
+{
+  "connections": {},
+  "dependencies": {},
+  "description": "Fetches a web page (http or https) and answers its title and main content (the article, else main, else body; scripts, navigation, footers and forms left out) as Markdown with absolute links. Refuses URLs whose host resolves to a loopback, private, link-local or cloud metadata address, at every redirect too (SSRF). At most maxBytes read (the rest cut, truncated true) and timeoutMs in all. Or give html (and baseUrl) to convert HTML you already have, with no network.",
+  "effects": [
+    "web.read"
+  ],
+  "errors": [
+    "invalid_input",
+    "forbidden",
+    "not_found",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "files": [
+    "fetch-readable.contract.json",
+    "fetch-readable.test.json",
+    "fetch-readable.ts"
+  ],
+  "id": "web/fetch-readable@1",
+  "keywords": [
+    "article",
+    "fetch",
+    "fetch readable",
+    "html",
+    "markdown",
+    "page",
+    "readability",
+    "scrape",
+    "ssrf",
+    "url",
+    "web"
+  ],
+  "name": "web/fetch-readable",
+  "version": "1.0.0"
+}

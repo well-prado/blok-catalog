@@ -1,0 +1,38 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "ShippoBuyLabel",
+  "description": "Buys the label of a Shippo rate: charges the Shippo account, so the route requires an Idempotency-Key and is rate limited. Ejected as workflows/v1/shippo-buy-label/shippo-buy-label.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/shipping/shippo/labels",
+      "status": 201,
+      "auth": { "mode": "required" },
+      "idempotency": { "required": true },
+      "rateLimit": { "limit": 10, "per": "1m", "by": "subject" },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "provider_rejected": 422,
+        "quota_exceeded": 402,
+        "rate_limited": 429,
+        "upstream_unavailable": 503,
+        "timeout": 504
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "label",
+      "node": "shippo/buy-label@1",
+      "inputs": {
+        "rateId": "${request.body.rateId}",
+        "reference": "${request.body.orderId}"
+      },
+      "connect": { "shippo": "shippo" }
+    }
+  ]
+}

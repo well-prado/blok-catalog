@@ -1,0 +1,49 @@
+{
+  "node": "efi/pix-get@1",
+  "connections": {
+    "efi": {
+      "clientId": "Client_Id_case",
+      "clientSecret": "Client_Secret_case",
+      "certificatePem": "case certificate",
+      "privateKeyPem": "case key",
+      "pixKey": "pix@example.com",
+      "apiBase": "http://127.0.0.1:1",
+      "webhookHmac": "hmac_case_secret"
+    }
+  },
+  "cases": [
+    {
+      "name": "a malformed txid is refused locally",
+      "input": {
+        "id": "abc"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "a connection without client credentials is unauthorized",
+      "input": {
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "connections": {
+        "efi": {
+          "pixKey": "pix@example.com",
+          "apiBase": "http://127.0.0.1:1"
+        }
+      },
+      "expect": {
+        "error": "unauthorized"
+      }
+    },
+    {
+      "name": "nothing listening is upstream_unavailable",
+      "input": {
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

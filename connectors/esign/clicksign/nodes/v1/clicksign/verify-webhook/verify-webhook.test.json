@@ -1,0 +1,49 @@
+{
+  "node": "clicksign/verify-webhook@1",
+  "connections": {
+    "clicksign": {
+      "accessToken": "fake-clicksign-access-token",
+      "apiBase": "http://127.0.0.1:1",
+      "webhookSecret": "fake-clicksign-hmac-secret"
+    }
+  },
+  "cases": [
+    {
+      "name": "Content-Hmac over the raw body verifies",
+      "input": {
+        "payload": "{\"event\":{\"name\":\"sign\",\"occurred_at\":\"2026-12-20T10:00:00-03:00\"},\"envelope\":{\"key\":\"abc\"}}",
+        "signature": "sha256=217799c1c81a7418aece2a9351c62a718637ed70c5ac9c5049cf796b847fb86c"
+      },
+      "expect": {
+        "output": {
+          "valid": true,
+          "event": "sign"
+        }
+      }
+    },
+    {
+      "name": "a changed body does not verify",
+      "input": {
+        "payload": "{\"event\":{\"name\":\"refusal\",\"occurred_at\":\"2026-12-20T10:00:00-03:00\"},\"envelope\":{\"key\":\"abc\"}}",
+        "signature": "sha256=217799c1c81a7418aece2a9351c62a718637ed70c5ac9c5049cf796b847fb86c"
+      },
+      "expect": {
+        "output": {
+          "valid": false
+        }
+      }
+    },
+    {
+      "name": "the hex without sha256= does not verify",
+      "input": {
+        "payload": "{\"event\":{\"name\":\"sign\",\"occurred_at\":\"2026-12-20T10:00:00-03:00\"},\"envelope\":{\"key\":\"abc\"}}",
+        "signature": "217799c1c81a7418aece2a9351c62a718637ed70c5ac9c5049cf796b847fb86c"
+      },
+      "expect": {
+        "output": {
+          "valid": false
+        }
+      }
+    }
+  ]
+}

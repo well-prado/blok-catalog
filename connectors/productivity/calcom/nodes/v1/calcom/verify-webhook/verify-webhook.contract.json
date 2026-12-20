@@ -1,0 +1,59 @@
+{
+  "id": "calcom/verify-webhook@1",
+  "description": "Checks that a Cal.com webhook really comes from Cal.com: the X-Cal-Signature-256 header must be the hex HMAC-SHA256 of the raw body, keyed by the webhook's secret (the calcom connection's webhookSecret), compared in constant time. payload is the body exactly as it arrived; a re-serialized JSON object will not match. Answers valid false (and nothing else) when it does not verify; when it does, the event (triggerEvent, e.g. BOOKING_CREATED) and its payload object. Changes nothing.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "payload": {
+        "type": "string",
+        "description": "The webhook's raw body, byte for byte as it arrived (UTF-8)."
+      },
+      "signature": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The X-Cal-Signature-256 header: 64 hex digits."
+      }
+    },
+    "required": [
+      "payload",
+      "signature"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "valid": {
+        "type": "boolean"
+      },
+      "event": {
+        "type": "string",
+        "description": "Cal.com's triggerEvent: BOOKING_CREATED, BOOKING_CANCELLED, BOOKING_RESCHEDULED, MEETING_ENDED, ..."
+      },
+      "createdAt": {
+        "type": "string"
+      },
+      "payload": {
+        "description": "The body's payload object, as Cal.com sent it (the booking, for booking events)."
+      }
+    },
+    "required": [
+      "valid"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [],
+  "effects": [],
+  "connections": {
+    "calcom": {
+      "provider": "calcom"
+    }
+  },
+  "uses": {
+    "modules": [
+      "calcom/lib@1"
+    ]
+  }
+}

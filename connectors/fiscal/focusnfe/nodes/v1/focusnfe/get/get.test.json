@@ -1,0 +1,8 @@
+{
+  "node": "focusnfe/get@1",
+  "connections": { "focusnfe": { "token": "fake-focusnfe-token", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    { "name": "no token in the connection is unauthorized", "input": { "id": "pedido-1" }, "connections": { "focusnfe": { "apiBase": "http://127.0.0.1:1" } }, "expect": { "error": "unauthorized" } },
+    { "name": "nothing listening at apiBase is upstream_unavailable", "input": { "id": "pedido-1", "kind": "nfe" }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

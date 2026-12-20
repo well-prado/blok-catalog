@@ -1,0 +1,73 @@
+{
+  "id": "upstash/incr@1",
+  "implements": "kv/incr@1",
+  "description": "Adds by (default 1) to an integer key in Upstash Redis over its REST API (INCRBY; a missing key starts at 0) and answers the new value. With ttlSeconds the key expires that many seconds after its first increment (a rate-limit window); later increments keep that expiry. INCRBY and the expiry run in one EVAL. INCRBY is not idempotent: a step that runs again (a retry after upstream_unavailable) adds again, and a timeout is not retried since the increment may have landed. The REST URL and token come from the upstash connection (fields url and token).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "key": {
+        "type": "string",
+        "minLength": 1
+      },
+      "by": {
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991,
+        "description": "How much to add (INCRBY; negative subtracts); default 1."
+      },
+      "ttlSeconds": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Expiry set on the first increment (when the key has none); default never."
+      }
+    },
+    "required": [
+      "key"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "found": {
+        "type": "boolean",
+        "description": "Always true: the key now holds value."
+      },
+      "value": {
+        "type": "integer",
+        "description": "The value after the increment."
+      }
+    },
+    "required": [
+      "found",
+      "value"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "upstash.write"
+  ],
+  "connections": {
+    "upstash": {
+      "provider": "upstash"
+    }
+  },
+  "uses": {
+    "modules": [
+      "upstash/lib@1"
+    ]
+  }
+}

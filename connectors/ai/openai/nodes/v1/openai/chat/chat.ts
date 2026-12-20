@@ -1,7 +1,7 @@
 // openai/chat@1: one Chat Completions call (POST {apiBase}/chat/completions), on OpenAI or any OpenAI-compatible
 // provider; implements llm/chat@1. The key comes only from the step's `openai` connection. The call changes nothing
 // outside itself, so a restarted step simply asks again (it costs tokens, never a duplicate effect).
-import { type Ctx, post } from "../lib/client";
+import { type Ctx, post } from "../lib/client.ts";
 
 type Input = {
   model: string;

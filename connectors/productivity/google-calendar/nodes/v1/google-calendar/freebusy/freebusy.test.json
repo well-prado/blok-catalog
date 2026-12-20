@@ -1,0 +1,16 @@
+{
+  "node": "google-calendar/freebusy@1",
+  "connections": { "calendar": { "accessToken": "ya29.fake-calendar-token", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    {
+      "name": "timeMin after timeMax is refused before calling",
+      "input": { "timeMin": "2026-12-22T00:00:00Z", "timeMax": "2026-12-21T00:00:00Z", "calendarIds": ["primary"] },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "Google unreachable: upstream_unavailable",
+      "input": { "timeMin": "2026-12-21T00:00:00Z", "timeMax": "2026-12-22T00:00:00Z", "calendarIds": ["primary"] },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

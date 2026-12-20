@@ -1,0 +1,22 @@
+{
+  "node": "voyage/embed@1",
+  "connections": { "voyage": { "apiKey": "fake-voyage-key", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    {
+      "name": "no inputs: invalid_input, nothing sent",
+      "input": { "model": "voyage-3.5", "inputs": [] },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "no apiKey in the connection: unauthorized",
+      "input": { "model": "voyage-3.5", "inputs": ["pix refunds"] },
+      "connections": { "voyage": { "apiBase": "http://127.0.0.1:1" } },
+      "expect": { "error": "unauthorized" }
+    },
+    {
+      "name": "nothing listening at apiBase: upstream_unavailable",
+      "input": { "model": "voyage-3.5", "inputs": ["pix refunds"], "inputType": "query" },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

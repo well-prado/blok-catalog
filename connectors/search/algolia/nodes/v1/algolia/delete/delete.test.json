@@ -1,0 +1,17 @@
+{
+  "node": "algolia/delete@1",
+  "connections": { "algolia": { "appId": "FAKEAPP123", "apiKey": "fake-algolia-key", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    {
+      "name": "no apiKey in the connection is unauthorized",
+      "input": { "index": "products", "ids": ["1"] },
+      "connections": { "algolia": { "appId": "FAKEAPP123", "apiBase": "http://127.0.0.1:1" } },
+      "expect": { "error": "unauthorized" }
+    },
+    {
+      "name": "nothing listening is upstream_unavailable",
+      "input": { "index": "products", "ids": ["1"] },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

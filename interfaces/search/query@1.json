@@ -1,0 +1,60 @@
+{
+  "$comment": "A family interface: a provider node says \"implements\": \"search/query@1\" in its contract (STANDARD.md).",
+  "id": "search/query@1",
+  "description": "Full-text search in an index, with an engine-specific filter string and an opaque cursor.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "index": {
+        "type": "string"
+      },
+      "q": {
+        "type": "string"
+      },
+      "filter": {
+        "type": "string"
+      },
+      "limit": {
+        "type": "integer"
+      },
+      "cursor": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "index"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "hits": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      },
+      "total": {
+        "type": "integer"
+      },
+      "cursor": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "hits",
+      "total"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout",
+    "not_found"
+  ]
+}

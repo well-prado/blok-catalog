@@ -1,13 +1,14 @@
 # asaas
 
-Charges in Brazil with Asaas (API v3, plain `fetch`, no SDK): customers, Pix, boleto and card-token charges, refunds,
-and the webhook token check.
+Charges in Brazil with Asaas (API v3, plain `fetch`, no SDK): customers, Pix, boleto and card-token charges, a Pix
+charge's copia e cola and QR code, refunds, and the webhook token check.
 
 | Node | What it does | Implements | Effects |
 |---|---|---|---|
 | `asaas/create-customer@1` | `POST /v3/customers`: `{name, cpfCnpj, email?, mobilePhone?, externalReference?, notificationDisabled?}` → `{customerId, name, cpfCnpj, email, externalReference}` | | `asaas.customer` |
 | `asaas/create-charge@1` | `POST /v3/payments`: `{customer, billingType: PIX \| BOLETO \| CREDIT_CARD, value, dueDate, description?, externalReference?, creditCardToken?, remoteIp?}` → the charge | | `asaas.charge` |
 | `asaas/get-charge@1` | `GET /v3/payments/{id}` (`chargeId` or `id`), or the oldest charge carrying exactly an `externalReference` → the charge | `payment/get@1` | none |
+| `asaas/get-pix-qrcode@1` | `GET /v3/payments/{id}/pixQrCode`: `{chargeId \| id}` → `{chargeId, payload, encodedImage, expirationDate}`: the Pix copia e cola, the QR as a PNG in base64, and when it expires | | none |
 | `asaas/refund-charge@1` | `POST /v3/payments/{id}/refund`: `{chargeId \| id, value? \| amountCents?, description?}` → the charge after it; no amount refunds all that is left | `payment/refund@1` | `asaas.refund` |
 | `asaas/verify-webhook@1` | Compares the `asaas-access-token` header with `webhookToken`, in constant time: `{token}` or `{headers, rawBody}` → `{verified: true, valid: true, event}` | `payment/verify-webhook@1` | none |
 
@@ -34,6 +35,15 @@ and the webhook token check.
   "name": "found",
   "node": "asaas/get-charge@1",
   "inputs": { "externalReference": "${request.body.orderId}" },
+  "connect": { "asaas": "asaas" }
+}
+```
+
+```json
+{
+  "name": "qr",
+  "node": "asaas/get-pix-qrcode@1",
+  "inputs": { "chargeId": "${charge.chargeId}" },
   "connect": { "asaas": "asaas" }
 }
 ```
@@ -144,7 +154,8 @@ customer, then the Pix charge, and answers its `invoiceUrl`. It passes `blokctl 
 
 ## Fake and tests
 
-`fake/server.ts` stands in for `/v3/customers`, `/v3/payments` (list, read, create) and `/v3/payments/{id}/refund`,
+`fake/server.ts` stands in for `/v3/customers`, `/v3/payments` (list, read, create), `/v3/payments/{id}/pixQrCode`
+and `/v3/payments/{id}/refund`,
 answering as the sandbox was seen to (HybridPay's notes, 2026-12): the R$ 5,00 minimum, a past due date refused, a
 declined card as `invalid_action`, a 404 with no body, a card refund entry without its description. Card token
 `tok_fake_ok` charges, `tok_fake_declined` is refused; `POST /__fake/payments/{id}/pay` stands for the payer paying a
@@ -156,6 +167,10 @@ bun run fake         # the fake alone: prints its URL and key, to bind as apiBas
 ```
 
 ## Changelog
+
+- 0.3.0: `asaas/get-pix-qrcode@1`, the Pix copia e cola (`payload`) and QR (`encodedImage`, a PNG in base64) of a
+  charge, so a checkout shows them in its own page instead of sending the payer to `invoiceUrl` (CAT-30, for the
+  `pix-checkout` recipe). The fake answers `/v3/payments/{id}/pixQrCode`.
 
 - 0.2.0: the catalog standard v1. Errors are the common codes: `asaas_refused` became `invalid_input`, or
   `provider_rejected` for Asaas's `invalid_action` (a declined card, a refund refused); `asaas_unauthorized` became

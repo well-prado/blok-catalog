@@ -1,0 +1,21 @@
+{
+  "node": "qdrant/upsert@1",
+  "connections": { "qdrant": { "apiBase": "http://127.0.0.1:1", "apiKey": "fake-qdrant-key" } },
+  "cases": [
+    {
+      "name": "no items: invalid_input, nothing sent",
+      "input": { "collection": "docs", "items": [] },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "a nested metadata value: invalid_input",
+      "input": { "collection": "docs", "items": [{ "id": "a", "vector": [1, 0, 0], "metadata": { "a": { "b": 1 } } }] },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "nothing listening at apiBase: upstream_unavailable",
+      "input": { "collection": "docs", "items": [{ "id": "doc-1#0", "vector": [1, 0, 0], "metadata": { "source": "a.md" } }] },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

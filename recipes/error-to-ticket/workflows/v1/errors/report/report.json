@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "ErrorsReport",
+  "description": "Takes one error from a service of the app (signed in with a service token) and queues it for the error-ticket job; answers 202 at once, so a slow or failing Plane never holds the caller. id is the occurrence's own id (a request id, an event id): the same id sent twice is counted once.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/errors",
+      "status": 202,
+      "auth": { "mode": "required" },
+      "rateLimit": { "limit": 120, "per": "1m", "by": "subject" },
+      "body": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "minLength": 1, "maxLength": 200, "description": "This occurrence's id." },
+          "service": { "type": "string", "minLength": 1, "maxLength": 50 },
+          "type": { "type": "string", "minLength": 1, "maxLength": 100, "description": "The error's class or code, e.g. TypeError or payment_declined." },
+          "message": { "type": "string", "minLength": 1, "maxLength": 2000 },
+          "stack": { "type": "string", "maxLength": 20000 },
+          "route": { "type": "string", "maxLength": 200 },
+          "release": { "type": "string", "maxLength": 100 }
+        },
+        "required": ["id", "service", "type", "message"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "queued",
+      "node": "queue/enqueue@1",
+      "inputs": {
+        "queue": "error-ticket",
+        "id": "error:${request.body.id}",
+        "payload": {
+          "service": "${request.body.service}",
+          "type": "${request.body.type}",
+          "message": "${request.body.message}",
+          "stack": "${request.body.stack}",
+          "route": "${request.body.route}",
+          "release": "${request.body.release}"
+        }
+      }
+    }
+  ],
+  "result": { "accepted": "${request.body.id}", "queued": "${queued.enqueued}" }
+}

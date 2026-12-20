@@ -1,0 +1,1 @@
+{ "id": "melhorenvio/lib@1", "description": "The melhorenvio nodes' HTTP client for the Melhor Envio API v2, its errors and money in cents.", "uses": { "packages": {} } }

@@ -1,0 +1,18 @@
+{
+  "name": "qdrant",
+  "version": "0.1.0",
+  "category": "data",
+  "description": "Store and search embeddings in Qdrant through its REST API: upsert points with metadata, query the nearest with a filter.",
+  "keywords": ["qdrant", "vector", "embedding", "rag", "semantic", "search", "similarity", "database"],
+  "nodes": ["qdrant/query@1", "qdrant/upsert@1"],
+  "connections": {
+    "qdrant": {
+      "provider": "qdrant",
+      "fields": {
+        "apiBase": "The Qdrant URL, e.g. https://<cluster>.cloud.qdrant.io:6333 or http://localhost:6333.",
+        "apiKey": "Optional. The API key (secret) of a Qdrant Cloud cluster or a server with one set; sent as the api-key header."
+      }
+    }
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,175 @@
+{
+  "id": "paddle/cancel-subscription@1",
+  "description": "Cancels a Paddle Billing subscription (POST /subscriptions/{id}/cancel): effectiveFrom next_billing_period (the default: a scheduled cancel, the customer keeps access until the period ends) or immediately. Answers the subscription as Paddle left it. Paddle takes no idempotency key: a step that has started before reads the subscription first and, when it already is as asked (canceled, or a cancel scheduled), answers it without sending again. A subscription already canceled, or with another change pending, is conflict.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^sub_[A-Za-z0-9]+$",
+        "maxLength": 64,
+        "description": "The subscription id, sub_..."
+      },
+      "effectiveFrom": {
+        "type": "string",
+        "enum": [
+          "next_billing_period",
+          "immediately"
+        ],
+        "default": "next_billing_period"
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "description": "active, trialing, past_due, paused or canceled."
+      },
+      "customerId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "currency": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "nextBilledAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "canceledAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "currentPeriod": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "startsAt": {
+            "type": "string"
+          },
+          "endsAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "startsAt",
+          "endsAt"
+        ],
+        "additionalProperties": false
+      },
+      "scheduledChange": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "description": "A change Paddle will make: action cancel, pause or resume, at effectiveAt.",
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "effectiveAt": {
+            "type": "string"
+          },
+          "resumeAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "action",
+          "effectiveAt",
+          "resumeAt"
+        ],
+        "additionalProperties": false
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "priceId": {
+              "type": "string"
+            },
+            "quantity": {
+              "type": "integer"
+            },
+            "status": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "priceId",
+            "quantity",
+            "status"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "id",
+      "status",
+      "customerId",
+      "currency",
+      "nextBilledAt",
+      "canceledAt",
+      "currentPeriod",
+      "scheduledChange",
+      "items"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "paddle.subscription"
+  ],
+  "connections": {
+    "paddle": {
+      "provider": "paddle"
+    }
+  },
+  "uses": {
+    "modules": [
+      "paddle/lib@1"
+    ]
+  }
+}

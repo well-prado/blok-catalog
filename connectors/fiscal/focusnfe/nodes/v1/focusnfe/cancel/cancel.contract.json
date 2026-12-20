@@ -1,0 +1,105 @@
+{
+  "id": "focusnfe/cancel@1",
+  "implements": "fiscal/cancel@1",
+  "description": "Cancels an authorized note at Focus NFe (DELETE /v2/nfse/:ref or /v2/nfe/:ref with the justificativa, 15 to 255 characters); Focus answers at once. A note already cancelled answers cancelled, so a retried step is safe. A refusal by the city hall or SEFAZ (a closed cancellation window) is provider_rejected; a note not authorized is conflict.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "The ref the note was issued with.",
+        "pattern": "^[A-Za-z0-9._-]{1,64}$"
+      },
+      "kind": {
+        "type": "string",
+        "enum": [
+          "nfse",
+          "nfe"
+        ],
+        "description": "Default nfse."
+      },
+      "reason": {
+        "type": "string",
+        "description": "Justificativa, 15 to 255 characters.",
+        "minLength": 15,
+        "maxLength": 255
+      }
+    },
+    "required": [
+      "id",
+      "reason"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "cancelling",
+          "cancelled"
+        ]
+      },
+      "providerStatus": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "xmlUrl": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The cancellation XML, when the provider gives one."
+      },
+      "messages": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "id",
+      "status",
+      "providerStatus",
+      "xmlUrl",
+      "messages"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "focusnfe.cancel"
+  ],
+  "connections": {
+    "focusnfe": {
+      "provider": "focusnfe"
+    }
+  },
+  "uses": {
+    "modules": [
+      "focusnfe/lib@1"
+    ]
+  }
+}

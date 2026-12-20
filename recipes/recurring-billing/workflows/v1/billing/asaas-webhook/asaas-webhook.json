@@ -9,7 +9,8 @@
       "path": "/webhooks/asaas",
       "status": 200,
       "errors": {
-        "invalid_signature": 401
+        "invalid_signature": 401,
+        "unauthorized": 401
       }
     }
   },

@@ -1,0 +1,14 @@
+{
+  "name": "error-to-ticket",
+  "version": "1.0.0",
+  "description": "Turns the app's errors into Plane work items: a route (or any workflow's onError) queues the error, a job groups it by a SHA-256 fingerprint and counts it, opens one work item the first time and comments on it each time it happens again; optionally also reports it to Sentry.",
+  "keywords": ["error", "errors", "exception", "ticket", "issue", "bug", "plane", "triage", "dedupe", "fingerprint", "sentry", "monitoring", "queue", "onerror"],
+  "connectors": ["plane", "sentry"],
+  "blocks": [],
+  "setup": [
+    "blokctl connection add plane --name plane --field apiKey=<plane_api_...> (add --field apiBase=https://plane.example.com for a self-hosted Plane)",
+    "Set BLOK_PUBLIC_PLANE_WORKSPACE (the workspace slug) and BLOK_PUBLIC_PLANE_PROJECT_ID (the project's UUID)",
+    "Optional: blokctl connection add sentry --name sentry --field dsn=<DSN> and BLOK_PUBLIC_ERRORS_TO_SENTRY=on to report each error to Sentry too",
+    "The tickets are made from a queue: run blokctl serve --workers (or blokctl dev --workers)"
+  ]
+}

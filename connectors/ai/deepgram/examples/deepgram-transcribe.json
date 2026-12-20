@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "DeepgramTranscribe",
+  "description": "Transcribes a signed-in caller's audio (a WhatsApp voice note as base64, or a public url) with Deepgram. Ejected as workflows/v1/deepgram-transcribe/deepgram-transcribe.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/ai/deepgram/transcribe",
+      "status": 200,
+      "auth": { "mode": "required" },
+      "rateLimit": { "limit": 10, "per": "1m", "by": "subject" },
+      "errors": {
+        "invalid_input": 400,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 502,
+        "quota_exceeded": 503,
+        "rate_limited": 429,
+        "upstream_unavailable": 502,
+        "timeout": 504
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "transcribe",
+      "node": "deepgram/transcribe@1",
+      "inputs": {
+        "contentBase64": "${request.body.audioBase64}",
+        "contentType": "${request.body.contentType}",
+        "language": "pt-BR"
+      },
+      "connect": { "deepgram": "deepgram" }
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+{
+  "id": "focusnfe/get@1",
+  "implements": "fiscal/get@1",
+  "description": "Reads a note from Focus NFe (GET /v2/nfse/:ref or /v2/nfe/:ref): its status, number, verification code or access key, PDF and XML URLs, and the rejection messages. Changes nothing.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "The ref the note was issued with.",
+        "pattern": "^[A-Za-z0-9._-]{1,64}$"
+      },
+      "kind": {
+        "type": "string",
+        "enum": [
+          "nfse",
+          "nfe"
+        ],
+        "description": "Default nfse."
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "The invoice id to pass to get and cancel."
+      },
+      "kind": {
+        "type": "string",
+        "enum": [
+          "nfse",
+          "nfe"
+        ]
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "processing",
+          "authorized",
+          "rejected",
+          "cancelling",
+          "cancelled",
+          "maybe_sent"
+        ],
+        "description": "processing: queued at the provider, poll get; authorized; rejected (messages say why; fix and issue with a new ref); cancelling; cancelled; maybe_sent (issue only: a replayed step that could not tell whether the first start sent it, nothing sent now: poll get with the id)."
+      },
+      "providerStatus": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The provider's own status word."
+      },
+      "number": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Número da nota, once authorized."
+      },
+      "verificationCode": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Código de verificação (NFS-e)."
+      },
+      "accessKey": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Chave de acesso (NF-e, 44 digits)."
+      },
+      "pdfUrl": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "DANFSE / DANFE PDF, once authorized."
+      },
+      "xmlUrl": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The authorized XML."
+      },
+      "messages": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "The provider's messages (why it was rejected)."
+      }
+    },
+    "required": [
+      "id",
+      "kind",
+      "status",
+      "providerStatus",
+      "number",
+      "verificationCode",
+      "accessKey",
+      "pdfUrl",
+      "xmlUrl",
+      "messages"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [],
+  "idempotent": true,
+  "connections": {
+    "focusnfe": {
+      "provider": "focusnfe"
+    }
+  },
+  "uses": {
+    "modules": [
+      "focusnfe/lib@1"
+    ]
+  }
+}

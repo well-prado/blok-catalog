@@ -1,0 +1,112 @@
+{
+  "id": "shippo/buy-label@1",
+  "description": "Buys the shipping label of a Shippo rate and CHARGES THE SHIPPO ACCOUNT (POST /transactions with async false), after reading the rate's price (GET /rates/{id}). Shippo documents no idempotency key for transactions: a step that has started before buys nothing and answers maybe_bought; the transaction carries metadata = ctx.stepKey (or reference) to find it; a purchase without an answer or with a 5xx answers maybe_bought, not an error; a carrier's refusal (status ERROR) is provider_rejected. Money in integer hundredths of the rate's currency.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "rateId": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{32}$",
+        "description": "From shippo/quote@1."
+      },
+      "labelFileType": {
+        "type": "string",
+        "enum": [
+          "PDF",
+          "PDF_4x6",
+          "PNG",
+          "ZPLII"
+        ],
+        "description": "Default PDF."
+      },
+      "reference": {
+        "type": "string",
+        "maxLength": 100,
+        "description": "The transaction's metadata; default ctx.stepKey."
+      }
+    },
+    "required": [
+      "rateId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "bought",
+          "queued",
+          "maybe_bought"
+        ],
+        "description": "bought: the label is ready; queued: Shippo is still making it (read the transaction later); maybe_bought: it may have been bought, look for the metadata before buying again."
+      },
+      "rateId": {
+        "type": "string"
+      },
+      "metadata": {
+        "type": "string"
+      },
+      "transactionId": {
+        "type": "string"
+      },
+      "trackingNumber": {
+        "type": "string"
+      },
+      "trackingUrl": {
+        "type": "string"
+      },
+      "labelUrl": {
+        "type": "string"
+      },
+      "priceCents": {
+        "type": "integer"
+      },
+      "currency": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status",
+      "rateId"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "shippo.write"
+  ],
+  "connections": {
+    "shippo": {
+      "provider": "shippo"
+    }
+  },
+  "uses": {
+    "modules": [
+      "shippo/lib@1"
+    ]
+  },
+  "reuse": {
+    "checked": [
+      "http/request@1",
+      "data/map@1",
+      "blokctl catalog search"
+    ],
+    "why": "A catalog connector node: a purchase without an answer must become maybe_bought, not a failure, and a replayed step must not buy again; http/request@1 cannot express that."
+  }
+}

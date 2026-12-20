@@ -1,0 +1,167 @@
+{
+  "id": "efi/verify-webhook@1",
+  "implements": "payment/verify-webhook@1",
+  "description": "Verifies an Efí Pix webhook call: the hmac registered with the webhook URL (the hmac input, from ${request.query.hmac}, or else an x-efi-hmac header a proxy forwards) must equal the connection's webhookHmac (constant-time compare; a mismatch is invalid_signature), and with confirm (default true) each Pix the callback names is read again (GET /v2/pix/:e2eId) and answered from that read, never from rawBody. Efí's registration test ({\"evento\": \"teste_webhook\"}) is answered with no payments. The mTLS check of Efí's client certificate belongs to the server in front of the app (README). Changes nothing.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "headers": {
+        "type": "object",
+        "description": "The request's headers (${request.headers}); only x-efi-hmac is read, in any case, when hmac is absent."
+      },
+      "rawBody": {
+        "type": [
+          "string",
+          "object"
+        ],
+        "maxLength": 1048576,
+        "description": "The body Efí posted: its JSON text, or the parsed object (${request.body}). Nothing in it is trusted."
+      },
+      "hmac": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The hmac query parameter of the call (${request.query.hmac}). Optional: when absent the x-efi-hmac header is read instead."
+      },
+      "confirm": {
+        "type": "boolean",
+        "description": "Read each Pix again from Efí; true when absent."
+      }
+    },
+    "required": [
+      "headers",
+      "rawBody"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "valid": {
+        "type": "boolean",
+        "enum": [
+          true
+        ],
+        "description": "Always true: a call that fails verification is an error (invalid_signature)."
+      },
+      "confirmed": {
+        "type": "boolean",
+        "description": "Whether payments come from a fresh read of Efí (true) or the payload (false)."
+      },
+      "event": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "pix, or the evento of a test call (teste_webhook)."
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "additionalProperties": false,
+        "description": "payment/verify-webhook@1's event. The Pix themselves are in payments."
+      },
+      "payments": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The txid (null for a Pix received without one)."
+            },
+            "endToEndId": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "paid",
+                "partially_refunded",
+                "refunded"
+              ]
+            },
+            "method": {
+              "type": "string",
+              "enum": [
+                "pix"
+              ]
+            },
+            "amountCents": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Cents."
+            },
+            "paidCents": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Cents."
+            },
+            "refundedCents": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Cents."
+            },
+            "paidAt": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "ISO 8601 (horario)."
+            }
+          },
+          "required": [
+            "id",
+            "endToEndId",
+            "status",
+            "method",
+            "amountCents",
+            "paidCents",
+            "refundedCents",
+            "paidAt"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "valid",
+      "confirmed",
+      "event",
+      "payments"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "invalid_signature",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [],
+  "idempotent": true,
+  "connections": {
+    "efi": {
+      "provider": "efi"
+    }
+  },
+  "uses": {
+    "modules": [
+      "efi/lib@1"
+    ]
+  }
+}

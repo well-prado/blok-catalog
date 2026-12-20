@@ -1,0 +1,38 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "ZenviaSendSms",
+  "description": "Sends an SMS through Zenvia for the signed-in caller. Ejected as workflows/v1/zenvia-send-sms/zenvia-send-sms.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/zenvia/sms",
+      "status": 200,
+      "auth": { "mode": "required" },
+      "rateLimit": { "limit": 10, "per": "1m", "by": "subject" },
+      "errors": {
+        "invalid_input": 400,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "rate_limited": 429,
+        "upstream_unavailable": 502,
+        "timeout": 504
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "sms",
+      "node": "zenvia/send-sms@1",
+      "inputs": {
+        "to": "${request.body.to}",
+        "text": "${request.body.text}",
+        "sender": "${request.body.sender}"
+      },
+      "connect": { "zenvia": "zenvia" }
+    }
+  ]
+}

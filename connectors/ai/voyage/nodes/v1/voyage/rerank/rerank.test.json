@@ -1,0 +1,22 @@
+{
+  "node": "voyage/rerank@1",
+  "connections": { "voyage": { "apiKey": "fake-voyage-key", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    {
+      "name": "no documents: invalid_input, nothing sent",
+      "input": { "model": "rerank-2.5", "query": "pix refunds", "documents": [] },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "no apiKey in the connection: unauthorized",
+      "input": { "model": "rerank-2.5", "query": "pix refunds", "documents": ["a"] },
+      "connections": { "voyage": { "apiBase": "http://127.0.0.1:1" } },
+      "expect": { "error": "unauthorized" }
+    },
+    {
+      "name": "nothing listening at apiBase: upstream_unavailable",
+      "input": { "model": "rerank-2.5", "query": "pix refunds", "documents": ["Pix refunds take one day", "boleto"], "topN": 1 },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

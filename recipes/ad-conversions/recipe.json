@@ -1,0 +1,16 @@
+{
+  "name": "ad-conversions",
+  "version": "1.0.0",
+  "description": "Server-side ad conversions: each sale is sent to every ad platform turned on (Meta Conversions API, Google Ads, GA4, TikTok), each from its own queue, with the pixel's event id for dedupe and the buyer's e-mail and phone hashed with SHA-256 before anything is stored or sent, once per sale and platform.",
+  "keywords": ["conversions", "conversion-api", "capi", "meta", "facebook", "google-ads", "ga4", "tiktok", "pixel", "dedupe", "ads", "marketing", "attribution", "purchase", "sha256"],
+  "connectors": ["meta-capi", "google-ads", "ga4", "tiktok"],
+  "blocks": [],
+  "setup": [
+    "Set AD_EVENTS_SECRET (whsec_<base64>) for POST /ad-conversions/sales, or call workflows/ads/sale@1 as a step from your payment webhook (see the README)",
+    "For each platform you use, add its connection and turn it on: blokctl connection add meta-capi --name metaCapi --field pixelId=<dataset id> --field accessToken=<token> and BLOK_PUBLIC_ADS_META=on",
+    "blokctl connection add google-ads --name googleAds --field developerToken=<token> --field customerId=<id> --field conversionAction=customers/<id>/conversionActions/<id> --field accessToken=<token> (or clientId, clientSecret, refreshToken) and BLOK_PUBLIC_ADS_GOOGLE=on",
+    "blokctl connection add ga4 --name ga4 --field measurementId=G-XXXXXXX --field apiSecret=<secret> and BLOK_PUBLIC_ADS_GA4=on",
+    "blokctl connection add tiktok --name tiktok --field pixelCode=<pixel code> --field accessToken=<token> and BLOK_PUBLIC_ADS_TIKTOK=on",
+    "The sends run from queues: blokctl serve --workers (or blokctl dev --workers)"
+  ]
+}

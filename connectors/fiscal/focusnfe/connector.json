@@ -1,0 +1,22 @@
+{
+  "name": "focusnfe",
+  "version": "0.1.0",
+  "category": "fiscal",
+  "description": "Issue Brazilian invoices with Focus NFe (API v2): NFS-e and NF-e issued by ref (Focus's idempotency key, derived from the step key), read and cancelled, behind the shared fiscal/issue, fiscal/get and fiscal/cancel interfaces.",
+  "keywords": ["focusnfe", "focus", "nfse", "nfe", "nota fiscal", "nota-fiscal", "invoice", "fiscal", "danfe", "brazil", "imposto"],
+  "nodes": ["focusnfe/cancel@1", "focusnfe/get@1", "focusnfe/issue-nfe@1", "focusnfe/issue-nfse@1"],
+  "connections": {
+    "focusnfe": {
+      "provider": "focusnfe",
+      "fields": {
+        "token": "The company's Focus NFe API token (secret): the homologação token with sandbox, the produção one without. Sent as the Basic auth user.",
+        "sandbox": "Optional, \"true\" for homologação (https://homologacao.focusnfe.com.br); produção (https://api.focusnfe.com.br) otherwise.",
+        "apiBase": "Optional. Overrides the base URL above (the tests point it at the fake).",
+        "cnpj": "Optional. The issuing company's CNPJ (14 digits), used when a node's input has no issuer.",
+        "inscricaoMunicipal": "Optional. The issuer's inscrição municipal, for NFS-e.",
+        "codigoMunicipio": "Optional. IBGE code (7 digits) of the issuer's city, for NFS-e."
+      }
+    }
+  },
+  "dependencies": {}
+}

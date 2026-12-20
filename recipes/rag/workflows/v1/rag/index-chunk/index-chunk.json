@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "RagIndexChunk",
+  "description": "Called as a step by the ingest, once per chunk, never by a route (no trigger): embeds the chunk's text with OpenAI and upserts it into Qdrant as the point <document>:<chunk>, with the document id, its owner, title, chunk number and text as the payload.",
+  "version": "1.0.0",
+  "steps": [
+    {
+      "name": "embedded",
+      "node": "openai/embed@1",
+      "inputs": {
+        "model": "text-embedding-3-small",
+        "input": "${request.body.text}"
+      },
+      "connect": {
+        "openai": "openai"
+      }
+    },
+    {
+      "name": "upserted",
+      "node": "qdrant/upsert@1",
+      "inputs": {
+        "collection": "${env.BLOK_PUBLIC_RAG_COLLECTION}",
+        "items": [
+          {
+            "id": "${request.body.documentId}:${request.body.chunk}",
+            "vector": "${embedded.vectors.0}",
+            "metadata": {
+              "documentId": "${request.body.documentId}",
+              "owner": "${request.body.owner}",
+              "title": "${request.body.title}",
+              "chunk": "${request.body.chunk}",
+              "text": "${request.body.text}"
+            }
+          }
+        ]
+      },
+      "connect": {
+        "qdrant": "qdrant"
+      }
+    }
+  ],
+  "result": {
+    "upserted": "${upserted.upserted}"
+  }
+}

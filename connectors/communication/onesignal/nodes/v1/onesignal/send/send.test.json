@@ -1,0 +1,70 @@
+{
+  "node": "onesignal/send@1",
+  "connections": {
+    "onesignal": {
+      "appId": "0b6a4c3e-1f2d-4a5b-8c7d-9e0f1a2b3c4d",
+      "apiKey": "os_test_key",
+      "apiBase": "http://127.0.0.1:1"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening at apiBase: upstream_unavailable",
+      "input": {
+        "tokens": [
+          "sub-1"
+        ],
+        "title": "Hi",
+        "body": "There"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    },
+    {
+      "name": "both subscription ids and segments: invalid_input",
+      "input": {
+        "tokens": [
+          "sub-1"
+        ],
+        "segments": [
+          "Subscribed Users"
+        ],
+        "title": "Hi",
+        "body": "There"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "neither subscription ids nor segments: invalid_input",
+      "input": {
+        "tokens": [],
+        "title": "Hi",
+        "body": "There"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "a connection without its apiKey: unauthorized",
+      "input": {
+        "tokens": [
+          "sub-1"
+        ],
+        "title": "Hi",
+        "body": "There"
+      },
+      "connections": {
+        "onesignal": {
+          "appId": "0b6a4c3e-1f2d-4a5b-8c7d-9e0f1a2b3c4d"
+        }
+      },
+      "expect": {
+        "error": "unauthorized"
+      }
+    }
+  ]
+}

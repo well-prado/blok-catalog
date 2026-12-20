@@ -1,0 +1,132 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "RagIngest",
+  "description": "Indexes a PDF for the signed-in user's questions: extracts its text (pdf/extract-text@1, a catalog node added with blokctl node add), cuts it into overlapping chunks of about 400 tokens, embeds each chunk with OpenAI and upserts it into Qdrant with the document id, title, owner and text as its payload, then keeps the document. A PDF with no text layer (a scan) is a 422. The run is durable: a 429 or an outage retries it in the background, and each chunk's point id is <document>:<chunk>, so a retried upsert writes the same point.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/rag/documents",
+      "status": 201,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "body": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "contentBase64": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 7000000,
+            "description": "The PDF, base64 (5 MB at most)."
+          }
+        },
+        "required": [
+          "title",
+          "contentBase64"
+        ],
+        "additionalProperties": false
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 502,
+        "conflict": 502,
+        "quota_exceeded": 502,
+        "rate_limited": 503,
+        "upstream_unavailable": 503,
+        "timeout": 504,
+        "invalid_pdf": 422,
+        "encrypted_pdf": 422,
+        "too_large": 413,
+        "random_unavailable": 500
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "pdf",
+      "node": "pdf/extract-text@1",
+      "inputs": {
+        "contentBase64": "${request.body.contentBase64}",
+        "maxPages": 500
+      }
+    },
+    {
+      "fail": "invalid_input",
+      "message": "This PDF has no text to index (a scanned document needs OCR first).",
+      "field": "contentBase64",
+      "if": "${pdf.chars} == 0"
+    },
+    {
+      "name": "doc",
+      "node": "id/uuid@1",
+      "inputs": {
+        "version": 7
+      }
+    },
+    {
+      "name": "parts",
+      "node": "text/chunk@1",
+      "inputs": {
+        "text": "${pdf.text}",
+        "maxTokens": 400,
+        "overlap": 40
+      }
+    },
+    {
+      "name": "added",
+      "node": "db/write@1",
+      "inputs": {
+        "query": "rag/add",
+        "params": {
+          "id": "${doc.id}",
+          "owner": "${auth.subject}",
+          "title": "${request.body.title}",
+          "pages": "${pdf.pageCount}",
+          "chunks": "${parts.count}"
+        }
+      }
+    },
+    {
+      "name": "indexed",
+      "node": "workflows/rag/index-chunk@1",
+      "each": "${parts.chunks}",
+      "inputs": {
+        "documentId": "${doc.id}",
+        "owner": "${auth.subject}",
+        "title": "${request.body.title}",
+        "chunk": "${item.index}",
+        "text": "${item.text}"
+      }
+    },
+    {
+      "name": "ready",
+      "node": "db/write@1",
+      "inputs": {
+        "query": "rag/ready",
+        "params": {
+          "id": "${doc.id}"
+        }
+      }
+    }
+  ],
+  "result": {
+    "documentId": "${doc.id}",
+    "title": "${request.body.title}",
+    "pages": "${pdf.pageCount}",
+    "chunks": "${parts.count}",
+    "status": "ready"
+  }
+}

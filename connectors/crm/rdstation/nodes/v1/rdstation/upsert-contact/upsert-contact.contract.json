@@ -1,0 +1,39 @@
+{
+  "id": "rdstation/upsert-contact@1",
+  "description": "Creates or updates an RD Station Marketing contact by e-mail (PATCH /platform/contacts/email:{email}). The OAuth access token comes from the rdstation connection (field accessToken; optional apiBase); RD's tokens last 24 hours, so an expired one answers unauthorized. The same PATCH twice leaves the same contact: a retried step is safe.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "email": { "type": "string", "minLength": 3, "maxLength": 320, "description": "The contact's key." },
+      "name": { "type": "string" },
+      "jobTitle": { "type": "string" },
+      "bio": { "type": "string" },
+      "website": { "type": "string" },
+      "phone": { "type": "string", "description": "personal_phone." },
+      "mobilePhone": { "type": "string" },
+      "city": { "type": "string" },
+      "state": { "type": "string" },
+      "country": { "type": "string" },
+      "tags": { "type": "array", "items": { "type": "string", "minLength": 1 }, "maxItems": 50, "description": "The contact's tags, lowercase in RD." },
+      "customFields": { "type": "object", "description": "Custom fields by RD API identifier, each starting with cf_." }
+    },
+    "required": ["email"],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "uuid": { "type": "string", "description": "RD's id for the contact." },
+      "email": { "type": "string" },
+      "name": { "type": ["string", "null"] },
+      "tags": { "type": "array", "items": { "type": "string" } }
+    },
+    "required": ["uuid", "email", "name", "tags"],
+    "additionalProperties": false
+  },
+  "errors": ["invalid_input", "unauthorized", "forbidden", "conflict", "provider_rejected", "rate_limited", "upstream_unavailable", "timeout"],
+  "retryable": ["rate_limited", "upstream_unavailable", "timeout"],
+  "effects": ["rdstation.write"],
+  "uses": { "modules": ["rdstation/lib@1"] },
+  "connections": { "rdstation": { "provider": "rdstation" } }
+}

@@ -1,0 +1,93 @@
+{
+  "id": "nfeio/cancel@1",
+  "implements": "fiscal/cancel@1",
+  "description": "Asks NFE.io to cancel an issued NFS-e (DELETE /v1/companies/:companyId/serviceinvoices/:id). Cancelling is queued: the output is status cancelling (poll nfeio/get@1) or cancelled. NFE.io v1 takes no justificativa: reason is accepted for fiscal/cancel@1 and not sent. A replayed step reads the invoice first and sends nothing when it is already cancelling or cancelled.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "The NFE.io invoice id, or external:<externalId> (what a maybe_sent issue answers).",
+        "pattern": "^[A-Za-z0-9:._-]{1,80}$"
+      },
+      "reason": {
+        "type": "string",
+        "description": "Accepted for fiscal/cancel@1; NFE.io v1 does not take one.",
+        "maxLength": 255
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "cancelling",
+          "cancelled"
+        ]
+      },
+      "providerStatus": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "xmlUrl": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The cancellation XML, when the provider gives one."
+      },
+      "messages": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "id",
+      "status",
+      "providerStatus",
+      "xmlUrl",
+      "messages"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "nfeio.cancel"
+  ],
+  "connections": {
+    "nfeio": {
+      "provider": "nfeio"
+    }
+  },
+  "uses": {
+    "modules": [
+      "nfeio/lib@1"
+    ]
+  }
+}

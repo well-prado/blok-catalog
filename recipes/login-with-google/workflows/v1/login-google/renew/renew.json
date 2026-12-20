@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "LoginGoogleRenew",
+  "description": "Renews the cookie session the callback set: @blok/auth's auth/refresh@1 spends the blok_refresh cookie (one use; a spent one ends the session) and both cookies are set again. 401 when the refresh token is spent or expired, 400 when there is no cookie: sign in again. A POST signed in by a cookie, so another site's page cannot call it (403).",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/auth/session/refresh",
+      "rateLimit": {
+        "limit": 30,
+        "per": "1m",
+        "by": "ip"
+      },
+      "errors": {
+        "invalid_refresh_token": 401
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "renewed",
+      "node": "auth/refresh@1",
+      "inputs": {
+        "refreshToken": "${request.cookies.blok_refresh}"
+      },
+      "connect": {
+        "jwt": "jwt"
+      }
+    }
+  ],
+  "result": {
+    "userId": "${renewed.userId}",
+    "expiresIn": "${renewed.expiresIn}"
+  },
+  "response": {
+    "cookies": {
+      "blok_session": {
+        "value": "${renewed.token}",
+        "maxAge": 900
+      },
+      "blok_refresh": {
+        "value": "${renewed.refreshToken}",
+        "maxAge": 2592000
+      }
+    }
+  }
+}

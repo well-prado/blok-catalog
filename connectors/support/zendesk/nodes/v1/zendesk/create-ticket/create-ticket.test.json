@@ -1,0 +1,9 @@
+{
+  "node": "zendesk/create-ticket@1",
+  "connections": { "zendesk": { "subdomain": "acme", "email": "agent@example.com", "apiToken": "fake-zendesk-token", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    { "name": "no first comment is refused before any call", "input": { "subject": "Help" }, "expect": { "error": "invalid_input" } },
+    { "name": "a requester without an email address is refused", "input": { "subject": "Help", "body": "x", "requester": { "email": "nope" } }, "expect": { "error": "invalid_input" } },
+    { "name": "nothing listening: upstream_unavailable", "input": { "subject": "Help", "body": "My order did not arrive." }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

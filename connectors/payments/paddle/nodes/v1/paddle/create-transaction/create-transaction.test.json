@@ -1,0 +1,22 @@
+{
+  "node": "paddle/create-transaction@1",
+  "connections": { "paddle": { "apiKey": "fake-api-key", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    {
+      "name": "addressId without customerId is refused before anything is sent",
+      "input": { "items": [{ "priceId": "pri_fakemonthly" }], "addressId": "add_fakeaddress1" },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "no apiKey in the connection",
+      "input": { "items": [{ "priceId": "pri_fakemonthly", "quantity": 1 }] },
+      "connections": { "paddle": { "apiBase": "http://127.0.0.1:1" } },
+      "expect": { "error": "unauthorized" }
+    },
+    {
+      "name": "nothing listening at apiBase",
+      "input": { "items": [{ "priceId": "pri_fakemonthly", "quantity": 1 }] },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "id": "webpush/send@1",
+  "implements": "push/send@1",
+  "description": "Sends a notification to browser push subscriptions with the Web Push protocol: the payload ({title, body, data, badge} as JSON) encrypted for each subscription with aes128gcm (RFC 8291) and each request signed with VAPID (RFC 8292). A token is a PushSubscription's JSON string ({endpoint, keys: {p256dh, auth}}), as the browser's subscription.toJSON() gives it. The webpush connection holds vapidPublicKey, vapidPrivateKey (base64url) and subject (mailto: or https:). Only https endpoints on a host name are reached, never an IP address or localhost, and redirects are not followed (connection field insecureEndpoints=true lifts that, for tests). Answers how many push services accepted and, per failed token, a reason: expired (404/410: the subscription is gone, delete it), invalid_token (not a usable subscription) or the error code its push service answered. Throws only when nothing was sent and no failure was the token's own. Push services take no idempotency key: each message carries a Topic from the step key, and a step that has started before sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "tokens": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 1000,
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "A PushSubscription as JSON: {\"endpoint\": \"https://..\", \"keys\": {\"p256dh\": \"..\", \"auth\": \"..\"}}."
+        }
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "body": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "data": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "description": "Key/value pairs for the service worker, inside the encrypted payload; every value a string."
+      },
+      "badge": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Carried in the payload for the service worker (setAppBadge)."
+      }
+    },
+    "required": [
+      "tokens",
+      "title",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ],
+        "description": "maybe_sent: the step had started before, so nothing was sent this time."
+      },
+      "sent": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "How many push services accepted the message (201)."
+      },
+      "failed": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "token": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "token",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "status",
+      "sent",
+      "failed"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "webpush.send"
+  ],
+  "connections": {
+    "webpush": {
+      "provider": "webpush"
+    }
+  }
+}

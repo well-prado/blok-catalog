@@ -1,0 +1,98 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "LoginGoogleStart",
+  "description": "Starts a sign-in with Google: makes a state and a nonce with crypto/random@1, the URL with oidc/authorize-url@1 (PKCE S256: it makes the verifier), keeps state, nonce and verifier in oidc_flows for 10 minutes, puts the state in an HttpOnly cookie (so the callback knows this browser started it) and sends the browser to Google.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "GET",
+      "path": "/auth/google",
+      "rateLimit": {
+        "limit": 30,
+        "per": "1m",
+        "by": "ip"
+      },
+      "errors": {
+        "invalid_input": 400,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "provider_rejected": 401,
+        "invalid_signature": 401,
+        "rate_limited": 503,
+        "upstream_unavailable": 503,
+        "timeout": 504,
+        "random_unavailable": 503,
+        "invalid_date": 500,
+        "unknown_timezone": 500
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "state",
+      "node": "crypto/random@1",
+      "inputs": {
+        "bytes": 24
+      }
+    },
+    {
+      "name": "nonce",
+      "node": "crypto/random@1",
+      "inputs": {
+        "bytes": 24
+      }
+    },
+    {
+      "name": "login",
+      "node": "oidc/authorize-url@1",
+      "inputs": {
+        "redirectUri": "${env.BLOK_PUBLIC_URL}/auth/google/callback",
+        "state": "${state.value}",
+        "nonce": "${nonce.value}",
+        "scopes": [
+          "openid",
+          "email",
+          "profile"
+        ]
+      },
+      "connect": {
+        "oidc": "google"
+      }
+    },
+    {
+      "name": "now",
+      "node": "time/now@1"
+    },
+    {
+      "name": "expires",
+      "node": "time/add@1",
+      "inputs": {
+        "date": "${now.iso}",
+        "minutes": 10
+      }
+    },
+    {
+      "name": "flow",
+      "node": "db/write@1",
+      "inputs": {
+        "query": "login-google/flow-save",
+        "params": {
+          "state": "${state.value}",
+          "nonce": "${nonce.value}",
+          "verifier": "${login.codeVerifier}",
+          "expiresAt": "${expires.iso}",
+          "now": "${now.iso}"
+        }
+      }
+    }
+  ],
+  "response": {
+    "location": "${login.url}",
+    "cookies": {
+      "oidc_state": {
+        "value": "${state.value}",
+        "maxAge": 600
+      }
+    }
+  }
+}

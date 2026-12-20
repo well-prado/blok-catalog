@@ -1,12 +1,14 @@
 // The asaas nodes against the fake Asaas API: one test per behaviour their contracts promise.
 import { afterAll, beforeEach, describe, expect, test } from "bun:test";
-import { CARD_DECLINED, CARD_OK, FAKE_KEY, startFakeAsaas } from "../fake/server";
+import { CARD_DECLINED, CARD_OK, FAKE_KEY, fakePixImage, fakePixPayload, startFakeAsaas } from "../fake/server";
 import chargeContract from "../nodes/v1/asaas/create-charge/create-charge.contract.json";
 import createCharge from "../nodes/v1/asaas/create-charge/create-charge";
 import customerContract from "../nodes/v1/asaas/create-customer/create-customer.contract.json";
 import createCustomer from "../nodes/v1/asaas/create-customer/create-customer";
 import getContract from "../nodes/v1/asaas/get-charge/get-charge.contract.json";
 import getCharge from "../nodes/v1/asaas/get-charge/get-charge";
+import pixContract from "../nodes/v1/asaas/get-pix-qrcode/get-pix-qrcode.contract.json";
+import getPixQrCode from "../nodes/v1/asaas/get-pix-qrcode/get-pix-qrcode";
 import refundContract from "../nodes/v1/asaas/refund-charge/refund-charge.contract.json";
 import refundCharge from "../nodes/v1/asaas/refund-charge/refund-charge";
 import webhookContract from "../nodes/v1/asaas/verify-webhook/verify-webhook.contract.json";
@@ -187,6 +189,43 @@ describe("asaas/get-charge@1", () => {
   test("a dropped read: upstream_unavailable, never timeout", async () => {
     fake.script({ method: "GET", path: "/v3/payments/*", drop: true, times: 2 }); // Bun's fetch may resend a GET once
     expect((await failure(getCharge({ chargeId: "pay_1" }, ctx()), getContract)).code).toBe("upstream_unavailable");
+  });
+});
+
+describe("asaas/get-pix-qrcode@1", () => {
+  test("a Pix charge's copia e cola, QR image and expiry, read with the key", async () => {
+    const made = await createCharge(pix(await customer()), ctx());
+    const out = await getPixQrCode({ chargeId: made.chargeId }, ctx());
+    expect(out).toEqual({ chargeId: made.chargeId, payload: fakePixPayload(made.chargeId), encodedImage: fakePixImage(made.chargeId), expirationDate: `${DUE} 23:59:59` });
+    fitsContract(out!, pixContract);
+    const [req] = fake.requestsTo(`/v3/payments/${made.chargeId}/pixQrCode`, "GET");
+    expect(req?.headers.get("access_token")).toBe(FAKE_KEY);
+  });
+
+  test("id names the charge too", async () => {
+    const made = await createCharge(pix(await customer()), ctx());
+    expect((await getPixQrCode({ id: made.id }, ctx()))?.payload).toBe(fakePixPayload(made.chargeId));
+  });
+
+  test("a card charge has no Pix: invalid_input, in Asaas's words", async () => {
+    const made = await createCharge(card(await customer()), ctx());
+    const e = await failure(getPixQrCode({ chargeId: made.chargeId }, ctx()), pixContract);
+    expect(e.code).toBe("invalid_input");
+    expect(e.message).toContain("QR Code Pix");
+  });
+
+  test("an unknown charge: not_found; no id: invalid_input, nothing sent", async () => {
+    expect((await failure(getPixQrCode({ chargeId: "pay_missing" }, ctx()), pixContract)).code).toBe("not_found");
+    fake.requests.length = 0;
+    expect((await failure(getPixQrCode({}, ctx()), pixContract)).code).toBe("invalid_input");
+    expect(fake.requests).toHaveLength(0);
+  });
+
+  test("429 and 5xx: rate_limited and upstream_unavailable, both retryable", async () => {
+    fake.script({ method: "GET", path: "/v3/payments/pay_1/pixQrCode", status: 429 });
+    expect((await failure(getPixQrCode({ chargeId: "pay_1" }, ctx()), pixContract)).code).toBe("rate_limited");
+    fake.script({ method: "GET", path: "/v3/payments/pay_1/pixQrCode", status: 503 });
+    expect((await failure(getPixQrCode({ chargeId: "pay_1" }, ctx()), pixContract)).code).toBe("upstream_unavailable");
   });
 });
 

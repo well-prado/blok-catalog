@@ -1,0 +1,171 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "LoginCodeSend",
+  "description": "Sends a 6-digit sign-in code to an e-mail: caps sends with limit/check@1 (3 per e-mail and 20 per IP in 10 minutes; 429 after), makes the code and its keyed hash with otp/code@1, keeps only the hash (the code before it for that e-mail stops working) and e-mails the code with resend/send-email@1. Any valid e-mail gets 202, signed up or not: the answer never says whether an account exists.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/auth/code",
+      "status": 202,
+      "body": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 254
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "additionalProperties": false
+      },
+      "errors": {
+        "invalid_input": 400,
+        "too_many_requests": 429,
+        "key_missing": 500,
+        "random_unavailable": 503,
+        "invalid_date": 500,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "conflict": 502,
+        "quota_exceeded": 503,
+        "rate_limited": 503,
+        "upstream_unavailable": 503,
+        "timeout": 504,
+        "unknown_timezone": 500
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "email",
+      "node": "validate/email@1",
+      "inputs": {
+        "email": "${request.body.email}"
+      }
+    },
+    {
+      "fail": "invalid_input",
+      "message": "This is not a valid e-mail address.",
+      "field": "email",
+      "if": "${email.valid} == false"
+    },
+    {
+      "name": "perEmail",
+      "node": "limit/check@1",
+      "inputs": {
+        "key": "login-code:send:${email.email}",
+        "limit": 3,
+        "windowMs": 600000
+      }
+    },
+    {
+      "name": "perIp",
+      "node": "limit/check@1",
+      "inputs": {
+        "key": "login-code:send-ip:${request.ip}",
+        "limit": 20,
+        "windowMs": 600000
+      }
+    },
+    {
+      "fail": "too_many_requests",
+      "message": "Too many codes asked for; wait a few minutes.",
+      "if": "${perEmail.allowed} == false || ${perIp.allowed} == false"
+    },
+    {
+      "name": "otp",
+      "node": "otp/code@1",
+      "inputs": {
+        "digits": 6,
+        "context": "${email.email}"
+      },
+      "connect": {
+        "key": "otp"
+      }
+    },
+    {
+      "name": "id",
+      "node": "id/uuid@1",
+      "inputs": {
+        "version": 7,
+        "prefix": "lc_"
+      }
+    },
+    {
+      "name": "now",
+      "node": "time/now@1"
+    },
+    {
+      "name": "expires",
+      "node": "time/add@1",
+      "inputs": {
+        "date": "${now.iso}",
+        "minutes": 10
+      }
+    },
+    {
+      "transaction": "keep",
+      "steps": [
+        {
+          "name": "superseded",
+          "node": "db/write@1",
+          "inputs": {
+            "query": "login-code/supersede",
+            "params": {
+              "email": "${email.email}",
+              "now": "${now.iso}"
+            }
+          }
+        },
+        {
+          "name": "saved",
+          "node": "db/write@1",
+          "inputs": {
+            "query": "login-code/save",
+            "params": {
+              "id": "${id.id}",
+              "email": "${email.email}",
+              "hash": "${otp.hash}",
+              "expiresAt": "${expires.iso}",
+              "now": "${now.iso}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "page",
+      "node": "render/template@1",
+      "inputs": {
+        "template": "login-code.html",
+        "data": {
+          "code": "${otp.code}"
+        }
+      }
+    },
+    {
+      "name": "mail",
+      "node": "resend/send-email@1",
+      "inputs": {
+        "from": "${env.BLOK_PUBLIC_LOGIN_FROM}",
+        "to": [
+          "${email.email}"
+        ],
+        "subject": "Seu código de acesso",
+        "html": "${page.text}",
+        "text": "Seu código de acesso: ${otp.code}. Ele vale por 10 minutos."
+      },
+      "connect": {
+        "resend": "resend"
+      }
+    }
+  ],
+  "result": {
+    "status": "sent",
+    "expiresAt": "${expires.iso}"
+  }
+}

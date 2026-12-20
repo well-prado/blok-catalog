@@ -1,0 +1,33 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "AzureVisionReceipt",
+  "description": "Reads the text of a receipt photo for the signed-in caller. Ejected as workflows/v1/azure-vision-receipt/azure-vision-receipt.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/receipts/read",
+      "status": 200,
+      "auth": { "mode": "required" },
+      "rateLimit": { "limit": 10, "per": "1m", "by": "subject" },
+      "errors": {
+        "invalid_input": 400,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 502,
+        "quota_exceeded": 503,
+        "rate_limited": 429,
+        "upstream_unavailable": 502,
+        "timeout": 504
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "ocr",
+      "node": "azure-vision/ocr@1",
+      "inputs": { "contentBase64": "${request.body.contentBase64}" },
+      "connect": { "azureVision": "azureVision" }
+    }
+  ]
+}

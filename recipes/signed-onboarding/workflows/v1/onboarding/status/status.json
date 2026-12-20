@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "OnboardingStatus",
+  "description": "The signed-in account's onboarding: company, signer, envelope, status (drafting, sent, signed, declined, expired, canceled) and accountStatus (pending until the contract is signed, then active); 404 before it started.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "GET",
+      "path": "/onboarding",
+      "status": 200,
+      "auth": { "mode": "required" },
+      "errors": { "sql_expect_failed": 404 }
+    }
+  },
+  "steps": [
+    {
+      "name": "mine",
+      "node": "db/query@1",
+      "inputs": { "query": "onboarding/mine", "params": { "id": "${auth.subject}" }, "expect": 1 },
+      "output": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string" },
+                "companyName": { "type": "string" },
+                "companyDocument": { "type": "string" },
+                "signerName": { "type": "string" },
+                "signerEmail": { "type": "string" },
+                "envelopeId": { "type": ["string", "null"] },
+                "status": { "type": "string" },
+                "accountStatus": { "type": "string" },
+                "createdAt": { "type": "string" },
+                "signedAt": { "type": ["string", "null"] }
+              },
+              "required": ["id", "companyName", "companyDocument", "signerName", "signerEmail", "envelopeId", "status", "accountStatus", "createdAt", "signedAt"],
+              "additionalProperties": false
+            }
+          },
+          "rowsAffected": { "type": "integer" }
+        },
+        "required": ["rows"],
+        "additionalProperties": true
+      }
+    }
+  ],
+  "result": "${mine.rows.0}"
+}
