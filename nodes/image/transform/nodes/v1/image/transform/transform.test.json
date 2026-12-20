@@ -1,0 +1,48 @@
+{
+  "node": "image/transform@1",
+  "cases": [
+    {
+      "name": "not base64 is refused before sharp loads",
+      "input": {
+        "contentBase64": "%%% not base64 %%%",
+        "format": "webp"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "text is not an image",
+      "input": {
+        "contentBase64": "SGVsbG8sIHdvcmxkIQ==",
+        "format": "webp"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "resize with neither width nor height",
+      "input": {
+        "contentBase64": "iVBORw0KGgoAAAANSUhEUgAAAAMAAAACCAIAAAASFvFNAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAEklEQVR4nGM4w8AAQVDqDAMDADSsBMlTWEdmAAAAAElFTkSuQmCC",
+        "resize": {
+          "fit": "cover"
+        }
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "quality on png",
+      "input": {
+        "contentBase64": "iVBORw0KGgoAAAANSUhEUgAAAAMAAAACCAIAAAASFvFNAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAEklEQVR4nGM4w8AAQVDqDAMDADSsBMlTWEdmAAAAAElFTkSuQmCC",
+        "format": "png",
+        "quality": 80
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

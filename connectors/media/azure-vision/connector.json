@@ -1,0 +1,19 @@
+{
+  "name": "azure-vision",
+  "version": "0.1.0",
+  "category": "media",
+  "description": "Read the text in images (OCR) with Azure AI Vision Image Analysis 4.0.",
+  "keywords": ["azure", "azure ai vision", "computer vision", "ocr", "text recognition", "read", "image", "receipt", "document", "handwriting"],
+  "nodes": ["azure-vision/ocr@1"],
+  "connections": {
+    "azureVision": {
+      "provider": "azure-vision",
+      "fields": {
+        "endpoint": "The Azure AI Vision (or multi-service AI) resource's endpoint, e.g. https://<name>.cognitiveservices.azure.com.",
+        "key": "One of the resource's keys (secret).",
+        "apiBase": "Optional. Overrides endpoint (a proxy, or the fake)."
+      }
+    }
+  },
+  "dependencies": {}
+}

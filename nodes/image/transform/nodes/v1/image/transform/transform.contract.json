@@ -1,0 +1,151 @@
+{
+  "id": "image/transform@1",
+  "description": "Resizes, crops and re-encodes an image (JPEG, PNG, WebP, AVIF, GIF or TIFF in; WebP, AVIF, PNG or JPEG out) with sharp. Turns it upright by its EXIF orientation and drops its metadata. Crop is taken first, then resize. Up to 5 MB in and 50 megapixels. Pure: nothing outside changes.",
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "contentBase64"
+    ],
+    "properties": {
+      "contentBase64": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 7000000,
+        "description": "The image bytes in base64 (a data: URI is taken too); at most 5 MB."
+      },
+      "crop": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "left",
+          "top",
+          "width",
+          "height"
+        ],
+        "description": "A rectangle of the upright image, in pixels.",
+        "properties": {
+          "left": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "top": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "resize": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "A box to fit the image in: width, height or both.",
+        "properties": {
+          "width": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8192
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8192
+          },
+          "fit": {
+            "type": "string",
+            "enum": [
+              "cover",
+              "contain",
+              "inside",
+              "outside",
+              "fill"
+            ],
+            "description": "Default inside: the whole image, within the box."
+          },
+          "withoutEnlargement": {
+            "type": "boolean",
+            "description": "Never make it bigger. Default true."
+          }
+        }
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "webp",
+          "avif",
+          "png",
+          "jpeg"
+        ],
+        "description": "Default: the input's, if it is one of these, else png."
+      },
+      "quality": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "For webp, avif and jpeg; default the encoder's (80, 50, 80)."
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "contentBase64",
+      "format",
+      "mimeType",
+      "width",
+      "height",
+      "bytes"
+    ],
+    "properties": {
+      "contentBase64": {
+        "type": "string"
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "webp",
+          "avif",
+          "png",
+          "jpeg"
+        ]
+      },
+      "mimeType": {
+        "type": "string"
+      },
+      "width": {
+        "type": "integer"
+      },
+      "height": {
+        "type": "integer"
+      },
+      "bytes": {
+        "type": "integer"
+      }
+    }
+  },
+  "errors": [
+    "invalid_input"
+  ],
+  "effects": [],
+  "uses": {
+    "packages": {
+      "sharp": "^0.33"
+    }
+  },
+  "reuse": {
+    "checked": [
+      "http/request@1",
+      "encode/base64@1",
+      "blokctl node search image resize"
+    ],
+    "why": "No built-in or catalog node decodes or encodes images; this one runs sharp (libvips) in-process and makes no HTTP call."
+  }
+}

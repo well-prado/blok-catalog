@@ -4215,6 +4215,286 @@
       "version": "0.1.0"
     },
     {
+      "category": "media",
+      "connections": {
+        "azureVision": {
+          "fields": {
+            "apiBase": "Optional. Overrides endpoint (a proxy, or the fake).",
+            "endpoint": "The Azure AI Vision (or multi-service AI) resource's endpoint, e.g. https://<name>.cognitiveservices.azure.com.",
+            "key": "One of the resource's keys (secret)."
+          },
+          "provider": "azure-vision"
+        }
+      },
+      "dependencies": {},
+      "description": "Read the text in images (OCR) with Azure AI Vision Image Analysis 4.0.",
+      "keywords": [
+        "azure",
+        "azure ai vision",
+        "computer vision",
+        "ocr",
+        "text recognition",
+        "read",
+        "image",
+        "receipt",
+        "document",
+        "handwriting"
+      ],
+      "name": "azure-vision",
+      "nodes": [
+        {
+          "connections": {
+            "azureVision": {
+              "provider": "azure-vision"
+            }
+          },
+          "description": "Reads the printed and handwritten text in an image with Azure AI Vision Image Analysis 4.0 (the synchronous read feature, POST {endpoint}/computervision/imageanalysis:analyze?features=read&api-version=2024-02-01): all the text, and each line with its bounding polygon and confidence. Give the image as contentBase64 (at most 5 MB) or as a public url. The key comes from the azureVision connection (endpoint, key; optional apiBase). A read: nothing is stored at Azure.",
+          "effects": [
+            "azure-vision.read"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "azure-vision/ocr@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "contentBase64": {
+                "description": "JPEG, PNG, GIF, BMP, WEBP, ICO, TIFF or MPO bytes in base64 (a data: URI is taken too).",
+                "maxLength": 7000000,
+                "minLength": 1,
+                "type": "string"
+              },
+              "url": {
+                "description": "An http(s) URL Azure can download the image from.",
+                "maxLength": 2048,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "height": {
+                "type": "integer"
+              },
+              "lines": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "confidence": {
+                      "description": "The mean of its words' confidence, 0 to 1.",
+                      "type": "number"
+                    },
+                    "polygon": {
+                      "description": "The corners, clockwise from the top left, in pixels.",
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "x": {
+                            "type": "number"
+                          },
+                          "y": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "x",
+                          "y"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "text",
+                    "polygon"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "modelVersion": {
+                "type": "string"
+              },
+              "text": {
+                "description": "Every line, in reading order, joined by newlines.",
+                "type": "string"
+              },
+              "width": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "text",
+              "lines"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/media/azure-vision",
+      "version": "0.1.0"
+    },
+    {
+      "category": "media",
+      "connections": {
+        "cloudinary": {
+          "fields": {
+            "apiBase": "Optional. Default https://api.cloudinary.com.",
+            "apiKey": "The API key of the environment.",
+            "apiSecret": "The API secret (secret): it signs each upload and is never sent.",
+            "cloudName": "The product environment's cloud name (Console > Settings)."
+          },
+          "provider": "cloudinary"
+        }
+      },
+      "dependencies": {},
+      "description": "Upload images to Cloudinary with signed requests, once per step, with optional incoming transformations.",
+      "keywords": [
+        "cloudinary",
+        "image",
+        "upload",
+        "media",
+        "cdn",
+        "photo",
+        "storage",
+        "transformation",
+        "asset"
+      ],
+      "name": "cloudinary",
+      "nodes": [
+        {
+          "connections": {
+            "cloudinary": {
+              "provider": "cloudinary"
+            }
+          },
+          "description": "Uploads an image to Cloudinary (POST /v1_1/{cloud}/image/upload, signed with SHA-1 of the parameters and the API secret) and answers its public id and HTTPS URL. The public id is the one given, else one derived from ctx.stepKey, and overwrite is false: a retried or replayed step finds the image already there and answers status existing instead of uploading it twice. An optional incoming transformation (Cloudinary syntax, e.g. c_limit,w_1600) is applied before storing. Credentials come from the cloudinary connection (cloudName, apiKey, apiSecret; optional apiBase).",
+          "effects": [
+            "cloudinary.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "cloudinary/upload@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "contentBase64": {
+                "description": "The image bytes in base64, or a data: URI; at most 5 MB.",
+                "maxLength": 7000000,
+                "minLength": 1,
+                "type": "string"
+              },
+              "folder": {
+                "maxLength": 255,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_][A-Za-z0-9_/-]*$",
+                "type": "string"
+              },
+              "mimeType": {
+                "description": "Needed only when the bytes are not PNG, JPEG, GIF, WebP or AVIF.",
+                "pattern": "^image/[a-z0-9.+-]+$",
+                "type": "string"
+              },
+              "publicId": {
+                "description": "The id to store it under; default derived from the step.",
+                "maxLength": 255,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./-]*$",
+                "type": "string"
+              },
+              "tags": {
+                "items": {
+                  "maxLength": 255,
+                  "minLength": 1,
+                  "pattern": "^[^,]+$",
+                  "type": "string"
+                },
+                "maxItems": 20,
+                "type": "array"
+              },
+              "transformation": {
+                "description": "An incoming transformation, e.g. c_limit,w_1600,h_1600/q_auto.",
+                "maxLength": 1000,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "contentBase64"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "assetId": {
+                "type": "string"
+              },
+              "bytes": {
+                "type": "integer"
+              },
+              "format": {
+                "type": "string"
+              },
+              "height": {
+                "type": "integer"
+              },
+              "publicId": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "uploaded",
+                  "existing"
+                ],
+                "type": "string"
+              },
+              "url": {
+                "description": "The HTTPS delivery URL.",
+                "type": "string"
+              },
+              "version": {
+                "type": "integer"
+              },
+              "width": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "status",
+              "publicId",
+              "url"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/media/cloudinary",
+      "version": "0.1.0"
+    },
+    {
       "category": "payments",
       "connections": {
         "asaas": {
@@ -6615,6 +6895,480 @@
     {
       "connections": {},
       "contract": {
+        "description": "Reads a PNG, JPEG, WebP or GIF image's format, width, height and size from its header, with no package and no decoding, and whether it carries EXIF or text metadata. With stripMetadata it also answers the same image without that metadata (EXIF with any GPS position, XMP, PNG text chunks), its pixels untouched. Answers invalid_input for anything else.",
+        "effects": [],
+        "errors": [
+          "invalid_input"
+        ],
+        "id": "image/info@1",
+        "input": {
+          "additionalProperties": false,
+          "properties": {
+            "contentBase64": {
+              "description": "The image bytes in base64 (a data: URI is taken too); at most 5 MB.",
+              "maxLength": 7000000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "stripMetadata": {
+              "description": "Also answer contentBase64 without EXIF, XMP and text metadata. Default false.",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "contentBase64"
+          ],
+          "type": "object"
+        },
+        "output": {
+          "additionalProperties": false,
+          "properties": {
+            "animated": {
+              "description": "GIF with more than one frame, animated WebP, or APNG.",
+              "type": "boolean"
+            },
+            "bytes": {
+              "description": "The size of the image given.",
+              "type": "integer"
+            },
+            "contentBase64": {
+              "description": "With stripMetadata: the image without its metadata.",
+              "type": "string"
+            },
+            "format": {
+              "enum": [
+                "png",
+                "jpeg",
+                "webp",
+                "gif"
+              ],
+              "type": "string"
+            },
+            "hasMetadata": {
+              "description": "It carries EXIF, XMP or PNG text metadata.",
+              "type": "boolean"
+            },
+            "height": {
+              "type": "integer"
+            },
+            "mimeType": {
+              "type": "string"
+            },
+            "strippedBytes": {
+              "description": "With stripMetadata: the size after stripping.",
+              "type": "integer"
+            },
+            "width": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "format",
+            "mimeType",
+            "width",
+            "height",
+            "bytes",
+            "hasMetadata"
+          ],
+          "type": "object"
+        },
+        "reuse": {
+          "checked": [
+            "encode/base64@1",
+            "blokctl node search image size"
+          ],
+          "why": "No built-in or catalog node reads image headers; this one parses PNG, JPEG, WebP and GIF headers with no package."
+        }
+      },
+      "dependencies": {},
+      "description": "Reads a PNG, JPEG, WebP or GIF image's format, width, height and size from its header, with no package and no decoding, and whether it carries EXIF or text metadata. With stripMetadata it also answers the same image without that metadata (EXIF with any GPS position, XMP, PNG text chunks), its pixels untouched. Answers invalid_input for anything else.",
+      "effects": [],
+      "errors": [
+        "invalid_input"
+      ],
+      "files": [
+        "info.contract.json",
+        "info.test.json",
+        "info.ts"
+      ],
+      "id": "image/info@1",
+      "keywords": [
+        "dimensions",
+        "exif",
+        "gif",
+        "height",
+        "image",
+        "info",
+        "jpeg",
+        "metadata",
+        "png",
+        "strip",
+        "webp",
+        "width"
+      ],
+      "name": "image/info",
+      "path": "nodes/image/info",
+      "version": "1.0.0"
+    },
+    {
+      "connections": {},
+      "contract": {
+        "description": "Resizes, crops and re-encodes an image (JPEG, PNG, WebP, AVIF, GIF or TIFF in; WebP, AVIF, PNG or JPEG out) with sharp. Turns it upright by its EXIF orientation and drops its metadata. Crop is taken first, then resize. Up to 5 MB in and 50 megapixels. Pure: nothing outside changes.",
+        "effects": [],
+        "errors": [
+          "invalid_input"
+        ],
+        "id": "image/transform@1",
+        "input": {
+          "additionalProperties": false,
+          "properties": {
+            "contentBase64": {
+              "description": "The image bytes in base64 (a data: URI is taken too); at most 5 MB.",
+              "maxLength": 7000000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "crop": {
+              "additionalProperties": false,
+              "description": "A rectangle of the upright image, in pixels.",
+              "properties": {
+                "height": {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "left": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "top": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "width": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "left",
+                "top",
+                "width",
+                "height"
+              ],
+              "type": "object"
+            },
+            "format": {
+              "description": "Default: the input's, if it is one of these, else png.",
+              "enum": [
+                "webp",
+                "avif",
+                "png",
+                "jpeg"
+              ],
+              "type": "string"
+            },
+            "quality": {
+              "description": "For webp, avif and jpeg; default the encoder's (80, 50, 80).",
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "resize": {
+              "additionalProperties": false,
+              "description": "A box to fit the image in: width, height or both.",
+              "properties": {
+                "fit": {
+                  "description": "Default inside: the whole image, within the box.",
+                  "enum": [
+                    "cover",
+                    "contain",
+                    "inside",
+                    "outside",
+                    "fill"
+                  ],
+                  "type": "string"
+                },
+                "height": {
+                  "maximum": 8192,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "width": {
+                  "maximum": 8192,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "withoutEnlargement": {
+                  "description": "Never make it bigger. Default true.",
+                  "type": "boolean"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "required": [
+            "contentBase64"
+          ],
+          "type": "object"
+        },
+        "output": {
+          "additionalProperties": false,
+          "properties": {
+            "bytes": {
+              "type": "integer"
+            },
+            "contentBase64": {
+              "type": "string"
+            },
+            "format": {
+              "enum": [
+                "webp",
+                "avif",
+                "png",
+                "jpeg"
+              ],
+              "type": "string"
+            },
+            "height": {
+              "type": "integer"
+            },
+            "mimeType": {
+              "type": "string"
+            },
+            "width": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "contentBase64",
+            "format",
+            "mimeType",
+            "width",
+            "height",
+            "bytes"
+          ],
+          "type": "object"
+        },
+        "reuse": {
+          "checked": [
+            "http/request@1",
+            "encode/base64@1",
+            "blokctl node search image resize"
+          ],
+          "why": "No built-in or catalog node decodes or encodes images; this one runs sharp (libvips) in-process and makes no HTTP call."
+        },
+        "uses": {
+          "packages": {
+            "sharp": "^0.33"
+          }
+        }
+      },
+      "dependencies": {
+        "sharp": "^0.33"
+      },
+      "description": "Resizes, crops and re-encodes an image (JPEG, PNG, WebP, AVIF, GIF or TIFF in; WebP, AVIF, PNG or JPEG out) with sharp. Turns it upright by its EXIF orientation and drops its metadata. Crop is taken first, then resize. Up to 5 MB in and 50 megapixels. Pure: nothing outside changes.",
+      "effects": [],
+      "errors": [
+        "invalid_input"
+      ],
+      "files": [
+        "transform.contract.json",
+        "transform.test.json",
+        "transform.ts"
+      ],
+      "id": "image/transform@1",
+      "keywords": [
+        "avif",
+        "compress",
+        "convert",
+        "crop",
+        "image",
+        "jpeg",
+        "png",
+        "resize",
+        "sharp",
+        "thumbnail",
+        "transform",
+        "webp"
+      ],
+      "name": "image/transform",
+      "path": "nodes/image/transform",
+      "version": "1.0.0"
+    },
+    {
+      "connections": {},
+      "contract": {
+        "description": "Reads an RSS 2.0, RSS 1.0 (RDF) or Atom feed from an http or https URL and answers its title and newest items as {title, link, published, summary, id}, link absolute, published in ISO 8601, summary plain text of at most 500 characters. Refuses URLs whose host resolves to a loopback, private, link-local or cloud metadata address, at every redirect too (SSRF); never expands a DTD entity. At most limit items (default 20), maxBytes read and timeoutMs in all. Or give xml (and baseUrl) to parse a feed you already have, with no network.",
+        "effects": [
+          "web.read"
+        ],
+        "errors": [
+          "invalid_input",
+          "forbidden",
+          "not_found",
+          "provider_rejected",
+          "rate_limited",
+          "upstream_unavailable",
+          "timeout"
+        ],
+        "id": "rss/read@1",
+        "input": {
+          "additionalProperties": false,
+          "properties": {
+            "baseUrl": {
+              "description": "With xml: what relative links resolve against.",
+              "maxLength": 2048,
+              "type": "string"
+            },
+            "limit": {
+              "description": "Default 20: the first items, in the feed's order.",
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "maxBytes": {
+              "description": "Default 2000000; a longer feed is refused.",
+              "maximum": 5000000,
+              "minimum": 1024,
+              "type": "integer"
+            },
+            "timeoutMs": {
+              "description": "For the whole fetch, redirects included. Default 10000.",
+              "maximum": 20000,
+              "minimum": 1000,
+              "type": "integer"
+            },
+            "url": {
+              "description": "The feed's http or https URL.",
+              "maxLength": 2048,
+              "minLength": 1,
+              "type": "string"
+            },
+            "xml": {
+              "description": "A feed to parse instead of fetching.",
+              "maxLength": 5000000,
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "output": {
+          "additionalProperties": false,
+          "properties": {
+            "format": {
+              "enum": [
+                "rss",
+                "atom",
+                "rdf"
+              ],
+              "type": "string"
+            },
+            "items": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "description": "The item's guid or Atom id.",
+                    "type": "string"
+                  },
+                  "link": {
+                    "type": "string"
+                  },
+                  "published": {
+                    "description": "ISO 8601 UTC; left out when the feed has no date it can read.",
+                    "type": "string"
+                  },
+                  "summary": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "title",
+                  "summary"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "link": {
+              "description": "The site the feed is about.",
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "truncated": {
+              "description": "The feed has more items than limit.",
+              "type": "boolean"
+            },
+            "url": {
+              "description": "The URL after redirects.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "format",
+            "title",
+            "items",
+            "truncated"
+          ],
+          "type": "object"
+        },
+        "retryable": [
+          "rate_limited",
+          "upstream_unavailable",
+          "timeout"
+        ],
+        "reuse": {
+          "checked": [
+            "http/request@1",
+            "data/map@1",
+            "blokctl node search rss feed"
+          ],
+          "why": "http/request@1 answers the raw XML and data/map@1 cannot parse it; this node adds the SSRF guard, a byte cap and RSS 2.0, RSS 1.0 and Atom parsing without DTD entities."
+        }
+      },
+      "dependencies": {},
+      "description": "Reads an RSS 2.0, RSS 1.0 (RDF) or Atom feed from an http or https URL and answers its title and newest items as {title, link, published, summary, id}, link absolute, published in ISO 8601, summary plain text of at most 500 characters. Refuses URLs whose host resolves to a loopback, private, link-local or cloud metadata address, at every redirect too (SSRF); never expands a DTD entity. At most limit items (default 20), maxBytes read and timeoutMs in all. Or give xml (and baseUrl) to parse a feed you already have, with no network.",
+      "effects": [
+        "web.read"
+      ],
+      "errors": [
+        "invalid_input",
+        "forbidden",
+        "not_found",
+        "provider_rejected",
+        "rate_limited",
+        "upstream_unavailable",
+        "timeout"
+      ],
+      "files": [
+        "read.contract.json",
+        "read.test.json",
+        "read.ts"
+      ],
+      "id": "rss/read@1",
+      "keywords": [
+        "atom",
+        "blog",
+        "feed",
+        "news",
+        "podcast",
+        "read",
+        "rss",
+        "syndication",
+        "xml"
+      ],
+      "name": "rss/read",
+      "path": "nodes/rss/read",
+      "version": "1.0.0"
+    },
+    {
+      "connections": {},
+      "contract": {
         "description": "Turns a title into a URL slug: lowercase ASCII words joined by dashes, accents removed, at most maxLength characters (cut at a dash). Answers empty_slug when nothing is left.",
         "effects": [],
         "errors": [
@@ -6680,6 +7434,141 @@
       ],
       "name": "text/slugify",
       "path": "nodes/text/slugify",
+      "version": "1.0.0"
+    },
+    {
+      "connections": {},
+      "contract": {
+        "description": "Fetches a web page (http or https) and answers its title and main content (the article, else main, else body; scripts, navigation, footers and forms left out) as Markdown with absolute links. Refuses URLs whose host resolves to a loopback, private, link-local or cloud metadata address, at every redirect too (SSRF). At most maxBytes read (the rest cut, truncated true) and timeoutMs in all. Or give html (and baseUrl) to convert HTML you already have, with no network.",
+        "effects": [
+          "web.read"
+        ],
+        "errors": [
+          "invalid_input",
+          "forbidden",
+          "not_found",
+          "provider_rejected",
+          "rate_limited",
+          "upstream_unavailable",
+          "timeout"
+        ],
+        "id": "web/fetch-readable@1",
+        "input": {
+          "additionalProperties": false,
+          "properties": {
+            "baseUrl": {
+              "description": "With html: what relative links resolve against.",
+              "maxLength": 2048,
+              "type": "string"
+            },
+            "html": {
+              "description": "HTML to convert instead of fetching.",
+              "maxLength": 5000000,
+              "type": "string"
+            },
+            "maxBytes": {
+              "description": "Default 2000000.",
+              "maximum": 5000000,
+              "minimum": 1024,
+              "type": "integer"
+            },
+            "timeoutMs": {
+              "description": "For the whole fetch, redirects included. Default 10000.",
+              "maximum": 20000,
+              "minimum": 1000,
+              "type": "integer"
+            },
+            "url": {
+              "description": "An http or https URL.",
+              "maxLength": 2048,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "output": {
+          "additionalProperties": false,
+          "properties": {
+            "bytes": {
+              "description": "The bytes read.",
+              "type": "integer"
+            },
+            "contentType": {
+              "type": "string"
+            },
+            "markdown": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "truncated": {
+              "description": "The page was longer than maxBytes: the rest was not read.",
+              "type": "boolean"
+            },
+            "url": {
+              "description": "The URL after redirects.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "title",
+            "markdown",
+            "contentType",
+            "bytes",
+            "truncated"
+          ],
+          "type": "object"
+        },
+        "retryable": [
+          "rate_limited",
+          "upstream_unavailable",
+          "timeout"
+        ],
+        "reuse": {
+          "checked": [
+            "http/request@1",
+            "blokctl node search readable html markdown"
+          ],
+          "why": "http/request@1 answers the raw body; this node adds the SSRF guard at every redirect, a byte cap, and the HTML-to-Markdown extraction of the main content."
+        }
+      },
+      "dependencies": {},
+      "description": "Fetches a web page (http or https) and answers its title and main content (the article, else main, else body; scripts, navigation, footers and forms left out) as Markdown with absolute links. Refuses URLs whose host resolves to a loopback, private, link-local or cloud metadata address, at every redirect too (SSRF). At most maxBytes read (the rest cut, truncated true) and timeoutMs in all. Or give html (and baseUrl) to convert HTML you already have, with no network.",
+      "effects": [
+        "web.read"
+      ],
+      "errors": [
+        "invalid_input",
+        "forbidden",
+        "not_found",
+        "provider_rejected",
+        "rate_limited",
+        "upstream_unavailable",
+        "timeout"
+      ],
+      "files": [
+        "fetch-readable.contract.json",
+        "fetch-readable.test.json",
+        "fetch-readable.ts"
+      ],
+      "id": "web/fetch-readable@1",
+      "keywords": [
+        "article",
+        "fetch",
+        "fetch readable",
+        "html",
+        "markdown",
+        "page",
+        "readability",
+        "scrape",
+        "ssrf",
+        "url",
+        "web"
+      ],
+      "name": "web/fetch-readable",
+      "path": "nodes/web/fetch-readable",
       "version": "1.0.0"
     }
   ],

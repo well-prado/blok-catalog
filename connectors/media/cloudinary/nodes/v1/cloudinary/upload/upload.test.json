@@ -1,0 +1,9 @@
+{
+  "node": "cloudinary/upload@1",
+  "connections": { "cloudinary": { "cloudName": "demo-cloud", "apiKey": "123456789012345", "apiSecret": "fake-cloud-secret", "apiBase": "http://127.0.0.1:1" } },
+  "cases": [
+    { "name": "not base64 is refused before sending", "input": { "contentBase64": "%%% not base64 %%%" }, "expect": { "error": "invalid_input" } },
+    { "name": "bytes that are no known image, without mimeType, are refused", "input": { "contentBase64": "SGVsbG8sIHdvcmxkIQ==" }, "expect": { "error": "invalid_input" } },
+    { "name": "nothing listening at apiBase", "input": { "contentBase64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==", "publicId": "logo" }, "expect": { "error": "upstream_unavailable" } }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "azure-vision/ocr@1",
+  "description": "Reads the printed and handwritten text in an image with Azure AI Vision Image Analysis 4.0 (the synchronous read feature, POST {endpoint}/computervision/imageanalysis:analyze?features=read&api-version=2024-02-01): all the text, and each line with its bounding polygon and confidence. Give the image as contentBase64 (at most 5 MB) or as a public url. The key comes from the azureVision connection (endpoint, key; optional apiBase). A read: nothing is stored at Azure.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "contentBase64": { "type": "string", "minLength": 1, "maxLength": 7000000, "description": "JPEG, PNG, GIF, BMP, WEBP, ICO, TIFF or MPO bytes in base64 (a data: URI is taken too)." },
+      "url": { "type": "string", "minLength": 1, "maxLength": 2048, "description": "An http(s) URL Azure can download the image from." }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "text": { "type": "string", "description": "Every line, in reading order, joined by newlines." },
+      "lines": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "text": { "type": "string" },
+            "polygon": {
+              "type": "array",
+              "description": "The corners, clockwise from the top left, in pixels.",
+              "items": {
+                "type": "object",
+                "properties": { "x": { "type": "number" }, "y": { "type": "number" } },
+                "required": ["x", "y"],
+                "additionalProperties": false
+              }
+            },
+            "confidence": { "type": "number", "description": "The mean of its words' confidence, 0 to 1." }
+          },
+          "required": ["text", "polygon"],
+          "additionalProperties": false
+        }
+      },
+      "width": { "type": "integer" },
+      "height": { "type": "integer" },
+      "modelVersion": { "type": "string" }
+    },
+    "required": ["text", "lines"],
+    "additionalProperties": false
+  },
+  "errors": ["invalid_input", "unauthorized", "forbidden", "not_found", "quota_exceeded", "rate_limited", "upstream_unavailable", "timeout"],
+  "retryable": ["rate_limited", "upstream_unavailable", "timeout"],
+  "effects": ["azure-vision.read"],
+  "connections": { "azureVision": { "provider": "azure-vision" } }
+}

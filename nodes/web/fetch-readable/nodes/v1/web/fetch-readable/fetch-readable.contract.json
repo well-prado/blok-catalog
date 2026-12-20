@@ -1,0 +1,96 @@
+{
+  "id": "web/fetch-readable@1",
+  "description": "Fetches a web page (http or https) and answers its title and main content (the article, else main, else body; scripts, navigation, footers and forms left out) as Markdown with absolute links. Refuses URLs whose host resolves to a loopback, private, link-local or cloud metadata address, at every redirect too (SSRF). At most maxBytes read (the rest cut, truncated true) and timeoutMs in all. Or give html (and baseUrl) to convert HTML you already have, with no network.",
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "url": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048,
+        "description": "An http or https URL."
+      },
+      "html": {
+        "type": "string",
+        "maxLength": 5000000,
+        "description": "HTML to convert instead of fetching."
+      },
+      "baseUrl": {
+        "type": "string",
+        "maxLength": 2048,
+        "description": "With html: what relative links resolve against."
+      },
+      "maxBytes": {
+        "type": "integer",
+        "minimum": 1024,
+        "maximum": 5000000,
+        "description": "Default 2000000."
+      },
+      "timeoutMs": {
+        "type": "integer",
+        "minimum": 1000,
+        "maximum": 20000,
+        "description": "For the whole fetch, redirects included. Default 10000."
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "title",
+      "markdown",
+      "contentType",
+      "bytes",
+      "truncated"
+    ],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "The URL after redirects."
+      },
+      "title": {
+        "type": "string"
+      },
+      "markdown": {
+        "type": "string"
+      },
+      "contentType": {
+        "type": "string"
+      },
+      "bytes": {
+        "type": "integer",
+        "description": "The bytes read."
+      },
+      "truncated": {
+        "type": "boolean",
+        "description": "The page was longer than maxBytes: the rest was not read."
+      }
+    }
+  },
+  "errors": [
+    "invalid_input",
+    "forbidden",
+    "not_found",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "web.read"
+  ],
+  "reuse": {
+    "checked": [
+      "http/request@1",
+      "blokctl node search readable html markdown"
+    ],
+    "why": "http/request@1 answers the raw body; this node adds the SSRF guard at every redirect, a byte cap, and the HTML-to-Markdown extraction of the main content."
+  }
+}

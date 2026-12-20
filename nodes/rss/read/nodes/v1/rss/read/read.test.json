@@ -1,0 +1,148 @@
+{
+  "node": "rss/read@1",
+  "cases": [
+    {
+      "name": "RSS 2.0: CDATA, escaped HTML, relative links, guid, dates; no DTD entity expanded; limit",
+      "input": {
+        "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><!DOCTYPE rss [<!ENTITY xxe SYSTEM \"file:///etc/passwd\">]><rss version=\"2.0\" xmlns:content=\"http://purl.org/rss/1.0/modules/content/\"><channel><title>Blok &amp; Friends</title><link>https://blog.example.com/</link><item><title><![CDATA[Hello <b>world</b>]]></title><link>/posts/1</link><guid isPermaLink=\"false\">post-1</guid><pubDate>Sat, 19 Dec 2026 10:00:00 GMT</pubDate><description>&lt;p&gt;First &amp;amp; best post. 5 &lt; 6&lt;/p&gt;</description></item><item><title>Second &xxe;</title><guid>https://blog.example.com/posts/2</guid><pubDate>not a date</pubDate><content:encoded><![CDATA[<p>Body <script>x()</script>two</p>]]></content:encoded></item><item><title>Third</title></item></channel></rss>",
+        "baseUrl": "https://blog.example.com/feed",
+        "limit": 2
+      },
+      "expect": {
+        "output": {
+          "format": "rss",
+          "title": "Blok & Friends",
+          "link": "https://blog.example.com/",
+          "truncated": true,
+          "items": [
+            {
+              "title": "Hello world",
+              "link": "https://blog.example.com/posts/1",
+              "published": "2026-12-19T10:00:00.000Z",
+              "summary": "First & best post. 5 < 6",
+              "id": "post-1"
+            },
+            {
+              "title": "Second &xxe;",
+              "link": "https://blog.example.com/posts/2",
+              "summary": "Body two",
+              "id": "https://blog.example.com/posts/2"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Atom: the alternate link, published over updated, xhtml content",
+      "input": {
+        "xml": "<?xml version=\"1.0\"?><feed xmlns=\"http://www.w3.org/2005/Atom\"><title type=\"html\">Atom &lt;i&gt;Feed&lt;/i&gt;</title><link rel=\"self\" href=\"https://a.example/feed.xml\"/><link href=\"https://a.example/\"/><entry><title>E1</title><id>urn:uuid:1</id><link rel=\"alternate\" type=\"text/html\" href=\"https://a.example/e1\"/><link rel=\"edit\" href=\"/edit/1\"/><updated>2026-12-18T08:00:00Z</updated><published>2026-12-17T08:00:00-03:00</published><summary>Short</summary></entry><entry><title>E2</title><id>urn:uuid:2</id><link href=\"e2\"/><updated>2026-12-19T08:00:00Z</updated><content type=\"xhtml\"><div xmlns=\"http://www.w3.org/1999/xhtml\"><p>Rich <b>content</b></p></div></content></entry></feed>",
+        "baseUrl": "https://a.example/feed.xml"
+      },
+      "expect": {
+        "output": {
+          "format": "atom",
+          "title": "Atom Feed",
+          "link": "https://a.example/",
+          "truncated": false,
+          "items": [
+            {
+              "title": "E1",
+              "link": "https://a.example/e1",
+              "published": "2026-12-17T11:00:00.000Z",
+              "summary": "Short",
+              "id": "urn:uuid:1"
+            },
+            {
+              "title": "E2",
+              "link": "https://a.example/e2",
+              "published": "2026-12-19T08:00:00.000Z",
+              "summary": "Rich content",
+              "id": "urn:uuid:2"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "RSS 1.0 (RDF) with dc:date",
+      "input": {
+        "xml": "<?xml version=\"1.0\"?><rdf:RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\" xmlns=\"http://purl.org/rss/1.0/\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\"><channel rdf:about=\"https://r.example/\"><title>RDF feed</title><link>https://r.example/</link></channel><item rdf:about=\"https://r.example/1\"><title>One</title><link>https://r.example/1</link><dc:date>2026-12-01T00:00:00Z</dc:date><description>Desc</description></item></rdf:RDF>"
+      },
+      "expect": {
+        "output": {
+          "format": "rdf",
+          "title": "RDF feed",
+          "items": [
+            {
+              "title": "One",
+              "link": "https://r.example/1",
+              "published": "2026-12-01T00:00:00.000Z",
+              "summary": "Desc"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a long summary is cut at a word with an ellipsis",
+      "input": {
+        "xml": "<rss version=\"2.0\"><channel><title>L</title><item><title>Long</title><description>word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word </description></item></channel></rss>"
+      },
+      "expect": {
+        "output": {
+          "items": [
+            {
+              "title": "Long",
+              "summary": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word…"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "HTML is not a feed",
+      "input": {
+        "xml": "<html><body>no feed</body></html>"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "a loopback address is refused (SSRF)",
+      "input": {
+        "url": "http://127.0.0.1/feed.xml"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "the cloud metadata address is refused",
+      "input": {
+        "url": "http://169.254.169.254/latest/meta-data/"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "a private address behind localhost is refused",
+      "input": {
+        "url": "http://localhost:9000/rss"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "a scheme other than http and https is refused",
+      "input": {
+        "url": "ftp://example.com/feed.xml"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}
