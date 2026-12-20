@@ -1,0 +1,31 @@
+{
+  "connections": {},
+  "dependencies": {
+    "unpdf": "3.1.0"
+  },
+  "description": "Extracts the text of a PDF page by page (pdf.js through unpdf, no DOM or worker): pages picks the 1-based pages to read, maxPages caps how many; all pages when absent. Answers pageCount (of the whole document), pages [{page, text}], text (the pages joined by a blank line) and chars. A scanned page with no text layer answers empty text (no OCR). A document that is not a readable PDF answers invalid_pdf, a password-protected one encrypted_pdf.",
+  "effects": [],
+  "errors": [
+    "invalid_input",
+    "invalid_pdf",
+    "encrypted_pdf",
+    "too_large"
+  ],
+  "files": [
+    "extract-text.contract.json",
+    "extract-text.test.json",
+    "extract-text.ts"
+  ],
+  "id": "pdf/extract-text@1",
+  "keywords": [
+    "document",
+    "extract",
+    "pages",
+    "parse",
+    "pdf",
+    "read",
+    "text"
+  ],
+  "name": "pdf/extract-text",
+  "version": "1.0.0"
+}

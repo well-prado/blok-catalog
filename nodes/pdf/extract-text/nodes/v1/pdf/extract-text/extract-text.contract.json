@@ -1,0 +1,35 @@
+{
+  "id": "pdf/extract-text@1",
+  "description": "Extracts the text of a PDF page by page (pdf.js through unpdf, no DOM or worker): pages picks the 1-based pages to read, maxPages caps how many; all pages when absent. Answers pageCount (of the whole document), pages [{page, text}], text (the pages joined by a blank line) and chars. A scanned page with no text layer answers empty text (no OCR). A document that is not a readable PDF answers invalid_pdf, a password-protected one encrypted_pdf.",
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["contentBase64"],
+    "properties": {
+      "contentBase64": { "type": "string", "minLength": 1, "maxLength": 6990508, "description": "A PDF." },
+      "pages": { "type": "array", "minItems": 1, "maxItems": 10000, "items": { "type": "integer", "minimum": 1 } },
+      "maxPages": { "type": "integer", "minimum": 1, "description": "Read at most this many of the pages asked for." }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["pageCount", "pages", "text", "chars"],
+    "properties": {
+      "pageCount": { "type": "integer", "minimum": 1 },
+      "pages": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["page", "text"],
+          "properties": { "page": { "type": "integer", "minimum": 1 }, "text": { "type": "string" } }
+        }
+      },
+      "text": { "type": "string", "maxLength": 5000000 },
+      "chars": { "type": "integer", "description": "Characters of text in the pages read." }
+    }
+  },
+  "errors": ["invalid_input", "invalid_pdf", "encrypted_pdf", "too_large"],
+  "effects": []
+}

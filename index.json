@@ -6214,6 +6214,267 @@
       "version": "0.1.0"
     },
     {
+      "category": "documents",
+      "connections": {
+        "gotenberg": {
+          "fields": {
+            "password": "Optional. Basic-auth password (secret).",
+            "url": "The Gotenberg service's base URL, e.g. http://gotenberg:3000 (self-hosted; it plays the part of apiBase).",
+            "username": "Optional. Basic-auth user, when Gotenberg runs with --api-enable-basic-auth."
+          },
+          "provider": "gotenberg"
+        }
+      },
+      "dependencies": {},
+      "description": "HTML to PDF with a self-hosted Gotenberg (Chromium): invoices, reports and contracts designed in HTML and CSS.",
+      "keywords": [
+        "gotenberg",
+        "pdf",
+        "html",
+        "chromium",
+        "document",
+        "render",
+        "convert",
+        "invoice",
+        "report"
+      ],
+      "name": "gotenberg",
+      "nodes": [
+        {
+          "connections": {
+            "gotenberg": {
+              "provider": "gotenberg"
+            }
+          },
+          "description": "Renders an HTML page to PDF with a self-hosted Gotenberg (Chromium): POST /forms/chromium/convert/html with html as index.html, optional headerHtml/footerHtml and assets (images, CSS, fonts the page links to by file name). Paper as a preset (A4, Letter, ...) or paperWidth/paperHeight, margins (a number is inches, or a string with in, mm, cm, pt or px), landscape, printBackground, scale, pageRanges, waitDelay. The url and an optional basic-auth username/password come from the gotenberg connection. Answers the PDF as contentBase64 with its size in bytes and pageCount. The conversion changes nothing outside its answer, so a timeout is retried.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout",
+            "gotenberg_too_large"
+          ],
+          "id": "gotenberg/html-to-pdf@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "assets": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "contentBase64": {
+                      "maxLength": 6990508,
+                      "type": "string"
+                    },
+                    "contentType": {
+                      "type": "string"
+                    },
+                    "filename": {
+                      "description": "The name the page links to (<img src=\"logo.png\">), no path.",
+                      "maxLength": 200,
+                      "minLength": 1,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "filename",
+                    "contentBase64"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              "emulatedMediaType": {
+                "enum": [
+                  "print",
+                  "screen"
+                ],
+                "type": "string"
+              },
+              "footerHtml": {
+                "description": "A full HTML document repeated at the bottom of every page.",
+                "maxLength": 1048576,
+                "type": "string"
+              },
+              "headerHtml": {
+                "description": "A full HTML document repeated at the top of every page (Chromium's header template: pageNumber and totalPages classes).",
+                "maxLength": 1048576,
+                "type": "string"
+              },
+              "html": {
+                "description": "The page, sent as index.html.",
+                "maxLength": 5242880,
+                "minLength": 1,
+                "type": "string"
+              },
+              "landscape": {
+                "type": "boolean"
+              },
+              "marginBottom": {
+                "oneOf": [
+                  {
+                    "description": "Inches.",
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  {
+                    "description": "A length with its unit: 210mm, 1cm, 0.5in.",
+                    "pattern": "^\\d+(\\.\\d+)?(in|mm|cm|pt|px)?$",
+                    "type": "string"
+                  }
+                ]
+              },
+              "marginLeft": {
+                "oneOf": [
+                  {
+                    "description": "Inches.",
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  {
+                    "description": "A length with its unit: 210mm, 1cm, 0.5in.",
+                    "pattern": "^\\d+(\\.\\d+)?(in|mm|cm|pt|px)?$",
+                    "type": "string"
+                  }
+                ]
+              },
+              "marginRight": {
+                "oneOf": [
+                  {
+                    "description": "Inches.",
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  {
+                    "description": "A length with its unit: 210mm, 1cm, 0.5in.",
+                    "pattern": "^\\d+(\\.\\d+)?(in|mm|cm|pt|px)?$",
+                    "type": "string"
+                  }
+                ]
+              },
+              "marginTop": {
+                "oneOf": [
+                  {
+                    "description": "Inches.",
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  {
+                    "description": "A length with its unit: 210mm, 1cm, 0.5in.",
+                    "pattern": "^\\d+(\\.\\d+)?(in|mm|cm|pt|px)?$",
+                    "type": "string"
+                  }
+                ]
+              },
+              "pageRanges": {
+                "description": "Pages to keep, e.g. 1-5, 8.",
+                "pattern": "^\\s*\\d+(\\s*-\\s*\\d+)?(\\s*,\\s*\\d+(\\s*-\\s*\\d+)?)*\\s*$",
+                "type": "string"
+              },
+              "paper": {
+                "description": "A paper size; paperWidth/paperHeight win when given. Gotenberg's default is Letter.",
+                "enum": [
+                  "A3",
+                  "A4",
+                  "A5",
+                  "Letter",
+                  "Legal",
+                  "Tabloid"
+                ],
+                "type": "string"
+              },
+              "paperHeight": {
+                "oneOf": [
+                  {
+                    "description": "Inches.",
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  {
+                    "description": "A length with its unit: 210mm, 1cm, 0.5in.",
+                    "pattern": "^\\d+(\\.\\d+)?(in|mm|cm|pt|px)?$",
+                    "type": "string"
+                  }
+                ]
+              },
+              "paperWidth": {
+                "oneOf": [
+                  {
+                    "description": "Inches.",
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  {
+                    "description": "A length with its unit: 210mm, 1cm, 0.5in.",
+                    "pattern": "^\\d+(\\.\\d+)?(in|mm|cm|pt|px)?$",
+                    "type": "string"
+                  }
+                ]
+              },
+              "preferCssPageSize": {
+                "description": "The page's CSS @page size wins over paper.",
+                "type": "boolean"
+              },
+              "printBackground": {
+                "description": "Print background colors and images (off by default, as in Chrome's print).",
+                "type": "boolean"
+              },
+              "scale": {
+                "maximum": 2,
+                "minimum": 0.1,
+                "type": "number"
+              },
+              "waitDelay": {
+                "description": "Wait before printing, for scripts that draw the page: 500ms, 2s.",
+                "pattern": "^\\d+(\\.\\d+)?(ms|s)$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "html"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "contentBase64": {
+                "description": "The PDF.",
+                "maxLength": 6990508,
+                "type": "string"
+              },
+              "pageCount": {
+                "description": "When the PDF's page tree can be read (always, for Chromium's PDFs).",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "size": {
+                "description": "The PDF's size in bytes.",
+                "type": "integer"
+              },
+              "trace": {
+                "description": "Gotenberg-Trace: the id Gotenberg logged the conversion under.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "contentBase64",
+              "size"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/documents/gotenberg",
+      "version": "0.1.0"
+    },
+    {
       "category": "payments",
       "connections": {
         "asaas": {
@@ -9833,6 +10094,614 @@
     }
   ],
   "nodes": [
+    {
+      "connections": {},
+      "contract": {
+        "description": "Builds a simple PDF from blocks laid out top to bottom: title, paragraph (wrapped, left/center/right), table (rows of text, optional bold header), image (PNG or JPEG in base64, scaled to fit) and pageBreak; a block that does not fit goes to a new page. Standard Helvetica fonts (a character they cannot draw becomes ?). Answers the PDF as contentBase64 with its pageCount and size in bytes.",
+        "effects": [],
+        "errors": [
+          "invalid_input",
+          "too_large"
+        ],
+        "id": "pdf/create@1",
+        "input": {
+          "additionalProperties": false,
+          "properties": {
+            "author": {
+              "description": "The document's Author metadata.",
+              "maxLength": 1000,
+              "type": "string"
+            },
+            "blocks": {
+              "items": {
+                "oneOf": [
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "size": {
+                        "maximum": 96,
+                        "minimum": 4,
+                        "type": "number"
+                      },
+                      "text": {
+                        "maxLength": 1000,
+                        "type": "string"
+                      },
+                      "type": {
+                        "const": "title"
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "text"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "align": {
+                        "enum": [
+                          "left",
+                          "center",
+                          "right"
+                        ],
+                        "type": "string"
+                      },
+                      "bold": {
+                        "type": "boolean"
+                      },
+                      "size": {
+                        "maximum": 96,
+                        "minimum": 4,
+                        "type": "number"
+                      },
+                      "text": {
+                        "maxLength": 100000,
+                        "type": "string"
+                      },
+                      "type": {
+                        "const": "paragraph"
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "text"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "header": {
+                        "description": "The first row is a bold header.",
+                        "type": "boolean"
+                      },
+                      "rows": {
+                        "items": {
+                          "items": {
+                            "maxLength": 2000,
+                            "type": "string"
+                          },
+                          "maxItems": 50,
+                          "type": "array"
+                        },
+                        "maxItems": 10000,
+                        "minItems": 1,
+                        "type": "array"
+                      },
+                      "size": {
+                        "maximum": 48,
+                        "minimum": 4,
+                        "type": "number"
+                      },
+                      "type": {
+                        "const": "table"
+                      },
+                      "widths": {
+                        "description": "Relative column widths, one per column; equal columns when absent or of another length.",
+                        "items": {
+                          "exclusiveMinimum": 0,
+                          "type": "number"
+                        },
+                        "type": "array"
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "rows"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "align": {
+                        "enum": [
+                          "left",
+                          "center",
+                          "right"
+                        ],
+                        "type": "string"
+                      },
+                      "contentBase64": {
+                        "description": "A PNG or a JPEG.",
+                        "maxLength": 6990508,
+                        "minLength": 4,
+                        "type": "string"
+                      },
+                      "type": {
+                        "const": "image"
+                      },
+                      "width": {
+                        "description": "Width in points (1/72 inch); the image's own size, at most the text width, when absent.",
+                        "exclusiveMinimum": 0,
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "contentBase64"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "type": {
+                        "const": "pageBreak"
+                      }
+                    },
+                    "required": [
+                      "type"
+                    ],
+                    "type": "object"
+                  }
+                ]
+              },
+              "maxItems": 5000,
+              "minItems": 1,
+              "type": "array"
+            },
+            "fontSize": {
+              "description": "Paragraph size in points; default 11 (titles twice it).",
+              "maximum": 48,
+              "minimum": 4,
+              "type": "number"
+            },
+            "landscape": {
+              "type": "boolean"
+            },
+            "margin": {
+              "description": "Points on every side; default 50.",
+              "maximum": 300,
+              "minimum": 0,
+              "type": "number"
+            },
+            "pageSize": {
+              "description": "Default A4.",
+              "enum": [
+                "A4",
+                "Letter",
+                "Legal"
+              ],
+              "type": "string"
+            },
+            "title": {
+              "description": "The document's Title metadata.",
+              "maxLength": 1000,
+              "type": "string"
+            }
+          },
+          "required": [
+            "blocks"
+          ],
+          "type": "object"
+        },
+        "output": {
+          "additionalProperties": false,
+          "properties": {
+            "contentBase64": {
+              "description": "The PDF.",
+              "maxLength": 6990508,
+              "type": "string"
+            },
+            "pageCount": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "size": {
+              "description": "The PDF's size in bytes.",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "contentBase64",
+            "pageCount",
+            "size"
+          ],
+          "type": "object"
+        }
+      },
+      "dependencies": {
+        "pdf-lib": "1.17.1"
+      },
+      "description": "Builds a simple PDF from blocks laid out top to bottom: title, paragraph (wrapped, left/center/right), table (rows of text, optional bold header), image (PNG or JPEG in base64, scaled to fit) and pageBreak; a block that does not fit goes to a new page. Standard Helvetica fonts (a character they cannot draw becomes ?). Answers the PDF as contentBase64 with its pageCount and size in bytes.",
+      "effects": [],
+      "errors": [
+        "invalid_input",
+        "too_large"
+      ],
+      "files": [
+        "create.contract.json",
+        "create.test.json",
+        "create.test.ts",
+        "create.ts"
+      ],
+      "id": "pdf/create@1",
+      "keywords": [
+        "create",
+        "document",
+        "generate",
+        "image",
+        "invoice",
+        "pdf",
+        "report",
+        "table"
+      ],
+      "name": "pdf/create",
+      "path": "nodes/pdf/create",
+      "version": "1.0.0"
+    },
+    {
+      "connections": {},
+      "contract": {
+        "description": "Extracts the text of a PDF page by page (pdf.js through unpdf, no DOM or worker): pages picks the 1-based pages to read, maxPages caps how many; all pages when absent. Answers pageCount (of the whole document), pages [{page, text}], text (the pages joined by a blank line) and chars. A scanned page with no text layer answers empty text (no OCR). A document that is not a readable PDF answers invalid_pdf, a password-protected one encrypted_pdf.",
+        "effects": [],
+        "errors": [
+          "invalid_input",
+          "invalid_pdf",
+          "encrypted_pdf",
+          "too_large"
+        ],
+        "id": "pdf/extract-text@1",
+        "input": {
+          "additionalProperties": false,
+          "properties": {
+            "contentBase64": {
+              "description": "A PDF.",
+              "maxLength": 6990508,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxPages": {
+              "description": "Read at most this many of the pages asked for.",
+              "minimum": 1,
+              "type": "integer"
+            },
+            "pages": {
+              "items": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "maxItems": 10000,
+              "minItems": 1,
+              "type": "array"
+            }
+          },
+          "required": [
+            "contentBase64"
+          ],
+          "type": "object"
+        },
+        "output": {
+          "additionalProperties": false,
+          "properties": {
+            "chars": {
+              "description": "Characters of text in the pages read.",
+              "type": "integer"
+            },
+            "pageCount": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "pages": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "page": {
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "page",
+                  "text"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "text": {
+              "maxLength": 5000000,
+              "type": "string"
+            }
+          },
+          "required": [
+            "pageCount",
+            "pages",
+            "text",
+            "chars"
+          ],
+          "type": "object"
+        }
+      },
+      "dependencies": {
+        "unpdf": "3.1.0"
+      },
+      "description": "Extracts the text of a PDF page by page (pdf.js through unpdf, no DOM or worker): pages picks the 1-based pages to read, maxPages caps how many; all pages when absent. Answers pageCount (of the whole document), pages [{page, text}], text (the pages joined by a blank line) and chars. A scanned page with no text layer answers empty text (no OCR). A document that is not a readable PDF answers invalid_pdf, a password-protected one encrypted_pdf.",
+      "effects": [],
+      "errors": [
+        "invalid_input",
+        "invalid_pdf",
+        "encrypted_pdf",
+        "too_large"
+      ],
+      "files": [
+        "extract-text.contract.json",
+        "extract-text.test.json",
+        "extract-text.ts"
+      ],
+      "id": "pdf/extract-text@1",
+      "keywords": [
+        "document",
+        "extract",
+        "pages",
+        "parse",
+        "pdf",
+        "read",
+        "text"
+      ],
+      "name": "pdf/extract-text",
+      "path": "nodes/pdf/extract-text",
+      "version": "1.0.0"
+    },
+    {
+      "connections": {},
+      "contract": {
+        "description": "Fills a PDF's AcroForm fields by name: a text field takes a string, a checkbox true or false, a radio group or dropdown one of its options, a multi-select list an array of options. flatten turns the filled fields into page content nobody can edit. A field the PDF does not have, an option it does not offer or text over a field's max length answers invalid_input (naming the fields or options it has). Answers the filled PDF as contentBase64 with its pageCount, size in bytes and the names filled.",
+        "effects": [],
+        "errors": [
+          "invalid_input",
+          "invalid_pdf",
+          "encrypted_pdf",
+          "too_large"
+        ],
+        "id": "pdf/fill-form@1",
+        "input": {
+          "additionalProperties": false,
+          "properties": {
+            "contentBase64": {
+              "description": "A PDF with an AcroForm.",
+              "maxLength": 6990508,
+              "minLength": 1,
+              "type": "string"
+            },
+            "fields": {
+              "additionalProperties": {
+                "oneOf": [
+                  {
+                    "maxLength": 100000,
+                    "type": "string"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 1000,
+                    "type": "array"
+                  }
+                ]
+              },
+              "description": "Field name (as the PDF names it, e.g. client.name) to value.",
+              "maxProperties": 2000,
+              "type": "object"
+            },
+            "flatten": {
+              "description": "Make the form part of the page: the values can no longer be edited.",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "contentBase64",
+            "fields"
+          ],
+          "type": "object"
+        },
+        "output": {
+          "additionalProperties": false,
+          "properties": {
+            "contentBase64": {
+              "description": "The filled PDF.",
+              "maxLength": 6990508,
+              "type": "string"
+            },
+            "filled": {
+              "description": "The field names filled, in input order.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "pageCount": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "size": {
+              "description": "The PDF's size in bytes.",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "contentBase64",
+            "pageCount",
+            "size",
+            "filled"
+          ],
+          "type": "object"
+        }
+      },
+      "dependencies": {
+        "pdf-lib": "1.17.1"
+      },
+      "description": "Fills a PDF's AcroForm fields by name: a text field takes a string, a checkbox true or false, a radio group or dropdown one of its options, a multi-select list an array of options. flatten turns the filled fields into page content nobody can edit. A field the PDF does not have, an option it does not offer or text over a field's max length answers invalid_input (naming the fields or options it has). Answers the filled PDF as contentBase64 with its pageCount, size in bytes and the names filled.",
+      "effects": [],
+      "errors": [
+        "invalid_input",
+        "invalid_pdf",
+        "encrypted_pdf",
+        "too_large"
+      ],
+      "files": [
+        "fill-form.contract.json",
+        "fill-form.test.json",
+        "fill-form.test.ts",
+        "fill-form.ts"
+      ],
+      "id": "pdf/fill-form@1",
+      "keywords": [
+        "acroform",
+        "document",
+        "fields",
+        "fill",
+        "flatten",
+        "form",
+        "pdf"
+      ],
+      "name": "pdf/fill-form",
+      "path": "nodes/pdf/fill-form",
+      "version": "1.0.0"
+    },
+    {
+      "connections": {},
+      "contract": {
+        "description": "Joins PDFs (contentBase64 each), in the order given, into one PDF; pages picks and orders the pages taken from a document (1-based, repeats allowed), all of them when absent. Answers the merged PDF as contentBase64 with its pageCount and size in bytes. A document that is not a readable PDF answers invalid_pdf, a password-protected one encrypted_pdf.",
+        "effects": [],
+        "errors": [
+          "invalid_input",
+          "invalid_pdf",
+          "encrypted_pdf",
+          "too_large"
+        ],
+        "id": "pdf/merge@1",
+        "input": {
+          "additionalProperties": false,
+          "properties": {
+            "documents": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "contentBase64": {
+                    "description": "A PDF.",
+                    "maxLength": 6990508,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "pages": {
+                    "items": {
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    "maxItems": 10000,
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "contentBase64"
+                ],
+                "type": "object"
+              },
+              "maxItems": 20,
+              "minItems": 1,
+              "type": "array"
+            },
+            "title": {
+              "description": "The merged document's Title metadata.",
+              "maxLength": 1000,
+              "type": "string"
+            }
+          },
+          "required": [
+            "documents"
+          ],
+          "type": "object"
+        },
+        "output": {
+          "additionalProperties": false,
+          "properties": {
+            "contentBase64": {
+              "description": "The merged PDF.",
+              "maxLength": 6990508,
+              "type": "string"
+            },
+            "pageCount": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "size": {
+              "description": "The PDF's size in bytes.",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "contentBase64",
+            "pageCount",
+            "size"
+          ],
+          "type": "object"
+        }
+      },
+      "dependencies": {
+        "pdf-lib": "1.17.1"
+      },
+      "description": "Joins PDFs (contentBase64 each), in the order given, into one PDF; pages picks and orders the pages taken from a document (1-based, repeats allowed), all of them when absent. Answers the merged PDF as contentBase64 with its pageCount and size in bytes. A document that is not a readable PDF answers invalid_pdf, a password-protected one encrypted_pdf.",
+      "effects": [],
+      "errors": [
+        "invalid_input",
+        "invalid_pdf",
+        "encrypted_pdf",
+        "too_large"
+      ],
+      "files": [
+        "merge.contract.json",
+        "merge.test.json",
+        "merge.test.ts",
+        "merge.ts"
+      ],
+      "id": "pdf/merge@1",
+      "keywords": [
+        "combine",
+        "concatenate",
+        "document",
+        "join",
+        "merge",
+        "pages",
+        "pdf"
+      ],
+      "name": "pdf/merge",
+      "path": "nodes/pdf/merge",
+      "version": "1.0.0"
+    },
     {
       "connections": {},
       "contract": {

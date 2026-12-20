@@ -1,0 +1,32 @@
+{
+  "connections": {},
+  "dependencies": {
+    "pdf-lib": "1.17.1"
+  },
+  "description": "Fills a PDF's AcroForm fields by name: a text field takes a string, a checkbox true or false, a radio group or dropdown one of its options, a multi-select list an array of options. flatten turns the filled fields into page content nobody can edit. A field the PDF does not have, an option it does not offer or text over a field's max length answers invalid_input (naming the fields or options it has). Answers the filled PDF as contentBase64 with its pageCount, size in bytes and the names filled.",
+  "effects": [],
+  "errors": [
+    "invalid_input",
+    "invalid_pdf",
+    "encrypted_pdf",
+    "too_large"
+  ],
+  "files": [
+    "fill-form.contract.json",
+    "fill-form.test.json",
+    "fill-form.test.ts",
+    "fill-form.ts"
+  ],
+  "id": "pdf/fill-form@1",
+  "keywords": [
+    "acroform",
+    "document",
+    "fields",
+    "fill",
+    "flatten",
+    "form",
+    "pdf"
+  ],
+  "name": "pdf/fill-form",
+  "version": "1.0.0"
+}
