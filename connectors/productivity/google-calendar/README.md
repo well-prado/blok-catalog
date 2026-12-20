@@ -79,3 +79,38 @@ Each node also carries `<name>.test.json` (the cases `blokctl test` runs in an a
 bun test             # from this folder, against the fake
 bun run fake         # the fake alone: prints its URL and token, to bind as apiBase and accessToken
 ```
+
+## Example steps
+
+One step per node, as the `examples/` workflows use them:
+
+```json
+[
+  {
+    "name": "book",
+    "node": "google-calendar/create-event@1",
+    "inputs": {
+      "calendarId": "${request.body.calendarId}",
+      "summary": "${request.body.summary}",
+      "start": {
+        "dateTime": "${request.body.start}"
+      },
+      "end": {
+        "dateTime": "${request.body.end}"
+      },
+      "attendees": "${request.body.attendees}",
+      "meet": true,
+      "sendUpdates": "all"
+    },
+    "connect": {
+      "calendar": "google"
+    }
+  }
+]
+```
+
+## Changelog
+
+### 0.1.0 - 2026-12-20
+
+- First release: `google-calendar/create-event@1` (idempotent by an event id from the step key, optional Google Meet) and `google-calendar/freebusy@1`.

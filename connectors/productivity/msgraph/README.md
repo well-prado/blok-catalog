@@ -89,3 +89,59 @@ Each node also carries `<name>.test.json` (the cases `blokctl test` runs in an a
 bun test             # from this folder, against the fake
 bun run fake         # the fake alone: prints its URL and the tenant, client id and secret to bind
 ```
+
+## Example steps
+
+One step per node, as the `examples/` workflows use them:
+
+```json
+[
+  {
+    "name": "book",
+    "node": "msgraph/create-event@1",
+    "inputs": {
+      "user": "${request.body.organizer}",
+      "subject": "${request.body.subject}",
+      "start": {
+        "dateTime": "${request.body.start}",
+        "timeZone": "America/Sao_Paulo"
+      },
+      "end": {
+        "dateTime": "${request.body.end}",
+        "timeZone": "America/Sao_Paulo"
+      },
+      "attendees": [
+        {
+          "email": "${request.body.guest}"
+        }
+      ],
+      "onlineMeeting": true,
+      "timeZone": "America/Sao_Paulo"
+    },
+    "connect": {
+      "msgraph": "microsoft"
+    }
+  },
+  {
+    "name": "note",
+    "node": "msgraph/send-mail@1",
+    "inputs": {
+      "from": "${request.body.organizer}",
+      "to": [
+        "${request.body.guest}"
+      ],
+      "subject": "${request.body.subject}",
+      "text": "${book.onlineMeetingUrl}"
+    },
+    "connect": {
+      "msgraph": "microsoft"
+    }
+  }
+]
+```
+
+## Changelog
+
+### 0.1.0 - 2026-12-20
+
+- First release: `msgraph/create-event@1` (Outlook event, optional Teams meeting, idempotent by transactionId) and `msgraph/send-mail@1` (implements `email/send@1`), with a delegated token or client credentials.

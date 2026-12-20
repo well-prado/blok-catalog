@@ -50,3 +50,45 @@ missing name or comment 400, and a second object with the same external id 409 w
 bun test             # from this folder, against the fake
 bun run fake         # the fake alone: prints its URL, key, project and a seeded issue
 ```
+
+## Example steps
+
+One step per node, as the `examples/` workflows use them:
+
+```json
+[
+  {
+    "name": "issue",
+    "node": "plane/create-issue@1",
+    "inputs": {
+      "workspaceSlug": "${env.BLOK_PUBLIC_PLANE_WORKSPACE}",
+      "projectId": "${env.BLOK_PUBLIC_PLANE_PROJECT_ID}",
+      "name": "${request.body.title}",
+      "description": "${request.body.description}",
+      "priority": "medium"
+    },
+    "connect": {
+      "plane": "plane"
+    }
+  },
+  {
+    "name": "note",
+    "node": "plane/comment@1",
+    "inputs": {
+      "workspaceSlug": "${env.BLOK_PUBLIC_PLANE_WORKSPACE}",
+      "projectId": "${env.BLOK_PUBLIC_PLANE_PROJECT_ID}",
+      "issueId": "${issue.id}",
+      "text": "Sent from the app by ${auth.subject}."
+    },
+    "connect": {
+      "plane": "plane"
+    }
+  }
+]
+```
+
+## Changelog
+
+### 0.1.0 - 2026-12-20
+
+- `plane/create-issue@1` and `plane/comment@1`: create a work item and comment on it through the Plane API v1, with ctx.stepKey as external_id so a retry finds the first one.

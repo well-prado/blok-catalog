@@ -87,3 +87,34 @@ Each node also carries `<name>.test.json` (the cases `blokctl test` runs in an a
 bun test             # from this folder, against the fake
 bun run fake         # the fake alone: prints its URL, token and account id
 ```
+
+## Example steps
+
+One step per node, as the `examples/` workflows use them:
+
+```json
+[
+  {
+    "name": "send",
+    "node": "docusign/send@1",
+    "inputs": {
+      "document": {
+        "filename": "${request.body.filename}",
+        "contentBase64": "${request.body.contentBase64}"
+      },
+      "signers": "${request.body.signers}",
+      "name": "${request.body.name}",
+      "message": "${request.body.message}"
+    },
+    "connect": {
+      "docusign": "docusign"
+    }
+  }
+]
+```
+
+## Changelog
+
+### 0.1.0 - 2026-12-20
+
+- First release: `docusign/send@1` (one call, implements `esign/send@1`; a restarted step finds its envelope by a hidden custom field) and `docusign/status@1` (implements `esign/status@1`).

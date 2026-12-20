@@ -45,3 +45,28 @@ holds the cases `blokctl test` runs without the network.
 bun test             # from this folder, against the fake
 bun run fake         # the fake alone: prints its URL and token
 ```
+
+## Example steps
+
+One step per node, as the `examples/` workflows use them:
+
+```json
+[
+  {
+    "name": "where",
+    "node": "ipinfo/lookup@1",
+    "inputs": {
+      "ip": "${request.ip}"
+    },
+    "connect": {
+      "ipinfo": "ipinfo"
+    }
+  }
+]
+```
+
+## Changelog
+
+### 0.1.0 - 2026-12-20
+
+- First version: `ipinfo/lookup@1` (GET /{ip}: country, region, city, loc, org, time zone; bogon for reserved addresses).

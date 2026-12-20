@@ -60,3 +60,41 @@ refuses), and `charged` counts labels bought. A wrong token is 401 `Invalid toke
 bun test             # from this folder, against the fake
 bun run fake         # the fake alone: prints its URL and token
 ```
+
+## Example steps
+
+One step per node, as the `examples/` workflows use them:
+
+```json
+[
+  {
+    "name": "label",
+    "node": "shippo/buy-label@1",
+    "inputs": {
+      "rateId": "${request.body.rateId}",
+      "reference": "${request.body.orderId}"
+    },
+    "connect": {
+      "shippo": "shippo"
+    }
+  },
+  {
+    "name": "quote",
+    "node": "shippo/quote@1",
+    "inputs": {
+      "from": "${request.body.from}",
+      "to": "${request.body.to}",
+      "parcels": "${request.body.parcels}"
+    },
+    "connect": {
+      "shippo": "shippo"
+    }
+  }
+]
+```
+
+## Changelog
+
+### 0.1.0 - 2026-12-20
+
+- `shippo/quote@1` and `shippo/buy-label@1`: multi-carrier rates and label purchase on Shippo, money in integer cents.

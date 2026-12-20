@@ -44,3 +44,35 @@ scripts 403, 404, 429, 5xx or a dropped connection. `tests/cases.test.ts` runs e
 bun test             # from this folder, against the fake
 bun run fake         # the fake alone: prints its URL and credentials
 ```
+
+## Example steps
+
+One step per node, as the `examples/` workflows use them:
+
+```json
+[
+  {
+    "name": "ticket",
+    "node": "zendesk/create-ticket@1",
+    "inputs": {
+      "subject": "${request.body.subject}",
+      "body": "${request.body.message}",
+      "requester": {
+        "email": "${request.body.email}"
+      },
+      "tags": [
+        "blok"
+      ]
+    },
+    "connect": {
+      "zendesk": "zendesk"
+    }
+  }
+]
+```
+
+## Changelog
+
+### 0.1.0 - 2026-12-20
+
+- `zendesk/create-ticket@1`: opens a ticket, with ctx.stepKey as Zendesk's Idempotency-Key.

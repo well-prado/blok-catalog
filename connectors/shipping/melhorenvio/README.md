@@ -69,3 +69,65 @@ each step of a purchase. `tests/cases.test.ts` runs each node's `<name>.test.jso
 bun test             # from this folder, against the fake
 bun run fake         # the fake alone: prints its URL and token
 ```
+
+## Example steps
+
+One step per node, as the `examples/` workflows use them:
+
+```json
+[
+  {
+    "name": "label",
+    "node": "melhorenvio/buy-label@1",
+    "inputs": {
+      "serviceId": "${request.body.serviceId}",
+      "from": "${request.body.from}",
+      "to": "${request.body.to}",
+      "volumes": "${request.body.volumes}",
+      "products": "${request.body.products}",
+      "nonCommercial": true,
+      "reference": "${request.body.orderId}"
+    },
+    "connect": {
+      "melhorenvio": "melhorenvio"
+    }
+  },
+  {
+    "name": "quote",
+    "node": "melhorenvio/quote@1",
+    "inputs": {
+      "from": {
+        "postalCode": "${env.BLOK_PUBLIC_STORE_CEP}"
+      },
+      "to": {
+        "postalCode": "${request.body.postalCode}"
+      },
+      "package": {
+        "weightGrams": "${request.body.weightGrams}",
+        "heightCm": "${request.body.heightCm}",
+        "widthCm": "${request.body.widthCm}",
+        "lengthCm": "${request.body.lengthCm}"
+      }
+    },
+    "connect": {
+      "melhorenvio": "melhorenvio"
+    }
+  },
+  {
+    "name": "track",
+    "node": "melhorenvio/track@1",
+    "inputs": {
+      "orderIds": "${request.body.orderIds}"
+    },
+    "connect": {
+      "melhorenvio": "melhorenvio"
+    }
+  }
+]
+```
+
+## Changelog
+
+### 0.1.0 - 2026-12-20
+
+- `melhorenvio/quote@1`, `melhorenvio/buy-label@1` and `melhorenvio/track@1`: quote freight, buy a label (cart, checkout, generate, print) and track it on Melhor Envio.

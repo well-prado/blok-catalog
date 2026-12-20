@@ -53,3 +53,47 @@ connection. `tests/cases.test.ts` runs each node's `<name>.test.json` too.
 bun test             # from this folder, against the fake
 bun run fake         # the fake alone: prints its URL and credentials
 ```
+
+## Example steps
+
+One step per node, as the `examples/` workflows use them:
+
+```json
+[
+  {
+    "name": "quote",
+    "node": "correios/quote@1",
+    "inputs": {
+      "from": {
+        "postalCode": "${env.BLOK_PUBLIC_STORE_CEP}"
+      },
+      "to": {
+        "postalCode": "${request.body.postalCode}"
+      },
+      "weightGrams": "${request.body.weightGrams}",
+      "heightCm": "${request.body.heightCm}",
+      "widthCm": "${request.body.widthCm}",
+      "lengthCm": "${request.body.lengthCm}"
+    },
+    "connect": {
+      "correios": "correios"
+    }
+  },
+  {
+    "name": "track",
+    "node": "correios/track@1",
+    "inputs": {
+      "code": "${request.body.code}"
+    },
+    "connect": {
+      "correios": "correios"
+    }
+  }
+]
+```
+
+## Changelog
+
+### 0.1.0 - 2026-12-20
+
+- `correios/quote@1` and `correios/track@1`: price and delivery time per service, and tracking, through the Correios CWS API with a posting card token.

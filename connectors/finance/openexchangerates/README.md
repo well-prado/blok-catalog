@@ -63,3 +63,30 @@ network.
 bun test             # from this folder, against the fake
 bun run fake         # the fake alone: prints its URL and App ID
 ```
+
+## Example steps
+
+One step per node, as the `examples/` workflows use them:
+
+```json
+[
+  {
+    "name": "fx",
+    "node": "openexchangerates/rates@1",
+    "inputs": {
+      "symbols": [
+        "${request.body.currency}"
+      ]
+    },
+    "connect": {
+      "openexchangerates": "openexchangerates"
+    }
+  }
+]
+```
+
+## Changelog
+
+### 0.1.0 - 2026-12-20
+
+- First version: `openexchangerates/rates@1` (GET /api/latest.json; each rate a decimal string as published).

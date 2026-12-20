@@ -57,3 +57,45 @@ connection. Each node also carries `<name>.test.json` for `blokctl test` (cases 
 bun test             # from this folder, against the fake
 bun run fake         # the fake alone: prints its URL and token, to bind as instanceUrl and accessToken
 ```
+
+## Example steps
+
+One step per node, as the `examples/` workflows use them:
+
+```json
+[
+  {
+    "name": "lead",
+    "node": "salesforce/upsert@1",
+    "inputs": {
+      "sobject": "Lead",
+      "externalIdField": "Email__c",
+      "externalId": "${request.body.email}",
+      "fields": {
+        "LastName": "${request.body.lastName}",
+        "Company": "${request.body.company}",
+        "LeadSource": "Web"
+      }
+    },
+    "connect": {
+      "salesforce": "salesforce"
+    }
+  },
+  {
+    "name": "read",
+    "node": "salesforce/query@1",
+    "inputs": {
+      "soql": "SELECT Id, Name, Status FROM Lead WHERE Id = '${lead.id}'"
+    },
+    "connect": {
+      "salesforce": "salesforce"
+    }
+  }
+]
+```
+
+## Changelog
+
+### 0.1.0 - 2026-12-20
+
+- First release: `salesforce/upsert@1` and `salesforce/query@1` (CAT-21).

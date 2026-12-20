@@ -43,3 +43,32 @@ dropped connection. `tests/cases.test.ts` runs each node's `<name>.test.json` to
 bun test             # from this folder, against the fake
 bun run fake         # the fake alone: prints its URL and token
 ```
+
+## Example steps
+
+One step per node, as the `examples/` workflows use them:
+
+```json
+[
+  {
+    "name": "open",
+    "node": "intercom/create-conversation@1",
+    "inputs": {
+      "from": {
+        "type": "user",
+        "id": "${request.body.intercomContactId}"
+      },
+      "body": "${request.body.message}"
+    },
+    "connect": {
+      "intercom": "intercom"
+    }
+  }
+]
+```
+
+## Changelog
+
+### 0.1.0 - 2026-12-20
+
+- `intercom/create-conversation@1`: starts a conversation as a user or lead; sends only on a step's first start.

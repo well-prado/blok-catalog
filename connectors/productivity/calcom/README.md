@@ -62,3 +62,33 @@ three that do not, input refused before calling, and `apiBase` at `127.0.0.1:1` 
 bun test             # from this folder, against the fake
 bun run fake         # the fake alone: prints its URL, key and webhook secret
 ```
+
+## Example steps
+
+One step per node, as the `examples/` workflows use them:
+
+```json
+[
+  {
+    "name": "bookings",
+    "node": "calcom/list-bookings@1",
+    "inputs": {
+      "status": [
+        "upcoming"
+      ],
+      "attendeeEmail": "${request.body.email}",
+      "sortStart": "asc",
+      "take": 20
+    },
+    "connect": {
+      "calcom": "calcom"
+    }
+  }
+]
+```
+
+## Changelog
+
+### 0.1.0 - 2026-12-20
+
+- First release: `calcom/list-bookings@1` (API v2, filters and pages) and `calcom/verify-webhook@1` (HMAC-SHA256, constant time).

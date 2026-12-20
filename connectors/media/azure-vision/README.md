@@ -59,3 +59,28 @@ connection. `ocr.test.json` holds the cases `blokctl test` runs without the netw
 bun test             # from this folder, against the fake
 bun run fake         # the fake alone: prints its URL and key
 ```
+
+## Example steps
+
+One step per node, as the `examples/` workflows use them:
+
+```json
+[
+  {
+    "name": "ocr",
+    "node": "azure-vision/ocr@1",
+    "inputs": {
+      "contentBase64": "${request.body.contentBase64}"
+    },
+    "connect": {
+      "azureVision": "azureVision"
+    }
+  }
+]
+```
+
+## Changelog
+
+### 0.1.0 - 2026-12-20
+
+- First version: `azure-vision/ocr@1` (Image Analysis 4.0 synchronous read, api-version 2024-02-01; bytes or url in, text and lines with polygons out).

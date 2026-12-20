@@ -54,3 +54,50 @@ dropped connection. Each node also carries `<name>.test.json` for `blokctl test`
 bun test             # from this folder, against the fake
 bun run fake         # the fake alone: prints its URL, key and token
 ```
+
+## Example steps
+
+One step per node, as the `examples/` workflows use them:
+
+```json
+[
+  {
+    "name": "convert",
+    "node": "rdstation/conversion@1",
+    "inputs": {
+      "conversionIdentifier": "newsletter-signup",
+      "email": "${request.body.email}",
+      "name": "${request.body.name}",
+      "legalBases": [
+        {
+          "category": "communications",
+          "type": "consent",
+          "status": "granted"
+        }
+      ]
+    },
+    "connect": {
+      "rdstation": "rdstation"
+    }
+  },
+  {
+    "name": "contact",
+    "node": "rdstation/upsert-contact@1",
+    "inputs": {
+      "email": "${request.body.email}",
+      "tags": [
+        "newsletter"
+      ]
+    },
+    "connect": {
+      "rdstation": "rdstation"
+    }
+  }
+]
+```
+
+## Changelog
+
+### 0.1.0 - 2026-12-20
+
+- First release: `rdstation/conversion@1` and `rdstation/upsert-contact@1` (CAT-21).

@@ -66,3 +66,45 @@ dropped connection. Each node also carries `<name>.test.json` for `blokctl test`
 bun test             # from this folder, against the fake
 bun run fake         # the fake alone: prints its URL and the credentials it takes
 ```
+
+## Example steps
+
+One step per node, as the `examples/` workflows use them:
+
+```json
+[
+  {
+    "name": "protect",
+    "node": "aws-kms/encrypt@1",
+    "inputs": {
+      "keyId": "alias/app-data",
+      "plaintextBase64": "${request.body.plaintextBase64}",
+      "encryptionContext": {
+        "subject": "${auth.subject}"
+      }
+    },
+    "connect": {
+      "kms": "kms"
+    }
+  },
+  {
+    "name": "reveal",
+    "node": "aws-kms/decrypt@1",
+    "inputs": {
+      "ciphertextBase64": "${request.body.ciphertextBase64}",
+      "encryptionContext": {
+        "subject": "${auth.subject}"
+      }
+    },
+    "connect": {
+      "kms": "kms"
+    }
+  }
+]
+```
+
+## Changelog
+
+### 0.1.0 - 2026-12-20
+
+- First release: `aws-kms/encrypt@1` and `aws-kms/decrypt@1`, on a hand-written SigV4 (CAT-28).

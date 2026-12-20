@@ -65,3 +65,52 @@ connection. `<node>.test.json` beside each contract holds the cases `blokctl tes
 bun test             # from this folder, against the fake
 bun run fake         # the fake alone: prints its URL and key, to bind as apiBase and apiKey
 ```
+
+## Example steps
+
+One step per node, as the `examples/` workflows use them:
+
+```json
+[
+  {
+    "name": "place",
+    "node": "google-maps/geocode@1",
+    "inputs": {
+      "address": "${request.body.address}",
+      "region": "br",
+      "language": "pt-BR"
+    },
+    "connect": {
+      "googleMaps": "googleMaps"
+    }
+  },
+  {
+    "name": "route",
+    "node": "google-maps/distance@1",
+    "inputs": {
+      "origins": [
+        {
+          "lat": -23.5613,
+          "lng": -46.6565
+        }
+      ],
+      "destinations": [
+        {
+          "lat": "${place.lat}",
+          "lng": "${place.lng}"
+        }
+      ],
+      "travelMode": "DRIVE"
+    },
+    "connect": {
+      "googleMaps": "googleMaps"
+    }
+  }
+]
+```
+
+## Changelog
+
+### 0.1.0 - 2026-12-20
+
+- First version: `google-maps/geocode@1` (Geocoding API, address and reverse, implements `geo/geocode@1`) and `google-maps/distance@1` (Routes API computeRouteMatrix).

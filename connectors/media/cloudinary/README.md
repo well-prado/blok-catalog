@@ -57,3 +57,33 @@ without the network.
 bun test             # from this folder, against the fake
 bun run fake         # the fake alone: prints its URL and credentials
 ```
+
+## Example steps
+
+One step per node, as the `examples/` workflows use them:
+
+```json
+[
+  {
+    "name": "avatar",
+    "node": "cloudinary/upload@1",
+    "inputs": {
+      "contentBase64": "${request.body.contentBase64}",
+      "folder": "avatars",
+      "tags": [
+        "avatar"
+      ],
+      "transformation": "c_limit,w_512,h_512"
+    },
+    "connect": {
+      "cloudinary": "cloudinary"
+    }
+  }
+]
+```
+
+## Changelog
+
+### 0.1.0 - 2026-12-20
+
+- First version: `cloudinary/upload@1` (signed image upload; public id from the step and overwrite=false, so a replay never stores twice).

@@ -44,3 +44,34 @@ connection. `tests/cases.test.ts` runs each node's `<name>.test.json` too.
 bun test             # from this folder, against the fake
 bun run fake         # the fake alone: prints its URL and credentials
 ```
+
+## Example steps
+
+One step per node, as the `examples/` workflows use them:
+
+```json
+[
+  {
+    "name": "issue",
+    "node": "jira/create-issue@1",
+    "inputs": {
+      "projectKey": "ENG",
+      "issueType": "Bug",
+      "summary": "${request.body.title}",
+      "description": "${request.body.description}",
+      "labels": [
+        "from-app"
+      ]
+    },
+    "connect": {
+      "jira": "jira"
+    }
+  }
+]
+```
+
+## Changelog
+
+### 0.1.0 - 2026-12-20
+
+- `jira/create-issue@1`: creates a Jira Cloud issue, the plain-text description sent as ADF; sends only on a step's first start.

@@ -52,3 +52,32 @@ detects PT for text with Portuguese letters, else EN. A test scripts 413, 429, 4
 bun test             # from this folder, against the fake
 bun run fake         # the fake alone: prints its URL and key
 ```
+
+## Example steps
+
+One step per node, as the `examples/` workflows use them:
+
+```json
+[
+  {
+    "name": "translated",
+    "node": "deepl/translate@1",
+    "inputs": {
+      "text": [
+        "${request.body.text}"
+      ],
+      "targetLang": "PT-BR",
+      "formality": "prefer_less"
+    },
+    "connect": {
+      "deepl": "deepl"
+    }
+  }
+]
+```
+
+## Changelog
+
+### 0.1.0 - 2026-12-20
+
+- First version: `deepl/translate@1` (POST /v2/translate; Free or Pro host by the key's :fx suffix; 456 is quota_exceeded).

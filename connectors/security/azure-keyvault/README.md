@@ -68,3 +68,41 @@ or a dropped connection. Each node also carries `<name>.test.json` for `blokctl 
 bun test             # from this folder, against the fake
 bun run fake         # the fake alone: prints its URL and the credentials it takes
 ```
+
+## Example steps
+
+One step per node, as the `examples/` workflows use them:
+
+```json
+[
+  {
+    "name": "protect",
+    "node": "azure-keyvault/encrypt@1",
+    "inputs": {
+      "key": "data-key",
+      "plaintextBase64": "${request.body.plaintextBase64}"
+    },
+    "connect": {
+      "keyvault": "keyvault"
+    }
+  },
+  {
+    "name": "reveal",
+    "node": "azure-keyvault/decrypt@1",
+    "inputs": {
+      "key": "data-key",
+      "version": "${request.body.keyVersion}",
+      "ciphertextBase64": "${request.body.ciphertextBase64}"
+    },
+    "connect": {
+      "keyvault": "keyvault"
+    }
+  }
+]
+```
+
+## Changelog
+
+### 0.1.0 - 2026-12-20
+
+- First release: `azure-keyvault/get-secret@1`, `azure-keyvault/encrypt@1` and `azure-keyvault/decrypt@1` (CAT-28).

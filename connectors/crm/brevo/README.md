@@ -59,3 +59,49 @@ first `messageId`. A test scripts 402, 403, 429, 5xx or a dropped connection. Ea
 bun test             # from this folder, against the fake
 bun run fake         # the fake alone: prints its URL and key, to bind as apiBase and apiKey
 ```
+
+## Example steps
+
+One step per node, as the `examples/` workflows use them:
+
+```json
+[
+  {
+    "name": "contact",
+    "node": "brevo/add-contact@1",
+    "inputs": {
+      "email": "${request.body.email}",
+      "attributes": {
+        "FIRSTNAME": "${request.body.firstName}"
+      },
+      "listIds": [
+        2
+      ]
+    },
+    "connect": {
+      "brevo": "brevo"
+    }
+  },
+  {
+    "name": "welcome",
+    "node": "brevo/send-email@1",
+    "inputs": {
+      "to": [
+        "${request.body.email}"
+      ],
+      "from": "Loja <hello@example.com>",
+      "subject": "Bem-vindo!",
+      "html": "<p>Oi, ${request.body.firstName}!</p>"
+    },
+    "connect": {
+      "brevo": "brevo"
+    }
+  }
+]
+```
+
+## Changelog
+
+### 0.1.0 - 2026-12-20
+
+- First release: `brevo/add-contact@1` and `brevo/send-email@1` (implements `email/send@1`) (CAT-21).

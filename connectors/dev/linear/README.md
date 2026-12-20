@@ -46,3 +46,31 @@ an unknown team `Entity not found: Team`, a missing title `INPUT_ERROR`, all wit
 bun test             # from this folder, against the fake
 bun run fake         # the fake alone: prints its URL and key
 ```
+
+## Example steps
+
+One step per node, as the `examples/` workflows use them:
+
+```json
+[
+  {
+    "name": "issue",
+    "node": "linear/create-issue@1",
+    "inputs": {
+      "teamId": "${env.BLOK_PUBLIC_LINEAR_TEAM_ID}",
+      "title": "${request.body.title}",
+      "description": "${request.body.description}",
+      "priority": 3
+    },
+    "connect": {
+      "linear": "linear"
+    }
+  }
+]
+```
+
+## Changelog
+
+### 0.1.0 - 2026-12-20
+
+- `linear/create-issue@1`: creates an issue through the GraphQL issueCreate mutation; sends only on a step's first start.

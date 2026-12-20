@@ -56,3 +56,40 @@ carries `<name>.test.json` for `blokctl test` (cases that need no network).
 bun test             # from this folder, against the fake
 bun run fake         # the fake alone: prints its URL and token, to bind as apiBase and apiToken
 ```
+
+## Example steps
+
+One step per node, as the `examples/` workflows use them:
+
+```json
+[
+  {
+    "name": "person",
+    "node": "pipedrive/upsert-person@1",
+    "inputs": {
+      "email": "${request.body.email}",
+      "name": "${request.body.name}"
+    },
+    "connect": {
+      "pipedrive": "pipedrive"
+    }
+  },
+  {
+    "name": "deal",
+    "node": "pipedrive/create-deal@1",
+    "inputs": {
+      "title": "${request.body.dealTitle}",
+      "personId": "${person.personId}"
+    },
+    "connect": {
+      "pipedrive": "pipedrive"
+    }
+  }
+]
+```
+
+## Changelog
+
+### 0.1.0 - 2026-12-20
+
+- First release: `pipedrive/upsert-person@1` and `pipedrive/create-deal@1` (CAT-21).

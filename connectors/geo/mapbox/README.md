@@ -50,3 +50,30 @@ connection. `geocode.test.json` holds the cases `blokctl test` runs without the 
 bun test             # from this folder, against the fake
 bun run fake         # the fake alone: prints its URL and token
 ```
+
+## Example steps
+
+One step per node, as the `examples/` workflows use them:
+
+```json
+[
+  {
+    "name": "place",
+    "node": "mapbox/geocode@1",
+    "inputs": {
+      "address": "${request.body.address}",
+      "country": "br",
+      "language": "pt"
+    },
+    "connect": {
+      "mapbox": "mapbox"
+    }
+  }
+]
+```
+
+## Changelog
+
+### 0.1.0 - 2026-12-20
+
+- First version: `mapbox/geocode@1` (Geocoding v6 forward and reverse, implements `geo/geocode@1`).

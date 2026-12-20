@@ -41,3 +41,30 @@ tier 403 `not_allowed`, an unknown website or session 404, a bad payload 400 `in
 bun test             # from this folder, against the fake
 bun run fake         # the fake alone: prints its URL and plugin token
 ```
+
+## Example steps
+
+One step per node, as the `examples/` workflows use them:
+
+```json
+[
+  {
+    "name": "reply",
+    "node": "crisp/send-message@1",
+    "inputs": {
+      "websiteId": "${request.body.websiteId}",
+      "sessionId": "${request.body.sessionId}",
+      "text": "${request.body.text}"
+    },
+    "connect": {
+      "crisp": "crisp"
+    }
+  }
+]
+```
+
+## Changelog
+
+### 0.1.0 - 2026-12-20
+
+- `crisp/send-message@1`: sends a text or a private note into a Crisp conversation; sends only on a step's first start.

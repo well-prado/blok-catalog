@@ -99,3 +99,34 @@ Each node also carries `<name>.test.json` (the cases `blokctl test` runs in an a
 bun test             # from this folder, against the fake
 bun run fake         # the fake alone: prints its URL, token and webhook secret
 ```
+
+## Example steps
+
+One step per node, as the `examples/` workflows use them:
+
+```json
+[
+  {
+    "name": "send",
+    "node": "clicksign/send@1",
+    "inputs": {
+      "document": {
+        "filename": "${request.body.filename}",
+        "contentBase64": "${request.body.contentBase64}"
+      },
+      "signers": "${request.body.signers}",
+      "name": "${request.body.name}",
+      "message": "${request.body.message}"
+    },
+    "connect": {
+      "clicksign": "clicksign"
+    }
+  }
+]
+```
+
+## Changelog
+
+### 0.1.0 - 2026-12-20
+
+- First release: `clicksign/send@1` (API v3 envelope; implements `esign/send@1`; a restarted step finds its envelope by the step key in its metadata), `clicksign/status@1` (implements `esign/status@1`) and `clicksign/verify-webhook@1` (Content-Hmac).
