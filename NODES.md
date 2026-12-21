@@ -264,7 +264,7 @@ One OpenAI Chat Completions call (POST {apiBase}/chat/completions), or the same 
 - Effects: `network`
 - Connections: `openai`
 - Add: `blokctl node add openai/chat@1`
-- Version: 0.3.0 (connector openai)
+- Version: 0.3.1 (connector openai)
 
 ## openai/embed@1
 
@@ -276,7 +276,7 @@ OpenAI Embeddings (POST {apiBase}/embeddings) for one text or a list, or the sam
 - Effects: `network`
 - Connections: `openai`
 - Add: `blokctl node add openai/embed@1`
-- Version: 0.3.0 (connector openai)
+- Version: 0.3.1 (connector openai)
 
 ## openai/generate-image@1
 
@@ -288,7 +288,7 @@ Makes images from a prompt with OpenAI (POST {apiBase}/images/generations). mode
 - Effects: `network`
 - Connections: `openai`
 - Add: `blokctl node add openai/generate-image@1`
-- Version: 0.3.0 (connector openai)
+- Version: 0.3.1 (connector openai)
 
 ## openai/moderate@1
 
@@ -300,11 +300,11 @@ Says whether a text, an image or both are harmful, with OpenAI Moderation (POST 
 - Effects: `network`
 - Connections: `openai`
 - Add: `blokctl node add openai/moderate@1`
-- Version: 0.3.0 (connector openai)
+- Version: 0.3.1 (connector openai)
 
 ## openai/speak@1
 
-Reads text aloud with OpenAI text-to-speech (POST {apiBase}/audio/speech): an answer in voice, e.g. a WhatsApp voice reply (format opus). model defaults to gpt-4o-mini-tts, which takes instructions on tone. Answers the audio as contentBase64 (at most 5 MB; longer audio is refused) with its contentType and the characters sent. The key comes from the openai connection (apiKey; optional apiBase and organization). Errors are the common codes; rate_limited and upstream_unavailable are retryable. Changes nothing: a retry only costs another synthesis.
+Deprecated: OpenAI shuts down tts-1, tts-1-hd and gpt-4o-mini-tts on 2027-01-06 with no successor on /audio/speech; use elevenlabs/speak@1 (same speech/synthesize@1). Reads text aloud with OpenAI text-to-speech (POST {apiBase}/audio/speech): an answer in voice, e.g. a WhatsApp voice reply (format opus). model defaults to gpt-4o-mini-tts, which takes instructions on tone. Answers the audio as contentBase64 (at most 5 MB; longer audio is refused) with its contentType and the characters sent. The key comes from the openai connection (apiKey; optional apiBase and organization). Errors are the common codes; rate_limited and upstream_unavailable are retryable. Changes nothing: a retry only costs another synthesis.
 
 - Input: `format` string, `instructions` string, `model` string, `speed` number, `text` string (required), `voice` string (required)
 - Output: `characters` integer (required), `contentBase64` string (required), `contentType` string (required)
@@ -312,7 +312,7 @@ Reads text aloud with OpenAI text-to-speech (POST {apiBase}/audio/speech): an an
 - Effects: `network`
 - Connections: `openai`
 - Add: `blokctl node add openai/speak@1`
-- Version: 0.3.0 (connector openai)
+- Version: 0.3.1 (connector openai)
 
 ## openai/transcribe@1
 
@@ -324,7 +324,7 @@ Transcribes recorded audio to text with OpenAI (POST {apiBase}/audio/transcripti
 - Effects: `network`
 - Connections: `openai`
 - Add: `blokctl node add openai/transcribe@1`
-- Version: 0.3.0 (connector openai)
+- Version: 0.3.1 (connector openai)
 
 ## openrouter/chat@1
 

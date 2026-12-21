@@ -1,7 +1,7 @@
 {
   "id": "openai/speak@1",
   "implements": "speech/synthesize@1",
-  "description": "Reads text aloud with OpenAI text-to-speech (POST {apiBase}/audio/speech): an answer in voice, e.g. a WhatsApp voice reply (format opus). model defaults to gpt-4o-mini-tts, which takes instructions on tone. Answers the audio as contentBase64 (at most 5 MB; longer audio is refused) with its contentType and the characters sent. The key comes from the openai connection (apiKey; optional apiBase and organization). Errors are the common codes; rate_limited and upstream_unavailable are retryable. Changes nothing: a retry only costs another synthesis.",
+  "description": "Deprecated: OpenAI shuts down tts-1, tts-1-hd and gpt-4o-mini-tts on 2027-01-06 with no successor on /audio/speech; use elevenlabs/speak@1 (same speech/synthesize@1). Reads text aloud with OpenAI text-to-speech (POST {apiBase}/audio/speech): an answer in voice, e.g. a WhatsApp voice reply (format opus). model defaults to gpt-4o-mini-tts, which takes instructions on tone. Answers the audio as contentBase64 (at most 5 MB; longer audio is refused) with its contentType and the characters sent. The key comes from the openai connection (apiKey; optional apiBase and organization). Errors are the common codes; rate_limited and upstream_unavailable are retryable. Changes nothing: a retry only costs another synthesis.",
   "input": {
     "type": "object",
     "properties": {

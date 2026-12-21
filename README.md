@@ -105,7 +105,7 @@ prints its setup steps. `blokctl catalog search` finds recipes with the connecto
 | `signed-onboarding` | B2B onboarding: contract PDF, Clicksign signature, webhook activates the account |
 
 A recipe holds no node code: when one needs a node, that node belongs in a connector or the core. Its tests need a
-`blokctl` with `add recipe` (`BLOKCTL=<path>`, else the one on PATH) and skip without one.
+`blokctl` with `add recipe` (`BLOKCTL=<path>`, else the one on PATH, else `../blok/target/release/blokctl`); `bun run gate` is red when it finds none, unless `GATE_SKIP_RECIPES=1`.
 
 ## What "validated" means
 

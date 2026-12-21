@@ -1,5 +1,5 @@
 // bun run gate: installs from the lockfiles, then fails on any broken catalog rule (scripts/checks.ts), a type error
-// (tsc --noEmit) or a failing test (every connector's tests, the kit's and these scripts'). It runs every check
+// (tsc --noEmit) or a failing test (every connector's and recipe's tests, the kit's and these scripts'). It runs every check
 // before it fails, so one run shows everything that is red.
 import { existsSync } from "node:fs";
 import { join } from "node:path";
@@ -36,7 +36,16 @@ for (const rule of Object.keys(RULES) as Rule[]) {
   for (const p of mine) console.log(`    ${p.at}: ${p.message}`);
 }
 report(run([join(root, "node_modules/.bin/tsc"), "--noEmit", "-p", root]), "tsc --noEmit");
-report(run(["bun", "test"]), "bun test (every connector, kit/, scripts/)");
+// Recipe tests eject each recipe into a real app, so they need blokctl: BLOKCTL, else the one on PATH, else a sibling
+// BLOK checkout's release build. Without one they would skip in silence; the gate says so and is red, unless
+// GATE_SKIP_RECIPES=1 says the skip is on purpose.
+const sibling = join(root, "..", "blok", "target", "release", "blokctl");
+const blokctl = Bun.env.BLOKCTL || Bun.which("blokctl") || (existsSync(sibling) ? sibling : "");
+const testEnv = { ...Bun.env, ...(blokctl ? { BLOKCTL: blokctl } : {}) };
+const tests = Bun.spawnSync(["bun", "test"], { cwd: root, env: testEnv, stdout: "inherit", stderr: "inherit" });
+report(tests.exitCode === 0, "bun test (every connector, recipe, kit/, scripts/)");
+if (blokctl) console.log(`  recipe tests ran with ${blokctl}`);
+else report(Bun.env.GATE_SKIP_RECIPES === "1", "recipe tests: no blokctl found (set BLOKCTL=<path>, or GATE_SKIP_RECIPES=1 to skip them on purpose)");
 
 console.log(red ? `\ngate: ${red} check(s) red` : "\ngate: green");
 process.exit(red ? 1 : 0);
