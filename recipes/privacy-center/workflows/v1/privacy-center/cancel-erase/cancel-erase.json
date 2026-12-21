@@ -1,0 +1,73 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "PrivacyCenterCancelErase",
+  "description": "Cancels the signed-in user's scheduled erasure while it still waits; once its job has claimed it (erasing) it can no longer be cancelled. The queued job finds it cancelled and does nothing.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/privacy/center/erase/cancel",
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1h",
+        "by": "subject"
+      },
+      "errors": {
+        "conflict": 409,
+        "sql_expect_failed": 409,
+        "unknown_timezone": 500
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "open",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "privacy-center/open-erase",
+        "params": {
+          "subject": "${auth.subject}"
+        },
+        "expect": 1
+      }
+    },
+    {
+      "fail": "conflict",
+      "message": "There is no account deletion to cancel.",
+      "if": "${open.rows.0.status} == null"
+    },
+    {
+      "fail": "conflict",
+      "message": "The deletion of your account has already started and can no longer be cancelled.",
+      "if": "${open.rows.0.status} == \"erasing\""
+    },
+    {
+      "name": "now",
+      "node": "time/now@1"
+    },
+    {
+      "name": "cancelled",
+      "node": "db/write@1",
+      "inputs": {
+        "query": "privacy-center/cancel-erase",
+        "params": {
+          "subject": "${auth.subject}",
+          "now": "${now.iso}"
+        },
+        "expect": 1
+      }
+    }
+  ],
+  "result": {
+    "status": "cancelled"
+  },
+  "response": {
+    "redirect": "/privacy",
+    "flash": {
+      "success": "The deletion of your account was cancelled."
+    }
+  }
+}

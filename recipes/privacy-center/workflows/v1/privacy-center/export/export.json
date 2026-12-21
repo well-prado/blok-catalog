@@ -1,0 +1,83 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "PrivacyCenterExport",
+  "description": "The privacy page's export button: records an export request for the signed-in user, ready at once, whose download link (GET /privacy/center/exports/:id) works for the settings' export_valid_days; the export itself is made at download time by @blok/privacy, so it is never stored.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/privacy/center/export",
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 5,
+        "per": "1h",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_date": 500,
+        "sql_constraint_failed": 409,
+        "random_unavailable": 503,
+        "sql_expect_failed": 500,
+        "unknown_timezone": 500
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "settings",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "privacy-center/settings",
+        "params": {},
+        "expect": 1
+      }
+    },
+    {
+      "name": "now",
+      "node": "time/now@1"
+    },
+    {
+      "name": "expires",
+      "node": "time/add@1",
+      "inputs": {
+        "date": "${now.iso}",
+        "days": "${settings.rows.0.exportValidDays}"
+      }
+    },
+    {
+      "name": "id",
+      "node": "id/uuid@1",
+      "inputs": {
+        "version": 7,
+        "prefix": "pex_"
+      }
+    },
+    {
+      "name": "saved",
+      "node": "db/write@1",
+      "inputs": {
+        "query": "privacy-center/create-export",
+        "params": {
+          "id": "${id.id}",
+          "subject": "${auth.subject}",
+          "now": "${now.iso}",
+          "expires": "${expires.iso}"
+        },
+        "expect": 1
+      }
+    }
+  ],
+  "result": {
+    "id": "${id.id}",
+    "status": "ready",
+    "expiresAt": "${expires.iso}"
+  },
+  "response": {
+    "redirect": "/privacy",
+    "flash": {
+      "success": "Your data export is ready: download it from the list below."
+    }
+  }
+}

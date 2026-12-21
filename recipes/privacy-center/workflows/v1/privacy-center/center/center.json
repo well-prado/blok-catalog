@@ -1,0 +1,202 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "PrivacyCenter",
+  "description": "The signed-in user's privacy page (Inertia component Privacy/Center): every purpose the app asks consent for with the user's current decision (@blok/privacy's blok_privacy_consents), the user's export and erasure requests with their status, and the erasure's waiting period.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "GET",
+      "path": "/privacy",
+      "auth": {
+        "mode": "required"
+      },
+      "errors": {
+        "sql_expect_failed": 500
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "consents",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "privacy-center/consents",
+        "params": {
+          "subject": "${auth.subject}"
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "purpose",
+                "title",
+                "description",
+                "termsVersion",
+                "state",
+                "outdated",
+                "decidedAt",
+                "decidedTerms"
+              ],
+              "properties": {
+                "purpose": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "termsVersion": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "granted",
+                    "revoked",
+                    "unset"
+                  ]
+                },
+                "outdated": {
+                  "type": "integer"
+                },
+                "decidedAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "decidedTerms": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "requests",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "privacy-center/requests",
+        "params": {
+          "subject": "${auth.subject}"
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "kind",
+                "status",
+                "createdAt",
+                "dueAt",
+                "expiresAt",
+                "doneAt"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "export",
+                    "erase"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "ready",
+                    "scheduled",
+                    "erasing",
+                    "done",
+                    "cancelled"
+                  ]
+                },
+                "createdAt": {
+                  "type": "string"
+                },
+                "dueAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "expiresAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "doneAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "settings",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "privacy-center/settings",
+        "params": {},
+        "expect": 1
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "eraseGraceDays",
+                "exportValidDays"
+              ],
+              "properties": {
+                "eraseGraceDays": {
+                  "type": "integer"
+                },
+                "exportValidDays": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "result": {
+    "purposes": "${consents.rows}",
+    "requests": "${requests.rows}",
+    "eraseGraceDays": "${settings.rows.0.eraseGraceDays}",
+    "exportValidDays": "${settings.rows.0.exportValidDays}"
+  },
+  "response": {
+    "page": "Privacy/Center"
+  }
+}
