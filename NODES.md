@@ -1514,6 +1514,18 @@ Checks an NFE.io webhook's X-Hub-Signature header (read from headers in any case
 - Add: `blokctl node add nfeio/verify-webhook@1`
 - Version: 0.1.0 (connector nfeio)
 
+## growthbook/evaluate@1
+
+Evaluates one GrowthBook feature flag server-side for the given attributes: fetches the SDK connection's features (GET {apiHost}/api/features/{clientKey}, kept 60 s per connection, decrypted with decryptionKey when encrypted) and walks its rules as GrowthBook's SDKs do: force rules with a condition, a coverage or a range (percentage rollouts), and experiment rules with weights, coverage or ranges, hashAttribute and seed (FNV-1a hash versions 1 and 2). Answers value, on and source (defaultValue, force, experiment), with experimentKey and variationId when the user is in an experiment. An unknown feature answers the given default with source unknownFeature; a rule that needs what the node does not support (prerequisites, filters, namespaces, saved groups, sticky bucketing, bandits, other condition operators than $eq $ne $in $nin $exists $gt $gte $lt $lte $and $or $nor $not) answers the default with source unsupported. Reads only.
+
+- Input: `attributes` object, `default` any, `feature` string (required)
+- Output: `experimentKey` string, `feature` string (required), `inExperiment` boolean, `on` boolean (required), `ruleId` string, `source` string (required), `value` any (required), `variationId` integer
+- Errors: `invalid_input`, `unauthorized`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `growthbook`
+- Add: `blokctl node add growthbook/evaluate@1`
+- Version: 0.1.0 (connector growthbook)
+
 ## google-maps/distance@1
 
 Distance in metres and travel time in seconds from each origin to each destination, with the Google Maps Routes API (computeRouteMatrix). A place is an address or lat and lng. Up to 25 origins and 25 destinations (100 elements in TRANSIT). The API key comes from the googleMaps connection (field apiKey; optional apiBase). A read: nothing changes at Google.

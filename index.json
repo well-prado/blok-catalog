@@ -14635,6 +14635,123 @@
       "version": "0.1.0"
     },
     {
+      "category": "flags",
+      "connections": {
+        "growthbook": {
+          "fields": {
+            "apiHost": "Optional: the API host (default https://cdn.growthbook.io; your own for a self-hosted GrowthBook; the tests point it at the fake).",
+            "clientKey": "The SDK connection's client key (sdk-...), from GrowthBook's SDK Connections page.",
+            "decryptionKey": "(secret) Optional: the SDK connection's decryption key, when it encrypts the features."
+          },
+          "provider": "growthbook"
+        }
+      },
+      "dependencies": {},
+      "description": "Evaluate GrowthBook feature flags server-side: fetches an SDK connection's features (cached 60 s, decrypted when encrypted) and walks force rules, percentage rollouts and experiments with GrowthBook's own hashing.",
+      "keywords": [
+        "growthbook",
+        "feature-flags",
+        "flags",
+        "feature-toggle",
+        "rollout",
+        "a/b-testing",
+        "experiment",
+        "remote-config"
+      ],
+      "name": "growthbook",
+      "nodes": [
+        {
+          "connections": {
+            "growthbook": {
+              "provider": "growthbook"
+            }
+          },
+          "description": "Evaluates one GrowthBook feature flag server-side for the given attributes: fetches the SDK connection's features (GET {apiHost}/api/features/{clientKey}, kept 60 s per connection, decrypted with decryptionKey when encrypted) and walks its rules as GrowthBook's SDKs do: force rules with a condition, a coverage or a range (percentage rollouts), and experiment rules with weights, coverage or ranges, hashAttribute and seed (FNV-1a hash versions 1 and 2). Answers value, on and source (defaultValue, force, experiment), with experimentKey and variationId when the user is in an experiment. An unknown feature answers the given default with source unknownFeature; a rule that needs what the node does not support (prerequisites, filters, namespaces, saved groups, sticky bucketing, bandits, other condition operators than $eq $ne $in $nin $exists $gt $gte $lt $lte $and $or $nor $not) answers the default with source unsupported. Reads only.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "growthbook/evaluate@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "attributes": {
+                "description": "The user's attributes, as GrowthBook targets them: {id, email, country, plan, ...}; id is the default hashAttribute.",
+                "type": "object"
+              },
+              "default": {
+                "description": "Answered when the feature is unknown or a rule cannot be evaluated here; default null."
+              },
+              "feature": {
+                "description": "The feature key.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "feature"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "experimentKey": {
+                "description": "source experiment: the experiment's key (the rule's key, else the feature's).",
+                "type": "string"
+              },
+              "feature": {
+                "type": "string"
+              },
+              "inExperiment": {
+                "description": "source experiment: always true; send your own exposure event.",
+                "type": "boolean"
+              },
+              "on": {
+                "description": "Whether value is truthy as GrowthBook counts it (not null, false, 0 or empty string).",
+                "type": "boolean"
+              },
+              "ruleId": {
+                "description": "The id of the rule that decided, when it has one.",
+                "type": "string"
+              },
+              "source": {
+                "enum": [
+                  "unknownFeature",
+                  "defaultValue",
+                  "force",
+                  "experiment",
+                  "unsupported"
+                ],
+                "type": "string"
+              },
+              "value": {
+                "description": "The feature's value for these attributes (any JSON)."
+              },
+              "variationId": {
+                "description": "source experiment: the variation's index.",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "feature",
+              "value",
+              "on",
+              "source"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/flags/growthbook",
+      "version": "0.1.0"
+    },
+    {
       "category": "geo",
       "connections": {
         "googleMaps": {
