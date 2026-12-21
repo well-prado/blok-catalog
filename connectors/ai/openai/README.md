@@ -8,7 +8,7 @@ and moderation on OpenAI, over plain `fetch`. Through `apiBase` the same nodes c
 | `openai/chat@1` | `POST /chat/completions`: `{model, system?, messages, temperature?, maxTokens?, jsonSchema? \| schema?}` → `{text, json?, refusal?, finishReason, stopReason, usage: {inputTokens, outputTokens, input, output}}` | `llm/chat@1` | `network` |
 | `openai/embed@1` | `POST /embeddings`: `{model, input: text \| [texts] \| inputs: [texts], dimensions?}` → `{vectors (input order), usage: {inputTokens, input}}` | `llm/embed@1` | `network` |
 | `openai/transcribe@1` | `POST /audio/transcriptions` (multipart): `{contentBase64 (≤ 5 MB), contentType?, filename?, model? (gpt-transcribe), language?, prompt?, temperature?}` → `{text, segments?: [{start, end, text, speaker?}], language?, durationSeconds?}` | `audio/transcribe@1` | `network` |
-| `openai/speak@1` | `POST /audio/speech`: `{text (≤ 4096), voice, model? (gpt-4o-mini-tts), format? (mp3), instructions?, speed?}` → `{contentBase64 (≤ 5 MB), contentType, characters}` | `speech/synthesize@1` | `network` |
+| `openai/speak@1` | **Deprecated: stops working on 2027-01-06; use `elevenlabs/speak@1`.** `POST /audio/speech`: `{text (≤ 4096), voice, model? (gpt-4o-mini-tts), format? (mp3), instructions?, speed?}` → `{contentBase64 (≤ 5 MB), contentType, characters}` | `speech/synthesize@1` | `network` |
 | `openai/generate-image@1` | `POST /images/generations`: `{prompt, model? (gpt-image-2), size?, quality?, n? (1-4), format? (png), background?, compression?}` → `{images: [{contentBase64, contentType, revisedPrompt?}] (≤ 5 MB together), usage?: {inputTokens, outputTokens, totalTokens}}` | | `network` |
 | `openai/moderate@1` | `POST /moderations`: `{text? and/or imageBase64?, imageContentType?, model? (omni-moderation-latest)}` → `{flagged, categories: [flagged names], scores: {harassment, …, violenceGraphic}}` | | `network` |
 
@@ -97,6 +97,9 @@ Media nodes:
 OpenAI shuts down `whisper-1` and the `gpt-4o-*-transcribe` models on 2027-02-26, and `tts-1`, `tts-1-hd` and
 `gpt-4o-mini-tts` on 2027-01-06 (its replacement is the Realtime API, which `speak` does not call): until a successor
 is on `/audio/speech`, `speak` works only on OpenAI-compatible providers through `apiBase` after that date.
+`openai/speak@1` is therefore deprecated: a new app reads text aloud with `elevenlabs/speak@1`, which implements the
+same `speech/synthesize@1`, so a step only changes its `node` and connection. OpenAI names no successor on
+`/audio/speech` (its replacement is the Realtime API over a WebSocket); a `speak@2` on it would come only if that changes.
 
 Answers, not errors: a reply cut by `maxTokens` comes back with `finishReason: "length"` (and no `json`); a model that
 declines comes back with `refusal` set and `text` empty.
@@ -178,6 +181,8 @@ bun run fake         # the fake alone: prints its URL and key
 
 ## Changelog
 
+- 0.3.1 (Plane CAT-32): `openai/speak@1` deprecated. OpenAI shuts down `tts-1`, `tts-1-hd` and `gpt-4o-mini-tts`
+  on 2027-01-06 with no successor on `/audio/speech`; use `elevenlabs/speak@1` (same `speech/synthesize@1`).
 - 0.3.0 (Plane CAT-19): media nodes. `openai/transcribe@1` (implements `audio/transcribe@1`), `openai/speak@1`
   (implements `speech/synthesize@1`), `openai/generate-image@1` and `openai/moderate@1`. `lib/client.ts` also sends
   multipart and reads binary answers, each capped at 5 MB. `chat` and `embed` import `../lib/client.ts` with its

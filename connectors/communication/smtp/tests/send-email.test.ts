@@ -86,7 +86,9 @@ test("email/send@1's cc and bcc reach the envelope", async () => {
   await execute({ ...email, cc: ["c@example.com"], bcc: "b@example.com" }, ctx());
   expect(fake.received[0]!.to).toEqual(["ana@example.com", "c@example.com", "b@example.com"]);
   expect(fake.received[0]!.data).toContain("Cc: c@example.com");
-  expect(fake.received[0]!.data).not.toContain("b@example.com");
+  // The bcc address is in no header. A bare substring check matched the random Message-ID ("...4d1b@example.com").
+  expect(fake.received[0]!.data).not.toMatch(/^Bcc:/im);
+  expect(fake.received[0]!.data).not.toMatch(/(^|[\s<,:])b@example\.com/m);
 });
 
 test("fits email/send@1", async () => {
