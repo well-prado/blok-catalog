@@ -1,0 +1,30 @@
+{
+  "name": "growthbook",
+  "version": "0.1.0",
+  "category": "flags",
+  "description": "Evaluate GrowthBook feature flags server-side: fetches an SDK connection's features (cached 60 s, decrypted when encrypted) and walks force rules, percentage rollouts and experiments with GrowthBook's own hashing.",
+  "keywords": [
+    "growthbook",
+    "feature-flags",
+    "flags",
+    "feature-toggle",
+    "rollout",
+    "a/b-testing",
+    "experiment",
+    "remote-config"
+  ],
+  "nodes": [
+    "growthbook/evaluate@1"
+  ],
+  "connections": {
+    "growthbook": {
+      "provider": "growthbook",
+      "fields": {
+        "clientKey": "The SDK connection's client key (sdk-...), from GrowthBook's SDK Connections page.",
+        "apiHost": "Optional: the API host (default https://cdn.growthbook.io; your own for a self-hosted GrowthBook; the tests point it at the fake).",
+        "decryptionKey": "(secret) Optional: the SDK connection's decryption key, when it encrypts the features."
+      }
+    }
+  },
+  "dependencies": {}
+}

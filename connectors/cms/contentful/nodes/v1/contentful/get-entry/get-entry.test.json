@@ -1,0 +1,45 @@
+{
+  "node": "contentful/get-entry@1",
+  "connections": {
+    "contentful": {
+      "spaceId": "fakespace",
+      "accessToken": "fake-contentful-token",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "an id with a slash is invalid_input",
+      "input": {
+        "entryId": "a/b"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "no spaceId in the connection is unauthorized",
+      "input": {
+        "entryId": "abc"
+      },
+      "connections": {
+        "contentful": {
+          "accessToken": "fake-contentful-token",
+          "apiBase": "http://127.0.0.1:9"
+        }
+      },
+      "expect": {
+        "error": "unauthorized"
+      }
+    },
+    {
+      "name": "nothing listening is upstream_unavailable",
+      "input": {
+        "entryId": "abc"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

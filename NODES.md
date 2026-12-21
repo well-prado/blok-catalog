@@ -362,6 +362,54 @@ Ranks documents by relevance to a query with a Voyage AI reranker (POST /v1/rera
 - Add: `blokctl node add voyage/rerank@1`
 - Version: 0.1.0 (connector voyage)
 
+## contentful/get-entries@1
+
+Lists entries from Contentful's Content Delivery API (GET /spaces/{spaceId}/environments/{environment}/entries; the Preview API through apiBase): by contentType and any search parameter Contentful documents in query (fields.slug, fields.tags[in], sys.updatedAt[gte], ...), with limit (default 100), skip, order and locale. Answers total, skip, limit, the items (id, contentType, timestamps, tags, fields) and the linked entries and assets in includes. Reads only.
+
+- Input: `contentType` string, `include` integer, `limit` integer, `locale` string, `order` string, `query` object, `skip` integer
+- Output: `includes` object, `items` array (required), `limit` integer (required), `skip` integer (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `contentful`
+- Add: `blokctl node add contentful/get-entries@1`
+- Version: 0.1.0 (connector contentful)
+
+## contentful/get-entry@1
+
+Reads one entry by id from Contentful's Content Delivery API with the entries and assets it links to (GET .../entries?sys.id={entryId}&include=2, since the single-entry endpoint answers no includes). An id with no entry is not_found. Reads only.
+
+- Input: `entryId` string (required), `include` integer, `locale` string
+- Output: `entry` object (required), `includes` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `contentful`
+- Add: `blokctl node add contentful/get-entry@1`
+- Version: 0.1.0 (connector contentful)
+
+## sanity/mutate@1
+
+Applies mutations to a Sanity dataset in one transaction (POST /v{apiVersion}/data/mutate/{dataset}?returnIds=true&visibility=sync, Editor token required): each item has exactly one of create, createOrReplace, createIfNotExists, delete ({id} or {query}) or patch ({id, set, unset, inc, insert, ifRevisionID, ...}), as Sanity's Mutation API documents. A create without an _id gets one made from ctx.stepKey and goes as createIfNotExists, so a replayed step does not create a second document. Answers the transactionId and each touched document's id and operation. dryRun checks without writing. An existing _id on create, or a stale ifRevisionID, is conflict.
+
+- Input: `dryRun` boolean, `mutations` array (required)
+- Output: `results` array (required), `transactionId` string (required)
+- Errors: `invalid_input`, `conflict`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `sanity.write`
+- Connections: `sanity`
+- Add: `blokctl node add sanity/mutate@1`
+- Version: 0.1.0 (connector sanity)
+
+## sanity/query@1
+
+Runs a GROQ query on a Sanity dataset (GET https://{projectId}.api.sanity.io/v{apiVersion}/data/query/{dataset}, or a POST of the same query when the URL would pass 8 kB) and answers its result: a list, one document, a number, or null. params become $name values (JSON). The token is optional for a public dataset; with one, drafts can be read with perspective drafts. A GROQ error is invalid_input in Sanity's words. Reads only.
+
+- Input: `params` object, `perspective` string, `query` string (required)
+- Output: `ms` integer, `result` any (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `sanity`
+- Add: `blokctl node add sanity/query@1`
+- Version: 0.1.0 (connector sanity)
+
 ## apns/send@1
 
 Sends an alert push notification to iOS/macOS devices through Apple Push Notification service (HTTP/2 provider API, one request per device token, provider token signed ES256 from the .p8 key and reused for 50 minutes). The apns connection holds teamId, keyId, privateKey (.p8), bundleId, environment (production or sandbox) and an optional apiBase. Answers how many were sent and, per failed token, a reason: expired (410 Unregistered: forget the token), invalid_token (BadDeviceToken, DeviceTokenNotForTopic, not hex) or the error code that stopped it. Throws only when nothing was sent and no failure was the token's own. APNs takes no idempotency key: each notification carries an apns-id and an apns-collapse-id derived from the step key, and a step that has started before sends nothing and answers status maybe_sent.
@@ -1094,6 +1142,30 @@ Inserts rows into a Supabase table or updates the ones whose conflict columns ma
 - Add: `blokctl node add supabase/upsert@1`
 - Version: 0.2.0 (connector supabase)
 
+## turso/batch@1
+
+Runs several SQL statements on a Turso (libSQL) database in one transaction and one HTTP request (a Hrana batch: BEGIN, each statement only when the one before succeeded, COMMIT, ROLLBACK on any failure), so either all land or none. Answers each statement's rows, rowsAffected and lastInsertRowid in order. A failing statement names its index (statement 0 is the first) in the error message. The database URL and token come from the turso connection (url, authToken).
+
+- Input: `statements` array (required)
+- Output: `results` array (required)
+- Errors: `invalid_input`, `conflict`, `unauthorized`, `forbidden`, `not_found`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `turso.write`
+- Connections: `turso`
+- Add: `blokctl node add turso/batch@1`
+- Version: 0.1.0 (connector turso)
+
+## turso/execute@1
+
+Runs one SQL statement on a Turso (libSQL) database over its HTTP API (POST /v2/pipeline) and answers its rows as objects keyed by column, the rows it changed (rowsAffected) and lastInsertRowid. Parameters are positional (a list) or named (an object). A SQL error is invalid_input, a constraint violation conflict. The database URL and token come from the turso connection (url, authToken). A write is not idempotent: a timeout is not retried.
+
+- Input: `args` any, `sql` string (required)
+- Output: `columns` array (required), `lastInsertRowid` string, `rows` array (required), `rowsAffected` integer (required)
+- Errors: `invalid_input`, `conflict`, `unauthorized`, `forbidden`, `not_found`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `turso.write`
+- Connections: `turso`
+- Add: `blokctl node add turso/execute@1`
+- Version: 0.1.0 (connector turso)
+
 ## upstash/get@1
 
 Reads a string key from Upstash Redis over its REST API (GET). A missing key answers found false and no value. Reads only. The REST URL and token come from the upstash connection (fields url and token).
@@ -1442,6 +1514,30 @@ Checks an NFE.io webhook's X-Hub-Signature header (read from headers in any case
 - Add: `blokctl node add nfeio/verify-webhook@1`
 - Version: 0.1.0 (connector nfeio)
 
+## growthbook/evaluate@1
+
+Evaluates one GrowthBook feature flag server-side for the given attributes: fetches the SDK connection's features (GET {apiHost}/api/features/{clientKey}, kept 60 s per connection, decrypted with decryptionKey when encrypted) and walks its rules as GrowthBook's SDKs do: force rules with a condition, a coverage or a range (percentage rollouts), and experiment rules with weights, coverage or ranges, hashAttribute and seed (FNV-1a hash versions 1 and 2). Answers value, on and source (defaultValue, force, experiment), with experimentKey and variationId when the user is in an experiment. An unknown feature answers the given default with source unknownFeature; a rule that needs what the node does not support (prerequisites, filters, namespaces, saved groups, sticky bucketing, bandits, other condition operators than $eq $ne $in $nin $exists $gt $gte $lt $lte $and $or $nor $not) answers the default with source unsupported. Reads only.
+
+- Input: `attributes` object, `default` any, `feature` string (required)
+- Output: `experimentKey` string, `feature` string (required), `inExperiment` boolean, `on` boolean (required), `ruleId` string, `source` string (required), `value` any (required), `variationId` integer
+- Errors: `invalid_input`, `unauthorized`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `growthbook`
+- Add: `blokctl node add growthbook/evaluate@1`
+- Version: 0.1.0 (connector growthbook)
+
+## launchdarkly/evaluate@1
+
+Evaluates one LaunchDarkly flag server-side for one single-kind context: fetches the environment's flags from the server-side SDK polling endpoint (GET https://sdk.launchdarkly.com/sdk/latest-all, Authorization: the SDK key; kept 30 s per connection) and walks them as LaunchDarkly's SDKs do for on/off (offVariation), prerequisites, individual targets (targets and contextTargets), rules whose clauses all use the in operator (negate and contextKind honoured), and a fixed fallthrough variation. Answers value, variationIndex and a reason (OFF, TARGET_MATCH, RULE_MATCH with ruleIndex and ruleId, PREREQUISITE_FAILED, FALLTHROUGH). An unknown flag answers the default with reason ERROR / FLAG_NOT_FOUND. Percentage rollouts, other clause operators, segments and multi-kind contexts are not evaluated: reaching one answers the default with reason ERROR / UNSUPPORTED and a detail. Reads only; sends no analytics events.
+
+- Input: `context` object (required), `default` any, `flag` string (required)
+- Output: `flag` string (required), `reason` object (required), `value` any (required), `variationIndex` integer
+- Errors: `invalid_input`, `unauthorized`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `launchdarkly`
+- Add: `blokctl node add launchdarkly/evaluate@1`
+- Version: 0.1.0 (connector launchdarkly)
+
 ## google-maps/distance@1
 
 Distance in metres and travel time in seconds from each origin to each destination, with the Google Maps Routes API (computeRouteMatrix). A place is an address or lat and lng. Up to 25 origins and 25 destinations (100 elements in TRANSIT). The API key comes from the googleMaps connection (field apiKey; optional apiBase). A read: nothing changes at Google.
@@ -1489,6 +1585,54 @@ Turns an address into coordinates, or coordinates into an address, with the Mapb
 - Connections: `mapbox`
 - Add: `blokctl node add mapbox/geocode@1`
 - Version: 0.1.0 (connector mapbox)
+
+## auth0/get-user@1
+
+Reads one user from Auth0's Management API (GET /api/v2/users/{userId}) with a client-credentials token (cached until a minute before it expires): e-mail and phone with whether they are verified, names, picture, identities (provider, connection), blocked, createdAt, lastLogin, loginsCount, and the user's userMetadata and appMetadata. An unknown id is not_found. Reads only. Sign-in itself goes through the oidc connector.
+
+- Input: `userId` string (required)
+- Output: `appMetadata` any (required), `blocked` boolean (required), `createdAt` string, `email` string, `emailVerified` boolean, `familyName` string, `givenName` string, `identities` array (required), `lastLogin` string, `loginsCount` integer, `name` string, `nickname` string, `phoneNumber` string, `phoneVerified` boolean, `picture` string, `updatedAt` string, `userId` string (required), `userMetadata` any (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `auth0`
+- Add: `blokctl node add auth0/get-user@1`
+- Version: 0.1.0 (connector auth0)
+
+## auth0/update-user-metadata@1
+
+Merges userMetadata and/or appMetadata into an Auth0 user through the Management API (PATCH /api/v2/users/{userId}; needs the update:users scope, update:users_app_metadata for appMetadata). Auth0 merges the top-level keys, replaces a nested object whole and removes a key set to null, so repeating the same patch leaves the same user. Answers both metadata objects as they now are.
+
+- Input: `appMetadata` object, `userId` string (required), `userMetadata` object
+- Output: `appMetadata` any (required), `userId` string (required), `userMetadata` any (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `auth0.write`
+- Connections: `auth0`
+- Add: `blokctl node add auth0/update-user-metadata@1`
+- Version: 0.1.0 (connector auth0)
+
+## clerk/get-user@1
+
+Reads one Clerk user from the Backend API (GET /v1/users/{userId}): names, username, image, every e-mail and phone with whether it is verified (primaryEmail and primaryPhone picked out), public, private and unsafe metadata, banned and locked, and createdAt and lastSignInAt (Unix milliseconds). An unknown id is not_found. Reads only; the secret key comes from the clerk connection.
+
+- Input: `userId` string (required)
+- Output: `banned` boolean (required), `createdAt` integer, `emails` array (required), `externalId` string, `firstName` string, `id` string (required), `imageUrl` string, `lastName` string, `lastSignInAt` integer, `locked` boolean (required), `phones` array (required), `primaryEmail` string, `primaryPhone` string, `privateMetadata` any (required), `publicMetadata` any (required), `unsafeMetadata` any (required), `username` string
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `clerk`
+- Add: `blokctl node add clerk/get-user@1`
+- Version: 0.1.0 (connector clerk)
+
+## clerk/verify-session@1
+
+Verifies a Clerk session token (the __session cookie, or a Bearer token from the frontend; a 'Bearer ' prefix is dropped) against the instance's JWKS, fetched from the Backend API (GET /v1/jwks with the secret key) and cached an hour per connection: RS256 signature, exp and nbf (with clockSkewSeconds, default 5), iss when the connection has publishableKey, azp when authorizedParties is given. Answers userId (sub), sessionId, the active organization (orgId, orgRole, orgSlug; session token v1 or v2) and every claim. A bad signature or unknown key is invalid_signature; an expired, early, foreign-issuer or foreign-party token provider_rejected. Reads only.
+
+- Input: `authorizedParties` array, `clockSkewSeconds` integer, `sessionToken` string (required)
+- Output: `azp` string, `claims` any (required), `expiresAt` integer (required), `issuedAt` integer, `issuer` string, `orgId` string, `orgRole` string, `orgSlug` string, `sessionId` string, `userId` string (required)
+- Errors: `invalid_input`, `invalid_signature`, `provider_rejected`, `unauthorized`, `forbidden`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `clerk`
+- Add: `blokctl node add clerk/verify-session@1`
+- Version: 0.1.0 (connector clerk)
 
 ## github-oauth/authorize-url@1
 
@@ -2437,6 +2581,30 @@ Reads a secret from Azure Key Vault (GET {vaultUrl}/secrets/{name}/{version?}?ap
 - Connections: `keyvault`
 - Add: `blokctl node add azure-keyvault/get-secret@1`
 - Version: 0.1.0 (connector azure-keyvault)
+
+## doppler/download@1
+
+Reads every secret of a Doppler config at once (GET /v3/configs/config/secrets/download?format=json) as an object {NAME: value}, without Doppler's DOPPLER_PROJECT, DOPPLER_CONFIG and DOPPLER_ENVIRONMENT unless includeDopplerVars, or only the names given (those the config lacks listed in missing). The answer holds secrets: add "secrets" to blok.json "redact". Reads only.
+
+- Input: `config` string, `includeDopplerVars` boolean, `names` array, `project` string
+- Output: `count` integer (required), `missing` array, `secrets` any (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `doppler`
+- Add: `blokctl node add doppler/download@1`
+- Version: 0.1.0 (connector doppler)
+
+## doppler/get-secret@1
+
+Reads one secret's value from Doppler (GET https://api.doppler.com/v3/configs/config/secret?name=, Bearer service token): the computed value, with references to other secrets resolved. An unknown name is not_found. The answer holds a secret: add "value" to blok.json "redact" so logs and the Studio run API hide it. Reads only.
+
+- Input: `config` string, `name` string (required), `project` string
+- Output: `name` string (required), `value` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `doppler`
+- Add: `blokctl node add doppler/get-secret@1`
+- Version: 0.1.0 (connector doppler)
 
 ## hcaptcha/verify@1
 

@@ -1,0 +1,22 @@
+{
+  "node": "turso/batch@1",
+  "connections": { "turso": { "url": "http://127.0.0.1:9", "authToken": "fake-turso-token" } },
+  "cases": [
+    {
+      "name": "an empty statement in the list is invalid_input",
+      "input": { "statements": [{ "sql": "SELECT 1" }, { "sql": "" }] },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "no authToken in the connection is unauthorized",
+      "input": { "statements": [{ "sql": "SELECT 1" }] },
+      "connections": { "turso": { "url": "http://127.0.0.1:9" } },
+      "expect": { "error": "unauthorized" }
+    },
+    {
+      "name": "nothing listening is upstream_unavailable",
+      "input": { "statements": [{ "sql": "INSERT INTO notes (body) VALUES (:body)", "args": { "body": "hi" } }] },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "node": "growthbook/evaluate@1",
+  "connections": {
+    "growthbook": {
+      "clientKey": "sdk-fake",
+      "apiHost": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "a blank feature key is invalid_input",
+      "input": {
+        "feature": " "
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "no clientKey in the connection is unauthorized",
+      "input": {
+        "feature": "new-checkout"
+      },
+      "connections": {
+        "growthbook": {
+          "apiHost": "http://127.0.0.1:9"
+        }
+      },
+      "expect": {
+        "error": "unauthorized"
+      }
+    },
+    {
+      "name": "nothing listening is upstream_unavailable",
+      "input": {
+        "feature": "new-checkout",
+        "attributes": {
+          "id": "u1"
+        }
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

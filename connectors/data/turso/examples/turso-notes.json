@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "TursoNotes",
+  "description": "Saves a note for the signed-in caller in a Turso database and answers its id with the caller's latest notes, both in one transaction. Ejected as workflows/v1/turso-notes/turso-notes.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/notes",
+      "status": 201,
+      "auth": { "mode": "required" },
+      "body": {
+        "type": "object",
+        "properties": { "body": { "type": "string", "minLength": 1, "maxLength": 2000 } },
+        "required": ["body"]
+      },
+      "errors": {
+        "invalid_input": 400,
+        "conflict": 409,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 502,
+        "quota_exceeded": 503,
+        "rate_limited": 429,
+        "upstream_unavailable": 503,
+        "timeout": 504
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "save",
+      "node": "turso/batch@1",
+      "inputs": {
+        "statements": [
+          { "sql": "INSERT INTO notes (owner, body) VALUES (:owner, :body)", "args": { "owner": "${auth.subject}", "body": "${request.body.body}" } },
+          { "sql": "SELECT id, body FROM notes WHERE owner = ? ORDER BY id DESC LIMIT 10", "args": ["${auth.subject}"] }
+        ]
+      },
+      "connect": { "turso": "turso" }
+    }
+  ],
+  "result": { "id": "${save.results.0.lastInsertRowid}", "latest": "${save.results.1.rows}" }
+}

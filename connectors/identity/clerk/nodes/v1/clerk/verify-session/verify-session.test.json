@@ -1,0 +1,33 @@
+{
+  "node": "clerk/verify-session@1",
+  "connections": { "clerk": { "secretKey": "sk_test_fakeclerkkey", "apiBase": "http://127.0.0.1:9" } },
+  "cases": [
+    {
+      "name": "a token that is not a JWT is invalid_signature, before any request",
+      "input": { "sessionToken": "not-a-jwt" },
+      "expect": { "error": "invalid_signature" }
+    },
+    {
+      "name": "an HS256 token is invalid_signature (only RS256 is accepted)",
+      "input": { "sessionToken": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1c2VyXzEifQ.c2ln" },
+      "expect": { "error": "invalid_signature" }
+    },
+    {
+      "name": "a publishableKey that is not pk_test_ or pk_live_ is invalid_input",
+      "input": { "sessionToken": "eyJhbGciOiJSUzI1NiIsImtpZCI6ImsxIn0.eyJzdWIiOiJ1c2VyXzEifQ.c2ln" },
+      "connections": { "clerk": { "secretKey": "sk_test_fakeclerkkey", "publishableKey": "nope", "apiBase": "http://127.0.0.1:9" } },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "no secretKey in the connection is unauthorized",
+      "input": { "sessionToken": "eyJhbGciOiJSUzI1NiIsImtpZCI6ImsxIn0.eyJzdWIiOiJ1c2VyXzEifQ.c2ln" },
+      "connections": { "clerk": { "apiBase": "http://127.0.0.1:9" } },
+      "expect": { "error": "unauthorized" }
+    },
+    {
+      "name": "the JWKS unreachable is upstream_unavailable",
+      "input": { "sessionToken": "eyJhbGciOiJSUzI1NiIsImtpZCI6ImsxIn0.eyJzdWIiOiJ1c2VyXzEifQ.c2ln" },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

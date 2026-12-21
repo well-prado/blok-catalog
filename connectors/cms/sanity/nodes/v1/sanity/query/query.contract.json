@@ -1,0 +1,81 @@
+{
+  "id": "sanity/query@1",
+  "description": "Runs a GROQ query on a Sanity dataset (GET https://{projectId}.api.sanity.io/v{apiVersion}/data/query/{dataset}, or a POST of the same query when the URL would pass 8 kB) and answers its result: a list, one document, a number, or null. params become $name values (JSON). The token is optional for a public dataset; with one, drafts can be read with perspective drafts. A GROQ error is invalid_input in Sanity's words. Reads only.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A GROQ query, e.g. *[_type == \"post\" && slug.current == $slug][0]{title, body}."
+      },
+      "params": {
+        "type": "object",
+        "description": "Values for the query's $params (keys with or without $)."
+      },
+      "perspective": {
+        "type": "string",
+        "enum": [
+          "published",
+          "drafts",
+          "raw",
+          "previewDrafts"
+        ],
+        "description": "Which documents to see; Sanity's default for the apiVersion when absent."
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "result": {
+        "description": "The query's result, as GROQ shaped it."
+      },
+      "ms": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Server time in milliseconds."
+      }
+    },
+    "required": [
+      "result"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [],
+  "connections": {
+    "sanity": {
+      "provider": "sanity"
+    }
+  },
+  "uses": {
+    "modules": [
+      "sanity/lib@1"
+    ]
+  },
+  "reuse": {
+    "checked": [
+      "http/request@1",
+      "blokctl catalog search sanity cms groq"
+    ],
+    "why": "http/request@1 could GET the query URL, but each workflow would encode every $param as JSON in the query string, switch to POST for a long query and map Sanity's two error shapes itself."
+  }
+}

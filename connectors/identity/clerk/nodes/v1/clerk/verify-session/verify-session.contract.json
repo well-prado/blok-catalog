@@ -1,0 +1,114 @@
+{
+  "id": "clerk/verify-session@1",
+  "description": "Verifies a Clerk session token (the __session cookie, or a Bearer token from the frontend; a 'Bearer ' prefix is dropped) against the instance's JWKS, fetched from the Backend API (GET /v1/jwks with the secret key) and cached an hour per connection: RS256 signature, exp and nbf (with clockSkewSeconds, default 5), iss when the connection has publishableKey, azp when authorizedParties is given. Answers userId (sub), sessionId, the active organization (orgId, orgRole, orgSlug; session token v1 or v2) and every claim. A bad signature or unknown key is invalid_signature; an expired, early, foreign-issuer or foreign-party token provider_rejected. Reads only.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "sessionToken": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The session JWT (the __session cookie or the Authorization header)."
+      },
+      "authorizedParties": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "Origins allowed as the token's azp (e.g. https://app.example.com); a token with another azp is refused. Default: not checked."
+      },
+      "clockSkewSeconds": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 300,
+        "description": "Leeway for exp and nbf; default 5."
+      }
+    },
+    "required": [
+      "sessionToken"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "userId": {
+        "type": "string",
+        "description": "The token's sub: the Clerk user id."
+      },
+      "sessionId": {
+        "type": "string",
+        "description": "The token's sid."
+      },
+      "orgId": {
+        "type": "string"
+      },
+      "orgRole": {
+        "type": "string"
+      },
+      "orgSlug": {
+        "type": "string"
+      },
+      "issuer": {
+        "type": "string",
+        "description": "The token's iss: the instance's Frontend API URL."
+      },
+      "azp": {
+        "type": "string",
+        "description": "The origin the token was made for."
+      },
+      "issuedAt": {
+        "type": "integer",
+        "description": "iat, Unix seconds."
+      },
+      "expiresAt": {
+        "type": "integer",
+        "description": "exp, Unix seconds."
+      },
+      "claims": {
+        "description": "Every claim of the token, custom session claims included."
+      }
+    },
+    "required": [
+      "userId",
+      "expiresAt",
+      "claims"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "invalid_signature",
+    "provider_rejected",
+    "unauthorized",
+    "forbidden",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [],
+  "connections": {
+    "clerk": {
+      "provider": "clerk"
+    }
+  },
+  "uses": {
+    "modules": [
+      "clerk/lib@1"
+    ]
+  },
+  "reuse": {
+    "checked": [
+      "jwt/verify@1",
+      "http/request@1",
+      "oidc/exchange-code@1",
+      "blokctl catalog search clerk"
+    ],
+    "why": "jwt/verify@1 checks RS256 against a JWKS kept as text in its connection and never fetched, so a key Clerk rotates breaks it; this node fetches the instance's JWKS with the secret key, caches it, refetches on an unknown kid, and checks Clerk's azp and reads its organization claims. The oidc connector signs users in, it does not check a Clerk session."
+  }
+}

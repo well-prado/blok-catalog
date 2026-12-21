@@ -1,0 +1,71 @@
+{
+  "node": "sanity/mutate@1",
+  "connections": {
+    "sanity": {
+      "projectId": "fakeproj",
+      "dataset": "production",
+      "token": "fake-sanity-token",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "a mutation with two kinds is invalid_input",
+      "input": {
+        "mutations": [
+          {
+            "create": {
+              "_type": "post"
+            },
+            "delete": {
+              "id": "x"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "no token in the connection is unauthorized (a write needs one)",
+      "input": {
+        "mutations": [
+          {
+            "delete": {
+              "id": "post-1"
+            }
+          }
+        ]
+      },
+      "connections": {
+        "sanity": {
+          "projectId": "fakeproj",
+          "dataset": "production",
+          "apiBase": "http://127.0.0.1:9"
+        }
+      },
+      "expect": {
+        "error": "unauthorized"
+      }
+    },
+    {
+      "name": "nothing listening is upstream_unavailable",
+      "input": {
+        "mutations": [
+          {
+            "patch": {
+              "id": "post-1",
+              "set": {
+                "title": "Hi"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

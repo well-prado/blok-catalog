@@ -1,0 +1,124 @@
+{
+  "id": "turso/batch@1",
+  "description": "Runs several SQL statements on a Turso (libSQL) database in one transaction and one HTTP request (a Hrana batch: BEGIN, each statement only when the one before succeeded, COMMIT, ROLLBACK on any failure), so either all land or none. Answers each statement's rows, rowsAffected and lastInsertRowid in order. A failing statement names its index (statement 0 is the first) in the error message. The database URL and token come from the turso connection (url, authToken).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "statements": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "sql": {
+              "type": "string",
+              "minLength": 1
+            },
+            "args": {
+              "description": "The statement's parameters: a list for ? or ?1 placeholders, or an object for :name, @name or $name (a key without its prefix gets ':'). Values are strings, numbers, booleans (stored as 1/0) or null.",
+              "anyOf": [
+                {
+                  "type": "array"
+                },
+                {
+                  "type": "object"
+                }
+              ]
+            }
+          },
+          "required": [
+            "sql"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "maxItems": 200
+      }
+    },
+    "required": [
+      "statements"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "results": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "columns": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "The result's column names, in order."
+            },
+            "rows": {
+              "type": "array",
+              "items": {
+                "description": "One row as an object keyed by column name: an INTEGER is a number (a string past 2^53), REAL a number, TEXT a string, a BLOB its base64, NULL null."
+              }
+            },
+            "rowsAffected": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Rows the statement inserted, updated or deleted (0 for a SELECT)."
+            },
+            "lastInsertRowid": {
+              "type": "string",
+              "description": "The rowid of the last row inserted, as a decimal string; absent when the database reports none."
+            }
+          },
+          "required": [
+            "columns",
+            "rows",
+            "rowsAffected"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "results"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "conflict",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "turso.write"
+  ],
+  "connections": {
+    "turso": {
+      "provider": "turso"
+    }
+  },
+  "uses": {
+    "modules": [
+      "turso/lib@1"
+    ]
+  },
+  "reuse": {
+    "checked": [
+      "db/query@1",
+      "db/write@1",
+      "http/request@1",
+      "blokctl catalog search turso libsql"
+    ],
+    "why": "db/query@1 and db/write@1 (and a transaction block) reach the app's own database, not a Turso database; a transaction over libSQL's HTTP API needs the conditional Hrana batch this node builds."
+  }
+}

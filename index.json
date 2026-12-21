@@ -3279,6 +3279,624 @@
       "version": "0.1.0"
     },
     {
+      "category": "cms",
+      "connections": {
+        "contentful": {
+          "fields": {
+            "accessToken": "(secret) A Content Delivery API access token (Settings, API keys); a Content Preview API token with apiBase https://preview.contentful.com.",
+            "apiBase": "Optional: default https://cdn.contentful.com; https://preview.contentful.com for drafts (the tests point it at the fake).",
+            "environment": "Optional: the environment id; default master.",
+            "spaceId": "The space id (Settings, General settings)."
+          },
+          "provider": "contentful"
+        }
+      },
+      "dependencies": {},
+      "description": "Read Contentful entries and their linked entries and assets through the Content Delivery API (or the Preview API): a list by content type and search parameters, or one entry by id.",
+      "keywords": [
+        "contentful",
+        "cms",
+        "headless-cms",
+        "content",
+        "entries",
+        "assets",
+        "delivery-api",
+        "blog"
+      ],
+      "name": "contentful",
+      "nodes": [
+        {
+          "connections": {
+            "contentful": {
+              "provider": "contentful"
+            }
+          },
+          "description": "Lists entries from Contentful's Content Delivery API (GET /spaces/{spaceId}/environments/{environment}/entries; the Preview API through apiBase): by contentType and any search parameter Contentful documents in query (fields.slug, fields.tags[in], sys.updatedAt[gte], ...), with limit (default 100), skip, order and locale. Answers total, skip, limit, the items (id, contentType, timestamps, tags, fields) and the linked entries and assets in includes. Reads only.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "contentful/get-entries@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "contentType": {
+                "description": "The content type's id (content_type); needed for a fields.* filter.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "include": {
+                "description": "Levels of linked entries and assets to answer in includes; Contentful's default 1 (get-entry: 2).",
+                "maximum": 10,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "limit": {
+                "maximum": 1000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "locale": {
+                "description": "A locale code, or * for every locale.",
+                "type": "string"
+              },
+              "order": {
+                "description": "e.g. -sys.createdAt or fields.title.",
+                "type": "string"
+              },
+              "query": {
+                "description": "More search parameters, each a string, number or boolean: {\"fields.slug\": \"hello\", \"fields.tags[in]\": \"a,b\"}.",
+                "type": "object"
+              },
+              "skip": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "includes": {
+                "additionalProperties": false,
+                "description": "The entries and assets the items link to, include levels deep.",
+                "properties": {
+                  "assets": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "description": {
+                          "type": "string"
+                        },
+                        "fileName": {
+                          "type": "string"
+                        },
+                        "height": {
+                          "type": "integer"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "locale": {
+                          "type": "string"
+                        },
+                        "mimeType": {
+                          "type": "string"
+                        },
+                        "size": {
+                          "type": "integer"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "description": "https: URL of the file.",
+                          "type": "string"
+                        },
+                        "width": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "id"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "entries": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "contentType": {
+                          "description": "The content type's id.",
+                          "type": "string"
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        },
+                        "fields": {
+                          "description": "The entry's fields as Contentful answers them: a linked entry or asset is a {sys: {type: Link, linkType, id}}, found by id in includes."
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "locale": {
+                          "type": "string"
+                        },
+                        "revision": {
+                          "type": "integer"
+                        },
+                        "tags": {
+                          "description": "The entry's tag ids.",
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "updatedAt": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "contentType",
+                        "tags",
+                        "fields"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "entries",
+                  "assets"
+                ],
+                "type": "object"
+              },
+              "items": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "contentType": {
+                      "description": "The content type's id.",
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "fields": {
+                      "description": "The entry's fields as Contentful answers them: a linked entry or asset is a {sys: {type: Link, linkType, id}}, found by id in includes."
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "locale": {
+                      "type": "string"
+                    },
+                    "revision": {
+                      "type": "integer"
+                    },
+                    "tags": {
+                      "description": "The entry's tag ids.",
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "contentType",
+                    "tags",
+                    "fields"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "limit": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "skip": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "total": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "total",
+              "skip",
+              "limit",
+              "items"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "contentful": {
+              "provider": "contentful"
+            }
+          },
+          "description": "Reads one entry by id from Contentful's Content Delivery API with the entries and assets it links to (GET .../entries?sys.id={entryId}&include=2, since the single-entry endpoint answers no includes). An id with no entry is not_found. Reads only.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "contentful/get-entry@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "entryId": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "include": {
+                "description": "Levels of linked entries and assets to answer in includes; Contentful's default 1 (get-entry: 2).",
+                "maximum": 10,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "locale": {
+                "description": "A locale code, or * for every locale.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "entryId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "entry": {
+                "additionalProperties": false,
+                "properties": {
+                  "contentType": {
+                    "description": "The content type's id.",
+                    "type": "string"
+                  },
+                  "createdAt": {
+                    "type": "string"
+                  },
+                  "fields": {
+                    "description": "The entry's fields as Contentful answers them: a linked entry or asset is a {sys: {type: Link, linkType, id}}, found by id in includes."
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "locale": {
+                    "type": "string"
+                  },
+                  "revision": {
+                    "type": "integer"
+                  },
+                  "tags": {
+                    "description": "The entry's tag ids.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "updatedAt": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "contentType",
+                  "tags",
+                  "fields"
+                ],
+                "type": "object"
+              },
+              "includes": {
+                "additionalProperties": false,
+                "description": "The entries and assets the items link to, include levels deep.",
+                "properties": {
+                  "assets": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "description": {
+                          "type": "string"
+                        },
+                        "fileName": {
+                          "type": "string"
+                        },
+                        "height": {
+                          "type": "integer"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "locale": {
+                          "type": "string"
+                        },
+                        "mimeType": {
+                          "type": "string"
+                        },
+                        "size": {
+                          "type": "integer"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "description": "https: URL of the file.",
+                          "type": "string"
+                        },
+                        "width": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "id"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "entries": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "contentType": {
+                          "description": "The content type's id.",
+                          "type": "string"
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        },
+                        "fields": {
+                          "description": "The entry's fields as Contentful answers them: a linked entry or asset is a {sys: {type: Link, linkType, id}}, found by id in includes."
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "locale": {
+                          "type": "string"
+                        },
+                        "revision": {
+                          "type": "integer"
+                        },
+                        "tags": {
+                          "description": "The entry's tag ids.",
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "updatedAt": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "contentType",
+                        "tags",
+                        "fields"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "entries",
+                  "assets"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "entry",
+              "includes"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/cms/contentful",
+      "version": "0.1.0"
+    },
+    {
+      "category": "cms",
+      "connections": {
+        "sanity": {
+          "fields": {
+            "apiBase": "Optional: the base URL instead of https://<projectId>.api.sanity.io (https://<projectId>.apicdn.sanity.io for the CDN; the tests point it at the fake).",
+            "apiVersion": "Optional: the API version date (default 2025-02-19), with or without a leading v.",
+            "dataset": "The dataset name, e.g. production.",
+            "projectId": "The project id (from sanity.io/manage or sanity.config.ts).",
+            "token": "(secret) Optional for queries on a public dataset; a Viewer token reads private datasets and drafts, an Editor token is needed for mutate."
+          },
+          "provider": "sanity"
+        }
+      },
+      "dependencies": {},
+      "description": "Query a Sanity dataset with GROQ and write to it with mutations (create, createOrReplace, createIfNotExists, delete, patch) in one transaction, over Sanity's HTTP API.",
+      "keywords": [
+        "sanity",
+        "cms",
+        "headless-cms",
+        "groq",
+        "content",
+        "documents",
+        "mutations",
+        "blog"
+      ],
+      "name": "sanity",
+      "nodes": [
+        {
+          "connections": {
+            "sanity": {
+              "provider": "sanity"
+            }
+          },
+          "description": "Applies mutations to a Sanity dataset in one transaction (POST /v{apiVersion}/data/mutate/{dataset}?returnIds=true&visibility=sync, Editor token required): each item has exactly one of create, createOrReplace, createIfNotExists, delete ({id} or {query}) or patch ({id, set, unset, inc, insert, ifRevisionID, ...}), as Sanity's Mutation API documents. A create without an _id gets one made from ctx.stepKey and goes as createIfNotExists, so a replayed step does not create a second document. Answers the transactionId and each touched document's id and operation. dryRun checks without writing. An existing _id on create, or a stale ifRevisionID, is conflict.",
+          "effects": [
+            "sanity.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "conflict",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "sanity/mutate@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "dryRun": {
+                "description": "Validate and answer without writing; default false.",
+                "type": "boolean"
+              },
+              "mutations": {
+                "items": {
+                  "description": "One mutation: {create: doc} | {createOrReplace: doc} | {createIfNotExists: doc} | {delete: {id}} | {patch: {id, set?, unset?, inc?, ...}}.",
+                  "type": "object"
+                },
+                "maxItems": 1000,
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "mutations"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "results": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "operation": {
+                      "description": "create, update, delete or none.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "operation"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "transactionId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "transactionId",
+              "results"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "sanity": {
+              "provider": "sanity"
+            }
+          },
+          "description": "Runs a GROQ query on a Sanity dataset (GET https://{projectId}.api.sanity.io/v{apiVersion}/data/query/{dataset}, or a POST of the same query when the URL would pass 8 kB) and answers its result: a list, one document, a number, or null. params become $name values (JSON). The token is optional for a public dataset; with one, drafts can be read with perspective drafts. A GROQ error is invalid_input in Sanity's words. Reads only.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "sanity/query@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "params": {
+                "description": "Values for the query's $params (keys with or without $).",
+                "type": "object"
+              },
+              "perspective": {
+                "description": "Which documents to see; Sanity's default for the apiVersion when absent.",
+                "enum": [
+                  "published",
+                  "drafts",
+                  "raw",
+                  "previewDrafts"
+                ],
+                "type": "string"
+              },
+              "query": {
+                "description": "A GROQ query, e.g. *[_type == \"post\" && slug.current == $slug][0]{title, body}.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "query"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "ms": {
+                "description": "Server time in milliseconds.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "result": {
+                "description": "The query's result, as GROQ shaped it."
+              }
+            },
+            "required": [
+              "result"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/cms/sanity",
+      "version": "0.1.0"
+    },
+    {
       "category": "communication",
       "connections": {
         "apns": {
@@ -9975,6 +10593,224 @@
     {
       "category": "data",
       "connections": {
+        "turso": {
+          "fields": {
+            "apiBase": "Optional: the HTTP base URL to call instead of the one url gives (a local sqld, or the tests' fake).",
+            "authToken": "(secret) A database token from `turso db tokens create <db>` (a read-only token serves SELECTs only).",
+            "url": "libsql://<host> or https://<host> (the database URL)"
+          },
+          "provider": "turso"
+        }
+      },
+      "dependencies": {},
+      "description": "Run SQL on a Turso (libSQL) database over its HTTP API: one statement with its rows as objects, or several in one transaction. Edge SQLite with no driver or connection to hold.",
+      "keywords": [
+        "turso",
+        "libsql",
+        "sqlite",
+        "sql",
+        "database",
+        "edge",
+        "serverless",
+        "hrana",
+        "transaction",
+        "batch"
+      ],
+      "name": "turso",
+      "nodes": [
+        {
+          "connections": {
+            "turso": {
+              "provider": "turso"
+            }
+          },
+          "description": "Runs several SQL statements on a Turso (libSQL) database in one transaction and one HTTP request (a Hrana batch: BEGIN, each statement only when the one before succeeded, COMMIT, ROLLBACK on any failure), so either all land or none. Answers each statement's rows, rowsAffected and lastInsertRowid in order. A failing statement names its index (statement 0 is the first) in the error message. The database URL and token come from the turso connection (url, authToken).",
+          "effects": [
+            "turso.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "conflict",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "turso/batch@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "statements": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "args": {
+                      "anyOf": [
+                        {
+                          "type": "array"
+                        },
+                        {
+                          "type": "object"
+                        }
+                      ],
+                      "description": "The statement's parameters: a list for ? or ?1 placeholders, or an object for :name, @name or $name (a key without its prefix gets ':'). Values are strings, numbers, booleans (stored as 1/0) or null."
+                    },
+                    "sql": {
+                      "minLength": 1,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "sql"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 200,
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "statements"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "results": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "columns": {
+                      "description": "The result's column names, in order.",
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "lastInsertRowid": {
+                      "description": "The rowid of the last row inserted, as a decimal string; absent when the database reports none.",
+                      "type": "string"
+                    },
+                    "rows": {
+                      "items": {
+                        "description": "One row as an object keyed by column name: an INTEGER is a number (a string past 2^53), REAL a number, TEXT a string, a BLOB its base64, NULL null."
+                      },
+                      "type": "array"
+                    },
+                    "rowsAffected": {
+                      "description": "Rows the statement inserted, updated or deleted (0 for a SELECT).",
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "columns",
+                    "rows",
+                    "rowsAffected"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "results"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "turso": {
+              "provider": "turso"
+            }
+          },
+          "description": "Runs one SQL statement on a Turso (libSQL) database over its HTTP API (POST /v2/pipeline) and answers its rows as objects keyed by column, the rows it changed (rowsAffected) and lastInsertRowid. Parameters are positional (a list) or named (an object). A SQL error is invalid_input, a constraint violation conflict. The database URL and token come from the turso connection (url, authToken). A write is not idempotent: a timeout is not retried.",
+          "effects": [
+            "turso.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "conflict",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "turso/execute@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "args": {
+                "anyOf": [
+                  {
+                    "type": "array"
+                  },
+                  {
+                    "type": "object"
+                  }
+                ],
+                "description": "The statement's parameters: a list for ? or ?1 placeholders, or an object for :name, @name or $name (a key without its prefix gets ':'). Values are strings, numbers, booleans (stored as 1/0) or null."
+              },
+              "sql": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "sql"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "columns": {
+                "description": "The result's column names, in order.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "lastInsertRowid": {
+                "description": "The rowid of the last row inserted, as a decimal string; absent when the database reports none.",
+                "type": "string"
+              },
+              "rows": {
+                "items": {
+                  "description": "One row as an object keyed by column name: an INTEGER is a number (a string past 2^53), REAL a number, TEXT a string, a BLOB its base64, NULL null."
+                },
+                "type": "array"
+              },
+              "rowsAffected": {
+                "description": "Rows the statement inserted, updated or deleted (0 for a SELECT).",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "columns",
+              "rows",
+              "rowsAffected"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/data/turso",
+      "version": "0.1.0"
+    },
+    {
+      "category": "data",
+      "connections": {
         "upstash": {
           "fields": {
             "token": "The database's REST token (UPSTASH_REDIS_REST_TOKEN; secret). A read-only token serves get only.",
@@ -13799,6 +14635,265 @@
       "version": "0.1.0"
     },
     {
+      "category": "flags",
+      "connections": {
+        "growthbook": {
+          "fields": {
+            "apiHost": "Optional: the API host (default https://cdn.growthbook.io; your own for a self-hosted GrowthBook; the tests point it at the fake).",
+            "clientKey": "The SDK connection's client key (sdk-...), from GrowthBook's SDK Connections page.",
+            "decryptionKey": "(secret) Optional: the SDK connection's decryption key, when it encrypts the features."
+          },
+          "provider": "growthbook"
+        }
+      },
+      "dependencies": {},
+      "description": "Evaluate GrowthBook feature flags server-side: fetches an SDK connection's features (cached 60 s, decrypted when encrypted) and walks force rules, percentage rollouts and experiments with GrowthBook's own hashing.",
+      "keywords": [
+        "growthbook",
+        "feature-flags",
+        "flags",
+        "feature-toggle",
+        "rollout",
+        "a/b-testing",
+        "experiment",
+        "remote-config"
+      ],
+      "name": "growthbook",
+      "nodes": [
+        {
+          "connections": {
+            "growthbook": {
+              "provider": "growthbook"
+            }
+          },
+          "description": "Evaluates one GrowthBook feature flag server-side for the given attributes: fetches the SDK connection's features (GET {apiHost}/api/features/{clientKey}, kept 60 s per connection, decrypted with decryptionKey when encrypted) and walks its rules as GrowthBook's SDKs do: force rules with a condition, a coverage or a range (percentage rollouts), and experiment rules with weights, coverage or ranges, hashAttribute and seed (FNV-1a hash versions 1 and 2). Answers value, on and source (defaultValue, force, experiment), with experimentKey and variationId when the user is in an experiment. An unknown feature answers the given default with source unknownFeature; a rule that needs what the node does not support (prerequisites, filters, namespaces, saved groups, sticky bucketing, bandits, other condition operators than $eq $ne $in $nin $exists $gt $gte $lt $lte $and $or $nor $not) answers the default with source unsupported. Reads only.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "growthbook/evaluate@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "attributes": {
+                "description": "The user's attributes, as GrowthBook targets them: {id, email, country, plan, ...}; id is the default hashAttribute.",
+                "type": "object"
+              },
+              "default": {
+                "description": "Answered when the feature is unknown or a rule cannot be evaluated here; default null."
+              },
+              "feature": {
+                "description": "The feature key.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "feature"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "experimentKey": {
+                "description": "source experiment: the experiment's key (the rule's key, else the feature's).",
+                "type": "string"
+              },
+              "feature": {
+                "type": "string"
+              },
+              "inExperiment": {
+                "description": "source experiment: always true; send your own exposure event.",
+                "type": "boolean"
+              },
+              "on": {
+                "description": "Whether value is truthy as GrowthBook counts it (not null, false, 0 or empty string).",
+                "type": "boolean"
+              },
+              "ruleId": {
+                "description": "The id of the rule that decided, when it has one.",
+                "type": "string"
+              },
+              "source": {
+                "enum": [
+                  "unknownFeature",
+                  "defaultValue",
+                  "force",
+                  "experiment",
+                  "unsupported"
+                ],
+                "type": "string"
+              },
+              "value": {
+                "description": "The feature's value for these attributes (any JSON)."
+              },
+              "variationId": {
+                "description": "source experiment: the variation's index.",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "feature",
+              "value",
+              "on",
+              "source"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/flags/growthbook",
+      "version": "0.1.0"
+    },
+    {
+      "category": "flags",
+      "connections": {
+        "launchdarkly": {
+          "fields": {
+            "apiBase": "Optional: the polling base URL (default https://sdk.launchdarkly.com; a Relay Proxy's URL; the tests point it at the fake).",
+            "sdkKey": "(secret) The environment's server-side SDK key (sdk-...), from Project settings, Environments."
+          },
+          "provider": "launchdarkly"
+        }
+      },
+      "dependencies": {},
+      "description": "Evaluate LaunchDarkly feature flags server-side from the SDK polling endpoint (cached 30 s): on/off, prerequisites, individual targets, 'in' rules and a fixed fallthrough. Rollouts and other operators answer the default with a reason.",
+      "keywords": [
+        "launchdarkly",
+        "feature-flags",
+        "flags",
+        "feature-toggle",
+        "targeting",
+        "kill-switch",
+        "remote-config"
+      ],
+      "name": "launchdarkly",
+      "nodes": [
+        {
+          "connections": {
+            "launchdarkly": {
+              "provider": "launchdarkly"
+            }
+          },
+          "description": "Evaluates one LaunchDarkly flag server-side for one single-kind context: fetches the environment's flags from the server-side SDK polling endpoint (GET https://sdk.launchdarkly.com/sdk/latest-all, Authorization: the SDK key; kept 30 s per connection) and walks them as LaunchDarkly's SDKs do for on/off (offVariation), prerequisites, individual targets (targets and contextTargets), rules whose clauses all use the in operator (negate and contextKind honoured), and a fixed fallthrough variation. Answers value, variationIndex and a reason (OFF, TARGET_MATCH, RULE_MATCH with ruleIndex and ruleId, PREREQUISITE_FAILED, FALLTHROUGH). An unknown flag answers the default with reason ERROR / FLAG_NOT_FOUND. Percentage rollouts, other clause operators, segments and multi-kind contexts are not evaluated: reaching one answers the default with reason ERROR / UNSUPPORTED and a detail. Reads only; sends no analytics events.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "launchdarkly/evaluate@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "context": {
+                "description": "One context: {key, kind?, name?, email?, country?, ...any attribute the flag's rules target}.",
+                "properties": {
+                  "key": {
+                    "description": "The context key (a user id).",
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "kind": {
+                    "description": "The context kind; default user. multi is not supported.",
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "key"
+                ],
+                "type": "object"
+              },
+              "default": {
+                "description": "Answered when the flag is unknown, off with no offVariation, or not evaluable here; default null."
+              },
+              "flag": {
+                "description": "The flag key.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "flag",
+              "context"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "flag": {
+                "type": "string"
+              },
+              "reason": {
+                "additionalProperties": false,
+                "properties": {
+                  "detail": {
+                    "description": "What could not be evaluated (UNSUPPORTED) or was malformed.",
+                    "type": "string"
+                  },
+                  "errorKind": {
+                    "description": "FLAG_NOT_FOUND, MALFORMED_FLAG or UNSUPPORTED.",
+                    "type": "string"
+                  },
+                  "kind": {
+                    "enum": [
+                      "OFF",
+                      "TARGET_MATCH",
+                      "RULE_MATCH",
+                      "PREREQUISITE_FAILED",
+                      "FALLTHROUGH",
+                      "ERROR"
+                    ],
+                    "type": "string"
+                  },
+                  "prerequisiteKey": {
+                    "type": "string"
+                  },
+                  "ruleId": {
+                    "type": "string"
+                  },
+                  "ruleIndex": {
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "type": "object"
+              },
+              "value": {
+                "description": "The variation's value (any JSON), or the default."
+              },
+              "variationIndex": {
+                "description": "The variation's index; absent when the default was answered.",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "flag",
+              "value",
+              "reason"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/flags/launchdarkly",
+      "version": "0.1.0"
+    },
+    {
       "category": "geo",
       "connections": {
         "googleMaps": {
@@ -14355,6 +15450,510 @@
         }
       ],
       "path": "connectors/geo/mapbox",
+      "version": "0.1.0"
+    },
+    {
+      "category": "identity",
+      "connections": {
+        "auth0": {
+          "fields": {
+            "apiBase": "Optional: the base URL to call instead of https://<domain> (the tests point it at the fake); the token's audience stays https://<domain>/api/v2/.",
+            "clientId": "The client id of a Machine to Machine application authorized for the Auth0 Management API (scopes read:users, update:users, update:users_app_metadata).",
+            "clientSecret": "(secret) That application's client secret.",
+            "domain": "The tenant's domain (your-tenant.us.auth0.com, or a custom domain): the Management API is https://<domain>/api/v2/."
+          },
+          "provider": "auth0"
+        }
+      },
+      "dependencies": {},
+      "description": "Read Auth0 users and merge their user_metadata and app_metadata through the Management API, with a cached client-credentials token. Sign-in with Auth0 goes through the oidc connector.",
+      "keywords": [
+        "auth0",
+        "okta",
+        "identity",
+        "user",
+        "management-api",
+        "metadata",
+        "app_metadata",
+        "roles",
+        "auth"
+      ],
+      "name": "auth0",
+      "nodes": [
+        {
+          "connections": {
+            "auth0": {
+              "provider": "auth0"
+            }
+          },
+          "description": "Reads one user from Auth0's Management API (GET /api/v2/users/{userId}) with a client-credentials token (cached until a minute before it expires): e-mail and phone with whether they are verified, names, picture, identities (provider, connection), blocked, createdAt, lastLogin, loginsCount, and the user's userMetadata and appMetadata. An unknown id is not_found. Reads only. Sign-in itself goes through the oidc connector.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "auth0/get-user@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "userId": {
+                "description": "The Auth0 user id, with its provider prefix (auth0|..., google-oauth2|...): the sub of the user's id_token.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "userId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "appMetadata": {
+                "description": "The user's app_metadata object (roles, plan: only the app writes it)."
+              },
+              "blocked": {
+                "type": "boolean"
+              },
+              "createdAt": {
+                "description": "ISO 8601.",
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              },
+              "emailVerified": {
+                "type": "boolean"
+              },
+              "familyName": {
+                "type": "string"
+              },
+              "givenName": {
+                "type": "string"
+              },
+              "identities": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "connection": {
+                      "type": "string"
+                    },
+                    "isSocial": {
+                      "type": "boolean"
+                    },
+                    "provider": {
+                      "type": "string"
+                    },
+                    "userId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "provider",
+                    "connection",
+                    "userId",
+                    "isSocial"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "lastLogin": {
+                "description": "ISO 8601.",
+                "type": "string"
+              },
+              "loginsCount": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              },
+              "nickname": {
+                "type": "string"
+              },
+              "phoneNumber": {
+                "type": "string"
+              },
+              "phoneVerified": {
+                "type": "boolean"
+              },
+              "picture": {
+                "type": "string"
+              },
+              "updatedAt": {
+                "description": "ISO 8601.",
+                "type": "string"
+              },
+              "userId": {
+                "type": "string"
+              },
+              "userMetadata": {
+                "description": "The user's user_metadata object (the user may edit it)."
+              }
+            },
+            "required": [
+              "userId",
+              "blocked",
+              "identities",
+              "userMetadata",
+              "appMetadata"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "auth0": {
+              "provider": "auth0"
+            }
+          },
+          "description": "Merges userMetadata and/or appMetadata into an Auth0 user through the Management API (PATCH /api/v2/users/{userId}; needs the update:users scope, update:users_app_metadata for appMetadata). Auth0 merges the top-level keys, replaces a nested object whole and removes a key set to null, so repeating the same patch leaves the same user. Answers both metadata objects as they now are.",
+          "effects": [
+            "auth0.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "auth0/update-user-metadata@1",
+          "input": {
+            "additionalProperties": false,
+            "anyOf": [
+              {
+                "required": [
+                  "userMetadata"
+                ]
+              },
+              {
+                "required": [
+                  "appMetadata"
+                ]
+              }
+            ],
+            "properties": {
+              "appMetadata": {
+                "description": "Keys to merge into app_metadata; a key set to null is removed.",
+                "type": "object"
+              },
+              "userId": {
+                "description": "The Auth0 user id, with its provider prefix (auth0|..., google-oauth2|...): the sub of the user's id_token.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "userMetadata": {
+                "description": "Keys to merge into user_metadata; a key set to null is removed.",
+                "type": "object"
+              }
+            },
+            "required": [
+              "userId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "appMetadata": {
+                "description": "app_metadata after the merge."
+              },
+              "userId": {
+                "type": "string"
+              },
+              "userMetadata": {
+                "description": "user_metadata after the merge."
+              }
+            },
+            "required": [
+              "userId",
+              "userMetadata",
+              "appMetadata"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/identity/auth0",
+      "version": "0.1.0"
+    },
+    {
+      "category": "identity",
+      "connections": {
+        "clerk": {
+          "fields": {
+            "apiBase": "Optional: the Backend API base URL (default https://api.clerk.com); the tests point it at the fake.",
+            "publishableKey": "Optional: the instance's publishable key (pk_test_... or pk_live_...); when given, verify-session also checks the token's iss is this instance's Frontend API.",
+            "secretKey": "(secret) The instance's secret key (sk_test_... or sk_live_...), from the Clerk dashboard's API keys page."
+          },
+          "provider": "clerk"
+        }
+      },
+      "dependencies": {},
+      "description": "Check Clerk session tokens on the server (RS256 against the instance's JWKS, exp, nbf, iss, azp, organization claims) and read Clerk users from the Backend API.",
+      "keywords": [
+        "clerk",
+        "auth",
+        "authentication",
+        "session",
+        "jwt",
+        "jwks",
+        "login",
+        "user",
+        "identity",
+        "organization"
+      ],
+      "name": "clerk",
+      "nodes": [
+        {
+          "connections": {
+            "clerk": {
+              "provider": "clerk"
+            }
+          },
+          "description": "Reads one Clerk user from the Backend API (GET /v1/users/{userId}): names, username, image, every e-mail and phone with whether it is verified (primaryEmail and primaryPhone picked out), public, private and unsafe metadata, banned and locked, and createdAt and lastSignInAt (Unix milliseconds). An unknown id is not_found. Reads only; the secret key comes from the clerk connection.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "clerk/get-user@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "userId": {
+                "description": "A Clerk user id (user_...), e.g. ${session.userId}.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "userId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "banned": {
+                "type": "boolean"
+              },
+              "createdAt": {
+                "description": "Unix milliseconds.",
+                "type": "integer"
+              },
+              "emails": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "email": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "verified": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "email",
+                    "verified"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "externalId": {
+                "type": "string"
+              },
+              "firstName": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "imageUrl": {
+                "type": "string"
+              },
+              "lastName": {
+                "type": "string"
+              },
+              "lastSignInAt": {
+                "description": "Unix milliseconds.",
+                "type": "integer"
+              },
+              "locked": {
+                "type": "boolean"
+              },
+              "phones": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "phone": {
+                      "type": "string"
+                    },
+                    "verified": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "phone",
+                    "verified"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "primaryEmail": {
+                "type": "string"
+              },
+              "primaryPhone": {
+                "type": "string"
+              },
+              "privateMetadata": {
+                "description": "The user's private_metadata object (backend only: never send it to the browser)."
+              },
+              "publicMetadata": {
+                "description": "The user's public_metadata object."
+              },
+              "unsafeMetadata": {
+                "description": "The user's unsafe_metadata object (the frontend can write it)."
+              },
+              "username": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "emails",
+              "phones",
+              "banned",
+              "locked",
+              "publicMetadata",
+              "privateMetadata",
+              "unsafeMetadata"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "clerk": {
+              "provider": "clerk"
+            }
+          },
+          "description": "Verifies a Clerk session token (the __session cookie, or a Bearer token from the frontend; a 'Bearer ' prefix is dropped) against the instance's JWKS, fetched from the Backend API (GET /v1/jwks with the secret key) and cached an hour per connection: RS256 signature, exp and nbf (with clockSkewSeconds, default 5), iss when the connection has publishableKey, azp when authorizedParties is given. Answers userId (sub), sessionId, the active organization (orgId, orgRole, orgSlug; session token v1 or v2) and every claim. A bad signature or unknown key is invalid_signature; an expired, early, foreign-issuer or foreign-party token provider_rejected. Reads only.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "invalid_signature",
+            "provider_rejected",
+            "unauthorized",
+            "forbidden",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "clerk/verify-session@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "authorizedParties": {
+                "description": "Origins allowed as the token's azp (e.g. https://app.example.com); a token with another azp is refused. Default: not checked.",
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "clockSkewSeconds": {
+                "description": "Leeway for exp and nbf; default 5.",
+                "maximum": 300,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "sessionToken": {
+                "description": "The session JWT (the __session cookie or the Authorization header).",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "sessionToken"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "azp": {
+                "description": "The origin the token was made for.",
+                "type": "string"
+              },
+              "claims": {
+                "description": "Every claim of the token, custom session claims included."
+              },
+              "expiresAt": {
+                "description": "exp, Unix seconds.",
+                "type": "integer"
+              },
+              "issuedAt": {
+                "description": "iat, Unix seconds.",
+                "type": "integer"
+              },
+              "issuer": {
+                "description": "The token's iss: the instance's Frontend API URL.",
+                "type": "string"
+              },
+              "orgId": {
+                "type": "string"
+              },
+              "orgRole": {
+                "type": "string"
+              },
+              "orgSlug": {
+                "type": "string"
+              },
+              "sessionId": {
+                "description": "The token's sid.",
+                "type": "string"
+              },
+              "userId": {
+                "description": "The token's sub: the Clerk user id.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "userId",
+              "expiresAt",
+              "claims"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/identity/clerk",
       "version": "0.1.0"
     },
     {
@@ -25200,6 +26799,168 @@
         }
       ],
       "path": "connectors/security/azure-keyvault",
+      "version": "0.1.0"
+    },
+    {
+      "category": "security",
+      "connections": {
+        "doppler": {
+          "fields": {
+            "apiBase": "Optional: the API base URL (default https://api.doppler.com; the tests point it at the fake).",
+            "token": "(secret) A Doppler service token (dp.st.<config>...), read access to one project config; a service-account token with project and config inputs also works."
+          },
+          "provider": "doppler"
+        }
+      },
+      "dependencies": {},
+      "description": "Read secrets from Doppler at run time with a service token: one secret's computed value, or a whole config as an object. Outputs hold secrets: redact them.",
+      "keywords": [
+        "doppler",
+        "secrets",
+        "secret-manager",
+        "vault",
+        "env",
+        "configuration",
+        "rotation",
+        "security"
+      ],
+      "name": "doppler",
+      "nodes": [
+        {
+          "connections": {
+            "doppler": {
+              "provider": "doppler"
+            }
+          },
+          "description": "Reads every secret of a Doppler config at once (GET /v3/configs/config/secrets/download?format=json) as an object {NAME: value}, without Doppler's DOPPLER_PROJECT, DOPPLER_CONFIG and DOPPLER_ENVIRONMENT unless includeDopplerVars, or only the names given (those the config lacks listed in missing). The answer holds secrets: add \"secrets\" to blok.json \"redact\". Reads only.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "doppler/download@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "config": {
+                "description": "With project: the config's name (dev, stg, prd, ...).",
+                "minLength": 1,
+                "type": "string"
+              },
+              "includeDopplerVars": {
+                "description": "Keep DOPPLER_PROJECT, DOPPLER_CONFIG and DOPPLER_ENVIRONMENT; default false.",
+                "type": "boolean"
+              },
+              "names": {
+                "description": "Only these secrets; default all.",
+                "items": {
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                  "type": "string"
+                },
+                "maxItems": 500,
+                "type": "array"
+              },
+              "project": {
+                "description": "With config, for a token that sees several configs (a personal or service-account token); a service token knows its own.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "count": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "missing": {
+                "description": "Names asked for that the config does not have; absent when none.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "secrets": {
+                "description": "{NAME: value} for each secret, every value a string. Redact it."
+              }
+            },
+            "required": [
+              "secrets",
+              "count"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "doppler": {
+              "provider": "doppler"
+            }
+          },
+          "description": "Reads one secret's value from Doppler (GET https://api.doppler.com/v3/configs/config/secret?name=, Bearer service token): the computed value, with references to other secrets resolved. An unknown name is not_found. The answer holds a secret: add \"value\" to blok.json \"redact\" so logs and the Studio run API hide it. Reads only.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "doppler/get-secret@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "config": {
+                "description": "With project: the config's name (dev, stg, prd, ...).",
+                "minLength": 1,
+                "type": "string"
+              },
+              "name": {
+                "description": "The secret's name, e.g. STRIPE_SECRET_KEY.",
+                "minLength": 1,
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                "type": "string"
+              },
+              "project": {
+                "description": "With config, for a token that sees several configs (a personal or service-account token); a service token knows its own.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "value": {
+                "description": "The secret's computed value. Redact it.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "value"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/security/doppler",
       "version": "0.1.0"
     },
     {

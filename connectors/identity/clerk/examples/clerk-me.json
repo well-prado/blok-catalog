@@ -1,0 +1,49 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "ClerkMe",
+  "description": "Answers the Clerk user behind the request's session token (Authorization: Bearer <Clerk session token>). Ejected as workflows/v1/clerk-me/clerk-me.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "GET",
+      "path": "/me",
+      "status": 200,
+      "rateLimit": { "limit": 60, "per": "1m" },
+      "errors": {
+        "invalid_input": 401,
+        "invalid_signature": 401,
+        "provider_rejected": 401,
+        "not_found": 404,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "rate_limited": 429,
+        "upstream_unavailable": 503,
+        "timeout": 504
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "session",
+      "node": "clerk/verify-session@1",
+      "inputs": {
+        "sessionToken": "${request.headers.authorization}",
+        "authorizedParties": ["https://app.example.com"]
+      },
+      "connect": { "clerk": "clerk" }
+    },
+    {
+      "name": "user",
+      "node": "clerk/get-user@1",
+      "inputs": { "userId": "${session.userId}" },
+      "connect": { "clerk": "clerk" }
+    }
+  ],
+  "result": {
+    "id": "${user.id}",
+    "email": "${user.primaryEmail}",
+    "firstName": "${user.firstName}",
+    "orgId": "${session.orgId}",
+    "plan": "${user.publicMetadata.plan}"
+  }
+}
