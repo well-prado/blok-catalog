@@ -6,7 +6,7 @@
   "trigger": {
     "http": {
       "method": "GET",
-      "path": "/posts/:slug",
+      "path": "/articles/:slug",
       "status": 200,
       "errors": {
         "invalid_input": 400,

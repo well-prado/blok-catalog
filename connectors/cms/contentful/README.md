@@ -45,7 +45,7 @@ blokctl connection add contentful --name contentful --field spaceId=<space> --fi
 
 ## Use it
 
-`examples/contentful-post.json` is ejected as `workflows/v1/contentful-post/contentful-post.json`: `GET /posts/:slug`
+`examples/contentful-post.json` is ejected as `workflows/v1/contentful-post/contentful-post.json`: `GET /articles/:slug`
 answers the `blogPost` entry with that slug and what it links to, or 404.
 
 ## Fake and tests
