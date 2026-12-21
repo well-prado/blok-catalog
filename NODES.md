@@ -1526,6 +1526,18 @@ Evaluates one GrowthBook feature flag server-side for the given attributes: fetc
 - Add: `blokctl node add growthbook/evaluate@1`
 - Version: 0.1.0 (connector growthbook)
 
+## launchdarkly/evaluate@1
+
+Evaluates one LaunchDarkly flag server-side for one single-kind context: fetches the environment's flags from the server-side SDK polling endpoint (GET https://sdk.launchdarkly.com/sdk/latest-all, Authorization: the SDK key; kept 30 s per connection) and walks them as LaunchDarkly's SDKs do for on/off (offVariation), prerequisites, individual targets (targets and contextTargets), rules whose clauses all use the in operator (negate and contextKind honoured), and a fixed fallthrough variation. Answers value, variationIndex and a reason (OFF, TARGET_MATCH, RULE_MATCH with ruleIndex and ruleId, PREREQUISITE_FAILED, FALLTHROUGH). An unknown flag answers the default with reason ERROR / FLAG_NOT_FOUND. Percentage rollouts, other clause operators, segments and multi-kind contexts are not evaluated: reaching one answers the default with reason ERROR / UNSUPPORTED and a detail. Reads only; sends no analytics events.
+
+- Input: `context` object (required), `default` any, `flag` string (required)
+- Output: `flag` string (required), `reason` object (required), `value` any (required), `variationIndex` integer
+- Errors: `invalid_input`, `unauthorized`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `launchdarkly`
+- Add: `blokctl node add launchdarkly/evaluate@1`
+- Version: 0.1.0 (connector launchdarkly)
+
 ## google-maps/distance@1
 
 Distance in metres and travel time in seconds from each origin to each destination, with the Google Maps Routes API (computeRouteMatrix). A place is an address or lat and lng. Up to 25 origins and 25 destinations (100 elements in TRANSIT). The API key comes from the googleMaps connection (field apiKey; optional apiBase). A read: nothing changes at Google.

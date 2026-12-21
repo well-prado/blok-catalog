@@ -1,0 +1,53 @@
+{
+  "node": "launchdarkly/evaluate@1",
+  "connections": {
+    "launchdarkly": {
+      "sdkKey": "sdk-fake-key",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "a context without a key is invalid_input",
+      "input": {
+        "flag": "new-checkout",
+        "context": {
+          "key": ""
+        }
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "no sdkKey in the connection is unauthorized",
+      "input": {
+        "flag": "new-checkout",
+        "context": {
+          "key": "u1"
+        }
+      },
+      "connections": {
+        "launchdarkly": {
+          "apiBase": "http://127.0.0.1:9"
+        }
+      },
+      "expect": {
+        "error": "unauthorized"
+      }
+    },
+    {
+      "name": "nothing listening is upstream_unavailable",
+      "input": {
+        "flag": "new-checkout",
+        "context": {
+          "key": "u1",
+          "country": "BR"
+        }
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

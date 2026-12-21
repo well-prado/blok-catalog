@@ -14752,6 +14752,148 @@
       "version": "0.1.0"
     },
     {
+      "category": "flags",
+      "connections": {
+        "launchdarkly": {
+          "fields": {
+            "apiBase": "Optional: the polling base URL (default https://sdk.launchdarkly.com; a Relay Proxy's URL; the tests point it at the fake).",
+            "sdkKey": "(secret) The environment's server-side SDK key (sdk-...), from Project settings, Environments."
+          },
+          "provider": "launchdarkly"
+        }
+      },
+      "dependencies": {},
+      "description": "Evaluate LaunchDarkly feature flags server-side from the SDK polling endpoint (cached 30 s): on/off, prerequisites, individual targets, 'in' rules and a fixed fallthrough. Rollouts and other operators answer the default with a reason.",
+      "keywords": [
+        "launchdarkly",
+        "feature-flags",
+        "flags",
+        "feature-toggle",
+        "targeting",
+        "kill-switch",
+        "remote-config"
+      ],
+      "name": "launchdarkly",
+      "nodes": [
+        {
+          "connections": {
+            "launchdarkly": {
+              "provider": "launchdarkly"
+            }
+          },
+          "description": "Evaluates one LaunchDarkly flag server-side for one single-kind context: fetches the environment's flags from the server-side SDK polling endpoint (GET https://sdk.launchdarkly.com/sdk/latest-all, Authorization: the SDK key; kept 30 s per connection) and walks them as LaunchDarkly's SDKs do for on/off (offVariation), prerequisites, individual targets (targets and contextTargets), rules whose clauses all use the in operator (negate and contextKind honoured), and a fixed fallthrough variation. Answers value, variationIndex and a reason (OFF, TARGET_MATCH, RULE_MATCH with ruleIndex and ruleId, PREREQUISITE_FAILED, FALLTHROUGH). An unknown flag answers the default with reason ERROR / FLAG_NOT_FOUND. Percentage rollouts, other clause operators, segments and multi-kind contexts are not evaluated: reaching one answers the default with reason ERROR / UNSUPPORTED and a detail. Reads only; sends no analytics events.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "launchdarkly/evaluate@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "context": {
+                "description": "One context: {key, kind?, name?, email?, country?, ...any attribute the flag's rules target}.",
+                "properties": {
+                  "key": {
+                    "description": "The context key (a user id).",
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "kind": {
+                    "description": "The context kind; default user. multi is not supported.",
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "key"
+                ],
+                "type": "object"
+              },
+              "default": {
+                "description": "Answered when the flag is unknown, off with no offVariation, or not evaluable here; default null."
+              },
+              "flag": {
+                "description": "The flag key.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "flag",
+              "context"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "flag": {
+                "type": "string"
+              },
+              "reason": {
+                "additionalProperties": false,
+                "properties": {
+                  "detail": {
+                    "description": "What could not be evaluated (UNSUPPORTED) or was malformed.",
+                    "type": "string"
+                  },
+                  "errorKind": {
+                    "description": "FLAG_NOT_FOUND, MALFORMED_FLAG or UNSUPPORTED.",
+                    "type": "string"
+                  },
+                  "kind": {
+                    "enum": [
+                      "OFF",
+                      "TARGET_MATCH",
+                      "RULE_MATCH",
+                      "PREREQUISITE_FAILED",
+                      "FALLTHROUGH",
+                      "ERROR"
+                    ],
+                    "type": "string"
+                  },
+                  "prerequisiteKey": {
+                    "type": "string"
+                  },
+                  "ruleId": {
+                    "type": "string"
+                  },
+                  "ruleIndex": {
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "type": "object"
+              },
+              "value": {
+                "description": "The variation's value (any JSON), or the default."
+              },
+              "variationIndex": {
+                "description": "The variation's index; absent when the default was answered.",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "flag",
+              "value",
+              "reason"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/flags/launchdarkly",
+      "version": "0.1.0"
+    },
+    {
       "category": "geo",
       "connections": {
         "googleMaps": {

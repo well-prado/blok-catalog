@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "LaunchdarklyCheckout",
+  "description": "Answers whether the signed-in user gets the new checkout, from the LaunchDarkly flag new-checkout, and why. Ejected as workflows/v1/launchdarkly-checkout/launchdarkly-checkout.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "GET",
+      "path": "/checkout/flag",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "errors": {
+        "invalid_input": 400,
+        "unauthorized": 502,
+        "rate_limited": 503,
+        "upstream_unavailable": 503,
+        "timeout": 504
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "flag",
+      "node": "launchdarkly/evaluate@1",
+      "inputs": {
+        "flag": "new-checkout",
+        "context": {
+          "kind": "user",
+          "key": "${auth.subject}",
+          "country": "${request.headers.cf-ipcountry}"
+        },
+        "default": false
+      },
+      "connect": {
+        "launchdarkly": "launchdarkly"
+      }
+    }
+  ],
+  "result": {
+    "newCheckout": "${flag.value}",
+    "reason": "${flag.reason.kind}"
+  }
+}

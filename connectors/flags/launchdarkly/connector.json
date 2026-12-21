@@ -1,0 +1,28 @@
+{
+  "name": "launchdarkly",
+  "version": "0.1.0",
+  "category": "flags",
+  "description": "Evaluate LaunchDarkly feature flags server-side from the SDK polling endpoint (cached 30 s): on/off, prerequisites, individual targets, 'in' rules and a fixed fallthrough. Rollouts and other operators answer the default with a reason.",
+  "keywords": [
+    "launchdarkly",
+    "feature-flags",
+    "flags",
+    "feature-toggle",
+    "targeting",
+    "kill-switch",
+    "remote-config"
+  ],
+  "nodes": [
+    "launchdarkly/evaluate@1"
+  ],
+  "connections": {
+    "launchdarkly": {
+      "provider": "launchdarkly",
+      "fields": {
+        "sdkKey": "(secret) The environment's server-side SDK key (sdk-...), from Project settings, Environments.",
+        "apiBase": "Optional: the polling base URL (default https://sdk.launchdarkly.com; a Relay Proxy's URL; the tests point it at the fake)."
+      }
+    }
+  },
+  "dependencies": {}
+}
