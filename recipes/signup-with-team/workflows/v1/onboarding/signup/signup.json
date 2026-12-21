@@ -9,7 +9,7 @@
       "path": "/signup",
       "status": 201,
       "rateLimit": { "limit": 10, "per": "1m" },
-      "errors": { "sql_expect_failed": 409, "invalid_credentials": 401, "invalid_input": 400 }
+      "errors": { "sql_expect_failed": 409, "invalid_credentials": 401, "invalid_input": 400, "totp_required": 401, "invalid_totp": 401 }
     }
   },
   "steps": [

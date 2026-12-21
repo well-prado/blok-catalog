@@ -1,7 +1,7 @@
 {
   "$schema": "../../../../.blok/project-workflow.schema.json",
   "name": "LoginGoogleCallback",
-  "description": "Google sends the browser back here with code and state. The state must be the one in this browser's cookie and one this app made and has not used (once/claim@1; 400 invalid_state otherwise); oidc/exchange-code@1 trades the code with the kept PKCE verifier and checks the id_token (signature, issuer, audience, expiry, nonce). An unverified e-mail is refused (403). The provider account is linked to a user by (issuer, subject): the one it was linked to, else the @blok/auth user with that e-mail, else a new one. Then an @blok/auth session is set as cookies (blok_session, the 15-minute access token from jwt/sign@1; blok_refresh, the 30-day refresh token) and the browser goes to /.",
+  "description": "Google sends the browser back here with code and state. The state must be the one in this browser's cookie and one this app made and has not used (once/claim@1; 400 invalid_state otherwise); oidc/exchange-code@1 trades the code with the kept PKCE verifier and checks the id_token (signature, issuer, audience, expiry, nonce). An unverified e-mail is refused (403). In one transaction the provider account signs in as a user by (issuer, subject): the one it was linked to, else the @blok/auth user with that e-mail, else a new passwordless one, all by @blok/auth's auth/issue-session@1, which opens the session; the account is then linked to that user. The session is set as cookies (blok_session, the 15-minute access token; blok_refresh, the 30-day refresh token) and the browser goes to /. A user with two-factor sign-in on is refused (401 totp_required): a redirect carries no authenticator code.",
   "version": "1.0.0",
   "trigger": {
     "http": {
@@ -38,11 +38,12 @@
         "timeout": 504,
         "invalid_state": 400,
         "email_not_verified": 403,
-        "random_unavailable": 503,
         "key_missing": 500,
         "key_invalid": 500,
         "unknown_timezone": 500,
-        "sql_expect_failed": 500
+        "totp_required": 401,
+        "invalid_totp": 401,
+        "unknown_user": 401
       }
     }
   },
@@ -146,36 +147,6 @@
       "if": "${profile.emailVerified} == false"
     },
     {
-      "name": "newId",
-      "node": "id/uuid@1",
-      "inputs": {
-        "version": 7,
-        "prefix": "usr_"
-      }
-    },
-    {
-      "name": "family",
-      "node": "id/uuid@1",
-      "inputs": {
-        "version": 4
-      }
-    },
-    {
-      "name": "refresh",
-      "node": "crypto/random@1",
-      "inputs": {
-        "bytes": 32,
-        "prefix": "rt_"
-      }
-    },
-    {
-      "name": "refreshHash",
-      "node": "crypto/hash@1",
-      "inputs": {
-        "value": "${refresh.value}"
-      }
-    },
-    {
       "transaction": "signin",
       "steps": [
         {
@@ -189,16 +160,14 @@
           }
         },
         {
-          "name": "link",
-          "node": "db/write@1",
+          "name": "who",
+          "node": "db/query@1",
           "inputs": {
-            "query": "login-google/link",
+            "query": "login-google/who",
             "params": {
               "issuer": "${profile.issuer}",
               "subject": "${profile.subject}",
-              "email": "${profile.email}",
-              "newId": "${newId.id}",
-              "now": "${now.iso}"
+              "email": "${profile.email}"
             }
           },
           "output": {
@@ -209,65 +178,11 @@
                 "items": {
                   "type": "object",
                   "properties": {
-                    "userId": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "userId"
-                  ],
-                  "additionalProperties": false
-                }
-              },
-              "rowsAffected": {
-                "type": "integer"
-              }
-            },
-            "required": [
-              "rows"
-            ],
-            "additionalProperties": true
-          }
-        },
-        {
-          "name": "made",
-          "node": "db/write@1",
-          "inputs": {
-            "query": "login-google/user",
-            "params": {
-              "id": "${link.rows.0.userId}",
-              "email": "${profile.email}",
-              "now": "${now.iso}"
-            }
-          }
-        },
-        {
-          "name": "user",
-          "node": "db/query@1",
-          "inputs": {
-            "query": "login-google/user-one",
-            "params": {
-              "id": "${link.rows.0.userId}"
-            },
-            "expect": 1
-          },
-          "output": {
-            "type": "object",
-            "properties": {
-              "rows": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string"
-                    },
                     "email": {
                       "type": "string"
                     }
                   },
                   "required": [
-                    "id",
                     "email"
                   ],
                   "additionalProperties": false
@@ -284,33 +199,31 @@
           }
         },
         {
-          "name": "stored",
+          "name": "session",
+          "node": "auth/issue-session@1",
+          "inputs": {
+            "email": "${who.rows.0.email}",
+            "createIfMissing": true
+          },
+          "connect": {
+            "jwt": "jwt"
+          }
+        },
+        {
+          "name": "link",
           "node": "db/write@1",
           "inputs": {
-            "query": "login-google/session",
+            "query": "login-google/link",
             "params": {
-              "hash": "${refreshHash.hash}",
-              "family": "${family.id}",
-              "user": "${user.rows.0.id}",
-              "now": "${now.unix}"
+              "issuer": "${profile.issuer}",
+              "subject": "${profile.subject}",
+              "userId": "${session.userId}",
+              "email": "${profile.email}",
+              "now": "${now.iso}"
             }
           }
         }
       ]
-    },
-    {
-      "name": "session",
-      "node": "jwt/sign@1",
-      "inputs": {
-        "subject": "${user.rows.0.id}",
-        "claims": {
-          "email": "${user.rows.0.email}"
-        },
-        "expiresIn": 900
-      },
-      "connect": {
-        "key": "jwt"
-      }
     }
   ],
   "response": {
@@ -321,7 +234,7 @@
         "maxAge": 900
       },
       "blok_refresh": {
-        "value": "${refresh.value}",
+        "value": "${session.refreshToken}",
         "maxAge": 2592000
       },
       "oidc_state": {

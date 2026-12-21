@@ -1,6 +1,7 @@
 // The recipe ejected into a real app with the resend connector and the @blok/auth block, run under blokctl dev
 // --workers against Resend's fake, with BLOK_JWT_SECRET set so dev takes the real tokens blokctl serve would.
 import { Database } from "bun:sqlite";
+import { createHmac } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
@@ -53,6 +54,16 @@ describe.skipIf(!hasBlokctl)("login-with-code", () => {
     return /(\d{6})/.exec(mail.text)![1]!;
   };
   const db = () => new Database(join(app.dir, ".blok/dev.sqlite"));
+  // RFC 6238 (SHA-1, 6 digits, 30-second steps) of a base32 secret, as an authenticator app computes it.
+  const totp = (secret: string, step: number) => {
+    const bits = [...secret].map((ch) => "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567".indexOf(ch).toString(2).padStart(5, "0")).join("");
+    const key = Buffer.from(bits.match(/.{8}/g)!.map((b) => parseInt(b, 2)));
+    const counter = Buffer.alloc(8);
+    counter.writeBigUInt64BE(BigInt(step));
+    const mac = createHmac("sha1", key).update(counter).digest();
+    const offset = mac[mac.length - 1]! & 0x0f;
+    return String((mac.readUInt32BE(offset) & 0x7fffffff) % 1_000_000).padStart(6, "0");
+  };
   const claims = (token: string) => JSON.parse(Buffer.from(token.split(".")[1]!, "base64url").toString());
 
   test("the code e-mailed signs in: an @blok/auth user, a token blokctl serve accepts, a refresh token that renews", async () => {
@@ -91,6 +102,31 @@ describe.skipIf(!hasBlokctl)("login-with-code", () => {
     const again = await post("/auth/code/verify", { email: "ana@example.com", code: await codeFor("ana@example.com") });
     expect(again.body.userId).toBe(userId);
     expect((await post("/auth/login", { email: "ana@example.com", password: "passwordless" })).status).toBe(401);
+    // auth/issue-session@1 made the user without a password ("!" matches none).
+    const user = db().query("SELECT password_hash FROM blok_auth_users WHERE id = ?").get(userId) as any;
+    expect(user.password_hash).toBe("!");
+  }, 30_000);
+
+  test("a user with two-factor sign-in on also sends totpCode; the same code works again after a refusal", async () => {
+    const first = await post("/auth/code/verify", { email: "tom@example.com", code: await codeFor("tom@example.com") });
+    expect(first.status).toBe(200);
+    // A confirmed TOTP, as @blok/auth's POST /auth/totp/confirm (--with totp) leaves it.
+    const secret = "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP";
+    const d = db();
+    d.run("INSERT INTO blok_auth_totp (user_id, secret, confirmed_at, created_at) VALUES (?, ?, 1, 1)", [first.body.userId, secret]);
+    d.close();
+
+    const code = await codeFor("tom@example.com");
+    expect(await post("/auth/code/verify", { email: "tom@example.com", code })).toMatchObject({ status: 401, body: { error: "totp_required" } });
+    const now = Math.floor(Date.now() / 1000 / 30);
+    const wrong = [now - 1, now, now + 1].map((step) => totp(secret, step));
+    const notOne = ["000000", "111111", "222222", "333333"].find((c) => !wrong.includes(c))!;
+    expect(await post("/auth/code/verify", { email: "tom@example.com", code, totpCode: notOne })).toMatchObject({ status: 401, body: { error: "invalid_totp" } });
+    const ok = await post("/auth/code/verify", { email: "tom@example.com", code, totpCode: totp(secret, now) });
+    expect(ok.status).toBe(200);
+    expect(ok.body.userId).toBe(first.body.userId);
+    // The refusals rolled back: the code was spent only by the sign-in that worked.
+    expect((await post("/auth/code/verify", { email: "tom@example.com", code, totpCode: totp(secret, now + 1) })).status).toBe(401);
   }, 30_000);
 
   test("a code works once", async () => {

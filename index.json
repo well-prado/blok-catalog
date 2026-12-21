@@ -31623,15 +31623,13 @@
       "connectors": [
         "resend"
       ],
-      "description": "Passwordless sign-in by a 6-digit code sent by e-mail: otp/code@1 makes the code and its keyed hash, crypto/hmac-verify@1 checks it, limit/check@1 caps sends and attempts, once/claim@1 spends it once, and the session is an @blok/auth session (the same access token, a refresh token POST /auth/refresh renews) for the user in @blok/auth's user table.",
+      "description": "Passwordless sign-in by a 6-digit code sent by e-mail: otp/code@1 makes the code and its keyed hash, crypto/hmac-verify@1 checks it, limit/check@1 caps sends and attempts, once/claim@1 spends it once, and @blok/auth 3's auth/issue-session@1 opens the session (the same access token, a refresh token POST /auth/refresh renews; totpCode for a user with two-factor sign-in on) for the user in @blok/auth's user table.",
       "files": [
         "migrations/login_codes.sql",
         "queries/login-code/open.sql",
         "queries/login-code/save.sql",
-        "queries/login-code/session.sql",
         "queries/login-code/spend.sql",
         "queries/login-code/supersede.sql",
-        "queries/login-code/user.sql",
         "templates/login-code.html",
         "workflows/v1/login-code/send/send.json",
         "workflows/v1/login-code/verify/verify.json"
@@ -31648,7 +31646,9 @@
         "auth",
         "session",
         "jwt",
-        "resend"
+        "resend",
+        "totp",
+        "2fa"
       ],
       "name": "login-with-code",
       "path": "recipes/login-with-code",
@@ -31656,10 +31656,10 @@
         "blokctl connection add secret --name otp --field secret=$(openssl rand -base64 48) (the key the codes are hashed with)",
         "blokctl connection add resend --name resend --field apiKey=<re_...>",
         "Set BLOK_PUBLIC_LOGIN_FROM (e.g. App <login@example.com>, a domain verified in Resend)",
-        "blokctl serve signs the session with BLOK_JWT_SECRET (its jwt connection); under blokctl dev set BLOK_JWT_SECRET and blokctl connection add jwt --name jwt --field secret=<the same value>",
+        "blokctl serve binds auth/issue-session@1's jwt connection to BLOK_JWT_SECRET; under blokctl dev set BLOK_JWT_SECRET and blokctl connection add jwt --name jwt --field secret=<the same value> (without it dev answers dev: tokens)",
         "Add \"code\" to blok.json \"redact\" so the codes never show in logs or the Studio"
       ],
-      "version": "1.0.0"
+      "version": "1.1.0"
     },
     {
       "blocks": [
@@ -31668,16 +31668,14 @@
       "connectors": [
         "oidc"
       ],
-      "description": "Sign in with Google (or any OpenID Connect provider) by the authorization code flow with PKCE: oidc/authorize-url@1 and oidc/exchange-code@1, state, nonce and verifier kept in the database and spent once with once/claim@1, the user found or made by the provider account or its verified e-mail, and an @blok/auth session (access token and refresh token) set as cookies.",
+      "description": "Sign in with Google (or any OpenID Connect provider) by the authorization code flow with PKCE: oidc/authorize-url@1 and oidc/exchange-code@1, state, nonce and verifier kept in the database and spent once with once/claim@1, the user found or made by the provider account or its verified e-mail, and the session opened by @blok/auth 3's auth/issue-session@1 (access token and refresh token) set as cookies.",
       "files": [
         "migrations/oidc_logins.sql",
         "queries/login-google/flow-save.sql",
         "queries/login-google/flow-spend.sql",
         "queries/login-google/flow.sql",
         "queries/login-google/link.sql",
-        "queries/login-google/session.sql",
-        "queries/login-google/user-one.sql",
-        "queries/login-google/user.sql",
+        "queries/login-google/who.sql",
         "workflows/v1/login-google/callback/callback.json",
         "workflows/v1/login-google/renew/renew.json",
         "workflows/v1/login-google/start/start.json"
@@ -31703,9 +31701,9 @@
       "setup": [
         "blokctl connection add oidc --name google --field preset=google --field clientId=<id> --field clientSecret=<secret>",
         "In Google Cloud, add https://<your host>/auth/google/callback to the OAuth client's authorized redirect URIs, and set BLOK_PUBLIC_URL=https://<your host>",
-        "blokctl serve signs the session with BLOK_JWT_SECRET (its jwt connection); under blokctl dev set BLOK_JWT_SECRET and blokctl connection add jwt --name jwt --field secret=<the same value>"
+        "blokctl serve binds auth/issue-session@1's jwt connection to BLOK_JWT_SECRET; under blokctl dev set BLOK_JWT_SECRET and blokctl connection add jwt --name jwt --field secret=<the same value> (without it dev answers dev: tokens)"
       ],
-      "version": "1.0.0"
+      "version": "1.1.0"
     },
     {
       "blocks": [],
@@ -31940,9 +31938,8 @@
         "@blok/teams"
       ],
       "connectors": [],
-      "description": "Sign-up that creates the user and their first team in one transaction, and a route listing the caller's teams with their role; login and refresh come from @blok/auth.",
+      "description": "Sign-up that creates the user and their first team in one transaction, and a route listing the caller's teams with their role; login and refresh come from @blok/auth (3 or later), and both blocks bring their own tables.",
       "files": [
-        "migrations/auth_and_teams.sql",
         "queries/auth/user-by-email.sql",
         "queries/teams/mine.sql",
         "workflows/v1/onboarding/my-teams/my-teams.json",
@@ -31964,7 +31961,7 @@
       "setup": [
         "In production `blokctl serve` signs tokens with BLOK_JWT_SECRET; `blokctl dev` answers dev: tokens."
       ],
-      "version": "1.0.0"
+      "version": "1.1.0"
     },
     {
       "blocks": [],

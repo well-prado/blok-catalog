@@ -1,16 +1,15 @@
 # login-with-code
 
 Passwordless sign-in: the user types an e-mail, gets a 6-digit code, types it back and is signed in. The session is
-an `@blok/auth` session: the user lives in the block's user table, the access token is the one `blokctl serve`
-checks, and the block's `POST /auth/refresh` and `GET /auth/me` work with it. No node code: the core's
-`otp/code@1`, `crypto/hmac-verify@1`, `limit/check@1`, `once/claim@1`, `jwt/sign@1`, `crypto/random@1`,
-`crypto/hash@1`, `validate/email@1`, `time/*`, `id/uuid@1`, `db/*` and `render/template@1`, the resend connector and
-the `@blok/auth` block.
+an `@blok/auth` session opened by the block's `auth/issue-session@1`: the user lives in the block's user table, the
+access token is the one `blokctl serve` checks, and the block's `POST /auth/refresh` and `GET /auth/me` work with it.
+No node code: the core's `otp/code@1`, `crypto/hmac-verify@1`, `limit/check@1`, `once/claim@1`, `validate/email@1`,
+`time/*`, `id/uuid@1`, `db/*` and `render/template@1`, the resend connector and the `@blok/auth` block (3 or later).
 
 | Workflow | What it does |
 |---|---|
 | `POST /auth/code` | `{email}`: at most 3 codes per e-mail and 20 per IP in 10 minutes (429 `too_many_requests`); makes a code with `otp/code@1`, keeps only its keyed hash for 10 minutes (an older code of that e-mail stops working) and e-mails it with `resend/send-email@1`; 202 `{status: "sent", expiresAt}` for any valid e-mail |
-| `POST /auth/code/verify` | `{email, code}`: at most 5 attempts per e-mail in 15 minutes (429 `too_many_attempts`); checks the code with `crypto/hmac-verify@1` (401 `invalid_code` for a wrong, expired, superseded or used code), spends it with `once/claim@1`, finds or makes the user and answers `{userId, token, expiresIn: 900, refreshToken}`, the shape `POST /auth/login` answers |
+| `POST /auth/code/verify` | `{email, code, totpCode?}`: at most 5 attempts per e-mail in 15 minutes (429 `too_many_attempts`); checks the code with `crypto/hmac-verify@1` (401 `invalid_code` for a wrong, expired, superseded or used code), then in one transaction spends it with `once/claim@1` and opens the session with `auth/issue-session@1` (finding or making the user) and answers `{userId, token, expiresIn: 900, refreshToken}`, the shape `POST /auth/login` answers; a user with two-factor sign-in on gets 401 `totp_required` without `totpCode` and 401 `invalid_totp` for a wrong one |
 | `POST /auth/refresh`, `GET /auth/me`, `POST /auth/login` | From `@blok/auth`, unchanged |
 
 How the code is kept safe:
@@ -37,30 +36,27 @@ blokctl connection add jwt --name jwt --field secret=$BLOK_JWT_SECRET    # dev o
 BLOK_PUBLIC_LOGIN_FROM='App <login@example.com>' blokctl dev --workers
 ```
 
-## How the session is made, and why not by an @blok/auth node
+## How the session is made
 
-`@blok/auth` 2.4 (`blokctl add block @blok/auth --db sql`) has three nodes: `auth/verify-credentials@1` (an e-mail
-and a password), `auth/refresh@1` (a refresh token) and `auth/profile@1`. None of them issues a session for a user
-the app has already verified some other way, which is what a code is. So this recipe makes the same session itself,
-with core nodes, in the block's own format:
+`auth/issue-session@1` of `@blok/auth` 3 (ADR 0042) opens the session for a user the workflow has already verified,
+here by the code: it finds the user of the e-mail or makes one without a password (`password_hash` `!`, which no
+password matches, so `/auth/login` refuses it; a user who already had a password keeps it and may use either),
+signs the 15-minute access token with the `jwt` connection (`blokctl serve` binds it to `BLOK_JWT_SECRET`; same
+claims and `kid` as `auth/verify-credentials@1`) and writes the 30-day refresh token `POST /auth/refresh` renews.
+The block's tables come from the migrations the block ejects (`migrations/NNNN_blok_auth*.sql`); this recipe's
+migration makes only `login_codes`.
 
-- the user is a row of `blok_auth_users` (made with `password_hash` `passwordless`, which no password matches, so
-  `/auth/login` refuses it; a user who already had a password keeps it and may use either);
-- the access token is `jwt/sign@1`, HS256 by the `jwt` connection: `blokctl serve` binds that connection to
-  `BLOK_JWT_SECRET` (as it does for the block's own nodes), with `sub` the user id, `email`, `iat` and an `exp` 15
-  minutes on, the claims `auth/verify-credentials@1` writes. `serve` checks it like the block's tokens (a token
-  without a `kid` is checked against the current and the previous secrets, so rotating `BLOK_JWT_SECRET` keeps
-  working);
-- the refresh token is `crypto/random@1` (`rt_` + 32 random bytes), stored as its SHA-256 in
-  `blok_auth_refresh_tokens` with a 30-day session, so the block's `POST /auth/refresh` renews it, one use per token.
+**Two-factor sign-in.** Once a user confirms TOTP (`blokctl add block @blok/auth --with totp`), every sign-in path
+asks for it, this one too: the verify route takes an optional `totpCode` and answers 401 `totp_required` without it
+and 401 `invalid_totp` for a wrong or reused one. The code is spent in the same transaction that opens the session,
+so a refusal rolls it back: the page asks for the authenticator code and sends the same e-mail code again with it
+(still under the 5 attempts per e-mail). A client that knows the user has TOTP can send both at once.
 
-The migration makes the block's two tables with `CREATE TABLE IF NOT EXISTS`, the same columns as the block, so the
-recipe works before the block's nodes ever ran, in either order. When `@blok/auth` gains a node that issues a
-session for a verified subject, the `newId`/`family`/`refresh`/`refreshHash` steps, the `user` and `stored` writes
-and `session` become that one step.
+`issuer`/`audience`: the block's `jwt` connection fields (`--field issuer=... --field audience=...`), matching
+`BLOK_JWT_ISSUER` and `BLOK_JWT_AUDIENCE` when `serve` has them.
 
-If `BLOK_JWT_ISSUER` or `BLOK_JWT_AUDIENCE` is set, `serve` refuses tokens without them: give the `session` step the
-same `issuer` and `audience`.
+**Routes of the block's own code login.** `@blok/auth --with code` has its own `POST /auth/code` and
+`POST /auth/code/verify`; this recipe uses the same paths, so add the block without `code` (as `add recipe` does).
 
 Things to change:
 
@@ -74,5 +70,19 @@ Things to change:
 Tested by `tests/login-with-code.test.ts` against Resend's fake, with `BLOK_JWT_SECRET` set so `blokctl dev` checks
 real tokens as `serve` does: the code e-mailed and only its hash kept, the sign-in (the token's claims, `/auth/me`
 and `/auth/refresh` of the block taking the session, the same user the next time, `/auth/login` refusing a password),
-a code used twice, a wrong code, a code for another e-mail, a superseded and an expired code, the attempts cap, the
+a user with TOTP on (`totp_required`, `invalid_totp`, then the same code with the right authenticator code), a code
+used twice, a wrong code, a code for another e-mail, a superseded and an expired code, the attempts cap, the
 sends cap, malformed input, and a Resend outage retried into exactly one e-mail.
+
+## Changelog
+
+- **1.1.0** — the session comes from `@blok/auth` 3's `auth/issue-session@1` (one step, in the transaction that
+  spends the code) instead of `jwt/sign@1`, `crypto/random@1`, `crypto/hash@1` and two writes; `totpCode` for users
+  with two-factor sign-in; the migration no longer makes `blok_auth_users` and `blok_auth_refresh_tokens` (the block
+  ejects them); new users get `password_hash` `!` instead of `passwordless`.
+  **An app that ejected 1.0.0:** `blokctl upgrade block @blok/auth` to 3 (it adds `migrations/NNNN_blok_auth.sql`,
+  `IF NOT EXISTS`, so your users and sessions stay), then copy the new `workflows/v1/login-code/verify/verify.json` over yours
+  by hand (not `add recipe --force`: it would eject the migration again under a new number, and its `CREATE TABLE
+  login_codes` fails on a database that has it) and delete `queries/login-code/user.sql` and `session.sql`. Leave
+  the applied `NNNN_login_codes.sql` as it is (never edit an applied migration; its `IF NOT EXISTS` tables are the
+  block's). Users made by 1.0.0 keep `password_hash` `passwordless`, which no password matches either.
