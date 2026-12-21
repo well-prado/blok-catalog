@@ -1,0 +1,241 @@
+{
+  "id": "contentful/get-entries@1",
+  "description": "Lists entries from Contentful's Content Delivery API (GET /spaces/{spaceId}/environments/{environment}/entries; the Preview API through apiBase): by contentType and any search parameter Contentful documents in query (fields.slug, fields.tags[in], sys.updatedAt[gte], ...), with limit (default 100), skip, order and locale. Answers total, skip, limit, the items (id, contentType, timestamps, tags, fields) and the linked entries and assets in includes. Reads only.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "contentType": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The content type's id (content_type); needed for a fields.* filter."
+      },
+      "query": {
+        "type": "object",
+        "description": "More search parameters, each a string, number or boolean: {\"fields.slug\": \"hello\", \"fields.tags[in]\": \"a,b\"}."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000
+      },
+      "skip": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "order": {
+        "type": "string",
+        "description": "e.g. -sys.createdAt or fields.title."
+      },
+      "locale": {
+        "type": "string",
+        "description": "A locale code, or * for every locale."
+      },
+      "include": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 10,
+        "description": "Levels of linked entries and assets to answer in includes; Contentful's default 1 (get-entry: 2)."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "total": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "skip": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "contentType": {
+              "type": "string",
+              "description": "The content type's id."
+            },
+            "createdAt": {
+              "type": "string"
+            },
+            "updatedAt": {
+              "type": "string"
+            },
+            "locale": {
+              "type": "string"
+            },
+            "revision": {
+              "type": "integer"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "The entry's tag ids."
+            },
+            "fields": {
+              "description": "The entry's fields as Contentful answers them: a linked entry or asset is a {sys: {type: Link, linkType, id}}, found by id in includes."
+            }
+          },
+          "required": [
+            "id",
+            "contentType",
+            "tags",
+            "fields"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "includes": {
+        "type": "object",
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "contentType": {
+                  "type": "string",
+                  "description": "The content type's id."
+                },
+                "createdAt": {
+                  "type": "string"
+                },
+                "updatedAt": {
+                  "type": "string"
+                },
+                "locale": {
+                  "type": "string"
+                },
+                "revision": {
+                  "type": "integer"
+                },
+                "tags": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The entry's tag ids."
+                },
+                "fields": {
+                  "description": "The entry's fields as Contentful answers them: a linked entry or asset is a {sys: {type: Link, linkType, id}}, found by id in includes."
+                }
+              },
+              "required": [
+                "id",
+                "contentType",
+                "tags",
+                "fields"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "assets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string",
+                  "description": "https: URL of the file."
+                },
+                "fileName": {
+                  "type": "string"
+                },
+                "mimeType": {
+                  "type": "string"
+                },
+                "size": {
+                  "type": "integer"
+                },
+                "width": {
+                  "type": "integer"
+                },
+                "height": {
+                  "type": "integer"
+                },
+                "locale": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "entries",
+          "assets"
+        ],
+        "additionalProperties": false,
+        "description": "The entries and assets the items link to, include levels deep."
+      }
+    },
+    "required": [
+      "total",
+      "skip",
+      "limit",
+      "items"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [],
+  "connections": {
+    "contentful": {
+      "provider": "contentful"
+    }
+  },
+  "uses": {
+    "modules": [
+      "contentful/lib@1"
+    ]
+  },
+  "reuse": {
+    "checked": [
+      "http/request@1",
+      "data/map@1",
+      "blokctl catalog search contentful cms"
+    ],
+    "why": "http/request@1 could GET the entries, but each workflow would build Contentful's search parameters, map its {sys: {type: Error}} answers to the common codes and dig fields, tags and asset URLs out of the sys envelopes itself."
+  }
+}

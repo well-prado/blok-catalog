@@ -1,0 +1,32 @@
+{
+  "name": "contentful",
+  "version": "0.1.0",
+  "category": "cms",
+  "description": "Read Contentful entries and their linked entries and assets through the Content Delivery API (or the Preview API): a list by content type and search parameters, or one entry by id.",
+  "keywords": [
+    "contentful",
+    "cms",
+    "headless-cms",
+    "content",
+    "entries",
+    "assets",
+    "delivery-api",
+    "blog"
+  ],
+  "nodes": [
+    "contentful/get-entries@1",
+    "contentful/get-entry@1"
+  ],
+  "connections": {
+    "contentful": {
+      "provider": "contentful",
+      "fields": {
+        "spaceId": "The space id (Settings, General settings).",
+        "environment": "Optional: the environment id; default master.",
+        "accessToken": "(secret) A Content Delivery API access token (Settings, API keys); a Content Preview API token with apiBase https://preview.contentful.com.",
+        "apiBase": "Optional: default https://cdn.contentful.com; https://preview.contentful.com for drafts (the tests point it at the fake)."
+      }
+    }
+  },
+  "dependencies": {}
+}

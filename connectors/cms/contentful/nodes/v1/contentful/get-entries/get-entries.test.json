@@ -1,0 +1,60 @@
+{
+  "node": "contentful/get-entries@1",
+  "connections": {
+    "contentful": {
+      "spaceId": "fakespace",
+      "accessToken": "fake-contentful-token",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "a query that sets limit again is invalid_input",
+      "input": {
+        "contentType": "post",
+        "query": {
+          "limit": 5
+        }
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "a fields filter without contentType is invalid_input",
+      "input": {
+        "query": {
+          "fields.slug": "hello"
+        }
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "no accessToken in the connection is unauthorized",
+      "input": {
+        "contentType": "post"
+      },
+      "connections": {
+        "contentful": {
+          "spaceId": "fakespace",
+          "apiBase": "http://127.0.0.1:9"
+        }
+      },
+      "expect": {
+        "error": "unauthorized"
+      }
+    },
+    {
+      "name": "nothing listening is upstream_unavailable",
+      "input": {
+        "contentType": "post",
+        "limit": 10
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

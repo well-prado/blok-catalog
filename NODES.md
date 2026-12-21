@@ -362,6 +362,30 @@ Ranks documents by relevance to a query with a Voyage AI reranker (POST /v1/rera
 - Add: `blokctl node add voyage/rerank@1`
 - Version: 0.1.0 (connector voyage)
 
+## contentful/get-entries@1
+
+Lists entries from Contentful's Content Delivery API (GET /spaces/{spaceId}/environments/{environment}/entries; the Preview API through apiBase): by contentType and any search parameter Contentful documents in query (fields.slug, fields.tags[in], sys.updatedAt[gte], ...), with limit (default 100), skip, order and locale. Answers total, skip, limit, the items (id, contentType, timestamps, tags, fields) and the linked entries and assets in includes. Reads only.
+
+- Input: `contentType` string, `include` integer, `limit` integer, `locale` string, `order` string, `query` object, `skip` integer
+- Output: `includes` object, `items` array (required), `limit` integer (required), `skip` integer (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `contentful`
+- Add: `blokctl node add contentful/get-entries@1`
+- Version: 0.1.0 (connector contentful)
+
+## contentful/get-entry@1
+
+Reads one entry by id from Contentful's Content Delivery API with the entries and assets it links to (GET .../entries?sys.id={entryId}&include=2, since the single-entry endpoint answers no includes). An id with no entry is not_found. Reads only.
+
+- Input: `entryId` string (required), `include` integer, `locale` string
+- Output: `entry` object (required), `includes` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `contentful`
+- Add: `blokctl node add contentful/get-entry@1`
+- Version: 0.1.0 (connector contentful)
+
 ## sanity/mutate@1
 
 Applies mutations to a Sanity dataset in one transaction (POST /v{apiVersion}/data/mutate/{dataset}?returnIds=true&visibility=sync, Editor token required): each item has exactly one of create, createOrReplace, createIfNotExists, delete ({id} or {query}) or patch ({id, set, unset, inc, insert, ifRevisionID, ...}), as Sanity's Mutation API documents. A create without an _id gets one made from ctx.stepKey and goes as createIfNotExists, so a replayed step does not create a second document. Answers the transactionId and each touched document's id and operation. dryRun checks without writing. An existing _id on create, or a stale ifRevisionID, is conflict.
