@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "SanityPost",
+  "description": "Answers one published Sanity post by its slug, and 404 when there is none. Ejected as workflows/v1/sanity-post/sanity-post.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "GET",
+      "path": "/posts/:slug",
+      "status": 200,
+      "errors": {
+        "invalid_input": 400,
+        "not_found": 404,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "rate_limited": 429,
+        "upstream_unavailable": 503,
+        "timeout": 504
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "post",
+      "node": "sanity/query@1",
+      "inputs": {
+        "query": "*[_type == \"post\" && slug.current == $slug][0]{title, \"slug\": slug.current, publishedAt, body}",
+        "params": {
+          "slug": "${request.params.slug}"
+        }
+      },
+      "connect": {
+        "sanity": "sanity"
+      }
+    },
+    {
+      "fail": "not_found",
+      "message": "No post with that slug.",
+      "if": "${post.result} == null"
+    }
+  ],
+  "result": {
+    "post": "${post.result}"
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "id": "auth0/get-user@1",
+  "description": "Reads one user from Auth0's Management API (GET /api/v2/users/{userId}) with a client-credentials token (cached until a minute before it expires): e-mail and phone with whether they are verified, names, picture, identities (provider, connection), blocked, createdAt, lastLogin, loginsCount, and the user's userMetadata and appMetadata. An unknown id is not_found. Reads only. Sign-in itself goes through the oidc connector.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "userId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The Auth0 user id, with its provider prefix (auth0|..., google-oauth2|...): the sub of the user's id_token."
+      }
+    },
+    "required": [
+      "userId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "userId": {
+        "type": "string"
+      },
+      "email": {
+        "type": "string"
+      },
+      "emailVerified": {
+        "type": "boolean"
+      },
+      "phoneNumber": {
+        "type": "string"
+      },
+      "phoneVerified": {
+        "type": "boolean"
+      },
+      "name": {
+        "type": "string"
+      },
+      "givenName": {
+        "type": "string"
+      },
+      "familyName": {
+        "type": "string"
+      },
+      "nickname": {
+        "type": "string"
+      },
+      "picture": {
+        "type": "string"
+      },
+      "blocked": {
+        "type": "boolean"
+      },
+      "createdAt": {
+        "type": "string",
+        "description": "ISO 8601."
+      },
+      "updatedAt": {
+        "type": "string",
+        "description": "ISO 8601."
+      },
+      "lastLogin": {
+        "type": "string",
+        "description": "ISO 8601."
+      },
+      "loginsCount": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "identities": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "provider": {
+              "type": "string"
+            },
+            "connection": {
+              "type": "string"
+            },
+            "userId": {
+              "type": "string"
+            },
+            "isSocial": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "provider",
+            "connection",
+            "userId",
+            "isSocial"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "userMetadata": {
+        "description": "The user's user_metadata object (the user may edit it)."
+      },
+      "appMetadata": {
+        "description": "The user's app_metadata object (roles, plan: only the app writes it)."
+      }
+    },
+    "required": [
+      "userId",
+      "blocked",
+      "identities",
+      "userMetadata",
+      "appMetadata"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [],
+  "connections": {
+    "auth0": {
+      "provider": "auth0"
+    }
+  },
+  "uses": {
+    "modules": [
+      "auth0/lib@1"
+    ]
+  },
+  "reuse": {
+    "checked": [
+      "oidc/exchange-code@1",
+      "http/request@1",
+      "blokctl catalog search auth0"
+    ],
+    "why": "The oidc connector signs users in with Auth0 but does not reach the Management API; http/request@1 cannot get, cache and renew the client-credentials token the API needs."
+  }
+}

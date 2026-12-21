@@ -1,0 +1,22 @@
+{
+  "node": "clerk/get-user@1",
+  "connections": { "clerk": { "secretKey": "sk_test_fakeclerkkey", "apiBase": "http://127.0.0.1:9" } },
+  "cases": [
+    {
+      "name": "a user id with a slash is invalid_input",
+      "input": { "userId": "user_1/../jwks" },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "no secretKey in the connection is unauthorized",
+      "input": { "userId": "user_1" },
+      "connections": { "clerk": { "apiBase": "http://127.0.0.1:9" } },
+      "expect": { "error": "unauthorized" }
+    },
+    {
+      "name": "nothing listening is upstream_unavailable",
+      "input": { "userId": "user_1" },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

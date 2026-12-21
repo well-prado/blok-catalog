@@ -1,0 +1,132 @@
+{
+  "id": "launchdarkly/evaluate@1",
+  "description": "Evaluates one LaunchDarkly flag server-side for one single-kind context: fetches the environment's flags from the server-side SDK polling endpoint (GET https://sdk.launchdarkly.com/sdk/latest-all, Authorization: the SDK key; kept 30 s per connection) and walks them as LaunchDarkly's SDKs do for on/off (offVariation), prerequisites, individual targets (targets and contextTargets), rules whose clauses all use the in operator (negate and contextKind honoured), and a fixed fallthrough variation. Answers value, variationIndex and a reason (OFF, TARGET_MATCH, RULE_MATCH with ruleIndex and ruleId, PREREQUISITE_FAILED, FALLTHROUGH). An unknown flag answers the default with reason ERROR / FLAG_NOT_FOUND. Percentage rollouts, other clause operators, segments and multi-kind contexts are not evaluated: reaching one answers the default with reason ERROR / UNSUPPORTED and a detail. Reads only; sends no analytics events.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "flag": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The flag key."
+      },
+      "context": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The context key (a user id)."
+          },
+          "kind": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The context kind; default user. multi is not supported."
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "description": "One context: {key, kind?, name?, email?, country?, ...any attribute the flag's rules target}."
+      },
+      "default": {
+        "description": "Answered when the flag is unknown, off with no offVariation, or not evaluable here; default null."
+      }
+    },
+    "required": [
+      "flag",
+      "context"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "flag": {
+        "type": "string"
+      },
+      "value": {
+        "description": "The variation's value (any JSON), or the default."
+      },
+      "variationIndex": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "The variation's index; absent when the default was answered."
+      },
+      "reason": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "OFF",
+              "TARGET_MATCH",
+              "RULE_MATCH",
+              "PREREQUISITE_FAILED",
+              "FALLTHROUGH",
+              "ERROR"
+            ]
+          },
+          "ruleIndex": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "ruleId": {
+            "type": "string"
+          },
+          "prerequisiteKey": {
+            "type": "string"
+          },
+          "errorKind": {
+            "type": "string",
+            "description": "FLAG_NOT_FOUND, MALFORMED_FLAG or UNSUPPORTED."
+          },
+          "detail": {
+            "type": "string",
+            "description": "What could not be evaluated (UNSUPPORTED) or was malformed."
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "flag",
+      "value",
+      "reason"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [],
+  "connections": {
+    "launchdarkly": {
+      "provider": "launchdarkly"
+    }
+  },
+  "uses": {
+    "modules": [
+      "launchdarkly/lib@1"
+    ]
+  },
+  "reuse": {
+    "checked": [
+      "http/request@1",
+      "growthbook/evaluate@1",
+      "blokctl catalog search launchdarkly feature flag"
+    ],
+    "why": "http/request@1 can fetch the flags but not evaluate them (targets, clauses, prerequisites, the 30 s cache); the growthbook connector evaluates GrowthBook's format, not LaunchDarkly's."
+  }
+}

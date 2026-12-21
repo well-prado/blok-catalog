@@ -1,0 +1,93 @@
+{
+  "id": "sanity/mutate@1",
+  "description": "Applies mutations to a Sanity dataset in one transaction (POST /v{apiVersion}/data/mutate/{dataset}?returnIds=true&visibility=sync, Editor token required): each item has exactly one of create, createOrReplace, createIfNotExists, delete ({id} or {query}) or patch ({id, set, unset, inc, insert, ifRevisionID, ...}), as Sanity's Mutation API documents. A create without an _id gets one made from ctx.stepKey and goes as createIfNotExists, so a replayed step does not create a second document. Answers the transactionId and each touched document's id and operation. dryRun checks without writing. An existing _id on create, or a stale ifRevisionID, is conflict.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "mutations": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "description": "One mutation: {create: doc} | {createOrReplace: doc} | {createIfNotExists: doc} | {delete: {id}} | {patch: {id, set?, unset?, inc?, ...}}."
+        },
+        "minItems": 1,
+        "maxItems": 1000
+      },
+      "dryRun": {
+        "type": "boolean",
+        "description": "Validate and answer without writing; default false."
+      }
+    },
+    "required": [
+      "mutations"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "transactionId": {
+        "type": "string"
+      },
+      "results": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "operation": {
+              "type": "string",
+              "description": "create, update, delete or none."
+            }
+          },
+          "required": [
+            "id",
+            "operation"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "transactionId",
+      "results"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "conflict",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "sanity.write"
+  ],
+  "connections": {
+    "sanity": {
+      "provider": "sanity"
+    }
+  },
+  "uses": {
+    "modules": [
+      "sanity/lib@1"
+    ]
+  },
+  "reuse": {
+    "checked": [
+      "http/request@1",
+      "blokctl catalog search sanity cms"
+    ],
+    "why": "http/request@1 sends a POST once with no idempotency: this node checks each mutation's shape, gives a create without _id a step-stable id so a replay cannot duplicate it, and maps Sanity's errors to the common codes."
+  }
+}

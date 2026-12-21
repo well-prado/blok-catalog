@@ -1,0 +1,49 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "DopplerTenantKey",
+  "description": "Internal tool: checks that a tenant's API key exists in Doppler (TENANT_<ID>_API_KEY) and answers its name and a masked form, never the value. Add \"value\" and \"secrets\" to blok.json \"redact\". Ejected as workflows/v1/doppler-tenant-key/doppler-tenant-key.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "GET",
+      "path": "/internal/tenants/:id/key-check",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "errors": {
+        "invalid_input": 400,
+        "not_found": 404,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "rate_limited": 503,
+        "upstream_unavailable": 503,
+        "timeout": 504,
+        "invalid_value": 500
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "key",
+      "node": "doppler/get-secret@1",
+      "inputs": {
+        "name": "TENANT_${request.params.id}_API_KEY"
+      },
+      "connect": {
+        "doppler": "doppler"
+      }
+    },
+    {
+      "name": "masked",
+      "node": "text/mask@1",
+      "inputs": {
+        "value": "${key.value}"
+      }
+    }
+  ],
+  "result": {
+    "name": "${key.name}",
+    "masked": "${masked.masked}"
+  }
+}

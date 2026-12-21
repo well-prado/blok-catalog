@@ -1,0 +1,22 @@
+{
+  "node": "auth0/get-user@1",
+  "connections": { "auth0": { "domain": "fake-tenant.us.auth0.com", "clientId": "fake-client-id", "clientSecret": "fake-client-secret", "apiBase": "http://127.0.0.1:9" } },
+  "cases": [
+    {
+      "name": "a blank user id is invalid_input",
+      "input": { "userId": "  " },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "no clientSecret in the connection is unauthorized",
+      "input": { "userId": "auth0|jane" },
+      "connections": { "auth0": { "domain": "fake-tenant.us.auth0.com", "clientId": "fake-client-id" } },
+      "expect": { "error": "unauthorized" }
+    },
+    {
+      "name": "nothing listening is upstream_unavailable",
+      "input": { "userId": "auth0|jane" },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

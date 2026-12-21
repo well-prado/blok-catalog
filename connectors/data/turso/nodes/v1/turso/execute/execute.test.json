@@ -1,0 +1,28 @@
+{
+  "node": "turso/execute@1",
+  "connections": { "turso": { "url": "http://127.0.0.1:9", "authToken": "fake-turso-token" } },
+  "cases": [
+    {
+      "name": "an empty statement is invalid_input",
+      "input": { "sql": "  " },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "no authToken in the connection is unauthorized",
+      "input": { "sql": "SELECT 1" },
+      "connections": { "turso": { "url": "http://127.0.0.1:9" } },
+      "expect": { "error": "unauthorized" }
+    },
+    {
+      "name": "a url that is not libsql:// or https:// is unauthorized",
+      "input": { "sql": "SELECT 1" },
+      "connections": { "turso": { "url": "mydb.turso.io", "authToken": "fake-turso-token" } },
+      "expect": { "error": "unauthorized" }
+    },
+    {
+      "name": "nothing listening is upstream_unavailable",
+      "input": { "sql": "SELECT ?", "args": [1] },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

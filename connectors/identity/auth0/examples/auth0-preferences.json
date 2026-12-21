@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "Auth0Preferences",
+  "description": "Saves the signed-in user's theme and language in their Auth0 user_metadata and answers the result. The app's sign-in is the oidc connector against the Auth0 tenant, so auth.subject is the Auth0 user id. Ejected as workflows/v1/auth0-preferences/auth0-preferences.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "PUT",
+      "path": "/me/preferences",
+      "status": 200,
+      "auth": { "mode": "required" },
+      "body": {
+        "type": "object",
+        "properties": {
+          "theme": { "type": "string", "enum": ["light", "dark"] },
+          "lang": { "type": "string", "maxLength": 10 }
+        },
+        "required": ["theme", "lang"]
+      },
+      "errors": {
+        "invalid_input": 400,
+        "not_found": 404,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "rate_limited": 429,
+        "upstream_unavailable": 503,
+        "timeout": 504
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "save",
+      "node": "auth0/update-user-metadata@1",
+      "inputs": {
+        "userId": "${auth.subject}",
+        "userMetadata": { "theme": "${request.body.theme}", "lang": "${request.body.lang}" }
+      },
+      "connect": { "auth0": "auth0" }
+    }
+  ],
+  "result": { "preferences": "${save.userMetadata}" }
+}

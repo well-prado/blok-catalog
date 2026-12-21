@@ -1,0 +1,92 @@
+{
+  "id": "auth0/update-user-metadata@1",
+  "description": "Merges userMetadata and/or appMetadata into an Auth0 user through the Management API (PATCH /api/v2/users/{userId}; needs the update:users scope, update:users_app_metadata for appMetadata). Auth0 merges the top-level keys, replaces a nested object whole and removes a key set to null, so repeating the same patch leaves the same user. Answers both metadata objects as they now are.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "userId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The Auth0 user id, with its provider prefix (auth0|..., google-oauth2|...): the sub of the user's id_token."
+      },
+      "userMetadata": {
+        "type": "object",
+        "description": "Keys to merge into user_metadata; a key set to null is removed."
+      },
+      "appMetadata": {
+        "type": "object",
+        "description": "Keys to merge into app_metadata; a key set to null is removed."
+      }
+    },
+    "required": [
+      "userId"
+    ],
+    "additionalProperties": false,
+    "anyOf": [
+      {
+        "required": [
+          "userMetadata"
+        ]
+      },
+      {
+        "required": [
+          "appMetadata"
+        ]
+      }
+    ]
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "userId": {
+        "type": "string"
+      },
+      "userMetadata": {
+        "description": "user_metadata after the merge."
+      },
+      "appMetadata": {
+        "description": "app_metadata after the merge."
+      }
+    },
+    "required": [
+      "userId",
+      "userMetadata",
+      "appMetadata"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "auth0.write"
+  ],
+  "connections": {
+    "auth0": {
+      "provider": "auth0"
+    }
+  },
+  "uses": {
+    "modules": [
+      "auth0/lib@1"
+    ]
+  },
+  "reuse": {
+    "checked": [
+      "oidc/refresh@1",
+      "http/request@1",
+      "blokctl catalog search auth0"
+    ],
+    "why": "The oidc connector has no Management API node; http/request@1 sends a PATCH once and cannot get, cache and renew the client-credentials token the API needs."
+  }
+}
