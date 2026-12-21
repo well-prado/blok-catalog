@@ -42,7 +42,8 @@ describe.skipIf(!hasBlokctl)("webhook-to-slack", () => {
 
   test("the same event sent twice is posted once", async () => {
     expect((await send({ id: "evt_2", text: "only once" })).status).toBe(202);
-    expect((await send({ id: "evt_2", text: "only once" })).status).toBe(202);
+    // A repeated signed delivery is answered by the host itself (200 {"status": "duplicate"}) since BLOK's webhook_once.
+    expect((await send({ id: "evt_2", text: "only once" })).status).toBe(200);
     await eventually(() => posted("only once").length);
     await Bun.sleep(1500);
     expect(posted("only once").length).toBe(1);
