@@ -1,0 +1,82 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "PrivacyCenterConsent",
+  "description": "The privacy page's consent switch: grants or revokes one purpose for the signed-in user with @blok/privacy's privacy/consent-record@1, under the terms version the app holds for that purpose (never one the browser sends), then back to the page with a flash.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/privacy/center/consents",
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 30,
+        "per": "1m",
+        "by": "subject"
+      },
+      "body": {
+        "type": "object",
+        "required": [
+          "purpose",
+          "granted"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "purpose": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "granted": {
+            "type": "boolean"
+          }
+        }
+      },
+      "errors": {
+        "invalid_input": 422,
+        "sql_expect_failed": 500
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "purpose",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "privacy-center/purpose",
+        "params": {
+          "purpose": "${request.body.purpose}"
+        },
+        "expect": 1
+      }
+    },
+    {
+      "fail": "invalid_input",
+      "message": "This app does not ask consent for that purpose.",
+      "field": "purpose",
+      "if": "${purpose.rows.0.termsVersion} == null"
+    },
+    {
+      "name": "consent",
+      "node": "privacy/consent-record@1",
+      "inputs": {
+        "subject": "${auth.subject}",
+        "purpose": "${request.body.purpose}",
+        "termsVersion": "${purpose.rows.0.termsVersion}",
+        "granted": "${request.body.granted}",
+        "source": "privacy-center"
+      }
+    }
+  ],
+  "result": {
+    "purpose": "${consent.purpose}",
+    "granted": "${consent.granted}",
+    "changed": "${consent.changed}"
+  },
+  "response": {
+    "redirect": "/privacy",
+    "flash": {
+      "success": "Your choice for ${request.body.purpose} was saved."
+    }
+  }
+}

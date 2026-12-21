@@ -31796,6 +31796,62 @@
       "version": "1.0.0"
     },
     {
+      "blocks": [
+        "@blok/auth",
+        "@blok/audit",
+        "@blok/privacy"
+      ],
+      "connectors": [],
+      "description": "LGPD/GDPR self-service for the signed-in user (@blok/auth) as Inertia pages on @blok/privacy: GET /privacy shows each purpose with the user's consent (switched through privacy/consent-record@1 under the app's terms version), the user's export and deletion requests with their status; an export is downloaded as JSON from privacy/export@1 (audited by @blok/audit); account deletion is confirmed by typing DELETE, waits a grace period the user can cancel, then a queued job erases the account with privacy/erase@1 over a privacy map that covers @blok/auth's tables, audits it and keeps the receipt.",
+      "files": [
+        "migrations/privacy_center.sql",
+        "queries/privacy-center/cancel-erase.sql",
+        "queries/privacy-center/claim-erase.sql",
+        "queries/privacy-center/consents.sql",
+        "queries/privacy-center/create-erase.sql",
+        "queries/privacy-center/create-export.sql",
+        "queries/privacy-center/erase-done.sql",
+        "queries/privacy-center/export-one.sql",
+        "queries/privacy-center/open-erase.sql",
+        "queries/privacy-center/purpose.sql",
+        "queries/privacy-center/requests.sql",
+        "queries/privacy-center/settings.sql",
+        "queries/privacy-center/user-email.sql",
+        "templates/privacy-center/Center.tsx",
+        "workflows/v1/privacy-center/cancel-erase/cancel-erase.json",
+        "workflows/v1/privacy-center/center/center.json",
+        "workflows/v1/privacy-center/consent/consent.json",
+        "workflows/v1/privacy-center/download/download.json",
+        "workflows/v1/privacy-center/erase-due/erase-due.json",
+        "workflows/v1/privacy-center/erase/erase.json",
+        "workflows/v1/privacy-center/export/export.json"
+      ],
+      "keywords": [
+        "privacy",
+        "lgpd",
+        "gdpr",
+        "consent",
+        "data export",
+        "portability",
+        "account deletion",
+        "erasure",
+        "right to be forgotten",
+        "dsr",
+        "inertia",
+        "pages",
+        "self-service"
+      ],
+      "name": "privacy-center",
+      "path": "recipes/privacy-center",
+      "setup": [
+        "blokctl add spa (the React page app), then copy templates/privacy-center/Center.tsx to client/src/pages/Privacy/Center.tsx",
+        "Set blok.json \"inertia\": { \"login\": \"/login\" } (your sign-in page) so a visitor who is not signed in is sent there from /privacy",
+        "Run blokctl serve --workers (or blokctl dev --workers): the account deletion is a queued job that runs when its grace period ends",
+        "Add a row to blok_privacy_map, in a migration of your own, for every table of yours that holds a user's data (the recipe maps @blok/auth's and its own)"
+      ],
+      "version": "1.0.0"
+    },
+    {
       "blocks": [],
       "connectors": [
         "openai",

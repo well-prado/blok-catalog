@@ -1,0 +1,98 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "PrivacyCenterEraseDue",
+  "description": "Queued by an erasure request to run at its due time: claims it while still scheduled (a cancelled one ends here), erases the user as the privacy map says with @blok/privacy's privacy/erase@1 (sign-in codes and links matched by the account's e-mail), appends privacy.erased to the audit trail by the user's SHA-256 (@blok/audit) and marks the request done with the receipt. A durable job: a retry answers the erasure's first receipt.",
+  "version": "1.0.0",
+  "trigger": {
+    "queue": {
+      "name": "privacy-center-erase",
+      "concurrency": 1
+    }
+  },
+  "steps": [
+    {
+      "name": "claim",
+      "node": "db/write@1",
+      "inputs": {
+        "query": "privacy-center/claim-erase",
+        "params": {
+          "id": "${request.body.id}"
+        }
+      }
+    },
+    {
+      "conditions": [
+        {
+          "if": "${claim.rowsAffected} == 1",
+          "steps": [
+            {
+              "name": "user",
+              "node": "db/query@1",
+              "inputs": {
+                "query": "privacy-center/user-email",
+                "params": {
+                  "subject": "${claim.rows.0.subject}"
+                },
+                "expect": 1
+              }
+            },
+            {
+              "name": "erased",
+              "node": "privacy/erase@1",
+              "inputs": {
+                "subject": "${claim.rows.0.subject}",
+                "identifiers": {
+                  "email": "${user.rows.0.email}"
+                },
+                "reason": "self-service request ${request.body.id}",
+                "requestedBy": "self"
+              }
+            },
+            {
+              "name": "audited",
+              "node": "audit/append@1",
+              "inputs": {
+                "stream": "privacy",
+                "actor": "${erased.subjectHash}",
+                "action": "privacy.erased",
+                "entityType": "privacy.subject",
+                "entityId": "${erased.subjectHash}",
+                "after": {
+                  "tables": "${erased.tables}",
+                  "deleted": "${erased.deleted}",
+                  "anonymized": "${erased.anonymized}",
+                  "retained": "${erased.retained}"
+                },
+                "meta": {
+                  "requestId": "${erased.requestId}",
+                  "by": "self",
+                  "request": "${request.body.id}"
+                }
+              }
+            },
+            {
+              "name": "now",
+              "node": "time/now@1"
+            },
+            {
+              "name": "done",
+              "node": "db/write@1",
+              "inputs": {
+                "query": "privacy-center/erase-done",
+                "params": {
+                  "id": "${request.body.id}",
+                  "now": "${now.iso}",
+                  "receipt": "${erased.requestId}"
+                },
+                "expect": 1
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "result": {
+    "request": "${request.body.id}"
+  }
+}

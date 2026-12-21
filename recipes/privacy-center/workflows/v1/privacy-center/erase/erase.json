@@ -1,0 +1,138 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "PrivacyCenterErase",
+  "description": "The privacy page's account deletion: the signed-in user confirms by typing DELETE, and the erasure is scheduled for the settings' erase_grace_days later (the request row and its queued job in one transaction), cancellable until then; one open erasure per user. The job (queue privacy-center-erase) erases with @blok/privacy.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/privacy/center/erase",
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 5,
+        "per": "1h",
+        "by": "subject"
+      },
+      "body": {
+        "type": "object",
+        "required": [
+          "confirm"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "confirm": {
+            "type": "string",
+            "maxLength": 20
+          }
+        }
+      },
+      "errors": {
+        "invalid_input": 422,
+        "conflict": 409,
+        "sql_constraint_failed": 409,
+        "invalid_date": 500,
+        "random_unavailable": 503,
+        "sql_expect_failed": 500,
+        "unknown_timezone": 500
+      }
+    }
+  },
+  "steps": [
+    {
+      "fail": "invalid_input",
+      "message": "Type DELETE to confirm.",
+      "field": "confirm",
+      "if": "${request.body.confirm} != \"DELETE\""
+    },
+    {
+      "name": "open",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "privacy-center/open-erase",
+        "params": {
+          "subject": "${auth.subject}"
+        },
+        "expect": 1
+      }
+    },
+    {
+      "fail": "conflict",
+      "message": "Your account is already scheduled for deletion.",
+      "field": "confirm",
+      "if": "${open.rows.0.id} != null"
+    },
+    {
+      "name": "settings",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "privacy-center/settings",
+        "params": {},
+        "expect": 1
+      }
+    },
+    {
+      "name": "now",
+      "node": "time/now@1"
+    },
+    {
+      "name": "due",
+      "node": "time/add@1",
+      "inputs": {
+        "date": "${now.iso}",
+        "days": "${settings.rows.0.eraseGraceDays}"
+      }
+    },
+    {
+      "name": "id",
+      "node": "id/uuid@1",
+      "inputs": {
+        "version": 7,
+        "prefix": "per_"
+      }
+    },
+    {
+      "transaction": "schedule",
+      "steps": [
+        {
+          "name": "saved",
+          "node": "db/write@1",
+          "inputs": {
+            "query": "privacy-center/create-erase",
+            "params": {
+              "id": "${id.id}",
+              "subject": "${auth.subject}",
+              "now": "${now.iso}",
+              "due": "${due.iso}"
+            },
+            "expect": 1
+          }
+        },
+        {
+          "name": "job",
+          "node": "queue/enqueue@1",
+          "inputs": {
+            "queue": "privacy-center-erase",
+            "id": "privacy-center-erase:${id.id}",
+            "runAt": "${due.iso}",
+            "payload": {
+              "id": "${id.id}"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "result": {
+    "id": "${id.id}",
+    "status": "scheduled",
+    "dueAt": "${due.iso}"
+  },
+  "response": {
+    "redirect": "/privacy",
+    "flash": {
+      "success": "Your account will be deleted on ${due.date}. You can cancel until then."
+    }
+  }
+}

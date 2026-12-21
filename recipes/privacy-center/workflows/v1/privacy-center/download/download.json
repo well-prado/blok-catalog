@@ -1,0 +1,96 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "PrivacyCenterDownload",
+  "description": "Downloads one of the signed-in user's export requests as a JSON file: @blok/privacy's privacy/export@1 gathers every row the app's privacy map ties to the user (sign-in codes and links by the account's e-mail), and audit/append@1 records privacy.exported by the user's SHA-256 (@blok/audit), as the block's own POST /privacy/export does. Another user's request is a 404, an expired link a 410.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "GET",
+      "path": "/privacy/center/exports/:id",
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1h",
+        "by": "subject"
+      },
+      "errors": {
+        "sql_expect_failed": 404,
+        "expired": 410,
+        "invalid_input": 400,
+        "map_invalid": 500,
+        "missing_identifier": 500,
+        "append_conflict": 409,
+        "unknown_timezone": 500
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "now",
+      "node": "time/now@1"
+    },
+    {
+      "name": "found",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "privacy-center/export-one",
+        "params": {
+          "id": "${request.params.id}",
+          "subject": "${auth.subject}",
+          "now": "${now.iso}"
+        },
+        "expect": 1
+      }
+    },
+    {
+      "fail": "expired",
+      "message": "This download link has expired: ask for a new export.",
+      "if": "${found.rows.0.expired} == 1"
+    },
+    {
+      "name": "user",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "privacy-center/user-email",
+        "params": {
+          "subject": "${auth.subject}"
+        },
+        "expect": 1
+      }
+    },
+    {
+      "name": "exported",
+      "node": "privacy/export@1",
+      "inputs": {
+        "subject": "${auth.subject}",
+        "identifiers": {
+          "email": "${user.rows.0.email}"
+        }
+      }
+    },
+    {
+      "name": "audited",
+      "node": "audit/append@1",
+      "inputs": {
+        "stream": "privacy",
+        "actor": "${exported.subjectHash}",
+        "action": "privacy.exported",
+        "entityType": "privacy.subject",
+        "entityId": "${exported.subjectHash}",
+        "meta": {
+          "rows": "${exported.total}",
+          "by": "self",
+          "request": "${request.params.id}"
+        }
+      }
+    }
+  ],
+  "result": "${exported}",
+  "response": {
+    "headers": {
+      "content-disposition": "attachment; filename=\"my-data-${request.params.id}.json\""
+    }
+  }
+}
