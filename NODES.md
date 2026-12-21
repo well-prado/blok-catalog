@@ -1094,6 +1094,30 @@ Inserts rows into a Supabase table or updates the ones whose conflict columns ma
 - Add: `blokctl node add supabase/upsert@1`
 - Version: 0.2.0 (connector supabase)
 
+## turso/batch@1
+
+Runs several SQL statements on a Turso (libSQL) database in one transaction and one HTTP request (a Hrana batch: BEGIN, each statement only when the one before succeeded, COMMIT, ROLLBACK on any failure), so either all land or none. Answers each statement's rows, rowsAffected and lastInsertRowid in order. A failing statement names its index (statement 0 is the first) in the error message. The database URL and token come from the turso connection (url, authToken).
+
+- Input: `statements` array (required)
+- Output: `results` array (required)
+- Errors: `invalid_input`, `conflict`, `unauthorized`, `forbidden`, `not_found`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `turso.write`
+- Connections: `turso`
+- Add: `blokctl node add turso/batch@1`
+- Version: 0.1.0 (connector turso)
+
+## turso/execute@1
+
+Runs one SQL statement on a Turso (libSQL) database over its HTTP API (POST /v2/pipeline) and answers its rows as objects keyed by column, the rows it changed (rowsAffected) and lastInsertRowid. Parameters are positional (a list) or named (an object). A SQL error is invalid_input, a constraint violation conflict. The database URL and token come from the turso connection (url, authToken). A write is not idempotent: a timeout is not retried.
+
+- Input: `args` any, `sql` string (required)
+- Output: `columns` array (required), `lastInsertRowid` string, `rows` array (required), `rowsAffected` integer (required)
+- Errors: `invalid_input`, `conflict`, `unauthorized`, `forbidden`, `not_found`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `turso.write`
+- Connections: `turso`
+- Add: `blokctl node add turso/execute@1`
+- Version: 0.1.0 (connector turso)
+
 ## upstash/get@1
 
 Reads a string key from Upstash Redis over its REST API (GET). A missing key answers found false and no value. Reads only. The REST URL and token come from the upstash connection (fields url and token).

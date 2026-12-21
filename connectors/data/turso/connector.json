@@ -1,0 +1,19 @@
+{
+  "name": "turso",
+  "version": "0.1.0",
+  "category": "data",
+  "description": "Run SQL on a Turso (libSQL) database over its HTTP API: one statement with its rows as objects, or several in one transaction. Edge SQLite with no driver or connection to hold.",
+  "keywords": ["turso", "libsql", "sqlite", "sql", "database", "edge", "serverless", "hrana", "transaction", "batch"],
+  "nodes": ["turso/batch@1", "turso/execute@1"],
+  "connections": {
+    "turso": {
+      "provider": "turso",
+      "fields": {
+        "url": "libsql://<host> or https://<host> (the database URL)",
+        "authToken": "(secret) A database token from `turso db tokens create <db>` (a read-only token serves SELECTs only).",
+        "apiBase": "Optional: the HTTP base URL to call instead of the one url gives (a local sqld, or the tests' fake)."
+      }
+    }
+  },
+  "dependencies": {}
+}

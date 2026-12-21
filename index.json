@@ -9975,6 +9975,224 @@
     {
       "category": "data",
       "connections": {
+        "turso": {
+          "fields": {
+            "apiBase": "Optional: the HTTP base URL to call instead of the one url gives (a local sqld, or the tests' fake).",
+            "authToken": "(secret) A database token from `turso db tokens create <db>` (a read-only token serves SELECTs only).",
+            "url": "libsql://<host> or https://<host> (the database URL)"
+          },
+          "provider": "turso"
+        }
+      },
+      "dependencies": {},
+      "description": "Run SQL on a Turso (libSQL) database over its HTTP API: one statement with its rows as objects, or several in one transaction. Edge SQLite with no driver or connection to hold.",
+      "keywords": [
+        "turso",
+        "libsql",
+        "sqlite",
+        "sql",
+        "database",
+        "edge",
+        "serverless",
+        "hrana",
+        "transaction",
+        "batch"
+      ],
+      "name": "turso",
+      "nodes": [
+        {
+          "connections": {
+            "turso": {
+              "provider": "turso"
+            }
+          },
+          "description": "Runs several SQL statements on a Turso (libSQL) database in one transaction and one HTTP request (a Hrana batch: BEGIN, each statement only when the one before succeeded, COMMIT, ROLLBACK on any failure), so either all land or none. Answers each statement's rows, rowsAffected and lastInsertRowid in order. A failing statement names its index (statement 0 is the first) in the error message. The database URL and token come from the turso connection (url, authToken).",
+          "effects": [
+            "turso.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "conflict",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "turso/batch@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "statements": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "args": {
+                      "anyOf": [
+                        {
+                          "type": "array"
+                        },
+                        {
+                          "type": "object"
+                        }
+                      ],
+                      "description": "The statement's parameters: a list for ? or ?1 placeholders, or an object for :name, @name or $name (a key without its prefix gets ':'). Values are strings, numbers, booleans (stored as 1/0) or null."
+                    },
+                    "sql": {
+                      "minLength": 1,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "sql"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 200,
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "statements"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "results": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "columns": {
+                      "description": "The result's column names, in order.",
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "lastInsertRowid": {
+                      "description": "The rowid of the last row inserted, as a decimal string; absent when the database reports none.",
+                      "type": "string"
+                    },
+                    "rows": {
+                      "items": {
+                        "description": "One row as an object keyed by column name: an INTEGER is a number (a string past 2^53), REAL a number, TEXT a string, a BLOB its base64, NULL null."
+                      },
+                      "type": "array"
+                    },
+                    "rowsAffected": {
+                      "description": "Rows the statement inserted, updated or deleted (0 for a SELECT).",
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "columns",
+                    "rows",
+                    "rowsAffected"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "results"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "turso": {
+              "provider": "turso"
+            }
+          },
+          "description": "Runs one SQL statement on a Turso (libSQL) database over its HTTP API (POST /v2/pipeline) and answers its rows as objects keyed by column, the rows it changed (rowsAffected) and lastInsertRowid. Parameters are positional (a list) or named (an object). A SQL error is invalid_input, a constraint violation conflict. The database URL and token come from the turso connection (url, authToken). A write is not idempotent: a timeout is not retried.",
+          "effects": [
+            "turso.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "conflict",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "turso/execute@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "args": {
+                "anyOf": [
+                  {
+                    "type": "array"
+                  },
+                  {
+                    "type": "object"
+                  }
+                ],
+                "description": "The statement's parameters: a list for ? or ?1 placeholders, or an object for :name, @name or $name (a key without its prefix gets ':'). Values are strings, numbers, booleans (stored as 1/0) or null."
+              },
+              "sql": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "sql"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "columns": {
+                "description": "The result's column names, in order.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "lastInsertRowid": {
+                "description": "The rowid of the last row inserted, as a decimal string; absent when the database reports none.",
+                "type": "string"
+              },
+              "rows": {
+                "items": {
+                  "description": "One row as an object keyed by column name: an INTEGER is a number (a string past 2^53), REAL a number, TEXT a string, a BLOB its base64, NULL null."
+                },
+                "type": "array"
+              },
+              "rowsAffected": {
+                "description": "Rows the statement inserted, updated or deleted (0 for a SELECT).",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "columns",
+              "rows",
+              "rowsAffected"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/data/turso",
+      "version": "0.1.0"
+    },
+    {
+      "category": "data",
+      "connections": {
         "upstash": {
           "fields": {
             "token": "The database's REST token (UPSTASH_REDIS_REST_TOKEN; secret). A read-only token serves get only.",
