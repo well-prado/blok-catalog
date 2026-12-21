@@ -362,6 +362,30 @@ Ranks documents by relevance to a query with a Voyage AI reranker (POST /v1/rera
 - Add: `blokctl node add voyage/rerank@1`
 - Version: 0.1.0 (connector voyage)
 
+## sanity/mutate@1
+
+Applies mutations to a Sanity dataset in one transaction (POST /v{apiVersion}/data/mutate/{dataset}?returnIds=true&visibility=sync, Editor token required): each item has exactly one of create, createOrReplace, createIfNotExists, delete ({id} or {query}) or patch ({id, set, unset, inc, insert, ifRevisionID, ...}), as Sanity's Mutation API documents. A create without an _id gets one made from ctx.stepKey and goes as createIfNotExists, so a replayed step does not create a second document. Answers the transactionId and each touched document's id and operation. dryRun checks without writing. An existing _id on create, or a stale ifRevisionID, is conflict.
+
+- Input: `dryRun` boolean, `mutations` array (required)
+- Output: `results` array (required), `transactionId` string (required)
+- Errors: `invalid_input`, `conflict`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `sanity.write`
+- Connections: `sanity`
+- Add: `blokctl node add sanity/mutate@1`
+- Version: 0.1.0 (connector sanity)
+
+## sanity/query@1
+
+Runs a GROQ query on a Sanity dataset (GET https://{projectId}.api.sanity.io/v{apiVersion}/data/query/{dataset}, or a POST of the same query when the URL would pass 8 kB) and answers its result: a list, one document, a number, or null. params become $name values (JSON). The token is optional for a public dataset; with one, drafts can be read with perspective drafts. A GROQ error is invalid_input in Sanity's words. Reads only.
+
+- Input: `params` object, `perspective` string, `query` string (required)
+- Output: `ms` integer, `result` any (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `sanity`
+- Add: `blokctl node add sanity/query@1`
+- Version: 0.1.0 (connector sanity)
+
 ## apns/send@1
 
 Sends an alert push notification to iOS/macOS devices through Apple Push Notification service (HTTP/2 provider API, one request per device token, provider token signed ES256 from the .p8 key and reused for 50 minutes). The apns connection holds teamId, keyId, privateKey (.p8), bundleId, environment (production or sandbox) and an optional apiBase. Answers how many were sent and, per failed token, a reason: expired (410 Unregistered: forget the token), invalid_token (BadDeviceToken, DeviceTokenNotForTopic, not hex) or the error code that stopped it. Throws only when nothing was sent and no failure was the token's own. APNs takes no idempotency key: each notification carries an apns-id and an apns-collapse-id derived from the step key, and a step that has started before sends nothing and answers status maybe_sent.

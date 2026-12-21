@@ -1,0 +1,57 @@
+{
+  "node": "sanity/query@1",
+  "connections": {
+    "sanity": {
+      "projectId": "fakeproj",
+      "dataset": "production",
+      "token": "fake-sanity-token",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "no dataset in the connection is unauthorized",
+      "input": {
+        "query": "count(*)"
+      },
+      "connections": {
+        "sanity": {
+          "projectId": "fakeproj",
+          "apiBase": "http://127.0.0.1:9"
+        }
+      },
+      "expect": {
+        "error": "unauthorized"
+      }
+    },
+    {
+      "name": "an apiVersion that is not a date is invalid_input",
+      "input": {
+        "query": "count(*)"
+      },
+      "connections": {
+        "sanity": {
+          "projectId": "fakeproj",
+          "dataset": "production",
+          "apiVersion": "latest",
+          "apiBase": "http://127.0.0.1:9"
+        }
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening is upstream_unavailable",
+      "input": {
+        "query": "*[_type == $type]",
+        "params": {
+          "type": "post"
+        }
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

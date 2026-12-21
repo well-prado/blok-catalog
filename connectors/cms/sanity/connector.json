@@ -1,0 +1,33 @@
+{
+  "name": "sanity",
+  "version": "0.1.0",
+  "category": "cms",
+  "description": "Query a Sanity dataset with GROQ and write to it with mutations (create, createOrReplace, createIfNotExists, delete, patch) in one transaction, over Sanity's HTTP API.",
+  "keywords": [
+    "sanity",
+    "cms",
+    "headless-cms",
+    "groq",
+    "content",
+    "documents",
+    "mutations",
+    "blog"
+  ],
+  "nodes": [
+    "sanity/mutate@1",
+    "sanity/query@1"
+  ],
+  "connections": {
+    "sanity": {
+      "provider": "sanity",
+      "fields": {
+        "projectId": "The project id (from sanity.io/manage or sanity.config.ts).",
+        "dataset": "The dataset name, e.g. production.",
+        "token": "(secret) Optional for queries on a public dataset; a Viewer token reads private datasets and drafts, an Editor token is needed for mutate.",
+        "apiVersion": "Optional: the API version date (default 2025-02-19), with or without a leading v.",
+        "apiBase": "Optional: the base URL instead of https://<projectId>.api.sanity.io (https://<projectId>.apicdn.sanity.io for the CDN; the tests point it at the fake)."
+      }
+    }
+  },
+  "dependencies": {}
+}
