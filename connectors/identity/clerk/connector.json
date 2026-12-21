@@ -1,0 +1,19 @@
+{
+  "name": "clerk",
+  "version": "0.1.0",
+  "category": "identity",
+  "description": "Check Clerk session tokens on the server (RS256 against the instance's JWKS, exp, nbf, iss, azp, organization claims) and read Clerk users from the Backend API.",
+  "keywords": ["clerk", "auth", "authentication", "session", "jwt", "jwks", "login", "user", "identity", "organization"],
+  "nodes": ["clerk/get-user@1", "clerk/verify-session@1"],
+  "connections": {
+    "clerk": {
+      "provider": "clerk",
+      "fields": {
+        "secretKey": "(secret) The instance's secret key (sk_test_... or sk_live_...), from the Clerk dashboard's API keys page.",
+        "publishableKey": "Optional: the instance's publishable key (pk_test_... or pk_live_...); when given, verify-session also checks the token's iss is this instance's Frontend API.",
+        "apiBase": "Optional: the Backend API base URL (default https://api.clerk.com); the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

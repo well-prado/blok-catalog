@@ -14578,6 +14578,275 @@
     {
       "category": "identity",
       "connections": {
+        "clerk": {
+          "fields": {
+            "apiBase": "Optional: the Backend API base URL (default https://api.clerk.com); the tests point it at the fake.",
+            "publishableKey": "Optional: the instance's publishable key (pk_test_... or pk_live_...); when given, verify-session also checks the token's iss is this instance's Frontend API.",
+            "secretKey": "(secret) The instance's secret key (sk_test_... or sk_live_...), from the Clerk dashboard's API keys page."
+          },
+          "provider": "clerk"
+        }
+      },
+      "dependencies": {},
+      "description": "Check Clerk session tokens on the server (RS256 against the instance's JWKS, exp, nbf, iss, azp, organization claims) and read Clerk users from the Backend API.",
+      "keywords": [
+        "clerk",
+        "auth",
+        "authentication",
+        "session",
+        "jwt",
+        "jwks",
+        "login",
+        "user",
+        "identity",
+        "organization"
+      ],
+      "name": "clerk",
+      "nodes": [
+        {
+          "connections": {
+            "clerk": {
+              "provider": "clerk"
+            }
+          },
+          "description": "Reads one Clerk user from the Backend API (GET /v1/users/{userId}): names, username, image, every e-mail and phone with whether it is verified (primaryEmail and primaryPhone picked out), public, private and unsafe metadata, banned and locked, and createdAt and lastSignInAt (Unix milliseconds). An unknown id is not_found. Reads only; the secret key comes from the clerk connection.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "clerk/get-user@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "userId": {
+                "description": "A Clerk user id (user_...), e.g. ${session.userId}.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "userId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "banned": {
+                "type": "boolean"
+              },
+              "createdAt": {
+                "description": "Unix milliseconds.",
+                "type": "integer"
+              },
+              "emails": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "email": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "verified": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "email",
+                    "verified"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "externalId": {
+                "type": "string"
+              },
+              "firstName": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "imageUrl": {
+                "type": "string"
+              },
+              "lastName": {
+                "type": "string"
+              },
+              "lastSignInAt": {
+                "description": "Unix milliseconds.",
+                "type": "integer"
+              },
+              "locked": {
+                "type": "boolean"
+              },
+              "phones": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "phone": {
+                      "type": "string"
+                    },
+                    "verified": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "phone",
+                    "verified"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "primaryEmail": {
+                "type": "string"
+              },
+              "primaryPhone": {
+                "type": "string"
+              },
+              "privateMetadata": {
+                "description": "The user's private_metadata object (backend only: never send it to the browser)."
+              },
+              "publicMetadata": {
+                "description": "The user's public_metadata object."
+              },
+              "unsafeMetadata": {
+                "description": "The user's unsafe_metadata object (the frontend can write it)."
+              },
+              "username": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "emails",
+              "phones",
+              "banned",
+              "locked",
+              "publicMetadata",
+              "privateMetadata",
+              "unsafeMetadata"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "clerk": {
+              "provider": "clerk"
+            }
+          },
+          "description": "Verifies a Clerk session token (the __session cookie, or a Bearer token from the frontend; a 'Bearer ' prefix is dropped) against the instance's JWKS, fetched from the Backend API (GET /v1/jwks with the secret key) and cached an hour per connection: RS256 signature, exp and nbf (with clockSkewSeconds, default 5), iss when the connection has publishableKey, azp when authorizedParties is given. Answers userId (sub), sessionId, the active organization (orgId, orgRole, orgSlug; session token v1 or v2) and every claim. A bad signature or unknown key is invalid_signature; an expired, early, foreign-issuer or foreign-party token provider_rejected. Reads only.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "invalid_signature",
+            "provider_rejected",
+            "unauthorized",
+            "forbidden",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "clerk/verify-session@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "authorizedParties": {
+                "description": "Origins allowed as the token's azp (e.g. https://app.example.com); a token with another azp is refused. Default: not checked.",
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "clockSkewSeconds": {
+                "description": "Leeway for exp and nbf; default 5.",
+                "maximum": 300,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "sessionToken": {
+                "description": "The session JWT (the __session cookie or the Authorization header).",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "sessionToken"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "azp": {
+                "description": "The origin the token was made for.",
+                "type": "string"
+              },
+              "claims": {
+                "description": "Every claim of the token, custom session claims included."
+              },
+              "expiresAt": {
+                "description": "exp, Unix seconds.",
+                "type": "integer"
+              },
+              "issuedAt": {
+                "description": "iat, Unix seconds.",
+                "type": "integer"
+              },
+              "issuer": {
+                "description": "The token's iss: the instance's Frontend API URL.",
+                "type": "string"
+              },
+              "orgId": {
+                "type": "string"
+              },
+              "orgRole": {
+                "type": "string"
+              },
+              "orgSlug": {
+                "type": "string"
+              },
+              "sessionId": {
+                "description": "The token's sid.",
+                "type": "string"
+              },
+              "userId": {
+                "description": "The token's sub: the Clerk user id.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "userId",
+              "expiresAt",
+              "claims"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/identity/clerk",
+      "version": "0.1.0"
+    },
+    {
+      "category": "identity",
+      "connections": {
         "github-oauth": {
           "fields": {
             "apiBase": "Optional. The REST API; default https://api.github.com (GitHub Enterprise Server: https://<host>/api/v3).",

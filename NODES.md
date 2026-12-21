@@ -1514,6 +1514,30 @@ Turns an address into coordinates, or coordinates into an address, with the Mapb
 - Add: `blokctl node add mapbox/geocode@1`
 - Version: 0.1.0 (connector mapbox)
 
+## clerk/get-user@1
+
+Reads one Clerk user from the Backend API (GET /v1/users/{userId}): names, username, image, every e-mail and phone with whether it is verified (primaryEmail and primaryPhone picked out), public, private and unsafe metadata, banned and locked, and createdAt and lastSignInAt (Unix milliseconds). An unknown id is not_found. Reads only; the secret key comes from the clerk connection.
+
+- Input: `userId` string (required)
+- Output: `banned` boolean (required), `createdAt` integer, `emails` array (required), `externalId` string, `firstName` string, `id` string (required), `imageUrl` string, `lastName` string, `lastSignInAt` integer, `locked` boolean (required), `phones` array (required), `primaryEmail` string, `primaryPhone` string, `privateMetadata` any (required), `publicMetadata` any (required), `unsafeMetadata` any (required), `username` string
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `clerk`
+- Add: `blokctl node add clerk/get-user@1`
+- Version: 0.1.0 (connector clerk)
+
+## clerk/verify-session@1
+
+Verifies a Clerk session token (the __session cookie, or a Bearer token from the frontend; a 'Bearer ' prefix is dropped) against the instance's JWKS, fetched from the Backend API (GET /v1/jwks with the secret key) and cached an hour per connection: RS256 signature, exp and nbf (with clockSkewSeconds, default 5), iss when the connection has publishableKey, azp when authorizedParties is given. Answers userId (sub), sessionId, the active organization (orgId, orgRole, orgSlug; session token v1 or v2) and every claim. A bad signature or unknown key is invalid_signature; an expired, early, foreign-issuer or foreign-party token provider_rejected. Reads only.
+
+- Input: `authorizedParties` array, `clockSkewSeconds` integer, `sessionToken` string (required)
+- Output: `azp` string, `claims` any (required), `expiresAt` integer (required), `issuedAt` integer, `issuer` string, `orgId` string, `orgRole` string, `orgSlug` string, `sessionId` string, `userId` string (required)
+- Errors: `invalid_input`, `invalid_signature`, `provider_rejected`, `unauthorized`, `forbidden`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `clerk`
+- Add: `blokctl node add clerk/verify-session@1`
+- Version: 0.1.0 (connector clerk)
+
 ## github-oauth/authorize-url@1
 
 Makes the URL that sends a user to sign in with GitHub (an OAuth App, or a GitHub App's user authorization), with PKCE S256 and the caller's state. Made here, without a request. With no codeVerifier in the input it makes one and answers it: keep it with the state for github-oauth/exchange-code@1.
