@@ -26804,6 +26804,168 @@
     {
       "category": "security",
       "connections": {
+        "doppler": {
+          "fields": {
+            "apiBase": "Optional: the API base URL (default https://api.doppler.com; the tests point it at the fake).",
+            "token": "(secret) A Doppler service token (dp.st.<config>...), read access to one project config; a service-account token with project and config inputs also works."
+          },
+          "provider": "doppler"
+        }
+      },
+      "dependencies": {},
+      "description": "Read secrets from Doppler at run time with a service token: one secret's computed value, or a whole config as an object. Outputs hold secrets: redact them.",
+      "keywords": [
+        "doppler",
+        "secrets",
+        "secret-manager",
+        "vault",
+        "env",
+        "configuration",
+        "rotation",
+        "security"
+      ],
+      "name": "doppler",
+      "nodes": [
+        {
+          "connections": {
+            "doppler": {
+              "provider": "doppler"
+            }
+          },
+          "description": "Reads every secret of a Doppler config at once (GET /v3/configs/config/secrets/download?format=json) as an object {NAME: value}, without Doppler's DOPPLER_PROJECT, DOPPLER_CONFIG and DOPPLER_ENVIRONMENT unless includeDopplerVars, or only the names given (those the config lacks listed in missing). The answer holds secrets: add \"secrets\" to blok.json \"redact\". Reads only.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "doppler/download@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "config": {
+                "description": "With project: the config's name (dev, stg, prd, ...).",
+                "minLength": 1,
+                "type": "string"
+              },
+              "includeDopplerVars": {
+                "description": "Keep DOPPLER_PROJECT, DOPPLER_CONFIG and DOPPLER_ENVIRONMENT; default false.",
+                "type": "boolean"
+              },
+              "names": {
+                "description": "Only these secrets; default all.",
+                "items": {
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                  "type": "string"
+                },
+                "maxItems": 500,
+                "type": "array"
+              },
+              "project": {
+                "description": "With config, for a token that sees several configs (a personal or service-account token); a service token knows its own.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "count": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "missing": {
+                "description": "Names asked for that the config does not have; absent when none.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "secrets": {
+                "description": "{NAME: value} for each secret, every value a string. Redact it."
+              }
+            },
+            "required": [
+              "secrets",
+              "count"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "doppler": {
+              "provider": "doppler"
+            }
+          },
+          "description": "Reads one secret's value from Doppler (GET https://api.doppler.com/v3/configs/config/secret?name=, Bearer service token): the computed value, with references to other secrets resolved. An unknown name is not_found. The answer holds a secret: add \"value\" to blok.json \"redact\" so logs and the Studio run API hide it. Reads only.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "doppler/get-secret@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "config": {
+                "description": "With project: the config's name (dev, stg, prd, ...).",
+                "minLength": 1,
+                "type": "string"
+              },
+              "name": {
+                "description": "The secret's name, e.g. STRIPE_SECRET_KEY.",
+                "minLength": 1,
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                "type": "string"
+              },
+              "project": {
+                "description": "With config, for a token that sees several configs (a personal or service-account token); a service token knows its own.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "value": {
+                "description": "The secret's computed value. Redact it.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "value"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/security/doppler",
+      "version": "0.1.0"
+    },
+    {
+      "category": "security",
+      "connections": {
         "hcaptcha": {
           "fields": {
             "apiBase": "Optional. Base URL; default https://api.hcaptcha.com.",

@@ -2582,6 +2582,30 @@ Reads a secret from Azure Key Vault (GET {vaultUrl}/secrets/{name}/{version?}?ap
 - Add: `blokctl node add azure-keyvault/get-secret@1`
 - Version: 0.1.0 (connector azure-keyvault)
 
+## doppler/download@1
+
+Reads every secret of a Doppler config at once (GET /v3/configs/config/secrets/download?format=json) as an object {NAME: value}, without Doppler's DOPPLER_PROJECT, DOPPLER_CONFIG and DOPPLER_ENVIRONMENT unless includeDopplerVars, or only the names given (those the config lacks listed in missing). The answer holds secrets: add "secrets" to blok.json "redact". Reads only.
+
+- Input: `config` string, `includeDopplerVars` boolean, `names` array, `project` string
+- Output: `count` integer (required), `missing` array, `secrets` any (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `doppler`
+- Add: `blokctl node add doppler/download@1`
+- Version: 0.1.0 (connector doppler)
+
+## doppler/get-secret@1
+
+Reads one secret's value from Doppler (GET https://api.doppler.com/v3/configs/config/secret?name=, Bearer service token): the computed value, with references to other secrets resolved. An unknown name is not_found. The answer holds a secret: add "value" to blok.json "redact" so logs and the Studio run API hide it. Reads only.
+
+- Input: `config` string, `name` string (required), `project` string
+- Output: `name` string (required), `value` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `doppler`
+- Add: `blokctl node add doppler/get-secret@1`
+- Version: 0.1.0 (connector doppler)
+
 ## hcaptcha/verify@1
 
 Checks an hCaptcha token from a form with siteverify (POST {apiBase}/siteverify). A refused token is an answer, ok false with hCaptcha's error-codes in reasons; so is an Enterprise risk score over maxScore (score-above-threshold). A wrong secret, or one that is not the sitekey's, is unauthorized. The secret comes from the hcaptcha connection (field secret; optional apiBase).

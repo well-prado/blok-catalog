@@ -1,0 +1,90 @@
+{
+  "id": "doppler/download@1",
+  "description": "Reads every secret of a Doppler config at once (GET /v3/configs/config/secrets/download?format=json) as an object {NAME: value}, without Doppler's DOPPLER_PROJECT, DOPPLER_CONFIG and DOPPLER_ENVIRONMENT unless includeDopplerVars, or only the names given (those the config lacks listed in missing). The answer holds secrets: add \"secrets\" to blok.json \"redact\". Reads only.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "names": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+        },
+        "maxItems": 500,
+        "description": "Only these secrets; default all."
+      },
+      "includeDopplerVars": {
+        "type": "boolean",
+        "description": "Keep DOPPLER_PROJECT, DOPPLER_CONFIG and DOPPLER_ENVIRONMENT; default false."
+      },
+      "project": {
+        "type": "string",
+        "minLength": 1,
+        "description": "With config, for a token that sees several configs (a personal or service-account token); a service token knows its own."
+      },
+      "config": {
+        "type": "string",
+        "minLength": 1,
+        "description": "With project: the config's name (dev, stg, prd, ...)."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "secrets": {
+        "description": "{NAME: value} for each secret, every value a string. Redact it."
+      },
+      "count": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "missing": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Names asked for that the config does not have; absent when none."
+      }
+    },
+    "required": [
+      "secrets",
+      "count"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [],
+  "connections": {
+    "doppler": {
+      "provider": "doppler"
+    }
+  },
+  "uses": {
+    "modules": [
+      "doppler/lib@1"
+    ]
+  },
+  "reuse": {
+    "checked": [
+      "http/request@1",
+      "doppler/get-secret@1",
+      "blokctl catalog search doppler secrets"
+    ],
+    "why": "doppler/get-secret@1 reads one name per request; this node reads a whole config (or a list of names) in one, drops Doppler's own variables and says which names are missing."
+  }
+}

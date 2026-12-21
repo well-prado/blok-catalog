@@ -1,0 +1,45 @@
+{
+  "node": "doppler/download@1",
+  "connections": {
+    "doppler": {
+      "token": "fake-doppler-tok",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "a names entry with a space is invalid_input",
+      "input": {
+        "names": [
+          "API KEY"
+        ]
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "no token in the connection is unauthorized",
+      "input": {},
+      "connections": {
+        "doppler": {
+          "apiBase": "http://127.0.0.1:9"
+        }
+      },
+      "expect": {
+        "error": "unauthorized"
+      }
+    },
+    {
+      "name": "nothing listening is upstream_unavailable",
+      "input": {
+        "names": [
+          "API_KEY"
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}
