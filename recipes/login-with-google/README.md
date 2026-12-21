@@ -4,13 +4,14 @@
 `@blok/auth` session as a password or a code sign-in: the user lives in the block's user table, the access token is
 the one `blokctl serve` checks, and the refresh token renews through the block. Any OpenID provider works the same
 way (Microsoft, Apple, Keycloak, Auth0...): it is the oidc connector with another connection. No node code: the
-oidc connector (`oidc/authorize-url@1`, `oidc/exchange-code@1`), the core's `once/claim@1`, `jwt/sign@1`,
-`crypto/random@1`, `crypto/hash@1`, `time/*`, `id/uuid@1`, `data/map@1` and `db/*`, and the `@blok/auth` block.
+oidc connector (`oidc/authorize-url@1`, `oidc/exchange-code@1`), the core's `once/claim@1`, `crypto/random@1`,
+`time/*`, `id/uuid@1`, `data/map@1` and `db/*`, and the `@blok/auth` block (3 or later), whose
+`auth/issue-session@1` opens the session.
 
 | Workflow | What it does |
 |---|---|
 | `GET /auth/google` | Makes a state and a nonce, the provider's URL with a PKCE challenge, keeps state, nonce and verifier in `oidc_flows` for 10 minutes, puts the state in an HttpOnly cookie and sends the browser to Google |
-| `GET /auth/google/callback` | `?code&state`: the state must match this browser's cookie and be one this app made, unexpired and unused (`once/claim@1`; 400 `invalid_state`), the code is exchanged with the kept verifier and the id_token checked (signature, issuer, audience, expiry, nonce; 401 when it does not hold); an unverified e-mail is 403 `email_not_verified`; the user is found or made, and the browser goes to `/` with the session in cookies: `blok_session` (the 15-minute access token) and `blok_refresh` (the 30-day refresh token) |
+| `GET /auth/google/callback` | `?code&state`: the state must match this browser's cookie and be one this app made, unexpired and unused (`once/claim@1`; 400 `invalid_state`), the code is exchanged with the kept verifier and the id_token checked (signature, issuer, audience, expiry, nonce; 401 when it does not hold); an unverified e-mail is 403 `email_not_verified`; the user is found or made and the session opened by `auth/issue-session@1` (401 `totp_required` for a user with two-factor sign-in on), and the browser goes to `/` with the session in cookies: `blok_session` (the 15-minute access token) and `blok_refresh` (the 30-day refresh token) |
 | `POST /auth/session/refresh` | Spends the `blok_refresh` cookie with `@blok/auth`'s `auth/refresh@1` and sets both cookies again; 401 for a spent or expired one, 400 without the cookie |
 | `POST /auth/refresh`, `GET /auth/me`, `POST /auth/login` | From `@blok/auth`, unchanged; `/auth/me` takes the `blok_session` cookie or the token as a bearer |
 
@@ -20,7 +21,7 @@ Who the user is:
   every time, even after it changes its e-mail.
 - The first time, an account is linked to the `@blok/auth` user who already has its e-mail (one who signed up with a
   password, or with `login-with-code`): that is safe only because the e-mail is verified, which the callback
-  requires. Otherwise a new user is made, with `password_hash` `passwordless`, which no password matches.
+  requires. Otherwise `auth/issue-session@1` makes a new user, with `password_hash` `!`, which no password matches.
 
 How the sign-in is protected:
 
@@ -42,16 +43,25 @@ URIs. A sign-in link is just `<a href="/auth/google">Entrar com Google</a>`.
 
 ## How the session is made
 
-The same way `login-with-code` makes it, and for the same reason: `@blok/auth` 2.4 has no node that issues a session
-for a user the app verified some other way (`auth/verify-credentials@1` takes a password), so the recipe writes the
-block's own format with core nodes: the user in `blok_auth_users`, an HS256 access token from `jwt/sign@1` by the
-`jwt` connection (`blokctl serve` binds it to `BLOK_JWT_SECRET`, as it does for the block) with `sub`, `email`, `iat`
-and `exp`, and a refresh token stored as its SHA-256 in `blok_auth_refresh_tokens`. The migration makes the block's
-tables with `CREATE TABLE IF NOT EXISTS` and the same columns, so either order works.
+By `auth/issue-session@1` of `@blok/auth` 3 (ADR 0042), in the transaction that spends the flow and links the
+account: the step `who` picks the e-mail to open the session for (the current e-mail of the linked user, else the
+provider's), and the block finds that user or makes one, signs the 15-minute access token with the `jwt` connection
+(`blokctl serve` binds it to `BLOK_JWT_SECRET`; the claims and `kid` of `auth/verify-credentials@1`) and writes the
+30-day refresh token. The block's tables come from the migrations it ejects (`migrations/NNNN_blok_auth*.sql`); this
+recipe's migration makes only `user_identities` and `oidc_flows`.
 
-The plan for this recipe asked for `@blok/auth` 2 with social sign-in (BLOK-81), which does not exist yet. When it
-does, this recipe moves to it: its sign-in nodes replace `oidc_flows`, `user_identities` and the session steps, and
-the routes keep their paths.
+**Two-factor sign-in.** `issue-session` asks every user with a confirmed TOTP (`@blok/auth --with totp`) for
+`totpCode`, and Google's redirect cannot carry one, so such a user gets 401 `totp_required` and no cookies (the state
+is spent and the transaction rolls back). To let them in with Google, keep the verified identity in a
+short-lived row of your own instead of opening the session, send the browser to a page that asks for the code, and
+call `auth/issue-session@1` with `email` and `totpCode` from that page's POST.
+
+**Refresh by cookie.** `@blok/auth` 3 still renews only a refresh token in the body (`POST /auth/refresh`), so the
+recipe keeps its `POST /auth/session/refresh`, which hands the `blok_refresh` cookie to the block's `auth/refresh@1`.
+
+The plan for this recipe asked for `@blok/auth` with social sign-in (BLOK-81), which does not exist yet (ADR 0042
+leaves OAuth/OIDC for later, ending in `auth/issue-session@1`). When it does, this recipe moves to it: its sign-in
+workflows replace `oidc_flows` and `user_identities`, and the routes keep their paths.
 
 ## Things to change
 
@@ -78,8 +88,23 @@ the routes keep their paths.
   refuse every retried sign-in.
 
 Tested by `tests/login-with-google.test.ts` against the oidc connector's fake provider: the URL (client, redirect,
-scopes, PKCE S256, the state in an HttpOnly cookie and the verifier kept server side), a new user signed in (the
-token's claims, `/auth/me` by bearer and by cookie, the refresh cookie renewed once), the same account with another
-e-mail, an account linked to the user who already has its e-mail, a code and state replayed, a callback without the
+scopes, PKCE S256, the state in an HttpOnly cookie and the verifier kept server side), a new user signed in (made without a password and linked by
+issuer and subject; the token's claims, `/auth/me` by bearer and by cookie, the refresh cookie renewed once), the same account with another
+e-mail, an account linked to the user who already has its e-mail, a user with TOTP on refused, a code and state replayed, a callback without the
 state cookie or with another, an unknown state, an unverified e-mail, an id_token for another nonce or signed by
 another key, and a token endpoint outage retried in the background.
+
+## Changelog
+
+- **1.1.0** — the session comes from `@blok/auth` 3's `auth/issue-session@1` (one step, in the sign-in transaction)
+  instead of `jwt/sign@1`, `crypto/random@1`, `crypto/hash@1` and three writes; a user with two-factor sign-in on is
+  refused with 401 `totp_required`; the migration no longer makes `blok_auth_users` and `blok_auth_refresh_tokens`
+  (the block ejects them); new users get `password_hash` `!` instead of `passwordless`; the link of an account whose
+  user was deleted moves to the new user.
+  **An app that ejected 1.0.0:** `blokctl upgrade block @blok/auth` to 3 (it adds `migrations/NNNN_blok_auth.sql`,
+  `IF NOT EXISTS`, so your users and sessions stay), then copy the new
+  `workflows/v1/login-google/callback/callback.json`, `queries/login-google/who.sql` and `link.sql` over yours by hand
+  (not `add recipe --force`: it would eject the migration again under a new number, and its `CREATE TABLE
+  oidc_flows` fails on a database that has it) and delete `queries/login-google/session.sql`, `user.sql` and
+  `user-one.sql`. Leave the applied `NNNN_oidc_logins.sql` as it is. Users made by 1.0.0 keep `password_hash`
+  `passwordless`, which no password matches either.

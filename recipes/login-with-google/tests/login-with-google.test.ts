@@ -121,6 +121,27 @@ describe.skipIf(!hasBlokctl)("login-with-google", () => {
     expect(claims(cookies.blok_session!).sub).toBe("usr_existing");
   }, 20_000);
 
+  test("auth/issue-session@1 makes a new user without a password, linked by (issuer, subject)", async () => {
+    const { cookies } = await signIn({ sub: "google-caio", email: "Caio@Example.com" });
+    const userId = claims(cookies.blok_session!).sub;
+    const d = db();
+    expect(d.query("SELECT email, password_hash FROM blok_auth_users WHERE id = ?").get(userId)).toEqual({ email: "caio@example.com", password_hash: "!" });
+    expect(d.query("SELECT user_id FROM user_identities WHERE issuer = ? AND subject = ?").get(issuer, "google-caio")).toEqual({ user_id: userId });
+    d.close();
+  }, 20_000);
+
+  test("a user with two-factor sign-in on is refused: the redirect carries no authenticator code", async () => {
+    const first = await signIn({ sub: "google-tom", email: "tom@example.com" });
+    const userId = claims(first.cookies.blok_session!).sub;
+    const d = db();
+    d.run("INSERT INTO blok_auth_totp (user_id, secret, confirmed_at, created_at) VALUES (?, 'JBSWY3DPEHPK3PXP', 1, 1)", [userId]);
+    d.close();
+    const { res, cookies } = await signIn({ sub: "google-tom", email: "tom@example.com" });
+    expect(res.status).toBe(401);
+    expect(await res.json()).toMatchObject({ error: "totp_required" });
+    expect(cookies.blok_session).toBeUndefined();
+  }, 20_000);
+
   test("a code and state used once are refused the second time", async () => {
     const { to, cookie } = await start();
     const code = consent(to, { sub: "google-replay", email: "replay@example.com" });

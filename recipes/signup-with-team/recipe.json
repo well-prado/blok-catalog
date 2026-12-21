@@ -1,7 +1,7 @@
 {
   "name": "signup-with-team",
-  "version": "1.0.0",
-  "description": "Sign-up that creates the user and their first team in one transaction, and a route listing the caller's teams with their role; login and refresh come from @blok/auth.",
+  "version": "1.1.0",
+  "description": "Sign-up that creates the user and their first team in one transaction, and a route listing the caller's teams with their role; login and refresh come from @blok/auth (3 or later), and both blocks bring their own tables.",
   "keywords": ["signup", "login", "auth", "teams", "tenant", "multi-tenant", "workspace", "onboarding", "saas"],
   "connectors": [],
   "blocks": ["@blok/auth", "@blok/teams"],

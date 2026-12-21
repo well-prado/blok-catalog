@@ -1,7 +1,7 @@
 {
   "$schema": "../../../../.blok/project-workflow.schema.json",
   "name": "LoginCodeVerify",
-  "description": "Signs in with the code sent by POST /auth/code: caps attempts with limit/check@1 (5 per e-mail in 15 minutes; 429 after), checks the code against the e-mail's latest unexpired hash with crypto/hmac-verify@1 (401 invalid_code for a wrong, expired, superseded or used code), spends it once with once/claim@1, finds or makes the @blok/auth user of that e-mail and answers an @blok/auth session: a 15-minute access token signed with jwt/sign@1 by the jwt connection (BLOK_JWT_SECRET under blokctl serve) and a 30-day refresh token for POST /auth/refresh.",
+  "description": "Signs in with the code sent by POST /auth/code: caps attempts with limit/check@1 (5 per e-mail in 15 minutes; 429 after), checks the code against the e-mail's latest unexpired hash with crypto/hmac-verify@1 (401 invalid_code for a wrong, expired, superseded or used code), then in one transaction spends it once (once/claim@1 and the row) and opens the @blok/auth session with auth/issue-session@1, which finds or makes the passwordless user of that e-mail: a 15-minute access token (jwt connection, BLOK_JWT_SECRET under blokctl serve) and a 30-day refresh token for POST /auth/refresh. A user with two-factor sign-in on also sends totpCode (401 totp_required without it, 401 invalid_totp for a wrong one); the refusal rolls the transaction back, so the same code works again with the authenticator code.",
   "version": "1.0.0",
   "trigger": {
     "http": {
@@ -19,6 +19,10 @@
           "code": {
             "type": "string",
             "pattern": "^[0-9]{6}$"
+          },
+          "totpCode": {
+            "type": "string",
+            "pattern": "^[0-9]{6}$"
           }
         },
         "required": [
@@ -33,9 +37,10 @@
         "too_many_attempts": 429,
         "key_missing": 500,
         "key_invalid": 500,
-        "random_unavailable": 503,
-        "sql_constraint_failed": 409,
-        "unknown_timezone": 500
+        "unknown_timezone": 500,
+        "totp_required": 401,
+        "invalid_totp": 401,
+        "unknown_user": 401
       }
     }
   },
@@ -131,52 +136,22 @@
       "if": "${check.valid} == false"
     },
     {
-      "name": "once",
-      "node": "once/claim@1",
-      "inputs": {
-        "key": "login-code:${pending.rows.0.id}",
-        "ttlMs": 86400000
-      }
-    },
-    {
-      "fail": "invalid_code",
-      "message": "This code is wrong or no longer works; ask for a new one.",
-      "field": "code",
-      "if": "${once.first} == false"
-    },
-    {
-      "name": "newId",
-      "node": "id/uuid@1",
-      "inputs": {
-        "version": 7,
-        "prefix": "usr_"
-      }
-    },
-    {
-      "name": "family",
-      "node": "id/uuid@1",
-      "inputs": {
-        "version": 4
-      }
-    },
-    {
-      "name": "refresh",
-      "node": "crypto/random@1",
-      "inputs": {
-        "bytes": 32,
-        "prefix": "rt_"
-      }
-    },
-    {
-      "name": "refreshHash",
-      "node": "crypto/hash@1",
-      "inputs": {
-        "value": "${refresh.value}"
-      }
-    },
-    {
       "transaction": "signin",
       "steps": [
+        {
+          "name": "once",
+          "node": "once/claim@1",
+          "inputs": {
+            "key": "login-code:${pending.rows.0.id}",
+            "ttlMs": 86400000
+          }
+        },
+        {
+          "fail": "invalid_code",
+          "message": "This code is wrong or no longer works; ask for a new one.",
+          "field": "code",
+          "if": "${once.first} == false"
+        },
         {
           "name": "spent",
           "node": "db/write@1",
@@ -189,82 +164,19 @@
           }
         },
         {
-          "name": "user",
-          "node": "db/write@1",
+          "name": "session",
+          "node": "auth/issue-session@1",
           "inputs": {
-            "query": "login-code/user",
-            "params": {
-              "id": "${newId.id}",
-              "email": "${email.email}",
-              "now": "${now.iso}"
-            }
+            "email": "${email.email}",
+            "createIfMissing": true,
+            "totpCode": "${request.body.totpCode}"
           },
-          "output": {
-            "type": "object",
-            "properties": {
-              "rows": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string"
-                    },
-                    "email": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "email"
-                  ],
-                  "additionalProperties": false
-                }
-              },
-              "rowsAffected": {
-                "type": "integer"
-              }
-            },
-            "required": [
-              "rows"
-            ],
-            "additionalProperties": true
-          }
-        },
-        {
-          "name": "stored",
-          "node": "db/write@1",
-          "inputs": {
-            "query": "login-code/session",
-            "params": {
-              "hash": "${refreshHash.hash}",
-              "family": "${family.id}",
-              "user": "${user.rows.0.id}",
-              "now": "${now.unix}"
-            }
+          "connect": {
+            "jwt": "jwt"
           }
         }
       ]
-    },
-    {
-      "name": "session",
-      "node": "jwt/sign@1",
-      "inputs": {
-        "subject": "${user.rows.0.id}",
-        "claims": {
-          "email": "${user.rows.0.email}"
-        },
-        "expiresIn": 900
-      },
-      "connect": {
-        "key": "jwt"
-      }
     }
   ],
-  "result": {
-    "userId": "${user.rows.0.id}",
-    "token": "${session.token}",
-    "expiresIn": 900,
-    "refreshToken": "${refresh.value}"
-  }
+  "result": "${session}"
 }
