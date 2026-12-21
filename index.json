@@ -14578,6 +14578,241 @@
     {
       "category": "identity",
       "connections": {
+        "auth0": {
+          "fields": {
+            "apiBase": "Optional: the base URL to call instead of https://<domain> (the tests point it at the fake); the token's audience stays https://<domain>/api/v2/.",
+            "clientId": "The client id of a Machine to Machine application authorized for the Auth0 Management API (scopes read:users, update:users, update:users_app_metadata).",
+            "clientSecret": "(secret) That application's client secret.",
+            "domain": "The tenant's domain (your-tenant.us.auth0.com, or a custom domain): the Management API is https://<domain>/api/v2/."
+          },
+          "provider": "auth0"
+        }
+      },
+      "dependencies": {},
+      "description": "Read Auth0 users and merge their user_metadata and app_metadata through the Management API, with a cached client-credentials token. Sign-in with Auth0 goes through the oidc connector.",
+      "keywords": [
+        "auth0",
+        "okta",
+        "identity",
+        "user",
+        "management-api",
+        "metadata",
+        "app_metadata",
+        "roles",
+        "auth"
+      ],
+      "name": "auth0",
+      "nodes": [
+        {
+          "connections": {
+            "auth0": {
+              "provider": "auth0"
+            }
+          },
+          "description": "Reads one user from Auth0's Management API (GET /api/v2/users/{userId}) with a client-credentials token (cached until a minute before it expires): e-mail and phone with whether they are verified, names, picture, identities (provider, connection), blocked, createdAt, lastLogin, loginsCount, and the user's userMetadata and appMetadata. An unknown id is not_found. Reads only. Sign-in itself goes through the oidc connector.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "auth0/get-user@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "userId": {
+                "description": "The Auth0 user id, with its provider prefix (auth0|..., google-oauth2|...): the sub of the user's id_token.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "userId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "appMetadata": {
+                "description": "The user's app_metadata object (roles, plan: only the app writes it)."
+              },
+              "blocked": {
+                "type": "boolean"
+              },
+              "createdAt": {
+                "description": "ISO 8601.",
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              },
+              "emailVerified": {
+                "type": "boolean"
+              },
+              "familyName": {
+                "type": "string"
+              },
+              "givenName": {
+                "type": "string"
+              },
+              "identities": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "connection": {
+                      "type": "string"
+                    },
+                    "isSocial": {
+                      "type": "boolean"
+                    },
+                    "provider": {
+                      "type": "string"
+                    },
+                    "userId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "provider",
+                    "connection",
+                    "userId",
+                    "isSocial"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "lastLogin": {
+                "description": "ISO 8601.",
+                "type": "string"
+              },
+              "loginsCount": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              },
+              "nickname": {
+                "type": "string"
+              },
+              "phoneNumber": {
+                "type": "string"
+              },
+              "phoneVerified": {
+                "type": "boolean"
+              },
+              "picture": {
+                "type": "string"
+              },
+              "updatedAt": {
+                "description": "ISO 8601.",
+                "type": "string"
+              },
+              "userId": {
+                "type": "string"
+              },
+              "userMetadata": {
+                "description": "The user's user_metadata object (the user may edit it)."
+              }
+            },
+            "required": [
+              "userId",
+              "blocked",
+              "identities",
+              "userMetadata",
+              "appMetadata"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "auth0": {
+              "provider": "auth0"
+            }
+          },
+          "description": "Merges userMetadata and/or appMetadata into an Auth0 user through the Management API (PATCH /api/v2/users/{userId}; needs the update:users scope, update:users_app_metadata for appMetadata). Auth0 merges the top-level keys, replaces a nested object whole and removes a key set to null, so repeating the same patch leaves the same user. Answers both metadata objects as they now are.",
+          "effects": [
+            "auth0.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "auth0/update-user-metadata@1",
+          "input": {
+            "additionalProperties": false,
+            "anyOf": [
+              {
+                "required": [
+                  "userMetadata"
+                ]
+              },
+              {
+                "required": [
+                  "appMetadata"
+                ]
+              }
+            ],
+            "properties": {
+              "appMetadata": {
+                "description": "Keys to merge into app_metadata; a key set to null is removed.",
+                "type": "object"
+              },
+              "userId": {
+                "description": "The Auth0 user id, with its provider prefix (auth0|..., google-oauth2|...): the sub of the user's id_token.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "userMetadata": {
+                "description": "Keys to merge into user_metadata; a key set to null is removed.",
+                "type": "object"
+              }
+            },
+            "required": [
+              "userId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "appMetadata": {
+                "description": "app_metadata after the merge."
+              },
+              "userId": {
+                "type": "string"
+              },
+              "userMetadata": {
+                "description": "user_metadata after the merge."
+              }
+            },
+            "required": [
+              "userId",
+              "userMetadata",
+              "appMetadata"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/identity/auth0",
+      "version": "0.1.0"
+    },
+    {
+      "category": "identity",
+      "connections": {
         "clerk": {
           "fields": {
             "apiBase": "Optional: the Backend API base URL (default https://api.clerk.com); the tests point it at the fake.",

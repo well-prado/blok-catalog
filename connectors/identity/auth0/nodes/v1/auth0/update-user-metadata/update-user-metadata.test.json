@@ -1,0 +1,22 @@
+{
+  "node": "auth0/update-user-metadata@1",
+  "connections": { "auth0": { "domain": "fake-tenant.us.auth0.com", "clientId": "fake-client-id", "clientSecret": "fake-client-secret", "apiBase": "http://127.0.0.1:9" } },
+  "cases": [
+    {
+      "name": "neither userMetadata nor appMetadata is invalid_input",
+      "input": { "userId": "auth0|jane" },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "no domain in the connection is unauthorized",
+      "input": { "userId": "auth0|jane", "userMetadata": { "theme": "light" } },
+      "connections": { "auth0": { "clientId": "fake-client-id", "clientSecret": "fake-client-secret" } },
+      "expect": { "error": "unauthorized" }
+    },
+    {
+      "name": "nothing listening is upstream_unavailable",
+      "input": { "userId": "auth0|jane", "appMetadata": { "plan": "free" } },
+      "expect": { "error": "upstream_unavailable" }
+    }
+  ]
+}

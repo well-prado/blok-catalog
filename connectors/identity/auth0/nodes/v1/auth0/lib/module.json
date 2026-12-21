@@ -1,0 +1,1 @@
+{"id":"auth0/lib@1","description":"The Auth0 Management API client and its cached client-credentials token, shared by the auth0 nodes.","uses":{"packages":{}}}

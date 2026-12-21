@@ -1514,6 +1514,30 @@ Turns an address into coordinates, or coordinates into an address, with the Mapb
 - Add: `blokctl node add mapbox/geocode@1`
 - Version: 0.1.0 (connector mapbox)
 
+## auth0/get-user@1
+
+Reads one user from Auth0's Management API (GET /api/v2/users/{userId}) with a client-credentials token (cached until a minute before it expires): e-mail and phone with whether they are verified, names, picture, identities (provider, connection), blocked, createdAt, lastLogin, loginsCount, and the user's userMetadata and appMetadata. An unknown id is not_found. Reads only. Sign-in itself goes through the oidc connector.
+
+- Input: `userId` string (required)
+- Output: `appMetadata` any (required), `blocked` boolean (required), `createdAt` string, `email` string, `emailVerified` boolean, `familyName` string, `givenName` string, `identities` array (required), `lastLogin` string, `loginsCount` integer, `name` string, `nickname` string, `phoneNumber` string, `phoneVerified` boolean, `picture` string, `updatedAt` string, `userId` string (required), `userMetadata` any (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `auth0`
+- Add: `blokctl node add auth0/get-user@1`
+- Version: 0.1.0 (connector auth0)
+
+## auth0/update-user-metadata@1
+
+Merges userMetadata and/or appMetadata into an Auth0 user through the Management API (PATCH /api/v2/users/{userId}; needs the update:users scope, update:users_app_metadata for appMetadata). Auth0 merges the top-level keys, replaces a nested object whole and removes a key set to null, so repeating the same patch leaves the same user. Answers both metadata objects as they now are.
+
+- Input: `appMetadata` object, `userId` string (required), `userMetadata` object
+- Output: `appMetadata` any (required), `userId` string (required), `userMetadata` any (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `auth0.write`
+- Connections: `auth0`
+- Add: `blokctl node add auth0/update-user-metadata@1`
+- Version: 0.1.0 (connector auth0)
+
 ## clerk/get-user@1
 
 Reads one Clerk user from the Backend API (GET /v1/users/{userId}): names, username, image, every e-mail and phone with whether it is verified (primaryEmail and primaryPhone picked out), public, private and unsafe metadata, banned and locked, and createdAt and lastSignInAt (Unix milliseconds). An unknown id is not_found. Reads only; the secret key comes from the clerk connection.
