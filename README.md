@@ -95,6 +95,8 @@ prints its setup steps. `blokctl catalog search` finds recipes with the connecto
 | `ad-conversions` | Sales sent server-side to Meta CAPI, Google Ads, GA4 and TikTok, hashed, once per sale and platform |
 | `booking` | Book a 30-minute Google Calendar slot once, with optional Meet and a confirmation e-mail |
 | `contact-form` | Public contact form with captcha and rate limit, e-mailed to the team from a queue |
+| `typeform-to-slack` | New answers of a form posted to Slack, read on a schedule with a cursor |
+| `instagram-comment-to-dm` | Comment the keyword on a post, get the link in a direct message |
 | `csv-report` | CSV export built in a queue, stored in S3, with an expiring download link |
 | `error-to-ticket` | App errors grouped by fingerprint into Plane work items, repeats as comments |
 | `file-upload` | Direct-to-storage uploads with presigned URLs, checked before they are marked ready |

@@ -106781,6 +106781,43 @@
     {
       "blocks": [],
       "connectors": [
+        "instagram"
+      ],
+      "description": "Someone comments the keyword on an Instagram post and gets the link in a direct message, plus an answer under the comment. Takes Meta's webhook (the confirmation and the signed events), answers it at once and works from a queue, one message per comment.",
+      "files": [
+        "workflows/v1/instagram/answer/answer.json",
+        "workflows/v1/instagram/confirm/confirm.json",
+        "workflows/v1/instagram/receive/receive.json"
+      ],
+      "keywords": [
+        "instagram",
+        "comment",
+        "comentario",
+        "dm",
+        "direct",
+        "message",
+        "automation",
+        "automacao",
+        "keyword",
+        "link",
+        "leads",
+        "webhook",
+        "meta",
+        "manychat"
+      ],
+      "name": "instagram-comment-to-dm",
+      "path": "recipes/instagram-comment-to-dm",
+      "setup": [
+        "blokctl connection add instagram --name instagram --field accessToken=<token> --field appSecret=<the Meta app's secret> --field verifyToken=<words you make up>",
+        "Set BLOK_PUBLIC_IG_KEYWORD (in lower case, without accents: quero), BLOK_PUBLIC_IG_MESSAGE (the direct message, with the link) and BLOK_PUBLIC_IG_REPLY (the answer under the comment)",
+        "In the Meta app, point the Instagram webhook at https://<your host>/webhooks/instagram with the same verify token, and subscribe to comments",
+        "The messages go out from a queue: run blokctl serve --workers (or blokctl dev --workers)"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "blocks": [],
+      "connectors": [
         "focusnfe",
         "resend"
       ],
@@ -107228,6 +107265,44 @@
         "In production `blokctl serve` signs tokens with BLOK_JWT_SECRET; `blokctl dev` answers dev: tokens."
       ],
       "version": "1.1.0"
+    },
+    {
+      "blocks": [],
+      "connectors": [
+        "typeform",
+        "slack"
+      ],
+      "description": "Every five minutes reads the answers a Typeform form got since the last look and posts each one to a Slack channel, once. No webhook and no public address: it shows how to keep a polling node's cursor.",
+      "files": [
+        "migrations/poll_cursors.sql",
+        "queries/polls/cursor.sql",
+        "queries/polls/save.sql",
+        "templates/form-response.txt",
+        "workflows/v1/forms/notify/notify.json",
+        "workflows/v1/forms/poll/poll.json"
+      ],
+      "keywords": [
+        "typeform",
+        "form",
+        "forms",
+        "leads",
+        "slack",
+        "notification",
+        "cron",
+        "schedule",
+        "polling",
+        "cursor",
+        "trigger"
+      ],
+      "name": "typeform-to-slack",
+      "path": "recipes/typeform-to-slack",
+      "setup": [
+        "blokctl connection add typeform --name typeform --field token=<personal access token>",
+        "blokctl connection add slack --name slack --field botToken=<xoxb-...>",
+        "Set BLOK_PUBLIC_TYPEFORM_FORM (the id in the form's address) and BLOK_PUBLIC_SLACK_CHANNEL (C0123456)",
+        "It runs on a schedule: run blokctl serve --workers (or blokctl dev --workers)"
+      ],
+      "version": "1.0.0"
     },
     {
       "blocks": [],
