@@ -1,0 +1,30 @@
+{
+  "node": "nats/request@1",
+  "connections": {
+    "nats": {
+      "url": "nats://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: nats_not_sent",
+      "input": {
+        "subject": "a.b",
+        "message": "x"
+      },
+      "expect": {
+        "error": "nats_not_sent"
+      }
+    },
+    {
+      "name": "a wildcard subject: invalid_input",
+      "input": {
+        "subject": "a.>",
+        "message": "x"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

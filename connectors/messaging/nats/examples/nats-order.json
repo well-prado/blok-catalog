@@ -1,0 +1,69 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "NatsOrder",
+  "description": "Takes an order and stores it in a NATS stream for other services to work on. Ejected as workflows/v1/nats-order/nats-order.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/orders",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 30,
+        "per": "1m",
+        "by": "subject"
+      },
+      "body": {
+        "type": "object",
+        "properties": {
+          "item": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "item",
+          "quantity"
+        ],
+        "additionalProperties": false
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 502,
+        "conflict": 502,
+        "quota_exceeded": 503,
+        "upstream_unavailable": 503
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "store",
+      "node": "nats/publish-to-stream@1",
+      "inputs": {
+        "subject": "orders.new",
+        "message": {
+          "item": "${request.body.item}",
+          "quantity": "${request.body.quantity}",
+          "by": "${auth.subject}"
+        }
+      },
+      "connect": {
+        "nats": "nats"
+      }
+    }
+  ],
+  "result": {
+    "sequence": "${store.sequence}"
+  }
+}

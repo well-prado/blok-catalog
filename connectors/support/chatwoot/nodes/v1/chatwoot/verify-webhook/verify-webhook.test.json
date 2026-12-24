@@ -1,0 +1,91 @@
+{
+  "node": "chatwoot/verify-webhook@1",
+  "connections": {
+    "chatwoot": {
+      "url": "http://127.0.0.1:9",
+      "accessToken": "fake-accesstoken",
+      "accountId": "fake-accountid",
+      "webhookSecret": "fake-hook-secret"
+    }
+  },
+  "cases": [
+    {
+      "name": "a signed body: the event",
+      "now": "2026-02-02T02:40:05.000Z",
+      "input": {
+        "signature": "sha256=84a6f91758d4d0020d226d727703cb64a200957781975ae3883eab07a4bcd1ef",
+        "timestamp": "1770000000",
+        "body": "{\"event\":\"message_created\",\"id\":3,\"content\":\"Oi\",\"message_type\":\"incoming\",\"private\":false,\"created_at\":\"2026-01-01T00:00:00Z\",\"account\":{\"id\":1},\"inbox\":{\"id\":1},\"conversation\":{\"id\":7,\"status\":\"open\"},\"sender\":{\"id\":1,\"name\":\"Ana\",\"email\":\"ana@example.com\"}}"
+      },
+      "expect": {
+        "output": {
+          "event": "message_created",
+          "conversationId": 7,
+          "messageId": 3,
+          "kind": "incoming",
+          "private": false,
+          "text": "Oi",
+          "senderName": "Ana",
+          "data": {
+            "event": "message_created",
+            "id": 3,
+            "content": "Oi",
+            "message_type": "incoming",
+            "private": false,
+            "created_at": "2026-01-01T00:00:00Z",
+            "account": {
+              "id": 1
+            },
+            "inbox": {
+              "id": 1
+            },
+            "conversation": {
+              "id": 7,
+              "status": "open"
+            },
+            "sender": {
+              "id": 1,
+              "name": "Ana",
+              "email": "ana@example.com"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a changed body: invalid_signature",
+      "input": {
+        "signature": "sha256=84a6f91758d4d0020d226d727703cb64a200957781975ae3883eab07a4bcd1ef",
+        "timestamp": "1770000000",
+        "body": "{\"event\":\"message_created\",\"id\":3,\"content\":\"Oi\",\"message_type\":\"incoming\",\"private\":false,\"created_at\":\"2026-01-01T00:00:00Z\",\"account\":{\"id\":1},\"inbox\":{\"id\":1},\"conversation\":{\"id\":7,\"status\":\"open\"},\"sender\":{\"id\":1,\"name\":\"Ana\",\"email\":\"ana@example.com\"}} "
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "signed long ago: invalid_signature",
+      "now": "2026-06-01T00:00:00Z",
+      "input": {
+        "signature": "sha256=84a6f91758d4d0020d226d727703cb64a200957781975ae3883eab07a4bcd1ef",
+        "timestamp": "1770000000",
+        "body": "{\"event\":\"message_created\",\"id\":3,\"content\":\"Oi\",\"message_type\":\"incoming\",\"private\":false,\"created_at\":\"2026-01-01T00:00:00Z\",\"account\":{\"id\":1},\"inbox\":{\"id\":1},\"conversation\":{\"id\":7,\"status\":\"open\"},\"sender\":{\"id\":1,\"name\":\"Ana\",\"email\":\"ana@example.com\"}}"
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "signed, but not JSON: invalid_input",
+      "now": "2026-02-02T02:40:05.000Z",
+      "input": {
+        "signature": "sha256=d27b2a34f0ad69441cd2e6652e6ba1f7405c99adff9624ca061dff41432b14d3",
+        "timestamp": "1770000000",
+        "body": "x"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

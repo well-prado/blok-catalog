@@ -1,0 +1,67 @@
+{
+  "id": "directus/get-item@1",
+  "description": "Reads one item.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "collection": {
+        "type": "string",
+        "minLength": 1,
+        "description": "e.g. articles"
+      },
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The item's primary key."
+      },
+      "fields": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "Only these, author.name for a related item's. Default: all of the item, relations as ids."
+      }
+    },
+    "required": [
+      "collection",
+      "id"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "item": {}
+    },
+    "required": [
+      "item"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "directus": {
+      "provider": "directus"
+    }
+  },
+  "uses": {
+    "modules": [
+      "directus/lib@1"
+    ]
+  }
+}

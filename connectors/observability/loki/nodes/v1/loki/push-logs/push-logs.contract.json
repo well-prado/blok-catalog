@@ -1,0 +1,97 @@
+{
+  "id": "loki/push-logs@1",
+  "description": "Writes up to 1,000 log lines. Repeating it adds nothing.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "labels": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "minProperties": 1,
+        "description": "Of every line: { app: \"loja\", env: \"prod\" }."
+      },
+      "lines": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "time": {
+              "type": "string",
+              "description": "ISO, down to the nanosecond."
+            },
+            "line": {
+              "type": "string"
+            },
+            "labels": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              },
+              "description": "More labels of this line, e.g. level."
+            },
+            "metadata": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              },
+              "description": "What changes with each line; not a label."
+            }
+          },
+          "required": [
+            "time",
+            "line"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "maxItems": 1000
+      }
+    },
+    "required": [
+      "labels",
+      "lines"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "written": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "written"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "loki.write"
+  ],
+  "connections": {
+    "loki": {
+      "provider": "loki"
+    }
+  },
+  "uses": {
+    "modules": [
+      "loki/lib@1"
+    ]
+  }
+}

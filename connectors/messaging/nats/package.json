@@ -1,0 +1,14 @@
+{
+  "name": "@blok-catalog/nats",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun test",
+    "fake": "bun fake/server.ts"
+  },
+  "dependencies": {
+    "@nats-io/jetstream": "3.5.0",
+    "@nats-io/kv": "3.5.0",
+    "@nats-io/transport-node": "3.5.0"
+  }
+}

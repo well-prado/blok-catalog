@@ -1,0 +1,10 @@
+{
+  "id": "nats/lib@1",
+  "uses": {
+    "packages": {
+      "@nats-io/jetstream": "3.5.0",
+      "@nats-io/kv": "3.5.0",
+      "@nats-io/transport-node": "3.5.0"
+    }
+  }
+}

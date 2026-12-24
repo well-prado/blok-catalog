@@ -1,0 +1,34 @@
+{
+  "name": "ai-video",
+  "version": "1.0.0",
+  "description": "Makes a video with AI and posts it to your networks: a prompt goes to a model on fal (Veo, Seedance, Kling, any other), and when the video is ready it is published on each TikTok, Instagram, YouTube or other account you named, through Blotato.",
+  "keywords": [
+    "video",
+    "ai",
+    "ia",
+    "fal",
+    "veo",
+    "seedance",
+    "kling",
+    "blotato",
+    "tiktok",
+    "instagram",
+    "youtube",
+    "reels",
+    "shorts",
+    "social",
+    "publish"
+  ],
+  "connectors": [
+    "fal",
+    "blotato"
+  ],
+  "blocks": [],
+  "setup": [
+    "blokctl connection add fal --name fal --field apiKey=<key>",
+    "blokctl connection add blotato --name blotato --field apiKey=<key>",
+    "Set BLOK_PUBLIC_APP_URL to the app's public https address (fal posts the result to it) and BLOK_PUBLIC_VIDEO_MODEL to a text-to-video model of fal.ai/models",
+    "The ids of your accounts come from Blotato: Settings, or a step with blotato/list-accounts@1",
+    "It works from queues: run blokctl serve --workers (or blokctl dev --workers)"
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "id": "ntfy/publish-message@1",
+  "description": "Sends a notification to whoever follows a topic, now or later. ntfy takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "topic": {
+        "type": "string",
+        "pattern": "^[-_A-Za-z0-9]{1,64}$",
+        "description": "The topic's name; whoever knows it can subscribe, unless the server protects it."
+      },
+      "message": {
+        "type": "string",
+        "minLength": 1,
+        "description": "4,096 bytes; longer goes as an attached text."
+      },
+      "title": {
+        "type": "string"
+      },
+      "priority": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 5,
+        "description": "1 (no sound) to 5 (urgent); 3 is the default."
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "Emoji names (tada, warning) or plain tags."
+      },
+      "sequenceId": {
+        "type": "string",
+        "pattern": "^[-_A-Za-z0-9]{1,64}$",
+        "description": "Your name for this notification: a later message with the same one replaces it on the phone."
+      },
+      "markdown": {
+        "type": "boolean"
+      },
+      "openUrl": {
+        "type": "string",
+        "description": "What a tap opens."
+      },
+      "fileUrl": {
+        "type": "string",
+        "description": "A picture or file at a public address."
+      },
+      "sendAt": {
+        "type": "string",
+        "description": "An ISO time, from 10 seconds to 3 days ahead."
+      },
+      "buttons": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "url": {
+              "type": "string",
+              "minLength": 1,
+              "description": "What the button opens."
+            }
+          },
+          "required": [
+            "label",
+            "url"
+          ],
+          "additionalProperties": false
+        },
+        "maxItems": 3
+      }
+    },
+    "required": [
+      "topic",
+      "message"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      },
+      "id": {
+        "type": "string"
+      },
+      "sequenceId": {
+        "type": "string",
+        "description": "For delete-message."
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "ntfy.send"
+  ],
+  "connections": {
+    "ntfy": {
+      "provider": "ntfy",
+      "optional": true
+    }
+  },
+  "uses": {
+    "modules": [
+      "ntfy/lib@1"
+    ]
+  }
+}

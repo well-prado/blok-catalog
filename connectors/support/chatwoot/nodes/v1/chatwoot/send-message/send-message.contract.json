@@ -1,0 +1,83 @@
+{
+  "id": "chatwoot/send-message@1",
+  "description": "Answers in a conversation, or leaves a note for the team. Chatwoot takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "conversationId": {
+        "type": "integer",
+        "description": "The conversation's number."
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1
+      },
+      "private": {
+        "type": "boolean",
+        "description": "True: a note only the team sees."
+      },
+      "kind": {
+        "type": "string",
+        "enum": [
+          "outgoing",
+          "incoming"
+        ],
+        "description": "incoming writes it as the customer, only in an API inbox."
+      }
+    },
+    "required": [
+      "conversationId",
+      "text"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      },
+      "messageId": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "chatwoot.send"
+  ],
+  "connections": {
+    "chatwoot": {
+      "provider": "chatwoot"
+    }
+  },
+  "uses": {
+    "modules": [
+      "chatwoot/lib@1"
+    ]
+  }
+}

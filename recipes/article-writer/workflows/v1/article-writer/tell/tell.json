@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "ArticleWriterTell",
+  "description": "E-mails the link of a draft that is ready, tried again while Resend is down.",
+  "version": "1.0.0",
+  "trigger": {
+    "queue": {
+      "name": "article-writer-mail",
+      "concurrency": 2
+    }
+  },
+  "steps": [
+    {
+      "name": "page",
+      "node": "render/template@1",
+      "inputs": {
+        "template": "article-writer-ready.html",
+        "data": {
+          "title": "${request.body.title}",
+          "excerpt": "${request.body.excerpt}",
+          "site": "${env.BLOK_PUBLIC_WORDPRESS_URL}",
+          "postId": "${request.body.postId}"
+        }
+      }
+    },
+    {
+      "name": "mail",
+      "node": "resend/send-email@1",
+      "inputs": {
+        "from": "${env.BLOK_PUBLIC_MAIL_FROM}",
+        "to": [
+          "${env.BLOK_PUBLIC_MAIL_TO}"
+        ],
+        "subject": "Draft ready: ${request.body.title}",
+        "html": "${page.text}"
+      },
+      "connect": {
+        "resend": "resend"
+      }
+    }
+  ],
+  "result": {
+    "id": "${mail.id}"
+  }
+}

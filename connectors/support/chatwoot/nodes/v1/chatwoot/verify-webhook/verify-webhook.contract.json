@@ -1,0 +1,99 @@
+{
+  "id": "chatwoot/verify-webhook@1",
+  "description": "Checks a Chatwoot webhook's signature and answers its event.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "signature": {
+        "type": "string",
+        "description": "The X-Chatwoot-Signature header."
+      },
+      "timestamp": {
+        "type": "string",
+        "description": "The X-Chatwoot-Timestamp header."
+      },
+      "body": {
+        "type": "string",
+        "description": "The request's raw body, byte for byte: ${request.rawBody}."
+      }
+    },
+    "required": [
+      "signature",
+      "timestamp",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "event": {
+        "type": "string",
+        "description": "message_created, conversation_status_changed, ..."
+      },
+      "conversationId": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "messageId": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "kind": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Of a message: incoming is the customer's."
+      },
+      "private": {
+        "type": "boolean"
+      },
+      "text": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "senderName": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "data": {
+        "description": "The whole event."
+      }
+    },
+    "required": [
+      "event",
+      "conversationId",
+      "messageId",
+      "kind",
+      "private",
+      "text",
+      "senderName",
+      "data"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_signature",
+    "invalid_input"
+  ],
+  "effects": [],
+  "connections": {
+    "chatwoot": {
+      "provider": "chatwoot"
+    }
+  },
+  "uses": {
+    "modules": [
+      "chatwoot/lib@1"
+    ]
+  }
+}

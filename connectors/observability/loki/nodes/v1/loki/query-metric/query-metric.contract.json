@@ -1,0 +1,73 @@
+{
+  "id": "loki/query-metric@1",
+  "description": "Counts or measures logs with a LogQL metric query, at one moment.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "sum by (level) (count_over_time({app=\"loja\"}[1h]))"
+      },
+      "at": {
+        "type": "string",
+        "description": "An ISO time; default now."
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "values": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "labels": {},
+            "value": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "labels",
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "values"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "loki": {
+      "provider": "loki"
+    }
+  },
+  "uses": {
+    "modules": [
+      "loki/lib@1"
+    ]
+  }
+}

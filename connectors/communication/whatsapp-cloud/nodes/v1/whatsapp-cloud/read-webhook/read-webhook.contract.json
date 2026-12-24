@@ -1,0 +1,174 @@
+{
+  "id": "whatsapp-cloud/read-webhook@1",
+  "description": "Checks a webhook's X-Hub-Signature-256 like whatsapp-cloud/verify-webhook@1 and answers what it carries as flat lists: Meta may put several messages and delivery statuses in one request. A webhook about something else answers empty lists.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "body": {
+        "type": "string",
+        "description": "The raw body, byte for byte: ${request.rawBody}."
+      },
+      "signature": {
+        "type": "string",
+        "description": "The X-Hub-Signature-256 header."
+      }
+    },
+    "required": [
+      "body",
+      "signature"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "messages": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "phoneNumberId": {
+              "type": "string",
+              "description": "The business number it came to."
+            },
+            "from": {
+              "type": "string",
+              "description": "Who to answer: the phone number, or Meta's user id when the person hides it."
+            },
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The name on the person's profile."
+            },
+            "at": {
+              "type": "string",
+              "description": "ISO 8601."
+            },
+            "type": {
+              "type": "string",
+              "description": "text, image, audio, video, document, sticker, location, contacts, interactive, button, reaction or unsupported."
+            },
+            "text": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The text, a file's caption, or the title of the button or row picked."
+            },
+            "buttonId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The id of the button or row picked."
+            },
+            "mediaId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "For whatsapp-cloud/get-media@1."
+            },
+            "mimeType": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "filename": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "replyTo": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The id of the message this one answers."
+            },
+            "message": {
+              "description": "As Meta sent it."
+            }
+          },
+          "required": [
+            "id",
+            "phoneNumberId",
+            "from",
+            "name",
+            "at",
+            "type",
+            "text",
+            "buttonId",
+            "mediaId",
+            "mimeType",
+            "filename",
+            "replyTo",
+            "message"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "statuses": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "messageId": {
+              "type": "string"
+            },
+            "to": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "type": "string",
+              "description": "sent, delivered, read or failed."
+            },
+            "at": {
+              "type": "string"
+            },
+            "error": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Why a failed one failed."
+            }
+          },
+          "required": [
+            "messageId",
+            "to",
+            "status",
+            "at",
+            "error"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "messages",
+      "statuses"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_signature",
+    "invalid_input"
+  ],
+  "effects": [],
+  "connections": {
+    "whatsapp": {
+      "provider": "whatsapp-cloud"
+    }
+  }
+}

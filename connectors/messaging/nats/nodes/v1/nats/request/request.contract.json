@@ -1,0 +1,110 @@
+{
+  "id": "nats/request@1",
+  "description": "Asks a NATS service: sends a message and waits for the first reply. nats_not_sent (retryable) means nobody listens on the subject. A step that has started before sends nothing and answers maybe_sent, unless atLeastOnce is on: turn it on when asking twice does no harm. A service that answers with an error (Nats-Service-Error) is provider_rejected.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "subject": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1000,
+        "description": "Its name, with no * or >."
+      },
+      "message": {
+        "description": "Text as it is; anything else as JSON."
+      },
+      "contentBase64": {
+        "type": "string",
+        "maxLength": 7000000,
+        "pattern": "^[A-Za-z0-9+/]*={0,2}$",
+        "description": "Bytes instead of message."
+      },
+      "headers": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "description": "Headers of the message."
+      },
+      "replyFormat": {
+        "type": "string",
+        "enum": [
+          "text",
+          "json",
+          "base64"
+        ],
+        "description": "How the reply comes: text (default), json (parsed; text when it is not JSON) or base64."
+      },
+      "waitMs": {
+        "type": "integer",
+        "minimum": 100,
+        "maximum": 300000,
+        "description": "How long to wait for the reply. Default 10000."
+      },
+      "atLeastOnce": {
+        "type": "boolean",
+        "description": "Send again when the step starts again."
+      }
+    },
+    "required": [
+      "subject"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "replied",
+          "maybe_sent"
+        ]
+      },
+      "reply": {
+        "description": "null with maybe_sent."
+      },
+      "headers": {
+        "additionalProperties": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "status",
+      "reply",
+      "headers"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "provider_rejected",
+    "timeout",
+    "upstream_unavailable",
+    "nats_not_sent"
+  ],
+  "retryable": [
+    "timeout",
+    "upstream_unavailable",
+    "nats_not_sent"
+  ],
+  "nothingDone": [
+    "nats_not_sent"
+  ],
+  "effects": [
+    "nats.publish"
+  ],
+  "connections": {
+    "nats": {
+      "provider": "nats"
+    }
+  },
+  "uses": {
+    "modules": [
+      "nats/lib@1"
+    ]
+  }
+}

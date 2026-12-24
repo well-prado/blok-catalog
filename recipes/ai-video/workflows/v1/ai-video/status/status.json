@@ -1,0 +1,49 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "AiVideoStatus",
+  "description": "One of the caller's videos: making, ready or failed, its address, and how each post went.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "GET",
+      "path": "/videos/:id",
+      "auth": {
+        "mode": "required"
+      },
+      "errors": {
+        "sql_expect_failed": 404
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "mine",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "ai-video/one",
+        "params": {
+          "id": "${request.params.id}",
+          "owner": "${auth.subject}"
+        },
+        "expect": 1
+      }
+    },
+    {
+      "name": "posts",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "ai-video/posts",
+        "params": {
+          "id": "${request.params.id}"
+        }
+      }
+    }
+  ],
+  "result": {
+    "id": "${request.params.id}",
+    "status": "${mine.rows.0.status}",
+    "url": "${mine.rows.0.url}",
+    "error": "${mine.rows.0.error}",
+    "posts": "${posts.rows}"
+  }
+}

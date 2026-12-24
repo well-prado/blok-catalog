@@ -1,0 +1,33 @@
+{
+  "name": "couchdb",
+  "version": "0.1.0",
+  "category": "data",
+  "description": "Documents in Apache CouchDB (or Cloudant): read, save, find with Mango, delete, and follow the changes.",
+  "keywords": [
+    "couchdb",
+    "cloudant",
+    "pouchdb",
+    "document",
+    "nosql",
+    "database",
+    "self-hosted"
+  ],
+  "nodes": [
+    "couchdb/delete-document@1",
+    "couchdb/find-documents@1",
+    "couchdb/get-document@1",
+    "couchdb/list-changes@1",
+    "couchdb/save-document@1"
+  ],
+  "connections": {
+    "couchdb": {
+      "provider": "couchdb",
+      "fields": {
+        "url": "The server's address, e.g. http://couchdb:5984.",
+        "username": "",
+        "password": "(secret)"
+      }
+    }
+  },
+  "dependencies": {}
+}

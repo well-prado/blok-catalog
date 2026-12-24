@@ -1,0 +1,38 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "NewsDigestCollect",
+  "description": "Every hour: queues one job per feed, so a feed that is down holds no other.",
+  "version": "1.0.0",
+  "trigger": {
+    "cron": {
+      "schedule": "0 * * * *"
+    }
+  },
+  "steps": [
+    {
+      "name": "hour",
+      "node": "time/now@1",
+      "inputs": {}
+    },
+    {
+      "name": "feeds",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "news-digest/feeds"
+      }
+    },
+    {
+      "name": "queued",
+      "node": "queue/enqueue@1",
+      "inputs": {
+        "queue": "news-digest",
+        "id": "digest:${item.id}:${hour.iso}",
+        "payload": "${item}"
+      },
+      "each": "${feeds.rows}"
+    }
+  ],
+  "result": {
+    "feeds": "${queued}"
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "id": "gitea/get-issue@1",
+  "description": "Reads an issue, or a pull request's text and state.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "repo": {
+        "type": "string",
+        "pattern": "^[^/\\s]+/[^/\\s]+$",
+        "description": "owner/name."
+      },
+      "number": {
+        "type": "integer",
+        "description": "The number after #."
+      }
+    },
+    "required": [
+      "repo",
+      "number"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "number": {
+        "type": "integer"
+      },
+      "title": {
+        "type": "string"
+      },
+      "body": {
+        "type": "string"
+      },
+      "state": {
+        "type": "string",
+        "description": "open or closed."
+      },
+      "labels": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "assignees": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "author": {
+        "type": "string"
+      },
+      "dueDate": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "url": {
+        "type": "string"
+      },
+      "createdAt": {
+        "type": "string"
+      },
+      "updatedAt": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "number",
+      "title",
+      "body",
+      "state",
+      "labels",
+      "assignees",
+      "author",
+      "dueDate",
+      "url",
+      "createdAt",
+      "updatedAt"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "gitea": {
+      "provider": "gitea"
+    }
+  },
+  "uses": {
+    "modules": [
+      "gitea/lib@1"
+    ]
+  }
+}

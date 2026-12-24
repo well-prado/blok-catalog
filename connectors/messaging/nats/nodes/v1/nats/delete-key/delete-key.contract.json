@@ -1,0 +1,70 @@
+{
+  "id": "nats/delete-key@1",
+  "description": "Deletes one key of a NATS key-value bucket. A key that is not there is no error.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "bucket": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "pattern": "^[a-zA-Z0-9_-]+$",
+        "description": "The key-value bucket. It has to exist."
+      },
+      "key": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500,
+        "pattern": "^[-/_=.a-zA-Z0-9]+$"
+      },
+      "purge": {
+        "type": "boolean",
+        "description": "Also drop the key's history."
+      }
+    },
+    "required": [
+      "bucket",
+      "key"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "deleted",
+          "not_found"
+        ]
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "nats.write"
+  ],
+  "connections": {
+    "nats": {
+      "provider": "nats"
+    }
+  },
+  "uses": {
+    "modules": [
+      "nats/lib@1"
+    ]
+  }
+}

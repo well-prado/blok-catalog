@@ -1,0 +1,23 @@
+{
+  "node": "gitea/create-pull-request@1",
+  "connections": {
+    "gitea": {
+      "url": "http://127.0.0.1:9",
+      "token": "fake-token"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "repo": "live/loja",
+        "title": "Pix",
+        "sourceBranch": "pix",
+        "targetBranch": "main"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

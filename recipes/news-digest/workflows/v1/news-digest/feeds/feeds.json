@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "NewsDigestFeeds",
+  "description": "The feeds the digest reads.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "GET",
+      "path": "/digest/feeds",
+      "auth": {
+        "mode": "required"
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "feeds",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "news-digest/feeds"
+      }
+    }
+  ],
+  "result": {
+    "feeds": "${feeds.rows}"
+  }
+}

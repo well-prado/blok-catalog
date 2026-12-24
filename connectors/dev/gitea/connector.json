@@ -1,0 +1,41 @@
+{
+  "name": "gitea",
+  "version": "0.1.0",
+  "category": "dev",
+  "description": "Issues, pull requests, files, releases, workflows and webhooks of a Gitea or Forgejo server (Codeberg too).",
+  "keywords": [
+    "gitea",
+    "forgejo",
+    "codeberg",
+    "git",
+    "issues",
+    "pull-request",
+    "self-hosted",
+    "dev"
+  ],
+  "nodes": [
+    "gitea/add-comment@1",
+    "gitea/commit-files@1",
+    "gitea/create-issue@1",
+    "gitea/create-pull-request@1",
+    "gitea/create-release@1",
+    "gitea/get-file@1",
+    "gitea/get-issue@1",
+    "gitea/list-issues@1",
+    "gitea/list-pull-requests@1",
+    "gitea/run-workflow@1",
+    "gitea/update-issue@1",
+    "gitea/verify-webhook@1"
+  ],
+  "connections": {
+    "gitea": {
+      "provider": "gitea",
+      "fields": {
+        "url": "The server's address, e.g. https://git.example.com or https://codeberg.org.",
+        "token": "An access token (secret): Settings, Applications.",
+        "webhookSecret": "The webhook's secret, for verify-webhook."
+      }
+    }
+  },
+  "dependencies": {}
+}

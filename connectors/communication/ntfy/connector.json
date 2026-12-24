@@ -1,0 +1,32 @@
+{
+  "name": "ntfy",
+  "version": "0.1.0",
+  "category": "communication",
+  "description": "Push notifications to phones and desktops through ntfy, hosted or your own server: publish, attach files, schedule, read and remove.",
+  "keywords": [
+    "ntfy",
+    "push",
+    "notification",
+    "alert",
+    "self-hosted",
+    "communication"
+  ],
+  "nodes": [
+    "ntfy/delete-message@1",
+    "ntfy/list-messages@1",
+    "ntfy/publish-file@1",
+    "ntfy/publish-message@1"
+  ],
+  "connections": {
+    "ntfy": {
+      "provider": "ntfy",
+      "fields": {
+        "accessToken": "An access token (tk_...), for a protected topic (secret). Give it, or username and password.",
+        "username": "For basic authentication.",
+        "password": "Its password (secret).",
+        "apiBase": "Optional. Your own server's address; default https://ntfy.sh."
+      }
+    }
+  },
+  "dependencies": {}
+}

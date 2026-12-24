@@ -1,0 +1,74 @@
+{
+  "id": "couchdb/save-document@1",
+  "description": "Creates a document, or changes the one whose rev you give; any other is conflict. A repeated step finds what it wrote.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "database": {
+        "type": "string",
+        "minLength": 1
+      },
+      "id": {
+        "type": "string",
+        "minLength": 1
+      },
+      "document": {
+        "type": "object",
+        "description": "All of it: what is not here goes."
+      },
+      "rev": {
+        "type": "string",
+        "description": "The one you read, to change it."
+      },
+      "overwrite": {
+        "type": "boolean",
+        "description": "True: over whatever is there, without a rev."
+      }
+    },
+    "required": [
+      "database",
+      "id",
+      "document"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "rev": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "rev"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "couchdb.write"
+  ],
+  "connections": {
+    "couchdb": {
+      "provider": "couchdb"
+    }
+  },
+  "uses": {
+    "modules": [
+      "couchdb/lib@1"
+    ]
+  }
+}

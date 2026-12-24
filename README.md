@@ -97,6 +97,13 @@ prints its setup steps. `blokctl catalog search` finds recipes with the connecto
 | `contact-form` | Public contact form with captcha and rate limit, e-mailed to the team from a queue |
 | `ai-agent` | An AI agent with memory and tools: each turn a durable job, a tool is a workflow |
 | `ai-steps` | Four AI steps any workflow calls: classify, extract, summarize, sentiment |
+| `telegram-assistant` | An AI assistant on Telegram: text and voice messages, with memory, a job per message |
+| `whatsapp-assistant` | The same on WhatsApp's Cloud API, behind Meta's signed webhook |
+| `gmail-triage` | New Gmail messages labeled by AI, with a draft for the ones that expect an answer; never sends |
+| `news-digest` | RSS and Atom feeds read every hour, one e-mail a day with what matters in them |
+| `article-writer` | A blog article and its cover written by AI, left in WordPress as a draft |
+| `ai-video` | A video made by a model on fal, posted to TikTok, Instagram, YouTube and others through Blotato |
+| `receipt-reader` | Photos of receipts read by AI, kept in cents and added to a Google Sheet |
 | `typeform-to-slack` | New answers of a form posted to Slack, read on a schedule with a cursor |
 | `instagram-comment-to-dm` | Comment the keyword on a post, get the link in a direct message |
 | `csv-report` | CSV export built in a queue, stored in S3, with an expiring download link |
@@ -146,7 +153,7 @@ ejects each connector into a new app and runs its nodes through `blokctl run`: e
 the code it should. With no name it runs them all (`live/services.ts`): wordpress, woocommerce, nocodb, baserow,
 mattermost, odoo, gitlab and ollama; elasticsearch, meilisearch, typesense, qdrant, weaviate, milvus and cratedb; grist,
 ghost, strapi, matrix, rocketchat, zulip, gotify, nextcloud, searxng, gotenberg, mautic, invoice-ninja, growthbook and
-taiga. It needs Docker, `blokctl` and several GB of images, so it is not part of the
+taiga; ntfy, directus, neo4j, influxdb, influxdb3, chatwoot, gitea, loki, couchdb and opensearch. It needs Docker, `blokctl` and several GB of images, so it is not part of the
 gate: run it after a change to one of those connectors.
 
 Services that only exist hosted (`live/accounts.ts`: resend, upstash, turso, openrouter, elevenlabs, posthog, cloudinary,

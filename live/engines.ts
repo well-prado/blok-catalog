@@ -26,6 +26,22 @@ const vectors = (family: string, collection: string, more: object = {}): Service
   await call("a wrong key", `${family}/query@1`, { collection, vector: [1, 0, 0], topK: 1, ...more }, { fails: "unauthorized", on: "bad" });
 };
 
+const elasticCases: Service["cases"] = async (call) => {
+  same("written", await call("three", "elasticsearch/index-documents@1", { index: "books", documents: BOOKS, waitVisible: true }), { status: "done", count: 3 });
+  const words = await call("words", "elasticsearch/query@1", { index: "books", q: "vidas" });
+  same("the match", [words.total, words.hits[0]?.id ?? words.hits[0]?._id], [1, "b2"]);
+  const page = await call("a filter, a sort and a page", "elasticsearch/query@1", { index: "books", filter: "genre:romance AND year:>1800", sort: [{ year: "desc" }], limit: 1 });
+  same("the first page", [page.total, page.hits[0].title], [2, "Vidas Secas"]);
+  const next = await call("the next page", "elasticsearch/query@1", { index: "books", filter: "genre:romance AND year:>1800", sort: [{ year: "desc" }], limit: 1, cursor: page.cursor });
+  same("the second page", next.hits[0].title, "Dom Casmurro");
+  await call("its own query", "elasticsearch/query@1", { index: "books", query: { range: { year: { gte: 1930 } } } });
+  same("deleted", (await call("one that is there, one that is not", "elasticsearch/delete-documents@1", { index: "books", ids: ["b1", "nope"], waitVisible: true })).status, "done");
+  same("what is left", (await call("the rest", "elasticsearch/query@1", { index: "books" })).total, 2);
+  await call("a filter that does not parse", "elasticsearch/query@1", { index: "books", filter: "year:[" }, { fails: "invalid_input" });
+  await call("no such index", "elasticsearch/query@1", { index: "nope" }, { fails: "not_found" });
+  await call("a document that does not fit", "elasticsearch/index-documents@1", { index: "books", documents: [{ id: "b9", year: "ontem" }] }, { fails: "invalid_input" });
+};
+
 export const ENGINES: Record<string, Service> = {
   elasticsearch: {
     connector: "elasticsearch",
@@ -37,22 +53,22 @@ export const ENGINES: Record<string, Service> = {
       const { encoded } = await kit.json("POST", `${url}/_security/api_key`, auth, { name: "live" });
       return { connection: { url, apiKey: encoded }, bad: { url, username: "elastic", password: "wrong" } };
     },
-    async cases(call) {
-      same("written", await call("three", "elasticsearch/index-documents@1", { index: "books", documents: BOOKS, waitVisible: true }), { status: "done", count: 3 });
-      const words = await call("words", "elasticsearch/query@1", { index: "books", q: "vidas" });
-      same("the match", [words.total, words.hits[0]?.id ?? words.hits[0]?._id], [1, "b2"]);
-      const page = await call("a filter, a sort and a page", "elasticsearch/query@1", { index: "books", filter: "genre:romance AND year:>1800", sort: [{ year: "desc" }], limit: 1 });
-      same("the first page", [page.total, page.hits[0].title], [2, "Vidas Secas"]);
-      const next = await call("the next page", "elasticsearch/query@1", { index: "books", filter: "genre:romance AND year:>1800", sort: [{ year: "desc" }], limit: 1, cursor: page.cursor });
-      same("the second page", next.hits[0].title, "Dom Casmurro");
-      await call("its own query", "elasticsearch/query@1", { index: "books", query: { range: { year: { gte: 1930 } } } });
-      same("deleted", (await call("one that is there, one that is not", "elasticsearch/delete-documents@1", { index: "books", ids: ["b1", "nope"], waitVisible: true })).status, "done");
-      same("what is left", (await call("the rest", "elasticsearch/query@1", { index: "books" })).total, 2);
-      await call("a filter that does not parse", "elasticsearch/query@1", { index: "books", filter: "year:[" }, { fails: "invalid_input" });
-      await call("no such index", "elasticsearch/query@1", { index: "nope" }, { fails: "not_found" });
-      await call("a document that does not fit", "elasticsearch/index-documents@1", { index: "books", documents: [{ id: "b9", year: "ontem" }] }, { fails: "invalid_input" });
+    async cases(call, kit) {
+      await elasticCases(call, kit);
       await call("a wrong password", "elasticsearch/query@1", { index: "books" }, { fails: "unauthorized", on: "bad" });
     },
+  },
+
+  opensearch: {
+    connector: "elasticsearch",
+    async up(kit) {
+      const url = "http://localhost:18108";
+      // Its security plugin wants certificates, so this one runs without it and asks for no login.
+      await kit.start("opensearch", "opensearchproject/opensearch:3", { ports: ["18108:9200"], env: { "discovery.type": "single-node", DISABLE_SECURITY_PLUGIN: "true", DISABLE_INSTALL_DEMO_CONFIG: "true", "cluster.routing.allocation.disk.threshold_enabled": "false", OPENSEARCH_JAVA_OPTS: "-Xms512m -Xmx512m" } });
+      await kit.until(() => kit.json("GET", `${url}/_cluster/health?wait_for_status=yellow&timeout=5s`, {}));
+      return { connection: { url } };
+    },
+    cases: elasticCases,
   },
 
   meilisearch: {

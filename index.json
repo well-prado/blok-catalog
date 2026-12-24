@@ -13167,6 +13167,423 @@
     {
       "category": "cms",
       "connections": {
+        "directus": {
+          "fields": {
+            "token": "A user's static token (secret): the user's page, Token.",
+            "url": "The project's address."
+          },
+          "provider": "directus"
+        }
+      },
+      "dependencies": {},
+      "description": "The items and files of a Directus project: list, read, create, update, delete and upload.",
+      "keywords": [
+        "directus",
+        "cms",
+        "headless",
+        "content",
+        "database",
+        "self-hosted"
+      ],
+      "name": "directus",
+      "nodes": [
+        {
+          "connections": {
+            "directus": {
+              "provider": "directus"
+            }
+          },
+          "description": "Creates an item. Directus takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+          "effects": [
+            "directus.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "directus/create-item@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "collection": {
+                "description": "e.g. articles",
+                "minLength": 1,
+                "type": "string"
+              },
+              "data": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "collection",
+              "data"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "item": {
+                "description": "Null when the token may not read it."
+              },
+              "status": {
+                "enum": [
+                  "created",
+                  "maybe_created"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "directus": {
+              "provider": "directus"
+            }
+          },
+          "description": "Deletes an item; one that is not there is no error.",
+          "effects": [
+            "directus.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "directus/delete-item@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "collection": {
+                "description": "e.g. articles",
+                "minLength": 1,
+                "type": "string"
+              },
+              "id": {
+                "description": "The item's primary key.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "collection",
+              "id"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "deleted": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "deleted"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "directus": {
+              "provider": "directus"
+            }
+          },
+          "description": "Reads one item.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "directus/get-item@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "collection": {
+                "description": "e.g. articles",
+                "minLength": 1,
+                "type": "string"
+              },
+              "fields": {
+                "description": "Only these, author.name for a related item's. Default: all of the item, relations as ids.",
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "id": {
+                "description": "The item's primary key.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "collection",
+              "id"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "item": {}
+            },
+            "required": [
+              "item"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "directus": {
+              "provider": "directus"
+            }
+          },
+          "description": "Lists the items of a collection, filtered and sorted.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "directus/list-items@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "collection": {
+                "description": "e.g. articles",
+                "minLength": 1,
+                "type": "string"
+              },
+              "fields": {
+                "description": "Only these, author.name for a related item's. Default: all of the item, relations as ids.",
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "filter": {
+                "description": "Directus's filter: { status: { _eq: \"published\" }, views: { _gte: 10 } }.",
+                "type": "object"
+              },
+              "limit": {
+                "description": "Default 100.",
+                "maximum": 1000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "page": {
+                "description": "From 1.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "search": {
+                "description": "Words to find in any text field.",
+                "type": "string"
+              },
+              "sort": {
+                "description": "[\"-date\", \"title\"]: a minus is descending.",
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "collection"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "items": {
+                "items": {},
+                "type": "array"
+              },
+              "total": {
+                "description": "Of the filter, all pages.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "items",
+              "total"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "directus": {
+              "provider": "directus"
+            }
+          },
+          "description": "Changes the fields given of one item.",
+          "effects": [
+            "directus.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "directus/update-item@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "collection": {
+                "description": "e.g. articles",
+                "minLength": 1,
+                "type": "string"
+              },
+              "data": {
+                "type": "object"
+              },
+              "id": {
+                "description": "The item's primary key.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "collection",
+              "id",
+              "data"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "item": {}
+            },
+            "required": [
+              "item"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "directus": {
+              "provider": "directus"
+            }
+          },
+          "description": "Uploads a file to the project's library. Directus takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+          "effects": [
+            "directus.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "directus/upload-file@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "contentBase64": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "contentType": {
+                "description": "e.g. image/png",
+                "minLength": 1,
+                "type": "string"
+              },
+              "filename": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "folder": {
+                "description": "A folder's id.",
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "filename",
+              "contentBase64",
+              "contentType"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "fileId": {
+                "description": "Put it in an item's file field; it opens at <url>/assets/<fileId>.",
+                "type": "string"
+              },
+              "size": {
+                "type": "integer"
+              },
+              "status": {
+                "enum": [
+                  "created",
+                  "maybe_created"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/cms/directus",
+      "version": "0.1.0"
+    },
+    {
+      "category": "cms",
+      "connections": {
         "ghost": {
           "fields": {
             "adminKey": "A custom integration's Admin API key, id:secret (secret).",
@@ -20800,7 +21217,7 @@
               "provider": "google"
             }
           },
-          "description": "Writes a draft for a person to check and send. Gmail takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+          "description": "Writes a draft for a person to check and send: a new message, or with replyToMessageId an answer in that message's thread. Gmail takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
           "effects": [
             "gmail.draft"
           ],
@@ -20855,7 +21272,13 @@
               "html": {
                 "type": "string"
               },
+              "replyToMessageId": {
+                "description": "The message this draft answers, in its thread.",
+                "minLength": 1,
+                "type": "string"
+              },
               "subject": {
+                "description": "Needed unless replyToMessageId is given: then it is that message's, with Re:.",
                 "type": "string"
               },
               "text": {
@@ -20863,15 +21286,11 @@
                 "type": "string"
               },
               "to": {
-                "description": "One address, or several separated by commas.",
+                "description": "One address, or several separated by commas. Needed unless replyToMessageId is given: then the default is who that message says to answer.",
                 "minLength": 1,
                 "type": "string"
               }
             },
-            "required": [
-              "to",
-              "subject"
-            ],
             "type": "object"
           },
           "output": {
@@ -21981,7 +22400,7 @@
         }
       ],
       "path": "connectors/communication/gmail",
-      "version": "0.4.0"
+      "version": "0.5.0"
     },
     {
       "category": "communication",
@@ -26168,6 +26587,432 @@
       ],
       "path": "connectors/communication/msteams",
       "version": "0.1.2"
+    },
+    {
+      "category": "communication",
+      "connections": {
+        "ntfy": {
+          "fields": {
+            "accessToken": "An access token (tk_...), for a protected topic (secret). Give it, or username and password.",
+            "apiBase": "Optional. Your own server's address; default https://ntfy.sh.",
+            "password": "Its password (secret).",
+            "username": "For basic authentication."
+          },
+          "provider": "ntfy"
+        }
+      },
+      "dependencies": {},
+      "description": "Push notifications to phones and desktops through ntfy, hosted or your own server: publish, attach files, schedule, read and remove.",
+      "keywords": [
+        "ntfy",
+        "push",
+        "notification",
+        "alert",
+        "self-hosted",
+        "communication"
+      ],
+      "name": "ntfy",
+      "nodes": [
+        {
+          "connections": {
+            "ntfy": {
+              "optional": true,
+              "provider": "ntfy"
+            }
+          },
+          "description": "Removes a notification from the phones that got it, or cancels one that is scheduled.",
+          "effects": [
+            "ntfy.send"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "ntfy/delete-message@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "sequenceId": {
+                "description": "From publish-message.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "topic": {
+                "description": "The topic's name; whoever knows it can subscribe, unless the server protects it.",
+                "pattern": "^[-_A-Za-z0-9]{1,64}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "topic",
+              "sequenceId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "deleted": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "deleted"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "ntfy": {
+              "optional": true,
+              "provider": "ntfy"
+            }
+          },
+          "description": "Reads the messages a topic still keeps (12 hours on ntfy.sh), oldest first.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "ntfy/list-messages@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "scheduled": {
+                "description": "Also those not delivered yet.",
+                "type": "boolean"
+              },
+              "since": {
+                "description": "After this message id, or an ISO time. Default: all.",
+                "type": "string"
+              },
+              "topic": {
+                "description": "The topic's name; whoever knows it can subscribe, unless the server protects it.",
+                "pattern": "^[-_A-Za-z0-9]{1,64}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "topic"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "messages": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "at": {
+                      "type": "string"
+                    },
+                    "fileUrl": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "openUrl": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "priority": {
+                      "type": "integer"
+                    },
+                    "sequenceId": {
+                      "type": "string"
+                    },
+                    "tags": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "title": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "topic": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "sequenceId",
+                    "topic",
+                    "title",
+                    "message",
+                    "priority",
+                    "tags",
+                    "openUrl",
+                    "fileUrl",
+                    "at"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "messages"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "ntfy": {
+              "optional": true,
+              "provider": "ntfy"
+            }
+          },
+          "description": "Sends a notification with a file you hold, 15 MB at most on ntfy.sh. ntfy takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+          "effects": [
+            "ntfy.send"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "ntfy/publish-file@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "contentBase64": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "filename": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "priority": {
+                "description": "1 (no sound) to 5 (urgent); 3 is the default.",
+                "maximum": 5,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "sequenceId": {
+                "description": "Your name for this notification: a later message with the same one replaces it on the phone.",
+                "pattern": "^[-_A-Za-z0-9]{1,64}$",
+                "type": "string"
+              },
+              "tags": {
+                "description": "Emoji names (tada, warning) or plain tags.",
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "title": {
+                "type": "string"
+              },
+              "topic": {
+                "description": "The topic's name; whoever knows it can subscribe, unless the server protects it.",
+                "pattern": "^[-_A-Za-z0-9]{1,64}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "topic",
+              "filename",
+              "contentBase64"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "fileUrl": {
+                "description": "Where the file is until the server deletes it, a few hours.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "sequenceId": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "sent",
+                  "maybe_sent"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "ntfy": {
+              "optional": true,
+              "provider": "ntfy"
+            }
+          },
+          "description": "Sends a notification to whoever follows a topic, now or later. ntfy takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+          "effects": [
+            "ntfy.send"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "ntfy/publish-message@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "buttons": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "label": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "url": {
+                      "description": "What the button opens.",
+                      "minLength": 1,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "url"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 3,
+                "type": "array"
+              },
+              "fileUrl": {
+                "description": "A picture or file at a public address.",
+                "type": "string"
+              },
+              "markdown": {
+                "type": "boolean"
+              },
+              "message": {
+                "description": "4,096 bytes; longer goes as an attached text.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "openUrl": {
+                "description": "What a tap opens.",
+                "type": "string"
+              },
+              "priority": {
+                "description": "1 (no sound) to 5 (urgent); 3 is the default.",
+                "maximum": 5,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "sendAt": {
+                "description": "An ISO time, from 10 seconds to 3 days ahead.",
+                "type": "string"
+              },
+              "sequenceId": {
+                "description": "Your name for this notification: a later message with the same one replaces it on the phone.",
+                "pattern": "^[-_A-Za-z0-9]{1,64}$",
+                "type": "string"
+              },
+              "tags": {
+                "description": "Emoji names (tada, warning) or plain tags.",
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "title": {
+                "type": "string"
+              },
+              "topic": {
+                "description": "The topic's name; whoever knows it can subscribe, unless the server protects it.",
+                "pattern": "^[-_A-Za-z0-9]{1,64}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "topic",
+              "message"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "sequenceId": {
+                "description": "For delete-message.",
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "sent",
+                  "maybe_sent"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/communication/ntfy",
+      "version": "0.1.0"
     },
     {
       "category": "communication",
@@ -32812,6 +33657,180 @@
               "provider": "whatsapp-cloud"
             }
           },
+          "description": "Checks a webhook's X-Hub-Signature-256 like whatsapp-cloud/verify-webhook@1 and answers what it carries as flat lists: Meta may put several messages and delivery statuses in one request. A webhook about something else answers empty lists.",
+          "effects": [],
+          "errors": [
+            "invalid_signature",
+            "invalid_input"
+          ],
+          "id": "whatsapp-cloud/read-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "body": {
+                "description": "The raw body, byte for byte: ${request.rawBody}.",
+                "type": "string"
+              },
+              "signature": {
+                "description": "The X-Hub-Signature-256 header.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "body",
+              "signature"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "messages": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "at": {
+                      "description": "ISO 8601.",
+                      "type": "string"
+                    },
+                    "buttonId": {
+                      "description": "The id of the button or row picked.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "filename": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "from": {
+                      "description": "Who to answer: the phone number, or Meta's user id when the person hides it.",
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "mediaId": {
+                      "description": "For whatsapp-cloud/get-media@1.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "message": {
+                      "description": "As Meta sent it."
+                    },
+                    "mimeType": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "name": {
+                      "description": "The name on the person's profile.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "phoneNumberId": {
+                      "description": "The business number it came to.",
+                      "type": "string"
+                    },
+                    "replyTo": {
+                      "description": "The id of the message this one answers.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "text": {
+                      "description": "The text, a file's caption, or the title of the button or row picked.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "type": {
+                      "description": "text, image, audio, video, document, sticker, location, contacts, interactive, button, reaction or unsupported.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "phoneNumberId",
+                    "from",
+                    "name",
+                    "at",
+                    "type",
+                    "text",
+                    "buttonId",
+                    "mediaId",
+                    "mimeType",
+                    "filename",
+                    "replyTo",
+                    "message"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "statuses": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "at": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "description": "Why a failed one failed.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "messageId": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "sent, delivered, read or failed.",
+                      "type": "string"
+                    },
+                    "to": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "messageId",
+                    "to",
+                    "status",
+                    "at",
+                    "error"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "messages",
+              "statuses"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "whatsapp": {
+              "provider": "whatsapp-cloud"
+            }
+          },
           "description": "Sends a text with up to 3 buttons, or with a list of up to 10 choices. WhatsApp takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
           "effects": [
             "whatsapp-cloud.send"
@@ -33458,7 +34477,7 @@
         }
       ],
       "path": "connectors/communication/whatsapp-cloud",
-      "version": "0.4.0"
+      "version": "0.5.0"
     },
     {
       "category": "communication",
@@ -42688,6 +43707,384 @@
     {
       "category": "data",
       "connections": {
+        "couchdb": {
+          "fields": {
+            "password": "(secret)",
+            "url": "The server's address, e.g. http://couchdb:5984.",
+            "username": ""
+          },
+          "provider": "couchdb"
+        }
+      },
+      "dependencies": {},
+      "description": "Documents in Apache CouchDB (or Cloudant): read, save, find with Mango, delete, and follow the changes.",
+      "keywords": [
+        "couchdb",
+        "cloudant",
+        "pouchdb",
+        "document",
+        "nosql",
+        "database",
+        "self-hosted"
+      ],
+      "name": "couchdb",
+      "nodes": [
+        {
+          "connections": {
+            "couchdb": {
+              "provider": "couchdb"
+            }
+          },
+          "description": "Deletes a document; one that is not there is no error.",
+          "effects": [
+            "couchdb.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "couchdb/delete-document@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "database": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "id": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "rev": {
+                "description": "The one you read; default whatever is there.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "database",
+              "id"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "deleted": {
+                "description": "False: it was not there.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "deleted"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "couchdb": {
+              "provider": "couchdb"
+            }
+          },
+          "description": "Finds documents with a Mango selector.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "couchdb/find-documents@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "cursor": {
+                "description": "From the page before.",
+                "type": "string"
+              },
+              "database": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "fields": {
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "limit": {
+                "description": "Default 25.",
+                "maximum": 1000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "selector": {
+                "description": "{ kind: \"pedido\", total: { \"$gt\": 100 } }",
+                "type": "object"
+              },
+              "sort": {
+                "description": "[{ total: \"desc\" }]; the fields need an index.",
+                "items": {},
+                "type": "array"
+              }
+            },
+            "required": [
+              "database",
+              "selector"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "cursor": {
+                "description": "Null: that was the last page.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "documents": {
+                "items": {
+                  "description": "With its _id and _rev, when fields has them."
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "documents",
+              "cursor"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "couchdb": {
+              "provider": "couchdb"
+            }
+          },
+          "description": "Reads a document.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "couchdb/get-document@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "database": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "id": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "database",
+              "id"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "document": {
+                "description": "Without _id and _rev."
+              },
+              "rev": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "document",
+              "rev"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "couchdb": {
+              "provider": "couchdb"
+            }
+          },
+          "description": "Lists what changed in a database since a point; keep `since` for the next time.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "couchdb/list-changes@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "database": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "limit": {
+                "description": "Default 100.",
+                "maximum": 1000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "since": {
+                "description": "From the call before; default everything, \"now\" only what comes next.",
+                "type": "string"
+              },
+              "withDocuments": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "database"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "changes": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "deleted": {
+                      "type": "boolean"
+                    },
+                    "document": {},
+                    "id": {
+                      "type": "string"
+                    },
+                    "rev": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "rev",
+                    "deleted",
+                    "document"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "pending": {
+                "description": "How many are left.",
+                "type": "integer"
+              },
+              "since": {
+                "description": "Where to go on from.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "changes",
+              "since",
+              "pending"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "couchdb": {
+              "provider": "couchdb"
+            }
+          },
+          "description": "Creates a document, or changes the one whose rev you give; any other is conflict. A repeated step finds what it wrote.",
+          "effects": [
+            "couchdb.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "couchdb/save-document@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "database": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "document": {
+                "description": "All of it: what is not here goes.",
+                "type": "object"
+              },
+              "id": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "overwrite": {
+                "description": "True: over whatever is there, without a rev.",
+                "type": "boolean"
+              },
+              "rev": {
+                "description": "The one you read, to change it.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "database",
+              "id",
+              "document"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "rev": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "rev"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/data/couchdb",
+      "version": "0.1.0"
+    },
+    {
+      "category": "data",
+      "connections": {
         "cratedb": {
           "fields": {
             "password": "Their password (secret).",
@@ -44086,6 +45483,291 @@
     {
       "category": "data",
       "connections": {
+        "influxdb": {
+          "fields": {
+            "org": "The organization's name: InfluxDB 2 and Cloud need it, 3 does not.",
+            "token": "An API token (secret).",
+            "url": "The server's address, e.g. http://influxdb:8086 (3: port 8181)."
+          },
+          "provider": "influxdb"
+        }
+      },
+      "dependencies": {},
+      "description": "Time series in InfluxDB 2, 3 or Cloud: write points and query them with InfluxQL, SQL (3) or Flux (2).",
+      "keywords": [
+        "influxdb",
+        "influx",
+        "time-series",
+        "metrics",
+        "iot",
+        "flux",
+        "database"
+      ],
+      "name": "influxdb",
+      "nodes": [
+        {
+          "connections": {
+            "influxdb": {
+              "provider": "influxdb"
+            }
+          },
+          "description": "Runs a Flux query, on InfluxDB 2 and Cloud.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "influxdb/query-flux@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "flux": {
+                "description": "from(bucket: \"metrics\") |> range(start: -1h). Flux takes no parameters: never build it from a caller's text.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "flux"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "rows": {
+                "description": "One object a row, of every table; `table` is its number.",
+                "items": {},
+                "type": "array"
+              }
+            },
+            "required": [
+              "rows"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "influxdb": {
+              "provider": "influxdb"
+            }
+          },
+          "description": "Runs a SQL SELECT, on InfluxDB 3.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "influxdb/query-sql@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "database": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "params": {
+                "description": "The query's $parameters.",
+                "type": "object"
+              },
+              "sql": {
+                "description": "SELECT * FROM cpu WHERE host = $host",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "database",
+              "sql"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "rows": {
+                "description": "Times come in UTC, with no Z.",
+                "items": {},
+                "type": "array"
+              }
+            },
+            "required": [
+              "rows"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "influxdb": {
+              "provider": "influxdb"
+            }
+          },
+          "description": "Runs an InfluxQL SELECT, on InfluxDB 2, 3 and Cloud.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "influxdb/query@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "bucket": {
+                "description": "The bucket; in InfluxDB 3 the database.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "params": {
+                "description": "The query's $parameters.",
+                "type": "object"
+              },
+              "q": {
+                "description": "SELECT mean(value) FROM cpu WHERE host = $host AND time > now() - 1h GROUP BY host",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "bucket",
+              "q"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "rows": {
+                "description": "One object a row: its columns, and the tags of GROUP BY.",
+                "items": {},
+                "type": "array"
+              }
+            },
+            "required": [
+              "rows"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "influxdb": {
+              "provider": "influxdb"
+            }
+          },
+          "description": "Writes up to 5,000 points. Repeating it leaves the same points.",
+          "effects": [
+            "influxdb.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "influxdb/write-points@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "bucket": {
+                "description": "The bucket; in InfluxDB 3 the database.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "integers": {
+                "description": "The fields to keep as integers; any other number is a float.",
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "points": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "fields": {
+                      "description": "The values: numbers, texts, booleans.",
+                      "type": "object"
+                    },
+                    "measurement": {
+                      "description": "e.g. temperature",
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "tags": {
+                      "additionalProperties": {
+                        "type": "string"
+                      },
+                      "description": "What you filter and group by; few different values each.",
+                      "type": "object"
+                    },
+                    "time": {
+                      "description": "ISO, to the millisecond.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "measurement",
+                    "fields",
+                    "time"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 5000,
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "bucket",
+              "points"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "written": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "written"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/data/influxdb",
+      "version": "0.1.0"
+    },
+    {
+      "category": "data",
+      "connections": {
         "milvus": {
           "fields": {
             "database": "Optional. Default the server's default database.",
@@ -45113,6 +46795,364 @@
       ],
       "path": "connectors/data/nasa",
       "version": "0.1.1"
+    },
+    {
+      "category": "data",
+      "connections": {
+        "neo4j": {
+          "fields": {
+            "database": "Default neo4j.",
+            "password": "Its password (secret).",
+            "url": "The HTTP address: http://neo4j:7474, or https://<id>.databases.neo4j.io of Aura.",
+            "username": "e.g. neo4j"
+          },
+          "provider": "neo4j"
+        }
+      },
+      "dependencies": {},
+      "description": "A Neo4j graph (5.19 and newer, or Aura) over its Query API: read and write Cypher, and upsert nodes and relationships in bulk.",
+      "keywords": [
+        "neo4j",
+        "graph",
+        "cypher",
+        "database",
+        "aura",
+        "rag",
+        "knowledge-graph"
+      ],
+      "name": "neo4j",
+      "nodes": [
+        {
+          "connections": {
+            "neo4j": {
+              "provider": "neo4j"
+            }
+          },
+          "description": "Runs a Cypher statement that only reads; one that writes is refused.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "neo4j/query@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "params": {
+                "description": "The statement's $parameters: values go here, never into its text.",
+                "type": "object"
+              },
+              "statement": {
+                "description": "MATCH (p:Person) WHERE p.age > $age RETURN p.name AS name",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "statement"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "rows": {
+                "description": "One object a row, by the names RETURN gives.",
+                "items": {},
+                "type": "array"
+              }
+            },
+            "required": [
+              "rows"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "neo4j": {
+              "provider": "neo4j"
+            }
+          },
+          "description": "Creates or updates up to 1,000 nodes of a label, found by one property. Repeating it writes the same.",
+          "effects": [
+            "neo4j.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "neo4j/upsert-nodes@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "items": {
+                "description": "Each node's properties, the key among them; the others a node already has stay.",
+                "items": {
+                  "type": "object"
+                },
+                "maxItems": 1000,
+                "minItems": 1,
+                "type": "array"
+              },
+              "key": {
+                "description": "The property that names a node, e.g. email. Give it a uniqueness constraint.",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                "type": "string"
+              },
+              "label": {
+                "description": "e.g. Person",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "label",
+              "key",
+              "items"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "created": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "count",
+              "created"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "neo4j": {
+              "provider": "neo4j"
+            }
+          },
+          "description": "Creates or updates up to 1,000 relationships between nodes that exist. Repeating it writes the same.",
+          "effects": [
+            "neo4j.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "neo4j/upsert-relationships@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "from": {
+                "additionalProperties": false,
+                "properties": {
+                  "key": {
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                    "type": "string"
+                  },
+                  "label": {
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "label",
+                  "key"
+                ],
+                "type": "object"
+              },
+              "items": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "from": {
+                      "description": "The key's value of the node it leaves."
+                    },
+                    "properties": {
+                      "type": "object"
+                    },
+                    "to": {
+                      "description": "Of the node it reaches."
+                    }
+                  },
+                  "required": [
+                    "from",
+                    "to"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 1000,
+                "minItems": 1,
+                "type": "array"
+              },
+              "to": {
+                "additionalProperties": false,
+                "properties": {
+                  "key": {
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                    "type": "string"
+                  },
+                  "label": {
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "label",
+                  "key"
+                ],
+                "type": "object"
+              },
+              "type": {
+                "description": "e.g. BOUGHT",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "from",
+              "to",
+              "items"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "count": {
+                "description": "How many found both nodes: fewer than the items means that some node does not exist.",
+                "type": "integer"
+              },
+              "created": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "count",
+              "created"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "neo4j": {
+              "provider": "neo4j"
+            }
+          },
+          "description": "Runs a Cypher statement that writes, in one transaction. A step that has started before (a crash or a lost answer) does nothing and answers status maybe_done, unless atLeastOnce is on.",
+          "effects": [
+            "neo4j.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "neo4j/write@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "atLeastOnce": {
+                "description": "True: a repeated step runs it again, right for a statement that may run twice (MERGE, SET).",
+                "type": "boolean"
+              },
+              "params": {
+                "description": "The statement's $parameters: values go here, never into its text.",
+                "type": "object"
+              },
+              "statement": {
+                "description": "Prefer MERGE to CREATE.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "statement"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "changes": {
+                "additionalProperties": false,
+                "properties": {
+                  "nodesCreated": {
+                    "type": "integer"
+                  },
+                  "nodesDeleted": {
+                    "type": "integer"
+                  },
+                  "propertiesSet": {
+                    "type": "integer"
+                  },
+                  "relationshipsCreated": {
+                    "type": "integer"
+                  },
+                  "relationshipsDeleted": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "nodesCreated",
+                  "nodesDeleted",
+                  "relationshipsCreated",
+                  "relationshipsDeleted",
+                  "propertiesSet"
+                ],
+                "type": "object"
+              },
+              "rows": {
+                "items": {},
+                "type": "array"
+              },
+              "status": {
+                "enum": [
+                  "done",
+                  "maybe_done"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/data/neo4j",
+      "version": "0.1.0"
     },
     {
       "category": "data",
@@ -49397,6 +51437,1197 @@
         }
       ],
       "path": "connectors/dev/circleci",
+      "version": "0.1.0"
+    },
+    {
+      "category": "dev",
+      "connections": {
+        "gitea": {
+          "fields": {
+            "token": "An access token (secret): Settings, Applications.",
+            "url": "The server's address, e.g. https://git.example.com or https://codeberg.org.",
+            "webhookSecret": "The webhook's secret, for verify-webhook."
+          },
+          "provider": "gitea"
+        }
+      },
+      "dependencies": {},
+      "description": "Issues, pull requests, files, releases, workflows and webhooks of a Gitea or Forgejo server (Codeberg too).",
+      "keywords": [
+        "gitea",
+        "forgejo",
+        "codeberg",
+        "git",
+        "issues",
+        "pull-request",
+        "self-hosted",
+        "dev"
+      ],
+      "name": "gitea",
+      "nodes": [
+        {
+          "connections": {
+            "gitea": {
+              "provider": "gitea"
+            }
+          },
+          "description": "Comments on an issue or a pull request. Gitea takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+          "effects": [
+            "gitea.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "gitea/add-comment@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "body": {
+                "description": "Markdown.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "number": {
+                "description": "The number after #.",
+                "type": "integer"
+              },
+              "repo": {
+                "description": "owner/name.",
+                "pattern": "^[^/\\s]+/[^/\\s]+$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "repo",
+              "number",
+              "body"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "status": {
+                "enum": [
+                  "created",
+                  "maybe_created"
+                ],
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "gitea": {
+              "provider": "gitea"
+            }
+          },
+          "description": "Writes and deletes files in one commit. Gitea takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_committed.",
+          "effects": [
+            "gitea.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "gitea/commit-files@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "branch": {
+                "description": "Default the main one.",
+                "type": "string"
+              },
+              "files": {
+                "description": "Each one: text or contentBase64, over what was there, or delete.",
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "contentBase64": {
+                      "type": "string"
+                    },
+                    "delete": {
+                      "type": "boolean"
+                    },
+                    "path": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "path"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 100,
+                "minItems": 1,
+                "type": "array"
+              },
+              "message": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "newBranch": {
+                "description": "Commits to this new branch, made from branch.",
+                "type": "string"
+              },
+              "repo": {
+                "description": "owner/name.",
+                "pattern": "^[^/\\s]+/[^/\\s]+$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "repo",
+              "message",
+              "files"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "commit": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "committed",
+                  "maybe_committed"
+                ],
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "gitea": {
+              "provider": "gitea"
+            }
+          },
+          "description": "Opens an issue. Gitea takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+          "effects": [
+            "gitea.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "gitea/create-issue@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "assignees": {
+                "description": "Usernames.",
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "body": {
+                "description": "Markdown.",
+                "type": "string"
+              },
+              "dueDate": {
+                "description": "An ISO date.",
+                "type": "string"
+              },
+              "labels": {
+                "description": "Names the repository or its organization has.",
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "repo": {
+                "description": "owner/name.",
+                "pattern": "^[^/\\s]+/[^/\\s]+$",
+                "type": "string"
+              },
+              "title": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "repo",
+              "title"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "number": {
+                "type": "integer"
+              },
+              "status": {
+                "enum": [
+                  "created",
+                  "maybe_created"
+                ],
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "gitea": {
+              "provider": "gitea"
+            }
+          },
+          "description": "Opens a pull request; one that is open for the same branches is conflict.",
+          "effects": [
+            "gitea.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "gitea/create-pull-request@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "assignees": {
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "body": {
+                "type": "string"
+              },
+              "labels": {
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "repo": {
+                "description": "owner/name.",
+                "pattern": "^[^/\\s]+/[^/\\s]+$",
+                "type": "string"
+              },
+              "reviewers": {
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "sourceBranch": {
+                "description": "Or user:branch of a fork.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "targetBranch": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "title": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "repo",
+              "title",
+              "sourceBranch",
+              "targetBranch"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "number": {
+                "type": "integer"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "number",
+              "url"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "gitea": {
+              "provider": "gitea"
+            }
+          },
+          "description": "Publishes a release, and its tag when it does not exist; a tag that has one is conflict.",
+          "effects": [
+            "gitea.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "gitea/create-release@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "body": {
+                "type": "string"
+              },
+              "draft": {
+                "type": "boolean"
+              },
+              "name": {
+                "type": "string"
+              },
+              "prerelease": {
+                "type": "boolean"
+              },
+              "ref": {
+                "description": "What the new tag points to; default the main branch.",
+                "type": "string"
+              },
+              "repo": {
+                "description": "owner/name.",
+                "pattern": "^[^/\\s]+/[^/\\s]+$",
+                "type": "string"
+              },
+              "tag": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "repo",
+              "tag"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "url"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "gitea": {
+              "provider": "gitea"
+            }
+          },
+          "description": "Reads a file of a repository.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "gitea/get-file@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "ref": {
+                "description": "A branch, tag or commit; default the main branch.",
+                "type": "string"
+              },
+              "repo": {
+                "description": "owner/name.",
+                "pattern": "^[^/\\s]+/[^/\\s]+$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "repo",
+              "path"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "contentBase64": {
+                "type": "string"
+              },
+              "sha": {
+                "type": "string"
+              },
+              "size": {
+                "type": "integer"
+              },
+              "text": {
+                "description": "Null when it is not text.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "contentBase64",
+              "text",
+              "size",
+              "sha"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "gitea": {
+              "provider": "gitea"
+            }
+          },
+          "description": "Reads an issue, or a pull request's text and state.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "gitea/get-issue@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "number": {
+                "description": "The number after #.",
+                "type": "integer"
+              },
+              "repo": {
+                "description": "owner/name.",
+                "pattern": "^[^/\\s]+/[^/\\s]+$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "repo",
+              "number"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "assignees": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "author": {
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              },
+              "createdAt": {
+                "type": "string"
+              },
+              "dueDate": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "labels": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "number": {
+                "type": "integer"
+              },
+              "state": {
+                "description": "open or closed.",
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "updatedAt": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "number",
+              "title",
+              "body",
+              "state",
+              "labels",
+              "assignees",
+              "author",
+              "dueDate",
+              "url",
+              "createdAt",
+              "updatedAt"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "gitea": {
+              "provider": "gitea"
+            }
+          },
+          "description": "Lists a repository's issues, the newest first.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "gitea/list-issues@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "labels": {
+                "description": "With any of these.",
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "limit": {
+                "description": "Default 30; most servers cap it at 50.",
+                "maximum": 50,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "page": {
+                "description": "From 1.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "query": {
+                "type": "string"
+              },
+              "repo": {
+                "description": "owner/name.",
+                "pattern": "^[^/\\s]+/[^/\\s]+$",
+                "type": "string"
+              },
+              "state": {
+                "description": "Default open.",
+                "enum": [
+                  "open",
+                  "closed",
+                  "all"
+                ],
+                "type": "string"
+              },
+              "updatedAfter": {
+                "description": "An ISO time.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "repo"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "issues": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "assignees": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "author": {
+                      "type": "string"
+                    },
+                    "body": {
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "dueDate": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "labels": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "number": {
+                      "type": "integer"
+                    },
+                    "state": {
+                      "description": "open or closed.",
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "number",
+                    "title",
+                    "body",
+                    "state",
+                    "labels",
+                    "assignees",
+                    "author",
+                    "dueDate",
+                    "url",
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "total": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "issues",
+              "total"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "gitea": {
+              "provider": "gitea"
+            }
+          },
+          "description": "Lists a repository's pull requests.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "gitea/list-pull-requests@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "limit": {
+                "description": "Default 30; most servers cap it at 50.",
+                "maximum": 50,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "page": {
+                "description": "From 1.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "repo": {
+                "description": "owner/name.",
+                "pattern": "^[^/\\s]+/[^/\\s]+$",
+                "type": "string"
+              },
+              "sort": {
+                "enum": [
+                  "oldest",
+                  "recentupdate",
+                  "leastupdate",
+                  "mostcomment",
+                  "leastcomment",
+                  "priority"
+                ],
+                "type": "string"
+              },
+              "state": {
+                "description": "Default open.",
+                "enum": [
+                  "open",
+                  "closed",
+                  "all"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "repo"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "pullRequests": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "author": {
+                      "type": "string"
+                    },
+                    "draft": {
+                      "type": "boolean"
+                    },
+                    "merged": {
+                      "type": "boolean"
+                    },
+                    "number": {
+                      "type": "integer"
+                    },
+                    "sourceBranch": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "targetBranch": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "number",
+                    "title",
+                    "state",
+                    "draft",
+                    "merged",
+                    "sourceBranch",
+                    "targetBranch",
+                    "author",
+                    "url",
+                    "updatedAt"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "total": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "pullRequests",
+              "total"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "gitea": {
+              "provider": "gitea"
+            }
+          },
+          "description": "Starts a Gitea Actions workflow that has the workflow_dispatch trigger. Gitea takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.",
+          "effects": [
+            "gitea.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "gitea/run-workflow@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "inputs": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "ref": {
+                "description": "A branch or tag.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "repo": {
+                "description": "owner/name.",
+                "pattern": "^[^/\\s]+/[^/\\s]+$",
+                "type": "string"
+              },
+              "workflow": {
+                "description": "Its file's name, e.g. deploy.yml.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "repo",
+              "workflow",
+              "ref"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "started",
+                  "maybe_started"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "gitea": {
+              "provider": "gitea"
+            }
+          },
+          "description": "Changes an issue: its text, state, people or labels.",
+          "effects": [
+            "gitea.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "gitea/update-issue@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "assignees": {
+                "description": "All of them.",
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "body": {
+                "type": "string"
+              },
+              "labels": {
+                "description": "All of them: the ones that are not here go.",
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "number": {
+                "description": "The number after #.",
+                "type": "integer"
+              },
+              "repo": {
+                "description": "owner/name.",
+                "pattern": "^[^/\\s]+/[^/\\s]+$",
+                "type": "string"
+              },
+              "state": {
+                "enum": [
+                  "open",
+                  "closed"
+                ],
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "repo",
+              "number"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "assignees": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "author": {
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              },
+              "createdAt": {
+                "type": "string"
+              },
+              "dueDate": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "labels": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "number": {
+                "type": "integer"
+              },
+              "state": {
+                "description": "open or closed.",
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "updatedAt": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "number",
+              "title",
+              "body",
+              "state",
+              "labels",
+              "assignees",
+              "author",
+              "dueDate",
+              "url",
+              "createdAt",
+              "updatedAt"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "gitea": {
+              "provider": "gitea"
+            }
+          },
+          "description": "Checks a Gitea or Forgejo webhook's signature and answers its event.",
+          "effects": [],
+          "errors": [
+            "invalid_signature",
+            "invalid_input"
+          ],
+          "id": "gitea/verify-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "body": {
+                "description": "The request's raw body, byte for byte: ${request.rawBody}.",
+                "type": "string"
+              },
+              "event": {
+                "description": "The X-Gitea-Event header.",
+                "type": "string"
+              },
+              "signature": {
+                "description": "The X-Gitea-Signature header.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "signature",
+              "event",
+              "body"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "description": "opened, closed, synchronized, ...",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "data": {},
+              "event": {
+                "description": "push, issues, pull_request, release, ...",
+                "type": "string"
+              },
+              "number": {
+                "description": "Of the issue or pull request.",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "ref": {
+                "description": "Of a push.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "repo": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "sender": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "event",
+              "action",
+              "repo",
+              "number",
+              "sender",
+              "ref",
+              "data"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/dev/gitea",
       "version": "0.1.0"
     },
     {
@@ -76370,6 +79601,658 @@
     {
       "category": "messaging",
       "connections": {
+        "nats": {
+          "fields": {
+            "ca": "Optional. The PEM certificate authority of a server whose certificate is private.",
+            "creds": "Optional. The whole text of a .creds file, as Synadia Cloud gives (secret).",
+            "password": "Optional. The password (secret).",
+            "token": "Optional. A token instead of user and password (secret).",
+            "url": "The server's nats:// or tls:// URL. Several of one cluster go with commas between them.",
+            "user": "Optional. The user."
+          },
+          "provider": "nats"
+        }
+      },
+      "dependencies": {
+        "@nats-io/jetstream": "3.5.0",
+        "@nats-io/kv": "3.5.0",
+        "@nats-io/transport-node": "3.5.0"
+      },
+      "description": "Run a workflow for each message of a NATS JetStream stream, publish and store messages, ask a NATS service, and keep values in a key-value bucket.",
+      "keywords": [
+        "nats",
+        "jetstream",
+        "publish",
+        "subscribe",
+        "request",
+        "reply",
+        "queue",
+        "stream",
+        "key value",
+        "trigger",
+        "consumer",
+        "microservices"
+      ],
+      "name": "nats",
+      "nodes": [
+        {
+          "connections": {
+            "nats": {
+              "provider": "nats"
+            }
+          },
+          "description": "Deletes one key of a NATS key-value bucket. A key that is not there is no error.",
+          "effects": [
+            "nats.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "upstream_unavailable"
+          ],
+          "id": "nats/delete-key@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "bucket": {
+                "description": "The key-value bucket. It has to exist.",
+                "maxLength": 200,
+                "minLength": 1,
+                "pattern": "^[a-zA-Z0-9_-]+$",
+                "type": "string"
+              },
+              "key": {
+                "maxLength": 500,
+                "minLength": 1,
+                "pattern": "^[-/_=.a-zA-Z0-9]+$",
+                "type": "string"
+              },
+              "purge": {
+                "description": "Also drop the key's history.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "bucket",
+              "key"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "deleted",
+                  "not_found"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "nats": {
+              "provider": "nats"
+            }
+          },
+          "description": "Reads one key of a NATS key-value bucket, with its revision for a later nats/set-key@1 with ifRevision.",
+          "effects": [
+            "network.read"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "upstream_unavailable"
+          ],
+          "id": "nats/get-key@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "bucket": {
+                "description": "The key-value bucket. It has to exist.",
+                "maxLength": 200,
+                "minLength": 1,
+                "pattern": "^[a-zA-Z0-9_-]+$",
+                "type": "string"
+              },
+              "format": {
+                "description": "How a value comes: text (default), json (parsed; text when it is not JSON) or base64.",
+                "enum": [
+                  "text",
+                  "json",
+                  "base64"
+                ],
+                "type": "string"
+              },
+              "key": {
+                "maxLength": 500,
+                "minLength": 1,
+                "pattern": "^[-/_=.a-zA-Z0-9]+$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "bucket",
+              "key"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "found": {
+                "description": "Whether the key exists.",
+                "type": "boolean"
+              },
+              "revision": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "updatedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "value": {
+                "description": "null when not found."
+              }
+            },
+            "required": [
+              "found",
+              "value",
+              "revision",
+              "updatedAt"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "nats": {
+              "provider": "nats"
+            }
+          },
+          "description": "Lists the keys of a NATS key-value bucket, all or those a filter matches (* one part, > the rest), in name order.",
+          "effects": [
+            "network.read"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "upstream_unavailable"
+          ],
+          "id": "nats/list-keys@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "bucket": {
+                "description": "The key-value bucket. It has to exist.",
+                "maxLength": 200,
+                "minLength": 1,
+                "pattern": "^[a-zA-Z0-9_-]+$",
+                "type": "string"
+              },
+              "filter": {
+                "description": "Such as orders.*",
+                "maxLength": 500,
+                "minLength": 1,
+                "type": "string"
+              },
+              "limit": {
+                "description": "Default 1000.",
+                "maximum": 10000,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "bucket"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "keys": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "more": {
+                "description": "The bucket has more than limit.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "keys",
+              "more"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "nats": {
+              "provider": "nats"
+            }
+          },
+          "description": "The source of a stream trigger: consumes a JetStream stream with a durable consumer, created when it is missing, and acknowledges each message only once the app's database holds it. The server keeps the place while the app is down. A message runs once: its sequence is its id. The workflow's request.body is subject, value, headers, sequence and publishedAt. Needs BLOK 3.0.0-beta.27.",
+          "effects": [
+            "stream.source"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "upstream_unavailable"
+          ],
+          "id": "nats/listen@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "consumer": {
+                "description": "The durable consumer's name: keep it, and give each trigger its own.",
+                "maxLength": 200,
+                "minLength": 1,
+                "pattern": "^[a-zA-Z0-9_-]+$",
+                "type": "string"
+              },
+              "format": {
+                "description": "How a value comes: text (default), json (parsed; text when it is not JSON) or base64.",
+                "enum": [
+                  "text",
+                  "json",
+                  "base64"
+                ],
+                "type": "string"
+              },
+              "from": {
+                "description": "Where a new consumer starts: the oldest message kept (default) or only what comes from now on.",
+                "enum": [
+                  "earliest",
+                  "latest"
+                ],
+                "type": "string"
+              },
+              "stream": {
+                "description": "The JetStream stream. It has to exist.",
+                "maxLength": 200,
+                "minLength": 1,
+                "pattern": "^[^\\s.*>/\\\\]+$",
+                "type": "string"
+              },
+              "subjects": {
+                "description": "Only these subjects (* one part, > the rest). Default all of the stream. A change is applied to the consumer.",
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "stream",
+              "consumer"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {},
+            "required": [],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "nats": {
+              "provider": "nats"
+            }
+          },
+          "description": "Stores one message in the JetStream stream that takes the subject, and waits until the server has it. The message id is the step's own, so a step that starts again within the stream's duplicate window (2 minutes by default) stores nothing twice. not_found: no stream takes the subject.",
+          "effects": [
+            "nats.publish"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "quota_exceeded",
+            "upstream_unavailable"
+          ],
+          "id": "nats/publish-to-stream@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "contentBase64": {
+                "description": "Bytes instead of message.",
+                "maxLength": 7000000,
+                "pattern": "^[A-Za-z0-9+/]*={0,2}$",
+                "type": "string"
+              },
+              "headers": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Headers of the message.",
+                "type": "object"
+              },
+              "id": {
+                "description": "The message id the server drops a repeat by. Default the step's own.",
+                "maxLength": 500,
+                "minLength": 1,
+                "type": "string"
+              },
+              "message": {
+                "description": "Text as it is; anything else as JSON."
+              },
+              "stream": {
+                "description": "Refuse with conflict when another stream takes the subject.",
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              "subject": {
+                "description": "Its name, with no * or >.",
+                "maxLength": 1000,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "subject"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "duplicate": {
+                "description": "The stream already had this id.",
+                "type": "boolean"
+              },
+              "sequence": {
+                "description": "The message's place in the stream.",
+                "type": "integer"
+              },
+              "stream": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "stream",
+              "sequence",
+              "duplicate"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "nats": {
+              "provider": "nats"
+            }
+          },
+          "description": "Publishes one message on a NATS subject to whoever listens now; nobody listening is no error. Core NATS keeps nothing: use nats/publish-to-stream@1 for a message that must not be lost. A step that has started before publishes nothing and answers maybe_sent, unless atLeastOnce is on. nats_not_sent (retryable) means the message never left.",
+          "effects": [
+            "nats.publish"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "upstream_unavailable",
+            "nats_not_sent"
+          ],
+          "id": "nats/publish@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "atLeastOnce": {
+                "description": "Send again when the step starts again.",
+                "type": "boolean"
+              },
+              "contentBase64": {
+                "description": "Bytes instead of message.",
+                "maxLength": 7000000,
+                "pattern": "^[A-Za-z0-9+/]*={0,2}$",
+                "type": "string"
+              },
+              "headers": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Headers of the message.",
+                "type": "object"
+              },
+              "message": {
+                "description": "Text as it is; anything else as JSON."
+              },
+              "subject": {
+                "description": "Its name, with no * or >.",
+                "maxLength": 1000,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "subject"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "sent",
+                  "maybe_sent"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "nats": {
+              "provider": "nats"
+            }
+          },
+          "description": "Asks a NATS service: sends a message and waits for the first reply. nats_not_sent (retryable) means nobody listens on the subject. A step that has started before sends nothing and answers maybe_sent, unless atLeastOnce is on: turn it on when asking twice does no harm. A service that answers with an error (Nats-Service-Error) is provider_rejected.",
+          "effects": [
+            "nats.publish"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "provider_rejected",
+            "timeout",
+            "upstream_unavailable",
+            "nats_not_sent"
+          ],
+          "id": "nats/request@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "atLeastOnce": {
+                "description": "Send again when the step starts again.",
+                "type": "boolean"
+              },
+              "contentBase64": {
+                "description": "Bytes instead of message.",
+                "maxLength": 7000000,
+                "pattern": "^[A-Za-z0-9+/]*={0,2}$",
+                "type": "string"
+              },
+              "headers": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Headers of the message.",
+                "type": "object"
+              },
+              "message": {
+                "description": "Text as it is; anything else as JSON."
+              },
+              "replyFormat": {
+                "description": "How the reply comes: text (default), json (parsed; text when it is not JSON) or base64.",
+                "enum": [
+                  "text",
+                  "json",
+                  "base64"
+                ],
+                "type": "string"
+              },
+              "subject": {
+                "description": "Its name, with no * or >.",
+                "maxLength": 1000,
+                "minLength": 1,
+                "type": "string"
+              },
+              "waitMs": {
+                "description": "How long to wait for the reply. Default 10000.",
+                "maximum": 300000,
+                "minimum": 100,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "subject"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "headers": {
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "reply": {
+                "description": "null with maybe_sent."
+              },
+              "status": {
+                "enum": [
+                  "replied",
+                  "maybe_sent"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "reply",
+              "headers"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "nats": {
+              "provider": "nats"
+            }
+          },
+          "description": "Writes one key of a NATS key-value bucket. With ifRevision it writes only when the key is still at that revision (0: only when it does not exist), else conflict. A step that starts again after its write was stored answers that write.",
+          "effects": [
+            "nats.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "quota_exceeded",
+            "upstream_unavailable"
+          ],
+          "id": "nats/set-key@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "bucket": {
+                "description": "The key-value bucket. It has to exist.",
+                "maxLength": 200,
+                "minLength": 1,
+                "pattern": "^[a-zA-Z0-9_-]+$",
+                "type": "string"
+              },
+              "contentBase64": {
+                "description": "Bytes instead of value.",
+                "maxLength": 7000000,
+                "pattern": "^[A-Za-z0-9+/]*={0,2}$",
+                "type": "string"
+              },
+              "ifRevision": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "key": {
+                "maxLength": 500,
+                "minLength": 1,
+                "pattern": "^[-/_=.a-zA-Z0-9]+$",
+                "type": "string"
+              },
+              "value": {
+                "description": "Text as it is; anything else as JSON."
+              }
+            },
+            "required": [
+              "bucket",
+              "key"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "revision": {
+                "description": "The key's new revision.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "revision"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/messaging/nats",
+      "version": "0.1.0"
+    },
+    {
+      "category": "messaging",
+      "connections": {
         "rabbitmq": {
           "fields": {
             "ca": "Optional. The PEM certificate authority of a server whose certificate is private (RDS, DigitalOcean, Aiven).",
@@ -76663,6 +80546,334 @@
       ],
       "path": "connectors/messaging/rabbitmq",
       "version": "0.2.0"
+    },
+    {
+      "category": "observability",
+      "connections": {
+        "loki": {
+          "fields": {
+            "password": "Its password or access policy token (secret).",
+            "tenant": "The X-Scope-OrgID, for a server with several tenants.",
+            "url": "The server's address, e.g. http://loki:3100 or https://logs-prod-012.grafana.net.",
+            "username": "For basic authentication: Grafana Cloud's user number."
+          },
+          "provider": "loki"
+        }
+      },
+      "dependencies": {},
+      "description": "Logs in Grafana Loki, your own or Grafana Cloud: push lines, search them and count them with LogQL.",
+      "keywords": [
+        "loki",
+        "grafana",
+        "logs",
+        "logging",
+        "logql",
+        "observability",
+        "self-hosted"
+      ],
+      "name": "loki",
+      "nodes": [
+        {
+          "connections": {
+            "loki": {
+              "provider": "loki"
+            }
+          },
+          "description": "Lists the values a label has, e.g. every app that logs.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "loki/list-label-values@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "from": {
+                "description": "An ISO time; default an hour ago.",
+                "type": "string"
+              },
+              "label": {
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                "type": "string"
+              },
+              "query": {
+                "description": "Only of the streams this selects.",
+                "type": "string"
+              },
+              "to": {
+                "description": "An ISO time; default now.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "label"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "values": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "values"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "loki": {
+              "provider": "loki"
+            }
+          },
+          "description": "Writes up to 1,000 log lines. Repeating it adds nothing.",
+          "effects": [
+            "loki.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "loki/push-logs@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "labels": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Of every line: { app: \"loja\", env: \"prod\" }.",
+                "minProperties": 1,
+                "type": "object"
+              },
+              "lines": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "labels": {
+                      "additionalProperties": {
+                        "type": "string"
+                      },
+                      "description": "More labels of this line, e.g. level.",
+                      "type": "object"
+                    },
+                    "line": {
+                      "type": "string"
+                    },
+                    "metadata": {
+                      "additionalProperties": {
+                        "type": "string"
+                      },
+                      "description": "What changes with each line; not a label.",
+                      "type": "object"
+                    },
+                    "time": {
+                      "description": "ISO, down to the nanosecond.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "time",
+                    "line"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 1000,
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "labels",
+              "lines"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "written": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "written"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "loki": {
+              "provider": "loki"
+            }
+          },
+          "description": "Searches log lines with LogQL.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "loki/query-logs@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "from": {
+                "description": "An ISO time; default an hour ago.",
+                "type": "string"
+              },
+              "limit": {
+                "description": "Default 100.",
+                "maximum": 5000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "order": {
+                "description": "Default newest first.",
+                "enum": [
+                  "newest",
+                  "oldest"
+                ],
+                "type": "string"
+              },
+              "query": {
+                "description": "{app=\"loja\"} |= \"erro\" | json | status >= 500",
+                "minLength": 1,
+                "type": "string"
+              },
+              "to": {
+                "description": "An ISO time; default now.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "query"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "lines": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "labels": {},
+                    "line": {
+                      "type": "string"
+                    },
+                    "time": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "time",
+                    "line",
+                    "labels"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "lines"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "loki": {
+              "provider": "loki"
+            }
+          },
+          "description": "Counts or measures logs with a LogQL metric query, at one moment.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "loki/query-metric@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "at": {
+                "description": "An ISO time; default now.",
+                "type": "string"
+              },
+              "query": {
+                "description": "sum by (level) (count_over_time({app=\"loja\"}[1h]))",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "query"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "values": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "labels": {},
+                    "value": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "labels",
+                    "value"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "values"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/observability/loki",
+      "version": "0.1.0"
     },
     {
       "category": "observability",
@@ -122519,6 +126730,1014 @@
     {
       "category": "support",
       "connections": {
+        "chatwoot": {
+          "fields": {
+            "accessToken": "An access token (secret): Profile Settings, of an agent or a bot.",
+            "accountId": "The number after /accounts/ in Chatwoot's address.",
+            "url": "https://app.chatwoot.com, or your own server's address.",
+            "webhookSecret": "The webhook's secret, for verify-webhook."
+          },
+          "provider": "chatwoot"
+        }
+      },
+      "dependencies": {},
+      "description": "Customer support in Chatwoot, cloud or your own: contacts, conversations, messages, labels, who takes care of them, and its webhook.",
+      "keywords": [
+        "chatwoot",
+        "support",
+        "helpdesk",
+        "chat",
+        "inbox",
+        "customer-service",
+        "self-hosted"
+      ],
+      "name": "chatwoot",
+      "nodes": [
+        {
+          "connections": {
+            "chatwoot": {
+              "provider": "chatwoot"
+            }
+          },
+          "description": "Gives a conversation to an agent or a team.",
+          "effects": [
+            "chatwoot.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "chatwoot/assign-conversation@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "assigneeId": {
+                "description": "An agent's id; 0 takes it from who has it.",
+                "type": "integer"
+              },
+              "conversationId": {
+                "description": "The conversation's number.",
+                "type": "integer"
+              },
+              "teamId": {
+                "description": "Give this or assigneeId.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "conversationId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "assigned": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "assigned"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "chatwoot": {
+              "provider": "chatwoot"
+            }
+          },
+          "description": "Creates a contact. Chatwoot takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+          "effects": [
+            "chatwoot.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "chatwoot/create-contact@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "customAttributes": {
+                "type": "object"
+              },
+              "email": {
+                "type": "string"
+              },
+              "identifier": {
+                "description": "Your own id for the person.",
+                "type": "string"
+              },
+              "inboxId": {
+                "description": "Also opens the way to write to them in this inbox.",
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              },
+              "phone": {
+                "description": "With + and the country's code: +5511999999999.",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "contact": {
+                "additionalProperties": false,
+                "properties": {
+                  "createdAt": {
+                    "type": "string"
+                  },
+                  "customAttributes": {},
+                  "email": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "id": {
+                    "type": "integer"
+                  },
+                  "identifier": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "phone": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "email",
+                  "phone",
+                  "identifier",
+                  "customAttributes",
+                  "createdAt"
+                ],
+                "type": "object"
+              },
+              "status": {
+                "enum": [
+                  "created",
+                  "maybe_created"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "chatwoot": {
+              "provider": "chatwoot"
+            }
+          },
+          "description": "Opens a conversation with a contact in an inbox. Chatwoot takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+          "effects": [
+            "chatwoot.write",
+            "chatwoot.send"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "chatwoot/create-conversation@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "assigneeId": {
+                "type": "integer"
+              },
+              "contactId": {
+                "type": "integer"
+              },
+              "customAttributes": {
+                "type": "object"
+              },
+              "inboxId": {
+                "type": "integer"
+              },
+              "message": {
+                "description": "Sent to them at once.",
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "open",
+                  "pending",
+                  "resolved"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "contactId",
+              "inboxId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "conversationId": {
+                "type": "integer"
+              },
+              "status": {
+                "enum": [
+                  "created",
+                  "maybe_created"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "chatwoot": {
+              "provider": "chatwoot"
+            }
+          },
+          "description": "Finds contacts by name, e-mail, phone or identifier.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "chatwoot/find-contacts@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "page": {
+                "description": "From 1; 15 a page.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "query": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "query"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "contacts": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "customAttributes": {},
+                    "email": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "id": {
+                      "type": "integer"
+                    },
+                    "identifier": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "phone": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "email",
+                    "phone",
+                    "identifier",
+                    "customAttributes",
+                    "createdAt"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "more": {
+                "type": "boolean"
+              },
+              "total": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "contacts",
+              "total",
+              "more"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "chatwoot": {
+              "provider": "chatwoot"
+            }
+          },
+          "description": "Lists conversations, 25 a page, the ones with the newest activity first.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "chatwoot/list-conversations@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "assignee": {
+                "description": "Default all.",
+                "enum": [
+                  "me",
+                  "unassigned",
+                  "assigned",
+                  "all"
+                ],
+                "type": "string"
+              },
+              "inboxId": {
+                "type": "integer"
+              },
+              "labels": {
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "page": {
+                "description": "From 1.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "query": {
+                "description": "Words of its messages.",
+                "type": "string"
+              },
+              "status": {
+                "description": "Default open.",
+                "enum": [
+                  "open",
+                  "resolved",
+                  "pending",
+                  "snoozed",
+                  "all"
+                ],
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "conversations": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "assigneeId": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "contactId": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "contactName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "id": {
+                      "description": "The number shown in Chatwoot.",
+                      "type": "integer"
+                    },
+                    "inboxId": {
+                      "type": "integer"
+                    },
+                    "labels": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "status": {
+                      "description": "open, pending, snoozed or resolved.",
+                      "type": "string"
+                    },
+                    "unread": {
+                      "type": "integer"
+                    },
+                    "updatedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "status",
+                    "inboxId",
+                    "contactId",
+                    "contactName",
+                    "assigneeId",
+                    "labels",
+                    "unread",
+                    "updatedAt"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "total": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "conversations",
+              "total"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "chatwoot": {
+              "provider": "chatwoot"
+            }
+          },
+          "description": "Reads the last 20 messages of a conversation, or those before one, oldest first.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "chatwoot/list-messages@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "before": {
+                "description": "A message's id.",
+                "type": "integer"
+              },
+              "conversationId": {
+                "description": "The conversation's number.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "conversationId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "messages": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "at": {
+                      "type": "string"
+                    },
+                    "files": {
+                      "items": {
+                        "description": "An address.",
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "id": {
+                      "type": "integer"
+                    },
+                    "kind": {
+                      "description": "incoming is the customer's.",
+                      "enum": [
+                        "incoming",
+                        "outgoing",
+                        "activity",
+                        "template"
+                      ],
+                      "type": "string"
+                    },
+                    "private": {
+                      "type": "boolean"
+                    },
+                    "senderName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "kind",
+                    "text",
+                    "private",
+                    "senderName",
+                    "files",
+                    "at"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "messages"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "chatwoot": {
+              "provider": "chatwoot"
+            }
+          },
+          "description": "Answers in a conversation, or leaves a note for the team. Chatwoot takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+          "effects": [
+            "chatwoot.send"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "chatwoot/send-message@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "conversationId": {
+                "description": "The conversation's number.",
+                "type": "integer"
+              },
+              "kind": {
+                "description": "incoming writes it as the customer, only in an API inbox.",
+                "enum": [
+                  "outgoing",
+                  "incoming"
+                ],
+                "type": "string"
+              },
+              "private": {
+                "description": "True: a note only the team sees.",
+                "type": "boolean"
+              },
+              "text": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "conversationId",
+              "text"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "messageId": {
+                "type": "integer"
+              },
+              "status": {
+                "enum": [
+                  "sent",
+                  "maybe_sent"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "chatwoot": {
+              "provider": "chatwoot"
+            }
+          },
+          "description": "Sets a conversation's labels; the ones it had and are not in the list go.",
+          "effects": [
+            "chatwoot.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "chatwoot/set-labels@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "conversationId": {
+                "description": "The conversation's number.",
+                "type": "integer"
+              },
+              "labels": {
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "conversationId",
+              "labels"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "labels": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "labels"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "chatwoot": {
+              "provider": "chatwoot"
+            }
+          },
+          "description": "Opens, resolves, snoozes or sets aside a conversation.",
+          "effects": [
+            "chatwoot.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "chatwoot/set-status@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "conversationId": {
+                "description": "The conversation's number.",
+                "type": "integer"
+              },
+              "snoozedUntil": {
+                "description": "An ISO time; without it, until the customer writes.",
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "open",
+                  "resolved",
+                  "pending",
+                  "snoozed"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "conversationId",
+              "status"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "chatwoot": {
+              "provider": "chatwoot"
+            }
+          },
+          "description": "Changes the fields given of a contact.",
+          "effects": [
+            "chatwoot.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "chatwoot/update-contact@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "contactId": {
+                "type": "integer"
+              },
+              "customAttributes": {
+                "type": "object"
+              },
+              "email": {
+                "type": "string"
+              },
+              "identifier": {
+                "description": "Your own id for the person.",
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "phone": {
+                "description": "With + and the country's code: +5511999999999.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "contactId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "contact": {
+                "additionalProperties": false,
+                "properties": {
+                  "createdAt": {
+                    "type": "string"
+                  },
+                  "customAttributes": {},
+                  "email": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "id": {
+                    "type": "integer"
+                  },
+                  "identifier": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "phone": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "email",
+                  "phone",
+                  "identifier",
+                  "customAttributes",
+                  "createdAt"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "contact"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "chatwoot": {
+              "provider": "chatwoot"
+            }
+          },
+          "description": "Checks a Chatwoot webhook's signature and answers its event.",
+          "effects": [],
+          "errors": [
+            "invalid_signature",
+            "invalid_input"
+          ],
+          "id": "chatwoot/verify-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "body": {
+                "description": "The request's raw body, byte for byte: ${request.rawBody}.",
+                "type": "string"
+              },
+              "signature": {
+                "description": "The X-Chatwoot-Signature header.",
+                "type": "string"
+              },
+              "timestamp": {
+                "description": "The X-Chatwoot-Timestamp header.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "signature",
+              "timestamp",
+              "body"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "conversationId": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "data": {
+                "description": "The whole event."
+              },
+              "event": {
+                "description": "message_created, conversation_status_changed, ...",
+                "type": "string"
+              },
+              "kind": {
+                "description": "Of a message: incoming is the customer's.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "messageId": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "private": {
+                "type": "boolean"
+              },
+              "senderName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "text": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "event",
+              "conversationId",
+              "messageId",
+              "kind",
+              "private",
+              "text",
+              "senderName",
+              "data"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/support/chatwoot",
+      "version": "0.1.0"
+    },
+    {
+      "category": "support",
+      "connections": {
         "crisp": {
           "fields": {
             "apiBase": "Optional. Another base URL (the fake in tests); default https://api.crisp.chat.",
@@ -127921,6 +133140,107 @@
     {
       "blocks": [],
       "connectors": [
+        "fal",
+        "blotato"
+      ],
+      "description": "Makes a video with AI and posts it to your networks: a prompt goes to a model on fal (Veo, Seedance, Kling, any other), and when the video is ready it is published on each TikTok, Instagram, YouTube or other account you named, through Blotato.",
+      "files": [
+        "migrations/ai_video.sql",
+        "queries/ai-video/add.sql",
+        "queries/ai-video/fail.sql",
+        "queries/ai-video/finish.sql",
+        "queries/ai-video/give-up.sql",
+        "queries/ai-video/one.sql",
+        "queries/ai-video/posted.sql",
+        "queries/ai-video/posts.sql",
+        "workflows/v1/ai-video/ask/ask.json",
+        "workflows/v1/ai-video/fan-out/fan-out.json",
+        "workflows/v1/ai-video/publish/publish.json",
+        "workflows/v1/ai-video/ready/ready.json",
+        "workflows/v1/ai-video/start/start.json",
+        "workflows/v1/ai-video/status/status.json"
+      ],
+      "keywords": [
+        "video",
+        "ai",
+        "ia",
+        "fal",
+        "veo",
+        "seedance",
+        "kling",
+        "blotato",
+        "tiktok",
+        "instagram",
+        "youtube",
+        "reels",
+        "shorts",
+        "social",
+        "publish"
+      ],
+      "name": "ai-video",
+      "path": "recipes/ai-video",
+      "setup": [
+        "blokctl connection add fal --name fal --field apiKey=<key>",
+        "blokctl connection add blotato --name blotato --field apiKey=<key>",
+        "Set BLOK_PUBLIC_APP_URL to the app's public https address (fal posts the result to it) and BLOK_PUBLIC_VIDEO_MODEL to a text-to-video model of fal.ai/models",
+        "The ids of your accounts come from Blotato: Settings, or a step with blotato/list-accounts@1",
+        "It works from queues: run blokctl serve --workers (or blokctl dev --workers)"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "blocks": [],
+      "connectors": [
+        "openai",
+        "wordpress",
+        "resend"
+      ],
+      "description": "Articles for your WordPress blog, written with AI and published by a person: you give a subject, a job writes the article and draws its cover, leaves it in WordPress as a draft and e-mails you the link to read, change and publish it.",
+      "files": [
+        "migrations/article_writer.sql",
+        "queries/article-writer/ask.sql",
+        "queries/article-writer/cover.sql",
+        "queries/article-writer/done.sql",
+        "queries/article-writer/failed.sql",
+        "queries/article-writer/keep-cover.sql",
+        "queries/article-writer/one.sql",
+        "templates/article-writer-ready.html",
+        "templates/article-writer.txt",
+        "workflows/v1/article-writer/ask/ask.json",
+        "workflows/v1/article-writer/status/status.json",
+        "workflows/v1/article-writer/tell/tell.json",
+        "workflows/v1/article-writer/write/write.json"
+      ],
+      "keywords": [
+        "blog",
+        "wordpress",
+        "seo",
+        "article",
+        "artigo",
+        "content",
+        "conteudo",
+        "writer",
+        "ai",
+        "ia",
+        "openai",
+        "image",
+        "draft"
+      ],
+      "name": "article-writer",
+      "path": "recipes/article-writer",
+      "setup": [
+        "blokctl connection add wordpress --name wordpress --field siteUrl=https://<your site> --field user=<user> --field appPassword=<application password>",
+        "blokctl connection add openai --name openai --field apiKey=<sk-...>",
+        "blokctl connection add resend --name resend --field apiKey=<re_...>",
+        "Set BLOK_PUBLIC_AI_MODEL, BLOK_PUBLIC_WORDPRESS_URL (the site's address, for the link in the e-mail), BLOK_PUBLIC_MAIL_FROM (a sender of a domain verified in Resend) and BLOK_PUBLIC_MAIL_TO",
+        "Say how your blog writes in templates/article-writer.txt",
+        "It writes from a queue: run blokctl serve --workers (or blokctl dev --workers)"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "blocks": [],
+      "connectors": [
         "google-calendar",
         "resend"
       ],
@@ -128160,6 +133480,49 @@
     {
       "blocks": [],
       "connectors": [
+        "gmail",
+        "openai"
+      ],
+      "description": "Sorts your Gmail with AI: every five minutes each new message in the inbox is read, gets a label (to reply, to read, bills, newsletters) and, when somebody expects an answer, a draft of it in the same thread. Nothing is sent: a person checks the draft and sends it.",
+      "files": [
+        "migrations/gmail_triage.sql",
+        "queries/gmail-triage/cursor.sql",
+        "queries/gmail-triage/save.sql",
+        "templates/gmail-triage-message.txt",
+        "templates/gmail-triage.txt",
+        "workflows/v1/gmail-triage/poll/poll.json",
+        "workflows/v1/gmail-triage/sort/sort.json"
+      ],
+      "keywords": [
+        "gmail",
+        "email",
+        "e-mail",
+        "inbox",
+        "triage",
+        "label",
+        "classify",
+        "draft",
+        "reply",
+        "ai",
+        "ia",
+        "openai",
+        "assistant",
+        "cron"
+      ],
+      "name": "gmail-triage",
+      "path": "recipes/gmail-triage",
+      "setup": [
+        "blokctl connection add google --name gmail --field accessToken=<OAuth token with gmail.modify and gmail.compose>",
+        "blokctl connection add openai --name openai --field apiKey=<sk-...>",
+        "Set BLOK_PUBLIC_AI_MODEL to the model that reads the messages",
+        "Say who you are and how you write in templates/gmail-triage.txt; the labels are the enum in workflows/v1/gmail-triage/sort",
+        "It runs on a schedule: run blokctl serve --workers (or blokctl dev --workers)"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "blocks": [],
+      "connectors": [
         "instagram"
       ],
       "description": "Someone comments the keyword on an Instagram post and gets the link in a direct message, plus an answer under the comment. Takes Meta's webhook (the confirmation and the signed events), answers it at once and works from a queue, one message per comment.",
@@ -128330,6 +133693,57 @@
         "blokctl serve binds auth/issue-session@1's jwt connection to BLOK_JWT_SECRET; under blokctl dev set BLOK_JWT_SECRET and blokctl connection add jwt --name jwt --field secret=<the same value> (without it dev answers dev: tokens)"
       ],
       "version": "1.1.0"
+    },
+    {
+      "blocks": [],
+      "connectors": [
+        "openai",
+        "resend"
+      ],
+      "description": "A daily e-mail with the news that matters to you, written by AI: it reads the RSS feeds you follow every hour, keeps each item once, and every morning the model picks and sums up what is new, with links. Feeds are added and taken off by routes.",
+      "files": [
+        "migrations/news_digest.sql",
+        "queries/news-digest/feeds.sql",
+        "queries/news-digest/follow.sql",
+        "queries/news-digest/keep.sql",
+        "queries/news-digest/sent.sql",
+        "queries/news-digest/unfollow.sql",
+        "queries/news-digest/waiting.sql",
+        "templates/news-digest.txt",
+        "workflows/v1/news-digest/collect/collect.json",
+        "workflows/v1/news-digest/feeds/feeds.json",
+        "workflows/v1/news-digest/follow/follow.json",
+        "workflows/v1/news-digest/read/read.json",
+        "workflows/v1/news-digest/send/send.json",
+        "workflows/v1/news-digest/unfollow/unfollow.json"
+      ],
+      "keywords": [
+        "news",
+        "rss",
+        "feed",
+        "digest",
+        "newsletter",
+        "email",
+        "summary",
+        "resumo",
+        "noticias",
+        "ai",
+        "ia",
+        "openai",
+        "cron",
+        "daily"
+      ],
+      "name": "news-digest",
+      "path": "recipes/news-digest",
+      "setup": [
+        "blokctl node add rss/read@1 (a single node of the catalog, which a recipe does not add)",
+        "blokctl connection add openai --name openai --field apiKey=<sk-...>",
+        "blokctl connection add resend --name resend --field apiKey=<re_...>",
+        "Set BLOK_PUBLIC_AI_MODEL, BLOK_PUBLIC_DIGEST_FROM (a sender of a domain verified in Resend) and BLOK_PUBLIC_DIGEST_TO",
+        "Say what interests you in templates/news-digest.txt; the time of the e-mail is the cron of workflows/v1/news-digest/send (UTC)",
+        "It runs on a schedule: run blokctl serve --workers (or blokctl dev --workers), then add a feed: POST /digest/feeds {\"url\": \"https://...\"}"
+      ],
+      "version": "1.0.0"
     },
     {
       "blocks": [],
@@ -128526,6 +133940,51 @@
     {
       "blocks": [],
       "connectors": [
+        "openai",
+        "google-sheets"
+      ],
+      "description": "Reads photos of receipts and invoices with AI: a signed-in user sends a picture, the model reads who, when, how much and what for, the amount is kept in cents, and a line goes to a Google Sheet. The same picture twice counts once.",
+      "files": [
+        "migrations/receipt_reader.sql",
+        "queries/receipt-reader/keep.sql",
+        "queries/receipt-reader/mine.sql",
+        "queries/receipt-reader/row.sql",
+        "queries/receipt-reader/seen.sql",
+        "templates/receipt-reader.txt",
+        "workflows/v1/receipt-reader/list/list.json",
+        "workflows/v1/receipt-reader/read/read.json",
+        "workflows/v1/receipt-reader/to-sheet/to-sheet.json"
+      ],
+      "keywords": [
+        "receipt",
+        "invoice",
+        "recibo",
+        "nota",
+        "expense",
+        "despesa",
+        "ocr",
+        "vision",
+        "ai",
+        "ia",
+        "openai",
+        "google sheets",
+        "planilha",
+        "finance"
+      ],
+      "name": "receipt-reader",
+      "path": "recipes/receipt-reader",
+      "setup": [
+        "blokctl connection add openai --name openai --field apiKey=<sk-...>",
+        "blokctl connection add google --name sheets --field accessToken=<OAuth token with the spreadsheets scope>",
+        "Set BLOK_PUBLIC_AI_MODEL to a model that sees images, BLOK_PUBLIC_RECEIPTS_SHEET to the spreadsheet's id and BLOK_PUBLIC_RECEIPTS_RANGE to its tab and columns (Receipts!A:G)",
+        "The columns are: date, merchant, tax id, category, total, currency, who sent it",
+        "Lines go to the sheet from a queue: run blokctl serve --workers (or blokctl dev --workers)"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "blocks": [],
+      "connectors": [
         "asaas"
       ],
       "description": "Monthly Pix or boleto subscriptions on Asaas: an hourly sweep claims the due ones and queues one charge job each, the job creates the Asaas charge once however often it is retried, and Asaas's webhook keeps each charge's status.",
@@ -128691,6 +134150,51 @@
     {
       "blocks": [],
       "connectors": [
+        "telegram",
+        "openai"
+      ],
+      "description": "An AI assistant on Telegram: people write or send a voice message, it is transcribed, and the model answers with the conversation in mind, from what you wrote about your business. Each message is a durable job, answered once.",
+      "files": [
+        "migrations/telegram_assistant.sql",
+        "queries/telegram-assistant/forget.sql",
+        "queries/telegram-assistant/memory.sql",
+        "queries/telegram-assistant/remember.sql",
+        "templates/telegram-assistant.txt",
+        "workflows/v1/telegram-assistant/answer/answer.json",
+        "workflows/v1/telegram-assistant/receive/receive.json",
+        "workflows/v1/telegram-assistant/turn/turn.json"
+      ],
+      "keywords": [
+        "ai",
+        "assistant",
+        "assistente",
+        "chatbot",
+        "bot",
+        "atendimento",
+        "agent",
+        "voice",
+        "audio",
+        "transcribe",
+        "memory",
+        "openai",
+        "customer support",
+        "ia",
+        "telegram"
+      ],
+      "name": "telegram-assistant",
+      "path": "recipes/telegram-assistant",
+      "setup": [
+        "Make a bot with @BotFather, then: blokctl connection add telegram --name telegram --field token=<the bot's token> --field webhookSecret=<a long random text>",
+        "blokctl connection add openai --name openai --field apiKey=<sk-...>",
+        "Set BLOK_PUBLIC_ASSISTANT_MODEL to the model that answers and BLOK_PUBLIC_ASSISTANT_HELLO to what the bot says on /start",
+        "Say who the assistant is and what it knows in templates/telegram-assistant.txt",
+        "It answers from a queue: run blokctl serve --workers (or blokctl dev --workers), then point the bot at the app once, with the curl in the README"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "blocks": [],
+      "connectors": [
         "typeform",
         "slack"
       ],
@@ -128749,6 +134253,54 @@
       "name": "webhook-to-slack",
       "path": "recipes/webhook-to-slack",
       "setup": [],
+      "version": "1.0.0"
+    },
+    {
+      "blocks": [],
+      "connectors": [
+        "whatsapp-cloud",
+        "openai"
+      ],
+      "description": "An AI assistant on WhatsApp: people write or send a voice message, it is transcribed, and the model answers with the conversation in mind, from what you wrote about your business. Each message is a durable job, answered once.",
+      "files": [
+        "migrations/whatsapp_assistant.sql",
+        "queries/whatsapp-assistant/forget.sql",
+        "queries/whatsapp-assistant/memory.sql",
+        "queries/whatsapp-assistant/remember.sql",
+        "templates/whatsapp-assistant.txt",
+        "workflows/v1/whatsapp-assistant/answer/answer.json",
+        "workflows/v1/whatsapp-assistant/confirm/confirm.json",
+        "workflows/v1/whatsapp-assistant/receive/receive.json",
+        "workflows/v1/whatsapp-assistant/turn/turn.json"
+      ],
+      "keywords": [
+        "ai",
+        "assistant",
+        "assistente",
+        "chatbot",
+        "bot",
+        "atendimento",
+        "agent",
+        "voice",
+        "audio",
+        "transcribe",
+        "memory",
+        "openai",
+        "customer support",
+        "ia",
+        "whatsapp",
+        "meta"
+      ],
+      "name": "whatsapp-assistant",
+      "path": "recipes/whatsapp-assistant",
+      "setup": [
+        "blokctl connection add whatsapp-cloud --name whatsapp --field accessToken=<system user token> --field phoneNumberId=<id> --field appSecret=<the Meta app's secret> --field verifyToken=<words you choose>",
+        "blokctl connection add openai --name openai --field apiKey=<sk-...>",
+        "Set BLOK_PUBLIC_ASSISTANT_MODEL to the model that answers",
+        "Say who the assistant is and what it knows in templates/whatsapp-assistant.txt",
+        "In the Meta app, WhatsApp > Configuration: the callback URL is https://<your app>/webhooks/whatsapp, with the same verify token; subscribe to the field messages",
+        "It answers from a queue: run blokctl serve --workers (or blokctl dev --workers)"
+      ],
       "version": "1.0.0"
     }
   ]

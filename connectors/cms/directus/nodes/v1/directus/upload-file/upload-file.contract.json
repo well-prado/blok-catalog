@@ -1,0 +1,88 @@
+{
+  "id": "directus/upload-file@1",
+  "description": "Uploads a file to the project's library. Directus takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "filename": {
+        "type": "string",
+        "minLength": 1
+      },
+      "contentBase64": {
+        "type": "string",
+        "minLength": 1
+      },
+      "contentType": {
+        "type": "string",
+        "minLength": 1,
+        "description": "e.g. image/png"
+      },
+      "title": {
+        "type": "string"
+      },
+      "folder": {
+        "type": "string",
+        "description": "A folder's id."
+      }
+    },
+    "required": [
+      "filename",
+      "contentBase64",
+      "contentType"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "maybe_created"
+        ]
+      },
+      "fileId": {
+        "type": "string",
+        "description": "Put it in an item's file field; it opens at <url>/assets/<fileId>."
+      },
+      "size": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "directus.write"
+  ],
+  "connections": {
+    "directus": {
+      "provider": "directus"
+    }
+  },
+  "uses": {
+    "modules": [
+      "directus/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "name": "chatwoot",
+  "version": "0.1.0",
+  "category": "support",
+  "description": "Customer support in Chatwoot, cloud or your own: contacts, conversations, messages, labels, who takes care of them, and its webhook.",
+  "keywords": [
+    "chatwoot",
+    "support",
+    "helpdesk",
+    "chat",
+    "inbox",
+    "customer-service",
+    "self-hosted"
+  ],
+  "nodes": [
+    "chatwoot/assign-conversation@1",
+    "chatwoot/create-contact@1",
+    "chatwoot/create-conversation@1",
+    "chatwoot/find-contacts@1",
+    "chatwoot/list-conversations@1",
+    "chatwoot/list-messages@1",
+    "chatwoot/send-message@1",
+    "chatwoot/set-labels@1",
+    "chatwoot/set-status@1",
+    "chatwoot/update-contact@1",
+    "chatwoot/verify-webhook@1"
+  ],
+  "connections": {
+    "chatwoot": {
+      "provider": "chatwoot",
+      "fields": {
+        "url": "https://app.chatwoot.com, or your own server's address.",
+        "accessToken": "An access token (secret): Profile Settings, of an agent or a bot.",
+        "accountId": "The number after /accounts/ in Chatwoot's address.",
+        "webhookSecret": "The webhook's secret, for verify-webhook."
+      }
+    }
+  },
+  "dependencies": {}
+}

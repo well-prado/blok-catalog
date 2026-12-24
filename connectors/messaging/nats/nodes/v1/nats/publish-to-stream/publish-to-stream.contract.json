@@ -1,0 +1,94 @@
+{
+  "id": "nats/publish-to-stream@1",
+  "description": "Stores one message in the JetStream stream that takes the subject, and waits until the server has it. The message id is the step's own, so a step that starts again within the stream's duplicate window (2 minutes by default) stores nothing twice. not_found: no stream takes the subject.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "subject": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1000,
+        "description": "Its name, with no * or >."
+      },
+      "message": {
+        "description": "Text as it is; anything else as JSON."
+      },
+      "contentBase64": {
+        "type": "string",
+        "maxLength": 7000000,
+        "pattern": "^[A-Za-z0-9+/]*={0,2}$",
+        "description": "Bytes instead of message."
+      },
+      "headers": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "description": "Headers of the message."
+      },
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500,
+        "description": "The message id the server drops a repeat by. Default the step's own."
+      },
+      "stream": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "description": "Refuse with conflict when another stream takes the subject."
+      }
+    },
+    "required": [
+      "subject"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "stream": {
+        "type": "string"
+      },
+      "sequence": {
+        "type": "integer",
+        "description": "The message's place in the stream."
+      },
+      "duplicate": {
+        "type": "boolean",
+        "description": "The stream already had this id."
+      }
+    },
+    "required": [
+      "stream",
+      "sequence",
+      "duplicate"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "quota_exceeded",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "nats.publish"
+  ],
+  "connections": {
+    "nats": {
+      "provider": "nats"
+    }
+  },
+  "uses": {
+    "modules": [
+      "nats/lib@1"
+    ]
+  }
+}

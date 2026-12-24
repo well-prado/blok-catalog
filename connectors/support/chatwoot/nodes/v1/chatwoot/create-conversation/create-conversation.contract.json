@@ -1,0 +1,88 @@
+{
+  "id": "chatwoot/create-conversation@1",
+  "description": "Opens a conversation with a contact in an inbox. Chatwoot takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "contactId": {
+        "type": "integer"
+      },
+      "inboxId": {
+        "type": "integer"
+      },
+      "message": {
+        "type": "string",
+        "description": "Sent to them at once."
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "open",
+          "pending",
+          "resolved"
+        ]
+      },
+      "assigneeId": {
+        "type": "integer"
+      },
+      "customAttributes": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "contactId",
+      "inboxId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "maybe_created"
+        ]
+      },
+      "conversationId": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "chatwoot.write",
+    "chatwoot.send"
+  ],
+  "connections": {
+    "chatwoot": {
+      "provider": "chatwoot"
+    }
+  },
+  "uses": {
+    "modules": [
+      "chatwoot/lib@1"
+    ]
+  }
+}
