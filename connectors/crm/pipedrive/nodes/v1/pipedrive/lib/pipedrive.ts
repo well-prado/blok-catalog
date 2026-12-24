@@ -1,5 +1,5 @@
-// The Pipedrive API v1 for the pipedrive nodes: the connection, the base URL and Pipedrive's error shape.
-// The API token travels only in the api_token query parameter, never in an error message.
+// The Pipedrive API v2 for the pipedrive nodes: the connection, the base URL and Pipedrive's error shape.
+// The API token travels only in the x-api-token header, never in an error message.
 import { type Answer, fail, refuse, send } from "./http.ts";
 
 export { fail };
@@ -38,10 +38,9 @@ export async function call(
   const conn = connection(ctx);
   const url = new URL(base(conn) + path);
   for (const [k, v] of Object.entries(opts.query ?? {})) if (v !== undefined) url.searchParams.set(k, String(v));
-  url.searchParams.set("api_token", conn.apiToken);
   const a = await send(url.toString(), {
     method,
-    headers: { accept: "application/json", ...(opts.body === undefined ? {} : { "content-type": "application/json" }) },
+    headers: { "x-api-token": conn.apiToken, accept: "application/json", ...(opts.body === undefined ? {} : { "content-type": "application/json" }) },
     body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
   });
   if (a.status >= 200 && a.status < 300 && a.body?.success !== false) return a.body?.data ?? null;
@@ -50,3 +49,10 @@ export async function call(
 
 // Drops undefined values, so Pipedrive never sees a key the step did not give.
 export const defined = (o: Record<string, unknown>) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));
+
+// API v2 takes custom fields (40-character keys) in custom_fields; anything else in `fields` is a field of Pipedrive's own.
+export function ownAndCustom(fields: Record<string, unknown> = {}) {
+  const custom = Object.entries(fields).filter(([k]) => /^[0-9a-f]{40}$/.test(k));
+  const own = Object.entries(fields).filter(([k]) => !/^[0-9a-f]{40}$/.test(k));
+  return { ...Object.fromEntries(own), custom_fields: custom.length ? Object.fromEntries(custom) : undefined };
+}

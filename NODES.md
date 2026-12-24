@@ -3148,7 +3148,7 @@ Writes the same values on records by id. Repeating it writes them again.
 
 ## pipedrive/create-deal@1
 
-Creates a Pipedrive deal (POST /api/v1/deals), optionally linked to a person and an organization and placed in a pipeline stage. The API token comes from the pipedrive connection (field apiToken; companyDomain or apiBase optional). Pipedrive takes no idempotency key: a step that has started before (a crash or timeout after it began) creates nothing and answers status maybe_created.
+Creates a Pipedrive deal (POST /api/v2/deals), optionally linked to a person and an organization and placed in a pipeline stage. The API token comes from the pipedrive connection (field apiToken; companyDomain or apiBase optional). Pipedrive takes no idempotency key: a step that has started before (a crash or timeout after it began) creates nothing and answers status maybe_created.
 
 - Input: `currency` string, `expectedCloseDate` string, `fields` object, `orgId` integer, `ownerId` integer, `personId` integer, `pipelineId` integer, `stageId` integer, `status` string, `title` string (required), `value` number
 - Output: `addTime` ["string","null"], `dealId` integer, `pipelineId` ["integer","null"], `stageId` ["integer","null"], `status` string (required), `title` string (required)
@@ -3156,11 +3156,11 @@ Creates a Pipedrive deal (POST /api/v1/deals), optionally linked to a person and
 - Effects: `pipedrive.write`
 - Connections: `pipedrive`
 - Add: `blokctl node add pipedrive/create-deal@1`
-- Version: 0.1.3 (connector pipedrive)
+- Version: 0.2.0 (connector pipedrive)
 
 ## pipedrive/upsert-person@1
 
-Finds a Pipedrive person by exact e-mail (GET /api/v1/persons/search) and updates them, or creates one (POST /api/v1/persons). The API token comes from the pipedrive connection (field apiToken; companyDomain or apiBase optional). Searching first makes a retried step find the person its first start created instead of creating another (Pipedrive's search index can lag a few seconds behind a create).
+Finds a Pipedrive person by exact e-mail (GET /api/v2/persons/search) and updates them, or creates one (POST /api/v2/persons). The API token comes from the pipedrive connection (field apiToken; companyDomain or apiBase optional). Searching first makes a retried step find the person its first start created instead of creating another (Pipedrive's search index can lag a few seconds behind a create).
 
 - Input: `email` string (required), `fields` object, `name` string, `orgId` integer, `ownerId` integer, `phone` string
 - Output: `name` ["string","null"] (required), `personId` integer (required), `status` string (required)
@@ -3168,7 +3168,7 @@ Finds a Pipedrive person by exact e-mail (GET /api/v1/persons/search) and update
 - Effects: `pipedrive.write`
 - Connections: `pipedrive`
 - Add: `blokctl node add pipedrive/upsert-person@1`
-- Version: 0.1.3 (connector pipedrive)
+- Version: 0.2.0 (connector pipedrive)
 
 ## rdstation/conversion@1
 

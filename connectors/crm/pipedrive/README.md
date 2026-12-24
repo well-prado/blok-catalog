@@ -1,13 +1,14 @@
 # pipedrive
 
-Upserts people by e-mail and creates deals in Pipedrive CRM through the API v1.
+Upserts people by e-mail and creates deals in Pipedrive CRM through the API v2.
 
 | Node | What it does | Effects |
 |---|---|---|
-| `pipedrive/upsert-person@1` | `GET /api/v1/persons/search` (`fields=email`, `exact_match=true`), then `PUT /api/v1/persons/{id}` or `POST /api/v1/persons`: `{email, name?, phone?, orgId?, ownerId?, fields?}` → `{status: "created" \| "updated" \| "existing", personId, name}` | `pipedrive.write` |
-| `pipedrive/create-deal@1` | `POST /api/v1/deals`: `{title, value?, currency?, personId?, orgId?, pipelineId?, stageId?, ownerId?, status?, expectedCloseDate?, fields?}` → `{status: "created" \| "maybe_created", title, dealId?, pipelineId?, stageId?, addTime?}` | `pipedrive.write` |
+| `pipedrive/upsert-person@1` | `GET /api/v2/persons/search` (`fields=email`, `exact_match=true`), then `PATCH /api/v2/persons/{id}` or `POST /api/v2/persons`: `{email, name?, phone?, orgId?, ownerId?, fields?}` → `{status: "created" \| "updated" \| "existing", personId, name}` | `pipedrive.write` |
+| `pipedrive/create-deal@1` | `POST /api/v2/deals`: `{title, value?, currency?, personId?, orgId?, pipelineId?, stageId?, ownerId?, status?, expectedCloseDate?, fields?}` → `{status: "created" \| "maybe_created", title, dealId?, pipelineId?, stageId?, addTime?}` | `pipedrive.write` |
 
-`fields` holds custom fields by their API key (the 40-character hash Pipedrive shows in the field's settings).
+`fields` holds custom fields by their API key (the 40-character hash Pipedrive shows in the field's settings);
+a key of any other shape goes as one of the record's own fields (`job_title`, `visible_to`).
 
 Errors, the catalog's common codes: `invalid_input` (an input the node refuses before sending, or a Pipedrive 400:
 an unknown owner or person), `unauthorized` (401: a wrong or revoked token), `forbidden` (403), `quota_exceeded`
@@ -19,8 +20,8 @@ an unknown owner or person), `unauthorized` (401: a wrong or revoked token), `fo
 
 `pipedrive`, provider `pipedrive`:
 
-- `apiToken`: a personal API token (Settings > Personal preferences > API). It travels only in the `api_token`
-  query parameter and never appears in an error (the URL never goes into a message).
+- `apiToken`: a personal API token (Settings > Personal preferences > API). It travels only in the
+  `x-api-token` header and never appears in an error.
 - `companyDomain` (optional): `acme` for `https://acme.pipedrive.com`.
 - `apiBase` (optional): overrides the base; default `https://api.pipedrive.com`. The tests point it at the fake.
 
@@ -89,6 +90,11 @@ One step per node, as the `examples/` workflows use them:
 ```
 
 ## Changelog
+
+### 0.2.0 - 2026-12-24
+
+- The nodes call Pipedrive's API v2: v1's persons and deals have been out of support since August 1, 2026 (CAT-74).
+  Inputs and outputs are the same, but `addTime` is now ISO 8601.
 
 ### 0.1.0 - 2026-12-20
 
