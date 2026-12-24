@@ -1,0 +1,29 @@
+{
+  "name": "invoice-ninja",
+  "version": "0.1.0",
+  "category": "finance",
+  "description": "Create clients and invoices in Invoice Ninja, e-mail them and see which ones are paid.",
+  "keywords": [
+    "invoice-ninja",
+    "invoices",
+    "billing",
+    "clients",
+    "freelance",
+    "self-hosted"
+  ],
+  "nodes": [
+    "invoice-ninja/create-client@1",
+    "invoice-ninja/create-invoice@1",
+    "invoice-ninja/list-invoices@1"
+  ],
+  "connections": {
+    "invoiceninja": {
+      "provider": "invoice-ninja",
+      "fields": {
+        "token": "An API token (secret): Settings, Account Management, API Tokens.",
+        "apiBase": "Optional. Default https://invoicing.co; your own server's address."
+      }
+    }
+  },
+  "dependencies": {}
+}

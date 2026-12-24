@@ -1,0 +1,115 @@
+{
+  "id": "wise/create-quote@1",
+  "description": "Locks a rate for 30 minutes and says the fee.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "profileId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "source": {
+        "type": "string",
+        "minLength": 1,
+        "description": "GBP."
+      },
+      "target": {
+        "type": "string",
+        "minLength": 1,
+        "description": "USD."
+      },
+      "sourceAmount": {
+        "type": "number",
+        "minimum": 0,
+        "description": "Give this or targetAmount."
+      },
+      "targetAmount": {
+        "type": "number",
+        "minimum": 0,
+        "description": "What the recipient gets."
+      },
+      "recipientId": {
+        "type": "integer",
+        "description": "The recipient account's id."
+      }
+    },
+    "required": [
+      "profileId",
+      "source",
+      "target"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "rate": {
+        "type": "number"
+      },
+      "sourceAmount": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "targetAmount": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "fee": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "description": "Of the first way to pay that is open, in the source currency."
+      },
+      "expiresAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "id",
+      "rate",
+      "sourceAmount",
+      "targetAmount",
+      "fee",
+      "expiresAt"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "wise.quote"
+  ],
+  "connections": {
+    "wise": {
+      "provider": "wise"
+    }
+  },
+  "uses": {
+    "modules": [
+      "wise/lib@1"
+    ]
+  }
+}

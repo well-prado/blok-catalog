@@ -1,0 +1,68 @@
+{
+  "id": "keap/apply-tag@1",
+  "description": "Puts a tag on contacts, or takes it off; a tag starts the automations that wait for it.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "tagId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "contactIds": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1
+      },
+      "remove": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "tagId",
+      "contactIds"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "done": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "done"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "keap.write"
+  ],
+  "connections": {
+    "keap": {
+      "provider": "keap"
+    }
+  },
+  "uses": {
+    "modules": [
+      "keap/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "id": "beeminder/add-datapoint@1",
+  "description": "Adds a datapoint to a goal. A retry of the step adds it once.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "goal": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The goal's slug."
+      },
+      "value": {
+        "type": "number"
+      },
+      "comment": {
+        "type": "string"
+      },
+      "at": {
+        "type": "integer",
+        "description": "Unix seconds; default now."
+      },
+      "requestId": {
+        "type": "string",
+        "description": "Two datapoints with one id are one; default the step's key."
+      }
+    },
+    "required": [
+      "goal",
+      "value"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "value": {
+        "type": "number"
+      },
+      "day": {
+        "type": "string",
+        "description": "YYYYMMDD."
+      }
+    },
+    "required": [
+      "id",
+      "value",
+      "day"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "beeminder.write"
+  ],
+  "connections": {
+    "beeminder": {
+      "provider": "beeminder"
+    }
+  },
+  "uses": {
+    "modules": [
+      "beeminder/lib@1"
+    ]
+  }
+}

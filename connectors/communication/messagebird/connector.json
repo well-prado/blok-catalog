@@ -1,0 +1,27 @@
+{
+  "name": "messagebird",
+  "version": "0.1.0",
+  "category": "communication",
+  "description": "Send SMS with MessageBird (now Bird) and see whether they arrived.",
+  "keywords": [
+    "messagebird",
+    "bird",
+    "sms",
+    "text-message",
+    "notification"
+  ],
+  "nodes": [
+    "messagebird/get-message@1",
+    "messagebird/send-sms@1"
+  ],
+  "connections": {
+    "messagebird": {
+      "provider": "messagebird",
+      "fields": {
+        "accessKey": "A live access key (secret).",
+        "apiBase": "Optional. Default https://rest.messagebird.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "WolframAlphaAsk",
+  "description": "Answers a question with a computed result, as text, for a signed-in caller. Ejected as workflows/v1/wolfram-alpha-ask/wolfram-alpha-ask.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/wolfram-alpha/ask",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "wolfram-alpha/ask@1",
+      "inputs": {
+        "question": "2+2",
+        "units": "metric"
+      },
+      "connect": {
+        "wolfram": "wolfram"
+      }
+    }
+  ]
+}

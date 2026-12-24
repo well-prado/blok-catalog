@@ -1,0 +1,287 @@
+{
+  "id": "qwen/chat@1",
+  "implements": "llm/chat@1",
+  "description": "Asks a Qwen model for the next message.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The model's id; no default."
+      },
+      "system": {
+        "type": "string",
+        "description": "The system prompt."
+      },
+      "messages": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "properties": {
+            "role": {
+              "type": "string",
+              "enum": [
+                "system",
+                "user",
+                "assistant",
+                "tool"
+              ]
+            },
+            "content": {
+              "description": "A string, or the API's list of content parts."
+            },
+            "toolCalls": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "input": {}
+                },
+                "required": [
+                  "id",
+                  "name"
+                ]
+              },
+              "description": "On an assistant message: the tool calls it made (a previous answer's toolCalls)."
+            },
+            "toolCallId": {
+              "type": "string",
+              "description": "On a tool message: the id of the call it answers."
+            },
+            "isError": {
+              "type": "boolean",
+              "description": "On a tool message: the tool failed."
+            }
+          },
+          "required": [
+            "role"
+          ]
+        },
+        "description": "The conversation. Portable form: {role, content}; an assistant turn with toolCalls; a {role: tool, toolCallId, content} answer per call."
+      },
+      "maxTokens": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "The most tokens the reply may use."
+      },
+      "temperature": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 2
+      },
+      "schema": {
+        "type": "object",
+        "description": "A JSON Schema the reply must fit; the parsed reply comes back as json."
+      },
+      "tools": {
+        "type": "array",
+        "description": "Tools the model may call: {name, description?, inputSchema, strict?} (other fields, such as an MCP tool's title or annotations, are ignored). A call comes back in toolCalls (stopReason tool_use).",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+            },
+            "description": {
+              "type": "string"
+            },
+            "inputSchema": {
+              "type": "object",
+              "description": "The JSON Schema of its arguments."
+            },
+            "strict": {
+              "type": "boolean",
+              "description": "Ask the provider to keep the arguments valid against inputSchema."
+            }
+          },
+          "required": [
+            "name",
+            "inputSchema"
+          ]
+        }
+      },
+      "toolChoice": {
+        "description": "auto (default), none, required (call some tool), or {name} (call that tool).",
+        "oneOf": [
+          {
+            "type": "string",
+            "enum": [
+              "auto",
+              "none",
+              "required"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "schemaName": {
+        "type": "string",
+        "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+        "description": "The json_schema name (default output)."
+      }
+    },
+    "required": [
+      "model",
+      "messages"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "description": "The reply's text."
+      },
+      "json": {
+        "description": "The reply parsed, when schema was given and the reply is whole JSON."
+      },
+      "toolCalls": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "input": {
+              "description": "The arguments, parsed."
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        "description": "The tools the model asked to call, when stopReason is tool_use."
+      },
+      "stopReason": {
+        "type": "string",
+        "description": "end_turn, tool_use, max_tokens (cut), stop_sequence, refusal, or the provider's own word."
+      },
+      "model": {
+        "type": "string",
+        "description": "The model that answered."
+      },
+      "message": {
+        "type": "object",
+        "description": "The reply as a message to append to messages for the next turn.",
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "assistant"
+            ]
+          },
+          "content": {
+            "type": "string"
+          },
+          "toolCalls": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "input": {
+                  "description": "The arguments, parsed."
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "input"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "role",
+          "content"
+        ],
+        "additionalProperties": false
+      },
+      "usage": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "integer",
+            "description": "Input tokens, cached ones included."
+          },
+          "output": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "input",
+          "output"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "text",
+      "stopReason",
+      "message",
+      "usage"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "qwen": {
+      "provider": "qwen"
+    }
+  },
+  "uses": {
+    "modules": [
+      "qwen/lib@1"
+    ]
+  }
+}

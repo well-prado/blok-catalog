@@ -1,0 +1,124 @@
+{
+  "id": "gong/list-calls@1",
+  "description": "Lists the calls of a period, a page at a time.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "from": {
+        "type": "string",
+        "minLength": 1,
+        "description": "ISO 8601 with a zone: 2026-01-01T00:00:00Z."
+      },
+      "to": {
+        "type": "string",
+        "minLength": 1
+      },
+      "workspaceId": {
+        "type": "string"
+      },
+      "cursor": {
+        "type": "string",
+        "description": "The previous answer's cursor."
+      }
+    },
+    "required": [
+      "from",
+      "to"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "calls": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "title": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "url": {
+              "type": "string"
+            },
+            "startedAt": {
+              "type": "string"
+            },
+            "seconds": {
+              "type": "integer"
+            },
+            "direction": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "hostUserId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "title",
+            "url",
+            "startedAt",
+            "seconds",
+            "direction",
+            "hostUserId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "total": {
+        "type": "integer"
+      },
+      "cursor": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Null on the last page."
+      }
+    },
+    "required": [
+      "calls",
+      "total",
+      "cursor"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "gong": {
+      "provider": "gong"
+    }
+  },
+  "uses": {
+    "modules": [
+      "gong/lib@1"
+    ]
+  }
+}

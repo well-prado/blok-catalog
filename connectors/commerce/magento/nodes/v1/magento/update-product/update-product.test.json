@@ -1,0 +1,21 @@
+{
+  "node": "magento/update-product@1",
+  "connections": {
+    "magento": {
+      "url": "http://127.0.0.1:9",
+      "token": "fake-token"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "sku": "MUG",
+        "price": 18
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

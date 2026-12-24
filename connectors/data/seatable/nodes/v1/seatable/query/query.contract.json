@@ -1,0 +1,62 @@
+{
+  "id": "seatable/query@1",
+  "description": "Runs a SELECT over the base's tables.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "sql": {
+        "type": "string",
+        "minLength": 1,
+        "description": "One SELECT, with ? for each value."
+      },
+      "params": {
+        "type": "array",
+        "items": {}
+      }
+    },
+    "required": [
+      "sql"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "rows": {
+        "type": "array",
+        "items": {
+          "description": "By column name."
+        }
+      }
+    },
+    "required": [
+      "rows"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "seatable": {
+      "provider": "seatable"
+    }
+  },
+  "uses": {
+    "modules": [
+      "seatable/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "bubble",
+  "version": "0.1.0",
+  "category": "data",
+  "description": "Read and write the things of a Bubble app through its Data API, and run its backend workflows.",
+  "keywords": [
+    "bubble",
+    "no-code",
+    "database",
+    "data-api",
+    "backend-workflow"
+  ],
+  "nodes": [
+    "bubble/create-thing@1",
+    "bubble/find-things@1",
+    "bubble/run-workflow@1",
+    "bubble/update-thing@1"
+  ],
+  "connections": {
+    "bubble": {
+      "provider": "bubble",
+      "fields": {
+        "url": "The app's API root: https://acme.bubbleapps.io/version-live/api/1.1, or your domain's.",
+        "apiToken": "An API token (secret): Settings, API."
+      }
+    }
+  },
+  "dependencies": {}
+}

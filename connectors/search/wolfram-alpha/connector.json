@@ -1,0 +1,28 @@
+{
+  "name": "wolfram-alpha",
+  "version": "0.1.0",
+  "category": "search",
+  "description": "Ask Wolfram|Alpha to compute or look something up: maths, units, science, facts.",
+  "keywords": [
+    "wolfram",
+    "wolfram-alpha",
+    "math",
+    "compute",
+    "units",
+    "facts",
+    "agent-tool"
+  ],
+  "nodes": [
+    "wolfram-alpha/ask@1"
+  ],
+  "connections": {
+    "wolfram": {
+      "provider": "wolfram-alpha",
+      "fields": {
+        "appId": "An AppID for the LLM API (secret).",
+        "apiBase": "Optional. Default https://www.wolframalpha.com/api/v1; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

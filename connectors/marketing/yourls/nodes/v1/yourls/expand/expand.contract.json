@@ -1,0 +1,59 @@
+{
+  "id": "yourls/expand@1",
+  "description": "Reads where a short link goes.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "shortUrl": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Its ending or the whole address."
+      }
+    },
+    "required": [
+      "shortUrl"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "url",
+      "title"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "yourls": {
+      "provider": "yourls"
+    }
+  },
+  "uses": {
+    "modules": [
+      "yourls/lib@1"
+    ]
+  }
+}

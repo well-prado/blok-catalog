@@ -1,0 +1,105 @@
+{
+  "id": "comprehend/detect-sentiment@1",
+  "description": "Says whether a text is positive, negative, neutral or mixed.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "At most 5 KB."
+      },
+      "language": {
+        "type": "string",
+        "enum": [
+          "en",
+          "es",
+          "fr",
+          "de",
+          "it",
+          "pt",
+          "ar",
+          "hi",
+          "ja",
+          "ko",
+          "zh",
+          "zh-TW"
+        ]
+      }
+    },
+    "required": [
+      "text",
+      "language"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "sentiment": {
+        "type": "string",
+        "enum": [
+          "positive",
+          "negative",
+          "neutral",
+          "mixed"
+        ]
+      },
+      "scores": {
+        "type": "object",
+        "properties": {
+          "positive": {
+            "type": "number"
+          },
+          "negative": {
+            "type": "number"
+          },
+          "neutral": {
+            "type": "number"
+          },
+          "mixed": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "positive",
+          "negative",
+          "neutral",
+          "mixed"
+        ],
+        "additionalProperties": false,
+        "description": "0 to 1."
+      }
+    },
+    "required": [
+      "sentiment",
+      "scores"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "comprehend": {
+      "provider": "aws"
+    }
+  },
+  "uses": {
+    "modules": [
+      "comprehend/lib@1"
+    ]
+  }
+}

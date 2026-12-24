@@ -1,0 +1,62 @@
+# qwen
+
+Chat with Alibaba Cloud's Qwen models and make embeddings with them, as llm/chat@1 and llm/embed@1.
+
+| Node | What it does | Effects |
+|---|---|---|
+| `qwen/chat@1` | Asks a Qwen model for the next message. `{model, system?, messages, maxTokens?, temperature?, schema?, tools?, toolChoice?, schemaName?}` → `{text, json?, toolCalls?, stopReason, model?, message, usage}` | none |
+| `qwen/embed@1` | Turns texts into embedding vectors. `{model, inputs, dimensions?}` → `{vectors, usage}` | none |
+
+Errors are the catalog's common codes (STANDARD.md), the message in Alibaba Cloud Model Studio's words: `invalid_input` (400, 422),
+`unauthorized` (401), `forbidden` (403), `not_found` (404), `conflict` (409), `provider_rejected` (any other 4xx),
+`rate_limited` (429) and `upstream_unavailable` (no answer, a dropped connection, a 5xx). A 429 that asks for 5 seconds
+or less is waited for once inside the node. `timeout`: no answer in 5 minutes; `quota_exceeded`: 402, out of balance.
+
+## Connection
+
+`qwen`, provider `qwen`:
+
+- `apiKey`: A Model Studio API key (secret); a key works only in its own region.
+- `apiBase`: Optional. Default https://dashscope-intl.aliyuncs.com/compatible-mode/v1 (Singapore); https://dashscope-us.aliyuncs.com/compatible-mode/v1 is the US one, https://dashscope.aliyuncs.com/compatible-mode/v1 China's.
+
+```bash
+blokctl connection add qwen --name qwen --field apiKey=<apiKey>
+```
+
+A schema works on the models that support structured output, and only without thinking.
+
+## The llm/chat@1 shape
+
+`chat` takes and answers what every `llm/chat@1` node does, so a workflow moves between providers by changing the node
+id and the model: messages `{role, content}`, an assistant turn with `toolCalls`, a `{role: "tool", toolCallId, content}`
+per call; `schema` for a JSON answer (`json`); `stopReason` `end_turn`, `tool_use`, `max_tokens` or `refusal`. Append the
+answer's `message` to go on. A call changes nothing outside itself: a retry only spends tokens again.
+
+## Steps
+
+```json
+{ "name": "chat", "node": "qwen/chat@1", "inputs": { "model": "qwen3.8-max", "messages": [ { "role": "user", "content": "${request.body.question}" } ], "maxTokens": 400 }, "connect": { "qwen": "qwen" } }
+```
+
+```json
+{ "name": "embed", "node": "qwen/embed@1", "inputs": { "model": "text-embedding-v4", "inputs": [ "a", "b" ] }, "connect": { "qwen": "qwen" } }
+```
+
+## Use it
+
+`examples/qwen-chat.json` is ejected as `workflows/v1/qwen-chat/qwen-chat.json`: `POST /qwen/chat` for a
+signed-in caller, with every error code given a status.
+
+## Fake and tests
+
+`fake/server.ts` answers the calls above the way [the public documentation](https://www.alibabacloud.com/help/en/model-studio/compatibility-of-openai-with-dashscope) shows them; a test scripts each refusal, a 5xx
+and a dropped connection. No test reaches the real service.
+
+```bash
+bun test             # from this folder, against the fake
+bun run fake         # the fake alone
+```
+
+## Changelog
+
+- 0.1.0: first release.

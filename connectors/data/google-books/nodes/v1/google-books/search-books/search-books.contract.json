@@ -1,0 +1,169 @@
+{
+  "id": "google-books/search-books@1",
+  "description": "Searches books.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Words, or Google's filters: isbn:9780141439587, intitle:emma, inauthor:austen."
+      },
+      "language": {
+        "type": "string",
+        "description": "Two letters: pt."
+      },
+      "newest": {
+        "type": "boolean",
+        "description": "The newest first, instead of the most relevant."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 40,
+        "description": "How many to return."
+      },
+      "start": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "How many to skip."
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "books": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "subtitle": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "authors": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "publisher": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "publishedAt": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "YYYY, YYYY-MM or YYYY-MM-DD."
+            },
+            "description": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "isbn": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "ISBN-13, else ISBN-10."
+            },
+            "pages": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "categories": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "language": {
+              "type": "string"
+            },
+            "thumbnailUrl": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "infoUrl": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "title",
+            "subtitle",
+            "authors",
+            "publisher",
+            "publishedAt",
+            "description",
+            "isbn",
+            "pages",
+            "categories",
+            "language",
+            "thumbnailUrl",
+            "infoUrl"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "total": {
+        "type": "integer",
+        "description": "Google's estimate."
+      }
+    },
+    "required": [
+      "books",
+      "total"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "google-books": {
+      "provider": "google-books"
+    }
+  },
+  "uses": {
+    "modules": [
+      "google-books/lib@1"
+    ]
+  }
+}

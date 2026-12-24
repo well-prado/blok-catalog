@@ -1,0 +1,80 @@
+{
+  "id": "cratedb/execute@1",
+  "description": "Runs one INSERT, UPDATE or DELETE, once or for many rows. CrateDB takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_done.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "sql": {
+        "type": "string",
+        "minLength": 1,
+        "description": "With ? or $1 for each value."
+      },
+      "args": {
+        "type": "array",
+        "items": {}
+      },
+      "bulkArgs": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": {}
+        },
+        "description": "One list per row; not with args."
+      }
+    },
+    "required": [
+      "sql"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "done",
+          "maybe_done"
+        ]
+      },
+      "rows": {
+        "type": "integer",
+        "description": "How many it touched; -1 where CrateDB does not know."
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "cratedb.write"
+  ],
+  "connections": {
+    "cratedb": {
+      "provider": "cratedb"
+    }
+  },
+  "uses": {
+    "modules": [
+      "cratedb/lib@1"
+    ]
+  }
+}

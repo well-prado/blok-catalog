@@ -1,0 +1,82 @@
+{
+  "id": "beeminder/get-goal@1",
+  "description": "Reads a goal: when it derails and what is needed before.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "goal": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "goal"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "slug": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "safeDays": {
+        "type": "integer",
+        "description": "Days left before it derails."
+      },
+      "losesAt": {
+        "type": "integer",
+        "description": "Unix seconds."
+      },
+      "needed": {
+        "type": "string",
+        "description": "What to do, in Beeminder's words."
+      },
+      "pledge": {
+        "type": "number",
+        "description": "US dollars."
+      },
+      "todayDone": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "slug",
+      "title",
+      "safeDays",
+      "losesAt",
+      "needed",
+      "pledge",
+      "todayDone"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "beeminder": {
+      "provider": "beeminder"
+    }
+  },
+  "uses": {
+    "modules": [
+      "beeminder/lib@1"
+    ]
+  }
+}

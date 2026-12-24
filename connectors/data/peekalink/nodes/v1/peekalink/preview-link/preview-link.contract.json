@@ -1,0 +1,96 @@
+{
+  "id": "peekalink/preview-link@1",
+  "description": "Reads what a link shows.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "pattern": "^https?://"
+      },
+      "language": {
+        "type": "string",
+        "description": "What to ask the site for: pt-BR."
+      }
+    },
+    "required": [
+      "url"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "Where it ended."
+      },
+      "domain": {
+        "type": "string"
+      },
+      "type": {
+        "type": "string",
+        "description": "LINK, YOUTUBE_VIDEO, X_POST, ..."
+      },
+      "title": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "description": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "imageUrl": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "language": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "url",
+      "domain",
+      "type",
+      "title",
+      "description",
+      "imageUrl",
+      "language"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "peekalink": {
+      "provider": "peekalink"
+    }
+  },
+  "uses": {
+    "modules": [
+      "peekalink/lib@1"
+    ]
+  }
+}

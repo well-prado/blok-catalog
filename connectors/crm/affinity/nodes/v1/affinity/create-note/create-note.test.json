@@ -1,0 +1,32 @@
+{
+  "node": "affinity/create-note@1",
+  "connections": {
+    "affinity": {
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "about nobody: invalid_input",
+      "input": {
+        "content": "x"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "content": "Lunch",
+        "personIds": [
+          38706
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+{
+  "id": "taiga/list-user-stories@1",
+  "description": "Lists a project's user stories.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "projectId": {
+        "type": "integer"
+      },
+      "statusId": {
+        "type": "integer"
+      },
+      "assignedTo": {
+        "type": "integer"
+      },
+      "milestoneId": {
+        "type": "integer"
+      },
+      "tags": {
+        "type": "string",
+        "description": "Comma-separated."
+      },
+      "closed": {
+        "type": "boolean"
+      },
+      "page": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "From 1."
+      }
+    },
+    "required": [
+      "projectId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "stories": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "ref": {
+              "type": "integer",
+              "description": "The number people see: #12."
+            },
+            "subject": {
+              "type": "string"
+            },
+            "projectId": {
+              "type": "string"
+            },
+            "statusId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "closed": {
+              "type": "boolean"
+            },
+            "assignedTo": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "id",
+            "ref",
+            "subject",
+            "projectId",
+            "statusId",
+            "status",
+            "closed",
+            "assignedTo",
+            "tags"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "total": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "stories",
+      "total"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "taiga": {
+      "provider": "taiga"
+    }
+  },
+  "uses": {
+    "modules": [
+      "taiga/lib@1"
+    ]
+  }
+}

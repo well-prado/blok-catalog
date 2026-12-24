@@ -1,0 +1,80 @@
+{
+  "id": "plivo/get-message@1",
+  "description": "Reads whether a message arrived.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "state": {
+        "type": "string",
+        "description": "queued, sent, delivered, undelivered, failed, ..."
+      },
+      "errorCode": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "to": {
+        "type": "string"
+      },
+      "units": {
+        "type": "integer"
+      },
+      "price": {
+        "type": "string",
+        "description": "In US dollars, as Plivo writes it."
+      }
+    },
+    "required": [
+      "id",
+      "state",
+      "errorCode",
+      "to",
+      "units",
+      "price"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "plivo": {
+      "provider": "plivo"
+    }
+  },
+  "uses": {
+    "modules": [
+      "plivo/lib@1"
+    ]
+  }
+}

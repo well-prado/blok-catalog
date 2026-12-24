@@ -1,0 +1,34 @@
+{
+  "name": "comprehend",
+  "version": "0.1.0",
+  "category": "language",
+  "description": "Read a text's sentiment, the people and places it names, and the personal data in it, with Amazon Comprehend.",
+  "keywords": [
+    "comprehend",
+    "aws",
+    "amazon",
+    "nlp",
+    "sentiment",
+    "entities",
+    "pii",
+    "sigv4"
+  ],
+  "nodes": [
+    "comprehend/detect-entities@1",
+    "comprehend/detect-sentiment@1",
+    "comprehend/redact-pii@1"
+  ],
+  "connections": {
+    "comprehend": {
+      "provider": "aws",
+      "fields": {
+        "region": "The AWS region, e.g. us-east-1 or sa-east-1.",
+        "accessKeyId": "An IAM access key id allowed comprehend:DetectSentiment, DetectEntities and DetectPiiEntities.",
+        "secretAccessKey": "Its secret access key (secret).",
+        "sessionToken": "Optional. The session token of temporary credentials (secret).",
+        "apiBase": "Optional. Default https://comprehend.<region>.amazonaws.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

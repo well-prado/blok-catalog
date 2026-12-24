@@ -1,0 +1,125 @@
+{
+  "id": "travis-ci/list-builds@1",
+  "description": "Lists a repository's builds, the newest first.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "repo": {
+        "type": "string",
+        "minLength": 1,
+        "description": "owner/name."
+      },
+      "branch": {
+        "type": "string"
+      },
+      "state": {
+        "type": "string",
+        "description": "Only passed, failed, started, ..."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "How many to return."
+      },
+      "offset": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "required": [
+      "repo"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "builds": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "number": {
+              "type": "string"
+            },
+            "state": {
+              "type": "string",
+              "description": "created, started, passed, failed, errored or canceled."
+            },
+            "event": {
+              "type": "string"
+            },
+            "seconds": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "branch": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "startedAt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "finishedAt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "number",
+            "state",
+            "event",
+            "seconds",
+            "branch",
+            "startedAt",
+            "finishedAt"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "builds"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "travis-ci": {
+      "provider": "travis-ci"
+    }
+  },
+  "uses": {
+    "modules": [
+      "travis-ci/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "openthesaurus",
+  "version": "0.1.0",
+  "category": "language",
+  "description": "Find German synonyms and words spelled alike with OpenThesaurus; no account.",
+  "keywords": [
+    "openthesaurus",
+    "synonyms",
+    "german",
+    "thesaurus",
+    "words"
+  ],
+  "nodes": [
+    "openthesaurus/find-synonyms@1"
+  ],
+  "connections": {
+    "openthesaurus": {
+      "provider": "openthesaurus",
+      "fields": {
+        "contact": "Your site or an address: OpenThesaurus asks for one in the User-Agent of every request.",
+        "apiBase": "Optional. Default https://www.openthesaurus.de; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

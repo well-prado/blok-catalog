@@ -1,0 +1,49 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "StoryblokCreateStory",
+  "description": "Writes a story, as a draft or published; a slug that is taken is invalid_input, for a signed-in caller. Ejected as workflows/v1/storyblok-create-story/storyblok-create-story.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/storyblok/create-story",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "storyblok/create-story@1",
+      "inputs": {
+        "name": "Hello",
+        "slug": "hello",
+        "content": {
+          "component": "page",
+          "body": []
+        },
+        "publish": true
+      },
+      "connect": {
+        "storyblok": "storyblok"
+      }
+    }
+  ]
+}

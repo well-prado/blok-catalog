@@ -1,0 +1,27 @@
+{
+  "name": "brandfetch",
+  "version": "0.1.0",
+  "category": "marketing",
+  "description": "Find a company's logos, colors, fonts and description by its domain with Brandfetch.",
+  "keywords": [
+    "brandfetch",
+    "logo",
+    "brand",
+    "company",
+    "colors",
+    "enrichment"
+  ],
+  "nodes": [
+    "brandfetch/get-brand@1"
+  ],
+  "connections": {
+    "brandfetch": {
+      "provider": "brandfetch",
+      "fields": {
+        "apiKey": "An API key (secret).",
+        "apiBase": "Optional. Default https://api.brandfetch.io/v2; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

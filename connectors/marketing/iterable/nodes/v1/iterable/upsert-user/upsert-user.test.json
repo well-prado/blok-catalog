@@ -1,0 +1,32 @@
+{
+  "node": "iterable/upsert-user@1",
+  "connections": {
+    "iterable": {
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nobody: invalid_input",
+      "input": {
+        "fields": {}
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "email": "ada@example.com",
+        "fields": {
+          "plan": "pro"
+        }
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

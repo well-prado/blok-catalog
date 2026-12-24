@@ -1,0 +1,84 @@
+{
+  "id": "transcribe/get-transcription@1",
+  "description": "Reads how a job is and, when it ended, where its text is.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "name"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "state": {
+        "type": "string",
+        "description": "queued, in_progress, completed or failed."
+      },
+      "language": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "transcriptUrl": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "A JSON file: results.transcripts[0].transcript is the text. Amazon's link expires in minutes."
+      },
+      "subtitleUrls": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "failure": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "state",
+      "language",
+      "transcriptUrl",
+      "subtitleUrls",
+      "failure"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "transcribe": {
+      "provider": "aws"
+    }
+  },
+  "uses": {
+    "modules": [
+      "transcribe/lib@1"
+    ]
+  }
+}

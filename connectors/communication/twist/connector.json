@@ -1,0 +1,30 @@
+{
+  "name": "twist",
+  "version": "0.1.0",
+  "category": "communication",
+  "description": "Open Twist threads, comment on them and list a channel's.",
+  "keywords": [
+    "twist",
+    "doist",
+    "chat",
+    "threads",
+    "async",
+    "team",
+    "message"
+  ],
+  "nodes": [
+    "twist/add-comment@1",
+    "twist/create-thread@1",
+    "twist/list-threads@1"
+  ],
+  "connections": {
+    "twist": {
+      "provider": "twist",
+      "fields": {
+        "accessToken": "An OAuth 2 access token or an integration's test token (secret).",
+        "apiBase": "Optional. Default https://api.twist.com/api/v3; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

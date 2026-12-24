@@ -1,0 +1,110 @@
+{
+  "id": "egoi/update-contact@1",
+  "description": "Changes a contact; what is left out stays.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "listId": {
+        "type": "integer"
+      },
+      "id": {
+        "type": "string",
+        "minLength": 1
+      },
+      "email": {
+        "type": "string"
+      },
+      "firstName": {
+        "type": "string"
+      },
+      "lastName": {
+        "type": "string"
+      },
+      "cellphone": {
+        "type": "string",
+        "pattern": "^\\d{1,3}-\\d{4,}$",
+        "description": "Country code, dash, number: 55-11999990000."
+      },
+      "language": {
+        "type": "string",
+        "enum": [
+          "en",
+          "pt",
+          "br",
+          "es",
+          "de",
+          "hu",
+          "fr"
+        ]
+      },
+      "birthDate": {
+        "type": "string",
+        "description": "YYYY-MM-DD."
+      },
+      "fields": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer"
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        "description": "The list's extra fields."
+      }
+    },
+    "required": [
+      "listId",
+      "id"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "egoi.write"
+  ],
+  "connections": {
+    "egoi": {
+      "provider": "egoi"
+    }
+  },
+  "uses": {
+    "modules": [
+      "egoi/lib@1"
+    ]
+  }
+}

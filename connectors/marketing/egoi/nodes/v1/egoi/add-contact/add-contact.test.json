@@ -1,0 +1,37 @@
+{
+  "node": "egoi/add-contact@1",
+  "connections": {
+    "egoi": {
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nobody: invalid_input",
+      "input": {
+        "listId": 1
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "listId": 1,
+        "email": "ada@example.com",
+        "firstName": "Ada",
+        "fields": [
+          {
+            "id": 3,
+            "value": "pro"
+          }
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

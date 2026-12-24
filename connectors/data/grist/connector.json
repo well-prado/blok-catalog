@@ -1,0 +1,31 @@
+{
+  "name": "grist",
+  "version": "0.1.0",
+  "category": "data",
+  "description": "Read, add, update and delete the records of Grist tables, and query them with SQL.",
+  "keywords": [
+    "grist",
+    "spreadsheet",
+    "database",
+    "tables",
+    "records",
+    "sql",
+    "self-hosted"
+  ],
+  "nodes": [
+    "grist/add-records@1",
+    "grist/list-records@1",
+    "grist/query@1",
+    "grist/upsert-records@1"
+  ],
+  "connections": {
+    "grist": {
+      "provider": "grist",
+      "fields": {
+        "url": "The server: https://docs.getgrist.com, https://<team>.getgrist.com or your own.",
+        "apiKey": "The API key from Profile Settings (secret)."
+      }
+    }
+  },
+  "dependencies": {}
+}

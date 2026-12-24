@@ -1,0 +1,64 @@
+{
+  "id": "iterable/upsert-user@1",
+  "description": "Creates a user or merges fields into the one that is there.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "email": {
+        "type": "string",
+        "description": "Give email or userId."
+      },
+      "userId": {
+        "type": "string"
+      },
+      "fields": {
+        "type": "object",
+        "description": "The profile's fields; what is left out stays."
+      },
+      "mergeNested": {
+        "type": "boolean",
+        "description": "Merge objects inside the fields too, instead of replacing them."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "updated": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "updated"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "iterable.write"
+  ],
+  "connections": {
+    "iterable": {
+      "provider": "iterable"
+    }
+  },
+  "uses": {
+    "modules": [
+      "iterable/lib@1"
+    ]
+  }
+}

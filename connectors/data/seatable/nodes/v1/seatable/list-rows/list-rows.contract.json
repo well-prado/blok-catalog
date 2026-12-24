@@ -1,0 +1,73 @@
+{
+  "id": "seatable/list-rows@1",
+  "description": "Lists a table's rows, by column name.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "table": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Its name."
+      },
+      "view": {
+        "type": "string",
+        "description": "Its name."
+      },
+      "start": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "How many to skip."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000,
+        "description": "How many to return."
+      }
+    },
+    "required": [
+      "table"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "rows": {
+        "type": "array",
+        "items": {
+          "description": "By column name, with _id."
+        }
+      }
+    },
+    "required": [
+      "rows"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "seatable": {
+      "provider": "seatable"
+    }
+  },
+  "uses": {
+    "modules": [
+      "seatable/lib@1"
+    ]
+  }
+}

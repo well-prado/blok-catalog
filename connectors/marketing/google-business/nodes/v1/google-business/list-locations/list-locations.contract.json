@@ -1,0 +1,138 @@
+{
+  "id": "google-business/list-locations@1",
+  "description": "Lists an account's locations, a page at a time.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "account": {
+        "type": "string",
+        "minLength": 1,
+        "description": "accounts/..., from list-accounts."
+      },
+      "filter": {
+        "type": "string",
+        "description": "Google's: title=\"Acme\"."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "How many to return."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "The previous answer's cursor."
+      }
+    },
+    "required": [
+      "account"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "locations": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "locations/..."
+            },
+            "title": {
+              "type": "string"
+            },
+            "storeCode": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "phone": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "website": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "address": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "mapsUrl": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "reviewUrl": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Where a customer writes a review."
+            }
+          },
+          "required": [
+            "id",
+            "title",
+            "storeCode",
+            "phone",
+            "website",
+            "address",
+            "mapsUrl",
+            "reviewUrl"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "cursor": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Null on the last page."
+      }
+    },
+    "required": [
+      "locations",
+      "cursor"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "google": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "google-business/lib@1"
+    ]
+  }
+}

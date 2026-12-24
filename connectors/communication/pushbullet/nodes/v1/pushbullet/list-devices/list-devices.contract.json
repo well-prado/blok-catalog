@@ -1,0 +1,67 @@
+{
+  "id": "pushbullet/list-devices@1",
+  "description": "Lists the devices a push can go to.",
+  "input": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "devices": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "icon": {
+              "type": "string",
+              "description": "phone, desktop, browser, ..."
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "icon"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "devices"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "pushbullet": {
+      "provider": "pushbullet"
+    }
+  },
+  "uses": {
+    "modules": [
+      "pushbullet/lib@1"
+    ]
+  }
+}

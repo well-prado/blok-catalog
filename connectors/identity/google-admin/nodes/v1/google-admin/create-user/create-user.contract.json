@@ -1,0 +1,127 @@
+{
+  "id": "google-admin/create-user@1",
+  "description": "Creates a user; an address that is taken is a conflict.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The primary address, in one of the account's domains."
+      },
+      "firstName": {
+        "type": "string",
+        "minLength": 1
+      },
+      "lastName": {
+        "type": "string",
+        "minLength": 1
+      },
+      "password": {
+        "type": "string",
+        "minLength": 8,
+        "maxLength": 100,
+        "description": "At least 8 characters; they change it at the first sign-in."
+      },
+      "keepPassword": {
+        "type": "boolean",
+        "description": "Do not ask for a new one."
+      },
+      "orgUnit": {
+        "type": "string",
+        "description": "/Sales; default the root."
+      },
+      "recoveryEmail": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "email",
+      "firstName",
+      "lastName",
+      "password"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "user": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "suspended": {
+            "type": "boolean"
+          },
+          "admin": {
+            "type": "boolean"
+          },
+          "orgUnit": {
+            "type": "string",
+            "description": "/Sales."
+          },
+          "lastLoginAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "firstName",
+          "lastName",
+          "suspended",
+          "admin",
+          "orgUnit",
+          "lastLoginAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "user"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "google.directory"
+  ],
+  "connections": {
+    "google": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "google-admin/lib@1"
+    ]
+  }
+}

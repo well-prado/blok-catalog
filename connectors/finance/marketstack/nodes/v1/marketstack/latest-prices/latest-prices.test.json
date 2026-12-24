@@ -1,0 +1,22 @@
+{
+  "node": "marketstack/latest-prices@1",
+  "connections": {
+    "marketstack": {
+      "accessKey": "fake-accesskey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "symbols": [
+          "AAPL"
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

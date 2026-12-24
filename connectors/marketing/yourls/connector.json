@@ -1,0 +1,29 @@
+{
+  "name": "yourls",
+  "version": "0.1.0",
+  "category": "marketing",
+  "description": "Shorten links on your own YOURLS server and read their clicks.",
+  "keywords": [
+    "yourls",
+    "short-link",
+    "url-shortener",
+    "links",
+    "self-hosted",
+    "clicks"
+  ],
+  "nodes": [
+    "yourls/expand@1",
+    "yourls/get-clicks@1",
+    "yourls/shorten@1"
+  ],
+  "connections": {
+    "yourls": {
+      "provider": "yourls",
+      "fields": {
+        "url": "The server's address, without /yourls-api.php.",
+        "signature": "The secret signature token (secret): Tools page."
+      }
+    }
+  },
+  "dependencies": {}
+}

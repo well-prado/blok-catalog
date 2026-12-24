@@ -1,0 +1,32 @@
+{
+  "name": "wise",
+  "version": "0.1.0",
+  "category": "finance",
+  "description": "Read Wise balances and exchange rates, quote a transfer and set it up for somebody to pay.",
+  "keywords": [
+    "wise",
+    "transferwise",
+    "transfer",
+    "exchange-rate",
+    "currency",
+    "balance",
+    "payout"
+  ],
+  "nodes": [
+    "wise/create-quote@1",
+    "wise/create-transfer@1",
+    "wise/get-rate@1",
+    "wise/get-transfer@1",
+    "wise/list-balances@1"
+  ],
+  "connections": {
+    "wise": {
+      "provider": "wise",
+      "fields": {
+        "apiToken": "A personal or a user token (secret).",
+        "apiBase": "Optional. Default https://api.wise.com/2026Q4; the sandbox is https://api.wise-sandbox.com/2026Q4."
+      }
+    }
+  },
+  "dependencies": {}
+}

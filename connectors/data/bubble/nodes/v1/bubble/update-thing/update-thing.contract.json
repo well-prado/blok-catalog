@@ -1,0 +1,66 @@
+{
+  "id": "bubble/update-thing@1",
+  "description": "Changes some fields of a thing.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string",
+        "minLength": 1
+      },
+      "id": {
+        "type": "string",
+        "minLength": 1
+      },
+      "fields": {
+        "type": "object",
+        "description": "By field name; the others stay."
+      }
+    },
+    "required": [
+      "type",
+      "id",
+      "fields"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "updated": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "updated"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "bubble.write"
+  ],
+  "connections": {
+    "bubble": {
+      "provider": "bubble"
+    }
+  },
+  "uses": {
+    "modules": [
+      "bubble/lib@1"
+    ]
+  }
+}

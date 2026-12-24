@@ -1,0 +1,131 @@
+{
+  "id": "rundeck/run-job@1",
+  "description": "Starts a job. Rundeck takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "jobId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "options": {
+        "type": "object",
+        "description": "The job's, by name."
+      },
+      "nodeFilter": {
+        "type": "string",
+        "description": "Only on these nodes."
+      },
+      "logLevel": {
+        "type": "string",
+        "enum": [
+          "DEBUG",
+          "VERBOSE",
+          "INFO",
+          "WARN",
+          "ERROR"
+        ]
+      },
+      "runAt": {
+        "type": "string",
+        "description": "ISO 8601; default now."
+      }
+    },
+    "required": [
+      "jobId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "started",
+          "maybe_started"
+        ]
+      },
+      "execution": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "description": "running, succeeded, failed, aborted, timedout, scheduled, ..."
+          },
+          "url": {
+            "type": "string"
+          },
+          "project": {
+            "type": "string"
+          },
+          "jobId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "startedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "endedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "url",
+          "project",
+          "jobId",
+          "startedAt",
+          "endedAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "rundeck.run"
+  ],
+  "connections": {
+    "rundeck": {
+      "provider": "rundeck"
+    }
+  },
+  "uses": {
+    "modules": [
+      "rundeck/lib@1"
+    ]
+  }
+}

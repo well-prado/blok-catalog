@@ -1,0 +1,96 @@
+{
+  "id": "circleci/get-pipeline@1",
+  "description": "Reads a pipeline's workflows, to know whether it passed.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "workflows": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string",
+              "description": "success, running, not_run, failed, error, failing, on_hold, canceled or unauthorized."
+            },
+            "createdAt": {
+              "type": "string"
+            },
+            "stoppedAt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "status",
+            "createdAt",
+            "stoppedAt"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "done": {
+        "type": "boolean",
+        "description": "Every workflow has ended."
+      },
+      "succeeded": {
+        "type": "boolean",
+        "description": "Every one ended with success."
+      }
+    },
+    "required": [
+      "workflows",
+      "done",
+      "succeeded"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "circleci": {
+      "provider": "circleci"
+    }
+  },
+  "uses": {
+    "modules": [
+      "circleci/lib@1"
+    ]
+  }
+}

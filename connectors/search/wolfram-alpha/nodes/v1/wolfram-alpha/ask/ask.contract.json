@@ -1,0 +1,71 @@
+{
+  "id": "wolfram-alpha/ask@1",
+  "description": "Answers a question with a computed result, as text.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "question": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Short and in English: 10 densest elemental metals."
+      },
+      "maxChars": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Default 6800."
+      },
+      "units": {
+        "type": "string",
+        "enum": [
+          "metric",
+          "nonmetric"
+        ]
+      },
+      "currency": {
+        "type": "string",
+        "description": "BRL."
+      }
+    },
+    "required": [
+      "question"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "text"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "wolfram": {
+      "provider": "wolfram-alpha"
+    }
+  },
+  "uses": {
+    "modules": [
+      "wolfram-alpha/lib@1"
+    ]
+  }
+}

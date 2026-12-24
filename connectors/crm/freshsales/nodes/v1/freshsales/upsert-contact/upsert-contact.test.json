@@ -1,0 +1,22 @@
+{
+  "node": "freshsales/upsert-contact@1",
+  "connections": {
+    "freshsales": {
+      "domain": "fake-domain",
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "email": "ada@example.com",
+        "firstName": "Ada"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

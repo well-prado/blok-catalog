@@ -1,0 +1,90 @@
+{
+  "id": "wise/list-balances@1",
+  "description": "Lists a profile's balances.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "profileId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "profileId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "balances": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "currency": {
+              "type": "string"
+            },
+            "amount": {
+              "type": "number"
+            },
+            "reserved": {
+              "type": "number"
+            },
+            "type": {
+              "type": "string",
+              "description": "STANDARD or SAVINGS."
+            },
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "currency",
+            "amount",
+            "reserved",
+            "type",
+            "name"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "balances"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "wise": {
+      "provider": "wise"
+    }
+  },
+  "uses": {
+    "modules": [
+      "wise/lib@1"
+    ]
+  }
+}

@@ -410,6 +410,18 @@ Lists the tools an MCP server offers, over Streamable HTTP (JSON-RPC 2.0 by POST
 - Add: `blokctl node add mcp/list-tools@1`
 - Version: 0.1.2 (connector mcp)
 
+## minimax/chat@1
+
+Asks a MiniMax model for the next message.
+
+- Input: `maxTokens` integer, `messages` array (required), `model` string (required), `schema` object, `schemaName` string, `system` string, `temperature` number, `toolChoice` any, `tools` array
+- Output: `json` any, `message` object (required), `model` string, `stopReason` string (required), `text` string (required), `toolCalls` array, `usage` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `timeout`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `minimax`
+- Add: `blokctl node add minimax/chat@1`
+- Version: 0.1.0 (connector minimax)
+
 ## mistral/chat@1
 
 Asks a Mistral model for the next message.
@@ -433,6 +445,18 @@ Turns texts into embedding vectors.
 - Connections: `mistral`
 - Add: `blokctl node add mistral/embed@1`
 - Version: 0.1.2 (connector mistral)
+
+## moonshot/chat@1
+
+Asks a Kimi model for the next message.
+
+- Input: `maxTokens` integer, `messages` array (required), `model` string (required), `schema` object, `schemaName` string, `system` string, `temperature` number, `toolChoice` any, `tools` array
+- Output: `json` any, `message` object (required), `model` string, `stopReason` string (required), `text` string (required), `toolCalls` array, `usage` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `timeout`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `moonshot`
+- Add: `blokctl node add moonshot/chat@1`
+- Version: 0.1.0 (connector moonshot)
 
 ## ollama/chat@1
 
@@ -553,6 +577,78 @@ Answers a question from a web search, with the pages it found.
 - Connections: `perplexity`
 - Add: `blokctl node add perplexity/ask@1`
 - Version: 0.1.2 (connector perplexity)
+
+## qwen/chat@1
+
+Asks a Qwen model for the next message.
+
+- Input: `maxTokens` integer, `messages` array (required), `model` string (required), `schema` object, `schemaName` string, `system` string, `temperature` number, `toolChoice` any, `tools` array
+- Output: `json` any, `message` object (required), `model` string, `stopReason` string (required), `text` string (required), `toolCalls` array, `usage` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `timeout`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `qwen`
+- Add: `blokctl node add qwen/chat@1`
+- Version: 0.1.0 (connector qwen)
+
+## qwen/embed@1
+
+Turns texts into embedding vectors.
+
+- Input: `dimensions` integer, `inputs` array (required), `model` string (required)
+- Output: `usage` object (required), `vectors` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `timeout`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `qwen`
+- Add: `blokctl node add qwen/embed@1`
+- Version: 0.1.0 (connector qwen)
+
+## transcribe/get-transcription@1
+
+Reads how a job is and, when it ended, where its text is.
+
+- Input: `name` string (required)
+- Output: `failure` ["string","null"] (required), `language` ["string","null"] (required), `state` string (required), `subtitleUrls` array (required), `transcriptUrl` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `transcribe`
+- Add: `blokctl node add transcribe/get-transcription@1`
+- Version: 0.1.0 (connector transcribe)
+
+## transcribe/start-transcription@1
+
+Starts to transcribe a file; a name that was used is a conflict.
+
+- Input: `language` string, `mediaUri` string (required), `name` string (required), `outputBucket` string, `speakers` integer, `subtitles` array
+- Output: `name` string (required), `state` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `transcribe.job`
+- Connections: `transcribe`
+- Add: `blokctl node add transcribe/start-transcription@1`
+- Version: 0.1.0 (connector transcribe)
+
+## vercel-ai-gateway/chat@1
+
+Asks a model for the next message; its id starts with the provider: anthropic/..., openai/...
+
+- Input: `maxTokens` integer, `messages` array (required), `model` string (required), `schema` object, `schemaName` string, `system` string, `temperature` number, `toolChoice` any, `tools` array
+- Output: `json` any, `message` object (required), `model` string, `stopReason` string (required), `text` string (required), `toolCalls` array, `usage` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `timeout`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `vercel-ai-gateway`
+- Add: `blokctl node add vercel-ai-gateway/chat@1`
+- Version: 0.1.0 (connector vercel-ai-gateway)
+
+## vercel-ai-gateway/embed@1
+
+Turns texts into embedding vectors.
+
+- Input: `dimensions` integer, `inputs` array (required), `model` string (required)
+- Output: `usage` object (required), `vectors` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `timeout`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `vercel-ai-gateway`
+- Add: `blokctl node add vercel-ai-gateway/embed@1`
+- Version: 0.1.0 (connector vercel-ai-gateway)
 
 ## vertex-ai/embed@1
 
@@ -758,6 +854,42 @@ Runs a GROQ query on a Sanity dataset (GET https://{projectId}.api.sanity.io/v{a
 - Add: `blokctl node add sanity/query@1`
 - Version: 0.1.1 (connector sanity)
 
+## storyblok/create-story@1
+
+Writes a story, as a draft or published; a slug that is taken is invalid_input. Storyblok takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `content` object (required), `folderId` integer, `name` string (required), `publish` boolean, `slug` string (required), `tags` array
+- Output: `status` string (required), `story` object
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `storyblok.write`
+- Connections: `storyblok`
+- Add: `blokctl node add storyblok/create-story@1`
+- Version: 0.1.0 (connector storyblok)
+
+## storyblok/list-stories@1
+
+Lists stories, by folder or words, a page at a time.
+
+- Input: `limit` integer, `page` integer, `search` string, `startsWith` string
+- Output: `stories` array (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `storyblok`
+- Add: `blokctl node add storyblok/list-stories@1`
+- Version: 0.1.0 (connector storyblok)
+
+## storyblok/update-story@1
+
+Changes a story's name, slug or content, and publishes it when asked.
+
+- Input: `content` object, `id` string (required), `name` string, `publish` boolean, `slug` string
+- Output: `story` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `storyblok.write`
+- Connections: `storyblok`
+- Add: `blokctl node add storyblok/update-story@1`
+- Version: 0.1.0 (connector storyblok)
+
 ## strapi/create-document@1
 
 Creates a document, published unless it says draft. Strapi takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
@@ -901,6 +1033,66 @@ Uploads a file to the media library. WordPress takes no idempotency key: a step 
 - Connections: `wordpress`
 - Add: `blokctl node add wordpress/upload-media@1`
 - Version: 0.1.3 (connector wordpress)
+
+## magento/get-product@1
+
+Reads a product by its SKU.
+
+- Input: `sku` string (required)
+- Output: `attributes` any (required), `enabled` boolean (required), `id` string (required), `name` string (required), `price` ["number","null"] (required), `sku` string (required), `type` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `magento`
+- Add: `blokctl node add magento/get-product@1`
+- Version: 0.1.0 (connector magento)
+
+## magento/list-orders@1
+
+Lists orders, the newest first, by status or date, a page at a time.
+
+- Input: `email` string, `limit` integer, `number` string, `page` integer, `since` string, `status` string
+- Output: `orders` array (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `magento`
+- Add: `blokctl node add magento/list-orders@1`
+- Version: 0.1.0 (connector magento)
+
+## magento/set-stock@1
+
+Says how many of a product a source has.
+
+- Input: `inStock` boolean, `quantity` number (required), `sku` string (required), `source` string
+- Output: `updated` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `magento.write`
+- Connections: `magento`
+- Add: `blokctl node add magento/set-stock@1`
+- Version: 0.1.0 (connector magento)
+
+## magento/ship-order@1
+
+Ships an order, whole or some items, with its tracking code. Adobe Commerce (Magento) takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_shipped.
+
+- Input: `items` array, `notify` boolean, `orderId` string (required), `tracking` object
+- Output: `shipmentId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `magento.write`
+- Connections: `magento`
+- Add: `blokctl node add magento/ship-order@1`
+- Version: 0.1.0 (connector magento)
+
+## magento/update-product@1
+
+Changes a product's price, name or whether it is on sale.
+
+- Input: `attributes` object, `enabled` boolean, `name` string, `price` number, `sku` string (required)
+- Output: `price` ["number","null"] (required), `sku` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `magento.write`
+- Connections: `magento`
+- Add: `blokctl node add magento/update-product@1`
+- Version: 0.1.0 (connector magento)
 
 ## shopify/graphql-mutation@1
 
@@ -1298,6 +1490,30 @@ Sends one e-mail. Mailjet takes no idempotency key: a step that has started befo
 - Add: `blokctl node add mailjet/send-email@1`
 - Version: 0.1.1 (connector mailjet)
 
+## mandrill/send-email@1
+
+Sends one e-mail. Mailchimp Transactional takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.
+
+- Input: `attachments` array, `bcc` array, `cc` array, `from` string (required), `html` string, `replyTo` string, `subject` string (required), `tags` object, `text` string, `to` array (required)
+- Output: `id` string (required), `provider` string (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `email.send`
+- Connections: `mandrill`
+- Add: `blokctl node add mandrill/send-email@1`
+- Version: 0.1.0 (connector mandrill)
+
+## mandrill/send-template@1
+
+Sends a template to one person. Mailchimp Transactional takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.
+
+- Input: `from` string, `language` string, `subject` string, `template` string (required), `to` string (required), `variables` object
+- Output: `id` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `email.send`
+- Connections: `mandrill`
+- Add: `blokctl node add mandrill/send-template@1`
+- Version: 0.1.0 (connector mandrill)
+
 ## matrix/join-room@1
 
 Joins a room by id or alias; a room the account is in already answers the same.
@@ -1370,6 +1586,66 @@ Rewrites a message. Repeating it writes the same text again.
 - Add: `blokctl node add mattermost/update-message@1`
 - Version: 0.1.3 (connector mattermost)
 
+## messagebird/get-message@1
+
+Reads whether a message arrived.
+
+- Input: `id` string (required)
+- Output: `id` string (required), `recipients` array (required), `reference` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `messagebird`
+- Add: `blokctl node add messagebird/get-message@1`
+- Version: 0.1.0 (connector messagebird)
+
+## messagebird/send-sms@1
+
+Sends an SMS. MessageBird takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.
+
+- Input: `from` string (required), `reference` string, `sendAt` string, `statusUrl` string, `text` string (required), `to` string (required)
+- Output: `id` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `messagebird.sms`
+- Connections: `messagebird`
+- Add: `blokctl node add messagebird/send-sms@1`
+- Version: 0.1.0 (connector messagebird)
+
+## msg91/check-otp@1
+
+Checks the code a user typed.
+
+- Input: `code` string (required), `to` string (required)
+- Output: `reason` ["string","null"] (required), `valid` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `msg91.otp`
+- Connections: `msg91`
+- Add: `blokctl node add msg91/check-otp@1`
+- Version: 0.1.0 (connector msg91)
+
+## msg91/send-otp@1
+
+Makes a one-time code and sends it by SMS; MSG91 keeps it for check-otp. MSG91 takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.
+
+- Input: `digits` integer, `expiresInMinutes` integer, `templateId` string (required), `to` string (required), `variables` object
+- Output: `id` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `msg91.sms`
+- Connections: `msg91`
+- Add: `blokctl node add msg91/send-otp@1`
+- Version: 0.1.0 (connector msg91)
+
+## msg91/send-sms@1
+
+Sends an approved SMS template to one or many numbers. MSG91 takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.
+
+- Input: `recipients` array (required), `shortenLinks` boolean, `templateId` string (required)
+- Output: `id` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `msg91.sms`
+- Connections: `msg91`
+- Add: `blokctl node add msg91/send-sms@1`
+- Version: 0.1.0 (connector msg91)
+
 ## msteams/webhook-send@1
 
 Posts a message into a Microsoft Teams channel through its webhook URL: a Teams Workflows 'post to a channel when a webhook request is received' URL (answers 202) or a legacy incoming webhook (answers 200 "1"). Sends one Adaptive Card message: a TextBlock of text, or blocks as the card's body (text its fallback), or a whole card. The URL comes from the msteams connection (field webhookUrl, https; it carries its own signature and never appears in an error). The URL picks the channel, so channel is ignored; a webhook cannot reply in a thread, so threadId is refused. Teams answers no message id: id is the step key (a fresh uuid outside a run). Teams takes no idempotency key: a step that has started before (a crash or timeout after it began) posts nothing and answers status maybe_sent with the same id.
@@ -1394,6 +1670,30 @@ Sends a push notification through OneSignal (POST /notifications, channel push) 
 - Add: `blokctl node add onesignal/send@1`
 - Version: 0.1.2 (connector onesignal)
 
+## plivo/get-message@1
+
+Reads whether a message arrived.
+
+- Input: `id` string (required)
+- Output: `errorCode` ["string","null"] (required), `id` string (required), `price` string (required), `state` string (required), `to` string (required), `units` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `plivo`
+- Add: `blokctl node add plivo/get-message@1`
+- Version: 0.1.0 (connector plivo)
+
+## plivo/send-sms@1
+
+Sends an SMS. Plivo takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.
+
+- Input: `from` string (required), `statusUrl` string, `text` string (required), `to` string (required)
+- Output: `id` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `plivo.sms`
+- Connections: `plivo`
+- Add: `blokctl node add plivo/send-sms@1`
+- Version: 0.1.0 (connector plivo)
+
 ## postmark/send-email@1
 
 Sends one e-mail through Postmark (POST /email) with the server token in X-Postmark-Server-Token, on an optional message stream. The token comes from the postmark connection (serverToken, apiBase?). Postmark takes no idempotency key, so the node sends only on the step's first start and answers status maybe_sent, without sending, when the step started before.
@@ -1405,6 +1705,30 @@ Sends one e-mail through Postmark (POST /email) with the server token in X-Postm
 - Connections: `postmark`
 - Add: `blokctl node add postmark/send-email@1`
 - Version: 0.1.2 (connector postmark)
+
+## pushbullet/list-devices@1
+
+Lists the devices a push can go to.
+
+- Input: none
+- Output: `devices` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `pushbullet`
+- Add: `blokctl node add pushbullet/list-devices@1`
+- Version: 0.1.0 (connector pushbullet)
+
+## pushbullet/send-push@1
+
+Sends a note, or a link when there is a url. A retry with the same step sends it once.
+
+- Input: `body` string (required), `channelTag` string, `deviceId` string, `email` string, `guid` string, `title` string, `url` string
+- Output: `id` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `pushbullet.send`
+- Connections: `pushbullet`
+- Add: `blokctl node add pushbullet/send-push@1`
+- Version: 0.1.0 (connector pushbullet)
 
 ## pushover/get-receipt@1
 
@@ -1694,6 +2018,42 @@ Checks that a webhook really comes from Twilio: X-Twilio-Signature must be the b
 - Add: `blokctl node add twilio/verify-webhook@1`
 - Version: 0.2.2 (connector twilio)
 
+## twist/add-comment@1
+
+Answers a thread, and closes or reopens it when asked. Twist takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.
+
+- Input: `action` string, `content` string (required), `recipients` array, `threadId` string (required)
+- Output: `id` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `twist.write`
+- Connections: `twist`
+- Add: `blokctl node add twist/add-comment@1`
+- Version: 0.1.0 (connector twist)
+
+## twist/create-thread@1
+
+Opens a thread in a channel. Twist takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `channelId` string (required), `content` string (required), `recipients` array, `title` string (required)
+- Output: `status` string (required), `thread` object
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `twist.write`
+- Connections: `twist`
+- Add: `blokctl node add twist/create-thread@1`
+- Version: 0.1.0 (connector twist)
+
+## twist/list-threads@1
+
+Lists a channel's threads, the last updated first.
+
+- Input: `channelId` string (required), `limit` integer, `newerThan` integer
+- Output: `threads` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `twist`
+- Add: `blokctl node add twist/list-threads@1`
+- Version: 0.1.0 (connector twist)
+
 ## vonage/send-sms@1
 
 Sends an SMS through Vonage's SMS API (POST https://rest.nexmo.com/sms/json, form-encoded with api_key and api_secret). Key and secret come from the vonage connection (optional apiBase). sender is a number or an alphanumeric sender id and is required by Vonage. Text outside ASCII goes as type unicode. Vonage answers a status per message part: each documented code maps to a common error. sent means Vonage accepted every part (id is the first part's message-id; delivery receipts arrive later, carrying client-ref = the step key). Vonage takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent, with the step key as id.
@@ -1862,6 +2222,54 @@ Sends a message to a channel's topic, or to people. Zulip takes no idempotency k
 - Add: `blokctl node add zulip/send-message@1`
 - Version: 0.1.1 (connector zulip)
 
+## affinity/add-to-list@1
+
+Puts a person or an organization in a list. Affinity takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `entityId` integer (required), `listId` string (required)
+- Output: `entryId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `affinity.write`
+- Connections: `affinity`
+- Add: `blokctl node add affinity/add-to-list@1`
+- Version: 0.1.0 (connector affinity)
+
+## affinity/create-note@1
+
+Writes a note about people, organizations or opportunities. Affinity takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `content` string (required), `html` boolean, `opportunityIds` array, `organizationIds` array, `personIds` array
+- Output: `id` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `affinity.write`
+- Connections: `affinity`
+- Add: `blokctl node add affinity/create-note@1`
+- Version: 0.1.0 (connector affinity)
+
+## affinity/create-person@1
+
+Adds a person; an e-mail somebody already has is invalid_input. Affinity takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `emails` array, `firstName` string (required), `lastName` string (required), `organizationIds` array
+- Output: `person` object, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `affinity.write`
+- Connections: `affinity`
+- Add: `blokctl node add affinity/create-person@1`
+- Version: 0.1.0 (connector affinity)
+
+## affinity/search-people@1
+
+Finds people by name or e-mail, a page at a time.
+
+- Input: `cursor` string, `limit` integer, `term` string (required)
+- Output: `cursor` ["string","null"] (required), `people` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `affinity`
+- Add: `blokctl node add affinity/search-people@1`
+- Version: 0.1.0 (connector affinity)
+
 ## brevo/add-contact@1
 
 Creates a Brevo contact and adds it to lists (POST /v3/contacts), or updates the existing contact with that e-mail (updateEnabled, true by default): 201 created, 204 updated. The API key comes from the brevo connection (field apiKey; optional apiBase). With updateEnabled false an existing e-mail answers conflict.
@@ -1885,6 +2293,102 @@ Sends a transactional e-mail through Brevo (POST /v3/smtp/email). The API key co
 - Connections: `brevo`
 - Add: `blokctl node add brevo/send-email@1`
 - Version: 0.1.2 (connector brevo)
+
+## copper/create-person@1
+
+Adds a person. Copper takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `companyId` integer, `customFields` array, `details` string, `email` string, `name` string (required), `phone` string, `tags` array, `title` string
+- Output: `person` object, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `copper.write`
+- Connections: `copper`
+- Add: `blokctl node add copper/create-person@1`
+- Version: 0.1.0 (connector copper)
+
+## copper/search-people@1
+
+Lists people, by e-mail, phone, name or tag.
+
+- Input: `emails` array, `limit` integer, `name` string, `page` integer, `phone` string, `tags` array
+- Output: `people` array (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `copper`
+- Add: `blokctl node add copper/search-people@1`
+- Version: 0.1.0 (connector copper)
+
+## copper/upsert-lead@1
+
+Saves a lead: the one with that e-mail is updated, else a new one is made.
+
+- Input: `companyName` string, `details` string, `email` string (required), `monetaryValue` number, `name` string (required), `phone` string, `tags` array
+- Output: `id` string (required), `name` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `copper.write`
+- Connections: `copper`
+- Add: `blokctl node add copper/upsert-lead@1`
+- Version: 0.1.0 (connector copper)
+
+## freshsales/create-deal@1
+
+Opens a deal. Freshsales takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `accountId` integer, `amount` number (required), `contactIds` array, `customFields` object, `expectedClose` string, `name` string (required), `ownerId` integer, `stageId` integer
+- Output: `id` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `freshsales.write`
+- Connections: `freshsales`
+- Add: `blokctl node add freshsales/create-deal@1`
+- Version: 0.1.0 (connector freshsales)
+
+## freshsales/find-contact@1
+
+Finds the contacts with an address.
+
+- Input: `email` string (required)
+- Output: `contacts` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `freshsales`
+- Add: `blokctl node add freshsales/find-contact@1`
+- Version: 0.1.0 (connector freshsales)
+
+## freshsales/upsert-contact@1
+
+Creates a contact, or updates the one with the same address.
+
+- Input: `customFields` object, `email` string (required), `firstName` string, `jobTitle` string, `lastName` string, `phone` string
+- Output: `contact` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `freshsales.write`
+- Connections: `freshsales`
+- Add: `blokctl node add freshsales/upsert-contact@1`
+- Version: 0.1.0 (connector freshsales)
+
+## gong/get-transcript@1
+
+Reads what was said in a call, one turn after the other.
+
+- Input: `callId` string (required)
+- Output: `text` string (required), `turns` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `gong`
+- Add: `blokctl node add gong/get-transcript@1`
+- Version: 0.1.0 (connector gong)
+
+## gong/list-calls@1
+
+Lists the calls of a period, a page at a time.
+
+- Input: `cursor` string, `from` string (required), `to` string (required), `workspaceId` string
+- Output: `calls` array (required), `cursor` ["string","null"] (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `gong`
+- Add: `blokctl node add gong/list-calls@1`
+- Version: 0.1.0 (connector gong)
 
 ## highlevel/send-message@1
 
@@ -1957,6 +2461,54 @@ Creates or updates the contact with this email (POST /crm/v3/objects/contacts/ba
 - Connections: `hubspot`
 - Add: `blokctl node add hubspot/upsert-contact@1`
 - Version: 0.2.2 (connector hubspot)
+
+## keap/add-note@1
+
+Writes a note on a contact. Keap takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `contactId` string (required), `text` string (required), `title` string, `type` string, `userId` string (required)
+- Output: `id` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `keap.write`
+- Connections: `keap`
+- Add: `blokctl node add keap/add-note@1`
+- Version: 0.1.0 (connector keap)
+
+## keap/apply-tag@1
+
+Puts a tag on contacts, or takes it off; a tag starts the automations that wait for it.
+
+- Input: `contactIds` array (required), `remove` boolean, `tagId` string (required)
+- Output: `done` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `keap.write`
+- Connections: `keap`
+- Add: `blokctl node add keap/apply-tag@1`
+- Version: 0.1.0 (connector keap)
+
+## keap/find-contacts@1
+
+Finds contacts by address or name, a page at a time.
+
+- Input: `cursor` string, `email` string, `firstName` string, `lastName` string, `limit` integer
+- Output: `contacts` array (required), `cursor` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `keap`
+- Add: `blokctl node add keap/find-contacts@1`
+- Version: 0.1.0 (connector keap)
+
+## keap/upsert-contact@1
+
+Creates a contact, or updates the one with the same address.
+
+- Input: `company` string, `customFields` array, `email` string (required), `firstName` string, `jobTitle` string, `lastName` string, `phone` string
+- Output: `contact` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `keap.write`
+- Connections: `keap`
+- Add: `blokctl node add keap/upsert-contact@1`
+- Version: 0.1.0 (connector keap)
 
 ## odoo/create-records@1
 
@@ -2162,6 +2714,78 @@ Lists Brazil's national holidays of a year on BrasilAPI (GET /api/feriados/v1/{y
 - Add: `blokctl node add brasilapi/holidays@1`
 - Version: 0.1.1 (connector brasilapi)
 
+## bubble/create-thing@1
+
+Creates a thing. Bubble takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `fields` object (required), `type` string (required)
+- Output: `id` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `bubble.write`
+- Connections: `bubble`
+- Add: `blokctl node add bubble/create-thing@1`
+- Version: 0.1.0 (connector bubble)
+
+## bubble/find-things@1
+
+Finds things of a type, a page at a time.
+
+- Input: `constraints` array, `descending` boolean, `limit` integer, `offset` integer, `sortBy` string, `type` string (required)
+- Output: `remaining` integer (required), `things` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `bubble`
+- Add: `blokctl node add bubble/find-things@1`
+- Version: 0.1.0 (connector bubble)
+
+## bubble/run-workflow@1
+
+Runs a backend workflow of the app. Bubble takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_done.
+
+- Input: `parameters` object, `workflow` string (required)
+- Output: `response` any, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `bubble.workflow`
+- Connections: `bubble`
+- Add: `blokctl node add bubble/run-workflow@1`
+- Version: 0.1.0 (connector bubble)
+
+## bubble/update-thing@1
+
+Changes some fields of a thing.
+
+- Input: `fields` object (required), `id` string (required), `type` string (required)
+- Output: `updated` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `bubble.write`
+- Connections: `bubble`
+- Add: `blokctl node add bubble/update-thing@1`
+- Version: 0.1.0 (connector bubble)
+
+## cratedb/execute@1
+
+Runs one INSERT, UPDATE or DELETE, once or for many rows. CrateDB takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_done.
+
+- Input: `args` array, `bulkArgs` array, `sql` string (required)
+- Output: `rows` integer, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `cratedb.write`
+- Connections: `cratedb`
+- Add: `blokctl node add cratedb/execute@1`
+- Version: 0.1.0 (connector cratedb)
+
+## cratedb/query@1
+
+Runs a SELECT and answers its rows by column.
+
+- Input: `args` array, `schema` string, `sql` string (required)
+- Output: `rows` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `cratedb`
+- Add: `blokctl node add cratedb/query@1`
+- Version: 0.1.0 (connector cratedb)
+
 ## dynamodb/delete-item@1
 
 Deletes one item by its key; one that is not there is no error.
@@ -2245,6 +2869,78 @@ Writes one Cloud Firestore document by its path (REST v1 documents.patch on the 
 - Connections: `firebase`
 - Add: `blokctl node add firebase/firestore-set@1`
 - Version: 0.2.3 (connector firebase)
+
+## google-books/get-book@1
+
+Reads one book, with its whole description.
+
+- Input: `id` string (required)
+- Output: `book` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `google-books`
+- Add: `blokctl node add google-books/get-book@1`
+- Version: 0.1.0 (connector google-books)
+
+## google-books/search-books@1
+
+Searches books.
+
+- Input: `language` string, `limit` integer, `newest` boolean, `query` string (required), `start` integer
+- Output: `books` array (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `google-books`
+- Add: `blokctl node add google-books/search-books@1`
+- Version: 0.1.0 (connector google-books)
+
+## grist/add-records@1
+
+Adds records. Grist takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `docId` string (required), `records` array (required), `table` string (required)
+- Output: `ids` array, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `grist.write`
+- Connections: `grist`
+- Add: `blokctl node add grist/add-records@1`
+- Version: 0.1.0 (connector grist)
+
+## grist/list-records@1
+
+Lists a table's records.
+
+- Input: `docId` string (required), `filter` object, `limit` integer, `sort` string, `table` string (required)
+- Output: `records` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `grist`
+- Add: `blokctl node add grist/list-records@1`
+- Version: 0.1.0 (connector grist)
+
+## grist/query@1
+
+Runs a SELECT over a document's tables.
+
+- Input: `args` array, `docId` string (required), `sql` string (required), `timeoutMs` integer
+- Output: `rows` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `grist`
+- Add: `blokctl node add grist/query@1`
+- Version: 0.1.0 (connector grist)
+
+## grist/upsert-records@1
+
+Adds records, or updates the ones whose key columns are equal; repeating it changes nothing.
+
+- Input: `docId` string (required), `onlyAdd` boolean, `onlyUpdate` boolean, `records` array (required), `table` string (required)
+- Output: `saved` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `grist.write`
+- Connections: `grist`
+- Add: `blokctl node add grist/upsert-records@1`
+- Version: 0.1.0 (connector grist)
 
 ## milvus/delete-vectors@1
 
@@ -2402,6 +3098,18 @@ The next 5 days at a point, every 3 hours.
 - Add: `blokctl node add openweather/forecast@1`
 - Version: 0.1.2 (connector openweather)
 
+## peekalink/preview-link@1
+
+Reads what a link shows.
+
+- Input: `language` string, `url` string (required)
+- Output: `description` ["string","null"] (required), `domain` string (required), `imageUrl` ["string","null"] (required), `language` ["string","null"] (required), `title` ["string","null"] (required), `type` string (required), `url` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `peekalink`
+- Add: `blokctl node add peekalink/preview-link@1`
+- Version: 0.1.0 (connector peekalink)
+
 ## pinecone/query@1
 
 Finds the topK vectors nearest a vector in a Pinecone index (POST {indexHost}/query, API version 2025-10), in a namespace (namespace, or collection as the vector/query@1 interface names it) or the default one, optionally only those whose metadata equals a filter (a list value matches any of its values). Answers each match's id, score and metadata. Reads only. The key and the index host come from the pinecone connection (apiKey, indexHost).
@@ -2485,6 +3193,54 @@ Sets a string key in Redis (SET), with an optional expiry (EX) and only when abs
 - Connections: `redis`
 - Add: `blokctl node add redis/set@1`
 - Version: 0.2.0 (connector redis)
+
+## seatable/add-rows@1
+
+Adds rows to a table. SeaTable takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `defaults` boolean, `rows` array (required), `table` string (required)
+- Output: `ids` array, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `seatable.write`
+- Connections: `seatable`
+- Add: `blokctl node add seatable/add-rows@1`
+- Version: 0.1.0 (connector seatable)
+
+## seatable/list-rows@1
+
+Lists a table's rows, by column name.
+
+- Input: `limit` integer, `start` integer, `table` string (required), `view` string
+- Output: `rows` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `seatable`
+- Add: `blokctl node add seatable/list-rows@1`
+- Version: 0.1.0 (connector seatable)
+
+## seatable/query@1
+
+Runs a SELECT over the base's tables.
+
+- Input: `params` array, `sql` string (required)
+- Output: `rows` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `seatable`
+- Add: `blokctl node add seatable/query@1`
+- Version: 0.1.0 (connector seatable)
+
+## seatable/update-rows@1
+
+Changes some columns of rows.
+
+- Input: `table` string (required), `updates` array (required)
+- Output: `updated` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `seatable.write`
+- Connections: `seatable`
+- Add: `blokctl node add seatable/update-rows@1`
+- Version: 0.1.0 (connector seatable)
 
 ## snowflake/execute@1
 
@@ -2690,6 +3446,42 @@ Writes vectors with their metadata by id; the same id again replaces it.
 - Add: `blokctl node add weaviate/upsert@1`
 - Version: 0.1.1 (connector weaviate)
 
+## circleci/get-pipeline@1
+
+Reads a pipeline's workflows, to know whether it passed.
+
+- Input: `id` string (required)
+- Output: `done` boolean (required), `succeeded` boolean (required), `workflows` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `circleci`
+- Add: `blokctl node add circleci/get-pipeline@1`
+- Version: 0.1.0 (connector circleci)
+
+## circleci/rerun-workflow@1
+
+Runs a workflow again, whole or from the jobs that failed. CircleCI takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `id` string (required), `onlyFailed` boolean
+- Output: `id` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `circleci.run`
+- Connections: `circleci`
+- Add: `blokctl node add circleci/rerun-workflow@1`
+- Version: 0.1.0 (connector circleci)
+
+## circleci/run-pipeline@1
+
+Starts a project's pipeline on a branch or a tag. CircleCI takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `branch` string, `parameters` object, `project` string (required), `tag` string
+- Output: `id` string, `number` integer, `state` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `circleci.run`
+- Connections: `circleci`
+- Add: `blokctl node add circleci/run-pipeline@1`
+- Version: 0.1.0 (connector circleci)
+
 ## github/add-comment@1
 
 Comments on an issue or pull request (POST /repos/{owner}/{repo}/issues/{number}/comments). GitHub takes no idempotency key: a step that has started before (a crash or timeout after it began) comments nothing and answers status maybe_created.
@@ -2810,6 +3602,54 @@ Creates an issue in a Linear team through the GraphQL API (mutation issueCreate)
 - Add: `blokctl node add linear/create-issue@1`
 - Version: 0.1.3 (connector linear)
 
+## netlify/list-deploys@1
+
+Lists a site's deploys, the newest first.
+
+- Input: `branch` string, `limit` integer, `page` integer, `production` boolean, `siteId` string (required), `state` string
+- Output: `deploys` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `netlify`
+- Add: `blokctl node add netlify/list-deploys@1`
+- Version: 0.1.0 (connector netlify)
+
+## netlify/list-submissions@1
+
+Lists what people sent through a site's forms.
+
+- Input: `limit` integer, `page` integer, `siteId` string (required)
+- Output: `submissions` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `netlify`
+- Add: `blokctl node add netlify/list-submissions@1`
+- Version: 0.1.0 (connector netlify)
+
+## netlify/restore-deploy@1
+
+Publishes an earlier deploy again, e.g. to undo a bad release.
+
+- Input: `deployId` string (required), `siteId` string (required)
+- Output: `deploy` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `netlify.publish`
+- Connections: `netlify`
+- Add: `blokctl node add netlify/restore-deploy@1`
+- Version: 0.1.0 (connector netlify)
+
+## netlify/start-build@1
+
+Builds a site again, for production or for one branch. Netlify takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `branch` string, `clearCache` boolean, `siteId` string (required), `title` string
+- Output: `deployId` string, `id` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `netlify.build`
+- Connections: `netlify`
+- Add: `blokctl node add netlify/start-build@1`
+- Version: 0.1.0 (connector netlify)
+
 ## plane/comment@1
 
 Comments on a Plane work item through the public API v1 (POST /api/v1/workspaces/{slug}/projects/{project_id}/issues/{issue_id}/comments/), from plain text or HTML. Authenticates with the plane connection (apiKey, X-API-Key; apiBase for a self-hosted Plane). The comment carries external_id (externalId, else ctx.stepKey) and external_source (default blok): Plane refuses the same pair twice with a 409, which the node answers as status existing, so a retry never comments twice.
@@ -2833,6 +3673,66 @@ Creates a work item (issue) in a Plane project through the public API v1 (POST /
 - Connections: `plane`
 - Add: `blokctl node add plane/create-issue@1`
 - Version: 0.1.2 (connector plane)
+
+## rundeck/get-execution@1
+
+Reads how an execution is.
+
+- Input: `id` integer (required)
+- Output: `execution` object (required), `finished` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `rundeck`
+- Add: `blokctl node add rundeck/get-execution@1`
+- Version: 0.1.0 (connector rundeck)
+
+## rundeck/run-job@1
+
+Starts a job. Rundeck takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.
+
+- Input: `jobId` string (required), `logLevel` string, `nodeFilter` string, `options` object, `runAt` string
+- Output: `execution` object, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `rundeck.run`
+- Connections: `rundeck`
+- Add: `blokctl node add rundeck/run-job@1`
+- Version: 0.1.0 (connector rundeck)
+
+## travis-ci/list-builds@1
+
+Lists a repository's builds, the newest first.
+
+- Input: `branch` string, `limit` integer, `offset` integer, `repo` string (required), `state` string
+- Output: `builds` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `travis-ci`
+- Add: `blokctl node add travis-ci/list-builds@1`
+- Version: 0.1.0 (connector travis-ci)
+
+## travis-ci/restart-build@1
+
+Runs a build that has ended again. Travis CI takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `id` string (required)
+- Output: `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `travis.build`
+- Connections: `travis-ci`
+- Add: `blokctl node add travis-ci/restart-build@1`
+- Version: 0.1.0 (connector travis-ci)
+
+## travis-ci/start-build@1
+
+Asks for a build of a repository's branch. Travis CI takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `branch` string, `config` object, `message` string, `repo` string (required)
+- Output: `requestId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `travis.build`
+- Connections: `travis-ci`
+- Add: `blokctl node add travis-ci/start-build@1`
+- Version: 0.1.0 (connector travis-ci)
 
 ## apitemplate/create-image@1
 
@@ -3086,6 +3986,66 @@ Lists coins by market value, with price, volume and change, a page at a time.
 - Add: `blokctl node add coingecko/list-markets@1`
 - Version: 0.1.1 (connector coingecko)
 
+## invoice-ninja/create-client@1
+
+Adds a client with one contact. Invoice Ninja takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `currencyId` string, `email` string, `firstName` string, `lastName` string, `name` string (required), `phone` string, `vatNumber` string
+- Output: `id` string, `number` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `invoiceninja.write`
+- Connections: `invoiceninja`
+- Add: `blokctl node add invoice-ninja/create-client@1`
+- Version: 0.1.0 (connector invoice-ninja)
+
+## invoice-ninja/create-invoice@1
+
+Writes an invoice; with send it is e-mailed to the client too. Invoice Ninja takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `clientId` string (required), `date` string, `dueDate` string, `items` array (required), `number` string, `publicNotes` string, `send` boolean
+- Output: `invoice` object, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `invoiceninja.write`
+- Connections: `invoiceninja`
+- Add: `blokctl node add invoice-ninja/create-invoice@1`
+- Version: 0.1.0 (connector invoice-ninja)
+
+## invoice-ninja/list-invoices@1
+
+Lists invoices, by client or status, a page at a time.
+
+- Input: `clientId` string, `clientStatus` string, `limit` integer, `number` string, `page` integer
+- Output: `invoices` array (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `invoiceninja`
+- Add: `blokctl node add invoice-ninja/list-invoices@1`
+- Version: 0.1.0 (connector invoice-ninja)
+
+## marketstack/latest-prices@1
+
+Reads the last closed day of up to 100 stocks.
+
+- Input: `symbols` array (required)
+- Output: `prices` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `marketstack`
+- Add: `blokctl node add marketstack/latest-prices@1`
+- Version: 0.1.0 (connector marketstack)
+
+## marketstack/price-history@1
+
+Reads the closed days of a stock, the newest first, a page at a time.
+
+- Input: `from` string, `limit` integer, `offset` integer, `symbol` string (required), `to` string
+- Output: `prices` array (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `marketstack`
+- Add: `blokctl node add marketstack/price-history@1`
+- Version: 0.1.0 (connector marketstack)
+
 ## openexchangerates/rates@1
 
 The latest exchange rates from Open Exchange Rates (GET /api/latest.json): how much of each currency one unit of base buys. Each rate is a decimal string exactly as Open Exchange Rates published it (never a binary float), ready for money/convert; with one symbol, rate holds it alone. The App ID comes from the openexchangerates connection (field appId; optional apiBase). A read: nothing changes there.
@@ -3133,6 +4093,66 @@ Reads any entity with QuickBooks' query language, up to 1000 rows.
 - Connections: `quickbooks`
 - Add: `blokctl node add quickbooks/query@1`
 - Version: 0.1.2 (connector quickbooks)
+
+## wise/create-quote@1
+
+Locks a rate for 30 minutes and says the fee.
+
+- Input: `profileId` string (required), `recipientId` integer, `source` string (required), `sourceAmount` number, `target` string (required), `targetAmount` number
+- Output: `expiresAt` ["string","null"] (required), `fee` ["number","null"] (required), `id` string (required), `rate` number (required), `sourceAmount` ["number","null"] (required), `targetAmount` ["number","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `wise.quote`
+- Connections: `wise`
+- Add: `blokctl node add wise/create-quote@1`
+- Version: 0.1.0 (connector wise)
+
+## wise/create-transfer@1
+
+Sets up a transfer from a quote to a recipient: no money moves until somebody pays it. A retry answers the same transfer.
+
+- Input: `details` object, `quoteId` string (required), `recipientId` integer (required), `reference` string, `transactionId` string
+- Output: `id` string (required), `rate` number (required), `sourceAmount` ["number","null"] (required), `sourceCurrency` string (required), `status` string (required), `targetAmount` ["number","null"] (required), `targetCurrency` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `wise.transfer`
+- Connections: `wise`
+- Add: `blokctl node add wise/create-transfer@1`
+- Version: 0.1.0 (connector wise)
+
+## wise/get-rate@1
+
+Reads the exchange rate of a pair, now or at a moment.
+
+- Input: `at` string, `source` string (required), `target` string (required)
+- Output: `at` string (required), `rate` number (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `wise`
+- Add: `blokctl node add wise/get-rate@1`
+- Version: 0.1.0 (connector wise)
+
+## wise/get-transfer@1
+
+Reads where a transfer is.
+
+- Input: `id` string (required)
+- Output: `id` string (required), `rate` number (required), `sourceAmount` ["number","null"] (required), `sourceCurrency` string (required), `status` string (required), `targetAmount` ["number","null"] (required), `targetCurrency` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `wise`
+- Add: `blokctl node add wise/get-transfer@1`
+- Version: 0.1.0 (connector wise)
+
+## wise/list-balances@1
+
+Lists a profile's balances.
+
+- Input: `profileId` string (required)
+- Output: `balances` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `wise`
+- Add: `blokctl node add wise/list-balances@1`
+- Version: 0.1.0 (connector wise)
 
 ## xero/create-invoice@1
 
@@ -3410,6 +4430,66 @@ Trades the code from GitHub's sign-in redirect for a user token (login/oauth/acc
 - Add: `blokctl node add github-oauth/exchange-code@1`
 - Version: 0.1.2 (connector github-oauth)
 
+## google-admin/add-to-group@1
+
+Puts somebody in a group; who is already there is a conflict.
+
+- Input: `email` string (required), `group` string (required), `role` string
+- Output: `memberId` string (required), `role` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `google.directory`
+- Connections: `google`
+- Add: `blokctl node add google-admin/add-to-group@1`
+- Version: 0.1.0 (connector google-admin)
+
+## google-admin/create-user@1
+
+Creates a user; an address that is taken is a conflict.
+
+- Input: `email` string (required), `firstName` string (required), `keepPassword` boolean, `lastName` string (required), `orgUnit` string, `password` string (required), `recoveryEmail` string
+- Output: `user` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `google.directory`
+- Connections: `google`
+- Add: `blokctl node add google-admin/create-user@1`
+- Version: 0.1.0 (connector google-admin)
+
+## google-admin/list-users@1
+
+Lists or searches the account's users, a page at a time.
+
+- Input: `cursor` string, `limit` integer, `query` string
+- Output: `cursor` ["string","null"] (required), `users` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `google`
+- Add: `blokctl node add google-admin/list-users@1`
+- Version: 0.1.0 (connector google-admin)
+
+## google-admin/remove-from-group@1
+
+Takes somebody out of a group.
+
+- Input: `group` string (required), `member` string (required)
+- Output: `removed` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `google.directory`
+- Connections: `google`
+- Add: `blokctl node add google-admin/remove-from-group@1`
+- Version: 0.1.0 (connector google-admin)
+
+## google-admin/update-user@1
+
+Suspends a user, lets them in again, or changes their name or unit.
+
+- Input: `firstName` string, `lastName` string, `orgUnit` string, `suspended` boolean, `user` string (required)
+- Output: `user` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `google.directory`
+- Connections: `google`
+- Add: `blokctl node add google-admin/update-user@1`
+- Version: 0.1.0 (connector google-admin)
+
 ## oidc/authorize-url@1
 
 Makes the URL that sends a user to sign in with an OpenID Connect provider (Google, Microsoft, Apple or any issuer), with PKCE S256 and the caller's state. The authorization endpoint comes from the oidc connection (authorizationEndpoint) or the issuer's discovery document (cached a few minutes). With no codeVerifier in the input it makes one and answers it: keep it with the state for oidc/exchange-code@1.
@@ -3481,6 +4561,42 @@ Lists the states of every entity, or of one domain.
 - Connections: `home-assistant`
 - Add: `blokctl node add home-assistant/list-states@1`
 - Version: 0.1.1 (connector home-assistant)
+
+## comprehend/detect-entities@1
+
+Finds the people, places, organizations, dates and amounts a text names.
+
+- Input: `language` string (required), `text` string (required)
+- Output: `entities` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `comprehend`
+- Add: `blokctl node add comprehend/detect-entities@1`
+- Version: 0.1.0 (connector comprehend)
+
+## comprehend/detect-sentiment@1
+
+Says whether a text is positive, negative, neutral or mixed.
+
+- Input: `language` string (required), `text` string (required)
+- Output: `scores` object (required), `sentiment` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `comprehend`
+- Add: `blokctl node add comprehend/detect-sentiment@1`
+- Version: 0.1.0 (connector comprehend)
+
+## comprehend/redact-pii@1
+
+Finds personal data in a text (names, e-mails, documents, cards) and answers the text without it.
+
+- Input: `language` string (required), `minScore` number, `text` string (required)
+- Output: `found` array (required), `text` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `comprehend`
+- Add: `blokctl node add comprehend/redact-pii@1`
+- Version: 0.1.0 (connector comprehend)
 
 ## deepl/translate@1
 
@@ -3554,6 +4670,18 @@ Translates up to 128 texts at once.
 - Add: `blokctl node add google-translate/translate@1`
 - Version: 0.1.1 (connector google-translate)
 
+## openthesaurus/find-synonyms@1
+
+Finds the groups of synonyms a German word is in.
+
+- Input: `similar` boolean, `word` string (required)
+- Output: `groups` array (required), `similar` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `openthesaurus`
+- Add: `blokctl node add openthesaurus/find-synonyms@1`
+- Version: 0.1.0 (connector openthesaurus)
+
 ## activecampaign/set-list-status@1
 
 Subscribes a contact to a list, or unsubscribes it.
@@ -3613,6 +4741,18 @@ Shortens a link; the same link again answers the same short one.
 - Connections: `bitly`
 - Add: `blokctl node add bitly/shorten@1`
 - Version: 0.1.1 (connector bitly)
+
+## brandfetch/get-brand@1
+
+Reads a brand by its domain.
+
+- Input: `domain` string (required)
+- Output: `colors` array (required), `description` ["string","null"] (required), `domain` string (required), `fonts` array (required), `links` array (required), `logos` array (required), `name` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `brandfetch`
+- Add: `blokctl node add brandfetch/get-brand@1`
+- Version: 0.1.0 (connector brandfetch)
 
 ## customer-io/identify@1
 
@@ -3674,6 +4814,54 @@ Reads an enrichment; done is false while Dropcontact works on it.
 - Add: `blokctl node add dropcontact/get-enrichment@1`
 - Version: 0.1.1 (connector dropcontact)
 
+## egoi/add-contact@1
+
+Adds a contact to a list; one the list already has is a conflict.
+
+- Input: `birthDate` string, `cellphone` string, `email` string, `fields` array, `firstName` string, `language` string, `lastName` string, `listId` integer (required), `status` string
+- Output: `id` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `egoi.write`
+- Connections: `egoi`
+- Add: `blokctl node add egoi/add-contact@1`
+- Version: 0.1.0 (connector egoi)
+
+## egoi/find-contact@1
+
+Finds a contact in every list by address or phone.
+
+- Input: `by` string, `value` string (required)
+- Output: `found` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `egoi`
+- Add: `blokctl node add egoi/find-contact@1`
+- Version: 0.1.0 (connector egoi)
+
+## egoi/tag-contacts@1
+
+Puts a tag on contacts of a list, or takes it off.
+
+- Input: `contactIds` array (required), `listId` integer (required), `remove` boolean, `tagId` integer (required)
+- Output: `accepted` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `egoi.write`
+- Connections: `egoi`
+- Add: `blokctl node add egoi/tag-contacts@1`
+- Version: 0.1.0 (connector egoi)
+
+## egoi/update-contact@1
+
+Changes a contact; what is left out stays.
+
+- Input: `birthDate` string, `cellphone` string, `email` string, `fields` array, `firstName` string, `id` string (required), `language` string, `lastName` string, `listId` integer (required)
+- Output: `id` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `egoi.write`
+- Connections: `egoi`
+- Add: `blokctl node add egoi/update-contact@1`
+- Version: 0.1.0 (connector egoi)
+
 ## ga4/send-event@1
 
 Sends an event (a purchase) to Google Analytics 4 from the server through the Measurement Protocol (POST /mp/collect with measurement_id and api_secret; value in currency units, transaction_id = eventId). The Measurement Protocol answers 2xx even to a malformed event or a wrong api_secret, so accepted: true means only that Google received it: set validate true to send it to /debug/mp/collect instead, which records nothing and answers its validation messages. GA4 drops a purchase whose transaction_id it has seen, so a purchase is safe to send twice; any other event is sent only on a step's first start (a replayed step answers maybe_sent). Connection ga4: measurementId, apiSecret, optional apiBase.
@@ -3685,6 +4873,42 @@ Sends an event (a purchase) to Google Analytics 4 from the server through the Me
 - Connections: `ga4`
 - Add: `blokctl node add ga4/send-event@1`
 - Version: 0.1.2 (connector ga4)
+
+## getresponse/add-contact@1
+
+Adds somebody to a list; an address the list already has is a conflict. GetResponse queues it: the contact shows up a little later.
+
+- Input: `campaignId` string (required), `customFields` array, `dayOfCycle` integer, `email` string (required), `ip` string, `name` string, `tagIds` array
+- Output: `queued` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `getresponse.write`
+- Connections: `getresponse`
+- Add: `blokctl node add getresponse/add-contact@1`
+- Version: 0.1.0 (connector getresponse)
+
+## getresponse/find-contacts@1
+
+Finds contacts by address, name or list.
+
+- Input: `campaignId` string, `email` string, `exact` boolean, `limit` integer, `name` string, `page` integer
+- Output: `contacts` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `getresponse`
+- Add: `blokctl node add getresponse/find-contacts@1`
+- Version: 0.1.0 (connector getresponse)
+
+## getresponse/list-campaigns@1
+
+Lists the contact lists.
+
+- Input: `limit` integer, `name` string
+- Output: `campaigns` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `getresponse`
+- Add: `blokctl node add getresponse/list-campaigns@1`
+- Version: 0.1.0 (connector getresponse)
 
 ## google-ads/upload-conversion@1
 
@@ -3722,6 +4946,66 @@ Runs a report over a period.
 - Add: `blokctl node add google-analytics/run-report@1`
 - Version: 0.1.2 (connector google-analytics)
 
+## google-business/create-post@1
+
+Publishes an update on a location's profile. Google Business Profile takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `account` string (required), `button` object, `imageUrl` string, `language` string, `location` string (required), `text` string (required)
+- Output: `id` string, `status` string (required), `url` string
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `google.business`
+- Connections: `google`
+- Add: `blokctl node add google-business/create-post@1`
+- Version: 0.1.0 (connector google-business)
+
+## google-business/list-accounts@1
+
+Lists the accounts the token manages.
+
+- Input: `cursor` string
+- Output: `accounts` array (required), `cursor` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `google`
+- Add: `blokctl node add google-business/list-accounts@1`
+- Version: 0.1.0 (connector google-business)
+
+## google-business/list-locations@1
+
+Lists an account's locations, a page at a time.
+
+- Input: `account` string (required), `cursor` string, `filter` string, `limit` integer
+- Output: `cursor` ["string","null"] (required), `locations` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `google`
+- Add: `blokctl node add google-business/list-locations@1`
+- Version: 0.1.0 (connector google-business)
+
+## google-business/list-reviews@1
+
+Lists a location's reviews, the last updated first.
+
+- Input: `account` string (required), `cursor` string, `limit` integer, `location` string (required)
+- Output: `average` ["number","null"] (required), `cursor` ["string","null"] (required), `reviews` array (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `google`
+- Add: `blokctl node add google-business/list-reviews@1`
+- Version: 0.1.0 (connector google-business)
+
+## google-business/reply-review@1
+
+Answers a review, or replaces the answer it has.
+
+- Input: `account` string (required), `location` string (required), `reviewId` string (required), `text` string (required)
+- Output: `repliedAt` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `google.business`
+- Connections: `google`
+- Add: `blokctl node add google-business/reply-review@1`
+- Version: 0.1.0 (connector google-business)
+
 ## hunter/find-email@1
 
 Finds the most likely e-mail of a person at a company's domain.
@@ -3757,6 +5041,42 @@ Checks whether an address takes mail. A check still running answers done false: 
 - Connections: `hunter`
 - Add: `blokctl node add hunter/verify-email@1`
 - Version: 0.1.2 (connector hunter)
+
+## iterable/send-email@1
+
+Sends a triggered campaign to one person. Iterable takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.
+
+- Input: `campaignId` integer (required), `email` string (required), `fields` object, `onlyOnce` boolean, `sendAt` string
+- Output: `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `email.send`
+- Connections: `iterable`
+- Add: `blokctl node add iterable/send-email@1`
+- Version: 0.1.0 (connector iterable)
+
+## iterable/track-event@1
+
+Records something a user did.
+
+- Input: `at` integer, `email` string, `event` string (required), `eventId` string, `fields` object, `userId` string
+- Output: `tracked` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `iterable.track`
+- Connections: `iterable`
+- Add: `blokctl node add iterable/track-event@1`
+- Version: 0.1.0 (connector iterable)
+
+## iterable/upsert-user@1
+
+Creates a user or merges fields into the one that is there.
+
+- Input: `email` string, `fields` object, `mergeNested` boolean, `userId` string
+- Output: `updated` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `iterable.write`
+- Connections: `iterable`
+- Add: `blokctl node add iterable/upsert-user@1`
+- Version: 0.1.0 (connector iterable)
 
 ## kit/list-tags@1
 
@@ -4022,6 +5342,78 @@ Records that a user did something.
 - Add: `blokctl node add segment/track@1`
 - Version: 0.1.1 (connector segment)
 
+## sendy/create-campaign@1
+
+Writes a campaign as a draft of a brand, or sends it to lists right away. Sendy takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `brandId` string, `fromEmail` string (required), `fromName` string (required), `html` string (required), `replyTo` string, `sendToLists` array, `subject` string (required), `text` string, `title` string
+- Output: `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `sendy.campaign`
+- Connections: `sendy`
+- Add: `blokctl node add sendy/create-campaign@1`
+- Version: 0.1.0 (connector sendy)
+
+## sendy/subscribe@1
+
+Adds somebody to a list, or updates them; who is already subscribed is fine.
+
+- Input: `consent` boolean, `country` string, `email` string (required), `fields` object, `ip` string, `listId` string (required), `name` string, `skipConfirmation` boolean
+- Output: `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `sendy.write`
+- Connections: `sendy`
+- Add: `blokctl node add sendy/subscribe@1`
+- Version: 0.1.0 (connector sendy)
+
+## sendy/unsubscribe@1
+
+Takes somebody off a list; they stay in it as unsubscribed.
+
+- Input: `email` string (required), `listId` string (required)
+- Output: `unsubscribed` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `sendy.write`
+- Connections: `sendy`
+- Add: `blokctl node add sendy/unsubscribe@1`
+- Version: 0.1.0 (connector sendy)
+
+## tapfiliate/create-customer@1
+
+Records who an affiliate brought, so that later sales credit them; no commission yet.
+
+- Input: `clickId` string, `coupon` string, `customerId` string (required), `referralCode` string, `trackingId` string, `trial` boolean
+- Output: `affiliateId` ["string","null"] (required), `id` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `tapfiliate.write`
+- Connections: `tapfiliate`
+- Add: `blokctl node add tapfiliate/create-customer@1`
+- Version: 0.1.0 (connector tapfiliate)
+
+## tapfiliate/find-affiliates@1
+
+Finds affiliates by address or referral code; without either, the newest 25.
+
+- Input: `email` string, `page` integer, `referralCode` string
+- Output: `affiliates` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `tapfiliate`
+- Add: `blokctl node add tapfiliate/find-affiliates@1`
+- Version: 0.1.0 (connector tapfiliate)
+
+## tapfiliate/track-conversion@1
+
+Records a sale and the commission it earns the affiliate. Tapfiliate takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_recorded.
+
+- Input: `amount` number (required), `clickId` string, `commissionType` string, `coupon` string, `currency` string, `customerId` string, `externalId` string (required), `referralCode` string, `trackingId` string
+- Output: `affiliateId` ["string","null"], `commission` number, `id` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `tapfiliate.write`
+- Connections: `tapfiliate`
+- Add: `blokctl node add tapfiliate/track-conversion@1`
+- Version: 0.1.0 (connector tapfiliate)
+
 ## tiktok/send-event@1
 
 Reports a conversion to TikTok from the server through Events API 2.0 (POST business-api.tiktok.com/open_api/v1.3/event/track/, event_source web). Email, phone and externalId are SHA-256 hashed (plain values normalised and hashed here), ttclid ties it to the ad click, event_id is eventId: TikTok dedupes an event with the same event_id (also against the pixel), so sending twice is safe. Connection tiktok: pixelCode, accessToken, optional apiBase, testEventCode.
@@ -4033,6 +5425,66 @@ Reports a conversion to TikTok from the server through Events API 2.0 (POST busi
 - Connections: `tiktok`
 - Add: `blokctl node add tiktok/send-event@1`
 - Version: 0.1.1 (connector tiktok)
+
+## uplead/find-company@1
+
+Reads a company by its domain or name; it takes a credit.
+
+- Input: `domain` string, `name` string
+- Output: `company` object (required), `creditsLeft` ["integer","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `uplead.credit`
+- Connections: `uplead`
+- Add: `blokctl node add uplead/find-company@1`
+- Version: 0.1.0 (connector uplead)
+
+## uplead/find-person@1
+
+Reads somebody by their work address, or by name and company domain; it takes a credit.
+
+- Input: `domain` string, `email` string, `firstName` string, `lastName` string
+- Output: `creditsLeft` ["integer","null"] (required), `email` ["string","null"] (required), `emailStatus` ["string","null"] (required), `firstName` string (required), `id` string (required), `lastName` string (required), `linkedinUrl` ["string","null"] (required), `phone` ["string","null"] (required), `title` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `uplead.credit`
+- Connections: `uplead`
+- Add: `blokctl node add uplead/find-person@1`
+- Version: 0.1.0 (connector uplead)
+
+## yourls/expand@1
+
+Reads where a short link goes.
+
+- Input: `shortUrl` string (required)
+- Output: `title` string (required), `url` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `yourls`
+- Add: `blokctl node add yourls/expand@1`
+- Version: 0.1.0 (connector yourls)
+
+## yourls/get-clicks@1
+
+Reads how many times a short link was opened.
+
+- Input: `shortUrl` string (required)
+- Output: `clicks` integer (required), `title` string (required), `url` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `yourls`
+- Add: `blokctl node add yourls/get-clicks@1`
+- Version: 0.1.0 (connector yourls)
+
+## yourls/shorten@1
+
+Makes a short link; an address the server already has answers the same link.
+
+- Input: `keyword` string, `title` string, `url` string (required)
+- Output: `existed` boolean (required), `keyword` string (required), `shortUrl` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `yourls.write`
+- Connections: `yourls`
+- Add: `blokctl node add yourls/shorten@1`
+- Version: 0.1.0 (connector yourls)
 
 ## azure-vision/ocr@1
 
@@ -4057,6 +5509,42 @@ Uploads an image to Cloudinary (POST /v1_1/{cloud}/image/upload, signed with SHA
 - Connections: `cloudinary`
 - Add: `blokctl node add cloudinary/upload@1`
 - Version: 0.1.2 (connector cloudinary)
+
+## rekognition/compare-faces@1
+
+Compares the largest face of one picture with the faces of another.
+
+- Input: `minSimilarity` number, `source` object (required), `target` object (required)
+- Output: `matches` array (required), `otherFaces` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `timeout`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `rekognition`
+- Add: `blokctl node add rekognition/compare-faces@1`
+- Version: 0.1.0 (connector rekognition)
+
+## rekognition/detect-labels@1
+
+Says what a picture shows.
+
+- Input: `contentBase64` string, `maxLabels` integer, `minConfidence` number, `s3` object
+- Output: `labels` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `timeout`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `rekognition`
+- Add: `blokctl node add rekognition/detect-labels@1`
+- Version: 0.1.0 (connector rekognition)
+
+## rekognition/moderate-image@1
+
+Finds what makes a picture unfit to publish: nudity, violence, drugs, hate.
+
+- Input: `contentBase64` string, `minConfidence` number, `s3` object
+- Output: `flagged` boolean (required), `labels` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `timeout`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `rekognition`
+- Add: `blokctl node add rekognition/moderate-image@1`
+- Version: 0.1.0 (connector rekognition)
 
 ## spotify/add-to-playlist@1
 
@@ -4262,6 +5750,30 @@ Reports an error to Sentry as one event through the envelope endpoint (POST {api
 - Add: `blokctl node add sentry/capture@1`
 - Version: 0.1.2 (connector sentry)
 
+## signl4/resolve-alert@1
+
+Closes the alert sent with an external id; repeating it changes nothing.
+
+- Input: `acknowledge` boolean, `externalId` string (required)
+- Output: `eventId` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `signl4.alert`
+- Connections: `signl4`
+- Add: `blokctl node add signl4/resolve-alert@1`
+- Version: 0.1.0 (connector signl4)
+
+## signl4/send-alert@1
+
+Alerts the people on duty. SIGNL4 takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.
+
+- Input: `details` object, `externalId` string, `location` string, `message` string, `scenario` string, `service` string, `title` string (required)
+- Output: `eventId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `signl4.alert`
+- Connections: `signl4`
+- Add: `blokctl node add signl4/send-alert@1`
+- Version: 0.1.0 (connector signl4)
+
 ## uptimerobot/create-monitor@1
 
 Starts watching an address over HTTP. UptimeRobot takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
@@ -4381,6 +5893,78 @@ Compares an Asaas webhook's asaas-access-token header, in constant time, with th
 - Connections: `asaas`
 - Add: `blokctl node add asaas/verify-webhook@1`
 - Version: 0.3.0 (connector asaas)
+
+## chargebee/cancel-subscription@1
+
+Cancels a subscription, at the end of its term unless told to do it now.
+
+- Input: `id` string (required), `now` boolean, `reasonCode` string
+- Output: `subscription` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `chargebee.write`
+- Connections: `chargebee`
+- Add: `blokctl node add chargebee/cancel-subscription@1`
+- Version: 0.1.0 (connector chargebee)
+
+## chargebee/create-checkout@1
+
+Opens a hosted page where a new customer subscribes and pays.
+
+- Input: `cancelUrl` string, `customerId` string, `email` string, `items` array (required), `passThrough` string, `redirectUrl` string
+- Output: `expiresAt` ["integer","null"] (required), `id` string (required), `url` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `chargebee.write`
+- Connections: `chargebee`
+- Add: `blokctl node add chargebee/create-checkout@1`
+- Version: 0.1.0 (connector chargebee)
+
+## chargebee/create-customer@1
+
+Creates a customer. A retry answers the same one.
+
+- Input: `autoCollection` boolean, `company` string, `email` string, `firstName` string, `id` string, `lastName` string, `phone` string
+- Output: `id` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `chargebee.write`
+- Connections: `chargebee`
+- Add: `blokctl node add chargebee/create-customer@1`
+- Version: 0.1.0 (connector chargebee)
+
+## chargebee/create-subscription@1
+
+Subscribes a customer to item prices; it may charge them right away. A retry answers the same subscription.
+
+- Input: `autoCollection` boolean, `coupons` array, `customerId` string (required), `id` string, `items` array (required), `trialEnd` integer
+- Output: `invoiceId` ["string","null"] (required), `subscription` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `payment`
+- Connections: `chargebee`
+- Add: `blokctl node add chargebee/create-subscription@1`
+- Version: 0.1.0 (connector chargebee)
+
+## chargebee/list-invoices@1
+
+Lists invoices, by customer, subscription or status, the newest first.
+
+- Input: `cursor` string, `customerId` string, `limit` integer, `status` string, `subscriptionId` string
+- Output: `cursor` ["string","null"] (required), `invoices` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `chargebee`
+- Add: `blokctl node add chargebee/list-invoices@1`
+- Version: 0.1.0 (connector chargebee)
+
+## chargebee/list-subscriptions@1
+
+Lists subscriptions, by customer or status, a page at a time.
+
+- Input: `cursor` string, `customerId` string, `limit` integer, `status` string
+- Output: `cursor` ["string","null"] (required), `subscriptions` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `chargebee`
+- Add: `blokctl node add chargebee/list-subscriptions@1`
+- Version: 0.1.0 (connector chargebee)
 
 ## efi/pix-create-charge@1
 
@@ -4861,6 +6445,30 @@ Changes a row's fields. Repeating it writes the same values again.
 - Connections: `baserow`
 - Add: `blokctl node add baserow/update-row@1`
 - Version: 0.1.3 (connector baserow)
+
+## beeminder/add-datapoint@1
+
+Adds a datapoint to a goal. A retry of the step adds it once.
+
+- Input: `at` integer, `comment` string, `goal` string (required), `requestId` string, `value` number (required)
+- Output: `day` string (required), `id` string (required), `value` number (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `beeminder.write`
+- Connections: `beeminder`
+- Add: `blokctl node add beeminder/add-datapoint@1`
+- Version: 0.1.0 (connector beeminder)
+
+## beeminder/get-goal@1
+
+Reads a goal: when it derails and what is needed before.
+
+- Input: `goal` string (required)
+- Output: `losesAt` integer (required), `needed` string (required), `pledge` number (required), `safeDays` integer (required), `slug` string (required), `title` string (required), `todayDone` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `beeminder`
+- Add: `blokctl node add beeminder/get-goal@1`
+- Version: 0.1.0 (connector beeminder)
 
 ## calcom/list-bookings@1
 
@@ -5450,6 +7058,18 @@ Changes an item's column values (change_multiple_column_values). Repeating it wr
 - Add: `blokctl node add monday/update-item@1`
 - Version: 0.1.2 (connector monday)
 
+## msgraph/add-to-group@1
+
+Puts somebody in an Entra ID group; who is already there is invalid_input.
+
+- Input: `groupId` string (required), `userId` string (required)
+- Output: `added` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `timeout`, `rate_limited`, `upstream_unavailable`
+- Effects: `msgraph.directory`
+- Connections: `msgraph`
+- Add: `blokctl node add msgraph/add-to-group@1`
+- Version: 0.3.0 (connector msgraph)
+
 ## msgraph/append-table-rows@1
 
 Adds rows at the end of a table in an Excel file. Microsoft Graph takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_appended.
@@ -5460,7 +7080,7 @@ Adds rows at the end of a table in an Excel file. Microsoft Graph takes no idemp
 - Effects: `msgraph.files`
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/append-table-rows@1`
-- Version: 0.2.3 (connector msgraph)
+- Version: 0.3.0 (connector msgraph)
 
 ## msgraph/create-event@1
 
@@ -5472,7 +7092,7 @@ Creates an Outlook calendar event through Microsoft Graph (POST /v1.0/users/{use
 - Effects: `msgraph.write`
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/create-event@1`
-- Version: 0.2.3 (connector msgraph)
+- Version: 0.3.0 (connector msgraph)
 
 ## msgraph/create-list-item@1
 
@@ -5484,7 +7104,31 @@ Adds an item to a SharePoint list. Microsoft Graph takes no idempotency key: a s
 - Effects: `msgraph.write`
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/create-list-item@1`
-- Version: 0.2.3 (connector msgraph)
+- Version: 0.3.0 (connector msgraph)
+
+## msgraph/create-todo@1
+
+Adds a task to a To Do list. Microsoft Graph takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `dueDate` string, `important` boolean, `listId` string, `notes` string, `title` string (required), `user` string
+- Output: `id` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `timeout`, `rate_limited`, `upstream_unavailable`
+- Effects: `msgraph.write`
+- Connections: `msgraph`
+- Add: `blokctl node add msgraph/create-todo@1`
+- Version: 0.3.0 (connector msgraph)
+
+## msgraph/create-user@1
+
+Creates somebody in Entra ID, with a first password to change; a name that is taken is refused.
+
+- Input: `department` string, `firstName` string, `jobTitle` string, `keepPassword` boolean, `lastName` string, `name` string (required), `password` string (required), `usageLocation` string, `userName` string (required)
+- Output: `id` string (required), `userName` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `timeout`, `rate_limited`, `upstream_unavailable`
+- Effects: `msgraph.directory`
+- Connections: `msgraph`
+- Add: `blokctl node add msgraph/create-user@1`
+- Version: 0.3.0 (connector msgraph)
 
 ## msgraph/download-file@1
 
@@ -5496,7 +7140,7 @@ Downloads a file of up to 5 MB from OneDrive or SharePoint.
 - Effects: none
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/download-file@1`
-- Version: 0.2.3 (connector msgraph)
+- Version: 0.3.0 (connector msgraph)
 
 ## msgraph/get-message@1
 
@@ -5508,7 +7152,7 @@ Reads a message with its body and, up to 5 MB in all, its attached files.
 - Effects: none
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/get-message@1`
-- Version: 0.2.3 (connector msgraph)
+- Version: 0.3.0 (connector msgraph)
 
 ## msgraph/list-files@1
 
@@ -5520,7 +7164,7 @@ Lists a folder's files and folders in OneDrive or SharePoint, a page at a time.
 - Effects: none
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/list-files@1`
-- Version: 0.2.3 (connector msgraph)
+- Version: 0.3.0 (connector msgraph)
 
 ## msgraph/list-items@1
 
@@ -5532,7 +7176,7 @@ Lists a SharePoint list's items with their columns, a page at a time.
 - Effects: none
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/list-items@1`
-- Version: 0.2.3 (connector msgraph)
+- Version: 0.3.0 (connector msgraph)
 
 ## msgraph/list-messages@1
 
@@ -5544,7 +7188,31 @@ Lists a mailbox folder's messages, newest first, a page at a time.
 - Effects: none
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/list-messages@1`
-- Version: 0.2.3 (connector msgraph)
+- Version: 0.3.0 (connector msgraph)
+
+## msgraph/list-todos@1
+
+Lists the tasks of a To Do list, a page at a time.
+
+- Input: `cursor` string, `limit` integer, `listId` string, `openOnly` boolean, `user` string
+- Output: `cursor` ["string","null"] (required), `todos` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `timeout`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `msgraph`
+- Add: `blokctl node add msgraph/list-todos@1`
+- Version: 0.3.0 (connector msgraph)
+
+## msgraph/list-users@1
+
+Lists the people of the Entra ID directory, a page at a time.
+
+- Input: `cursor` string, `filter` string, `limit` integer
+- Output: `cursor` ["string","null"] (required), `users` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `timeout`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `msgraph`
+- Add: `blokctl node add msgraph/list-users@1`
+- Version: 0.3.0 (connector msgraph)
 
 ## msgraph/read-sheet@1
 
@@ -5556,7 +7224,7 @@ Reads the cells of an Excel worksheet in OneDrive or SharePoint; with headers, e
 - Effects: none
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/read-sheet@1`
-- Version: 0.2.3 (connector msgraph)
+- Version: 0.3.0 (connector msgraph)
 
 ## msgraph/send-mail@1
 
@@ -5568,7 +7236,31 @@ Sends an email from a Microsoft 365 / Outlook mailbox through Microsoft Graph (P
 - Effects: `msgraph.send`
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/send-mail@1`
-- Version: 0.2.3 (connector msgraph)
+- Version: 0.3.0 (connector msgraph)
+
+## msgraph/update-todo@1
+
+Finishes a task, or changes its title or notes.
+
+- Input: `completed` boolean, `id` string (required), `listId` string, `notes` string, `title` string, `user` string
+- Output: `todo` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `timeout`, `rate_limited`, `upstream_unavailable`
+- Effects: `msgraph.write`
+- Connections: `msgraph`
+- Add: `blokctl node add msgraph/update-todo@1`
+- Version: 0.3.0 (connector msgraph)
+
+## msgraph/update-user@1
+
+Blocks or lets in somebody's sign-in, or changes their data.
+
+- Input: `department` string, `enabled` boolean, `jobTitle` string, `name` string, `user` string (required)
+- Output: `updated` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `timeout`, `rate_limited`, `upstream_unavailable`
+- Effects: `msgraph.directory`
+- Connections: `msgraph`
+- Add: `blokctl node add msgraph/update-user@1`
+- Version: 0.3.0 (connector msgraph)
 
 ## msgraph/upload-file@1
 
@@ -5580,7 +7272,7 @@ Uploads a file of up to 5 MB to OneDrive or SharePoint, over the one at that pat
 - Effects: `msgraph.files`
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/upload-file@1`
-- Version: 0.2.3 (connector msgraph)
+- Version: 0.3.0 (connector msgraph)
 
 ## nocodb/create-records@1
 
@@ -5665,6 +7357,78 @@ Sets property values of a Notion page, or archives and restores it (PATCH /v1/pa
 - Connections: `notion`
 - Add: `blokctl node add notion/update-page@1`
 - Version: 0.2.3 (connector notion)
+
+## raindrop/list-collections@1
+
+Lists the main collections.
+
+- Input: none
+- Output: `collections` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `raindrop`
+- Add: `blokctl node add raindrop/list-collections@1`
+- Version: 0.1.0 (connector raindrop)
+
+## raindrop/save-bookmark@1
+
+Saves a link. Raindrop.io takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `collectionId` integer, `excerpt` string, `important` boolean, `note` string, `tags` array, `title` string, `url` string (required)
+- Output: `bookmark` object, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `raindrop.write`
+- Connections: `raindrop`
+- Add: `blokctl node add raindrop/save-bookmark@1`
+- Version: 0.1.0 (connector raindrop)
+
+## raindrop/search-bookmarks@1
+
+Lists or searches bookmarks, a page at a time.
+
+- Input: `collectionId` integer, `limit` integer, `page` integer, `search` string, `sort` string
+- Output: `bookmarks` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `raindrop`
+- Add: `blokctl node add raindrop/search-bookmarks@1`
+- Version: 0.1.0 (connector raindrop)
+
+## taiga/create-user-story@1
+
+Adds a user story to a project. Taiga takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `assignedTo` integer, `description` string, `milestoneId` integer, `projectId` integer (required), `statusId` integer, `subject` string (required), `tags` array
+- Output: `status` string (required), `story` object
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `taiga.write`
+- Connections: `taiga`
+- Add: `blokctl node add taiga/create-user-story@1`
+- Version: 0.1.0 (connector taiga)
+
+## taiga/list-user-stories@1
+
+Lists a project's user stories.
+
+- Input: `assignedTo` integer, `closed` boolean, `milestoneId` integer, `page` integer, `projectId` integer (required), `statusId` integer, `tags` string
+- Output: `stories` array (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `taiga`
+- Add: `blokctl node add taiga/list-user-stories@1`
+- Version: 0.1.0 (connector taiga)
+
+## taiga/update-user-story@1
+
+Changes a user story's text, status, person, sprint or tags.
+
+- Input: `assignedTo` ["integer","null"], `comment` string, `description` string, `id` string (required), `milestoneId` ["integer","null"], `statusId` integer, `subject` string, `tags` array
+- Output: `story` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `taiga.write`
+- Connections: `taiga`
+- Add: `blokctl node add taiga/update-user-story@1`
+- Version: 0.1.0 (connector taiga)
 
 ## todoist/close-task@1
 
@@ -5858,6 +7622,18 @@ Searches a Meilisearch index (POST /indexes/{index}/search) with a query, a filt
 - Add: `blokctl node add meilisearch/search@1`
 - Version: 0.1.1 (connector meilisearch)
 
+## searxng/search@1
+
+Searches and answers the results of every engine the server uses.
+
+- Input: `categories` string, `engines` string, `language` string, `page` integer, `query` string (required), `safeSearch` integer, `timeRange` string
+- Output: `answers` array (required), `results` array (required), `suggestions` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `searxng`
+- Add: `blokctl node add searxng/search@1`
+- Version: 0.1.0 (connector searxng)
+
 ## serpapi/search-web@1
 
 Searches Google and answers the organic results.
@@ -5917,6 +7693,42 @@ Searches a Typesense collection (GET /collections/{index}/documents/search) with
 - Connections: `typesense`
 - Add: `blokctl node add typesense/search@1`
 - Version: 0.1.1 (connector typesense)
+
+## wikipedia/get-article@1
+
+Reads an article as plain text: its introduction, or all of it.
+
+- Input: `full` boolean, `language` string, `title` string (required)
+- Output: `text` string (required), `title` string (required), `url` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `wikipedia`
+- Add: `blokctl node add wikipedia/get-article@1`
+- Version: 0.1.0 (connector wikipedia)
+
+## wikipedia/search-articles@1
+
+Finds articles by words.
+
+- Input: `language` string, `limit` integer, `query` string (required)
+- Output: `articles` array (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `wikipedia`
+- Add: `blokctl node add wikipedia/search-articles@1`
+- Version: 0.1.0 (connector wikipedia)
+
+## wolfram-alpha/ask@1
+
+Answers a question with a computed result, as text.
+
+- Input: `currency` string, `maxChars` integer, `question` string (required), `units` string
+- Output: `text` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `wolfram`
+- Add: `blokctl node add wolfram-alpha/ask@1`
+- Version: 0.1.0 (connector wolfram-alpha)
 
 ## aws-kms/decrypt@1
 
@@ -7057,6 +8869,42 @@ Changes a ticket's status, priority, tags or agent.
 - Connections: `freshdesk`
 - Add: `blokctl node add freshdesk/update-ticket@1`
 - Version: 0.1.1 (connector freshdesk)
+
+## help-scout/create-conversation@1
+
+Opens a conversation with a customer's message. Help Scout takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `assignTo` integer, `autoReply` boolean, `email` string (required), `firstName` string, `lastName` string, `mailboxId` integer (required), `status` string, `subject` string (required), `tags` array, `text` string (required), `type` string
+- Output: `id` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `helpscout.write`
+- Connections: `helpscout`
+- Add: `blokctl node add help-scout/create-conversation@1`
+- Version: 0.1.0 (connector help-scout)
+
+## help-scout/list-conversations@1
+
+Lists conversations, the newest first, a page at a time.
+
+- Input: `mailboxId` integer, `modifiedSince` string, `page` integer, `query` string, `status` string, `tag` string
+- Output: `conversations` array (required), `pages` integer (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `helpscout`
+- Add: `blokctl node add help-scout/list-conversations@1`
+- Version: 0.1.0 (connector help-scout)
+
+## help-scout/reply@1
+
+Answers a conversation: the customer gets the e-mail, unless it is a draft. Help Scout takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.
+
+- Input: `bcc` array, `cc` array, `conversationId` string (required), `customerId` integer, `draft` boolean, `email` string, `status` string, `text` string (required)
+- Output: `id` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `helpscout.reply`
+- Connections: `helpscout`
+- Add: `blokctl node add help-scout/reply@1`
+- Version: 0.1.0 (connector help-scout)
 
 ## intercom/create-conversation@1
 

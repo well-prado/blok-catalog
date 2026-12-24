@@ -1,0 +1,29 @@
+{
+  "name": "msg91",
+  "version": "0.1.0",
+  "category": "communication",
+  "description": "Send template SMS and one-time codes with MSG91, and check the code a user typed.",
+  "keywords": [
+    "msg91",
+    "sms",
+    "otp",
+    "verification",
+    "india",
+    "text-message"
+  ],
+  "nodes": [
+    "msg91/check-otp@1",
+    "msg91/send-otp@1",
+    "msg91/send-sms@1"
+  ],
+  "connections": {
+    "msg91": {
+      "provider": "msg91",
+      "fields": {
+        "authKey": "The authkey (secret).",
+        "apiBase": "Optional. Default https://control.msg91.com/api/v5; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

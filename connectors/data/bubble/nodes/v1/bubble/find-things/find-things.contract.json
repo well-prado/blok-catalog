@@ -1,0 +1,116 @@
+{
+  "id": "bubble/find-things@1",
+  "description": "Finds things of a type, a page at a time.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Its name: rental unit."
+      },
+      "constraints": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "field": {
+              "type": "string",
+              "minLength": 1
+            },
+            "condition": {
+              "type": "string",
+              "enum": [
+                "equals",
+                "not equal",
+                "is_empty",
+                "is_not_empty",
+                "text contains",
+                "not text contains",
+                "greater than",
+                "less than",
+                "in",
+                "not in",
+                "contains",
+                "not contains",
+                "empty",
+                "not empty"
+              ]
+            },
+            "value": {}
+          },
+          "required": [
+            "field",
+            "condition"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "sortBy": {
+        "type": "string"
+      },
+      "descending": {
+        "type": "boolean"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "How many to return."
+      },
+      "offset": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "How many to skip."
+      }
+    },
+    "required": [
+      "type"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "things": {
+        "type": "array",
+        "items": {
+          "description": "Its fields; _id is the id."
+        }
+      },
+      "remaining": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "things",
+      "remaining"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "bubble": {
+      "provider": "bubble"
+    }
+  },
+  "uses": {
+    "modules": [
+      "bubble/lib@1"
+    ]
+  }
+}

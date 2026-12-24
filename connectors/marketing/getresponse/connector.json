@@ -1,0 +1,29 @@
+{
+  "name": "getresponse",
+  "version": "0.1.0",
+  "category": "marketing",
+  "description": "Add contacts to GetResponse lists, change them and find them.",
+  "keywords": [
+    "getresponse",
+    "email-marketing",
+    "newsletter",
+    "contacts",
+    "autoresponder",
+    "lists"
+  ],
+  "nodes": [
+    "getresponse/add-contact@1",
+    "getresponse/find-contacts@1",
+    "getresponse/list-campaigns@1"
+  ],
+  "connections": {
+    "getresponse": {
+      "provider": "getresponse",
+      "fields": {
+        "apiKey": "An API key (secret): Tools, Integrations and API.",
+        "apiBase": "Optional. Default https://api.getresponse.com/v3; GetResponse MAX has https://api3.getresponse360.com/v3 and https://api3.getresponse360.pl/v3."
+      }
+    }
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,31 @@
+{
+  "name": "netlify",
+  "version": "0.1.0",
+  "category": "dev",
+  "description": "Build and roll back Netlify sites, list their deploys and read their form submissions.",
+  "keywords": [
+    "netlify",
+    "deploy",
+    "hosting",
+    "jamstack",
+    "build",
+    "forms",
+    "rollback"
+  ],
+  "nodes": [
+    "netlify/list-deploys@1",
+    "netlify/list-submissions@1",
+    "netlify/restore-deploy@1",
+    "netlify/start-build@1"
+  ],
+  "connections": {
+    "netlify": {
+      "provider": "netlify",
+      "fields": {
+        "token": "A personal access token (secret).",
+        "apiBase": "Optional. Default https://api.netlify.com/api/v1; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

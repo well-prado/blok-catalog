@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "WikipediaSearchArticles",
+  "description": "Finds articles by words, for a signed-in caller. Ejected as workflows/v1/wikipedia-search-articles/wikipedia-search-articles.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/wikipedia/search-articles",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "wikipedia/search-articles@1",
+      "inputs": {
+        "query": "Ada Lovelace",
+        "limit": 1
+      },
+      "connect": {
+        "wikipedia": "wikipedia"
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "name": "searxng",
+  "version": "0.1.0",
+  "category": "search",
+  "description": "Search the web through your own SearXNG server.",
+  "keywords": [
+    "searxng",
+    "searx",
+    "search",
+    "web",
+    "metasearch",
+    "self-hosted",
+    "privacy"
+  ],
+  "nodes": [
+    "searxng/search@1"
+  ],
+  "connections": {
+    "searxng": {
+      "provider": "searxng",
+      "fields": {
+        "url": "The server's address. Its settings.yml must list json in search.formats."
+      }
+    }
+  },
+  "dependencies": {}
+}

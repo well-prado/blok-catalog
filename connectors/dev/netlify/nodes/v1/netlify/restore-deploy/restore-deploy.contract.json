@@ -1,0 +1,109 @@
+{
+  "id": "netlify/restore-deploy@1",
+  "description": "Publishes an earlier deploy again, e.g. to undo a bad release.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "siteId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "deployId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "siteId",
+      "deployId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "deploy": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "description": "ready, building, error, ..."
+          },
+          "context": {
+            "type": "string",
+            "description": "production, deploy-preview or branch-deploy."
+          },
+          "branch": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "commit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "url": {
+            "type": "string"
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "state",
+          "context",
+          "branch",
+          "commit",
+          "url",
+          "error",
+          "createdAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "deploy"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "netlify.publish"
+  ],
+  "connections": {
+    "netlify": {
+      "provider": "netlify"
+    }
+  },
+  "uses": {
+    "modules": [
+      "netlify/lib@1"
+    ]
+  }
+}

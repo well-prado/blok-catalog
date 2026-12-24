@@ -1,0 +1,64 @@
+{
+  "id": "google-admin/remove-from-group@1",
+  "description": "Takes somebody out of a group.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "group": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The group's address or id."
+      },
+      "member": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Their address or id."
+      }
+    },
+    "required": [
+      "group",
+      "member"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "removed": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "removed"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "google.directory"
+  ],
+  "connections": {
+    "google": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "google-admin/lib@1"
+    ]
+  }
+}

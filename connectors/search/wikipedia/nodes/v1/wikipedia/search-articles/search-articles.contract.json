@@ -1,0 +1,90 @@
+{
+  "id": "wikipedia/search-articles@1",
+  "description": "Finds articles by words.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1
+      },
+      "language": {
+        "type": "string",
+        "pattern": "^[a-z][a-z-]{1,11}$",
+        "description": "Two letters: pt. Default en."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50,
+        "description": "How many to return."
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "articles": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "snippet": {
+              "type": "string",
+              "description": "Where the words are, as plain text."
+            },
+            "words": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "title",
+            "snippet",
+            "words"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "total": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "articles",
+      "total"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "wikipedia": {
+      "provider": "wikipedia"
+    }
+  },
+  "uses": {
+    "modules": [
+      "wikipedia/lib@1"
+    ]
+  }
+}

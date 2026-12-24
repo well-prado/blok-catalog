@@ -1,0 +1,22 @@
+{
+  "node": "sendy/subscribe@1",
+  "connections": {
+    "sendy": {
+      "url": "http://127.0.0.1:9",
+      "apiKey": "fake-apikey"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "listId": "L1",
+        "email": "ada@example.com",
+        "name": "Ada"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

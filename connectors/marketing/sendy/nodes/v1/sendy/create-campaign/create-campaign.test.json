@@ -1,0 +1,36 @@
+{
+  "node": "sendy/create-campaign@1",
+  "connections": {
+    "sendy": {
+      "url": "http://127.0.0.1:9",
+      "apiKey": "fake-apikey"
+    }
+  },
+  "cases": [
+    {
+      "name": "a draft of no brand: invalid_input",
+      "input": {
+        "fromName": "A",
+        "fromEmail": "a@example.com",
+        "subject": "x",
+        "html": "x"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "fromName": "Acme",
+        "fromEmail": "news@example.com",
+        "subject": "News",
+        "html": "<p>Hi</p>",
+        "brandId": "1"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

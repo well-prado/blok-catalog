@@ -1,0 +1,106 @@
+{
+  "id": "tapfiliate/track-conversion@1",
+  "description": "Records a sale and the commission it earns the affiliate. Tapfiliate takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_recorded.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "externalId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Your order's number."
+      },
+      "amount": {
+        "type": "number",
+        "description": "In the program's currency, or currency's."
+      },
+      "currency": {
+        "type": "string",
+        "description": "BRL."
+      },
+      "referralCode": {
+        "type": "string",
+        "description": "The ref=... the visitor came with."
+      },
+      "clickId": {
+        "type": "string"
+      },
+      "coupon": {
+        "type": "string"
+      },
+      "trackingId": {
+        "type": "string"
+      },
+      "customerId": {
+        "type": "string",
+        "description": "Yours; enough alone for a customer whose sales keep earning."
+      },
+      "commissionType": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "externalId",
+      "amount"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "recorded",
+          "maybe_recorded"
+        ]
+      },
+      "id": {
+        "type": "string"
+      },
+      "affiliateId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "commission": {
+        "type": "number",
+        "description": "The sum it earned."
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "tapfiliate.write"
+  ],
+  "connections": {
+    "tapfiliate": {
+      "provider": "tapfiliate"
+    }
+  },
+  "uses": {
+    "modules": [
+      "tapfiliate/lib@1"
+    ]
+  }
+}
