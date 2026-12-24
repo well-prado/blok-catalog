@@ -143,7 +143,9 @@ The gate also fails on `tsc --noEmit` and on any test, and when `index.json` no 
 A fake only knows what the documentation says. `bun live/live.ts wordpress odoo` starts the real services in Docker,
 ejects each connector into a new app and runs its nodes through `blokctl run`: every call has to answer, or fail with
 the code it should. With no name it runs them all (`live/services.ts`): wordpress, woocommerce, nocodb, baserow,
-mattermost, odoo, gitlab and ollama. It needs Docker, `blokctl` and several GB of images, so it is not part of the
+mattermost, odoo, gitlab and ollama; elasticsearch, meilisearch, typesense, qdrant, weaviate, milvus and cratedb; grist,
+ghost, strapi, matrix, rocketchat, zulip, gotify, nextcloud, searxng, gotenberg, mautic, invoice-ninja, growthbook and
+taiga. It needs Docker, `blokctl` and several GB of images, so it is not part of the
 gate: run it after a change to one of those connectors.
 
 Services that only exist hosted (`live/accounts.ts`: resend, upstash, turso, openrouter, elevenlabs, posthog, cloudinary,

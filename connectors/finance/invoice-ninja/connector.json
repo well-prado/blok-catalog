@@ -1,6 +1,6 @@
 {
   "name": "invoice-ninja",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "finance",
   "description": "Create clients and invoices in Invoice Ninja, e-mail them and see which ones are paid.",
   "keywords": [

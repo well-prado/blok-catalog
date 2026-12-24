@@ -3108,7 +3108,7 @@ Lists the public channels, a page at a time.
 - Effects: none
 - Connections: `rocketchat`
 - Add: `blokctl node add rocketchat/list-channels@1`
-- Version: 0.1.1 (connector rocketchat)
+- Version: 0.1.2 (connector rocketchat)
 
 ## rocketchat/react@1
 
@@ -3120,7 +3120,7 @@ Adds a reaction to a message; repeating it changes nothing.
 - Effects: `rocketchat.react`
 - Connections: `rocketchat`
 - Add: `blokctl node add rocketchat/react@1`
-- Version: 0.1.1 (connector rocketchat)
+- Version: 0.1.2 (connector rocketchat)
 
 ## rocketchat/send-message@1
 
@@ -3132,7 +3132,7 @@ Posts a message to a channel, a user or a room. Rocket.Chat takes no idempotency
 - Effects: `rocketchat.send`
 - Connections: `rocketchat`
 - Add: `blokctl node add rocketchat/send-message@1`
-- Version: 0.1.1 (connector rocketchat)
+- Version: 0.1.2 (connector rocketchat)
 
 ## sendgrid/send-email@1
 
@@ -4008,7 +4008,7 @@ Reads the last messages of a channel or of one topic, the oldest first.
 - Effects: none
 - Connections: `zulip`
 - Add: `blokctl node add zulip/list-messages@1`
-- Version: 0.1.1 (connector zulip)
+- Version: 0.2.0 (connector zulip)
 
 ## zulip/send-message@1
 
@@ -4020,7 +4020,7 @@ Sends a message to a channel's topic, or to people. Zulip takes no idempotency k
 - Effects: `zulip.send`
 - Connections: `zulip`
 - Add: `blokctl node add zulip/send-message@1`
-- Version: 0.1.1 (connector zulip)
+- Version: 0.2.0 (connector zulip)
 
 ## affinity/add-to-list@1
 
@@ -5244,7 +5244,7 @@ Deletes vectors by id; one that is not there is no error.
 - Effects: `milvus.write`
 - Connections: `milvus`
 - Add: `blokctl node add milvus/delete-vectors@1`
-- Version: 0.1.1 (connector milvus)
+- Version: 0.1.2 (connector milvus)
 
 ## milvus/query@1
 
@@ -5256,7 +5256,7 @@ Finds the nearest vectors, only those whose metadata equals the filter (a list v
 - Effects: none
 - Connections: `milvus`
 - Add: `blokctl node add milvus/query@1`
-- Version: 0.1.1 (connector milvus)
+- Version: 0.1.2 (connector milvus)
 
 ## milvus/upsert@1
 
@@ -5268,7 +5268,7 @@ Writes vectors with their metadata by id; the same id again replaces it.
 - Effects: `milvus.write`
 - Connections: `milvus`
 - Add: `blokctl node add milvus/upsert@1`
-- Version: 0.1.1 (connector milvus)
+- Version: 0.1.2 (connector milvus)
 
 ## mongodb/aggregate@1
 
@@ -6936,7 +6936,7 @@ Adds a client with one contact. Invoice Ninja takes no idempotency key: a step t
 - Effects: `invoiceninja.write`
 - Connections: `invoiceninja`
 - Add: `blokctl node add invoice-ninja/create-client@1`
-- Version: 0.1.0 (connector invoice-ninja)
+- Version: 0.1.1 (connector invoice-ninja)
 
 ## invoice-ninja/create-invoice@1
 
@@ -6948,7 +6948,7 @@ Writes an invoice; with send it is e-mailed to the client too. Invoice Ninja tak
 - Effects: `invoiceninja.write`
 - Connections: `invoiceninja`
 - Add: `blokctl node add invoice-ninja/create-invoice@1`
-- Version: 0.1.0 (connector invoice-ninja)
+- Version: 0.1.1 (connector invoice-ninja)
 
 ## invoice-ninja/list-invoices@1
 
@@ -6960,7 +6960,7 @@ Lists invoices, by client or status, a page at a time.
 - Effects: none
 - Connections: `invoiceninja`
 - Add: `blokctl node add invoice-ninja/list-invoices@1`
-- Version: 0.1.0 (connector invoice-ninja)
+- Version: 0.1.1 (connector invoice-ninja)
 
 ## marketstack/latest-prices@1
 
@@ -12582,25 +12582,25 @@ Reads Google's results for a keyword in a place, with each site's position.
 
 Deletes documents by id; one that is not there is no error.
 
-- Input: `ids` array (required), `index` string (required)
+- Input: `ids` array (required), `index` string (required), `waitVisible` boolean
 - Output: `count` integer (required), `status` string (required)
 - Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
 - Effects: `elasticsearch.write`
 - Connections: `elasticsearch`
 - Add: `blokctl node add elasticsearch/delete-documents@1`
-- Version: 0.1.1 (connector elasticsearch)
+- Version: 0.2.0 (connector elasticsearch)
 
 ## elasticsearch/index-documents@1
 
 Writes documents by id; the same id again replaces it.
 
-- Input: `documents` array (required), `idField` string, `index` string (required)
+- Input: `documents` array (required), `idField` string, `index` string (required), `waitVisible` boolean
 - Output: `count` integer (required), `status` string (required)
 - Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
 - Effects: `elasticsearch.write`
 - Connections: `elasticsearch`
 - Add: `blokctl node add elasticsearch/index-documents@1`
-- Version: 0.1.1 (connector elasticsearch)
+- Version: 0.2.0 (connector elasticsearch)
 
 ## elasticsearch/query@1
 
@@ -12612,7 +12612,7 @@ Searches documents, by words and by Elasticsearch's own query.
 - Effects: none
 - Connections: `elasticsearch`
 - Add: `blokctl node add elasticsearch/query@1`
-- Version: 0.1.1 (connector elasticsearch)
+- Version: 0.2.0 (connector elasticsearch)
 
 ## exa/answer@1
 
@@ -12715,12 +12715,12 @@ Searches articles by words, site, language and date.
 Searches and answers the results of every engine the server uses.
 
 - Input: `categories` string, `engines` string, `language` string, `page` integer, `query` string (required), `safeSearch` integer, `timeRange` string
-- Output: `answers` array (required), `results` array (required), `suggestions` array (required)
+- Output: `answers` array (required), `results` array (required), `suggestions` array (required), `unresponsive` array (required)
 - Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
 - Effects: none
 - Connections: `searxng`
 - Add: `blokctl node add searxng/search@1`
-- Version: 0.1.0 (connector searxng)
+- Version: 0.2.0 (connector searxng)
 
 ## serpapi/search-web@1
 

@@ -59,7 +59,7 @@ const classify = (status: number, data: any): string | undefined => {
   if (/not ready|unavailable/i.test(said)) return "upstream_unavailable";
   if (/unauthenticated|authenticat|token/i.test(said)) return "unauthorized";
   if (/permission|privilege/i.test(said)) return "forbidden";
-  return /not found|not exist/i.test(said) ? "not_found" : "invalid_input";
+  return /can't find|not found|not exist/i.test(said) ? "not_found" : "invalid_input";
 };
 
 const field = (name: string) => {

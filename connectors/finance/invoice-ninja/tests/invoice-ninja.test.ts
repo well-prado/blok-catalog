@@ -87,6 +87,11 @@ const NODES: [(input: any, ctx: any) => Promise<unknown>, unknown, { id: string;
 ];
 
 describe.each(NODES)("failures of %p", (run, input, contract, path) => {
+  test("HTTP 403 Invalid token, as the real server says it: unauthorized", async () => {
+    fake.script({ path, status: 403, body: { message: "Invalid token", errors: [] } });
+    expect((await failure(run(input, ctx()), contract, conn)).code).toBe("unauthorized");
+  });
+
   test.each([
     [400, "invalid_input"],
     [401, "unauthorized"],

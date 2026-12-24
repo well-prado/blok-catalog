@@ -3,6 +3,7 @@ import type { Fields, Kit, Service } from "./live";
 import { ACCOUNTS } from "./accounts";
 import { ENGINES } from "./engines";
 import { SELFHOSTED } from "./selfhosted";
+import { SUITES } from "./suites";
 import { PNG, same } from "./values";
 
 const PASSWORD = `Live-${crypto.randomUUID()}`;
@@ -45,6 +46,7 @@ export const SERVICES: Record<string, Service> = {
   ...ACCOUNTS,
   ...ENGINES,
   ...SELFHOSTED,
+  ...SUITES,
   wordpress: {
     connector: "wordpress",
     async up(kit) {

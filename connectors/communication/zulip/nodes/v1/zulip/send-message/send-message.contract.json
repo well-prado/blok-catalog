@@ -24,7 +24,7 @@
           "type": "string",
           "minLength": 1
         },
-        "description": "The addresses of who gets a direct message."
+        "description": "Who gets a direct message: user ids, or addresses. A server that hides addresses (Zulip's default) knows people only by their id, or by the address its API gives."
       }
     },
     "required": [
