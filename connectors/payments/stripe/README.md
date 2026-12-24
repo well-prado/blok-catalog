@@ -7,6 +7,7 @@ Takes payments with Stripe over its REST API (plain `fetch`, form-encoded bodies
 | `stripe/create-customer@1` | `POST /v1/customers`: `{email?, name?, phone?, description?, metadata?}` → `{customerId, email, name, created}` | | `stripe.customer` |
 | `stripe/create-payment-intent@1` | `POST /v1/payment_intents`: `{amount, currency, customer?, description?, metadata?, automaticPaymentMethods?}` → `{paymentIntentId, status, amount, currency, clientSecret, customer}`. The browser confirms it with `clientSecret` (Stripe.js) | | `stripe.payment_intent` |
 | `stripe/refund@1` | `POST /v1/refunds`: `{paymentIntent \| charge \| id, amount? \| amountCents?, reason?, metadata?}` → `{id, refundId, status, provider, amount, currency, paymentIntent, charge}`; no amount refunds all that is left | `payment/refund@1` | `stripe.refund` |
+| `stripe/refund@2` | The same refund, with `amountCents` or `full: true`: one must come. **Use this one.** | none | `stripe.refund` |
 | `stripe/verify-webhook@1` | Checks `Stripe-Signature`: `{payload, signature}` or `{headers, rawBody}`, `toleranceSeconds?` → `{verified, valid, event, eventId, type, created, livemode, objectId}` | `payment/verify-webhook@1` | none |
 | `stripe/create-checkout-session@1` | Makes a page hosted by Stripe where a customer pays once, subscribes, or saves a card. `{mode, items?, successUrl, cancelUrl?, customer?, customerEmail?, currency?, clientReferenceId?, allowPromotionCodes?, trialDays?, expiresAt?, metadata?}` → `{sessionId, url, expiresAt}` |  | `stripe.checkout` |
 | `stripe/find-customers@1` | Lists customers, the newest first, or the ones with an email. `{email?, limit?, cursor?}` → `{customers, nextCursor}` |  | none |
@@ -40,7 +41,7 @@ Takes payments with Stripe over its REST API (plain `fetch`, form-encoded bodies
 ```json
 {
   "name": "refunded",
-  "node": "stripe/refund@1",
+  "node": "stripe/refund@2",
   "inputs": { "id": "${request.body.paymentIntentId}", "amountCents": 1500, "reason": "requested_by_customer" },
   "connect": { "stripe": "stripe" }
 }
@@ -175,8 +176,16 @@ bun run fake         # the fake alone: prints its URL and key, to bind as apiBas
 { "name": "createPortalSession", "node": "stripe/create-portal-session@1", "inputs": { "customer": "cus_1", "returnUrl": "https://example.com" }, "connect": { "stripe": "stripe" } }
 ```
 
+## Refunding a part, or everything
+
+An amount that never arrived refunds nothing. In `stripe/refund@1` it is optional and leaving it out refunds everything, so a
+misspelled template (`${request.body.amuont}`) gives the whole sale back with no error. `stripe/refund@2` takes `amountCents`,
+or `"full": true` for all that is left; with neither, or with both, it is `invalid_input` and nothing is sent.
+`stripe/refund@1` keeps working as it was. `stripe/refund@2` names no family interface: `payment/refund@1` has no `full`.
+
 ## Changelog
 
+- 0.4.0 (CAT-87): `stripe/refund@2` refuses a refund with no amount unless the step says `"full": true`. `stripe/refund@1` is unchanged.
 - 0.3.0: `stripe/create-checkout-session@1`, `stripe/find-customers@1`, `stripe/create-subscription@1`, `stripe/get-subscription@1`, `stripe/cancel-subscription@1`, `stripe/create-invoice@1`, `stripe/list-invoices@1`, `stripe/get-payment@1`, `stripe/list-payments@1` and `stripe/create-portal-session@1`. A 429 that names a wait gives it to BLOK.
 - 0.2.0: the catalog standard v1. Errors are the common codes: `stripe_refused` became `invalid_input`,
   `provider_rejected` (402, card errors) or `conflict` (`idempotency_error`); `stripe_unauthorized` became

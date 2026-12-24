@@ -10,6 +10,7 @@ charge's copia e cola and QR code, refunds, and the webhook token check.
 | `asaas/get-charge@1` | `GET /v3/payments/{id}` (`chargeId` or `id`), or the oldest charge carrying exactly an `externalReference` → the charge | `payment/get@1` | none |
 | `asaas/get-pix-qrcode@1` | `GET /v3/payments/{id}/pixQrCode`: `{chargeId \| id}` → `{chargeId, payload, encodedImage, expirationDate}`: the Pix copia e cola, the QR as a PNG in base64, and when it expires | | none |
 | `asaas/refund-charge@1` | `POST /v3/payments/{id}/refund`: `{chargeId \| id, value? \| amountCents?, description?}` → the charge after it; no amount refunds all that is left | `payment/refund@1` | `asaas.refund` |
+| `asaas/refund-charge@2` | The same refund, with `amountCents` or `full: true`: one must come. **Use this one.** | none | `asaas.refund` |
 | `asaas/verify-webhook@1` | Compares the `asaas-access-token` header with `webhookToken`, in constant time: `{token}` or `{headers, rawBody}` → `{verified: true, valid: true, event}` | `payment/verify-webhook@1` | none |
 
 ```json
@@ -51,8 +52,8 @@ charge's copia e cola and QR code, refunds, and the webhook token check.
 ```json
 {
   "name": "refunded",
-  "node": "asaas/refund-charge@1",
-  "inputs": { "chargeId": "${request.body.chargeId}", "value": 10.5 },
+  "node": "asaas/refund-charge@2",
+  "inputs": { "id": "${request.body.chargeId}", "amountCents": 1050 },
   "connect": { "asaas": "asaas" }
 }
 ```
@@ -166,8 +167,16 @@ bun test             # from this folder, against the fake
 bun run fake         # the fake alone: prints its URL and key, to bind as apiBase and apiKey
 ```
 
+## Refunding a part, or everything
+
+An amount that never arrived refunds nothing. In `asaas/refund-charge@1` it is optional and leaving it out refunds everything, so a
+misspelled template (`${request.body.amuont}`) gives the whole sale back with no error. `asaas/refund-charge@2` takes `amountCents`,
+or `"full": true` for all that is left; with neither, or with both, it is `invalid_input` and nothing is sent.
+`asaas/refund-charge@1` keeps working as it was. `asaas/refund-charge@2` names no family interface: `payment/refund@1` has no `full`.
+
 ## Changelog
 
+- 0.4.0 (CAT-87): `asaas/refund-charge@2` refuses a refund with no amount unless the step says `"full": true`. `asaas/refund-charge@1` is unchanged.
 - 0.3.0: `asaas/get-pix-qrcode@1`, the Pix copia e cola (`payload`) and QR (`encodedImage`, a PNG in base64) of a
   charge, so a checkout shows them in its own page instead of sending the payer to `invoiceUrl` (CAT-30, for the
   `pix-checkout` recipe). The fake answers `/v3/payments/{id}/pixQrCode`.

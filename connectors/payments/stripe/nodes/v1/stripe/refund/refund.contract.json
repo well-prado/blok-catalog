@@ -1,6 +1,6 @@
 {
   "id": "stripe/refund@1",
-  "description": "Refunds a Stripe payment (POST /v1/refunds) by PaymentIntent or charge (or id, a pi_... or ch_...); implements payment/refund@1. amount (or amountCents) in minor units, the whole rest when absent. ctx.stepKey goes as the Idempotency-Key header, so a retried or replayed step answers the same refund and never refunds twice. Errors are the common codes; rate_limited, upstream_unavailable and timeout (Stripe may have acted) are retryable, since the same key replays the first answer.",
+  "description": "Refunds a Stripe payment (POST /v1/refunds) by PaymentIntent or charge (or id, a pi_... or ch_...); implements payment/refund@1. amount (or amountCents) in minor units, the whole rest when absent. ctx.stepKey goes as the Idempotency-Key header, so a retried or replayed step answers the same refund and never refunds twice. Errors are the common codes; rate_limited, upstream_unavailable and timeout (Stripe may have acted) are retryable, since the same key replays the first answer. A new workflow uses stripe/refund@2: here an amount that did not arrive (a misspelled template) refunds everything.",
   "implements": "payment/refund@1",
   "input": {
     "type": "object",

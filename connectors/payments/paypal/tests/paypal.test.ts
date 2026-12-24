@@ -8,6 +8,8 @@ import createOrder from "../nodes/v1/paypal/create-order/create-order";
 import { clearTokenCache, requestId, toCents, toValue } from "../nodes/v1/paypal/lib/client.ts";
 import refundContract from "../nodes/v1/paypal/refund/refund.contract.json";
 import refund from "../nodes/v1/paypal/refund/refund";
+import wholeContract from "../nodes/v2/paypal/refund/refund.contract.json";
+import refundV2 from "../nodes/v2/paypal/refund/refund";
 import webhookContract from "../nodes/v1/paypal/verify-webhook/verify-webhook.contract.json";
 import verifyWebhook from "../nodes/v1/paypal/verify-webhook/verify-webhook";
 
@@ -548,5 +550,29 @@ describe("paypal/verify-webhook@1", () => {
   test("a 404 from the verify endpoint (an unknown webhook id): invalid_input, a code it declares", async () => {
     fake.script({ path: "/v1/notifications/verify-webhook-signature", status: 404, body: { name: "INVALID_RESOURCE_ID", message: "Webhook ID not found" } });
     expect((await failure(verifyWebhook({ rawBody: payload, ...headers() }, ctx()), webhookContract)).code).toBe("invalid_input");
+  });
+});
+
+describe("paypal/refund@2", () => {
+  async function paidOne() {
+    return { id: (await captured(5000)).captureId! };
+  }
+
+  test("no amount and no full, as a misspelled template leaves it: refused, nothing sent", async () => {
+    const one = await paidOne();
+    fake.requests.length = 0;
+    for (const amount of [{}, { amountCents: 1050, currency: "USD", full: true }, { full: false }, { amountCents: null, full: true }, { amountCents: "" }, { amountCents: 0 }])
+      expect((await failure(refundV2({ ...one, ...amount } as any, ctx()), wholeContract)).code).toBe("invalid_input");
+    expect(fake.requests).toHaveLength(0);
+  });
+
+  test("full: true refunds all that is left", async () => {
+    const out = await refundV2({ ...(await paidOne()), full: true }, ctx({ stepKey: "run_9:refund" }));
+    expect(out).toMatchObject({ amountCents: 5000, status: "COMPLETED" });
+    fitsContract(out, wholeContract);
+  });
+
+  test("amountCents refunds that much", async () => {
+    expect(await refundV2({ ...(await paidOne()), amountCents: 1050, currency: "USD" }, ctx({ stepKey: "run_9:refund" }))).toMatchObject({ amountCents: 1050 });
   });
 });

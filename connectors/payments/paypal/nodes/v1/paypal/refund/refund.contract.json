@@ -1,7 +1,7 @@
 {
   "id": "paypal/refund@1",
   "implements": "payment/refund@1",
-  "description": "Refunds a captured PayPal payment (Payments v2, POST /v2/payments/captures/{id}/refund): id is the capture id paypal/capture-order@1 answered. Without amountCents it refunds what is left; with it (and currency, the capture's) a part, minor units turned into PayPal's decimal string exactly. ctx.stepKey goes as PayPal-Request-Id, so a retried or replayed step answers the first refund and never refunds twice.",
+  "description": "Refunds a captured PayPal payment (Payments v2, POST /v2/payments/captures/{id}/refund): id is the capture id paypal/capture-order@1 answered. Without amountCents it refunds what is left; with it (and currency, the capture's) a part, minor units turned into PayPal's decimal string exactly. ctx.stepKey goes as PayPal-Request-Id, so a retried or replayed step answers the first refund and never refunds twice. A new workflow uses paypal/refund@2: here an amount that did not arrive (a misspelled template) refunds everything.",
   "input": {
     "type": "object",
     "properties": {

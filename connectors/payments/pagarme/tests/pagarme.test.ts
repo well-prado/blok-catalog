@@ -7,6 +7,8 @@ import getContract from "../nodes/v1/pagarme/get-charge/get-charge.contract.json
 import getCharge from "../nodes/v1/pagarme/get-charge/get-charge";
 import refundContract from "../nodes/v1/pagarme/refund/refund.contract.json";
 import refund from "../nodes/v1/pagarme/refund/refund";
+import wholeContract from "../nodes/v2/pagarme/refund/refund.contract.json";
+import refundV2 from "../nodes/v2/pagarme/refund/refund";
 import hookContract from "../nodes/v1/pagarme/verify-webhook/verify-webhook.contract.json";
 import verifyWebhook from "../nodes/v1/pagarme/verify-webhook/verify-webhook";
 
@@ -392,6 +394,30 @@ describe("pagarme/verify-webhook@1", () => {
     expect((await failure(verifyWebhook({ headers: auth(basic(HOOK_USER, HOOK_PASS)), rawBody: hook("charge.paid", { id: "ch_1" }) }, ctx()), hookContract)).code).toBe("rate_limited");
     const down = ctx({ connections: conn({ apiBase: "http://127.0.0.1:1" }) });
     expect((await failure(verifyWebhook({ headers: auth(basic(HOOK_USER, HOOK_PASS)), rawBody: hook("charge.paid", { id: "ch_1" }) }, down), hookContract)).code).toBe("upstream_unavailable");
+  });
+});
+
+describe("pagarme/refund@2", () => {
+  async function paidOne() {
+    return { id: await paidCard() };
+  }
+
+  test("no amount and no full, as a misspelled template leaves it: refused, nothing sent", async () => {
+    const one = await paidOne();
+    fake.requests.length = 0;
+    for (const amount of [{}, { amountCents: 1050, full: true }, { full: false }, { amountCents: null, full: true }, { amountCents: "" }, { amountCents: 0 }])
+      expect((await failure(refundV2({ ...one, ...amount } as any, ctx()), wholeContract)).code).toBe("invalid_input");
+    expect(fake.requests).toHaveLength(0);
+  });
+
+  test("full: true refunds all that is left", async () => {
+    const out = await refundV2({ ...(await paidOne()), full: true }, ctx({ stepKey: "run_9:refund" }));
+    expect(out).toMatchObject({ status: "refunded", refundedCents: 10000, requestedCents: 10000 });
+    fitsContract(out, wholeContract.output);
+  });
+
+  test("amountCents refunds that much", async () => {
+    expect(await refundV2({ ...(await paidOne()), amountCents: 1050 }, ctx({ stepKey: "run_9:refund" }))).toMatchObject({ status: "partially_refunded", refundedCents: 1050 });
   });
 });
 
