@@ -6,7 +6,7 @@ every time it happens again the work item gets a comment with the count. No node
 
 | Workflow | What it does |
 |---|---|
-| `POST /errors` | `{id, service, type, message, stack?, route?, release?}` from a signed-in service: queues the occurrence and answers 202 at once; the same `id` sent twice is queued once; 400 without the required fields, 401 without a token |
+| `POST /errors` | `{id, service, type, message, stack?, route?, release?}` from a signed-in service: queues the occurrence and answers 202 at once; the same `id` sent twice is queued once; 422 without the required fields, 401 without a token |
 | queue `error-ticket` | Fingerprints the error, counts it, opens the work item the first time (`plane/create-issue@1`), comments on it every other time (`plane/comment@1`); with `BLOK_PUBLIC_ERRORS_TO_SENTRY=on` also `sentry/capture@1` |
 | `GET /errors` | The 50 kinds of error seen last: fingerprint, service, type, message, `count`, `issueId`, `issueSequence`, `firstSeen`, `lastSeen` |
 

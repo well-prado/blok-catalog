@@ -7,7 +7,7 @@ connector (`s3/presign@1`, `s3/get-object@1`, `s3/delete-object@1`).
 
 | Workflow | What it does |
 |---|---|
-| `POST /uploads` | `{filename, contentType, size}` (size at most 10 MB; 400 otherwise): signs a 15-minute PUT URL for `uploads/<user>/<id>`, bound to that Content-Type, and keeps a `pending` row; 201 `{id, status: "pending", upload: {url, method: "PUT", headers: {"Content-Type"}, expiresAt}}` |
+| `POST /uploads` | `{filename, contentType, size}` (size at most 10 MB; 422 otherwise): signs a 15-minute PUT URL for `uploads/<user>/<id>`, bound to that Content-Type, and keeps a `pending` row; 201 `{id, status: "pending", upload: {url, method: "PUT", headers: {"Content-Type"}, expiresAt}}` |
 | `POST /uploads/:id/complete` | Reads the object from the bucket: 409 while it is not there; a file of another size than declared is deleted and answered 422 `size_mismatch`; else the upload is `ready` (200, the upload). Confirming a ready upload again answers it unchanged |
 | `GET /uploads/:id` | The upload (`filename`, `contentType`, `size`, `status`, `createdAt`, `readyAt`) and, once it is `ready`, `downloadUrl`, a GET link that works for 5 minutes, with `downloadExpiresAt` |
 
@@ -64,5 +64,5 @@ Things to change:
 Tested by `tests/file-upload.test.ts` against the s3 connector's fake: the URL (bucket, key, credential and expiry,
 no secret in it), the PUT straight to the bucket, the confirm (twice), the download link; a confirm before the file
 is there (409, still pending); a file of another size (deleted, 422); another user's upload (404) and no user (401);
-a size over the cap or a content type with a line break (400); and a bucket outage retried until the upload is
+a size over the cap or a content type with a line break (422); and a bucket outage retried until the upload is
 ready.

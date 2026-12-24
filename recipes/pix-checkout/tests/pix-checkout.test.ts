@@ -112,7 +112,7 @@ describe.skipIf(!hasBlokctl)("pix-checkout", () => {
     });
     expect(noKey.status).toBe(400);
     expect((await checkout("badcpf", { buyer: { name: "Ana", document: "529.982.247-24" } })).status).toBe(422);
-    expect((await checkout("cheap", { amountCents: 499 })).status).toBe(400);
+    expect((await checkout("cheap", { amountCents: 499 })).status).toBe(422);
     expect(asaas.payments.size).toBe(before);
     expect((await order("order-badcpf", "badcpf")).status).toBe(404);
   }, 20_000);

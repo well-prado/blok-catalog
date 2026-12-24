@@ -89,11 +89,11 @@ describe.skipIf(!hasBlokctl)("contact-form", () => {
     expect(rows("SELECT id FROM contact_messages WHERE email = ?", "dup@example.com").length).toBe(1);
   }, 20_000);
 
-  test("a wrong captcha token or a bad e-mail is a 400 and nothing is kept or sent", async () => {
+  test("a wrong captcha token or a bad e-mail is a 400, an empty message a 422, and nothing is kept or sent", async () => {
     const bad = await send({ email: "forged@example.com", captchaToken: "made-up" });
     expect(bad).toMatchObject({ status: 400, body: { error: "captcha_failed" } });
     expect((await send({ email: "not-an-email" })).status).toBe(400);
-    expect((await send({ email: "x@example.com", message: "" })).status).toBe(400);
+    expect((await send({ email: "x@example.com", message: "" })).status).toBe(422);
     expect(rows("SELECT id FROM contact_messages WHERE email IN (?, ?)", "forged@example.com", "not-an-email").length).toBe(0);
   });
 

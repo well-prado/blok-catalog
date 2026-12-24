@@ -8,7 +8,7 @@ node code: the core's `time/*`, `validate/email@1`, `id/uuid@1`, `data/map@1`, `
 | Workflow | What it does |
 |---|---|
 | `GET /booking/availability?from=&to=` | `{from, to, slotMinutes: 30, busy, booked}`: Google's busy times on `BLOK_PUBLIC_BOOKING_CALENDAR` (`google-calendar/freebusy@1`) and the slots this app holds or booked; every 30-minute slot that overlaps neither is free |
-| `POST /bookings` | `{start, name, email, meet?}`: `start` is RFC 3339 on `:00` or `:30` (400 otherwise, or in the past, or a bad e-mail); 409 when Google says the slot is busy or someone else holds it; else holds it, creates the event (`google-calendar/create-event@1`, `meet: true` adds a Meet link) and answers 201 `{id, start, end, status: "confirmed", eventId, meetUrl?}` |
+| `POST /bookings` | `{start, name, email, meet?}`: `start` is RFC 3339 on `:00` or `:30` (422 otherwise; 400 in the past or for a bad e-mail); 409 when Google says the slot is busy or someone else holds it; else holds it, creates the event (`google-calendar/create-event@1`, `meet: true` adds a Meet link) and answers 201 `{id, start, end, status: "confirmed", eventId, meetUrl?}` |
 | `GET /bookings/:id` | One booking by its id (the visitor's receipt); 404 when there is none |
 | queue `booking-confirmation` | Renders `templates/booking-confirmation.html` and sends it from `BLOK_PUBLIC_BOOKING_FROM` with `resend/send-email@1` |
 

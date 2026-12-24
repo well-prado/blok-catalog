@@ -112,9 +112,9 @@ describe.skipIf(!hasBlokctl)("booking", () => {
     expect(body.booked.map((b: any) => b.start)).toEqual([slot(3), slot(3, 14)]);
   });
 
-  test("a past slot, a slot off the half hour or a bad e-mail is a 400", async () => {
+  test("a past slot or a bad e-mail is a 400, a slot off the half hour a 422", async () => {
     expect((await book({ start: slot(-1) })).status).toBe(400);
-    expect((await book({ start: slot(7, 13, 15) })).status).toBe(400);
+    expect((await book({ start: slot(7, 13, 15) })).status).toBe(422);
     expect((await book({ start: slot(7), email: "nope" })).status).toBe(400);
     expect(eventsAt(slot(7)).length).toBe(0);
   });
