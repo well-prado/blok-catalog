@@ -1,0 +1,128 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "WhatsappAssistantAnswer",
+  "description": "Called by the turn, never by a route: keeps what the person said, gives the model the chat's last 20 messages and the business's text, keeps the answer and sends it.",
+  "version": "1.0.0",
+  "steps": [
+    {
+      "name": "now",
+      "node": "time/now@1",
+      "inputs": {}
+    },
+    {
+      "name": "prompt",
+      "node": "render/template@1",
+      "inputs": {
+        "template": "whatsapp-assistant.txt",
+        "data": {
+          "now": "${now.iso}"
+        }
+      }
+    },
+    {
+      "name": "said",
+      "node": "json/stringify@1",
+      "inputs": {
+        "value": {
+          "role": "user",
+          "content": "${request.body.text}"
+        }
+      }
+    },
+    {
+      "name": "kept",
+      "node": "db/write@1",
+      "inputs": {
+        "query": "whatsapp-assistant/remember",
+        "params": {
+          "id": "${request.body.id}",
+          "chat": "${request.body.chat}",
+          "message": "${said.text}",
+          "now": "${now.iso}"
+        }
+      }
+    },
+    {
+      "name": "memory",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "whatsapp-assistant/memory",
+        "params": {
+          "id": "${request.body.id}",
+          "chat": "${request.body.chat}"
+        },
+        "expect": 1
+      }
+    },
+    {
+      "name": "history",
+      "node": "json/parse@1",
+      "inputs": {
+        "text": "${memory.rows.0.messages}"
+      }
+    },
+    {
+      "name": "reply",
+      "node": "openai/chat@1",
+      "inputs": {
+        "model": "${env.BLOK_PUBLIC_ASSISTANT_MODEL}",
+        "system": "${prompt.text}",
+        "messages": "${history.value}",
+        "maxTokens": 2000
+      },
+      "connect": {
+        "openai": "openai"
+      }
+    },
+    {
+      "fail": "no_answer",
+      "message": "The model gave no text.",
+      "if": "${reply.text} == \"\""
+    },
+    {
+      "name": "short",
+      "node": "text/truncate@1",
+      "inputs": {
+        "text": "${reply.text}",
+        "max": 4000
+      }
+    },
+    {
+      "name": "answer",
+      "node": "json/stringify@1",
+      "inputs": {
+        "value": {
+          "role": "assistant",
+          "content": "${short.text}"
+        }
+      }
+    },
+    {
+      "name": "keptAnswer",
+      "node": "db/write@1",
+      "inputs": {
+        "query": "whatsapp-assistant/remember",
+        "params": {
+          "id": "${request.body.id}:answer",
+          "chat": "${request.body.chat}",
+          "message": "${answer.text}",
+          "now": "${now.iso}"
+        }
+      }
+    },
+    {
+      "name": "sent",
+      "node": "whatsapp-cloud/send-text@1",
+      "inputs": {
+        "to": "${request.body.chat}",
+        "body": "${short.text}"
+      },
+      "connect": {
+        "whatsapp": "whatsapp"
+      }
+    }
+  ],
+  "result": {
+    "text": "${short.text}"
+  }
+}

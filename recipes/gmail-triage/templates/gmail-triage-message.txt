@@ -1,0 +1,6 @@
+From: {{{mail.from}}}
+To: {{{mail.to}}}
+Subject: {{{mail.subject}}}
+Date: {{{mail.date}}}
+
+{{{text}}}

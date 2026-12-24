@@ -10,7 +10,7 @@ package).
 | `gmail/get-message@1` | Reads a message: its addresses, subject, text, HTML and what is attached. `{messageId}` → `{id, threadId, from, to, cc, subject, date, receivedAt, text, html, snippet, labelIds, attachments}` | none |
 | `gmail/get-attachment@1` | Downloads an attachment of up to 5 MB. `{messageId, attachmentId}` → `{contentBase64, size}` | none |
 | `gmail/reply@1` | Answers a message in its thread, to whoever it says to answer. `{messageId, text?, html?, to?, cc?, from?}` → `{status, messageId?, threadId?, to?}` | `gmail.send` |
-| `gmail/create-draft@1` | Writes a draft for a person to check and send. `{to, subject, text?, html?, cc?, bcc?, attachments?}` → `{status, draftId?, messageId?}` | `gmail.draft` |
+| `gmail/create-draft@1` | Writes a draft for a person to check and send, a new message or an answer in a thread. `{to?, subject?, replyToMessageId?, text?, html?, cc?, bcc?, attachments?}` → `{status, draftId?, messageId?}` | `gmail.draft` |
 | `gmail/modify-labels@1` | Adds and removes a message's labels. Removing UNREAD marks it read, removing INBOX archives it. `{messageId, add?, remove?}` → `{id, labelIds}` | `gmail.modify` |
 | `gmail/list-labels@1` | Lists the account's labels and their ids. `{}` → `{labels}` | none |
 | `gmail/get-thread@1` | Reads a whole conversation, each message as plain text, oldest first. `{threadId}` → `{threadId, subject, messages}` | none |
@@ -162,6 +162,7 @@ position to keep; each later run answers what arrived since. Gmail keeps about a
 
 ## Changelog
 
+- 0.5.0: `gmail/create-draft@1` takes `replyToMessageId`: the draft is an answer in that message's thread.
 - 0.4.0: `gmail/get-thread@1`, `gmail/list-threads@1`, `gmail/trash-message@1`, `gmail/create-label@1`, `gmail/send-draft@1` and `gmail/list-new-messages@1`.
 - 0.3.0: `gmail/get-message@1`, `gmail/get-attachment@1`, `gmail/reply@1`, `gmail/create-draft@1`, `gmail/modify-labels@1`, `gmail/list-labels@1`; `send` takes `attachments`.
 - 0.2.0: catalog standard v1. Errors are the common codes: `gmail_invalid_message` became `invalid_input`,

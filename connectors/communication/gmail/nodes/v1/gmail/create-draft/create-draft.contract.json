@@ -1,16 +1,22 @@
 {
   "id": "gmail/create-draft@1",
-  "description": "Writes a draft for a person to check and send. Gmail takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+  "description": "Writes a draft for a person to check and send: a new message, or with replyToMessageId an answer in that message's thread. Gmail takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
   "input": {
     "type": "object",
     "properties": {
       "to": {
         "type": "string",
         "minLength": 1,
-        "description": "One address, or several separated by commas."
+        "description": "One address, or several separated by commas. Needed unless replyToMessageId is given: then the default is who that message says to answer."
       },
       "subject": {
-        "type": "string"
+        "type": "string",
+        "description": "Needed unless replyToMessageId is given: then it is that message's, with Re:."
+      },
+      "replyToMessageId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The message this draft answers, in its thread."
       },
       "text": {
         "type": "string",
@@ -52,10 +58,6 @@
         "maxItems": 20
       }
     },
-    "required": [
-      "to",
-      "subject"
-    ],
     "additionalProperties": false
   },
   "output": {

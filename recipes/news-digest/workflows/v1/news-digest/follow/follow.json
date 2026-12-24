@@ -1,0 +1,86 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "NewsDigestFollow",
+  "description": "Adds a feed to the digest after reading it once: 422 when the address is not a feed. One already there is answered as it is.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/digest/feeds",
+      "status": 201,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 30,
+        "per": "1m",
+        "by": "subject"
+      },
+      "body": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "pattern": "^https?://",
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "errors": {
+        "invalid_input": 422,
+        "forbidden": 422,
+        "not_found": 422,
+        "provider_rejected": 422,
+        "rate_limited": 503,
+        "upstream_unavailable": 502,
+        "timeout": 504,
+        "random_unavailable": 500,
+        "sql_expect_failed": 500
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "feed",
+      "node": "rss/read@1",
+      "inputs": {
+        "url": "${request.body.url}",
+        "limit": 1
+      }
+    },
+    {
+      "name": "id",
+      "node": "id/uuid@1",
+      "inputs": {
+        "version": 7
+      }
+    },
+    {
+      "name": "now",
+      "node": "time/now@1",
+      "inputs": {}
+    },
+    {
+      "name": "added",
+      "node": "db/write@1",
+      "inputs": {
+        "query": "news-digest/follow",
+        "params": {
+          "id": "${id.id}",
+          "url": "${request.body.url}",
+          "now": "${now.iso}"
+        },
+        "expect": 1
+      }
+    }
+  ],
+  "result": {
+    "id": "${added.rows.0.id}",
+    "url": "${added.rows.0.url}",
+    "title": "${feed.title}"
+  }
+}
