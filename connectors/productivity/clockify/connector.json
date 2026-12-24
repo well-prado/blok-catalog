@@ -1,6 +1,6 @@
 {
   "name": "clockify",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "productivity",
   "description": "Log time, list time entries and manage projects in Clockify through its REST API.",
   "keywords": [

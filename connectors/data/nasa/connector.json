@@ -1,6 +1,6 @@
 {
   "name": "nasa",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "data",
   "description": "Read NASA's astronomy picture of the day and the asteroids that pass near the Earth.",
   "keywords": [

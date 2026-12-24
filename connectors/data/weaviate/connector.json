@@ -1,6 +1,6 @@
 {
   "name": "weaviate",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "data",
   "description": "Write, search and delete vectors in Weaviate, as vector/upsert@1 and vector/query@1.",
   "keywords": [

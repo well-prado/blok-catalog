@@ -1,6 +1,6 @@
 {
   "name": "strava",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "social",
   "description": "Read an athlete's Strava activities and add one by hand.",
   "keywords": [

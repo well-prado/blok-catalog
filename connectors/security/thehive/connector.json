@@ -1,6 +1,6 @@
 {
   "name": "thehive",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "security",
   "description": "Raise TheHive 5 alerts, open cases and comment on them.",
   "keywords": [

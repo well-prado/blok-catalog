@@ -1,6 +1,6 @@
 {
   "name": "activecampaign",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "marketing",
   "description": "Add and update ActiveCampaign contacts, tag them and put them on lists.",
   "keywords": [

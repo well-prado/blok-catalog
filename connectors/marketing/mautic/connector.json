@@ -1,6 +1,6 @@
 {
   "name": "mautic",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "marketing",
   "description": "Create, update and find Mautic contacts and put them in segments, through the Mautic REST API.",
   "keywords": [

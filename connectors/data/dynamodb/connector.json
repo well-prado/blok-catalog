@@ -1,6 +1,6 @@
 {
   "name": "dynamodb",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "data",
   "description": "Write, read, query and delete Amazon DynamoDB items as plain JSON.",
   "keywords": [

@@ -1,6 +1,6 @@
 {
   "name": "pagerduty",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "observability",
   "description": "Open, acknowledge and resolve PagerDuty alerts through the Events API v2.",
   "keywords": [

@@ -1,6 +1,6 @@
 {
   "name": "bitly",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "marketing",
   "description": "Shorten links with Bitly and count their clicks.",
   "keywords": [

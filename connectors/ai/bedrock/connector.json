@@ -1,6 +1,6 @@
 {
   "name": "bedrock",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "ai",
   "description": "Chat with any model on Amazon Bedrock (Claude, Nova, Llama, Mistral, ...), as llm/chat@1 with tools and structured output, and call a model with its own body.",
   "keywords": [

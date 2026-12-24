@@ -1,6 +1,6 @@
 {
   "name": "textract",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "documents",
   "description": "Read the text of a scanned page, and the fields of invoices and receipts, with Amazon Textract.",
   "keywords": [
