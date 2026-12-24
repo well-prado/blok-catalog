@@ -1,0 +1,76 @@
+{
+  "id": "trello/add-checklist@1",
+  "description": "Adds a checklist to a card, with its items. Trello takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "cardId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 100
+      }
+    },
+    "required": [
+      "cardId",
+      "name",
+      "items"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "maybe_created"
+        ]
+      },
+      "checklistId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "trello.write"
+  ],
+  "connections": {
+    "trello": {
+      "provider": "trello"
+    }
+  },
+  "uses": {
+    "modules": [
+      "trello/lib@1"
+    ]
+  }
+}

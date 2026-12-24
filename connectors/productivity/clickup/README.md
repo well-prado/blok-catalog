@@ -8,6 +8,13 @@ Create, update, list and comment on ClickUp tasks through the ClickUp API v2.
 | `clickup/update-task@1` | Changes a task's name, description, status, priority or due date. Repeating it writes the same values again. `{taskId, name?, description?, status?, priority?, dueDate?}` → `{id, url, taskStatus}` | `clickup.write` |
 | `clickup/list-tasks@1` | Lists a list's tasks, 100 a page. `{listId, page?, includeClosed?, updatedAfter?}` → `{tasks, lastPage}` | none |
 | `clickup/add-comment@1` | Comments on a task. `{taskId, text, notifyAll?}` → `{status, id?}` | `clickup.write` |
+| `clickup/get-task@1` | Reads a task, with its custom fields. `{taskId}` → `{id, name, description, taskStatus, priority, assignees, tags, dueDate, listId, parentId, url, updatedAt, customFields}` | none |
+| `clickup/delete-task@1` | Sends a task to the trash. `{taskId}` → `{deleted}` | `clickup.delete` |
+| `clickup/set-custom-field@1` | Sets a custom field of a task, or empties it. `{taskId, fieldId, value?}` → `{status}` | `clickup.write` |
+| `clickup/tag-task@1` | Puts a tag of the space on a task, or takes it off. `{taskId, tag, remove?}` → `{status}` | `clickup.write` |
+| `clickup/list-spaces@1` | Lists the workspaces the token reaches, with their spaces. `{}` → `{workspaces}` | none |
+| `clickup/list-lists@1` | Lists a space's lists, the ones in folders too. `{spaceId}` → `{lists}` | none |
+| `clickup/verify-webhook@1` | Checks the X-Signature of a webhook and answers its event, parsed. `{signature, body}` → `{type, taskId, event}` | none |
 
 Errors are the catalog's common codes (STANDARD.md), the message in ClickUp's words: `invalid_input` (400, 422),
 `unauthorized` (401), `forbidden` (403), `not_found` (404), `conflict` (409), `provider_rejected` (any other 4xx),
@@ -63,6 +70,41 @@ bun test             # from this folder, against the fake
 bun run fake         # the fake alone
 ```
 
+## More steps
+
+Connection fields added in this version:
+
+- `webhookSecret`: Optional. The webhook's secret, from ClickUp's answer when it was made (secret), for verify-webhook.
+
+```json
+{ "name": "getTask", "node": "clickup/get-task@1", "inputs": { "taskId": "8x" }, "connect": { "clickup": "clickup" } }
+```
+
+```json
+{ "name": "deleteTask", "node": "clickup/delete-task@1", "inputs": { "taskId": "8x" }, "connect": { "clickup": "clickup" } }
+```
+
+```json
+{ "name": "setCustomField", "node": "clickup/set-custom-field@1", "inputs": { "taskId": "8x", "fieldId": "f1", "value": 10 }, "connect": { "clickup": "clickup" } }
+```
+
+```json
+{ "name": "tagTask", "node": "clickup/tag-task@1", "inputs": { "taskId": "8x", "tag": "web app" }, "connect": { "clickup": "clickup" } }
+```
+
+```json
+{ "name": "listSpaces", "node": "clickup/list-spaces@1", "inputs": {}, "connect": { "clickup": "clickup" } }
+```
+
+```json
+{ "name": "listLists", "node": "clickup/list-lists@1", "inputs": { "spaceId": "s1" }, "connect": { "clickup": "clickup" } }
+```
+
+```json
+{ "name": "verifyWebhook", "node": "clickup/verify-webhook@1", "inputs": { "signature": "${request.headers.x-signature}", "body": "${request.rawBody}" }, "connect": { "clickup": "clickup" } }
+```
+
 ## Changelog
 
+- 0.2.0: `clickup/get-task@1`, `clickup/delete-task@1`, `clickup/set-custom-field@1`, `clickup/tag-task@1`, `clickup/list-spaces@1`, `clickup/list-lists@1` and `clickup/verify-webhook@1`.
 - 0.1.0: first release.

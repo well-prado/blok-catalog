@@ -1,0 +1,50 @@
+{
+  "node": "clickup/verify-webhook@1",
+  "connections": {
+    "clickup": {
+      "token": "fake-token",
+      "webhookSecret": "fake-hook-secret",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "a signed body: the event",
+      "input": {
+        "signature": "50dbd7c49c1f4ade5272f10a7c39ecec8f22b1b6af324a98c4dbd6b2521b55c5",
+        "body": "{\"event\":\"taskStatusUpdated\",\"task_id\":\"8x\",\"webhook_id\":\"w\"}"
+      },
+      "expect": {
+        "output": {
+          "type": "taskStatusUpdated",
+          "taskId": "8x",
+          "event": {
+            "event": "taskStatusUpdated",
+            "task_id": "8x",
+            "webhook_id": "w"
+          }
+        }
+      }
+    },
+    {
+      "name": "a changed body: invalid_signature",
+      "input": {
+        "signature": "50dbd7c49c1f4ade5272f10a7c39ecec8f22b1b6af324a98c4dbd6b2521b55c5",
+        "body": "{\"event\":\"taskStatusUpdated\",\"task_id\":\"8x\",\"webhook_id\":\"w\"} "
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "signed, but not JSON: invalid_input",
+      "input": {
+        "signature": "7047047aec934d34b494a9a8de2722d9d7388f45c404b16eacb89d928721348f",
+        "body": "x"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

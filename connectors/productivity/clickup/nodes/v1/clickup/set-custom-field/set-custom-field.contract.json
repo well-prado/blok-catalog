@@ -1,0 +1,69 @@
+{
+  "id": "clickup/set-custom-field@1",
+  "description": "Sets a custom field of a task, or empties it.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "taskId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "fieldId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "From clickup/get-task@1."
+      },
+      "value": {
+        "description": "Left out: empties it. A dropdown takes the option's id, a date milliseconds."
+      }
+    },
+    "required": [
+      "taskId",
+      "fieldId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "set",
+          "cleared"
+        ]
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "clickup.write"
+  ],
+  "connections": {
+    "clickup": {
+      "provider": "clickup"
+    }
+  },
+  "uses": {
+    "modules": [
+      "clickup/lib@1"
+    ]
+  }
+}

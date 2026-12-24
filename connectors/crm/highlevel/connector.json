@@ -1,23 +1,19 @@
 {
   "name": "highlevel",
-  "version": "0.1.3",
+  "version": "0.2.0",
   "category": "crm",
-  "description": "Upsert HighLevel (GoHighLevel) contacts and opportunities and send messages through the HighLevel API v4.",
-  "keywords": [
-    "highlevel",
-    "gohighlevel",
-    "ghl",
-    "leadconnector",
-    "crm",
-    "contact",
-    "opportunity",
-    "sms",
-    "whatsapp"
-  ],
+  "description": "Find, read, upsert and tag HighLevel (GoHighLevel) contacts, write notes and tasks on them, upsert opportunities, send messages and check HighLevel's webhooks.",
+  "keywords": ["highlevel", "gohighlevel", "ghl", "leadconnector", "crm", "contact", "opportunity", "sms", "whatsapp", "note", "task", "tag", "webhook"],
   "nodes": [
+    "highlevel/add-note@1",
+    "highlevel/create-task@1",
+    "highlevel/find-contacts@1",
+    "highlevel/get-contact@1",
     "highlevel/send-message@1",
+    "highlevel/tag-contact@1",
     "highlevel/upsert-contact@1",
-    "highlevel/upsert-opportunity@1"
+    "highlevel/upsert-opportunity@1",
+    "highlevel/verify-webhook@1"
   ],
   "connections": {
     "highlevel": {

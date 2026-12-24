@@ -1,26 +1,27 @@
 {
   "name": "clickup",
-  "version": "0.1.3",
+  "version": "0.2.0",
   "category": "productivity",
-  "description": "Create, update, list and comment on ClickUp tasks through the ClickUp API v2.",
-  "keywords": [
-    "clickup",
-    "tasks",
-    "project-management",
-    "list",
-    "comment",
-    "productivity"
-  ],
+  "description": "Create, read, change, list, tag, comment on and delete ClickUp tasks, set custom fields, find the lists of a workspace, and check ClickUp's webhooks, through the ClickUp API v2.",
+  "keywords": ["clickup", "tasks", "project-management", "list", "comment", "productivity", "custom field", "tag", "space"],
   "nodes": [
     "clickup/add-comment@1",
     "clickup/create-task@1",
+    "clickup/delete-task@1",
+    "clickup/get-task@1",
+    "clickup/list-lists@1",
+    "clickup/list-spaces@1",
     "clickup/list-tasks@1",
-    "clickup/update-task@1"
+    "clickup/set-custom-field@1",
+    "clickup/tag-task@1",
+    "clickup/update-task@1",
+    "clickup/verify-webhook@1"
   ],
   "connections": {
     "clickup": {
       "provider": "clickup",
       "fields": {
+        "webhookSecret": "Optional. The webhook's secret, from ClickUp's answer when it was made (secret), for verify-webhook.",
         "token": "A personal API token (pk_...) or an OAuth access token (secret), sent as the Authorization header.",
         "apiBase": "Optional. Default https://api.clickup.com/api/v2; the tests point it at the fake."
       }

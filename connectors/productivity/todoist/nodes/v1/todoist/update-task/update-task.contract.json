@@ -1,0 +1,135 @@
+{
+  "id": "todoist/update-task@1",
+  "description": "Changes a task. Only what is given changes.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "taskId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "content": {
+        "type": "string"
+      },
+      "description": {
+        "type": "string"
+      },
+      "labels": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Replaces the old ones."
+      },
+      "priority": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 4,
+        "description": "1 normal to 4 urgent."
+      },
+      "due": {
+        "type": "string",
+        "description": "In words: tomorrow at 9am, every monday. no date takes it off."
+      },
+      "assigneeId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "taskId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "content": {
+        "type": "string"
+      },
+      "description": {
+        "type": "string"
+      },
+      "projectId": {
+        "type": "string"
+      },
+      "sectionId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "labels": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "priority": {
+        "type": "integer",
+        "description": "1 normal to 4 urgent."
+      },
+      "dueDate": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "assigneeId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "done": {
+        "type": "boolean"
+      },
+      "url": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "content",
+      "description",
+      "projectId",
+      "sectionId",
+      "labels",
+      "priority",
+      "dueDate",
+      "assigneeId",
+      "done",
+      "url"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "todoist.write"
+  ],
+  "connections": {
+    "todoist": {
+      "provider": "todoist"
+    }
+  },
+  "uses": {
+    "modules": [
+      "todoist/lib@1"
+    ]
+  }
+}

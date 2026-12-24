@@ -1,27 +1,27 @@
 {
   "name": "trello",
-  "version": "0.1.3",
+  "version": "0.2.0",
   "category": "productivity",
-  "description": "Create, change, list and comment on Trello cards through the Trello REST API.",
-  "keywords": [
-    "trello",
-    "cards",
-    "board",
-    "kanban",
-    "tasks",
-    "comment",
-    "productivity"
-  ],
+  "description": "Create, read, change, list, comment on and delete Trello cards, add checklists and links, list boards and lists, and check Trello's webhooks, through the Trello REST API.",
+  "keywords": ["trello", "cards", "board", "kanban", "tasks", "comment", "productivity", "list", "checklist"],
   "nodes": [
+    "trello/add-checklist@1",
     "trello/add-comment@1",
+    "trello/attach-link@1",
     "trello/create-card@1",
+    "trello/delete-card@1",
+    "trello/get-card@1",
+    "trello/list-boards@1",
     "trello/list-cards@1",
-    "trello/update-card@1"
+    "trello/list-lists@1",
+    "trello/update-card@1",
+    "trello/verify-webhook@1"
   ],
   "connections": {
     "trello": {
       "provider": "trello",
       "fields": {
+        "appSecret": "Optional. The Power-Up's API secret (secret), for verify-webhook.",
         "key": "The Power-Up's API key.",
         "token": "A token of the user who authorized it (secret).",
         "apiBase": "Optional. Default https://api.trello.com; the tests point it at the fake."

@@ -1,0 +1,143 @@
+{
+  "id": "clickup/get-task@1",
+  "description": "Reads a task, with its custom fields.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "taskId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "taskId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "description": {
+        "type": "string"
+      },
+      "taskStatus": {
+        "type": "string"
+      },
+      "priority": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "urgent, high, normal or low."
+      },
+      "assignees": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "description": "Their email."
+        }
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "dueDate": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Milliseconds."
+      },
+      "listId": {
+        "type": "string"
+      },
+      "parentId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "url": {
+        "type": "string"
+      },
+      "updatedAt": {
+        "type": "string",
+        "description": "Milliseconds."
+      },
+      "customFields": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string"
+            },
+            "value": {}
+          },
+          "required": [
+            "id",
+            "name",
+            "type",
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "id",
+      "name",
+      "description",
+      "taskStatus",
+      "priority",
+      "assignees",
+      "tags",
+      "dueDate",
+      "listId",
+      "parentId",
+      "url",
+      "updatedAt",
+      "customFields"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "clickup": {
+      "provider": "clickup"
+    }
+  },
+  "uses": {
+    "modules": [
+      "clickup/lib@1"
+    ]
+  }
+}

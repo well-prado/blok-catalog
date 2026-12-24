@@ -3110,6 +3110,54 @@ Lists the calls of a period, a page at a time.
 - Add: `blokctl node add gong/list-calls@1`
 - Version: 0.1.0 (connector gong)
 
+## highlevel/add-note@1
+
+Writes a note on a contact. HighLevel takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `body` string (required), `contactId` string (required), `pinned` boolean, `title` string, `userId` string
+- Output: `noteId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `highlevel.write`
+- Connections: `highlevel`
+- Add: `blokctl node add highlevel/add-note@1`
+- Version: 0.2.0 (connector highlevel)
+
+## highlevel/create-task@1
+
+Gives a teammate a task about a contact. HighLevel takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `assignedTo` string, `body` string, `contactId` string (required), `dueAt` string (required), `title` string (required)
+- Output: `status` string (required), `taskId` string
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `highlevel.write`
+- Connections: `highlevel`
+- Add: `blokctl node add highlevel/create-task@1`
+- Version: 0.2.0 (connector highlevel)
+
+## highlevel/find-contacts@1
+
+Finds the location's contacts by any of their text, or by a tag.
+
+- Input: `limit` integer, `page` integer, `query` string, `tag` string
+- Output: `contacts` array (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `highlevel`
+- Add: `blokctl node add highlevel/find-contacts@1`
+- Version: 0.2.0 (connector highlevel)
+
+## highlevel/get-contact@1
+
+Reads a contact.
+
+- Input: `contactId` string (required)
+- Output: `assignedTo` ["string","null"] (required), `companyName` ["string","null"] (required), `customFields` array (required), `dateAdded` string (required), `email` ["string","null"] (required), `firstName` string (required), `id` string (required), `lastName` string (required), `phone` ["string","null"] (required), `source` ["string","null"] (required), `tags` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `highlevel`
+- Add: `blokctl node add highlevel/get-contact@1`
+- Version: 0.2.0 (connector highlevel)
+
 ## highlevel/send-message@1
 
 Sends a contact an SMS, a WhatsApp, an Instagram, a Facebook or an e-mail message. HighLevel takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.
@@ -3120,7 +3168,19 @@ Sends a contact an SMS, a WhatsApp, an Instagram, a Facebook or an e-mail messag
 - Effects: `highlevel.send`
 - Connections: `highlevel`
 - Add: `blokctl node add highlevel/send-message@1`
-- Version: 0.1.3 (connector highlevel)
+- Version: 0.2.0 (connector highlevel)
+
+## highlevel/tag-contact@1
+
+Puts tags on a contact, or takes them off. The other tags stay.
+
+- Input: `contactId` string (required), `remove` boolean, `tags` array (required)
+- Output: `tags` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `highlevel.write`
+- Connections: `highlevel`
+- Add: `blokctl node add highlevel/tag-contact@1`
+- Version: 0.2.0 (connector highlevel)
 
 ## highlevel/upsert-contact@1
 
@@ -3132,7 +3192,7 @@ Creates a contact, or updates the one with the same email or phone (by the locat
 - Effects: `highlevel.write`
 - Connections: `highlevel`
 - Add: `blokctl node add highlevel/upsert-contact@1`
-- Version: 0.1.3 (connector highlevel)
+- Version: 0.2.0 (connector highlevel)
 
 ## highlevel/upsert-opportunity@1
 
@@ -3144,7 +3204,19 @@ Creates an opportunity for a contact in a pipeline, or updates the one the conta
 - Effects: `highlevel.write`
 - Connections: `highlevel`
 - Add: `blokctl node add highlevel/upsert-opportunity@1`
-- Version: 0.1.3 (connector highlevel)
+- Version: 0.2.0 (connector highlevel)
+
+## highlevel/verify-webhook@1
+
+Checks the X-GHL-Signature of a webhook with HighLevel's public key and answers its event, parsed.
+
+- Input: `body` string (required), `keyId` string (required), `signature` string (required)
+- Output: `event` any (required), `type` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `invalid_signature`, `rate_limited`, `upstream_unavailable`
+- Effects: `http.read`
+- Connections: `highlevel`
+- Add: `blokctl node add highlevel/verify-webhook@1`
+- Version: 0.2.0 (connector highlevel)
 
 ## hubspot/add-note@1
 
@@ -6662,6 +6734,18 @@ Lists the team's campaigns.
 - Add: `blokctl node add lemlist/list-campaigns@1`
 - Version: 0.1.1 (connector lemlist)
 
+## mailchimp/create-campaign@1
+
+Writes an email campaign for an audience, ready to look at and to send. Mailchimp takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `fromName` string (required), `html` string (required), `listId` string (required), `previewText` string, `replyTo` string (required), `segmentId` integer, `subject` string (required), `title` string
+- Output: `archiveUrl` string, `campaignId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `mailchimp.write`
+- Connections: `mailchimp`
+- Add: `blokctl node add mailchimp/create-campaign@1`
+- Version: 0.2.0 (connector mailchimp)
+
 ## mailchimp/get-member@1
 
 Reads a member's status, fields and tags by address.
@@ -6672,7 +6756,55 @@ Reads a member's status, fields and tags by address.
 - Effects: none
 - Connections: `mailchimp`
 - Add: `blokctl node add mailchimp/get-member@1`
-- Version: 0.1.2 (connector mailchimp)
+- Version: 0.2.0 (connector mailchimp)
+
+## mailchimp/get-report@1
+
+Reads how a sent campaign did: opens, clicks, bounces and people who left.
+
+- Input: `campaignId` string (required)
+- Output: `abuseReports` integer (required), `bounces` integer (required), `clickRate` number (required), `clicks` integer (required), `openRate` number (required), `opens` integer (required), `sent` integer (required), `sentAt` ["string","null"] (required), `unsubscribed` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `mailchimp`
+- Add: `blokctl node add mailchimp/get-report@1`
+- Version: 0.2.0 (connector mailchimp)
+
+## mailchimp/list-audiences@1
+
+Lists the audiences (lists), with how many people are in each.
+
+- Input: none
+- Output: `audiences` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `mailchimp`
+- Add: `blokctl node add mailchimp/list-audiences@1`
+- Version: 0.2.0 (connector mailchimp)
+
+## mailchimp/remove-member@1
+
+Archives a person in an audience, keeping their history, or erases them for good.
+
+- Input: `email` string (required), `forever` boolean, `listId` string (required)
+- Output: `deleted` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `mailchimp.delete`
+- Connections: `mailchimp`
+- Add: `blokctl node add mailchimp/remove-member@1`
+- Version: 0.2.0 (connector mailchimp)
+
+## mailchimp/send-campaign@1
+
+Sends a campaign now or at a time, or only a test to a few addresses.
+
+- Input: `at` string, `campaignId` string (required), `testTo` array
+- Output: `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `mailchimp.send`
+- Connections: `mailchimp`
+- Add: `blokctl node add mailchimp/send-campaign@1`
+- Version: 0.2.0 (connector mailchimp)
 
 ## mailchimp/tag-member@1
 
@@ -6684,7 +6816,7 @@ Adds and removes a member's tags. Repeating it changes nothing.
 - Effects: `mailchimp.write`
 - Connections: `mailchimp`
 - Add: `blokctl node add mailchimp/tag-member@1`
-- Version: 0.1.2 (connector mailchimp)
+- Version: 0.2.0 (connector mailchimp)
 
 ## mailchimp/upsert-member@1
 
@@ -6696,7 +6828,7 @@ Adds an address to an audience or updates its fields. An existing member keeps t
 - Effects: `mailchimp.write`
 - Connections: `mailchimp`
 - Add: `blokctl node add mailchimp/upsert-member@1`
-- Version: 0.1.2 (connector mailchimp)
+- Version: 0.2.0 (connector mailchimp)
 
 ## mailerlite/get-subscriber@1
 
@@ -7992,7 +8124,19 @@ Comments on a task. Asana takes no idempotency key: a step that has started befo
 - Effects: `asana.write`
 - Connections: `asana`
 - Add: `blokctl node add asana/add-comment@1`
-- Version: 0.1.3 (connector asana)
+- Version: 0.2.0 (connector asana)
+
+## asana/create-subtask@1
+
+Adds a task under another. Asana takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `assignee` string, `dueOn` string, `name` string (required), `notes` string, `parentId` string (required)
+- Output: `id` string, `status` string (required), `url` string
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `asana.write`
+- Connections: `asana`
+- Add: `blokctl node add asana/create-subtask@1`
+- Version: 0.2.0 (connector asana)
 
 ## asana/create-task@1
 
@@ -8004,7 +8148,55 @@ Creates a task in a project, or in a workspace. Asana takes no idempotency key: 
 - Effects: `asana.write`
 - Connections: `asana`
 - Add: `blokctl node add asana/create-task@1`
-- Version: 0.1.3 (connector asana)
+- Version: 0.2.0 (connector asana)
+
+## asana/delete-task@1
+
+Sends a task to the trash.
+
+- Input: `taskId` string (required)
+- Output: `deleted` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `asana.delete`
+- Connections: `asana`
+- Add: `blokctl node add asana/delete-task@1`
+- Version: 0.2.0 (connector asana)
+
+## asana/get-task@1
+
+Reads a task, with its custom fields.
+
+- Input: `taskId` string (required)
+- Output: `assignee` ["string","null"] (required), `completed` boolean (required), `completedAt` ["string","null"] (required), `customFields` array (required), `dueOn` ["string","null"] (required), `id` string (required), `modifiedAt` string (required), `name` string (required), `notes` string (required), `parentId` ["string","null"] (required), `projects` array (required), `url` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `asana`
+- Add: `blokctl node add asana/get-task@1`
+- Version: 0.2.0 (connector asana)
+
+## asana/list-projects@1
+
+Lists a workspace's projects that are not archived.
+
+- Input: `limit` integer, `offset` string, `workspaceId` string (required)
+- Output: `offset` ["string","null"] (required), `projects` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `asana`
+- Add: `blokctl node add asana/list-projects@1`
+- Version: 0.2.0 (connector asana)
+
+## asana/list-sections@1
+
+Lists a project's sections, in order.
+
+- Input: `projectId` string (required)
+- Output: `sections` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `asana`
+- Add: `blokctl node add asana/list-sections@1`
+- Version: 0.2.0 (connector asana)
 
 ## asana/list-tasks@1
 
@@ -8016,7 +8208,31 @@ Lists a project's tasks, a page at a time.
 - Effects: none
 - Connections: `asana`
 - Add: `blokctl node add asana/list-tasks@1`
-- Version: 0.1.3 (connector asana)
+- Version: 0.2.0 (connector asana)
+
+## asana/move-to-section@1
+
+Puts a task in a section: a column of the board.
+
+- Input: `sectionId` string (required), `taskId` string (required)
+- Output: `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `asana.write`
+- Connections: `asana`
+- Add: `blokctl node add asana/move-to-section@1`
+- Version: 0.2.0 (connector asana)
+
+## asana/search-tasks@1
+
+Finds a workspace's tasks by words, project, person or state, the last changed first. Asana answers 100 at most.
+
+- Input: `assignee` string, `completed` boolean, `dueBefore` string, `limit` integer, `modifiedAfter` string, `projectId` string, `text` string, `workspaceId` string (required)
+- Output: `tasks` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `asana`
+- Add: `blokctl node add asana/search-tasks@1`
+- Version: 0.2.0 (connector asana)
 
 ## asana/update-task@1
 
@@ -8028,7 +8244,19 @@ Changes a task, or completes it. Repeating it writes the same values again.
 - Effects: `asana.write`
 - Connections: `asana`
 - Add: `blokctl node add asana/update-task@1`
-- Version: 0.1.3 (connector asana)
+- Version: 0.2.0 (connector asana)
+
+## asana/verify-webhook@1
+
+Checks the X-Hook-Signature of a webhook and answers its events, parsed.
+
+- Input: `body` string (required), `signature` string (required)
+- Output: `events` array (required)
+- Errors: `invalid_signature`, `invalid_input`
+- Effects: none
+- Connections: `asana`
+- Add: `blokctl node add asana/verify-webhook@1`
+- Version: 0.2.0 (connector asana)
 
 ## bamboohr/create-employee@1
 
@@ -8184,7 +8412,7 @@ Comments on a task. ClickUp takes no idempotency key: a step that has started be
 - Effects: `clickup.write`
 - Connections: `clickup`
 - Add: `blokctl node add clickup/add-comment@1`
-- Version: 0.1.3 (connector clickup)
+- Version: 0.2.0 (connector clickup)
 
 ## clickup/create-task@1
 
@@ -8196,7 +8424,55 @@ Creates a task in a list. ClickUp takes no idempotency key: a step that has star
 - Effects: `clickup.write`
 - Connections: `clickup`
 - Add: `blokctl node add clickup/create-task@1`
-- Version: 0.1.3 (connector clickup)
+- Version: 0.2.0 (connector clickup)
+
+## clickup/delete-task@1
+
+Sends a task to the trash.
+
+- Input: `taskId` string (required)
+- Output: `deleted` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `clickup.delete`
+- Connections: `clickup`
+- Add: `blokctl node add clickup/delete-task@1`
+- Version: 0.2.0 (connector clickup)
+
+## clickup/get-task@1
+
+Reads a task, with its custom fields.
+
+- Input: `taskId` string (required)
+- Output: `assignees` array (required), `customFields` array (required), `description` string (required), `dueDate` ["string","null"] (required), `id` string (required), `listId` string (required), `name` string (required), `parentId` ["string","null"] (required), `priority` ["string","null"] (required), `tags` array (required), `taskStatus` string (required), `updatedAt` string (required), `url` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `clickup`
+- Add: `blokctl node add clickup/get-task@1`
+- Version: 0.2.0 (connector clickup)
+
+## clickup/list-lists@1
+
+Lists a space's lists, the ones in folders too.
+
+- Input: `spaceId` string (required)
+- Output: `lists` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `clickup`
+- Add: `blokctl node add clickup/list-lists@1`
+- Version: 0.2.0 (connector clickup)
+
+## clickup/list-spaces@1
+
+Lists the workspaces the token reaches, with their spaces.
+
+- Input: none
+- Output: `workspaces` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `clickup`
+- Add: `blokctl node add clickup/list-spaces@1`
+- Version: 0.2.0 (connector clickup)
 
 ## clickup/list-tasks@1
 
@@ -8208,7 +8484,31 @@ Lists a list's tasks, 100 a page.
 - Effects: none
 - Connections: `clickup`
 - Add: `blokctl node add clickup/list-tasks@1`
-- Version: 0.1.3 (connector clickup)
+- Version: 0.2.0 (connector clickup)
+
+## clickup/set-custom-field@1
+
+Sets a custom field of a task, or empties it.
+
+- Input: `fieldId` string (required), `taskId` string (required), `value` any
+- Output: `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `clickup.write`
+- Connections: `clickup`
+- Add: `blokctl node add clickup/set-custom-field@1`
+- Version: 0.2.0 (connector clickup)
+
+## clickup/tag-task@1
+
+Puts a tag of the space on a task, or takes it off.
+
+- Input: `remove` boolean, `tag` string (required), `taskId` string (required)
+- Output: `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `clickup.write`
+- Connections: `clickup`
+- Add: `blokctl node add clickup/tag-task@1`
+- Version: 0.2.0 (connector clickup)
 
 ## clickup/update-task@1
 
@@ -8220,7 +8520,19 @@ Changes a task's name, description, status, priority or due date. Repeating it w
 - Effects: `clickup.write`
 - Connections: `clickup`
 - Add: `blokctl node add clickup/update-task@1`
-- Version: 0.1.3 (connector clickup)
+- Version: 0.2.0 (connector clickup)
+
+## clickup/verify-webhook@1
+
+Checks the X-Signature of a webhook and answers its event, parsed.
+
+- Input: `body` string (required), `signature` string (required)
+- Output: `event` any (required), `taskId` ["string","null"] (required), `type` string (required)
+- Errors: `invalid_signature`, `invalid_input`
+- Effects: none
+- Connections: `clickup`
+- Add: `blokctl node add clickup/verify-webhook@1`
+- Version: 0.2.0 (connector clickup)
 
 ## clockify/create-project@1
 
@@ -9602,6 +9914,18 @@ Changes a user story's text, status, person, sprint or tags.
 - Add: `blokctl node add taiga/update-user-story@1`
 - Version: 0.1.0 (connector taiga)
 
+## todoist/add-comment@1
+
+Comments on a task or a project. Todoist takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `projectId` string, `taskId` string, `text` string (required)
+- Output: `commentId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `todoist.write`
+- Connections: `todoist`
+- Add: `blokctl node add todoist/add-comment@1`
+- Version: 0.2.0 (connector todoist)
+
 ## todoist/close-task@1
 
 Completes a task.
@@ -9612,7 +9936,7 @@ Completes a task.
 - Effects: `todoist.write`
 - Connections: `todoist`
 - Add: `blokctl node add todoist/close-task@1`
-- Version: 0.1.3 (connector todoist)
+- Version: 0.2.0 (connector todoist)
 
 ## todoist/create-task@1
 
@@ -9624,7 +9948,43 @@ Creates a task; dueString takes a date in words ("tomorrow at 12:00"). Todoist t
 - Effects: `todoist.write`
 - Connections: `todoist`
 - Add: `blokctl node add todoist/create-task@1`
-- Version: 0.1.3 (connector todoist)
+- Version: 0.2.0 (connector todoist)
+
+## todoist/delete-task@1
+
+Deletes a task and the ones under it.
+
+- Input: `taskId` string (required)
+- Output: `deleted` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `todoist.delete`
+- Connections: `todoist`
+- Add: `blokctl node add todoist/delete-task@1`
+- Version: 0.2.0 (connector todoist)
+
+## todoist/get-task@1
+
+Reads a task.
+
+- Input: `taskId` string (required)
+- Output: `assigneeId` ["string","null"] (required), `content` string (required), `description` string (required), `done` boolean (required), `dueDate` ["string","null"] (required), `id` string (required), `labels` array (required), `priority` integer (required), `projectId` string (required), `sectionId` ["string","null"] (required), `url` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `todoist`
+- Add: `blokctl node add todoist/get-task@1`
+- Version: 0.2.0 (connector todoist)
+
+## todoist/list-projects@1
+
+Lists the projects.
+
+- Input: `cursor` string, `limit` integer
+- Output: `cursor` ["string","null"] (required), `projects` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `todoist`
+- Add: `blokctl node add todoist/list-projects@1`
+- Version: 0.2.0 (connector todoist)
 
 ## todoist/list-tasks@1
 
@@ -9636,7 +9996,67 @@ Lists active tasks, a page at a time, of a project, a section or a label.
 - Effects: none
 - Connections: `todoist`
 - Add: `blokctl node add todoist/list-tasks@1`
-- Version: 0.1.3 (connector todoist)
+- Version: 0.2.0 (connector todoist)
+
+## todoist/move-task@1
+
+Moves a task to another project, section, or under another task.
+
+- Input: `parentId` string, `projectId` string, `sectionId` string, `taskId` string (required)
+- Output: `assigneeId` ["string","null"] (required), `content` string (required), `description` string (required), `done` boolean (required), `dueDate` ["string","null"] (required), `id` string (required), `labels` array (required), `priority` integer (required), `projectId` string (required), `sectionId` ["string","null"] (required), `url` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `todoist.write`
+- Connections: `todoist`
+- Add: `blokctl node add todoist/move-task@1`
+- Version: 0.2.0 (connector todoist)
+
+## todoist/reopen-task@1
+
+Marks a completed task as not done.
+
+- Input: `taskId` string (required)
+- Output: `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `todoist.write`
+- Connections: `todoist`
+- Add: `blokctl node add todoist/reopen-task@1`
+- Version: 0.2.0 (connector todoist)
+
+## todoist/update-task@1
+
+Changes a task. Only what is given changes.
+
+- Input: `assigneeId` string, `content` string, `description` string, `due` string, `labels` array, `priority` integer, `taskId` string (required)
+- Output: `assigneeId` ["string","null"] (required), `content` string (required), `description` string (required), `done` boolean (required), `dueDate` ["string","null"] (required), `id` string (required), `labels` array (required), `priority` integer (required), `projectId` string (required), `sectionId` ["string","null"] (required), `url` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `todoist.write`
+- Connections: `todoist`
+- Add: `blokctl node add todoist/update-task@1`
+- Version: 0.2.0 (connector todoist)
+
+## todoist/verify-webhook@1
+
+Checks the X-Todoist-Hmac-SHA256 of a webhook and answers its event, parsed.
+
+- Input: `body` string (required), `signature` string (required)
+- Output: `event` any (required), `type` string (required)
+- Errors: `invalid_signature`, `invalid_input`
+- Effects: none
+- Connections: `todoist`
+- Add: `blokctl node add todoist/verify-webhook@1`
+- Version: 0.2.0 (connector todoist)
+
+## trello/add-checklist@1
+
+Adds a checklist to a card, with its items. Trello takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `cardId` string (required), `items` array (required), `name` string (required)
+- Output: `checklistId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `trello.write`
+- Connections: `trello`
+- Add: `blokctl node add trello/add-checklist@1`
+- Version: 0.2.0 (connector trello)
 
 ## trello/add-comment@1
 
@@ -9648,7 +10068,19 @@ Comments on a card. Trello takes no idempotency key: a step that has started bef
 - Effects: `trello.write`
 - Connections: `trello`
 - Add: `blokctl node add trello/add-comment@1`
-- Version: 0.1.3 (connector trello)
+- Version: 0.2.0 (connector trello)
+
+## trello/attach-link@1
+
+Attaches a link, or a public file by its address, to a card. Trello takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `cardId` string (required), `cover` boolean, `name` string, `url` string (required)
+- Output: `attachmentId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `trello.write`
+- Connections: `trello`
+- Add: `blokctl node add trello/attach-link@1`
+- Version: 0.2.0 (connector trello)
 
 ## trello/create-card@1
 
@@ -9660,7 +10092,43 @@ Creates a card in a list. Trello takes no idempotency key: a step that has start
 - Effects: `trello.write`
 - Connections: `trello`
 - Add: `blokctl node add trello/create-card@1`
-- Version: 0.1.3 (connector trello)
+- Version: 0.2.0 (connector trello)
+
+## trello/delete-card@1
+
+Erases a card for good. To archive it, use trello/update-card@1.
+
+- Input: `cardId` string (required)
+- Output: `deleted` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `trello.delete`
+- Connections: `trello`
+- Add: `blokctl node add trello/delete-card@1`
+- Version: 0.2.0 (connector trello)
+
+## trello/get-card@1
+
+Reads a card.
+
+- Input: `cardId` string (required)
+- Output: `boardId` string (required), `closed` boolean (required), `description` string (required), `due` ["string","null"] (required), `dueComplete` boolean (required), `id` string (required), `labels` array (required), `lastActivity` ["string","null"] (required), `listId` string (required), `memberIds` array (required), `name` string (required), `url` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `trello`
+- Add: `blokctl node add trello/get-card@1`
+- Version: 0.2.0 (connector trello)
+
+## trello/list-boards@1
+
+Lists the open boards of whoever gave the token.
+
+- Input: none
+- Output: `boards` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `trello`
+- Add: `blokctl node add trello/list-boards@1`
+- Version: 0.2.0 (connector trello)
 
 ## trello/list-cards@1
 
@@ -9672,7 +10140,19 @@ Lists the open cards of a board or of one list.
 - Effects: none
 - Connections: `trello`
 - Add: `blokctl node add trello/list-cards@1`
-- Version: 0.1.3 (connector trello)
+- Version: 0.2.0 (connector trello)
+
+## trello/list-lists@1
+
+Lists a board's lists, left to right.
+
+- Input: `boardId` string (required)
+- Output: `lists` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `trello`
+- Add: `blokctl node add trello/list-lists@1`
+- Version: 0.2.0 (connector trello)
 
 ## trello/update-card@1
 
@@ -9684,7 +10164,19 @@ Changes a card, moves it to another list, or archives it. Repeating it writes th
 - Effects: `trello.write`
 - Connections: `trello`
 - Add: `blokctl node add trello/update-card@1`
-- Version: 0.1.3 (connector trello)
+- Version: 0.2.0 (connector trello)
+
+## trello/verify-webhook@1
+
+Checks the X-Trello-Webhook of a webhook and answers its event, parsed.
+
+- Input: `body` string (required), `callbackUrl` string (required), `signature` string (required)
+- Output: `event` any (required), `type` string (required)
+- Errors: `invalid_signature`, `invalid_input`
+- Effects: none
+- Connections: `trello`
+- Add: `blokctl node add trello/verify-webhook@1`
+- Version: 0.2.0 (connector trello)
 
 ## algolia/delete@1
 
@@ -10512,7 +11004,7 @@ Publishes a post, a reply or a quote as the token's user. X takes no idempotency
 - Effects: `x.post`
 - Connections: `x`
 - Add: `blokctl node add x/create-post@1`
-- Version: 0.1.3 (connector x)
+- Version: 0.2.0 (connector x)
 
 ## x/delete-post@1
 
@@ -10524,7 +11016,55 @@ Deletes one of the user's posts.
 - Effects: `x.post`
 - Connections: `x`
 - Add: `blokctl node add x/delete-post@1`
-- Version: 0.1.3 (connector x)
+- Version: 0.2.0 (connector x)
+
+## x/get-user@1
+
+Reads a person's profile by username, or the one of whoever gave the token.
+
+- Input: `username` string
+- Output: `createdAt` ["string","null"] (required), `description` string (required), `followers` integer (required), `following` integer (required), `id` string (required), `name` string (required), `posts` integer (required), `username` string (required), `verified` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `x`
+- Add: `blokctl node add x/get-user@1`
+- Version: 0.2.0 (connector x)
+
+## x/like-post@1
+
+Likes a post, or takes the like back.
+
+- Input: `postId` string (required), `undo` boolean
+- Output: `liked` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `x.write`
+- Connections: `x`
+- Add: `blokctl node add x/like-post@1`
+- Version: 0.2.0 (connector x)
+
+## x/list-user-posts@1
+
+Lists a person's posts, the newest first.
+
+- Input: `cursor` string, `limit` integer, `sinceId` string, `userId` string (required), `withReplies` boolean, `withReposts` boolean
+- Output: `cursor` ["string","null"] (required), `newestId` ["string","null"] (required), `posts` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `x`
+- Add: `blokctl node add x/list-user-posts@1`
+- Version: 0.2.0 (connector x)
+
+## x/repost@1
+
+Reposts a post, or takes the repost back.
+
+- Input: `postId` string (required), `undo` boolean
+- Output: `reposted` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `x.write`
+- Connections: `x`
+- Add: `blokctl node add x/repost@1`
+- Version: 0.2.0 (connector x)
 
 ## x/search-posts@1
 
@@ -10536,7 +11076,19 @@ Searches the posts of the last 7 days, newest first, a page at a time.
 - Effects: none
 - Connections: `x`
 - Add: `blokctl node add x/search-posts@1`
-- Version: 0.1.3 (connector x)
+- Version: 0.2.0 (connector x)
+
+## x/send-message@1
+
+Sends a person a direct message. X takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.
+
+- Input: `text` string (required), `userId` string (required)
+- Output: `conversationId` string, `eventId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `x.send`
+- Connections: `x`
+- Add: `blokctl node add x/send-message@1`
+- Version: 0.2.0 (connector x)
 
 ## youtube/add-to-playlist@1
 

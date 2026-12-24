@@ -1,0 +1,126 @@
+{
+  "id": "x/list-user-posts@1",
+  "description": "Lists a person's posts, the newest first.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "userId": {
+        "type": "string",
+        "pattern": "^\\d+$",
+        "description": "A number, from x/get-user@1."
+      },
+      "sinceId": {
+        "type": "string",
+        "description": "Only posts after this one."
+      },
+      "withReplies": {
+        "type": "boolean"
+      },
+      "withReposts": {
+        "type": "boolean"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 5,
+        "maximum": 100,
+        "description": "Default 10."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "cursor of the page before."
+      }
+    },
+    "required": [
+      "userId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "posts": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            },
+            "createdAt": {
+              "type": "string"
+            },
+            "likes": {
+              "type": "integer"
+            },
+            "reposts": {
+              "type": "integer"
+            },
+            "replies": {
+              "type": "integer"
+            },
+            "url": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "text",
+            "createdAt",
+            "likes",
+            "reposts",
+            "replies",
+            "url"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "newestId": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The next sinceId."
+      },
+      "cursor": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "posts",
+      "newestId",
+      "cursor"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "x": {
+      "provider": "x"
+    }
+  },
+  "uses": {
+    "modules": [
+      "x/lib@1"
+    ]
+  }
+}

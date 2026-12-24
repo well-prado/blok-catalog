@@ -1,0 +1,70 @@
+{
+  "id": "highlevel/verify-webhook@1",
+  "description": "Checks the X-GHL-Signature of a webhook with HighLevel's public key and answers its event, parsed.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "signature": {
+        "type": "string",
+        "description": "The X-GHL-Signature header."
+      },
+      "keyId": {
+        "type": "string",
+        "description": "The X-GHL-Signature-Kid header."
+      },
+      "body": {
+        "type": "string",
+        "description": "The request's raw body, byte for byte: ${request.rawBody}."
+      }
+    },
+    "required": [
+      "signature",
+      "keyId",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string",
+        "description": "ContactCreate, OpportunityStageUpdate, InboundMessage, ..."
+      },
+      "event": {}
+    },
+    "required": [
+      "type",
+      "event"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "invalid_signature",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "http.read"
+  ],
+  "connections": {
+    "highlevel": {
+      "provider": "highlevel"
+    }
+  },
+  "uses": {
+    "modules": [
+      "highlevel/lib@1"
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 // The todoist nodes' one call to Todoist: the credential from the step's `todoist` connection, a timeout, and its
 // refusals mapped to the catalog's common codes (STANDARD.md). No message carries a secret.
-export type Conn = { token?: string; apiBase?: string };
+export type Conn = { clientSecret?: string; token?: string; apiBase?: string };
 export type Ctx = { stepKey?: string | null; stepStarts?: number | null; connections?: { todoist?: Conn } };
 export type Send = {
   query?: Record<string, unknown>; // undefined values are left out

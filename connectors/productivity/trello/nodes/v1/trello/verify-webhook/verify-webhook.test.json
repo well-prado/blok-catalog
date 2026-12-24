@@ -1,0 +1,57 @@
+{
+  "node": "trello/verify-webhook@1",
+  "connections": {
+    "trello": {
+      "key": "fake-key",
+      "token": "fake-token",
+      "appSecret": "fake-hook-secret",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "a signed body: the event",
+      "input": {
+        "signature": "LlNnk7Biz9xM7obz0gokU0AqNh8=",
+        "callbackUrl": "https://example.com/trello",
+        "body": "{\"action\":{\"type\":\"updateCard\",\"id\":\"a1\"},\"model\":{\"id\":\"b1\"}}"
+      },
+      "expect": {
+        "output": {
+          "type": "updateCard",
+          "event": {
+            "action": {
+              "type": "updateCard",
+              "id": "a1"
+            },
+            "model": {
+              "id": "b1"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a changed body: invalid_signature",
+      "input": {
+        "signature": "LlNnk7Biz9xM7obz0gokU0AqNh8=",
+        "callbackUrl": "https://example.com/trello",
+        "body": "{\"action\":{\"type\":\"updateCard\",\"id\":\"a1\"},\"model\":{\"id\":\"b1\"}} "
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "signed, but not JSON: invalid_input",
+      "input": {
+        "signature": "eq5E5RS46aiIFCzmhKHaf7XBWTU=",
+        "callbackUrl": "https://example.com/trello",
+        "body": "x"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

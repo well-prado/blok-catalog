@@ -1,0 +1,51 @@
+{
+  "id": "asana/verify-webhook@1",
+  "description": "Checks the X-Hook-Signature of a webhook and answers its events, parsed.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "signature": {
+        "type": "string",
+        "description": "The X-Hook-Signature header."
+      },
+      "body": {
+        "type": "string",
+        "description": "The request's raw body, byte for byte: ${request.rawBody}."
+      }
+    },
+    "required": [
+      "signature",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "events": {
+        "type": "array",
+        "items": {},
+        "description": "Empty for Asana's heartbeat."
+      }
+    },
+    "required": [
+      "events"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_signature",
+    "invalid_input"
+  ],
+  "effects": [],
+  "connections": {
+    "asana": {
+      "provider": "asana"
+    }
+  },
+  "uses": {
+    "modules": [
+      "asana/lib@1"
+    ]
+  }
+}

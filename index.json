@@ -27309,7 +27309,7 @@
         }
       },
       "dependencies": {},
-      "description": "Upsert HighLevel (GoHighLevel) contacts and opportunities and send messages through the HighLevel API v4.",
+      "description": "Find, read, upsert and tag HighLevel (GoHighLevel) contacts, write notes and tasks on them, upsert opportunities, send messages and check HighLevel's webhooks.",
       "keywords": [
         "highlevel",
         "gohighlevel",
@@ -27319,10 +27319,415 @@
         "contact",
         "opportunity",
         "sms",
-        "whatsapp"
+        "whatsapp",
+        "note",
+        "task",
+        "tag",
+        "webhook"
       ],
       "name": "highlevel",
       "nodes": [
+        {
+          "connections": {
+            "highlevel": {
+              "provider": "highlevel"
+            }
+          },
+          "description": "Writes a note on a contact. HighLevel takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+          "effects": [
+            "highlevel.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "highlevel/add-note@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "body": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "contactId": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "pinned": {
+                "type": "boolean"
+              },
+              "title": {
+                "type": "string"
+              },
+              "userId": {
+                "description": "Who wrote it.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "contactId",
+              "body"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "noteId": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "created",
+                  "maybe_created"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "highlevel": {
+              "provider": "highlevel"
+            }
+          },
+          "description": "Gives a teammate a task about a contact. HighLevel takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+          "effects": [
+            "highlevel.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "highlevel/create-task@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "assignedTo": {
+                "description": "A user's id.",
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              },
+              "contactId": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "dueAt": {
+                "description": "ISO 8601.",
+                "type": "string"
+              },
+              "title": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "contactId",
+              "title",
+              "dueAt"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "created",
+                  "maybe_created"
+                ],
+                "type": "string"
+              },
+              "taskId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "highlevel": {
+              "provider": "highlevel"
+            }
+          },
+          "description": "Finds the location's contacts by any of their text, or by a tag.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "highlevel/find-contacts@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "page": {
+                "description": "From 1.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "query": {
+                "description": "A name, email, phone, ...",
+                "type": "string"
+              },
+              "tag": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "contacts": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "assignedTo": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "companyName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "customFields": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "value": {}
+                        },
+                        "required": [
+                          "id",
+                          "value"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "dateAdded": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "firstName": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "lastName": {
+                      "type": "string"
+                    },
+                    "phone": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "source": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "tags": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "firstName",
+                    "lastName",
+                    "email",
+                    "phone",
+                    "companyName",
+                    "source",
+                    "tags",
+                    "assignedTo",
+                    "dateAdded",
+                    "customFields"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "total": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "contacts",
+              "total"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "highlevel": {
+              "provider": "highlevel"
+            }
+          },
+          "description": "Reads a contact.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "highlevel/get-contact@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "contactId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "contactId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "assignedTo": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "companyName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "customFields": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "value": {}
+                  },
+                  "required": [
+                    "id",
+                    "value"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "dateAdded": {
+                "type": "string"
+              },
+              "email": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "firstName": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "lastName": {
+                "type": "string"
+              },
+              "phone": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "source": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "tags": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "id",
+              "firstName",
+              "lastName",
+              "email",
+              "phone",
+              "companyName",
+              "source",
+              "tags",
+              "assignedTo",
+              "dateAdded",
+              "customFields"
+            ],
+            "type": "object"
+          }
+        },
         {
           "connections": {
             "highlevel": {
@@ -27405,6 +27810,68 @@
             },
             "required": [
               "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "highlevel": {
+              "provider": "highlevel"
+            }
+          },
+          "description": "Puts tags on a contact, or takes them off. The other tags stay.",
+          "effects": [
+            "highlevel.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "highlevel/tag-contact@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "contactId": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "remove": {
+                "type": "boolean"
+              },
+              "tags": {
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "contactId",
+              "tags"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "tags": {
+                "description": "What the contact has now.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "tags"
             ],
             "type": "object"
           }
@@ -27574,10 +28041,71 @@
             ],
             "type": "object"
           }
+        },
+        {
+          "connections": {
+            "highlevel": {
+              "provider": "highlevel"
+            }
+          },
+          "description": "Checks the X-GHL-Signature of a webhook with HighLevel's public key and answers its event, parsed.",
+          "effects": [
+            "http.read"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "invalid_signature",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "highlevel/verify-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "body": {
+                "description": "The request's raw body, byte for byte: ${request.rawBody}.",
+                "type": "string"
+              },
+              "keyId": {
+                "description": "The X-GHL-Signature-Kid header.",
+                "type": "string"
+              },
+              "signature": {
+                "description": "The X-GHL-Signature header.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "signature",
+              "keyId",
+              "body"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "event": {},
+              "type": {
+                "description": "ContactCreate, OpportunityStageUpdate, InboundMessage, ...",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "event"
+            ],
+            "type": "object"
+          }
         }
       ],
       "path": "connectors/crm/highlevel",
-      "version": "0.1.3"
+      "version": "0.2.0"
     },
     {
       "category": "crm",
@@ -57518,7 +58046,7 @@
         }
       },
       "dependencies": {},
-      "description": "Add, update, tag and look up Mailchimp audience members through the Marketing API.",
+      "description": "Add, update, tag, look up and remove Mailchimp audience members, list audiences, and create, send and measure campaigns, through the Marketing API.",
       "keywords": [
         "mailchimp",
         "newsletter",
@@ -57526,10 +58054,100 @@
         "audience",
         "list",
         "subscriber",
-        "tags"
+        "tags",
+        "campaign",
+        "report"
       ],
       "name": "mailchimp",
       "nodes": [
+        {
+          "connections": {
+            "mailchimp": {
+              "provider": "mailchimp"
+            }
+          },
+          "description": "Writes an email campaign for an audience, ready to look at and to send. Mailchimp takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+          "effects": [
+            "mailchimp.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "mailchimp/create-campaign@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "fromName": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "html": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "listId": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "previewText": {
+                "type": "string"
+              },
+              "replyTo": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "segmentId": {
+                "description": "Only this part of the audience.",
+                "type": "integer"
+              },
+              "subject": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "title": {
+                "description": "Only you see it.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "listId",
+              "subject",
+              "fromName",
+              "replyTo",
+              "html"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "archiveUrl": {
+                "type": "string"
+              },
+              "campaignId": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "created",
+                  "maybe_created"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
         {
           "connections": {
             "mailchimp": {
@@ -57591,6 +58209,272 @@
               "memberStatus",
               "mergeFields",
               "tags"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "mailchimp": {
+              "provider": "mailchimp"
+            }
+          },
+          "description": "Reads how a sent campaign did: opens, clicks, bounces and people who left.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "mailchimp/get-report@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "campaignId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "campaignId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "abuseReports": {
+                "type": "integer"
+              },
+              "bounces": {
+                "type": "integer"
+              },
+              "clickRate": {
+                "description": "0 to 1.",
+                "type": "number"
+              },
+              "clicks": {
+                "description": "People.",
+                "type": "integer"
+              },
+              "openRate": {
+                "description": "0 to 1.",
+                "type": "number"
+              },
+              "opens": {
+                "description": "People.",
+                "type": "integer"
+              },
+              "sent": {
+                "type": "integer"
+              },
+              "sentAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "unsubscribed": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "sent",
+              "opens",
+              "openRate",
+              "clicks",
+              "clickRate",
+              "unsubscribed",
+              "bounces",
+              "abuseReports",
+              "sentAt"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "mailchimp": {
+              "provider": "mailchimp"
+            }
+          },
+          "description": "Lists the audiences (lists), with how many people are in each.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "mailchimp/list-audiences@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "audiences": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "listId": {
+                      "type": "string"
+                    },
+                    "members": {
+                      "type": "integer"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "unsubscribed": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "listId",
+                    "name",
+                    "members",
+                    "unsubscribed"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "audiences"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "mailchimp": {
+              "provider": "mailchimp"
+            }
+          },
+          "description": "Archives a person in an audience, keeping their history, or erases them for good.",
+          "effects": [
+            "mailchimp.delete"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "mailchimp/remove-member@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "email": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "forever": {
+                "description": "They can not be added again except by themselves.",
+                "type": "boolean"
+              },
+              "listId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "listId",
+              "email"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "deleted": {
+                "description": "False when it was already gone.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "deleted"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "mailchimp": {
+              "provider": "mailchimp"
+            }
+          },
+          "description": "Sends a campaign now or at a time, or only a test to a few addresses.",
+          "effects": [
+            "mailchimp.send"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "mailchimp/send-campaign@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "at": {
+                "description": "ISO 8601, on a quarter of an hour. Needs a paid plan.",
+                "type": "string"
+              },
+              "campaignId": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "testTo": {
+                "description": "Only sends a test to these.",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "campaignId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "sent",
+                  "scheduled",
+                  "test_sent"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
             ],
             "type": "object"
           }
@@ -57745,7 +58629,7 @@
         }
       ],
       "path": "connectors/marketing/mailchimp",
-      "version": "0.1.2"
+      "version": "0.2.0"
     },
     {
       "category": "marketing",
@@ -70470,19 +71354,24 @@
         "asana": {
           "fields": {
             "apiBase": "Optional. Default https://app.asana.com/api/1.0; the tests point it at the fake.",
-            "token": "A personal access token or an OAuth access token (secret)."
+            "token": "A personal access token or an OAuth access token (secret).",
+            "webhookSecret": "Optional. The X-Hook-Secret Asana gave when the webhook was made (secret), for verify-webhook."
           },
           "provider": "asana"
         }
       },
       "dependencies": {},
-      "description": "Create, update, list and comment on Asana tasks through the Asana REST API.",
+      "description": "Create, read, change, find, comment on and delete Asana tasks and subtasks, place them in sections, list projects, and check Asana's webhooks, through the Asana REST API.",
       "keywords": [
         "asana",
         "tasks",
         "project-management",
         "comment",
-        "productivity"
+        "productivity",
+        "subtask",
+        "section",
+        "project",
+        "search"
       ],
       "name": "asana",
       "nodes": [
@@ -70536,6 +71425,80 @@
                   "created",
                   "maybe_created"
                 ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "asana": {
+              "provider": "asana"
+            }
+          },
+          "description": "Adds a task under another. Asana takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+          "effects": [
+            "asana.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "asana/create-subtask@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "assignee": {
+                "description": "A user's id or email, or me.",
+                "type": "string"
+              },
+              "dueOn": {
+                "description": "YYYY-MM-DD.",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                "type": "string"
+              },
+              "name": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "notes": {
+                "type": "string"
+              },
+              "parentId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "parentId",
+              "name"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "created",
+                  "maybe_created"
+                ],
+                "type": "string"
+              },
+              "url": {
                 "type": "string"
               }
             },
@@ -70621,6 +71584,321 @@
             },
             "required": [
               "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "asana": {
+              "provider": "asana"
+            }
+          },
+          "description": "Sends a task to the trash.",
+          "effects": [
+            "asana.delete"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "asana/delete-task@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "taskId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "taskId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "deleted": {
+                "description": "False when it was already gone.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "deleted"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "asana": {
+              "provider": "asana"
+            }
+          },
+          "description": "Reads a task, with its custom fields.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "asana/get-task@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "taskId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "taskId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "assignee": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "completed": {
+                "type": "boolean"
+              },
+              "completedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "customFields": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "description": "As Asana shows it.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "value"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "dueOn": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "modifiedAt": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "notes": {
+                "type": "string"
+              },
+              "parentId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "projects": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "notes",
+              "completed",
+              "completedAt",
+              "dueOn",
+              "assignee",
+              "projects",
+              "parentId",
+              "url",
+              "modifiedAt",
+              "customFields"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "asana": {
+              "provider": "asana"
+            }
+          },
+          "description": "Lists a workspace's projects that are not archived.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "asana/list-projects@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "offset": {
+                "description": "offset of the page before.",
+                "type": "string"
+              },
+              "workspaceId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "workspaceId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "offset": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "projects": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "projects",
+              "offset"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "asana": {
+              "provider": "asana"
+            }
+          },
+          "description": "Lists a project's sections, in order.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "asana/list-sections@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "projectId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "projectId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "sections": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "sections"
             ],
             "type": "object"
           }
@@ -70729,6 +72007,229 @@
               "provider": "asana"
             }
           },
+          "description": "Puts a task in a section: a column of the board.",
+          "effects": [
+            "asana.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "asana/move-to-section@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "sectionId": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "taskId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "taskId",
+              "sectionId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "moved"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "asana": {
+              "provider": "asana"
+            }
+          },
+          "description": "Finds a workspace's tasks by words, project, person or state, the last changed first. Asana answers 100 at most.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "asana/search-tasks@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "assignee": {
+                "description": "A user's id, or me.",
+                "type": "string"
+              },
+              "completed": {
+                "type": "boolean"
+              },
+              "dueBefore": {
+                "description": "YYYY-MM-DD.",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                "type": "string"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "modifiedAfter": {
+                "description": "ISO 8601.",
+                "type": "string"
+              },
+              "projectId": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "workspaceId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "workspaceId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "tasks": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "assignee": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "completed": {
+                      "type": "boolean"
+                    },
+                    "completedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "customFields": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "description": "As Asana shows it.",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "value"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "dueOn": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "modifiedAt": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "notes": {
+                      "type": "string"
+                    },
+                    "parentId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "projects": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "notes",
+                    "completed",
+                    "completedAt",
+                    "dueOn",
+                    "assignee",
+                    "projects",
+                    "parentId",
+                    "url",
+                    "modifiedAt",
+                    "customFields"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "tasks"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "asana": {
+              "provider": "asana"
+            }
+          },
           "description": "Changes a task, or completes it. Repeating it writes the same values again.",
           "effects": [
             "asana.write"
@@ -70793,10 +72294,56 @@
             ],
             "type": "object"
           }
+        },
+        {
+          "connections": {
+            "asana": {
+              "provider": "asana"
+            }
+          },
+          "description": "Checks the X-Hook-Signature of a webhook and answers its events, parsed.",
+          "effects": [],
+          "errors": [
+            "invalid_signature",
+            "invalid_input"
+          ],
+          "id": "asana/verify-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "body": {
+                "description": "The request's raw body, byte for byte: ${request.rawBody}.",
+                "type": "string"
+              },
+              "signature": {
+                "description": "The X-Hook-Signature header.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "signature",
+              "body"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "events": {
+                "description": "Empty for Asana's heartbeat.",
+                "items": {},
+                "type": "array"
+              }
+            },
+            "required": [
+              "events"
+            ],
+            "type": "object"
+          }
         }
       ],
       "path": "connectors/productivity/asana",
-      "version": "0.1.3"
+      "version": "0.2.0"
     },
     {
       "category": "productivity",
@@ -71888,20 +73435,24 @@
         "clickup": {
           "fields": {
             "apiBase": "Optional. Default https://api.clickup.com/api/v2; the tests point it at the fake.",
-            "token": "A personal API token (pk_...) or an OAuth access token (secret), sent as the Authorization header."
+            "token": "A personal API token (pk_...) or an OAuth access token (secret), sent as the Authorization header.",
+            "webhookSecret": "Optional. The webhook's secret, from ClickUp's answer when it was made (secret), for verify-webhook."
           },
           "provider": "clickup"
         }
       },
       "dependencies": {},
-      "description": "Create, update, list and comment on ClickUp tasks through the ClickUp API v2.",
+      "description": "Create, read, change, list, tag, comment on and delete ClickUp tasks, set custom fields, find the lists of a workspace, and check ClickUp's webhooks, through the ClickUp API v2.",
       "keywords": [
         "clickup",
         "tasks",
         "project-management",
         "list",
         "comment",
-        "productivity"
+        "productivity",
+        "custom field",
+        "tag",
+        "space"
       ],
       "name": "clickup",
       "nodes": [
@@ -72095,6 +73646,329 @@
               "provider": "clickup"
             }
           },
+          "description": "Sends a task to the trash.",
+          "effects": [
+            "clickup.delete"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "clickup/delete-task@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "taskId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "taskId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "deleted": {
+                "description": "False when it was already gone.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "deleted"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "clickup": {
+              "provider": "clickup"
+            }
+          },
+          "description": "Reads a task, with its custom fields.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "clickup/get-task@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "taskId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "taskId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "assignees": {
+                "items": {
+                  "description": "Their email.",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "customFields": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string"
+                    },
+                    "value": {}
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "type",
+                    "value"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "description": {
+                "type": "string"
+              },
+              "dueDate": {
+                "description": "Milliseconds.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "listId": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "parentId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "priority": {
+                "description": "urgent, high, normal or low.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "tags": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "taskStatus": {
+                "type": "string"
+              },
+              "updatedAt": {
+                "description": "Milliseconds.",
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "description",
+              "taskStatus",
+              "priority",
+              "assignees",
+              "tags",
+              "dueDate",
+              "listId",
+              "parentId",
+              "url",
+              "updatedAt",
+              "customFields"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "clickup": {
+              "provider": "clickup"
+            }
+          },
+          "description": "Lists a space's lists, the ones in folders too.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "clickup/list-lists@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "spaceId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "spaceId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "lists": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "folder": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "folder"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "lists"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "clickup": {
+              "provider": "clickup"
+            }
+          },
+          "description": "Lists the workspaces the token reaches, with their spaces.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "clickup/list-spaces@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "workspaces": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "spaces": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "spaces"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "workspaces"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "clickup": {
+              "provider": "clickup"
+            }
+          },
           "description": "Lists a list's tasks, 100 a page.",
           "effects": [],
           "errors": [
@@ -72188,6 +74062,125 @@
               "provider": "clickup"
             }
           },
+          "description": "Sets a custom field of a task, or empties it.",
+          "effects": [
+            "clickup.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "clickup/set-custom-field@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "fieldId": {
+                "description": "From clickup/get-task@1.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "taskId": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "value": {
+                "description": "Left out: empties it. A dropdown takes the option's id, a date milliseconds."
+              }
+            },
+            "required": [
+              "taskId",
+              "fieldId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "set",
+                  "cleared"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "clickup": {
+              "provider": "clickup"
+            }
+          },
+          "description": "Puts a tag of the space on a task, or takes it off.",
+          "effects": [
+            "clickup.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "clickup/tag-task@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "remove": {
+                "type": "boolean"
+              },
+              "tag": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "taskId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "taskId",
+              "tag"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "tagged",
+                  "untagged"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "clickup": {
+              "provider": "clickup"
+            }
+          },
           "description": "Changes a task's name, description, status, priority or due date. Repeating it writes the same values again.",
           "effects": [
             "clickup.write"
@@ -72255,10 +74248,64 @@
             ],
             "type": "object"
           }
+        },
+        {
+          "connections": {
+            "clickup": {
+              "provider": "clickup"
+            }
+          },
+          "description": "Checks the X-Signature of a webhook and answers its event, parsed.",
+          "effects": [],
+          "errors": [
+            "invalid_signature",
+            "invalid_input"
+          ],
+          "id": "clickup/verify-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "body": {
+                "description": "The request's raw body, byte for byte: ${request.rawBody}.",
+                "type": "string"
+              },
+              "signature": {
+                "description": "The X-Signature header.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "signature",
+              "body"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "event": {},
+              "taskId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "type": {
+                "description": "taskCreated, taskStatusUpdated, taskCommentPosted, ...",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "taskId",
+              "event"
+            ],
+            "type": "object"
+          }
         }
       ],
       "path": "connectors/productivity/clickup",
-      "version": "0.1.3"
+      "version": "0.2.0"
     },
     {
       "category": "productivity",
@@ -83062,22 +85109,87 @@
         "todoist": {
           "fields": {
             "apiBase": "Optional. Default https://api.todoist.com; the tests point it at the fake.",
+            "clientSecret": "Optional. The app's client secret (secret), for verify-webhook.",
             "token": "A personal API token or an OAuth access token (secret)."
           },
           "provider": "todoist"
         }
       },
       "dependencies": {},
-      "description": "Create, complete and list Todoist tasks through the Todoist API v1.",
+      "description": "Create, read, change, move, complete, comment on and delete Todoist tasks, list projects, and check Todoist's webhooks, through the Todoist API v1.",
       "keywords": [
         "todoist",
         "tasks",
         "to-do",
         "reminder",
-        "productivity"
+        "productivity",
+        "comment",
+        "project",
+        "webhook"
       ],
       "name": "todoist",
       "nodes": [
+        {
+          "connections": {
+            "todoist": {
+              "provider": "todoist"
+            }
+          },
+          "description": "Comments on a task or a project. Todoist takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+          "effects": [
+            "todoist.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "todoist/add-comment@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "projectId": {
+                "type": "string"
+              },
+              "taskId": {
+                "type": "string"
+              },
+              "text": {
+                "description": "Markdown.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "commentId": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "created",
+                  "maybe_created"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
         {
           "connections": {
             "todoist": {
@@ -83222,6 +85334,239 @@
               "provider": "todoist"
             }
           },
+          "description": "Deletes a task and the ones under it.",
+          "effects": [
+            "todoist.delete"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "todoist/delete-task@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "taskId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "taskId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "deleted": {
+                "description": "False when it was already gone.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "deleted"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "todoist": {
+              "provider": "todoist"
+            }
+          },
+          "description": "Reads a task.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "todoist/get-task@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "taskId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "taskId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "assigneeId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "content": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "done": {
+                "type": "boolean"
+              },
+              "dueDate": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "labels": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "priority": {
+                "description": "1 normal to 4 urgent.",
+                "type": "integer"
+              },
+              "projectId": {
+                "type": "string"
+              },
+              "sectionId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "content",
+              "description",
+              "projectId",
+              "sectionId",
+              "labels",
+              "priority",
+              "dueDate",
+              "assigneeId",
+              "done",
+              "url"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "todoist": {
+              "provider": "todoist"
+            }
+          },
+          "description": "Lists the projects.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "todoist/list-projects@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "cursor": {
+                "description": "cursor of the page before.",
+                "type": "string"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 200,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "cursor": {
+                "description": "Null on the last page.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "projects": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "inbox": {
+                      "type": "boolean"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "parentId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "shared": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "parentId",
+                    "shared",
+                    "inbox"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "projects",
+              "cursor"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "todoist": {
+              "provider": "todoist"
+            }
+          },
           "description": "Lists active tasks, a page at a time, of a project, a section or a label.",
           "effects": [],
           "errors": [
@@ -83322,10 +85667,342 @@
             ],
             "type": "object"
           }
+        },
+        {
+          "connections": {
+            "todoist": {
+              "provider": "todoist"
+            }
+          },
+          "description": "Moves a task to another project, section, or under another task.",
+          "effects": [
+            "todoist.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "todoist/move-task@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "parentId": {
+                "type": "string"
+              },
+              "projectId": {
+                "type": "string"
+              },
+              "sectionId": {
+                "type": "string"
+              },
+              "taskId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "taskId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "assigneeId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "content": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "done": {
+                "type": "boolean"
+              },
+              "dueDate": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "labels": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "priority": {
+                "description": "1 normal to 4 urgent.",
+                "type": "integer"
+              },
+              "projectId": {
+                "type": "string"
+              },
+              "sectionId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "content",
+              "description",
+              "projectId",
+              "sectionId",
+              "labels",
+              "priority",
+              "dueDate",
+              "assigneeId",
+              "done",
+              "url"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "todoist": {
+              "provider": "todoist"
+            }
+          },
+          "description": "Marks a completed task as not done.",
+          "effects": [
+            "todoist.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "todoist/reopen-task@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "taskId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "taskId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "open"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "todoist": {
+              "provider": "todoist"
+            }
+          },
+          "description": "Changes a task. Only what is given changes.",
+          "effects": [
+            "todoist.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "todoist/update-task@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "assigneeId": {
+                "type": "string"
+              },
+              "content": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "due": {
+                "description": "In words: tomorrow at 9am, every monday. no date takes it off.",
+                "type": "string"
+              },
+              "labels": {
+                "description": "Replaces the old ones.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "priority": {
+                "description": "1 normal to 4 urgent.",
+                "maximum": 4,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "taskId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "taskId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "assigneeId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "content": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "done": {
+                "type": "boolean"
+              },
+              "dueDate": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "labels": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "priority": {
+                "description": "1 normal to 4 urgent.",
+                "type": "integer"
+              },
+              "projectId": {
+                "type": "string"
+              },
+              "sectionId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "content",
+              "description",
+              "projectId",
+              "sectionId",
+              "labels",
+              "priority",
+              "dueDate",
+              "assigneeId",
+              "done",
+              "url"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "todoist": {
+              "provider": "todoist"
+            }
+          },
+          "description": "Checks the X-Todoist-Hmac-SHA256 of a webhook and answers its event, parsed.",
+          "effects": [],
+          "errors": [
+            "invalid_signature",
+            "invalid_input"
+          ],
+          "id": "todoist/verify-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "body": {
+                "description": "The request's raw body, byte for byte: ${request.rawBody}.",
+                "type": "string"
+              },
+              "signature": {
+                "description": "The X-Todoist-Hmac-SHA256 header.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "signature",
+              "body"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "event": {},
+              "type": {
+                "description": "item:added, item:completed, note:added, ...",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "event"
+            ],
+            "type": "object"
+          }
         }
       ],
       "path": "connectors/productivity/todoist",
-      "version": "0.1.3"
+      "version": "0.2.0"
     },
     {
       "category": "productivity",
@@ -83333,6 +86010,7 @@
         "trello": {
           "fields": {
             "apiBase": "Optional. Default https://api.trello.com; the tests point it at the fake.",
+            "appSecret": "Optional. The Power-Up's API secret (secret), for verify-webhook.",
             "key": "The Power-Up's API key.",
             "token": "A token of the user who authorized it (secret)."
           },
@@ -83340,7 +86018,7 @@
         }
       },
       "dependencies": {},
-      "description": "Create, change, list and comment on Trello cards through the Trello REST API.",
+      "description": "Create, read, change, list, comment on and delete Trello cards, add checklists and links, list boards and lists, and check Trello's webhooks, through the Trello REST API.",
       "keywords": [
         "trello",
         "cards",
@@ -83348,10 +86026,79 @@
         "kanban",
         "tasks",
         "comment",
-        "productivity"
+        "productivity",
+        "list",
+        "checklist"
       ],
       "name": "trello",
       "nodes": [
+        {
+          "connections": {
+            "trello": {
+              "provider": "trello"
+            }
+          },
+          "description": "Adds a checklist to a card, with its items. Trello takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+          "effects": [
+            "trello.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "trello/add-checklist@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "cardId": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "items": {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 100,
+                "type": "array"
+              },
+              "name": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "cardId",
+              "name",
+              "items"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "checklistId": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "created",
+                  "maybe_created"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
         {
           "connections": {
             "trello": {
@@ -83395,6 +86142,72 @@
             "additionalProperties": false,
             "properties": {
               "id": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "created",
+                  "maybe_created"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "trello": {
+              "provider": "trello"
+            }
+          },
+          "description": "Attaches a link, or a public file by its address, to a card. Trello takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+          "effects": [
+            "trello.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "trello/attach-link@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "cardId": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "cover": {
+                "description": "An image becomes the card's cover.",
+                "type": "boolean"
+              },
+              "name": {
+                "type": "string"
+              },
+              "url": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "cardId",
+              "url"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "attachmentId": {
                 "type": "string"
               },
               "status": {
@@ -83506,6 +86319,214 @@
               "provider": "trello"
             }
           },
+          "description": "Erases a card for good. To archive it, use trello/update-card@1.",
+          "effects": [
+            "trello.delete"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "trello/delete-card@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "cardId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "cardId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "deleted": {
+                "description": "False when it was already gone.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "deleted"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "trello": {
+              "provider": "trello"
+            }
+          },
+          "description": "Reads a card.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "trello/get-card@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "cardId": {
+                "description": "Its id, or the code in its link.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "cardId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "boardId": {
+                "type": "string"
+              },
+              "closed": {
+                "description": "Archived.",
+                "type": "boolean"
+              },
+              "description": {
+                "type": "string"
+              },
+              "due": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "dueComplete": {
+                "type": "boolean"
+              },
+              "id": {
+                "type": "string"
+              },
+              "labels": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "lastActivity": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "listId": {
+                "type": "string"
+              },
+              "memberIds": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "name": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "description",
+              "listId",
+              "boardId",
+              "due",
+              "dueComplete",
+              "closed",
+              "labels",
+              "memberIds",
+              "url",
+              "lastActivity"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "trello": {
+              "provider": "trello"
+            }
+          },
+          "description": "Lists the open boards of whoever gave the token.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "trello/list-boards@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "boards": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "url"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "boards"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "trello": {
+              "provider": "trello"
+            }
+          },
           "description": "Lists the open cards of a board or of one list.",
           "effects": [],
           "errors": [
@@ -83586,6 +86607,67 @@
               "provider": "trello"
             }
           },
+          "description": "Lists a board's lists, left to right.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "trello/list-lists@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "boardId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "boardId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "lists": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "lists"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "trello": {
+              "provider": "trello"
+            }
+          },
           "description": "Changes a card, moves it to another list, or archives it. Repeating it writes the same values again.",
           "effects": [
             "trello.write"
@@ -83655,10 +86737,63 @@
             ],
             "type": "object"
           }
+        },
+        {
+          "connections": {
+            "trello": {
+              "provider": "trello"
+            }
+          },
+          "description": "Checks the X-Trello-Webhook of a webhook and answers its event, parsed.",
+          "effects": [],
+          "errors": [
+            "invalid_signature",
+            "invalid_input"
+          ],
+          "id": "trello/verify-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "body": {
+                "description": "The request's raw body, byte for byte: ${request.rawBody}.",
+                "type": "string"
+              },
+              "callbackUrl": {
+                "description": "The webhook's address, exactly as Trello was given it: Trello signs it too.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "signature": {
+                "description": "The X-Trello-Webhook header.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "signature",
+              "callbackUrl",
+              "body"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "event": {},
+              "type": {
+                "description": "createCard, updateCard, commentCard, ...",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "event"
+            ],
+            "type": "object"
+          }
         }
       ],
       "path": "connectors/productivity/trello",
-      "version": "0.1.3"
+      "version": "0.2.0"
     },
     {
       "category": "search",
@@ -90917,14 +94052,18 @@
         }
       },
       "dependencies": {},
-      "description": "Publish, delete and search posts on X (Twitter) through the X API v2.",
+      "description": "Publish, delete, search, like and repost posts, read people's profiles and posts, and send direct messages on X (Twitter) through the X API v2.",
       "keywords": [
         "x",
         "twitter",
         "tweet",
         "post",
         "social",
-        "search"
+        "search",
+        "like",
+        "repost",
+        "direct message",
+        "profile"
       ],
       "name": "x",
       "nodes": [
@@ -91057,6 +94196,301 @@
               "provider": "x"
             }
           },
+          "description": "Reads a person's profile by username, or the one of whoever gave the token.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "x/get-user@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "username": {
+                "description": "Without @. Left out: the token's own user.",
+                "pattern": "^\\w{1,15}$",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "createdAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "description": {
+                "type": "string"
+              },
+              "followers": {
+                "type": "integer"
+              },
+              "following": {
+                "type": "integer"
+              },
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "posts": {
+                "type": "integer"
+              },
+              "username": {
+                "type": "string"
+              },
+              "verified": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "username",
+              "name",
+              "description",
+              "followers",
+              "following",
+              "posts",
+              "verified",
+              "createdAt"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "x": {
+              "provider": "x"
+            }
+          },
+          "description": "Likes a post, or takes the like back.",
+          "effects": [
+            "x.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "x/like-post@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "postId": {
+                "pattern": "^\\d+$",
+                "type": "string"
+              },
+              "undo": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "postId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "liked": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "liked"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "x": {
+              "provider": "x"
+            }
+          },
+          "description": "Lists a person's posts, the newest first.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "x/list-user-posts@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "cursor": {
+                "description": "cursor of the page before.",
+                "type": "string"
+              },
+              "limit": {
+                "description": "Default 10.",
+                "maximum": 100,
+                "minimum": 5,
+                "type": "integer"
+              },
+              "sinceId": {
+                "description": "Only posts after this one.",
+                "type": "string"
+              },
+              "userId": {
+                "description": "A number, from x/get-user@1.",
+                "pattern": "^\\d+$",
+                "type": "string"
+              },
+              "withReplies": {
+                "type": "boolean"
+              },
+              "withReposts": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "userId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "cursor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "newestId": {
+                "description": "The next sinceId.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "posts": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "likes": {
+                      "type": "integer"
+                    },
+                    "replies": {
+                      "type": "integer"
+                    },
+                    "reposts": {
+                      "type": "integer"
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "text",
+                    "createdAt",
+                    "likes",
+                    "reposts",
+                    "replies",
+                    "url"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "posts",
+              "newestId",
+              "cursor"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "x": {
+              "provider": "x"
+            }
+          },
+          "description": "Reposts a post, or takes the repost back.",
+          "effects": [
+            "x.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "x/repost@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "postId": {
+                "pattern": "^\\d+$",
+                "type": "string"
+              },
+              "undo": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "postId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "reposted": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "reposted"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "x": {
+              "provider": "x"
+            }
+          },
           "description": "Searches the posts of the last 7 days, newest first, a page at a time.",
           "effects": [],
           "errors": [
@@ -91158,10 +94592,73 @@
             ],
             "type": "object"
           }
+        },
+        {
+          "connections": {
+            "x": {
+              "provider": "x"
+            }
+          },
+          "description": "Sends a person a direct message. X takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+          "effects": [
+            "x.send"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "x/send-message@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "text": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "userId": {
+                "description": "A number, from x/get-user@1.",
+                "pattern": "^\\d+$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "userId",
+              "text"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "conversationId": {
+                "type": "string"
+              },
+              "eventId": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "sent",
+                  "maybe_sent"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
         }
       ],
       "path": "connectors/social/x",
-      "version": "0.1.3"
+      "version": "0.2.0"
     },
     {
       "category": "social",

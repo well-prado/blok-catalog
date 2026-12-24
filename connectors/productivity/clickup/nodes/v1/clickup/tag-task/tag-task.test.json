@@ -1,0 +1,21 @@
+{
+  "node": "clickup/tag-task@1",
+  "connections": {
+    "clickup": {
+      "token": "fake-token",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "taskId": "8x",
+        "tag": "web app"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}
