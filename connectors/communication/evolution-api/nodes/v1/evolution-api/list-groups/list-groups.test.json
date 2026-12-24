@@ -1,0 +1,20 @@
+{
+  "node": "evolution-api/list-groups@1",
+  "connections": {
+    "evolution-api": {
+      "serverUrl": "http://127.0.0.1:9",
+      "apiKey": "fake-apikey"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "instance": "loja"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

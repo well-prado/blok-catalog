@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "FalStartRun",
+  "description": "Puts a model's run in fal's queue; get-run answers its result, or a webhook brings it, for a signed-in caller. Ejected as workflows/v1/fal-start-run/fal-start-run.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/fal/start-run",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "quota_exceeded": 503,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "fal/start-run@1",
+      "inputs": {
+        "model": "fal-ai/flux/schnell",
+        "input": {
+          "prompt": "a cat"
+        },
+        "webhookUrl": "https://app.example.com/fal"
+      },
+      "connect": {
+        "fal": "fal"
+      }
+    }
+  ]
+}

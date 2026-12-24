@@ -1,0 +1,123 @@
+{
+  "id": "heygen/list-avatars@1",
+  "description": "Lists the avatars' looks create-video takes, yours or HeyGen's.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "ownership": {
+        "type": "string",
+        "enum": [
+          "public",
+          "private"
+        ],
+        "description": "Default both."
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "studio_avatar",
+          "digital_twin",
+          "photo_avatar"
+        ]
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50,
+        "description": "How many to return."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "The previous answer's cursor."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "avatars": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "avatarId": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string"
+            },
+            "gender": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "defaultVoiceId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "previewUrl": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "avatarId",
+            "name",
+            "type",
+            "gender",
+            "defaultVoiceId",
+            "previewUrl"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "cursor": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Null on the last page."
+      }
+    },
+    "required": [
+      "avatars",
+      "cursor"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "heygen": {
+      "provider": "heygen"
+    }
+  },
+  "uses": {
+    "modules": [
+      "heygen/lib@1"
+    ]
+  }
+}

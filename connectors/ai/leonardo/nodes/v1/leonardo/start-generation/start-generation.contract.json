@@ -1,0 +1,101 @@
+{
+  "id": "leonardo/start-generation@1",
+  "description": "Starts images, a video or audio with a model; get-generation answers the files. Leonardo.Ai takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string",
+        "minLength": 1,
+        "description": "lucid-origin, flux-schnell, kling-4.0, ..."
+      },
+      "prompt": {
+        "type": "string",
+        "minLength": 1
+      },
+      "width": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "height": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "quantity": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "How many. Default the model's own."
+      },
+      "parameters": {
+        "type": "object",
+        "description": "The model's other fields: { \"style_ids\": [\"...\"], \"seed\": 7 }."
+      },
+      "public": {
+        "type": "boolean",
+        "description": "Shows it in Leonardo's gallery. Default false."
+      }
+    },
+    "required": [
+      "model",
+      "prompt"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "started",
+          "maybe_started"
+        ]
+      },
+      "generationId": {
+        "type": "string"
+      },
+      "costUsd": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "In dollars, as Leonardo writes it: 0.7071."
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "leonardo.run"
+  ],
+  "connections": {
+    "leonardo": {
+      "provider": "leonardo"
+    }
+  },
+  "uses": {
+    "modules": [
+      "leonardo/lib@1"
+    ]
+  }
+}

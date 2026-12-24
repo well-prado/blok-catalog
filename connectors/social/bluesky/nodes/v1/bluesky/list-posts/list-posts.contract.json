@@ -1,0 +1,121 @@
+{
+  "id": "bluesky/list-posts@1",
+  "description": "Lists an account's posts, the newest first, without what it reposted.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "actor": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A handle or a did."
+      },
+      "replies": {
+        "type": "boolean",
+        "description": "Its replies to others too."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "How many to return."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "The nextCursor of the page before."
+      }
+    },
+    "required": [
+      "actor"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "posts": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "uri": {
+              "type": "string"
+            },
+            "cid": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            },
+            "author": {
+              "type": "string",
+              "description": "The handle."
+            },
+            "text": {
+              "type": "string"
+            },
+            "createdAt": {
+              "type": "string"
+            },
+            "likes": {
+              "type": "integer"
+            },
+            "reposts": {
+              "type": "integer"
+            },
+            "replies": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "uri",
+            "cid",
+            "url",
+            "author",
+            "text",
+            "createdAt",
+            "likes",
+            "reposts",
+            "replies"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "nextCursor": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "posts",
+      "nextCursor"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "bluesky": {
+      "provider": "bluesky"
+    }
+  },
+  "uses": {
+    "modules": [
+      "bluesky/lib@1"
+    ]
+  }
+}

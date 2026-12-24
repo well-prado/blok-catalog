@@ -1,0 +1,66 @@
+{
+  "id": "waha/check-number@1",
+  "description": "Tells whether a number has WhatsApp, and its chat's id.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "session": {
+        "type": "string",
+        "description": "Default \"default\"."
+      },
+      "number": {
+        "type": "string",
+        "minLength": 5,
+        "description": "With country and area code, digits only."
+      }
+    },
+    "required": [
+      "number"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "exists": {
+        "type": "boolean"
+      },
+      "chatId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "exists",
+      "chatId"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "waha": {
+      "provider": "waha"
+    }
+  },
+  "uses": {
+    "modules": [
+      "waha/lib@1"
+    ]
+  }
+}

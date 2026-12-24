@@ -1,0 +1,36 @@
+{
+  "name": "waha",
+  "version": "0.1.0",
+  "category": "communication",
+  "description": "WhatsApp through your own WAHA server: text and files, numbers, chats and groups, its session, and its signed webhook.",
+  "keywords": [
+    "waha",
+    "whatsapp",
+    "self-hosted",
+    "chat",
+    "message",
+    "communication"
+  ],
+  "nodes": [
+    "waha/check-number@1",
+    "waha/get-qr-code@1",
+    "waha/get-session@1",
+    "waha/list-messages@1",
+    "waha/mark-seen@1",
+    "waha/send-media@1",
+    "waha/send-text@1",
+    "waha/start-session@1",
+    "waha/verify-webhook@1"
+  ],
+  "connections": {
+    "waha": {
+      "provider": "waha",
+      "fields": {
+        "serverUrl": "Your server's URL.",
+        "apiKey": "The server's WAHA_API_KEY (secret).",
+        "webhookSecret": "A text you choose: start-session has the server sign its webhook with it, and verify-webhook checks it."
+      }
+    }
+  },
+  "dependencies": {}
+}

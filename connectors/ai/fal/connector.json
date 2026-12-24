@@ -1,0 +1,32 @@
+{
+  "name": "fal",
+  "version": "0.1.0",
+  "category": "ai",
+  "description": "Run any fal model (Flux, Kling, Veo, Seedance, speech and hundreds more): start it in the queue, follow it, and get its images, videos or audio.",
+  "keywords": [
+    "fal",
+    "image-generation",
+    "video-generation",
+    "flux",
+    "kling",
+    "ai",
+    "text-to-image",
+    "text-to-video"
+  ],
+  "nodes": [
+    "fal/cancel-run@1",
+    "fal/get-run@1",
+    "fal/start-run@1",
+    "fal/verify-webhook@1"
+  ],
+  "connections": {
+    "fal": {
+      "provider": "fal",
+      "fields": {
+        "apiKey": "An API key (secret), from fal.ai/dashboard/keys.",
+        "apiBase": "Optional. Default https://queue.fal.run; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

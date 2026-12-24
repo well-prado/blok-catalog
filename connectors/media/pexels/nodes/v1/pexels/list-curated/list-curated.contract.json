@@ -1,0 +1,123 @@
+{
+  "id": "pexels/list-curated@1",
+  "description": "Lists the photos Pexels' team picked, new ones every hour.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 80,
+        "description": "How many to return."
+      },
+      "page": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "From 1."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "photos": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer"
+            },
+            "url": {
+              "type": "string",
+              "description": "Its page, to link to."
+            },
+            "alt": {
+              "type": "string",
+              "description": "What it shows."
+            },
+            "photographer": {
+              "type": "string"
+            },
+            "photographerUrl": {
+              "type": "string"
+            },
+            "width": {
+              "type": "integer"
+            },
+            "height": {
+              "type": "integer"
+            },
+            "originalUrl": {
+              "type": "string"
+            },
+            "largeUrl": {
+              "type": "string"
+            },
+            "mediumUrl": {
+              "type": "string"
+            },
+            "portraitUrl": {
+              "type": "string",
+              "description": "800 by 1200."
+            },
+            "landscapeUrl": {
+              "type": "string",
+              "description": "1200 by 627."
+            }
+          },
+          "required": [
+            "id",
+            "url",
+            "alt",
+            "photographer",
+            "photographerUrl",
+            "width",
+            "height",
+            "originalUrl",
+            "largeUrl",
+            "mediumUrl",
+            "portraitUrl",
+            "landscapeUrl"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "more": {
+        "type": "boolean",
+        "description": "There is another page."
+      }
+    },
+    "required": [
+      "photos",
+      "more"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "pexels": {
+      "provider": "pexels"
+    }
+  },
+  "uses": {
+    "modules": [
+      "pexels/lib@1"
+    ]
+  }
+}

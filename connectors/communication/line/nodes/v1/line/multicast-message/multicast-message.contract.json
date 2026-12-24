@@ -1,0 +1,83 @@
+{
+  "id": "line/multicast-message@1",
+  "description": "Sends up to 5 messages to up to 500 users at once. A repeated step sends once.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "to": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1,
+        "maxItems": 500,
+        "description": "User ids; no groups or rooms."
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 5000,
+        "description": "A text message, sent before messages."
+      },
+      "messages": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        },
+        "maxItems": 5,
+        "description": "LINE's own message objects (image, sticker, template, flex, ...); at most 5 in all, the text included."
+      },
+      "silent": {
+        "type": "boolean",
+        "description": "No sound or notification on the phone."
+      }
+    },
+    "required": [
+      "to"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent"
+        ]
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "line.send"
+  ],
+  "connections": {
+    "line": {
+      "provider": "line"
+    }
+  },
+  "uses": {
+    "modules": [
+      "line/lib@1"
+    ]
+  }
+}

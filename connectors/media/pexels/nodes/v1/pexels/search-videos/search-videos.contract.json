@@ -1,0 +1,181 @@
+{
+  "id": "pexels/search-videos@1",
+  "description": "Finds videos by what they show, each with its files by size.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "In English, or with locale."
+      },
+      "orientation": {
+        "type": "string",
+        "enum": [
+          "landscape",
+          "portrait",
+          "square"
+        ]
+      },
+      "size": {
+        "type": "string",
+        "enum": [
+          "large",
+          "medium",
+          "small"
+        ],
+        "description": "At least 4K, Full HD or HD."
+      },
+      "locale": {
+        "type": "string",
+        "description": "The language of query: pt-BR."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 80,
+        "description": "How many to return."
+      },
+      "page": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "From 1."
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "videos": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer"
+            },
+            "url": {
+              "type": "string",
+              "description": "Its page, to link to."
+            },
+            "author": {
+              "type": "string"
+            },
+            "authorUrl": {
+              "type": "string"
+            },
+            "durationSeconds": {
+              "type": "number"
+            },
+            "width": {
+              "type": "integer"
+            },
+            "height": {
+              "type": "integer"
+            },
+            "imageUrl": {
+              "type": "string",
+              "description": "A still."
+            },
+            "files": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string"
+                  },
+                  "quality": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "hd, sd, uhd, hls."
+                  },
+                  "type": {
+                    "type": "string"
+                  },
+                  "width": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "height": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "url",
+                  "quality",
+                  "type",
+                  "width",
+                  "height"
+                ],
+                "additionalProperties": false
+              },
+              "description": "The widest first."
+            }
+          },
+          "required": [
+            "id",
+            "url",
+            "author",
+            "authorUrl",
+            "durationSeconds",
+            "width",
+            "height",
+            "imageUrl",
+            "files"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "total": {
+        "type": "integer"
+      },
+      "more": {
+        "type": "boolean",
+        "description": "There is another page."
+      }
+    },
+    "required": [
+      "videos",
+      "total",
+      "more"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "pexels": {
+      "provider": "pexels"
+    }
+  },
+  "uses": {
+    "modules": [
+      "pexels/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "id": "line/get-quota@1",
+  "description": "Tells how many messages the account may send this month, and how many it has sent.",
+  "input": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "limit": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "Null: no limit."
+      },
+      "used": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "limit",
+      "used"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "line": {
+      "provider": "line"
+    }
+  },
+  "uses": {
+    "modules": [
+      "line/lib@1"
+    ]
+  }
+}

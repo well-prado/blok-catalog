@@ -1,0 +1,35 @@
+{
+  "node": "runway/start-video@1",
+  "connections": {
+    "runway": {
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "neither a text nor a picture: invalid_input",
+      "input": {
+        "model": "gen4.5"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "model": "gen4.5",
+        "prompt": "a cat jumps",
+        "ratio": "1280:720",
+        "durationSeconds": 5,
+        "options": {
+          "seed": 7
+        }
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

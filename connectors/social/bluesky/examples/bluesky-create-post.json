@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "BlueskyCreatePost",
+  "description": "Publishes a post, or a reply, with images or a link's card, for a signed-in caller. Ejected as workflows/v1/bluesky-create-post/bluesky-create-post.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/bluesky/create-post",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "bluesky/create-post@1",
+      "inputs": {
+        "text": "Ação já! https://example.com/a. #promo",
+        "langs": [
+          "pt-BR"
+        ],
+        "createdAt": "2026-01-01T00:00:00Z",
+        "images": [
+          {
+            "contentBase64": "aGk=",
+            "alt": "Um gato",
+            "contentType": "image/png"
+          }
+        ]
+      },
+      "connect": {
+        "bluesky": "bluesky"
+      }
+    }
+  ]
+}

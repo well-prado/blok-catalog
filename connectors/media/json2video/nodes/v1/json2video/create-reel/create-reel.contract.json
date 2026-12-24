@@ -1,0 +1,116 @@
+{
+  "id": "json2video/create-reel@1",
+  "description": "Makes a whole narrated reel of up to 90 seconds from an idea or a script; get-reel answers the file.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "idea": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A topic: JSON2Video writes the script. Give it or script."
+      },
+      "script": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Said word for word."
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "photo",
+          "motion"
+        ],
+        "description": "Default photo: pictures that move. motion costs twelve times as much and needs a paid account."
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "vertical",
+          "horizontal",
+          "square"
+        ],
+        "description": "Default vertical."
+      },
+      "lengthSeconds": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 90,
+        "description": "With idea. Default 30."
+      },
+      "language": {
+        "type": "string",
+        "description": "en, pt."
+      },
+      "voice": {
+        "type": "string",
+        "description": "The name or id of a voice."
+      },
+      "photos": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Addresses of your own pictures."
+      },
+      "webhookUrl": {
+        "type": "string",
+        "description": "JSON2Video calls it when the reel ends."
+      },
+      "data": {
+        "type": "object",
+        "description": "Yours, sent back in the webhook."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "reelId": {
+        "type": "string"
+      },
+      "state": {
+        "type": "string",
+        "enum": [
+          "running",
+          "waiting",
+          "succeeded",
+          "failed"
+        ]
+      }
+    },
+    "required": [
+      "reelId",
+      "state"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "json2video.run"
+  ],
+  "connections": {
+    "json2video": {
+      "provider": "json2video"
+    }
+  },
+  "uses": {
+    "modules": [
+      "json2video/lib@1"
+    ]
+  }
+}

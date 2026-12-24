@@ -1,0 +1,133 @@
+{
+  "id": "vapi/get-call@1",
+  "description": "Reads a call: its state and, once it ended, what was said and what came of it.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "callId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "callId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "callId": {
+        "type": "string"
+      },
+      "state": {
+        "type": "string",
+        "description": "scheduled, queued, ringing, in-progress, forwarding or ended."
+      },
+      "ended": {
+        "type": "boolean"
+      },
+      "endedReason": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "e.g. customer-ended-call, customer-did-not-answer."
+      },
+      "customerNumber": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "startedAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "endedAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "costUsd": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "summary": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "success": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The assistant's own evaluation, as its plan writes it."
+      },
+      "transcript": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "recordingUrl": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "structuredData": {
+        "description": "What the assistant's analysis drew from the call."
+      }
+    },
+    "required": [
+      "callId",
+      "state",
+      "ended",
+      "endedReason",
+      "customerNumber",
+      "startedAt",
+      "endedAt",
+      "costUsd",
+      "summary",
+      "success",
+      "transcript",
+      "recordingUrl",
+      "structuredData"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "vapi": {
+      "provider": "vapi"
+    }
+  },
+  "uses": {
+    "modules": [
+      "vapi/lib@1"
+    ]
+  }
+}

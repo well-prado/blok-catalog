@@ -1,0 +1,38 @@
+{
+  "node": "waha/send-media@1",
+  "connections": {
+    "waha": {
+      "serverUrl": "http://127.0.0.1:9",
+      "apiKey": "fake-apikey"
+    }
+  },
+  "cases": [
+    {
+      "name": "a file twice: invalid_input",
+      "input": {
+        "chatId": "1@c.us",
+        "kind": "image",
+        "contentType": "image/png",
+        "url": "https://example.com/a",
+        "contentBase64": "aGk="
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "chatId": "5511999999999@c.us",
+        "kind": "document",
+        "url": "https://example.com/nota.pdf",
+        "contentType": "application/pdf",
+        "fileName": "nota.pdf",
+        "caption": "Sua nota"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

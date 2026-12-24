@@ -1,0 +1,134 @@
+{
+  "id": "blotato/publish-post@1",
+  "description": "Publishes a post on one account, now, at a time, or in the calendar's next free slot. Blotato takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "accountId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "From list-accounts."
+      },
+      "platform": {
+        "type": "string",
+        "enum": [
+          "twitter",
+          "instagram",
+          "facebook",
+          "linkedin",
+          "tiktok",
+          "threads",
+          "bluesky",
+          "pinterest",
+          "youtube",
+          "slack",
+          "discord",
+          "googlebusiness",
+          "telegram"
+        ]
+      },
+      "text": {
+        "type": "string"
+      },
+      "mediaUrls": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^https?://.+"
+        },
+        "description": "Public addresses, or upload-media's."
+      },
+      "thread": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "mediaUrls": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^https?://.+"
+              }
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "description": "The posts that follow, on twitter, bluesky, threads, discord and telegram."
+      },
+      "target": {
+        "type": "object",
+        "description": "The platform's own fields: { \"pageId\": \"123\" }, { \"boardId\": \"9\" }, { \"title\": \"...\", \"privacyStatus\": \"public\" }."
+      },
+      "scheduledAt": {
+        "type": "string",
+        "description": "An ISO time with its offset."
+      },
+      "nextFreeSlot": {
+        "type": "boolean",
+        "description": "The next free slot of the calendar."
+      }
+    },
+    "required": [
+      "accountId",
+      "platform",
+      "text"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "maybe_created"
+        ]
+      },
+      "postId": {
+        "type": "string",
+        "description": "For get-post."
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "social.publish"
+  ],
+  "connections": {
+    "blotato": {
+      "provider": "blotato"
+    }
+  },
+  "uses": {
+    "modules": [
+      "blotato/lib@1"
+    ]
+  }
+}

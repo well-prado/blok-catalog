@@ -1,0 +1,112 @@
+{
+  "id": "waha/send-media@1",
+  "description": "Sends an image, a video, a voice message or a document. WAHA takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "session": {
+        "type": "string",
+        "description": "Default \"default\"."
+      },
+      "chatId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "5511999999999@c.us for a person, ...@g.us for a group."
+      },
+      "kind": {
+        "type": "string",
+        "enum": [
+          "image",
+          "video",
+          "voice",
+          "document"
+        ]
+      },
+      "url": {
+        "type": "string",
+        "pattern": "^https?://.+",
+        "description": "A public address; or give contentBase64."
+      },
+      "contentBase64": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 13981016,
+        "description": "The file, 10 MB at most: base64, or a data: URI."
+      },
+      "contentType": {
+        "type": "string",
+        "minLength": 3,
+        "description": "e.g. image/png, application/pdf."
+      },
+      "fileName": {
+        "type": "string",
+        "description": "Shown on a document."
+      },
+      "caption": {
+        "type": "string"
+      },
+      "convert": {
+        "type": "boolean",
+        "description": "Has the server convert a voice (to OGG Opus) or a video (to MP4) that is in another format."
+      }
+    },
+    "required": [
+      "chatId",
+      "kind",
+      "contentType"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      },
+      "messageId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "whatsapp.send"
+  ],
+  "connections": {
+    "waha": {
+      "provider": "waha"
+    }
+  },
+  "uses": {
+    "modules": [
+      "waha/lib@1"
+    ]
+  }
+}

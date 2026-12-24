@@ -1,0 +1,60 @@
+{
+  "id": "postiz/upload-from-url@1",
+  "description": "Copies a file with a public address to Postiz, for a post's images. A repeated step may copy it twice.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "pattern": "^https?://.+"
+      }
+    },
+    "required": [
+      "url"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "url": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "url"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "postiz.upload"
+  ],
+  "connections": {
+    "postiz": {
+      "provider": "postiz"
+    }
+  },
+  "uses": {
+    "modules": [
+      "postiz/lib@1"
+    ]
+  }
+}

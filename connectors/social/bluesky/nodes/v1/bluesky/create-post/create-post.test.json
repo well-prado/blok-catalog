@@ -1,0 +1,70 @@
+{
+  "node": "bluesky/create-post@1",
+  "connections": {
+    "bluesky": {
+      "identifier": "fake-identifier",
+      "appPassword": "fake-apppassword",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "images and a card: invalid_input",
+      "input": {
+        "text": "a",
+        "images": [
+          {
+            "contentBase64": "aGk=",
+            "alt": ""
+          }
+        ],
+        "link": {
+          "url": "https://example.com",
+          "title": "t"
+        }
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "301 characters: invalid_input",
+      "input": {
+        "text": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "not a post's address: invalid_input",
+      "input": {
+        "text": "a",
+        "replyTo": "https://bsky.app/x"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "text": "Ação já! https://example.com/a. #promo",
+        "langs": [
+          "pt-BR"
+        ],
+        "createdAt": "2026-01-01T00:00:00Z",
+        "images": [
+          {
+            "contentBase64": "aGk=",
+            "alt": "Um gato",
+            "contentType": "image/png"
+          }
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

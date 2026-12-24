@@ -1,0 +1,87 @@
+{
+  "id": "replicate/verify-webhook@1",
+  "description": "Checks Replicate's signature over the raw body and answers the run it is about.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "signature": {
+        "type": "string",
+        "description": "The webhook-signature header."
+      },
+      "timestamp": {
+        "type": "string",
+        "description": "The webhook-timestamp header."
+      },
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The webhook-id header: the same when Replicate sends it again."
+      },
+      "body": {
+        "type": "string",
+        "description": "The request's raw body, byte for byte: ${request.rawBody}."
+      }
+    },
+    "required": [
+      "signature",
+      "timestamp",
+      "id",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "eventId": {
+        "type": "string",
+        "description": "Keep it to skip one that comes twice."
+      },
+      "runId": {
+        "type": "string"
+      },
+      "state": {
+        "type": "string",
+        "enum": [
+          "running",
+          "succeeded",
+          "failed",
+          "canceled"
+        ],
+        "description": "running until it ends."
+      },
+      "output": {
+        "description": "What the model made: often a list of file addresses, which Replicate deletes after an hour. Null until it ends."
+      },
+      "error": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "eventId",
+      "runId",
+      "state",
+      "output",
+      "error"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_signature",
+    "invalid_input"
+  ],
+  "effects": [],
+  "connections": {
+    "replicate": {
+      "provider": "replicate"
+    }
+  },
+  "uses": {
+    "modules": [
+      "replicate/lib@1"
+    ]
+  }
+}

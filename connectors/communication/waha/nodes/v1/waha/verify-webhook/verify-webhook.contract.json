@@ -1,0 +1,92 @@
+{
+  "id": "waha/verify-webhook@1",
+  "description": "Checks WAHA's signature over the raw body and answers the message or event it brings.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "signature": {
+        "type": "string",
+        "description": "The X-Webhook-Hmac header."
+      },
+      "body": {
+        "type": "string",
+        "description": "The request's raw body, byte for byte: ${request.rawBody}."
+      }
+    },
+    "required": [
+      "signature",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "eventId": {
+        "type": "string",
+        "description": "The same when WAHA sends it again: key the work by it."
+      },
+      "type": {
+        "type": "string",
+        "description": "message, session.status, message.ack, ..."
+      },
+      "session": {
+        "type": "string"
+      },
+      "chatId": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Where send-text answers."
+      },
+      "messageId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "fromMe": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "text": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "payload": {
+        "description": "The event's own data."
+      }
+    },
+    "required": [
+      "eventId",
+      "type",
+      "session",
+      "chatId",
+      "messageId",
+      "fromMe",
+      "text",
+      "payload"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_signature",
+    "invalid_input"
+  ],
+  "effects": [],
+  "connections": {
+    "waha": {
+      "provider": "waha"
+    }
+  },
+  "uses": {
+    "modules": [
+      "waha/lib@1"
+    ]
+  }
+}

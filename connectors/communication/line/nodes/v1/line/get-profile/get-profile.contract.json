@@ -1,0 +1,80 @@
+{
+  "id": "line/get-profile@1",
+  "description": "Reads the name and picture of a user who is a friend of the account.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "userId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "userId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "userId": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "pictureUrl": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "statusMessage": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "language": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "e.g. ja; only with the user's consent."
+      }
+    },
+    "required": [
+      "userId",
+      "name",
+      "pictureUrl",
+      "statusMessage",
+      "language"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "line": {
+      "provider": "line"
+    }
+  },
+  "uses": {
+    "modules": [
+      "line/lib@1"
+    ]
+  }
+}

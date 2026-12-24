@@ -1,0 +1,32 @@
+{
+  "name": "replicate",
+  "version": "0.1.0",
+  "category": "ai",
+  "description": "Run any model on Replicate (images, video, speech, language): start it, follow it, stop it, and check its webhooks.",
+  "keywords": [
+    "replicate",
+    "image-generation",
+    "video-generation",
+    "flux",
+    "ai",
+    "models",
+    "text-to-image"
+  ],
+  "nodes": [
+    "replicate/cancel-run@1",
+    "replicate/get-run@1",
+    "replicate/start-run@1",
+    "replicate/verify-webhook@1"
+  ],
+  "connections": {
+    "replicate": {
+      "provider": "replicate",
+      "fields": {
+        "apiToken": "An API token (secret).",
+        "webhookSecret": "The signing key, whsec_..., of GET /v1/webhooks/default/secret, for verify-webhook.",
+        "apiBase": "Optional. Default https://api.replicate.com/v1; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

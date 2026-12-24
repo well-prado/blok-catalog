@@ -1,0 +1,114 @@
+{
+  "id": "upload-post/publish-text@1",
+  "description": "Posts a text to the platforms that take one. A repeated step posts once.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "profile": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The profile's username at Upload-Post, whose accounts are used."
+      },
+      "platforms": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "description": "tiktok, instagram, youtube, linkedin, facebook, x, threads, pinterest, bluesky, telegram, ..."
+        },
+        "minItems": 1
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1
+      },
+      "scheduledAt": {
+        "type": "string",
+        "description": "Publishes then, up to a year ahead: an ISO time, UTC unless timezone is given."
+      },
+      "timezone": {
+        "type": "string",
+        "description": "e.g. America/Sao_Paulo."
+      },
+      "firstComment": {
+        "type": "string",
+        "description": "Posted under the publication."
+      },
+      "reference": {
+        "type": "string",
+        "maxLength": 255,
+        "description": "Yours, sent back in the status and the webhook."
+      },
+      "options": {
+        "type": "object",
+        "description": "The platforms' own fields, as the documentation names them: { \"privacy_level\": \"SELF_ONLY\", \"instagram_title\": \"...\" }."
+      }
+    },
+    "required": [
+      "profile",
+      "platforms",
+      "text"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "started",
+          "scheduled"
+        ]
+      },
+      "requestId": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "For get-status."
+      },
+      "jobId": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Of a scheduled one: for get-status and cancel-scheduled."
+      }
+    },
+    "required": [
+      "status",
+      "requestId",
+      "jobId"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "social.publish"
+  ],
+  "connections": {
+    "upload-post": {
+      "provider": "upload-post"
+    }
+  },
+  "uses": {
+    "modules": [
+      "upload-post/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "id": "waha/list-messages@1",
+  "description": "Lists a chat's messages, the newest first.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "session": {
+        "type": "string",
+        "description": "Default \"default\"."
+      },
+      "chatId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "5511999999999@c.us for a person, ...@g.us for a group."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "How many to return."
+      }
+    },
+    "required": [
+      "chatId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "messages": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "messageId": {
+              "type": "string"
+            },
+            "fromMe": {
+              "type": "boolean"
+            },
+            "author": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "In a group: who wrote it."
+            },
+            "text": {
+              "type": "string"
+            },
+            "hasFile": {
+              "type": "boolean"
+            },
+            "at": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "messageId",
+            "fromMe",
+            "author",
+            "text",
+            "hasFile",
+            "at"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "messages"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "waha": {
+      "provider": "waha"
+    }
+  },
+  "uses": {
+    "modules": [
+      "waha/lib@1"
+    ]
+  }
+}

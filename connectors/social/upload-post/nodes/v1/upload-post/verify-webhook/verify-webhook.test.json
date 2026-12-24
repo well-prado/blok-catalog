@@ -1,0 +1,82 @@
+{
+  "node": "upload-post/verify-webhook@1",
+  "connections": {
+    "upload-post": {
+      "apiKey": "fake-apikey",
+      "webhookSecret": "fake-hook-secret",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "a signed body: the event",
+      "now": "2026-02-02T02:40:05.000Z",
+      "input": {
+        "signature": "sha256=c7612ab37d8f928f071b1bfc516febfd39d011389bf2b8133758959314f9b112",
+        "timestamp": "1770000000",
+        "body": "{\"event\":\"upload_completed\",\"request_id\":\"q1\",\"job_id\":null,\"external_id\":\"order-1\",\"profile_username\":\"loja\",\"platform\":\"instagram\",\"result\":{\"success\":true,\"url\":\"https://www.instagram.com/p/C1/\",\"error\":null}}"
+      },
+      "expect": {
+        "output": {
+          "type": "upload_completed",
+          "requestId": "q1",
+          "jobId": null,
+          "reference": "order-1",
+          "profile": "loja",
+          "platform": "instagram",
+          "success": true,
+          "url": "https://www.instagram.com/p/C1/",
+          "error": null,
+          "event": {
+            "event": "upload_completed",
+            "request_id": "q1",
+            "job_id": null,
+            "external_id": "order-1",
+            "profile_username": "loja",
+            "platform": "instagram",
+            "result": {
+              "success": true,
+              "url": "https://www.instagram.com/p/C1/",
+              "error": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a changed body: invalid_signature",
+      "input": {
+        "signature": "sha256=c7612ab37d8f928f071b1bfc516febfd39d011389bf2b8133758959314f9b112",
+        "timestamp": "1770000000",
+        "body": "{\"event\":\"upload_completed\",\"request_id\":\"q1\",\"job_id\":null,\"external_id\":\"order-1\",\"profile_username\":\"loja\",\"platform\":\"instagram\",\"result\":{\"success\":true,\"url\":\"https://www.instagram.com/p/C1/\",\"error\":null}} "
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "signed long ago: invalid_signature",
+      "now": "2026-06-01T00:00:00Z",
+      "input": {
+        "signature": "sha256=c7612ab37d8f928f071b1bfc516febfd39d011389bf2b8133758959314f9b112",
+        "timestamp": "1770000000",
+        "body": "{\"event\":\"upload_completed\",\"request_id\":\"q1\",\"job_id\":null,\"external_id\":\"order-1\",\"profile_username\":\"loja\",\"platform\":\"instagram\",\"result\":{\"success\":true,\"url\":\"https://www.instagram.com/p/C1/\",\"error\":null}}"
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "signed, but not JSON: invalid_input",
+      "now": "2026-02-02T02:40:05.000Z",
+      "input": {
+        "signature": "sha256=d27b2a34f0ad69441cd2e6652e6ba1f7405c99adff9624ca061dff41432b14d3",
+        "timestamp": "1770000000",
+        "body": "x"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

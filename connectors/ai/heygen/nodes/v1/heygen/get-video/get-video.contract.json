@@ -1,0 +1,100 @@
+{
+  "id": "heygen/get-video@1",
+  "description": "Tells whether a video is ready, and where its files are.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "videoId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "videoId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "videoId": {
+        "type": "string"
+      },
+      "state": {
+        "type": "string",
+        "enum": [
+          "running",
+          "completed",
+          "failed"
+        ]
+      },
+      "videoUrl": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Expires: copy the file, or read the video again."
+      },
+      "thumbnailUrl": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "subtitleUrl": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "durationSeconds": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "error": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "videoId",
+      "state",
+      "videoUrl",
+      "thumbnailUrl",
+      "subtitleUrl",
+      "durationSeconds",
+      "error"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "heygen": {
+      "provider": "heygen"
+    }
+  },
+  "uses": {
+    "modules": [
+      "heygen/lib@1"
+    ]
+  }
+}

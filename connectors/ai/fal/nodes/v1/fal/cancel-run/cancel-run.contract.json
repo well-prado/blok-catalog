@@ -1,0 +1,68 @@
+{
+  "id": "fal/cancel-run@1",
+  "description": "Takes a run out of the queue, or asks a running one to stop.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string",
+        "minLength": 3,
+        "description": "The model given to start-run."
+      },
+      "runId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "model",
+      "runId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "state": {
+        "type": "string",
+        "enum": [
+          "canceling",
+          "already_ended"
+        ],
+        "description": "A running model may still end: get-run tells."
+      }
+    },
+    "required": [
+      "state"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "fal.run"
+  ],
+  "connections": {
+    "fal": {
+      "provider": "fal"
+    }
+  },
+  "uses": {
+    "modules": [
+      "fal/lib@1"
+    ]
+  }
+}

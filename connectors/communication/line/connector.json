@@ -1,0 +1,37 @@
+{
+  "name": "line",
+  "version": "0.1.0",
+  "category": "communication",
+  "description": "Messages of a LINE Official Account: send to one, to many or to all, reply, read profiles and files, and check the webhook.",
+  "keywords": [
+    "line",
+    "chat",
+    "message",
+    "messaging-api",
+    "japan",
+    "thailand",
+    "taiwan",
+    "communication"
+  ],
+  "nodes": [
+    "line/broadcast-message@1",
+    "line/download-content@1",
+    "line/get-profile@1",
+    "line/get-quota@1",
+    "line/multicast-message@1",
+    "line/push-message@1",
+    "line/reply-message@1",
+    "line/verify-webhook@1"
+  ],
+  "connections": {
+    "line": {
+      "provider": "line",
+      "fields": {
+        "accessToken": "A channel access token of the Messaging API channel (secret).",
+        "channelSecret": "The channel's secret, for verify-webhook.",
+        "apiBase": "Optional. Default https://api.line.me (files: https://api-data.line.me); the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

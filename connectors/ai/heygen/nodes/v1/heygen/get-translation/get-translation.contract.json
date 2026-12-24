@@ -1,0 +1,101 @@
+{
+  "id": "heygen/get-translation@1",
+  "description": "Tells whether a translated video is ready, and where it is.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "translationId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "translationId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "translationId": {
+        "type": "string"
+      },
+      "state": {
+        "type": "string",
+        "enum": [
+          "running",
+          "completed",
+          "failed"
+        ]
+      },
+      "language": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "videoUrl": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Expires: copy the file."
+      },
+      "audioUrl": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "subtitleUrl": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "SRT."
+      },
+      "error": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "translationId",
+      "state",
+      "language",
+      "videoUrl",
+      "audioUrl",
+      "subtitleUrl",
+      "error"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "heygen": {
+      "provider": "heygen"
+    }
+  },
+  "uses": {
+    "modules": [
+      "heygen/lib@1"
+    ]
+  }
+}

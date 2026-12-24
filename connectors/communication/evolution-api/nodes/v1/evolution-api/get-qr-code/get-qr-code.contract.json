@@ -1,0 +1,85 @@
+{
+  "id": "evolution-api/get-qr-code@1",
+  "description": "Starts an instance's connection and answers the QR code its phone reads, or a code to type.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "instance": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The instance's name: one WhatsApp number."
+      },
+      "number": {
+        "type": "string",
+        "description": "The phone's: asks for a code to type instead."
+      }
+    },
+    "required": [
+      "instance"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "connected": {
+        "type": "boolean",
+        "description": "True: nothing to read."
+      },
+      "qrDataUrl": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "An image, as a data: URI; null while the server prepares it: ask again in a few seconds."
+      },
+      "qrText": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The code's content."
+      },
+      "pairingCode": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "connected",
+      "qrDataUrl",
+      "qrText",
+      "pairingCode"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "whatsapp.instance"
+  ],
+  "connections": {
+    "evolution-api": {
+      "provider": "evolution-api"
+    }
+  },
+  "uses": {
+    "modules": [
+      "evolution-api/lib@1"
+    ]
+  }
+}

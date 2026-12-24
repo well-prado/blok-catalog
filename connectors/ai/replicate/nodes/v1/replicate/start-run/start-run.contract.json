@@ -1,0 +1,107 @@
+{
+  "id": "replicate/start-run@1",
+  "description": "Runs a model, waiting up to 60 seconds for its result if asked; get-run or a webhook brings a longer one. Replicate takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string",
+        "minLength": 3,
+        "description": "owner/name, or owner/name:version for a model that is not official."
+      },
+      "input": {
+        "type": "object",
+        "description": "What the model's page asks for: { \"prompt\": \"a cat\" }."
+      },
+      "waitSeconds": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 60,
+        "description": "Default 0: answers at once."
+      },
+      "maxSeconds": {
+        "type": "integer",
+        "minimum": 5,
+        "description": "Cancels the run after this long."
+      },
+      "webhookUrl": {
+        "type": "string",
+        "description": "Replicate posts the run to it when it ends: verify-webhook checks it."
+      }
+    },
+    "required": [
+      "model",
+      "input"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "started",
+          "maybe_started"
+        ]
+      },
+      "runId": {
+        "type": "string"
+      },
+      "state": {
+        "type": "string",
+        "enum": [
+          "running",
+          "succeeded",
+          "failed",
+          "canceled"
+        ],
+        "description": "running until it ends."
+      },
+      "output": {
+        "description": "What the model made: often a list of file addresses, which Replicate deletes after an hour. Null until it ends."
+      },
+      "error": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "replicate.run"
+  ],
+  "connections": {
+    "replicate": {
+      "provider": "replicate"
+    }
+  },
+  "uses": {
+    "modules": [
+      "replicate/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "name": "bluesky",
+  "version": "0.1.0",
+  "category": "social",
+  "description": "Post on Bluesky with images, links, mentions and hashtags; reply, delete, and read posts, profiles and notifications.",
+  "keywords": [
+    "bluesky",
+    "atproto",
+    "social-media",
+    "post",
+    "at-protocol"
+  ],
+  "nodes": [
+    "bluesky/create-post@1",
+    "bluesky/delete-post@1",
+    "bluesky/get-profile@1",
+    "bluesky/list-notifications@1",
+    "bluesky/list-posts@1",
+    "bluesky/search-posts@1"
+  ],
+  "connections": {
+    "bluesky": {
+      "provider": "bluesky",
+      "fields": {
+        "identifier": "The account's handle (loja.bsky.social) or e-mail.",
+        "appPassword": "An app password (secret), from Settings > Privacy and security > App passwords.",
+        "apiBase": "Your own PDS; default https://bsky.social."
+      }
+    }
+  },
+  "dependencies": {}
+}

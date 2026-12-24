@@ -1,0 +1,88 @@
+{
+  "id": "line/reply-message@1",
+  "description": "Answers a webhook's event, free of charge, within about a minute of it. LINE takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "replyToken": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Of the event; it works once."
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 5000,
+        "description": "A text message, sent before messages."
+      },
+      "messages": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        },
+        "maxItems": 5,
+        "description": "LINE's own message objects (image, sticker, template, flex, ...); at most 5 in all, the text included."
+      },
+      "silent": {
+        "type": "boolean",
+        "description": "No sound or notification on the phone."
+      }
+    },
+    "required": [
+      "replyToken"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      },
+      "messageIds": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "line.send"
+  ],
+  "connections": {
+    "line": {
+      "provider": "line"
+    }
+  },
+  "uses": {
+    "modules": [
+      "line/lib@1"
+    ]
+  }
+}

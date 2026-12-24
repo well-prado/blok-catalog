@@ -1,0 +1,112 @@
+{
+  "id": "ideogram/get-generation@1",
+  "description": "Tells whether the images are ready, and where they are.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "generationId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "generationId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "generationId": {
+        "type": "string"
+      },
+      "state": {
+        "type": "string",
+        "enum": [
+          "running",
+          "succeeded",
+          "failed"
+        ]
+      },
+      "images": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Null when it did not pass the safety check."
+            },
+            "safe": {
+              "type": "boolean"
+            },
+            "resolution": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "2048x2048"
+            },
+            "prompt": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The one the image was made from."
+            }
+          },
+          "required": [
+            "url",
+            "safe",
+            "resolution",
+            "prompt"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "error": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "content_policy_violation, ..."
+      }
+    },
+    "required": [
+      "generationId",
+      "state",
+      "images",
+      "error"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "ideogram": {
+      "provider": "ideogram"
+    }
+  },
+  "uses": {
+    "modules": [
+      "ideogram/lib@1"
+    ]
+  }
+}

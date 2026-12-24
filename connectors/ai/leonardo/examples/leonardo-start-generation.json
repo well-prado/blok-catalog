@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "LeonardoStartGeneration",
+  "description": "Starts images, a video or audio with a model; get-generation answers the files, for a signed-in caller. Ejected as workflows/v1/leonardo-start-generation/leonardo-start-generation.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/leonardo/start-generation",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "quota_exceeded": 503,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "leonardo/start-generation@1",
+      "inputs": {
+        "model": "flux-schnell",
+        "prompt": "a cat",
+        "width": 1024,
+        "height": 1024,
+        "quantity": 1,
+        "parameters": {
+          "seed": 7
+        }
+      },
+      "connect": {
+        "leonardo": "leonardo"
+      }
+    }
+  ]
+}

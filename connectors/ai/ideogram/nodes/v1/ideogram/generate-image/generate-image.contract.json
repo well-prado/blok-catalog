@@ -1,0 +1,111 @@
+{
+  "id": "ideogram/generate-image@1",
+  "description": "Starts images from a prompt; get-generation answers them. Ideogram takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "minLength": 1
+      },
+      "count": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 8,
+        "description": "Default 1."
+      },
+      "aspectRatio": {
+        "type": "string",
+        "description": "16x9, 1x1, 9x16. Default Ideogram's choice."
+      },
+      "size": {
+        "type": "string",
+        "enum": [
+          "1k",
+          "2k",
+          "4k"
+        ]
+      },
+      "style": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "general",
+          "realistic",
+          "design",
+          "fiction"
+        ]
+      },
+      "avoid": {
+        "type": "string",
+        "description": "What must not appear."
+      },
+      "rewritePrompt": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "on",
+          "off"
+        ],
+        "description": "Ideogram's Magic Prompt."
+      },
+      "seed": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "prompt"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "started",
+          "maybe_started"
+        ]
+      },
+      "generationId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "ideogram.run"
+  ],
+  "connections": {
+    "ideogram": {
+      "provider": "ideogram"
+    }
+  },
+  "uses": {
+    "modules": [
+      "ideogram/lib@1"
+    ]
+  }
+}

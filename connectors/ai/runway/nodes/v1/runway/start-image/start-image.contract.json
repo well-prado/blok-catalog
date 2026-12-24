@@ -1,0 +1,96 @@
+{
+  "id": "runway/start-image@1",
+  "description": "Starts an image from a text, with reference pictures if given; get-task answers it. Runway takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string",
+        "minLength": 1,
+        "description": "gen4_image, gpt_image_2, gemini_image3_pro, ..."
+      },
+      "prompt": {
+        "type": "string",
+        "minLength": 1
+      },
+      "ratio": {
+        "type": "string",
+        "description": "1024:1024, 1920:1080. Most models need it."
+      },
+      "referenceImageUrls": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "https addresses or data: URIs."
+      },
+      "options": {
+        "type": "object",
+        "description": "The model's other fields: { \"quality\": \"high\" }."
+      }
+    },
+    "required": [
+      "model",
+      "prompt"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "started",
+          "maybe_started"
+        ]
+      },
+      "taskId": {
+        "type": "string"
+      },
+      "credits": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "description": "What it should cost."
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "runway.run"
+  ],
+  "connections": {
+    "runway": {
+      "provider": "runway"
+    }
+  },
+  "uses": {
+    "modules": [
+      "runway/lib@1"
+    ]
+  }
+}

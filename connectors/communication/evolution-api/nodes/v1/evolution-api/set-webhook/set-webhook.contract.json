@@ -1,0 +1,78 @@
+{
+  "id": "evolution-api/set-webhook@1",
+  "description": "Says where the server sends an instance's events, with the connection's webhookSecret in a header.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "instance": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The instance's name: one WhatsApp number."
+      },
+      "url": {
+        "type": "string",
+        "pattern": "^https?://.+",
+        "description": "Your route's address."
+      },
+      "events": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "description": "MESSAGES_UPSERT, MESSAGES_UPDATE, CONNECTION_UPDATE, ..."
+        },
+        "description": "Default MESSAGES_UPSERT: the messages received and sent."
+      },
+      "withFiles": {
+        "type": "boolean",
+        "description": "Sends the files in the event, in base64."
+      }
+    },
+    "required": [
+      "instance",
+      "url"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "set"
+        ]
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "whatsapp.instance"
+  ],
+  "connections": {
+    "evolution-api": {
+      "provider": "evolution-api"
+    }
+  },
+  "uses": {
+    "modules": [
+      "evolution-api/lib@1"
+    ]
+  }
+}
