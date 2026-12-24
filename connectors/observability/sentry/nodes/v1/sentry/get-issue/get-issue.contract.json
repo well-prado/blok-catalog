@@ -76,7 +76,7 @@
             "description": "At most 20."
           },
           "tags": {
-            "type": "object"
+            "description": "An object: each tag's name and value."
           }
         },
         "required": [

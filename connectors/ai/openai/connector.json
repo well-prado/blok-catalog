@@ -1,6 +1,6 @@
 {
   "name": "openai",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "category": "ai",
   "description": "Chat with JSON output, understand and edit images, embeddings, speech, transcription and moderation with OpenAI or any OpenAI-compatible API.",
   "keywords": ["openai", "gpt", "llm", "ai", "chat", "completion", "embeddings", "vectors", "structured output", "json schema", "openai-compatible", "transcribe", "transcription", "speech-to-text", "stt", "whisper", "text-to-speech", "tts", "voice", "audio", "image generation", "gpt-image", "moderation", "content safety", "vision", "ocr", "image edit"],

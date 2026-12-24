@@ -5,7 +5,7 @@ editing and understanding, and moderation on OpenAI, over plain `fetch`. Through
 
 | Node | What it does | Implements | Effects |
 |---|---|---|---|
-| `openai/chat@1` | `POST /chat/completions`: `{model, system?, messages, temperature?, maxTokens?, jsonSchema? \| schema?}` → `{text, json?, refusal?, finishReason, stopReason, usage: {inputTokens, outputTokens, input, output}}` | `llm/chat@1` | `network` |
+| `openai/chat@1` | `POST /chat/completions`: `{model, system?, messages, temperature?, maxTokens?, jsonSchema? \| schema?, tools?, toolChoice?}` → `{text, json?, toolCalls?, message, refusal?, finishReason, stopReason, usage: {inputTokens, outputTokens, input, output}}` | `llm/chat@1` | `network` |
 | `openai/embed@1` | `POST /embeddings`: `{model, input: text \| [texts] \| inputs: [texts], dimensions?}` → `{vectors (input order), usage: {inputTokens, input}}` | `llm/embed@1` | `network` |
 | `openai/transcribe@1` | `POST /audio/transcriptions` (multipart): `{contentBase64 (≤ 5 MB), contentType?, filename?, model? (gpt-transcribe), language?, prompt?, temperature?}` → `{text, segments?: [{start, end, text, speaker?}], language?, durationSeconds?}` | `audio/transcribe@1` | `network` |
 | `openai/speak@1` | **Deprecated: stops working on 2027-01-06; use `elevenlabs/speak@1`.** `POST /audio/speech`: `{text (≤ 4096), voice, model? (gpt-4o-mini-tts), format? (mp3), instructions?, speed?}` → `{contentBase64 (≤ 5 MB), contentType, characters}` | `speech/synthesize@1` | `network` |
@@ -128,7 +128,9 @@ Each thrown error also carries `retryable: true | false`, as the contract's `ret
 
 - `openai/chat@1` implements `llm/chat@1`: `system` (sent as a first system message), `schema` (the same as
   `jsonSchema`) and `stopReason` (the same as `finishReason`) were added for it, and `usage` also answers `input` and
-  `output`. It does not take the interface's `tools` yet.
+  `output`.
+  With `tools` (`{name, description?, inputSchema, strict?}`), a reply that asks for one has `stopReason` `tool_use` and
+  `toolCalls`: append `message` and one `{role: "tool", toolCallId, content}` per call to `messages`, and ask again.
 - `openai/embed@1` implements `llm/embed@1`: it takes `inputs` (a list) beside `input`, and `dimensions`, and `usage`
   also answers `input`.
 
@@ -193,6 +195,7 @@ bun run fake         # the fake alone: prints its URL and key
 
 ## Changelog
 
+- 0.5.0: `openai/chat@1` takes `tools` and `toolChoice`, and answers `toolCalls` and `message`.
 - 0.4.0: `openai/describe-image@1` and `openai/edit-image@1`. `generate-image` now uses `gpt-image-2.6-sunburst` when no model is given: OpenAI turns `gpt-image-2` off on February 10, 2027.
 - 0.3.1 (Plane CAT-32): `openai/speak@1` deprecated. OpenAI shuts down `tts-1`, `tts-1-hd` and `gpt-4o-mini-tts`
   on 2027-01-06 with no successor on `/audio/speech`; use `elevenlabs/speak@1` (same `speech/synthesize@1`).

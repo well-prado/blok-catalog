@@ -1,6 +1,6 @@
 {
   "id": "gemini/generate@1",
-  "description": "One Gemini generateContent call (POST {apiBase}/models/{model}:generateContent); implements llm/chat@1. Give a prompt, messages ({role, content}, as llm/chat@1 takes them), or contents in the API's shape (contents wins, then messages, then prompt). The app names the model. With jsonSchema (or schema) the answer is constrained to that schema (responseJsonSchema) and returned parsed as json. A reply cut by maxTokens (finishReason MAX_TOKENS) or stopped for safety is an answer, not an error; a prompt Gemini blocks outright is provider_rejected. The key comes from the gemini connection (apiKey, sent in the x-goog-api-key header; optional apiBase). Errors are the common codes; rate_limited and upstream_unavailable are retryable.",
+  "description": "One Gemini generateContent call (POST {apiBase}/models/{model}:generateContent); implements llm/chat@1. Give a prompt, messages ({role, content}, as llm/chat@1 takes them), or contents in the API's shape (contents wins, then messages, then prompt). The app names the model. With jsonSchema (or schema) the answer is constrained to that schema (responseJsonSchema) and returned parsed as json. With tools the reply may ask for some of them: toolCalls, and stopReason tool_use; append message and one {role: tool, toolCallId, content} per call, and ask again. A reply cut by maxTokens (finishReason MAX_TOKENS) or stopped for safety is an answer, not an error; a prompt Gemini blocks outright is provider_rejected. The key comes from the gemini connection (apiKey, sent in the x-goog-api-key header; optional apiBase). Errors are the common codes; rate_limited and upstream_unavailable are retryable.",
   "implements": "llm/chat@1",
   "input": {
     "type": "object",
@@ -18,7 +18,7 @@
       "messages": {
         "type": "array",
         "minItems": 1,
-        "description": "The conversation as llm/chat@1 takes it: [{role: user | assistant | system, content}]; assistant becomes model, system joins the system instruction.",
+        "description": "The conversation: {role: system | user | assistant, content}; an assistant turn with toolCalls (or a previous answer's message); a {role: tool, toolCallId, content} answer per call. assistant becomes model, system joins the system instruction.",
         "items": {
           "type": "object",
           "properties": {
@@ -27,11 +27,38 @@
             },
             "content": {
               "description": "A string, or a list of parts."
+            },
+            "toolCalls": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "input": {}
+                },
+                "required": [
+                  "id",
+                  "name"
+                ]
+              },
+              "description": "On an assistant message: the tool calls it made (a previous answer's toolCalls)."
+            },
+            "toolCallId": {
+              "type": "string",
+              "description": "On a tool message: the id of the call it answers."
+            },
+            "isError": {
+              "type": "boolean",
+              "description": "On a tool message: the tool failed."
             }
           },
           "required": [
-            "role",
-            "content"
+            "role"
           ]
         }
       },
@@ -69,6 +96,59 @@
       "schema": {
         "type": "object",
         "description": "The same as jsonSchema (the llm/chat@1 name); jsonSchema wins."
+      },
+      "tools": {
+        "type": "array",
+        "description": "Tools the model may call: {name, description?, inputSchema, strict?} (other fields, such as an MCP tool's title or annotations, are ignored). A call comes back in toolCalls (stopReason tool_use).",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+            },
+            "description": {
+              "type": "string"
+            },
+            "inputSchema": {
+              "type": "object",
+              "description": "The JSON Schema of its arguments."
+            },
+            "strict": {
+              "type": "boolean",
+              "description": "Ask the provider to keep the arguments valid against inputSchema."
+            }
+          },
+          "required": [
+            "name",
+            "inputSchema"
+          ]
+        }
+      },
+      "toolChoice": {
+        "description": "auto (default), none, required (call some tool), or {name} (call that tool).",
+        "oneOf": [
+          {
+            "type": "string",
+            "enum": [
+              "auto",
+              "none",
+              "required"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "additionalProperties": false
+          }
+        ]
       }
     },
     "required": [
@@ -120,13 +200,59 @@
           "output"
         ],
         "additionalProperties": false
+      },
+      "toolCalls": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "input": {
+              "description": "The arguments, parsed."
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        "description": "The tools the model asked to call, when stopReason is tool_use."
+      },
+      "message": {
+        "type": "object",
+        "description": "The reply as the API gave it: append it to messages for the next turn (it keeps the thought signatures).",
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "assistant"
+            ]
+          },
+          "content": {
+            "type": "array",
+            "items": {}
+          }
+        },
+        "required": [
+          "role",
+          "content"
+        ],
+        "additionalProperties": false
       }
     },
     "required": [
       "text",
       "finishReason",
       "stopReason",
-      "usage"
+      "usage",
+      "message"
     ],
     "additionalProperties": false
   },

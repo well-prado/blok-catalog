@@ -312,19 +312,19 @@ Gemini embeddings; implements llm/embed@1. One text is one embedContent call (PO
 - Effects: `network`
 - Connections: `gemini`
 - Add: `blokctl node add gemini/embed@1`
-- Version: 0.2.2 (connector gemini)
+- Version: 0.3.0 (connector gemini)
 
 ## gemini/generate@1
 
-One Gemini generateContent call (POST {apiBase}/models/{model}:generateContent); implements llm/chat@1. Give a prompt, messages ({role, content}, as llm/chat@1 takes them), or contents in the API's shape (contents wins, then messages, then prompt). The app names the model. With jsonSchema (or schema) the answer is constrained to that schema (responseJsonSchema) and returned parsed as json. A reply cut by maxTokens (finishReason MAX_TOKENS) or stopped for safety is an answer, not an error; a prompt Gemini blocks outright is provider_rejected. The key comes from the gemini connection (apiKey, sent in the x-goog-api-key header; optional apiBase). Errors are the common codes; rate_limited and upstream_unavailable are retryable.
+One Gemini generateContent call (POST {apiBase}/models/{model}:generateContent); implements llm/chat@1. Give a prompt, messages ({role, content}, as llm/chat@1 takes them), or contents in the API's shape (contents wins, then messages, then prompt). The app names the model. With jsonSchema (or schema) the answer is constrained to that schema (responseJsonSchema) and returned parsed as json. With tools the reply may ask for some of them: toolCalls, and stopReason tool_use; append message and one {role: tool, toolCallId, content} per call, and ask again. A reply cut by maxTokens (finishReason MAX_TOKENS) or stopped for safety is an answer, not an error; a prompt Gemini blocks outright is provider_rejected. The key comes from the gemini connection (apiKey, sent in the x-goog-api-key header; optional apiBase). Errors are the common codes; rate_limited and upstream_unavailable are retryable.
 
-- Input: `contents` array, `jsonSchema` object, `maxTokens` integer, `messages` array, `model` string (required), `prompt` string, `schema` object, `system` string, `systemInstruction` string, `temperature` number
-- Output: `finishReason` string (required), `json` any, `stopReason` string (required), `text` string (required), `usage` object (required)
+- Input: `contents` array, `jsonSchema` object, `maxTokens` integer, `messages` array, `model` string (required), `prompt` string, `schema` object, `system` string, `systemInstruction` string, `temperature` number, `toolChoice` any, `tools` array
+- Output: `finishReason` string (required), `json` any, `message` object (required), `stopReason` string (required), `text` string (required), `toolCalls` array, `usage` object (required)
 - Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
 - Effects: `network`
 - Connections: `gemini`
 - Add: `blokctl node add gemini/generate@1`
-- Version: 0.2.2 (connector gemini)
+- Version: 0.3.0 (connector gemini)
 
 ## groq/chat@1
 
@@ -484,15 +484,15 @@ Turns texts into embedding vectors on an Ollama server.
 
 ## openai/chat@1
 
-One OpenAI Chat Completions call (POST {apiBase}/chat/completions), or the same call on any OpenAI-compatible provider through apiBase; implements llm/chat@1. The app names the model. system, when given, goes first as a system message. With jsonSchema (or schema) the answer is constrained to that schema (strict structured output) and returned parsed as json. A reply cut by maxTokens is an answer with finishReason (and stopReason) length, not an error. The key comes from the openai connection (apiKey; optional apiBase and organization). Errors are the common codes; rate_limited and upstream_unavailable are retryable.
+One OpenAI Chat Completions call (POST {apiBase}/chat/completions), or the same call on any OpenAI-compatible provider through apiBase; implements llm/chat@1. The app names the model. system, when given, goes first as a system message. With jsonSchema (or schema) the answer is constrained to that schema (strict structured output) and returned parsed as json. With tools the reply may ask for some of them: toolCalls, and stopReason tool_use; append message and one {role: tool, toolCallId, content} per call, and ask again. A reply cut by maxTokens is an answer with finishReason (and stopReason) length, not an error. The key comes from the openai connection (apiKey; optional apiBase and organization). Errors are the common codes; rate_limited and upstream_unavailable are retryable.
 
-- Input: `jsonSchema` object, `maxTokens` integer, `messages` array (required), `model` string (required), `schema` object, `system` string, `temperature` number
-- Output: `finishReason` string (required), `json` any, `refusal` string, `stopReason` string (required), `text` string (required), `usage` object (required)
+- Input: `jsonSchema` object, `maxTokens` integer, `messages` array (required), `model` string (required), `schema` object, `system` string, `temperature` number, `toolChoice` any, `tools` array
+- Output: `finishReason` string (required), `json` any, `message` object (required), `refusal` string, `stopReason` string (required), `text` string (required), `toolCalls` array, `usage` object (required)
 - Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
 - Effects: `network`
 - Connections: `openai`
 - Add: `blokctl node add openai/chat@1`
-- Version: 0.4.0 (connector openai)
+- Version: 0.5.0 (connector openai)
 
 ## openai/describe-image@1
 
@@ -504,7 +504,7 @@ Answers a question about images, or reads what is written in them, as text or as
 - Effects: `network`
 - Connections: `openai`
 - Add: `blokctl node add openai/describe-image@1`
-- Version: 0.4.0 (connector openai)
+- Version: 0.5.0 (connector openai)
 
 ## openai/edit-image@1
 
@@ -516,7 +516,7 @@ Changes an image, or makes one out of several, as a prompt says.
 - Effects: `network`
 - Connections: `openai`
 - Add: `blokctl node add openai/edit-image@1`
-- Version: 0.4.0 (connector openai)
+- Version: 0.5.0 (connector openai)
 
 ## openai/embed@1
 
@@ -528,7 +528,7 @@ OpenAI Embeddings (POST {apiBase}/embeddings) for one text or a list, or the sam
 - Effects: `network`
 - Connections: `openai`
 - Add: `blokctl node add openai/embed@1`
-- Version: 0.4.0 (connector openai)
+- Version: 0.5.0 (connector openai)
 
 ## openai/generate-image@1
 
@@ -540,7 +540,7 @@ Makes images from a prompt with OpenAI (POST {apiBase}/images/generations). mode
 - Effects: `network`
 - Connections: `openai`
 - Add: `blokctl node add openai/generate-image@1`
-- Version: 0.4.0 (connector openai)
+- Version: 0.5.0 (connector openai)
 
 ## openai/moderate@1
 
@@ -552,7 +552,7 @@ Says whether a text, an image or both are harmful, with OpenAI Moderation (POST 
 - Effects: `network`
 - Connections: `openai`
 - Add: `blokctl node add openai/moderate@1`
-- Version: 0.4.0 (connector openai)
+- Version: 0.5.0 (connector openai)
 
 ## openai/speak@1
 
@@ -564,7 +564,7 @@ Deprecated: OpenAI shuts down tts-1, tts-1-hd and gpt-4o-mini-tts on 2027-01-06 
 - Effects: `network`
 - Connections: `openai`
 - Add: `blokctl node add openai/speak@1`
-- Version: 0.4.0 (connector openai)
+- Version: 0.5.0 (connector openai)
 
 ## openai/transcribe@1
 
@@ -576,7 +576,7 @@ Transcribes recorded audio to text with OpenAI (POST {apiBase}/audio/transcripti
 - Effects: `network`
 - Connections: `openai`
 - Add: `blokctl node add openai/transcribe@1`
-- Version: 0.4.0 (connector openai)
+- Version: 0.5.0 (connector openai)
 
 ## openrouter/chat@1
 
@@ -684,19 +684,19 @@ Turns texts into embedding vectors.
 - Effects: none
 - Connections: `vertex`
 - Add: `blokctl node add vertex-ai/embed@1`
-- Version: 0.1.1 (connector vertex-ai)
+- Version: 0.2.0 (connector vertex-ai)
 
 ## vertex-ai/generate@1
 
 Asks a Gemini model on Vertex AI for the next message, in text or in JSON that fits a schema.
 
-- Input: `maxTokens` integer, `messages` array (required), `model` string (required), `schema` object, `system` string, `temperature` number
-- Output: `json` any, `model` string, `stopReason` string (required), `text` string (required), `usage` object (required)
+- Input: `maxTokens` integer, `messages` array (required), `model` string (required), `schema` object, `system` string, `temperature` number, `toolChoice` any, `tools` array
+- Output: `json` any, `message` object (required), `model` string, `stopReason` string (required), `text` string (required), `toolCalls` array, `usage` object (required)
 - Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `timeout`, `rate_limited`, `upstream_unavailable`
 - Effects: none
 - Connections: `vertex`
 - Add: `blokctl node add vertex-ai/generate@1`
-- Version: 0.1.1 (connector vertex-ai)
+- Version: 0.2.0 (connector vertex-ai)
 
 ## voyage/embed@1
 

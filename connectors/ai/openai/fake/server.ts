@@ -25,9 +25,23 @@ export function sample(s: any): unknown {
 }
 
 function chat(body: any, n: number) {
-  const { model, messages, max_completion_tokens: max, response_format: format } = body;
+  const { model, messages, max_completion_tokens: max, response_format: format, tools, tool_choice: choice } = body;
   if (!Array.isArray(messages) || !messages.length)
     return error(400, "[] is too short - 'messages'", "invalid_request_error");
+  // A tool's answer must follow the message that made its call; with tools, the first one is called for each new turn.
+  const made = new Set(messages.flatMap((m: any) => (m.tool_calls ?? []).map((c: any) => c.id)));
+  const last = messages.at(-1);
+  if (messages.some((m: any) => m.role === "tool" && !made.has(m.tool_call_id)))
+    return error(400, "messages with role 'tool' must be a response to a preceding message with 'tool_calls'.", "invalid_request_error");
+  if (tools?.length && choice !== "none" && last.role !== "tool") {
+    const f = (typeof choice === "object" ? tools.find((t: any) => t.function.name === choice.function.name) : tools[0]).function;
+    const tool_calls = [{ id: `call_fake${n}`, type: "function", function: { name: f.name, arguments: JSON.stringify(sample(f.parameters)) } }];
+    return Response.json({
+      id: `chatcmpl-fake${n}`, object: "chat.completion", created: FAKE_CREATED, model,
+      choices: [{ index: 0, message: { role: "assistant", content: null, tool_calls, refusal: null }, logprobs: null, finish_reason: "tool_calls" }],
+      usage: { prompt_tokens: 9, completion_tokens: 5, total_tokens: 14 },
+    });
+  }
   const whole =
     format?.type === "json_schema"
       ? JSON.stringify(sample(format.json_schema?.schema), null, 1)

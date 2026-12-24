@@ -77,7 +77,7 @@ describe("mailchimp/create-campaign@1", () => {
     expect(fake.requests).toHaveLength(0);
   });
 
-  test("who it is for and from", async () => {
+  test("its audience and its sender", async () => {
     await createCampaign(input, ctx());
     expect(fake.requests[0]!.body).toEqual({ type: "regular", recipients: { list_id: "l1" }, settings: { subject_line: "News", title: "News", from_name: "Blok", reply_to: "hi@example.com" } });
   });
