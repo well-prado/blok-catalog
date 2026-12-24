@@ -1,0 +1,107 @@
+{
+  "id": "tavily/extract-pages@1",
+  "description": "Reads up to 20 pages as Markdown; those it could not read come apart.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "urls": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "maxItems": 20
+      },
+      "query": {
+        "type": "string",
+        "description": "Only the passages about this."
+      },
+      "depth": {
+        "type": "string",
+        "enum": [
+          "basic",
+          "advanced"
+        ],
+        "description": "advanced reads tables and more protected sites."
+      }
+    },
+    "required": [
+      "urls"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "pages": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string"
+            },
+            "markdown": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "url",
+            "markdown"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "failed": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string"
+            },
+            "error": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "url",
+            "error"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "pages",
+      "failed"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "tavily": {
+      "provider": "tavily"
+    }
+  },
+  "uses": {
+    "modules": [
+      "tavily/lib@1"
+    ]
+  }
+}

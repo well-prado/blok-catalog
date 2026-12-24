@@ -1,0 +1,97 @@
+{
+  "id": "supadata/get-transcript-job@1",
+  "description": "Reads a transcript that was still being made.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "jobId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "From get-transcript."
+      }
+    },
+    "required": [
+      "jobId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "done",
+          "processing",
+          "failed"
+        ]
+      },
+      "error": {
+        "type": "string"
+      },
+      "language": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "text": {
+        "type": "string",
+        "description": "The whole transcript."
+      },
+      "segments": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "startMs": {
+              "type": "number"
+            },
+            "ms": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "text",
+            "startMs",
+            "ms"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "supadata": {
+      "provider": "supadata"
+    }
+  },
+  "uses": {
+    "modules": [
+      "supadata/lib@1"
+    ]
+  }
+}

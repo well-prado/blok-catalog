@@ -1,0 +1,115 @@
+{
+  "id": "serper/search-news@1",
+  "description": "Searches Google News.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1
+      },
+      "country": {
+        "type": "string",
+        "description": "Two letters: us, br."
+      },
+      "language": {
+        "type": "string",
+        "description": "Two letters: en, pt."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Default 10."
+      },
+      "since": {
+        "type": "string",
+        "enum": [
+          "hour",
+          "day",
+          "week",
+          "month",
+          "year"
+        ]
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "results": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            },
+            "snippet": {
+              "type": "string"
+            },
+            "source": {
+              "type": "string"
+            },
+            "date": {
+              "type": "string",
+              "description": "In Google's words: 2 hours ago."
+            },
+            "imageUrl": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "title",
+            "url",
+            "snippet",
+            "source",
+            "date",
+            "imageUrl"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "results"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "serper": {
+      "provider": "serper"
+    }
+  },
+  "uses": {
+    "modules": [
+      "serper/lib@1"
+    ]
+  }
+}

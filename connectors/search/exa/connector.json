@@ -1,0 +1,29 @@
+{
+  "name": "exa",
+  "version": "0.1.0",
+  "category": "search",
+  "description": "Search the web by meaning, read the pages found, and get an answer with its sources.",
+  "keywords": [
+    "exa",
+    "search",
+    "semantic",
+    "agent-tool",
+    "rag",
+    "research"
+  ],
+  "nodes": [
+    "exa/answer@1",
+    "exa/get-contents@1",
+    "exa/search@1"
+  ],
+  "connections": {
+    "exa": {
+      "provider": "exa",
+      "fields": {
+        "apiKey": "An API key (secret).",
+        "apiBase": "Optional. Default https://api.exa.ai; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,35 @@
+{
+  "name": "firecrawl",
+  "version": "0.1.0",
+  "category": "scraping",
+  "description": "Turn web pages into Markdown or structured data, search the web, and crawl whole sites.",
+  "keywords": [
+    "firecrawl",
+    "scraping",
+    "crawler",
+    "markdown",
+    "extract",
+    "search",
+    "agent-tool",
+    "rag"
+  ],
+  "nodes": [
+    "firecrawl/get-crawl@1",
+    "firecrawl/map-site@1",
+    "firecrawl/scrape-page@1",
+    "firecrawl/search@1",
+    "firecrawl/start-crawl@1",
+    "firecrawl/verify-webhook@1"
+  ],
+  "connections": {
+    "firecrawl": {
+      "provider": "firecrawl",
+      "fields": {
+        "apiKey": "An API key (secret).",
+        "webhookSecret": "The secret of Settings, Advanced, for verify-webhook.",
+        "apiBase": "Optional. Default https://api.firecrawl.dev/v2; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

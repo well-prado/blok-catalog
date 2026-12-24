@@ -1,0 +1,142 @@
+{
+  "id": "newsapi/list-headlines@1",
+  "description": "Reads the top headlines of a country, a subject or a source.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "country": {
+        "type": "string",
+        "description": "us. Not with sources."
+      },
+      "category": {
+        "type": "string",
+        "enum": [
+          "business",
+          "entertainment",
+          "general",
+          "health",
+          "science",
+          "sports",
+          "technology"
+        ]
+      },
+      "sources": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "query": {
+        "type": "string"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "How many to return."
+      },
+      "page": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "From 1."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "total": {
+        "type": "integer",
+        "description": "All that match, not only these."
+      },
+      "articles": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            },
+            "source": {
+              "type": "string"
+            },
+            "author": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "description": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "content": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Cut at 200 characters by NewsAPI."
+            },
+            "imageUrl": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "publishedAt": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "title",
+            "url",
+            "source",
+            "author",
+            "description",
+            "content",
+            "imageUrl",
+            "publishedAt"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "total",
+      "articles"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "newsapi": {
+      "provider": "newsapi"
+    }
+  },
+  "uses": {
+    "modules": [
+      "newsapi/lib@1"
+    ]
+  }
+}

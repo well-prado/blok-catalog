@@ -1,0 +1,69 @@
+{
+  "id": "brightdata/get-collection@1",
+  "description": "Tells whether a collection is running, ready or failed.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "collectionId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "From start-collection."
+      }
+    },
+    "required": [
+      "collectionId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "state": {
+        "type": "string",
+        "enum": [
+          "running",
+          "ready",
+          "failed",
+          "canceled"
+        ]
+      },
+      "error": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "state",
+      "error"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "brightdata": {
+      "provider": "brightdata"
+    }
+  },
+  "uses": {
+    "modules": [
+      "brightdata/lib@1"
+    ]
+  }
+}

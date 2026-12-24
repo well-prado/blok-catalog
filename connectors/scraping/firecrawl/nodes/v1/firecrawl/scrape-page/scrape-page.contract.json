@@ -1,0 +1,122 @@
+{
+  "id": "firecrawl/scrape-page@1",
+  "description": "Opens one page and answers its text as Markdown, and the data you ask for.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "minLength": 4
+      },
+      "mainContentOnly": {
+        "type": "boolean",
+        "description": "Without header, menu and footer. Default true."
+      },
+      "extract": {
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "description": "What to take out of the page."
+          },
+          "schema": {
+            "type": "object",
+            "description": "A JSON Schema the data must fit."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Asks a model for data; it fills `data`."
+      },
+      "links": {
+        "type": "boolean",
+        "description": "The page's links too."
+      },
+      "waitForMs": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 60000,
+        "description": "Waits before reading the page."
+      },
+      "country": {
+        "type": "string",
+        "description": "Where to open it from, two letters: BR."
+      },
+      "maxAgeSeconds": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Takes a copy up to this old. Default two days; 0 reads the page again."
+      }
+    },
+    "required": [
+      "url"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "After redirects."
+      },
+      "status": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "The page's own HTTP status."
+      },
+      "title": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "markdown": {
+        "type": "string"
+      },
+      "links": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "data": {
+        "description": "What extract asked for."
+      }
+    },
+    "required": [
+      "url",
+      "status",
+      "title",
+      "markdown"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "firecrawl": {
+      "provider": "firecrawl"
+    }
+  },
+  "uses": {
+    "modules": [
+      "firecrawl/lib@1"
+    ]
+  }
+}

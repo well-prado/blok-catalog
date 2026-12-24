@@ -1,0 +1,118 @@
+{
+  "id": "dataforseo/search-google@1",
+  "description": "Reads Google's results for a keyword in a place, with each site's position.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "keyword": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 700
+      },
+      "locationCode": {
+        "type": "integer",
+        "description": "2076 is Brazil, 2840 the United States."
+      },
+      "languageCode": {
+        "type": "string",
+        "description": "pt, en."
+      },
+      "depth": {
+        "type": "integer",
+        "minimum": 10,
+        "maximum": 200,
+        "description": "How many results; every 10 cost once more. Default 10."
+      },
+      "device": {
+        "type": "string",
+        "enum": [
+          "desktop",
+          "mobile"
+        ]
+      }
+    },
+    "required": [
+      "keyword",
+      "locationCode",
+      "languageCode"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "results": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "position": {
+              "type": "integer"
+            },
+            "title": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            },
+            "domain": {
+              "type": "string"
+            },
+            "snippet": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "position",
+            "title",
+            "url",
+            "domain",
+            "snippet"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "otherItems": {
+        "type": "array",
+        "items": {
+          "description": "What else the page had, whole: ads, questions, AI overview, map."
+        }
+      },
+      "costUsd": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "results",
+      "otherItems",
+      "costUsd"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "dataforseo": {
+      "provider": "dataforseo"
+    }
+  },
+  "uses": {
+    "modules": [
+      "dataforseo/lib@1"
+    ]
+  }
+}

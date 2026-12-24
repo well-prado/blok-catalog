@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "DataforseoSearchGoogle",
+  "description": "Reads Google's results for a keyword in a place, with each site's position, for a signed-in caller. Ejected as workflows/v1/dataforseo-search-google/dataforseo-search-google.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/dataforseo/search-google",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "quota_exceeded": 503,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "dataforseo/search-google@1",
+      "inputs": {
+        "keyword": "c++ 50%",
+        "locationCode": 2076,
+        "languageCode": "pt"
+      },
+      "connect": {
+        "dataforseo": "dataforseo"
+      }
+    }
+  ]
+}

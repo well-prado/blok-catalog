@@ -1,0 +1,20 @@
+{
+  "node": "exa/answer@1",
+  "connections": {
+    "exa": {
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "question": "What is the capital of Brazil?"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

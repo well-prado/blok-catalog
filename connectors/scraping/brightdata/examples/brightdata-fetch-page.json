@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "BrightdataFetchPage",
+  "description": "Opens a page through Web Unlocker, past captchas and blocks, and answers it as Markdown or HTML, for a signed-in caller. Ejected as workflows/v1/brightdata-fetch-page/brightdata-fetch-page.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/brightdata/fetch-page",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "quota_exceeded": 503,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "brightdata/fetch-page@1",
+      "inputs": {
+        "url": "https://example.com",
+        "country": "br"
+      },
+      "connect": {
+        "brightdata": "brightdata"
+      }
+    }
+  ]
+}

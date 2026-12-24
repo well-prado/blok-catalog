@@ -1,0 +1,146 @@
+{
+  "id": "serper/search-places@1",
+  "description": "Finds businesses on Google Maps, with address, phone and rating.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "What and where: padaria em Campinas."
+      },
+      "country": {
+        "type": "string",
+        "description": "Two letters: us, br."
+      },
+      "language": {
+        "type": "string",
+        "description": "Two letters: en, pt."
+      },
+      "location": {
+        "type": "string"
+      },
+      "page": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "From 1."
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "places": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "address": {
+              "type": "string"
+            },
+            "phone": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "website": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "category": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "rating": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "ratings": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "description": "How many people rated it."
+            },
+            "latitude": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "longitude": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "placeKey": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Google's cid."
+            }
+          },
+          "required": [
+            "name",
+            "address",
+            "phone",
+            "website",
+            "category",
+            "rating",
+            "ratings",
+            "latitude",
+            "longitude",
+            "placeKey"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "places"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "serper": {
+      "provider": "serper"
+    }
+  },
+  "uses": {
+    "modules": [
+      "serper/lib@1"
+    ]
+  }
+}

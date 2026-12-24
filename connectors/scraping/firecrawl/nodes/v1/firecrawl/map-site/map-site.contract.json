@@ -1,0 +1,91 @@
+{
+  "id": "firecrawl/map-site@1",
+  "description": "Lists the addresses of a site, fast, without reading the pages.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "minLength": 4
+      },
+      "search": {
+        "type": "string",
+        "description": "Puts first the addresses about this."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 30000,
+        "description": "Default 5000."
+      }
+    },
+    "required": [
+      "url"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "links": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string"
+            },
+            "title": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "description": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "url",
+            "title",
+            "description"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "links"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "firecrawl": {
+      "provider": "firecrawl"
+    }
+  },
+  "uses": {
+    "modules": [
+      "firecrawl/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "id": "apify/list-items@1",
+  "description": "Reads a dataset's rows: a run's results, a page at a time.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "datasetId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A run's datasetId."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000,
+        "description": "How many to return."
+      },
+      "offset": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Rows to skip."
+      },
+      "fields": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Only these fields."
+      }
+    },
+    "required": [
+      "datasetId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "items": {
+        "type": "array",
+        "items": {
+          "description": "As the Actor wrote it."
+        }
+      },
+      "total": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "In the whole dataset; counts empty rows too."
+      },
+      "nextOffset": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "Null after the last page."
+      }
+    },
+    "required": [
+      "items",
+      "total",
+      "nextOffset"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "apify": {
+      "provider": "apify"
+    }
+  },
+  "uses": {
+    "modules": [
+      "apify/lib@1"
+    ]
+  }
+}

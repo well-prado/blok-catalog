@@ -1,0 +1,22 @@
+{
+  "node": "brightdata/search@1",
+  "connections": {
+    "brightdata": {
+      "apiKey": "fake-apikey",
+      "serpZone": "serp1",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "query": "blok & co",
+        "country": "br"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "id": "brave-search/get-context@1",
+  "description": "Gives a model the passages of the web about a question, within a number of tokens.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 600
+      },
+      "maxTokens": {
+        "type": "integer",
+        "minimum": 1024,
+        "maximum": 32768,
+        "description": "Default 8192."
+      },
+      "maxPages": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50,
+        "description": "Default 20."
+      },
+      "country": {
+        "type": "string"
+      },
+      "language": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "pages": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "passages": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "url",
+            "title",
+            "passages"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "pages"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "brave-search": {
+      "provider": "brave-search"
+    }
+  },
+  "uses": {
+    "modules": [
+      "brave-search/lib@1"
+    ]
+  }
+}

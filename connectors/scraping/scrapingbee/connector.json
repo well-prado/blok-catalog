@@ -1,0 +1,27 @@
+{
+  "name": "scrapingbee",
+  "version": "0.1.0",
+  "category": "scraping",
+  "description": "Open a page in a real browser behind changing addresses, and take data out of it with selectors or a question.",
+  "keywords": [
+    "scrapingbee",
+    "scraping",
+    "browser",
+    "proxy",
+    "extract",
+    "screenshot"
+  ],
+  "nodes": [
+    "scrapingbee/fetch-page@1"
+  ],
+  "connections": {
+    "scrapingbee": {
+      "provider": "scrapingbee",
+      "fields": {
+        "apiKey": "An API key (secret).",
+        "apiBase": "Optional. Default https://app.scrapingbee.com/api/v1; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

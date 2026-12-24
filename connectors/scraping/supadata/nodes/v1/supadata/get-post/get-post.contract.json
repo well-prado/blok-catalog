@@ -1,0 +1,129 @@
+{
+  "id": "supadata/get-post@1",
+  "description": "Reads the title, author and numbers of a video or post.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "minLength": 8
+      }
+    },
+    "required": [
+      "url"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "platform": {
+        "type": "string",
+        "description": "youtube, tiktok, instagram, twitter or facebook."
+      },
+      "type": {
+        "type": "string",
+        "description": "video, image, carousel or post."
+      },
+      "url": {
+        "type": "string"
+      },
+      "title": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "description": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "author": {
+        "type": "string"
+      },
+      "views": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "likes": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "comments": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "shares": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "createdAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "id",
+      "platform",
+      "type",
+      "url",
+      "title",
+      "description",
+      "author",
+      "views",
+      "likes",
+      "comments",
+      "shares",
+      "tags",
+      "createdAt"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "supadata": {
+      "provider": "supadata"
+    }
+  },
+  "uses": {
+    "modules": [
+      "supadata/lib@1"
+    ]
+  }
+}

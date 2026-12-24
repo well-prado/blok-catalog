@@ -1,0 +1,30 @@
+{
+  "name": "dataforseo",
+  "version": "0.1.0",
+  "category": "search",
+  "description": "SEO data: Google's results as they rank, and how much each keyword is searched.",
+  "keywords": [
+    "dataforseo",
+    "seo",
+    "serp",
+    "keywords",
+    "ranking",
+    "search-volume",
+    "google"
+  ],
+  "nodes": [
+    "dataforseo/get-search-volume@1",
+    "dataforseo/search-google@1"
+  ],
+  "connections": {
+    "dataforseo": {
+      "provider": "dataforseo",
+      "fields": {
+        "login": "The API login, an address.",
+        "password": "The API password (secret); not the site's.",
+        "apiBase": "Optional. Default https://api.dataforseo.com/v3; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,33 @@
+{
+  "node": "newsapi/list-headlines@1",
+  "connections": {
+    "newsapi": {
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "sources with a country: invalid_input",
+      "input": {
+        "sources": [
+          "bbc-news"
+        ],
+        "country": "us"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "country": "us",
+        "category": "technology"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

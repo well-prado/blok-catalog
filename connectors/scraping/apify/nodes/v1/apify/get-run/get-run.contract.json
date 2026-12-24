@@ -1,0 +1,99 @@
+{
+  "id": "apify/get-run@1",
+  "description": "Reads a run: whether it ended and how, and where its results are.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "runId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "From run-actor, or resource.id in Apify's webhook."
+      },
+      "waitSeconds": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 60,
+        "description": "Waits this long for it to end. Default 0."
+      }
+    },
+    "required": [
+      "runId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "runId": {
+        "type": "string"
+      },
+      "state": {
+        "type": "string",
+        "enum": [
+          "running",
+          "succeeded",
+          "failed",
+          "timed_out",
+          "aborted"
+        ],
+        "description": "running until it ends."
+      },
+      "message": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The Actor's own words."
+      },
+      "datasetId": {
+        "type": "string",
+        "description": "Where its results are: list-items reads them."
+      },
+      "storeId": {
+        "type": "string",
+        "description": "Its key-value store."
+      },
+      "costUsd": {
+        "type": [
+          "number",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "runId",
+      "state",
+      "message",
+      "datasetId",
+      "storeId",
+      "costUsd"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "apify": {
+      "provider": "apify"
+    }
+  },
+  "uses": {
+    "modules": [
+      "apify/lib@1"
+    ]
+  }
+}
