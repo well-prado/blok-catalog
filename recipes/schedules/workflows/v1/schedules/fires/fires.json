@@ -1,0 +1,32 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "schedules/fires",
+  "description": "The last 100 times one of the caller's schedules fired.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "GET",
+      "path": "/schedules/:id/fires",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "list",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "schedules/fires",
+        "params": {
+          "id": "${request.params.id}",
+          "owner": "${auth.subject}"
+        }
+      }
+    }
+  ],
+  "result": {
+    "fires": "${list.rows}"
+  }
+}

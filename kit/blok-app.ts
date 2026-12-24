@@ -18,6 +18,7 @@ export type RecipeApp = {
   dir: string;
   log: () => string; // what blokctl dev printed so far
   stop: () => void;
+  crash: () => Promise<void>; // kill -9 of blokctl and all it started, then starts it again on the same database
 };
 
 function blokctl(cwd: string, args: string[]): string {
@@ -41,6 +42,7 @@ export async function recipeApp(
     connections?: Record<string, Connection>;
     env?: Record<string, string>;
     workers?: boolean;
+    db?: string; // a Postgres URL, instead of the app's .blok/dev.sqlite
     edit?: (dir: string) => void;
   } = {},
 ): Promise<RecipeApp> {
@@ -54,28 +56,43 @@ export async function recipeApp(
   blokctl(dir, ["check"]);
 
   const port = freePort();
-  const dev = Bun.spawn([BLOKCTL!, "dev", "--port", String(port), ...(setup.workers ? ["--workers"] : [])], {
-    cwd: dir,
-    env: { ...Bun.env, BLOK_DEV_WATCH: "0", ...setup.env },
-    stdout: "pipe",
-    stderr: "pipe",
-  });
+  const args = ["dev", "--port", String(port), ...(setup.workers ? ["--workers"] : []), ...(setup.db ? ["--db", setup.db] : [])];
   let printed = "";
-  for (const stream of [dev.stdout, dev.stderr])
-    (async () => {
-      for await (const chunk of stream) printed += new TextDecoder().decode(chunk);
-    })();
+  const start = () => {
+    const dev = Bun.spawn([BLOKCTL!, ...args], {
+      cwd: dir,
+      env: { ...Bun.env, BLOK_DEV_WATCH: "0", ...setup.env },
+      stdout: "pipe",
+      stderr: "pipe",
+    });
+    for (const stream of [dev.stdout, dev.stderr])
+      (async () => {
+        for await (const chunk of stream) printed += new TextDecoder().decode(chunk);
+      })();
+    return dev;
+  };
+  let dev = start();
   const url = `http://127.0.0.1:${port}`;
   const stop = () => {
     dev.kill();
     rmSync(base, { recursive: true, force: true });
   };
-  for (let i = 0; i < 100; i++) {
-    if (await fetch(`${url}/ready`).then((r) => r.ok, () => false)) return { url, dir, log: () => printed, stop };
-    await Bun.sleep(100);
-  }
-  stop();
-  throw new Error(`blokctl dev did not get ready:\n${printed}`);
+  const ready = async () => {
+    for (let i = 0; i < 100; i++) {
+      if (await fetch(`${url}/ready`).then((r) => r.ok, () => false)) return;
+      await Bun.sleep(100);
+    }
+    stop();
+    throw new Error(`blokctl dev did not get ready:\n${printed}`);
+  };
+  const crash = async () => {
+    dev.kill("SIGKILL");
+    await dev.exited;
+    dev = start();
+    await ready();
+  };
+  await ready();
+  return { url, dir, log: () => printed, stop, crash };
 }
 
 // Polls until `check` returns something truthy (a queue worker, a cron), or fails after `ms`.
