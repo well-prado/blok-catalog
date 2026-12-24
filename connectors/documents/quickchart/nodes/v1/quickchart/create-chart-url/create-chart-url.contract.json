@@ -77,7 +77,8 @@
   "effects": [],
   "connections": {
     "quickchart": {
-      "provider": "quickchart"
+      "provider": "quickchart",
+      "optional": true
     }
   },
   "uses": {

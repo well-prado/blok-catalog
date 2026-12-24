@@ -1,0 +1,106 @@
+{
+  "id": "textract/read-invoice@1",
+  "description": "Reads an invoice's or a receipt's fields and its items.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "contentBase64": {
+        "type": "string",
+        "maxLength": 6990508,
+        "description": "The file, base64, at most 5 MB. Give it or s3."
+      },
+      "s3": {
+        "type": "object",
+        "properties": {
+          "bucket": {
+            "type": "string",
+            "minLength": 1
+          },
+          "key": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "bucket",
+          "key"
+        ],
+        "additionalProperties": false,
+        "description": "A file in S3, in the connection's region."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "fields": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "description": "Textract's name for it: TOTAL, INVOICE_RECEIPT_DATE, VENDOR_NAME, ... or OTHER."
+            },
+            "label": {
+              "type": "string",
+              "description": "What the page calls it."
+            },
+            "value": {
+              "type": "string"
+            },
+            "confidence": {
+              "type": "number",
+              "description": "Percent."
+            }
+          },
+          "required": [
+            "type",
+            "label",
+            "value",
+            "confidence"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "description": "By Textract's names: {ITEM, QUANTITY, PRICE, ...}."
+        }
+      }
+    },
+    "required": [
+      "fields",
+      "items"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "textract": {
+      "provider": "aws"
+    }
+  },
+  "uses": {
+    "modules": [
+      "textract/lib@1"
+    ]
+  }
+}

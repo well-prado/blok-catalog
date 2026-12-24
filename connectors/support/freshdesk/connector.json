@@ -1,0 +1,31 @@
+{
+  "name": "freshdesk",
+  "version": "0.1.0",
+  "category": "support",
+  "description": "Create, answer, update and list Freshdesk tickets.",
+  "keywords": [
+    "freshdesk",
+    "freshworks",
+    "helpdesk",
+    "tickets",
+    "support",
+    "customer-service"
+  ],
+  "nodes": [
+    "freshdesk/create-ticket@1",
+    "freshdesk/list-tickets@1",
+    "freshdesk/reply-ticket@1",
+    "freshdesk/update-ticket@1"
+  ],
+  "connections": {
+    "freshdesk": {
+      "provider": "freshdesk",
+      "fields": {
+        "domain": "The account's subdomain: acme for acme.freshdesk.com.",
+        "apiKey": "The API key of the agent who acts (secret).",
+        "apiBase": "Optional. Default https://<domain>.freshdesk.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

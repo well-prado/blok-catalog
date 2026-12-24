@@ -1,0 +1,29 @@
+{
+  "name": "mailjet",
+  "version": "0.1.0",
+  "category": "communication",
+  "description": "Send e-mail with Mailjet, as email/send@1, and add contacts to a list.",
+  "keywords": [
+    "mailjet",
+    "email",
+    "transactional",
+    "newsletter",
+    "contacts",
+    "sinch"
+  ],
+  "nodes": [
+    "mailjet/add-to-list@1",
+    "mailjet/send-email@1"
+  ],
+  "connections": {
+    "mailjet": {
+      "provider": "mailjet",
+      "fields": {
+        "apiKey": "The public API key.",
+        "secretKey": "The private one (secret).",
+        "apiBase": "Optional. Default https://api.mailjet.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "KitUpsertSubscriber",
+  "description": "Adds a subscriber, or updates the one with that address, for a signed-in caller. Ejected as workflows/v1/kit-upsert-subscriber/kit-upsert-subscriber.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/kit/upsert-subscriber",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "kit/upsert-subscriber@1",
+      "inputs": {
+        "email": "ada@example.com",
+        "firstName": "Ada"
+      },
+      "connect": {
+        "kit": "kit"
+      }
+    }
+  ]
+}

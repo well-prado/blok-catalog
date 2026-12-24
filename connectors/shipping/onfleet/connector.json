@@ -1,0 +1,29 @@
+{
+  "name": "onfleet",
+  "version": "0.1.0",
+  "category": "shipping",
+  "description": "Create Onfleet delivery tasks and follow them.",
+  "keywords": [
+    "onfleet",
+    "delivery",
+    "logistics",
+    "last-mile",
+    "courier",
+    "tasks"
+  ],
+  "nodes": [
+    "onfleet/create-task@1",
+    "onfleet/delete-task@1",
+    "onfleet/get-task@1"
+  ],
+  "connections": {
+    "onfleet": {
+      "provider": "onfleet",
+      "fields": {
+        "apiKey": "The API key (secret).",
+        "apiBase": "Optional. Default https://onfleet.com/api/v2; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

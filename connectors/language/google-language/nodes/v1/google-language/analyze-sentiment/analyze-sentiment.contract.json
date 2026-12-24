@@ -1,0 +1,90 @@
+{
+  "id": "google-language/analyze-sentiment@1",
+  "description": "Says how positive or negative a text is, as a whole and by sentence.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "At most about 1 million bytes."
+      },
+      "language": {
+        "type": "string",
+        "description": "ISO code; Google finds it out when absent."
+      }
+    },
+    "required": [
+      "text"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "score": {
+        "type": "number",
+        "description": "-1 (negative) to 1 (positive)."
+      },
+      "magnitude": {
+        "type": "number",
+        "description": "How much feeling there is, whatever its side."
+      },
+      "language": {
+        "type": "string"
+      },
+      "sentences": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "score": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "text",
+            "score"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "score",
+      "magnitude",
+      "language",
+      "sentences"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "google": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "google-language/lib@1"
+    ]
+  }
+}

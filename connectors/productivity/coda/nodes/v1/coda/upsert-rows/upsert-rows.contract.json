@@ -1,0 +1,89 @@
+{
+  "id": "coda/upsert-rows@1",
+  "description": "Adds rows, or updates the ones whose key columns are equal; repeating it changes nothing.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "docId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "table": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Its id or its name; not a view."
+      },
+      "rows": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "description": "Values by column name or id."
+        },
+        "minItems": 1,
+        "maxItems": 500
+      },
+      "keyColumns": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1,
+        "description": "The columns that say which row it is."
+      }
+    },
+    "required": [
+      "docId",
+      "table",
+      "rows",
+      "keyColumns"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "requestId": {
+        "type": "string"
+      },
+      "addedRowIds": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "requestId",
+      "addedRowIds"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "coda.write"
+  ],
+  "connections": {
+    "coda": {
+      "provider": "coda"
+    }
+  },
+  "uses": {
+    "modules": [
+      "coda/lib@1"
+    ]
+  }
+}

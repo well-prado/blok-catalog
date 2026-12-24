@@ -1,0 +1,112 @@
+{
+  "id": "strava/list-activities@1",
+  "description": "Lists the athlete's activities, a page at a time.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "after": {
+        "type": "integer",
+        "description": "Unix seconds: only after it."
+      },
+      "before": {
+        "type": "integer",
+        "description": "Unix seconds: only before it."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 200,
+        "description": "How many to return."
+      },
+      "page": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "From 1."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "activities": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "sport": {
+              "type": "string",
+              "description": "Run, Ride, Swim, ..."
+            },
+            "distance": {
+              "type": "number",
+              "description": "Metres."
+            },
+            "movingTime": {
+              "type": "integer",
+              "description": "Seconds."
+            },
+            "elapsedTime": {
+              "type": "integer",
+              "description": "Seconds."
+            },
+            "elevationGain": {
+              "type": "number",
+              "description": "Metres."
+            },
+            "startedAt": {
+              "type": "string",
+              "description": "ISO 8601."
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "sport",
+            "distance",
+            "movingTime",
+            "elapsedTime",
+            "elevationGain",
+            "startedAt"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "activities"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "strava": {
+      "provider": "strava"
+    }
+  },
+  "uses": {
+    "modules": [
+      "strava/lib@1"
+    ]
+  }
+}

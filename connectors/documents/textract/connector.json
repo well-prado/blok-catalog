@@ -1,0 +1,33 @@
+{
+  "name": "textract",
+  "version": "0.1.0",
+  "category": "documents",
+  "description": "Read the text of a scanned page, and the fields of invoices and receipts, with Amazon Textract.",
+  "keywords": [
+    "textract",
+    "aws",
+    "amazon",
+    "ocr",
+    "invoice",
+    "receipt",
+    "document",
+    "sigv4"
+  ],
+  "nodes": [
+    "textract/read-invoice@1",
+    "textract/read-text@1"
+  ],
+  "connections": {
+    "textract": {
+      "provider": "aws",
+      "fields": {
+        "region": "The AWS region, e.g. us-east-1 or sa-east-1.",
+        "accessKeyId": "An IAM access key id allowed textract:DetectDocumentText and textract:AnalyzeExpense.",
+        "secretAccessKey": "Its secret access key (secret).",
+        "sessionToken": "Optional. The session token of temporary credentials (secret).",
+        "apiBase": "Optional. Default https://textract.<region>.amazonaws.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

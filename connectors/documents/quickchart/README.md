@@ -14,7 +14,7 @@ or less is waited for once inside the node.
 
 ## Connection
 
-`quickchart`, provider `quickchart`:
+`quickchart`, provider `quickchart`, optional: without it the nodes call the public API:
 
 - `apiKey`: Optional (secret). Lifts the free limits.
 - `apiBase`: Optional. Default https://quickchart.io; the tests point it at the fake.

@@ -1,0 +1,30 @@
+{
+  "name": "coingecko",
+  "version": "0.1.0",
+  "category": "finance",
+  "description": "Read cryptocurrency prices and market data from CoinGecko.",
+  "keywords": [
+    "coingecko",
+    "crypto",
+    "bitcoin",
+    "ethereum",
+    "price",
+    "market",
+    "exchange-rate"
+  ],
+  "nodes": [
+    "coingecko/get-prices@1",
+    "coingecko/list-markets@1"
+  ],
+  "connections": {
+    "coingecko": {
+      "provider": "coingecko",
+      "fields": {
+        "demoKey": "Optional. A free Demo API key (secret); without a key the public limits are low.",
+        "proKey": "Optional. A paid plan's API key (secret): it uses pro-api.coingecko.com.",
+        "apiBase": "Optional. Default https://api.coingecko.com/api/v3; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

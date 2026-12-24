@@ -1,0 +1,77 @@
+{
+  "id": "freshdesk/reply-ticket@1",
+  "description": "Answers a ticket: the requester gets the e-mail. Freshdesk takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "ticketId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "html": {
+        "type": "string",
+        "minLength": 1
+      },
+      "ccEmails": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "ticketId",
+      "html"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      },
+      "id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "freshdesk.reply"
+  ],
+  "connections": {
+    "freshdesk": {
+      "provider": "freshdesk"
+    }
+  },
+  "uses": {
+    "modules": [
+      "freshdesk/lib@1"
+    ]
+  }
+}

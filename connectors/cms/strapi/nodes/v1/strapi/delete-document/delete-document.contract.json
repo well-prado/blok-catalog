@@ -1,0 +1,62 @@
+{
+  "id": "strapi/delete-document@1",
+  "description": "Deletes a document.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The plural API id: articles."
+      },
+      "documentId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "type",
+      "documentId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "deleted": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "deleted"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "strapi.write"
+  ],
+  "connections": {
+    "strapi": {
+      "provider": "strapi"
+    }
+  },
+  "uses": {
+    "modules": [
+      "strapi/lib@1"
+    ]
+  }
+}

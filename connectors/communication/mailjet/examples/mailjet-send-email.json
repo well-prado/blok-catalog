@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "MailjetSendEmail",
+  "description": "Sends one e-mail, for a signed-in caller. Ejected as workflows/v1/mailjet-send-email/mailjet-send-email.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/mailjet/send-email",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "mailjet/send-email@1",
+      "inputs": {
+        "to": [
+          "Ada <ada@example.com>"
+        ],
+        "from": "hello@example.com",
+        "subject": "Hi",
+        "text": "Hello"
+      },
+      "connect": {
+        "mailjet": "mailjet"
+      }
+    }
+  ]
+}

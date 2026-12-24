@@ -1,0 +1,30 @@
+{
+  "name": "zulip",
+  "version": "0.1.0",
+  "category": "communication",
+  "description": "Send messages to Zulip channels and people, and read a topic.",
+  "keywords": [
+    "zulip",
+    "chat",
+    "message",
+    "channel",
+    "topic",
+    "self-hosted",
+    "notification"
+  ],
+  "nodes": [
+    "zulip/list-messages@1",
+    "zulip/send-message@1"
+  ],
+  "connections": {
+    "zulip": {
+      "provider": "zulip",
+      "fields": {
+        "url": "The organization's address, e.g. https://acme.zulipchat.com.",
+        "email": "The bot's e-mail address.",
+        "apiKey": "Its API key (secret)."
+      }
+    }
+  },
+  "dependencies": {}
+}

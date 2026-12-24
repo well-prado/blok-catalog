@@ -1,0 +1,67 @@
+{
+  "id": "segment/identify@1",
+  "description": "Says who a user is.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "userId": {
+        "type": "string",
+        "description": "Give it, or anonymousId."
+      },
+      "anonymousId": {
+        "type": "string"
+      },
+      "traits": {
+        "type": "object",
+        "description": "{email, name, plan, ...}"
+      },
+      "timestamp": {
+        "type": "string",
+        "description": "ISO 8601; default now."
+      }
+    },
+    "required": [
+      "traits"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "accepted": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "accepted"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "segment.event"
+  ],
+  "connections": {
+    "segment": {
+      "provider": "segment"
+    }
+  },
+  "uses": {
+    "modules": [
+      "segment/lib@1"
+    ]
+  }
+}

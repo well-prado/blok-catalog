@@ -1,0 +1,24 @@
+{
+  "node": "strapi/create-document@1",
+  "connections": {
+    "strapi": {
+      "url": "http://127.0.0.1:9",
+      "apiToken": "fake-apitoken"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "type": "articles",
+        "data": {
+          "title": "blok"
+        },
+        "draft": true
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

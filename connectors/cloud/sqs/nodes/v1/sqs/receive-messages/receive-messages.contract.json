@@ -1,0 +1,100 @@
+{
+  "id": "sqs/receive-messages@1",
+  "description": "Takes messages off a queue for a while: each comes back unless delete-message says it was handled.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "queueUrl": {
+        "type": "string",
+        "minLength": 1
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10,
+        "description": "How many to return."
+      },
+      "waitSeconds": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 20,
+        "description": "Wait this long for one to come."
+      },
+      "visibilitySeconds": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 43200,
+        "description": "How long they stay hidden from others; default the queue's."
+      }
+    },
+    "required": [
+      "queueUrl"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "messages": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "receiptHandle": {
+              "type": "string",
+              "description": "What delete-message takes."
+            },
+            "body": {
+              "type": "string"
+            },
+            "receives": {
+              "type": "integer",
+              "description": "How many times it was received."
+            }
+          },
+          "required": [
+            "id",
+            "receiptHandle",
+            "body",
+            "receives"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "messages"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "sqs.receive"
+  ],
+  "connections": {
+    "sqs": {
+      "provider": "aws"
+    }
+  },
+  "uses": {
+    "modules": [
+      "sqs/lib@1"
+    ]
+  }
+}

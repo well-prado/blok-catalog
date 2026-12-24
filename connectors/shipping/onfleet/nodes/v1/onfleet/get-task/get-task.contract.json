@@ -1,0 +1,89 @@
+{
+  "id": "onfleet/get-task@1",
+  "description": "Reads a task: who has it and whether it was delivered.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "shortId": {
+        "type": "string"
+      },
+      "state": {
+        "type": "string",
+        "enum": [
+          "unassigned",
+          "assigned",
+          "active",
+          "completed",
+          "unknown"
+        ]
+      },
+      "trackingUrl": {
+        "type": "string",
+        "description": "What the recipient opens to follow it."
+      },
+      "workerId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "succeeded": {
+        "type": [
+          "boolean",
+          "null"
+        ],
+        "description": "Null until it is completed."
+      }
+    },
+    "required": [
+      "id",
+      "shortId",
+      "state",
+      "trackingUrl",
+      "workerId",
+      "succeeded"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "onfleet": {
+      "provider": "onfleet"
+    }
+  },
+  "uses": {
+    "modules": [
+      "onfleet/lib@1"
+    ]
+  }
+}

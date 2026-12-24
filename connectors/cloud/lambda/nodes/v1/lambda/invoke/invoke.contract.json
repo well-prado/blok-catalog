@@ -1,0 +1,85 @@
+{
+  "id": "lambda/invoke@1",
+  "description": "Calls a function and answers what it returned. Lambda takes no idempotency key: a step that has started before calls nothing and answers status maybe_invoked, unless repeatable.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "function": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Its name or ARN."
+      },
+      "payload": {
+        "description": "What the function gets, as JSON."
+      },
+      "qualifier": {
+        "type": "string",
+        "description": "A version or an alias."
+      },
+      "background": {
+        "type": "boolean",
+        "description": "Queue the call and do not wait: no result comes back."
+      },
+      "repeatable": {
+        "type": "boolean",
+        "description": "The function may run twice for this payload without harm, so a retry of the step calls it again."
+      }
+    },
+    "required": [
+      "function"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "done",
+          "queued",
+          "maybe_invoked"
+        ]
+      },
+      "result": {
+        "description": "What the function returned."
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "timeout",
+    "lambda_function_error",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "lambda.invoke"
+  ],
+  "connections": {
+    "lambda": {
+      "provider": "aws"
+    }
+  },
+  "uses": {
+    "modules": [
+      "lambda/lib@1"
+    ]
+  }
+}

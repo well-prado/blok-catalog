@@ -1,0 +1,28 @@
+{
+  "name": "strava",
+  "version": "0.1.0",
+  "category": "social",
+  "description": "Read an athlete's Strava activities and add one by hand.",
+  "keywords": [
+    "strava",
+    "sport",
+    "running",
+    "cycling",
+    "fitness",
+    "activities"
+  ],
+  "nodes": [
+    "strava/create-activity@1",
+    "strava/list-activities@1"
+  ],
+  "connections": {
+    "strava": {
+      "provider": "strava",
+      "fields": {
+        "accessToken": "The athlete's OAuth 2.0 access token (secret) with activity:read, and activity:write to create. It lasts 6 hours: the app refreshes it.",
+        "apiBase": "Optional. Default https://www.strava.com/api/v3; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

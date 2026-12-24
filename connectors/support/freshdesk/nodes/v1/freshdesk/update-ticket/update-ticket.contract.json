@@ -1,0 +1,129 @@
+{
+  "id": "freshdesk/update-ticket@1",
+  "description": "Changes a ticket's status, priority, tags or agent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "ticketId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "open",
+          "pending",
+          "resolved",
+          "closed"
+        ]
+      },
+      "priority": {
+        "type": "string",
+        "enum": [
+          "low",
+          "medium",
+          "high",
+          "urgent"
+        ]
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Replaces the ones it has."
+      },
+      "agentId": {
+        "type": "integer"
+      },
+      "customFields": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "ticketId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "ticket": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "pending",
+              "resolved",
+              "closed",
+              "other"
+            ]
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "urgent"
+            ]
+          },
+          "requesterId": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "subject",
+          "status",
+          "priority",
+          "requesterId",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "ticket"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "freshdesk.write"
+  ],
+  "connections": {
+    "freshdesk": {
+      "provider": "freshdesk"
+    }
+  },
+  "uses": {
+    "modules": [
+      "freshdesk/lib@1"
+    ]
+  }
+}

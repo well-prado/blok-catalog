@@ -1,0 +1,23 @@
+{
+  "node": "sqs/delete-message@1",
+  "connections": {
+    "sqs": {
+      "region": "us-east-1",
+      "accessKeyId": "fake-accesskeyid",
+      "secretAccessKey": "fake-secretaccesskey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "queueUrl": "https://sqs.us-east-1.amazonaws.com/1/orders",
+        "receiptHandle": "h1"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

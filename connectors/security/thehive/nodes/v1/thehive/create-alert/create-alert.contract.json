@@ -1,0 +1,131 @@
+{
+  "id": "thehive/create-alert@1",
+  "description": "Raises an alert with what was seen.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string",
+        "minLength": 1,
+        "description": "siem, phishing, ..."
+      },
+      "source": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The system that saw it."
+      },
+      "sourceRef": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Its id there: the same three never make two alerts."
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Markdown."
+      },
+      "severity": {
+        "type": "string",
+        "enum": [
+          "low",
+          "medium",
+          "high",
+          "critical"
+        ],
+        "description": "Default medium."
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "observables": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "dataType": {
+              "type": "string",
+              "minLength": 1,
+              "description": "ip, domain, url, hash, mail, ..."
+            },
+            "data": {
+              "type": "string",
+              "minLength": 1
+            },
+            "ioc": {
+              "type": "boolean"
+            },
+            "message": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "dataType",
+            "data"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "caseTemplate": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "type",
+      "source",
+      "sourceRef",
+      "title",
+      "description"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "thehive.write"
+  ],
+  "connections": {
+    "thehive": {
+      "provider": "thehive"
+    }
+  },
+  "uses": {
+    "modules": [
+      "thehive/lib@1"
+    ]
+  }
+}

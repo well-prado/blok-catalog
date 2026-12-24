@@ -1,0 +1,47 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "HarvestCreateTimeEntry",
+  "description": "Writes down hours spent on a project's task, for a signed-in caller. Ejected as workflows/v1/harvest-create-time-entry/harvest-create-time-entry.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/harvest/create-time-entry",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "harvest/create-time-entry@1",
+      "inputs": {
+        "projectId": 2,
+        "taskId": 3,
+        "date": "2026-01-05",
+        "hours": 1.5,
+        "notes": "Docs"
+      },
+      "connect": {
+        "harvest": "harvest"
+      }
+    }
+  ]
+}

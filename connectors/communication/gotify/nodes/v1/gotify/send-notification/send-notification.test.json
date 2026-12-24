@@ -1,0 +1,23 @@
+{
+  "node": "gotify/send-notification@1",
+  "connections": {
+    "gotify": {
+      "url": "http://127.0.0.1:9",
+      "appToken": "fake-apptoken"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "message": "**Done**",
+        "title": "Backup",
+        "priority": 5,
+        "markdown": true
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

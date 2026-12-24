@@ -1,0 +1,117 @@
+{
+  "id": "serpapi/search-web@1",
+  "description": "Searches Google and answers the organic results.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1
+      },
+      "country": {
+        "type": "string",
+        "description": "Two letters: br."
+      },
+      "language": {
+        "type": "string",
+        "description": "pt-br, en, ..."
+      },
+      "location": {
+        "type": "string",
+        "description": "Search from here: Sao Paulo, State of Sao Paulo, Brazil."
+      },
+      "page": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "From 0."
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "results": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "position": {
+              "type": "integer"
+            },
+            "title": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            },
+            "snippet": {
+              "type": "string"
+            },
+            "source": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "position",
+            "title",
+            "url",
+            "snippet",
+            "source"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "answer": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Google's own answer box, when it has a text."
+      },
+      "questions": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "People also ask."
+      }
+    },
+    "required": [
+      "results",
+      "answer",
+      "questions"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "serpapi": {
+      "provider": "serpapi"
+    }
+  },
+  "uses": {
+    "modules": [
+      "serpapi/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "id": "elasticsearch/index-documents@1",
+  "implements": "search/index@1",
+  "description": "Writes documents by id; the same id again replaces it.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "index": {
+        "type": "string",
+        "minLength": 1
+      },
+      "documents": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "description": "With an id field."
+        },
+        "minItems": 1,
+        "maxItems": 1000
+      },
+      "idField": {
+        "type": "string",
+        "description": "Default id."
+      }
+    },
+    "required": [
+      "index",
+      "documents"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "done"
+        ]
+      },
+      "count": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "status",
+      "count"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "elasticsearch.write"
+  ],
+  "connections": {
+    "elasticsearch": {
+      "provider": "elasticsearch"
+    }
+  },
+  "uses": {
+    "modules": [
+      "elasticsearch/lib@1"
+    ]
+  }
+}

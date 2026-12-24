@@ -1,0 +1,33 @@
+{
+  "name": "customer-io",
+  "version": "0.1.0",
+  "category": "marketing",
+  "description": "Keep Customer.io's people up to date, track what they do and send transactional e-mail.",
+  "keywords": [
+    "customer-io",
+    "customer.io",
+    "email-marketing",
+    "events",
+    "segmentation",
+    "transactional",
+    "automation"
+  ],
+  "nodes": [
+    "customer-io/identify@1",
+    "customer-io/send-email@1",
+    "customer-io/track-event@1"
+  ],
+  "connections": {
+    "customer-io": {
+      "provider": "customer-io",
+      "fields": {
+        "siteId": "The workspace's Site ID.",
+        "trackKey": "The Track API key (secret).",
+        "appKey": "The App API key (secret); send-email needs it.",
+        "region": "Optional. eu for an account in Europe; default us.",
+        "apiBase": "Optional. Default https://track.customer.io (and https://api.customer.io for send-email); the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

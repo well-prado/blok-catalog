@@ -1,0 +1,30 @@
+{
+  "name": "strapi",
+  "version": "0.1.0",
+  "category": "cms",
+  "description": "Read, create, update and delete the content of a Strapi 5 server.",
+  "keywords": [
+    "strapi",
+    "cms",
+    "headless",
+    "content",
+    "self-hosted",
+    "api"
+  ],
+  "nodes": [
+    "strapi/create-document@1",
+    "strapi/delete-document@1",
+    "strapi/list-documents@1",
+    "strapi/update-document@1"
+  ],
+  "connections": {
+    "strapi": {
+      "provider": "strapi",
+      "fields": {
+        "url": "The server's address.",
+        "apiToken": "An API token (secret): Settings, API Tokens."
+      }
+    }
+  },
+  "dependencies": {}
+}

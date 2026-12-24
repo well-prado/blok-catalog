@@ -1,0 +1,73 @@
+{
+  "id": "box/share-file@1",
+  "description": "Gives a file a shared link, or answers the one it has with the new access.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1
+      },
+      "access": {
+        "type": "string",
+        "enum": [
+          "open",
+          "company",
+          "collaborators"
+        ],
+        "description": "Who may open the link; open is anyone."
+      }
+    },
+    "required": [
+      "id",
+      "access"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string"
+      },
+      "downloadUrl": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "url",
+      "downloadUrl"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "box.share"
+  ],
+  "connections": {
+    "box": {
+      "provider": "box"
+    }
+  },
+  "uses": {
+    "modules": [
+      "box/lib@1"
+    ]
+  }
+}

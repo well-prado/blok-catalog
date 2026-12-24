@@ -1,0 +1,51 @@
+{
+  "id": "seven/get-balance@1",
+  "description": "Reads the account's credit.",
+  "input": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "amount": {
+        "type": "number"
+      },
+      "currency": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "amount",
+      "currency"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "seven": {
+      "provider": "seven"
+    }
+  },
+  "uses": {
+    "modules": [
+      "seven/lib@1"
+    ]
+  }
+}

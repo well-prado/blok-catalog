@@ -1,0 +1,61 @@
+{
+  "id": "customer-io/identify@1",
+  "description": "Adds a person, or updates the one with that id: attributes left out stay as they were.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "personId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Your id for the person, or the e-mail address."
+      },
+      "attributes": {
+        "type": "object",
+        "description": "email, first_name, plan, ...; created_at in Unix seconds."
+      }
+    },
+    "required": [
+      "personId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "updated": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "updated"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "customer_io.write"
+  ],
+  "connections": {
+    "customer-io": {
+      "provider": "customer-io"
+    }
+  },
+  "uses": {
+    "modules": [
+      "customer-io/lib@1"
+    ]
+  }
+}
