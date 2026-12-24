@@ -32,6 +32,16 @@ test("sends the query and its variables with the token, and answers the data", a
   expect(seen[0]!.headers.get("authorization")).toBe("Bearer fake-token");
 });
 
+test("a limit after another field of the mutation ran is not rate_limited (nothingDone)", async () => {
+  const limit = [{ message: "slow down", extensions: { code: "THROTTLED" } }];
+  const run = async (data: any) => {
+    answer = { status: 200, body: { errors: limit, data } };
+    return (await failure(execute({ query: "mutation { a b }" }, ctx()))).code;
+  };
+  expect(await run({ a: null, b: null })).toBe("rate_limited");
+  expect(await run({ a: { id: 1 }, b: null })).toBe("upstream_unavailable");
+});
+
 test("header: the token goes in a header of its own", async () => {
   await execute({ query: "{ me { id } }" }, ctx({}, { header: "x-api-key" }));
   expect(seen[0]!.headers.get("x-api-key")).toBe("fake-token");

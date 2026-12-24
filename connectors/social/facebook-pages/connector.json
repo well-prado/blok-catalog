@@ -1,6 +1,6 @@
 {
   "name": "facebook-pages",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "social",
   "description": "Publish posts and photos on a Facebook Page, list its posts and answer comments through the Graph API.",
   "keywords": [

@@ -134,6 +134,13 @@ describe("errors", () => {
     expect(contract.retryable).toContain("rate_limited");
   });
 
+  test("a limit beside a lost answer is not rate_limited: one may have been sent (nothingDone)", async () => {
+    fake.script({ path: PATH, status: 429 }, { path: PATH, status: 502 });
+    const e = await failure(execute({ tokens: Array.from({ length: 101 }, (_, i) => tok(i)), ...msg }, ctx()));
+    expect(e.code).toBe("upstream_unavailable");
+    expect(e.message).toContain("may have been sent");
+  });
+
   test("5xx: upstream_unavailable, retryable, saying it may have been sent", async () => {
     fake.script({ path: PATH, status: 502 });
     const e = await failure(execute({ tokens: [tok(1)], ...msg }, ctx()));

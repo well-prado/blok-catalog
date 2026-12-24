@@ -135,6 +135,21 @@ describe("errors", () => {
     expect(e.message).toContain("QUOTA_EXCEEDED");
   });
 
+  test("a 429 halfway a batch: the tokens left are in failed, rate_limited is only for nothing sent", async () => {
+    const limit = { path: SEND, status: 429, body: { error: { code: 429, status: "RESOURCE_EXHAUSTED", message: "Quota exceeded." } } };
+    const real = globalThis.fetch;
+    let calls = 0;
+    globalThis.fetch = ((...a: Parameters<typeof fetch>) => (++calls === 2 && fake.script(limit), real(...a))) as typeof fetch;
+    try {
+      const out = await execute({ tokens: ["device-1", "device-2", "device-3"], notification }, ctx());
+      expect(out).toMatchObject({ status: "sent", sent: 1 });
+      expect(out.failed).toEqual(["device-2", "device-3"].map((token) => ({ token, reason: "rate_limited" })));
+      expect(calls).toBe(2);
+    } finally {
+      globalThis.fetch = real;
+    }
+  });
+
   test("a 503: upstream_unavailable, the message may have been sent", async () => {
     fake.script({ path: SEND, status: 503, body: { error: { code: 503, status: "UNAVAILABLE", message: "The service is currently unavailable." } } });
     const e = await fail(execute({ topic: "news", notification }, ctx()));

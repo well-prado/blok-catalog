@@ -1,6 +1,6 @@
 {
   "name": "woocommerce",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "commerce",
   "description": "Read and update WooCommerce orders, create and change products, and check webhooks through the WooCommerce REST API v3.",
   "keywords": [

@@ -159,7 +159,8 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
   const failures = results.flatMap((r, i) => (r.ok ? [] : [{ token: input.tokens[i]!, ...r }]));
   if (failures.some((f) => f.code === "unauthorized")) providerTokens.delete(cacheKey);
   const sent = results.length - failures.length;
-  const first = failures[0];
+  // A call that may have sent wins: rate_limited says nothing went out (contract nothingDone), so every token must say so.
+  const first = failures.find((f) => f.code === "upstream_unavailable" || f.code === "timeout") ?? failures[0];
   if (!sent && first?.code && failures.every((f) => f.code)) {
     const maybe = first.code === "upstream_unavailable" || first.code === "timeout" ? "; a notification may have been sent" : "";
     throw fail(first.code, `APNs did not take the notification (${first.detail})${maybe}`);

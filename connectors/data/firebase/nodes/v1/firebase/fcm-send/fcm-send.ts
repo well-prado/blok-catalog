@@ -94,13 +94,17 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
     return { status: "sent", messageId: a.name, sent: 1, failed: [] };
   }
   // Many tokens: a token FCM refuses (UNREGISTERED, INVALID_ARGUMENT) goes in failed; anything else stops the batch.
+  // A limit reached after some went out is an answer: the error rate_limited says nothing was sent (contract nothingDone).
   let sent = 0;
   const failed: Failed[] = [];
-  for (const token of input.tokens) {
+  for (const [i, token] of input.tokens.entries()) {
     const a = await send(url, conn.accessToken, message({ token }));
     if (a.ok) sent++;
     else if (a.status === 400 || a.status === 404) failed.push({ token, reason: a.fcmCode ?? a.said });
-    else throw thrown(a, ` (${sent} of ${input.tokens.length} sent before)`);
+    else if (a.status === 429 && sent) {
+      failed.push(...input.tokens.slice(i).map((t) => ({ token: t, reason: "rate_limited" })));
+      break;
+    } else throw thrown(a, ` (${sent} of ${input.tokens.length} sent before)`);
   }
   return { status: "sent", sent, failed };
 }

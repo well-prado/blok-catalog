@@ -120,7 +120,8 @@ A connector is in the catalog only when `bun run gate` passes with it:
   The gate's own rules are held to it too: `scripts/checks.test.ts` breaks each rule and sees only it go red.
 - **An idempotency key on writes.** A node with an effect passes `ctx.stepKey` as the service's idempotency key.
   When the service takes none (Telegram), it acts only when `ctx.stepStarts` is 1 and otherwise answers a
-  `maybe_sent`-style output its contract declares, so a replayed step never acts twice unseen.
+  `maybe_sent`-style output its contract declares, so a replayed step never acts twice unseen. Its contract's
+  `nothingDone` names the errors after which nothing was sent (`rate_limited`), so the retry sends.
 - **Passing errors retried.** An error that means nothing was done (`*_unreachable`, `*_rate_limited`,
   `*_overloaded`) is listed in the contract's `retryable`, so a durable run tries the step again instead of failing.
 - **Secrets only via connections.** No handler reads `process.env` or `Bun.env`; no file holds something that looks

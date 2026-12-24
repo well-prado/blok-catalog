@@ -1,6 +1,6 @@
 {
   "name": "telegram",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "category": "communication",
   "description": "Send messages, files and buttons with a Telegram bot, answer button taps, edit and delete messages, download files and set the webhook, through the Bot API.",
   "keywords": ["telegram", "bot", "chat", "message", "notification", "messaging", "alert", "photo", "document", "buttons", "webhook", "file"],

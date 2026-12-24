@@ -34,6 +34,7 @@
   },
   "errors": ["invalid_input", "unauthorized", "forbidden", "provider_rejected", "quota_exceeded", "rate_limited", "upstream_unavailable", "timeout"],
   "retryable": ["rate_limited", "upstream_unavailable"],
+  "nothingDone": ["rate_limited"],
   "effects": ["pipedrive.write"],
   "uses": { "modules": ["pipedrive/lib@1"] },
   "connections": { "pipedrive": { "provider": "pipedrive" } }

@@ -1,6 +1,6 @@
 {
   "name": "highlevel",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "crm",
   "description": "Upsert HighLevel (GoHighLevel) contacts and opportunities and send messages through the HighLevel API v4.",
   "keywords": [

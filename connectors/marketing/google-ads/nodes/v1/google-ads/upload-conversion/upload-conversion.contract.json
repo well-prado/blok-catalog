@@ -216,6 +216,9 @@
     "upstream_unavailable",
     "timeout"
   ],
+  "nothingDone": [
+    "rate_limited"
+  ],
   "effects": [
     "google-ads.conversion"
   ],

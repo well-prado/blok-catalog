@@ -73,6 +73,9 @@
     "rate_limited",
     "upstream_unavailable"
   ],
+  "nothingDone": [
+    "rate_limited"
+  ],
   "effects": [
     "asana.write"
   ],

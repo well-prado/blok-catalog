@@ -30,6 +30,7 @@
   },
   "errors": ["invalid_input", "unauthorized", "forbidden", "not_found", "conflict", "provider_rejected", "rate_limited", "upstream_unavailable"],
   "retryable": ["rate_limited", "upstream_unavailable"],
+  "nothingDone": ["rate_limited"],
   "effects": ["github.dispatch"],
   "connections": { "github": { "provider": "github" } }
 }
