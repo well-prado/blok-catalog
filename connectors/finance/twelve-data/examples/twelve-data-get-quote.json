@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "TwelveDataGetQuote",
+  "description": "Answers the last price of a symbol and how the day went, for a signed-in caller. Ejected as workflows/v1/twelve-data-get-quote/twelve-data-get-quote.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/twelve-data/get-quote",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "quota_exceeded": 503,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "twelve-data/get-quote@1",
+      "inputs": {
+        "symbol": "AAPL"
+      },
+      "connect": {
+        "twelve-data": "twelve-data"
+      }
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "id": "openrouteservice/find-address@1",
+  "description": "Finds what is at a point.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "lat": {
+        "type": "number"
+      },
+      "lng": {
+        "type": "number"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 40,
+        "description": "Default 10."
+      }
+    },
+    "required": [
+      "lat",
+      "lng"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "places": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "lat": {
+              "type": "number"
+            },
+            "lng": {
+              "type": "number"
+            },
+            "kind": {
+              "type": "string"
+            },
+            "meters": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "From the point."
+            }
+          },
+          "required": [
+            "label",
+            "lat",
+            "lng",
+            "kind",
+            "meters"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "places"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "openrouteservice": {
+      "provider": "openrouteservice"
+    }
+  },
+  "uses": {
+    "modules": [
+      "openrouteservice/lib@1"
+    ]
+  }
+}

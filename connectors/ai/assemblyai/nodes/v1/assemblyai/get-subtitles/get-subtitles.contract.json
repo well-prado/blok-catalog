@@ -1,0 +1,67 @@
+{
+  "id": "assemblyai/get-subtitles@1",
+  "description": "Answers a finished transcription as subtitles.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "transcriptId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "srt",
+          "vtt"
+        ]
+      },
+      "charsPerCaption": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "The most characters of a caption."
+      }
+    },
+    "required": [
+      "transcriptId",
+      "format"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "subtitles": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "subtitles"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "assemblyai": {
+      "provider": "assemblyai"
+    }
+  },
+  "uses": {
+    "modules": [
+      "assemblyai/lib@1"
+    ]
+  }
+}

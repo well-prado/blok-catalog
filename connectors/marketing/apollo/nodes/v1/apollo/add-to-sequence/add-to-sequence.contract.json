@@ -1,0 +1,101 @@
+{
+  "id": "apollo/add-to-sequence@1",
+  "description": "Puts contacts in a sequence, which writes to them from a mailbox. One already in it is skipped, not written to twice.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "sequenceId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "contactIds": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1,
+        "maxItems": 100
+      },
+      "mailboxId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The Apollo id of the e-mail account it is sent from."
+      },
+      "evenIfInOthers": {
+        "type": "boolean",
+        "description": "Also contacts that are in other sequences."
+      }
+    },
+    "required": [
+      "sequenceId",
+      "contactIds",
+      "mailboxId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "added": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "The ids of the contacts."
+      },
+      "skipped": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "contactId": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "contactId",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "added",
+      "skipped"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "apollo.sequence"
+  ],
+  "connections": {
+    "apollo": {
+      "provider": "apollo"
+    }
+  },
+  "uses": {
+    "modules": [
+      "apollo/lib@1"
+    ]
+  }
+}

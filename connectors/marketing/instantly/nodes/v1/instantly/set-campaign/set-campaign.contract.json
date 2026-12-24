@@ -1,0 +1,62 @@
+{
+  "id": "instantly/set-campaign@1",
+  "description": "Starts or pauses a campaign. A started one writes to its leads.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "campaignId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "running": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "campaignId",
+      "running"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "state": {
+        "type": "string",
+        "description": "active, paused..."
+      }
+    },
+    "required": [
+      "state"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "instantly.campaign"
+  ],
+  "connections": {
+    "instantly": {
+      "provider": "instantly"
+    }
+  },
+  "uses": {
+    "modules": [
+      "instantly/lib@1"
+    ]
+  }
+}

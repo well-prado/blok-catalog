@@ -1,0 +1,71 @@
+{
+  "id": "cloudflare/run-ai@1",
+  "description": "Runs a Workers AI model: text, embeddings, images, speech.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string",
+        "pattern": "^@[a-z]+/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$",
+        "description": "@cf/meta/llama-3.1-8b-instruct"
+      },
+      "input": {
+        "type": "object",
+        "description": "What the model's page asks for: { \"prompt\": \"Oi\" } or { \"messages\": [...] }."
+      }
+    },
+    "required": [
+      "model",
+      "input"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "result": {
+        "description": "What the model answers. Null for a file."
+      },
+      "contentBase64": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The image or audio, of a model that answers a file."
+      }
+    },
+    "required": [
+      "result",
+      "contentBase64"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "cloudflare.ai"
+  ],
+  "connections": {
+    "cloudflare": {
+      "provider": "cloudflare"
+    }
+  },
+  "uses": {
+    "modules": [
+      "cloudflare/lib@1"
+    ]
+  }
+}

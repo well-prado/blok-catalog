@@ -1,0 +1,45 @@
+{
+  "node": "assemblyai/verify-webhook@1",
+  "connections": {
+    "assemblyai": {
+      "apiKey": "fake-apikey",
+      "webhookSecret": "fake-hook-secret",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "the right secret: the transcription",
+      "input": {
+        "secret": "fake-hook-secret",
+        "body": "{\"transcript_id\":\"t1\",\"status\":\"completed\"}"
+      },
+      "expect": {
+        "output": {
+          "transcriptId": "t1",
+          "state": "succeeded"
+        }
+      }
+    },
+    {
+      "name": "another secret: invalid_signature",
+      "input": {
+        "secret": "guess",
+        "body": "{}"
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "not JSON: invalid_input",
+      "input": {
+        "secret": "fake-hook-secret",
+        "body": "x"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

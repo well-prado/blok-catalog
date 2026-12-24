@@ -1,0 +1,32 @@
+{
+  "name": "twelve-data",
+  "version": "0.1.0",
+  "category": "finance",
+  "description": "Prices of stocks, currencies, crypto and funds from Twelve Data: the quote now, the past by minute or day, exchange rates and symbols.",
+  "keywords": [
+    "twelve-data",
+    "stocks",
+    "forex",
+    "crypto",
+    "market-data",
+    "exchange-rate",
+    "quotes",
+    "finance"
+  ],
+  "nodes": [
+    "twelve-data/convert-currency@1",
+    "twelve-data/get-prices@1",
+    "twelve-data/get-quote@1",
+    "twelve-data/search-symbol@1"
+  ],
+  "connections": {
+    "twelve-data": {
+      "provider": "twelve-data",
+      "fields": {
+        "apiKey": "Your API key (secret), from the dashboard.",
+        "apiBase": "Optional. Default https://api.twelvedata.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

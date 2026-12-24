@@ -1,0 +1,20 @@
+{
+  "node": "llamaparse/get-extract@1",
+  "connections": {
+    "llamaparse": {
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "jobId": "ext-1"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

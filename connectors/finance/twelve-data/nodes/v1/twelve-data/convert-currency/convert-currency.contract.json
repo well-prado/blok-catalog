@@ -1,0 +1,75 @@
+{
+  "id": "twelve-data/convert-currency@1",
+  "description": "Answers the rate between two currencies, and an amount converted. For billing, keep the rate you used.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "from": {
+        "type": "string",
+        "pattern": "^[A-Z]{2,10}$",
+        "description": "USD"
+      },
+      "to": {
+        "type": "string",
+        "pattern": "^[A-Z]{2,10}$",
+        "description": "BRL"
+      },
+      "amount": {
+        "type": "number",
+        "description": "Default 1."
+      }
+    },
+    "required": [
+      "from",
+      "to"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "rate": {
+        "type": "number"
+      },
+      "amount": {
+        "type": "number",
+        "description": "In the currency of to."
+      },
+      "at": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "rate",
+      "amount",
+      "at"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "twelve-data": {
+      "provider": "twelve-data"
+    }
+  },
+  "uses": {
+    "modules": [
+      "twelve-data/lib@1"
+    ]
+  }
+}

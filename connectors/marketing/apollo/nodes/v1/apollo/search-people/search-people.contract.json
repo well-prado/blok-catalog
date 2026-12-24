@@ -1,0 +1,161 @@
+{
+  "id": "apollo/search-people@1",
+  "description": "Finds people by role, place and company, without their e-mails: enrich-person gets those.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "titles": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "[\"cto\", \"head of sales\"]."
+      },
+      "seniorities": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "owner",
+            "founder",
+            "c_suite",
+            "partner",
+            "vp",
+            "head",
+            "director",
+            "manager",
+            "senior",
+            "entry",
+            "intern"
+          ]
+        }
+      },
+      "keywords": {
+        "type": "string"
+      },
+      "livesIn": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "Where the people live."
+      },
+      "domains": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "Of the companies: [\"loja.com\"]."
+      },
+      "locations": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "Where the companies are: [\"brazil\", \"são paulo\"]."
+      },
+      "employees": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^\\d+,\\d+$"
+        },
+        "description": "Sizes: [\"1,10\", \"250,500\"]."
+      },
+      "page": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 500,
+        "description": "From 1."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "A page. Default 25."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "people": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "For enrich-person."
+            },
+            "firstName": {
+              "type": "string"
+            },
+            "title": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "company": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "hasEmail": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "id",
+            "firstName",
+            "title",
+            "company",
+            "hasEmail"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "total": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "people",
+      "total"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "apollo": {
+      "provider": "apollo"
+    }
+  },
+  "uses": {
+    "modules": [
+      "apollo/lib@1"
+    ]
+  }
+}

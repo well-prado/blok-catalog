@@ -1,0 +1,104 @@
+{
+  "id": "open-meteo/get-air-quality@1",
+  "description": "Answers the air's pollution and pollen, now and up to 7 days ahead.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "lat": {
+        "type": "number",
+        "minimum": -90,
+        "maximum": 90
+      },
+      "lng": {
+        "type": "number",
+        "minimum": -180,
+        "maximum": 180
+      },
+      "current": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "[\"us_aqi\", \"pm2_5\"]."
+      },
+      "hourly": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "[\"pm10\", \"ozone\"]."
+      },
+      "days": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 7,
+        "description": "Default 5."
+      },
+      "timezone": {
+        "type": "string",
+        "description": "America/Sao_Paulo. Default: the place's own."
+      }
+    },
+    "required": [
+      "lat",
+      "lng"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "timezone": {
+        "type": "string"
+      },
+      "current": {
+        "description": "Null when not asked for."
+      },
+      "hourly": {
+        "type": "array",
+        "items": {
+          "description": "{ time, <variable>... }"
+        }
+      },
+      "units": {
+        "description": "{ pm2_5: \"μg/m³\" }"
+      }
+    },
+    "required": [
+      "timezone",
+      "current",
+      "hourly",
+      "units"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "open-meteo": {
+      "provider": "open-meteo",
+      "optional": true
+    }
+  },
+  "uses": {
+    "modules": [
+      "open-meteo/lib@1"
+    ]
+  }
+}

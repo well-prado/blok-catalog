@@ -1,0 +1,30 @@
+{
+  "node": "apollo/enrich-person@1",
+  "connections": {
+    "apollo": {
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "a name alone: invalid_input",
+      "input": {
+        "name": "Ana"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "name": "Ana Silva",
+        "domain": "loja.com"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

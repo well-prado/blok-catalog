@@ -1,0 +1,40 @@
+{
+  "node": "openrouteservice/get-reachable-area@1",
+  "connections": {
+    "openrouteservice": {
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "neither minutes nor meters: invalid_input",
+      "input": {
+        "profile": "foot-walking",
+        "from": {
+          "lat": -22.9,
+          "lng": -47.06
+        }
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "profile": "foot-walking",
+        "from": {
+          "lat": -22.9,
+          "lng": -47.06
+        },
+        "minutes": [
+          10
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

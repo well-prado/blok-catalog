@@ -1,0 +1,70 @@
+{
+  "id": "cloudflare/purge-cache@1",
+  "description": "Clears a site's cache: some addresses, or all of it.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "zoneId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The site's, from list-zones."
+      },
+      "urls": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "Full addresses, up to 30 a call on the free plan."
+      },
+      "everything": {
+        "type": "boolean",
+        "description": "The whole site. Its server then answers every request until the cache fills."
+      }
+    },
+    "required": [
+      "zoneId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "purged": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "purged"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "cloudflare.cache"
+  ],
+  "connections": {
+    "cloudflare": {
+      "provider": "cloudflare"
+    }
+  },
+  "uses": {
+    "modules": [
+      "cloudflare/lib@1"
+    ]
+  }
+}

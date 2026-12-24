@@ -1,0 +1,80 @@
+{
+  "id": "cloudflare/query-d1@1",
+  "description": "Runs one SQL statement on a D1 database. A write whose answer was lost may have happened: make it safe to repeat.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "databaseId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "sql": {
+        "type": "string",
+        "minLength": 1,
+        "description": "With ? for each value."
+      },
+      "params": {
+        "type": "array",
+        "items": {},
+        "description": "The values, in order."
+      }
+    },
+    "required": [
+      "databaseId",
+      "sql"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "rows": {
+        "type": "array",
+        "items": {}
+      },
+      "changes": {
+        "type": "integer"
+      },
+      "lastRowId": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "rows",
+      "changes",
+      "lastRowId"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "cloudflare.d1"
+  ],
+  "connections": {
+    "cloudflare": {
+      "provider": "cloudflare"
+    }
+  },
+  "uses": {
+    "modules": [
+      "cloudflare/lib@1"
+    ]
+  }
+}

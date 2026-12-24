@@ -1,0 +1,41 @@
+{
+  "name": "cloudflare",
+  "version": "0.1.0",
+  "category": "cloud",
+  "description": "Cloudflare over its API: DNS records, clearing the cache, Workers AI models, KV, D1 databases, and reading web pages as Markdown.",
+  "keywords": [
+    "cloudflare",
+    "dns",
+    "cdn",
+    "workers-ai",
+    "kv",
+    "d1",
+    "cache",
+    "browser-rendering",
+    "cloud"
+  ],
+  "nodes": [
+    "cloudflare/create-record@1",
+    "cloudflare/delete-record@1",
+    "cloudflare/get-value@1",
+    "cloudflare/list-records@1",
+    "cloudflare/list-zones@1",
+    "cloudflare/purge-cache@1",
+    "cloudflare/query-d1@1",
+    "cloudflare/read-page@1",
+    "cloudflare/run-ai@1",
+    "cloudflare/set-value@1",
+    "cloudflare/update-record@1"
+  ],
+  "connections": {
+    "cloudflare": {
+      "provider": "cloudflare",
+      "fields": {
+        "apiToken": "An API token (secret), from My Profile > API Tokens, with only the permissions the nodes you use need.",
+        "accountId": "The account's id: Workers AI, KV, D1 and read-page need it.",
+        "apiBase": "Optional. Default https://api.cloudflare.com/client/v4; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

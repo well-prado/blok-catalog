@@ -1,0 +1,120 @@
+{
+  "id": "virustotal/get-analysis@1",
+  "description": "Reads a scan: how it goes, and the verdicts so far.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "analysisId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "analysisId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "state": {
+        "type": "string",
+        "enum": [
+          "queued",
+          "running",
+          "succeeded"
+        ]
+      },
+      "stats": {
+        "type": "object",
+        "properties": {
+          "malicious": {
+            "type": "integer",
+            "description": "Engines that call it malicious."
+          },
+          "suspicious": {
+            "type": "integer"
+          },
+          "harmless": {
+            "type": "integer"
+          },
+          "undetected": {
+            "type": "integer",
+            "description": "No opinion."
+          }
+        },
+        "required": [
+          "malicious",
+          "suspicious",
+          "harmless",
+          "undetected"
+        ],
+        "additionalProperties": false
+      },
+      "flagged": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "engine": {
+              "type": "string"
+            },
+            "category": {
+              "type": "string",
+              "enum": [
+                "malicious",
+                "suspicious"
+              ]
+            },
+            "result": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The engine's name for it."
+            }
+          },
+          "required": [
+            "engine",
+            "category",
+            "result"
+          ],
+          "additionalProperties": false
+        },
+        "description": "The engines that flag it."
+      }
+    },
+    "required": [
+      "state",
+      "stats",
+      "flagged"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "virustotal": {
+      "provider": "virustotal"
+    }
+  },
+  "uses": {
+    "modules": [
+      "virustotal/lib@1"
+    ]
+  }
+}

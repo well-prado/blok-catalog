@@ -1,0 +1,138 @@
+{
+  "id": "virustotal/get-url-report@1",
+  "description": "Reads what is known of an address; not_found when nobody asked for it yet.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "url"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "stats": {
+        "type": "object",
+        "properties": {
+          "malicious": {
+            "type": "integer",
+            "description": "Engines that call it malicious."
+          },
+          "suspicious": {
+            "type": "integer"
+          },
+          "harmless": {
+            "type": "integer"
+          },
+          "undetected": {
+            "type": "integer",
+            "description": "No opinion."
+          }
+        },
+        "required": [
+          "malicious",
+          "suspicious",
+          "harmless",
+          "undetected"
+        ],
+        "additionalProperties": false
+      },
+      "flagged": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "engine": {
+              "type": "string"
+            },
+            "category": {
+              "type": "string",
+              "enum": [
+                "malicious",
+                "suspicious"
+              ]
+            },
+            "result": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The engine's name for it."
+            }
+          },
+          "required": [
+            "engine",
+            "category",
+            "result"
+          ],
+          "additionalProperties": false
+        },
+        "description": "The engines that flag it."
+      },
+      "reputation": {
+        "type": "integer",
+        "description": "The community's votes: below 0 is bad."
+      },
+      "analyzedAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "finalUrl": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Where it leads after redirects."
+      },
+      "title": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "stats",
+      "flagged",
+      "reputation",
+      "analyzedAt",
+      "finalUrl",
+      "title"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "virustotal": {
+      "provider": "virustotal"
+    }
+  },
+  "uses": {
+    "modules": [
+      "virustotal/lib@1"
+    ]
+  }
+}

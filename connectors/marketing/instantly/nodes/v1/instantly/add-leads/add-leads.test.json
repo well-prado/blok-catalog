@@ -1,0 +1,42 @@
+{
+  "node": "instantly/add-leads@1",
+  "connections": {
+    "instantly": {
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "neither a campaign nor a list: invalid_input",
+      "input": {
+        "leads": [
+          {
+            "email": "ana@example.com"
+          }
+        ]
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "campaignId": "cp1",
+        "leads": [
+          {
+            "email": "ana@example.com",
+            "firstName": "Ana",
+            "variables": {
+              "city": "Campinas"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

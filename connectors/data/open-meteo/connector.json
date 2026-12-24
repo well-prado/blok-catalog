@@ -1,0 +1,31 @@
+{
+  "name": "open-meteo",
+  "version": "0.1.0",
+  "category": "data",
+  "description": "Weather from Open-Meteo, no key needed: forecast, the past back to 1940, air quality, and finding a place by its name.",
+  "keywords": [
+    "open-meteo",
+    "weather",
+    "forecast",
+    "climate",
+    "air-quality",
+    "geocoding",
+    "data"
+  ],
+  "nodes": [
+    "open-meteo/get-air-quality@1",
+    "open-meteo/get-forecast@1",
+    "open-meteo/get-history@1",
+    "open-meteo/search-place@1"
+  ],
+  "connections": {
+    "open-meteo": {
+      "provider": "open-meteo",
+      "fields": {
+        "apiKey": "A customer key (secret), for commercial use.",
+        "apiBase": "Optional. Default https://api.open-meteo.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

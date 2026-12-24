@@ -218,6 +218,78 @@ One Claude Messages API call (POST {apiBase}/v1/messages, anthropic-version 2023
 - Add: `blokctl node add anthropic/message@2`
 - Version: 0.3.3 (connector anthropic)
 
+## assemblyai/delete-transcript@1
+
+Deletes a transcription's text and audio from AssemblyAI.
+
+- Input: `transcriptId` string (required)
+- Output: `deleted` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `assemblyai.delete`
+- Connections: `assemblyai`
+- Add: `blokctl node add assemblyai/delete-transcript@1`
+- Version: 0.1.0 (connector assemblyai)
+
+## assemblyai/get-subtitles@1
+
+Answers a finished transcription as subtitles.
+
+- Input: `charsPerCaption` integer, `format` string (required), `transcriptId` string (required)
+- Output: `subtitles` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `assemblyai`
+- Add: `blokctl node add assemblyai/get-subtitles@1`
+- Version: 0.1.0 (connector assemblyai)
+
+## assemblyai/get-transcript@1
+
+Reads a transcription: how it goes, and once it ends its text and who said what.
+
+- Input: `transcriptId` string (required)
+- Output: `confidence` ["number","null"] (required), `error` ["string","null"] (required), `language` ["string","null"] (required), `seconds` ["number","null"] (required), `state` string (required), `text` ["string","null"] (required), `utterances` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `assemblyai`
+- Add: `blokctl node add assemblyai/get-transcript@1`
+- Version: 0.1.0 (connector assemblyai)
+
+## assemblyai/start-transcription@1
+
+Starts the transcription of a file; get-transcript answers its text. AssemblyAI takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.
+
+- Input: `audioUrl` string (required), `keyterms` array, `language` string, `models` array, `more` object, `speakers` boolean, `speakersExpected` integer, `webhookUrl` string
+- Output: `status` string (required), `transcriptId` string
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `assemblyai.transcribe`
+- Connections: `assemblyai`
+- Add: `blokctl node add assemblyai/start-transcription@1`
+- Version: 0.1.0 (connector assemblyai)
+
+## assemblyai/upload-file@1
+
+Gives AssemblyAI a file that has no public address; its answer goes to start-transcription.
+
+- Input: `contentBase64` string (required)
+- Output: `audioUrl` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `assemblyai.upload`
+- Connections: `assemblyai`
+- Add: `blokctl node add assemblyai/upload-file@1`
+- Version: 0.1.0 (connector assemblyai)
+
+## assemblyai/verify-webhook@1
+
+Checks that a webhook carries the connection's webhookSecret and answers which transcription ended.
+
+- Input: `body` string (required), `secret` string (required)
+- Output: `state` string (required), `transcriptId` string (required)
+- Errors: `invalid_signature`, `invalid_input`
+- Effects: none
+- Connections: `assemblyai`
+- Add: `blokctl node add assemblyai/verify-webhook@1`
+- Version: 0.1.0 (connector assemblyai)
+
 ## azure-openai/chat@1
 
 One Azure OpenAI Chat Completions call (POST {endpoint}/openai/deployments/{deployment}/chat/completions?api-version=..., header api-key). model is the deployment name (deployment overrides it). Tools come back as toolCalls; schema becomes a strict json_schema response_format and the parsed reply comes back as json. A reply cut by maxTokens (stopReason max_tokens) or withheld by the content filter (stopReason refusal) is an answer; a prompt the content filter blocks is provider_rejected. The key comes from the azure-openai connection (endpoint, apiKey, optional apiVersion).
@@ -1201,6 +1273,138 @@ Makes images from a description.
 - Connections: `xai`
 - Add: `blokctl node add xai/generate-image@1`
 - Version: 0.1.1 (connector xai)
+
+## cloudflare/create-record@1
+
+Creates a DNS record. The same one twice is a conflict, so a retry makes no second.
+
+- Input: `comment` string, `content` string (required), `name` string (required), `priority` integer, `proxied` boolean, `ttl` integer, `type` string (required), `zoneId` string (required)
+- Output: `record` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `cloudflare.dns`
+- Connections: `cloudflare`
+- Add: `blokctl node add cloudflare/create-record@1`
+- Version: 0.1.0 (connector cloudflare)
+
+## cloudflare/delete-record@1
+
+Deletes a DNS record.
+
+- Input: `recordId` string (required), `zoneId` string (required)
+- Output: `deleted` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `cloudflare.dns`
+- Connections: `cloudflare`
+- Add: `blokctl node add cloudflare/delete-record@1`
+- Version: 0.1.0 (connector cloudflare)
+
+## cloudflare/get-value@1
+
+Reads a key of a Workers KV namespace.
+
+- Input: `key` string (required), `namespaceId` string (required)
+- Output: `value` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `cloudflare`
+- Add: `blokctl node add cloudflare/get-value@1`
+- Version: 0.1.0 (connector cloudflare)
+
+## cloudflare/list-records@1
+
+Lists a site's DNS records.
+
+- Input: `limit` integer, `name` string, `page` integer, `type` string, `zoneId` string (required)
+- Output: `records` array (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `cloudflare`
+- Add: `blokctl node add cloudflare/list-records@1`
+- Version: 0.1.0 (connector cloudflare)
+
+## cloudflare/list-zones@1
+
+Lists the sites of the account.
+
+- Input: `limit` integer, `name` string, `page` integer
+- Output: `total` integer (required), `zones` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `cloudflare`
+- Add: `blokctl node add cloudflare/list-zones@1`
+- Version: 0.1.0 (connector cloudflare)
+
+## cloudflare/purge-cache@1
+
+Clears a site's cache: some addresses, or all of it.
+
+- Input: `everything` boolean, `urls` array, `zoneId` string (required)
+- Output: `purged` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `cloudflare.cache`
+- Connections: `cloudflare`
+- Add: `blokctl node add cloudflare/purge-cache@1`
+- Version: 0.1.0 (connector cloudflare)
+
+## cloudflare/query-d1@1
+
+Runs one SQL statement on a D1 database. A write whose answer was lost may have happened: make it safe to repeat.
+
+- Input: `databaseId` string (required), `params` array, `sql` string (required)
+- Output: `changes` integer (required), `lastRowId` ["integer","null"] (required), `rows` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `cloudflare.d1`
+- Connections: `cloudflare`
+- Add: `blokctl node add cloudflare/query-d1@1`
+- Version: 0.1.0 (connector cloudflare)
+
+## cloudflare/read-page@1
+
+Opens a page in a real browser and answers its Markdown.
+
+- Input: `url` string (required)
+- Output: `finalUrl` ["string","null"] (required), `markdown` string (required), `pageStatus` ["integer","null"] (required), `title` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `cloudflare`
+- Add: `blokctl node add cloudflare/read-page@1`
+- Version: 0.1.0 (connector cloudflare)
+
+## cloudflare/run-ai@1
+
+Runs a Workers AI model: text, embeddings, images, speech.
+
+- Input: `input` object (required), `model` string (required)
+- Output: `contentBase64` ["string","null"] (required), `result` any (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `cloudflare.ai`
+- Connections: `cloudflare`
+- Add: `blokctl node add cloudflare/run-ai@1`
+- Version: 0.1.0 (connector cloudflare)
+
+## cloudflare/set-value@1
+
+Writes a key of a Workers KV namespace. The edge sees it within a minute.
+
+- Input: `expiresInSeconds` integer, `key` string (required), `namespaceId` string (required), `value` string (required)
+- Output: `written` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `cloudflare.kv`
+- Connections: `cloudflare`
+- Add: `blokctl node add cloudflare/set-value@1`
+- Version: 0.1.0 (connector cloudflare)
+
+## cloudflare/update-record@1
+
+Changes the fields given of a DNS record.
+
+- Input: `comment` string, `content` string, `name` string, `priority` integer, `proxied` boolean, `recordId` string (required), `ttl` integer, `type` string, `zoneId` string (required)
+- Output: `record` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `cloudflare.dns`
+- Connections: `cloudflare`
+- Add: `blokctl node add cloudflare/update-record@1`
+- Version: 0.1.0 (connector cloudflare)
 
 ## lambda/invoke@1
 
@@ -5270,6 +5474,42 @@ Runs a SELECT and answers its rows by column.
 - Add: `blokctl node add cratedb/query@1`
 - Version: 0.1.0 (connector cratedb)
 
+## crunchbase/find-id@1
+
+Finds companies, people, places or categories by the start of their name.
+
+- Input: `kinds` array, `limit` integer, `text` string (required)
+- Output: `matches` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `crunchbase`
+- Add: `blokctl node add crunchbase/find-id@1`
+- Version: 0.1.0 (connector crunchbase)
+
+## crunchbase/get@1
+
+Reads one company, person or round, with the relations asked for.
+
+- Input: `cards` array, `fields` array (required), `id` string (required), `kind` string (required)
+- Output: `cards` any (required), `fields` any (required), `uuid` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `crunchbase`
+- Add: `blokctl node add crunchbase/get@1`
+- Version: 0.1.0 (connector crunchbase)
+
+## crunchbase/search@1
+
+Finds companies, people or rounds that match every filter.
+
+- Input: `after` string, `descending` boolean, `fields` array (required), `filters` array, `kind` string (required), `limit` integer, `orderBy` string
+- Output: `items` array (required), `next` ["string","null"] (required), `total` ["integer","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `crunchbase`
+- Add: `blokctl node add crunchbase/search@1`
+- Version: 0.1.0 (connector crunchbase)
+
 ## dynamodb/delete-item@1
 
 Deletes one item by its key; one that is not there is no error.
@@ -5677,6 +5917,54 @@ Runs a Cypher statement that writes, in one transaction. A step that has started
 - Connections: `neo4j`
 - Add: `blokctl node add neo4j/write@1`
 - Version: 0.1.0 (connector neo4j)
+
+## open-meteo/get-air-quality@1
+
+Answers the air's pollution and pollen, now and up to 7 days ahead.
+
+- Input: `current` array, `days` integer, `hourly` array, `lat` number (required), `lng` number (required), `timezone` string
+- Output: `current` any (required), `hourly` array (required), `timezone` string (required), `units` any (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `open-meteo`
+- Add: `blokctl node add open-meteo/get-air-quality@1`
+- Version: 0.1.0 (connector open-meteo)
+
+## open-meteo/get-forecast@1
+
+Answers the weather now and up to 16 days ahead, a row for each hour or day.
+
+- Input: `current` array, `daily` array, `days` integer, `fahrenheit` boolean, `hourly` array, `lat` number (required), `lng` number (required), `pastDays` integer, `timezone` string
+- Output: `current` any (required), `daily` array (required), `hourly` array (required), `timezone` string (required), `units` any (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `open-meteo`
+- Add: `blokctl node add open-meteo/get-forecast@1`
+- Version: 0.1.0 (connector open-meteo)
+
+## open-meteo/get-history@1
+
+Answers the weather of past days, back to 1940.
+
+- Input: `daily` array, `from` string (required), `hourly` array, `lat` number (required), `lng` number (required), `timezone` string, `to` string (required)
+- Output: `daily` array (required), `hourly` array (required), `timezone` string (required), `units` any (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `open-meteo`
+- Add: `blokctl node add open-meteo/get-history@1`
+- Version: 0.1.0 (connector open-meteo)
+
+## open-meteo/search-place@1
+
+Finds a town or a postal code, with its coordinates.
+
+- Input: `country` string, `language` string, `limit` integer, `name` string (required)
+- Output: `places` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `open-meteo`
+- Add: `blokctl node add open-meteo/search-place@1`
+- Version: 0.1.0 (connector open-meteo)
 
 ## openweather/current@1
 
@@ -7166,6 +7454,54 @@ Reads an image: where its files are once completed.
 - Add: `blokctl node add bannerbear/get-image@1`
 - Version: 0.1.1 (connector bannerbear)
 
+## convertapi/convert-file@1
+
+Converts a file and waits for the result, up to 5 minutes. Asked again it converts, and bills, again.
+
+- Input: `contentBase64` string, `filename` string, `from` string (required), `inline` boolean, `options` object, `to` string (required), `url` string
+- Output: `cost` integer (required), `files` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `convertapi.convert`
+- Connections: `convertapi`
+- Add: `blokctl node add convertapi/convert-file@1`
+- Version: 0.1.0 (connector convertapi)
+
+## convertapi/get-account@1
+
+Reads how many conversions the plan has and how many are used.
+
+- Input: none
+- Output: `active` boolean (required), `total` integer (required), `used` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `convertapi`
+- Add: `blokctl node add convertapi/get-account@1`
+- Version: 0.1.0 (connector convertapi)
+
+## convertapi/get-conversion@1
+
+Reads a conversion start-conversion began, for 3 hours after it ends.
+
+- Input: `jobId` string (required)
+- Output: `error` ["string","null"] (required), `files` array (required), `state` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `convertapi`
+- Add: `blokctl node add convertapi/get-conversion@1`
+- Version: 0.1.0 (connector convertapi)
+
+## convertapi/start-conversion@1
+
+Starts a long conversion and does not wait; get-conversion answers its files. The job's id comes from the step's own key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started with that id.
+
+- Input: `contentBase64` string, `filename` string, `from` string (required), `options` object, `to` string (required), `url` string, `webhookUrl` string
+- Output: `jobId` string (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `convertapi.convert`
+- Connections: `convertapi`
+- Add: `blokctl node add convertapi/start-conversion@1`
+- Version: 0.1.0 (connector convertapi)
+
 ## gotenberg/html-to-pdf@1
 
 Renders an HTML page to PDF with a self-hosted Gotenberg (Chromium): POST /forms/chromium/convert/html with html as index.html, optional headerHtml/footerHtml and assets (images, CSS, fonts the page links to by file name). Paper as a preset (A4, Letter, ...) or paperWidth/paperHeight, margins (a number is inches, or a string with in, mm, cm, pt or px), landscape, printBackground, scale, pageRanges, waitDelay. The url and an optional basic-auth username/password come from the gotenberg connection. Answers the PDF as contentBase64 with its size in bytes and pageCount. The conversion changes nothing outside its answer, so a timeout is retried.
@@ -7177,6 +7513,78 @@ Renders an HTML page to PDF with a self-hosted Gotenberg (Chromium): POST /forms
 - Connections: `gotenberg`
 - Add: `blokctl node add gotenberg/html-to-pdf@1`
 - Version: 0.1.2 (connector gotenberg)
+
+## llamaparse/get-extract@1
+
+Reads an extract job: how it goes, and once it ends the fields it found.
+
+- Input: `jobId` string (required)
+- Output: `data` any (required), `error` ["string","null"] (required), `state` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `llamaparse`
+- Add: `blokctl node add llamaparse/get-extract@1`
+- Version: 0.1.0 (connector llamaparse)
+
+## llamaparse/get-parse@1
+
+Reads a parse job: how it goes, and once it ends the document's pages.
+
+- Input: `jobId` string (required), `text` boolean
+- Output: `error` ["string","null"] (required), `markdown` ["string","null"] (required), `pages` array (required), `state` string (required), `text` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `llamaparse`
+- Add: `blokctl node add llamaparse/get-parse@1`
+- Version: 0.1.0 (connector llamaparse)
+
+## llamaparse/start-extract@1
+
+Starts pulling the fields of a JSON schema out of a document; get-extract answers them. LlamaParse takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.
+
+- Input: `from` string (required), `pages` string, `prompt` string, `schema` object (required), `tier` string, `webhookUrl` string
+- Output: `jobId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `llamaparse.run`
+- Connections: `llamaparse`
+- Add: `blokctl node add llamaparse/start-extract@1`
+- Version: 0.1.0 (connector llamaparse)
+
+## llamaparse/start-parse@1
+
+Starts turning a document into Markdown and text; get-parse answers it. LlamaParse takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.
+
+- Input: `fileId` string, `languages` array, `pages` string, `prompt` string, `tier` string, `url` string, `version` string, `webhookUrl` string
+- Output: `jobId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `llamaparse.run`
+- Connections: `llamaparse`
+- Add: `blokctl node add llamaparse/start-parse@1`
+- Version: 0.1.0 (connector llamaparse)
+
+## llamaparse/upload-file@1
+
+Uploads a file for start-parse or start-extract. LlamaParse takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `contentBase64` string (required), `filename` string (required), `purpose` string
+- Output: `fileId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `llamaparse.upload`
+- Connections: `llamaparse`
+- Add: `blokctl node add llamaparse/upload-file@1`
+- Version: 0.1.0 (connector llamaparse)
+
+## llamaparse/verify-webhook@1
+
+Checks a webhook's signature over the raw body and answers which job it is about.
+
+- Input: `body` string (required), `signature` string (required)
+- Output: `eventId` string (required), `jobId` ["string","null"] (required), `type` string (required)
+- Errors: `invalid_signature`, `invalid_input`
+- Effects: none
+- Connections: `llamaparse`
+- Add: `blokctl node add llamaparse/verify-webhook@1`
+- Version: 0.1.0 (connector llamaparse)
 
 ## mindee/extract-document@1
 
@@ -7478,6 +7886,54 @@ Checks the intuit-signature of a webhook and answers what changed. Reads both of
 - Add: `blokctl node add quickbooks/verify-webhook@1`
 - Version: 0.2.0 (connector quickbooks)
 
+## twelve-data/convert-currency@1
+
+Answers the rate between two currencies, and an amount converted. For billing, keep the rate you used.
+
+- Input: `amount` number, `from` string (required), `to` string (required)
+- Output: `amount` number (required), `at` string (required), `rate` number (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `twelve-data`
+- Add: `blokctl node add twelve-data/convert-currency@1`
+- Version: 0.1.0 (connector twelve-data)
+
+## twelve-data/get-prices@1
+
+Answers past prices, newest first, up to 5,000.
+
+- Input: `count` integer, `exchange` string, `from` string, `interval` string (required), `symbol` string (required), `timezone` string, `to` string
+- Output: `currency` ["string","null"] (required), `prices` array (required), `symbol` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `twelve-data`
+- Add: `blokctl node add twelve-data/get-prices@1`
+- Version: 0.1.0 (connector twelve-data)
+
+## twelve-data/get-quote@1
+
+Answers the last price of a symbol and how the day went.
+
+- Input: `exchange` string, `symbol` string (required)
+- Output: `at` string (required), `changePercent` ["number","null"] (required), `currency` ["string","null"] (required), `exchange` ["string","null"] (required), `high` ["number","null"] (required), `low` ["number","null"] (required), `marketOpen` boolean (required), `name` string (required), `open` ["number","null"] (required), `previousClose` ["number","null"] (required), `price` number (required), `symbol` string (required), `volume` ["number","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `twelve-data`
+- Add: `blokctl node add twelve-data/get-quote@1`
+- Version: 0.1.0 (connector twelve-data)
+
+## twelve-data/search-symbol@1
+
+Finds the symbol of a company, fund or currency.
+
+- Input: `limit` integer, `text` string (required)
+- Output: `symbols` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `twelve-data`
+- Add: `blokctl node add twelve-data/search-symbol@1`
+- Version: 0.1.0 (connector twelve-data)
+
 ## wise/create-quote@1
 
 Locks a rate for 30 minutes and says the fee.
@@ -7753,6 +8209,78 @@ Turns an address into coordinates, or coordinates into an address, with the Mapb
 - Connections: `mapbox`
 - Add: `blokctl node add mapbox/geocode@1`
 - Version: 0.1.2 (connector mapbox)
+
+## openrouteservice/find-address@1
+
+Finds what is at a point.
+
+- Input: `lat` number (required), `limit` integer, `lng` number (required)
+- Output: `places` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `openrouteservice`
+- Add: `blokctl node add openrouteservice/find-address@1`
+- Version: 0.1.0 (connector openrouteservice)
+
+## openrouteservice/get-matrix@1
+
+Answers the time and distance from each origin to each destination.
+
+- Input: `destinations` array (required), `origins` array (required), `profile` string (required)
+- Output: `meters` array (required), `seconds` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `openrouteservice`
+- Add: `blokctl node add openrouteservice/get-matrix@1`
+- Version: 0.1.0 (connector openrouteservice)
+
+## openrouteservice/get-reachable-area@1
+
+Draws the area reached from a point in some minutes or meters.
+
+- Input: `arriving` boolean, `from` object (required), `meters` array, `minutes` array, `profile` string (required)
+- Output: `areas` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `openrouteservice`
+- Add: `blokctl node add openrouteservice/get-reachable-area@1`
+- Version: 0.1.0 (connector openrouteservice)
+
+## openrouteservice/get-route@1
+
+Finds the way through two or more points: its length, time and steps.
+
+- Input: `avoid` array, `language` string, `points` array (required), `preference` string, `profile` string (required), `steps` boolean
+- Output: `meters` number (required), `polyline` string (required), `seconds` number (required), `steps` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `openrouteservice`
+- Add: `blokctl node add openrouteservice/get-route@1`
+- Version: 0.1.0 (connector openrouteservice)
+
+## openrouteservice/plan-visits@1
+
+Shares visits among vehicles and puts them in the best order.
+
+- Input: `profile` string, `vehicles` array (required), `visits` array (required)
+- Output: `left` array (required), `routes` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `openrouteservice`
+- Add: `blokctl node add openrouteservice/plan-visits@1`
+- Version: 0.1.0 (connector openrouteservice)
+
+## openrouteservice/search-address@1
+
+Finds an address or a place, with its coordinates.
+
+- Input: `country` string, `limit` integer, `near` object, `text` string (required)
+- Output: `places` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `openrouteservice`
+- Add: `blokctl node add openrouteservice/search-address@1`
+- Version: 0.1.0 (connector openrouteservice)
 
 ## auth0/get-user@1
 
@@ -8197,6 +8725,114 @@ Adds a contact, or updates the one with that address.
 - Connections: `activecampaign`
 - Add: `blokctl node add activecampaign/upsert-contact@1`
 - Version: 0.1.1 (connector activecampaign)
+
+## apollo/add-to-sequence@1
+
+Puts contacts in a sequence, which writes to them from a mailbox. One already in it is skipped, not written to twice.
+
+- Input: `contactIds` array (required), `evenIfInOthers` boolean, `mailboxId` string (required), `sequenceId` string (required)
+- Output: `added` array (required), `skipped` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `apollo.sequence`
+- Connections: `apollo`
+- Add: `blokctl node add apollo/add-to-sequence@1`
+- Version: 0.1.0 (connector apollo)
+
+## apollo/enrich-company@1
+
+Gets a company's data by its domain. Spends a credit when it finds it.
+
+- Input: `domain` string (required)
+- Output: `company` ["object","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `apollo.credits`
+- Connections: `apollo`
+- Add: `blokctl node add apollo/enrich-company@1`
+- Version: 0.1.0 (connector apollo)
+
+## apollo/enrich-person@1
+
+Gets a person's e-mail, role and company. Spends credits when it finds something.
+
+- Input: `company` string, `domain` string, `email` string, `id` string, `linkedinUrl` string, `name` string, `personalEmails` boolean
+- Output: `confidence` ["string","null"] (required), `person` ["object","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `apollo.credits`
+- Connections: `apollo`
+- Add: `blokctl node add apollo/enrich-person@1`
+- Version: 0.1.0 (connector apollo)
+
+## apollo/list-sequences@1
+
+Lists the team's e-mail sequences.
+
+- Input: `limit` integer, `name` string, `page` integer
+- Output: `sequences` array (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `apollo`
+- Add: `blokctl node add apollo/list-sequences@1`
+- Version: 0.1.0 (connector apollo)
+
+## apollo/save-contact@1
+
+Creates a contact, or updates the one Apollo finds by e-mail, or by name and company. A field given overwrites the old one.
+
+- Input: `company` string, `customFields` object, `email` string, `firstName` string, `lastName` string, `lists` array, `phone` string, `stageId` string, `title` string, `website` string
+- Output: `contactId` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `apollo.write`
+- Connections: `apollo`
+- Add: `blokctl node add apollo/save-contact@1`
+- Version: 0.1.0 (connector apollo)
+
+## apollo/search-companies@1
+
+Finds companies by place, size, name and subject. Spends a credit a page.
+
+- Input: `domains` array, `employees` array, `keywords` array, `limit` integer, `locations` array, `name` string, `page` integer
+- Output: `companies` array (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `apollo.credits`
+- Connections: `apollo`
+- Add: `blokctl node add apollo/search-companies@1`
+- Version: 0.1.0 (connector apollo)
+
+## apollo/search-contacts@1
+
+Finds contacts your team already has.
+
+- Input: `keywords` string, `limit` integer, `page` integer, `stageIds` array
+- Output: `contacts` array (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `apollo`
+- Add: `blokctl node add apollo/search-contacts@1`
+- Version: 0.1.0 (connector apollo)
+
+## apollo/search-people@1
+
+Finds people by role, place and company, without their e-mails: enrich-person gets those.
+
+- Input: `domains` array, `employees` array, `keywords` string, `limit` integer, `livesIn` array, `locations` array, `page` integer, `seniorities` array, `titles` array
+- Output: `people` array (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `apollo`
+- Add: `blokctl node add apollo/search-people@1`
+- Version: 0.1.0 (connector apollo)
+
+## apollo/update-contact@1
+
+Changes the fields given of a contact. lists replaces the ones it is in.
+
+- Input: `company` string, `contactId` string (required), `customFields` object, `email` string, `firstName` string, `lastName` string, `lists` array, `phone` string, `stageId` string, `title` string, `website` string
+- Output: `contactId` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `apollo.write`
+- Connections: `apollo`
+- Add: `blokctl node add apollo/update-contact@1`
+- Version: 0.1.0 (connector apollo)
 
 ## bitly/count-clicks@1
 
@@ -8689,6 +9325,126 @@ Checks whether an address takes mail. A check still running answers done false: 
 - Connections: `hunter`
 - Add: `blokctl node add hunter/verify-email@1`
 - Version: 0.1.2 (connector hunter)
+
+## instantly/add-leads@1
+
+Puts up to 1,000 leads in a campaign or a list. One already there is not added again.
+
+- Input: `campaignId` string, `leads` array (required), `listId` string, `skipIfInWorkspace` boolean
+- Output: `added` array (required), `blocked` integer (required), `duplicated` integer (required), `invalid` integer (required), `skipped` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `instantly.write`
+- Connections: `instantly`
+- Add: `blokctl node add instantly/add-leads@1`
+- Version: 0.1.0 (connector instantly)
+
+## instantly/delete-lead@1
+
+Deletes a lead: no more e-mails go to it from its campaign.
+
+- Input: `leadId` string (required)
+- Output: `deleted` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `instantly.write`
+- Connections: `instantly`
+- Add: `blokctl node add instantly/delete-lead@1`
+- Version: 0.1.0 (connector instantly)
+
+## instantly/get-campaign-numbers@1
+
+Answers what the campaigns did: leads, e-mails, opens, replies, bounces.
+
+- Input: `campaignId` string, `from` string, `to` string
+- Output: `campaigns` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `instantly`
+- Add: `blokctl node add instantly/get-campaign-numbers@1`
+- Version: 0.1.0 (connector instantly)
+
+## instantly/list-campaigns@1
+
+Lists the campaigns.
+
+- Input: `after` string, `limit` integer, `search` string
+- Output: `campaigns` array (required), `next` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `instantly`
+- Add: `blokctl node add instantly/list-campaigns@1`
+- Version: 0.1.0 (connector instantly)
+
+## instantly/list-emails@1
+
+Lists the e-mails sent and received, newest first.
+
+- Input: `after` string, `campaignId` string, `leadEmail` string, `limit` integer, `type` string, `unread` boolean
+- Output: `emails` array (required), `next` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `instantly`
+- Add: `blokctl node add instantly/list-emails@1`
+- Version: 0.1.0 (connector instantly)
+
+## instantly/list-leads@1
+
+Lists leads, of a campaign or a list, or those a word finds.
+
+- Input: `after` string, `campaignId` string, `limit` integer, `listId` string, `search` string
+- Output: `leads` array (required), `next` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `instantly`
+- Add: `blokctl node add instantly/list-leads@1`
+- Version: 0.1.0 (connector instantly)
+
+## instantly/reply-email@1
+
+Answers an e-mail in its thread. Instantly takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.
+
+- Input: `cc` array, `emailId` string (required), `html` string, `mailbox` string (required), `subject` string (required), `text` string
+- Output: `id` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `email.send`
+- Connections: `instantly`
+- Add: `blokctl node add instantly/reply-email@1`
+- Version: 0.1.0 (connector instantly)
+
+## instantly/set-campaign@1
+
+Starts or pauses a campaign. A started one writes to its leads.
+
+- Input: `campaignId` string (required), `running` boolean (required)
+- Output: `state` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `instantly.campaign`
+- Connections: `instantly`
+- Add: `blokctl node add instantly/set-campaign@1`
+- Version: 0.1.0 (connector instantly)
+
+## instantly/update-lead@1
+
+Changes the fields given of a lead.
+
+- Input: `company` string, `firstName` string, `interest` integer, `lastName` string, `leadId` string (required), `personalization` string, `phone` string, `title` string, `variables` object, `website` string
+- Output: `lead` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `instantly.write`
+- Connections: `instantly`
+- Add: `blokctl node add instantly/update-lead@1`
+- Version: 0.1.0 (connector instantly)
+
+## instantly/verify-email@1
+
+Checks that an address receives mail. Spends a credit; one still pending is read by asking again with check.
+
+- Input: `check` boolean, `email` string (required)
+- Output: `catchAll` ["boolean","null"] (required), `state` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `instantly.credits`
+- Connections: `instantly`
+- Add: `blokctl node add instantly/verify-email@1`
+- Version: 0.1.0 (connector instantly)
 
 ## iterable/send-email@1
 
@@ -13789,6 +14545,90 @@ Searches past scans.
 - Connections: `urlscan`
 - Add: `blokctl node add urlscan/search-scans@1`
 - Version: 0.1.1 (connector urlscan)
+
+## virustotal/get-analysis@1
+
+Reads a scan: how it goes, and the verdicts so far.
+
+- Input: `analysisId` string (required)
+- Output: `flagged` array (required), `state` string (required), `stats` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `virustotal`
+- Add: `blokctl node add virustotal/get-analysis@1`
+- Version: 0.1.0 (connector virustotal)
+
+## virustotal/get-domain-report@1
+
+Reads what is known of a domain.
+
+- Input: `domain` string (required)
+- Output: `analyzedAt` ["string","null"] (required), `createdAt` ["string","null"] (required), `flagged` array (required), `registrar` ["string","null"] (required), `reputation` integer (required), `stats` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `virustotal`
+- Add: `blokctl node add virustotal/get-domain-report@1`
+- Version: 0.1.0 (connector virustotal)
+
+## virustotal/get-file-report@1
+
+Reads what is known of a file by its hash, without sending it; not_found when VirusTotal never saw it.
+
+- Input: `hash` string (required)
+- Output: `analyzedAt` ["string","null"] (required), `flagged` array (required), `name` ["string","null"] (required), `reputation` integer (required), `size` integer (required), `stats` object (required), `type` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `virustotal`
+- Add: `blokctl node add virustotal/get-file-report@1`
+- Version: 0.1.0 (connector virustotal)
+
+## virustotal/get-ip-report@1
+
+Reads what is known of an IP address.
+
+- Input: `ip` string (required)
+- Output: `analyzedAt` ["string","null"] (required), `country` ["string","null"] (required), `flagged` array (required), `network` ["string","null"] (required), `reputation` integer (required), `stats` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `virustotal`
+- Add: `blokctl node add virustotal/get-ip-report@1`
+- Version: 0.1.0 (connector virustotal)
+
+## virustotal/get-url-report@1
+
+Reads what is known of an address; not_found when nobody asked for it yet.
+
+- Input: `url` string (required)
+- Output: `analyzedAt` ["string","null"] (required), `finalUrl` ["string","null"] (required), `flagged` array (required), `reputation` integer (required), `stats` object (required), `title` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `virustotal`
+- Add: `blokctl node add virustotal/get-url-report@1`
+- Version: 0.1.0 (connector virustotal)
+
+## virustotal/scan-file@1
+
+Uploads a file of up to 32 MB to be scanned; get-analysis answers the verdicts. The file becomes public.
+
+- Input: `contentBase64` string (required), `filename` string (required), `password` string
+- Output: `analysisId` string (required), `sha256` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `virustotal.scan`
+- Connections: `virustotal`
+- Add: `blokctl node add virustotal/scan-file@1`
+- Version: 0.1.0 (connector virustotal)
+
+## virustotal/scan-url@1
+
+Has an address scanned; get-analysis answers the engines' verdicts. The address becomes public.
+
+- Input: `url` string (required)
+- Output: `analysisId` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `virustotal.scan`
+- Connections: `virustotal`
+- Add: `blokctl node add virustotal/scan-url@1`
+- Version: 0.1.0 (connector virustotal)
 
 ## correios/quote@1
 

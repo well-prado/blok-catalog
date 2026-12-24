@@ -1,0 +1,142 @@
+{
+  "id": "virustotal/get-file-report@1",
+  "description": "Reads what is known of a file by its hash, without sending it; not_found when VirusTotal never saw it.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "hash": {
+        "type": "string",
+        "pattern": "^([A-Fa-f0-9]{32}|[A-Fa-f0-9]{40}|[A-Fa-f0-9]{64})$",
+        "description": "SHA-256, SHA-1 or MD5, in hex."
+      }
+    },
+    "required": [
+      "hash"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "stats": {
+        "type": "object",
+        "properties": {
+          "malicious": {
+            "type": "integer",
+            "description": "Engines that call it malicious."
+          },
+          "suspicious": {
+            "type": "integer"
+          },
+          "harmless": {
+            "type": "integer"
+          },
+          "undetected": {
+            "type": "integer",
+            "description": "No opinion."
+          }
+        },
+        "required": [
+          "malicious",
+          "suspicious",
+          "harmless",
+          "undetected"
+        ],
+        "additionalProperties": false
+      },
+      "flagged": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "engine": {
+              "type": "string"
+            },
+            "category": {
+              "type": "string",
+              "enum": [
+                "malicious",
+                "suspicious"
+              ]
+            },
+            "result": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The engine's name for it."
+            }
+          },
+          "required": [
+            "engine",
+            "category",
+            "result"
+          ],
+          "additionalProperties": false
+        },
+        "description": "The engines that flag it."
+      },
+      "reputation": {
+        "type": "integer",
+        "description": "The community's votes: below 0 is bad."
+      },
+      "analyzedAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "name": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "type": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "size": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "stats",
+      "flagged",
+      "reputation",
+      "analyzedAt",
+      "name",
+      "type",
+      "size"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "virustotal": {
+      "provider": "virustotal"
+    }
+  },
+  "uses": {
+    "modules": [
+      "virustotal/lib@1"
+    ]
+  }
+}

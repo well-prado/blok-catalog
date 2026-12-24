@@ -1,0 +1,99 @@
+{
+  "id": "crunchbase/get@1",
+  "description": "Reads one company, person or round, with the relations asked for.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "kind": {
+        "type": "string",
+        "enum": [
+          "organizations",
+          "people",
+          "funding_rounds",
+          "acquisitions",
+          "investments",
+          "events",
+          "ipos",
+          "funds",
+          "jobs",
+          "locations",
+          "categories"
+        ]
+      },
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Its uuid, or the last part of its page's address: loja"
+      },
+      "fields": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1,
+        "description": "[\"identifier\", \"founded_on\"]."
+      },
+      "cards": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "Relations: [\"founders\", \"headquarters_address\"]. Up to 100 of each."
+      }
+    },
+    "required": [
+      "kind",
+      "id",
+      "fields"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "uuid": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "fields": {},
+      "cards": {
+        "description": "By name."
+      }
+    },
+    "required": [
+      "uuid",
+      "fields",
+      "cards"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "crunchbase": {
+      "provider": "crunchbase"
+    }
+  },
+  "uses": {
+    "modules": [
+      "crunchbase/lib@1"
+    ]
+  }
+}

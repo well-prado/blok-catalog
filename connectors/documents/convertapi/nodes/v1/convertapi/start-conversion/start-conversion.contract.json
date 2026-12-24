@@ -1,0 +1,95 @@
+{
+  "id": "convertapi/start-conversion@1",
+  "description": "Starts a long conversion and does not wait; get-conversion answers its files. The job's id comes from the step's own key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started with that id.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "from": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+$",
+        "description": "The file's format: docx, html, jpg, web (a page's address)..."
+      },
+      "to": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+$",
+        "description": "pdf, docx, jpg, txt, merge, compress..."
+      },
+      "url": {
+        "type": "string",
+        "description": "The file's public address. Or filename and contentBase64."
+      },
+      "filename": {
+        "type": "string",
+        "description": "With its extension: contrato.docx"
+      },
+      "contentBase64": {
+        "type": "string"
+      },
+      "options": {
+        "type": "object",
+        "description": "The converter's parameters, by name: { \"PageRange\": \"1-3\", \"OcrMode\": \"force\" }."
+      },
+      "webhookUrl": {
+        "type": "string",
+        "description": "ConvertAPI posts {\"JobId\"} here when it ends. It signs nothing: put a secret in the address, and read the job."
+      }
+    },
+    "required": [
+      "from",
+      "to"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "started",
+          "maybe_started"
+        ]
+      },
+      "jobId": {
+        "type": "string",
+        "description": "Known even for maybe_started: get-conversion says not_found when it never started, and unauthorized when the token is wrong."
+      }
+    },
+    "required": [
+      "status",
+      "jobId"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "convertapi.convert"
+  ],
+  "connections": {
+    "convertapi": {
+      "provider": "convertapi"
+    }
+  },
+  "uses": {
+    "modules": [
+      "convertapi/lib@1"
+    ]
+  }
+}

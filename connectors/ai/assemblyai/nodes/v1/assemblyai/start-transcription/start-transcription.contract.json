@@ -1,0 +1,104 @@
+{
+  "id": "assemblyai/start-transcription@1",
+  "description": "Starts the transcription of a file; get-transcript answers its text. AssemblyAI takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "audioUrl": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A public address, or upload-file's answer."
+      },
+      "language": {
+        "type": "string",
+        "description": "pt, en, es... Default: found by itself."
+      },
+      "speakers": {
+        "type": "boolean",
+        "description": "Tell the speakers apart."
+      },
+      "speakersExpected": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "How many speak, when you know."
+      },
+      "models": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "assemblyai-stt-3-7... Default: the account's."
+      },
+      "keyterms": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "Names and terms to get right."
+      },
+      "webhookUrl": {
+        "type": "string",
+        "description": "AssemblyAI posts here when it ends."
+      },
+      "more": {
+        "type": "object",
+        "description": "Any other field of AssemblyAI's request: { \"redact_pii\": true, \"redact_pii_policies\": [\"person_name\"] }."
+      }
+    },
+    "required": [
+      "audioUrl"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "started",
+          "maybe_started"
+        ]
+      },
+      "transcriptId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "assemblyai.transcribe"
+  ],
+  "connections": {
+    "assemblyai": {
+      "provider": "assemblyai"
+    }
+  },
+  "uses": {
+    "modules": [
+      "assemblyai/lib@1"
+    ]
+  }
+}

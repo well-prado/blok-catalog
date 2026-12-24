@@ -1,0 +1,81 @@
+{
+  "id": "llamaparse/upload-file@1",
+  "description": "Uploads a file for start-parse or start-extract. LlamaParse takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "filename": {
+        "type": "string",
+        "minLength": 1,
+        "description": "With its extension: invoice.pdf"
+      },
+      "contentBase64": {
+        "type": "string",
+        "minLength": 1
+      },
+      "purpose": {
+        "type": "string",
+        "enum": [
+          "parse",
+          "extract"
+        ],
+        "description": "Default parse."
+      }
+    },
+    "required": [
+      "filename",
+      "contentBase64"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "maybe_created"
+        ]
+      },
+      "fileId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "llamaparse.upload"
+  ],
+  "connections": {
+    "llamaparse": {
+      "provider": "llamaparse"
+    }
+  },
+  "uses": {
+    "modules": [
+      "llamaparse/lib@1"
+    ]
+  }
+}
