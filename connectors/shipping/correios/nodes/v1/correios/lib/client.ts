@@ -14,7 +14,12 @@ const HOUR = 3_600_000;
 const tokens = new Map<string, Token>(); // shared by concurrent requests: each entry is replaced whole, never mutated
 const making = new Map<string, Promise<Token>>(); // one token request at a time per key; the others wait for it
 
-export const fail = (code: string, message: string) => Object.assign(new Error(message), { code });
+// "(retry after N s)" in a rate_limited message also goes to BLOK as retryAfterMs: the run tries again only after it.
+const waitOf = (code: string, message: string) => {
+  const s = code === "rate_limited" ? Number(/retry after (\d+(?:\.\d+)?) s\b/.exec(message)?.[1]) : 0;
+  return s > 0 ? { retryAfterMs: Math.ceil(s * 1000) } : {};
+};
+export const fail = (code: string, message: string) => Object.assign(new Error(message), { code, ...waitOf(code, message) });
 
 // Correios says {msgs: [..]} (or {mensagem}, or {causa}).
 export function said(body: any, status: number): string {

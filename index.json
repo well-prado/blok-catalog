@@ -562,7 +562,7 @@
         }
       ],
       "path": "connectors/ai/anthropic",
-      "version": "0.3.0"
+      "version": "0.3.1"
     },
     {
       "category": "ai",
@@ -981,7 +981,7 @@
         }
       ],
       "path": "connectors/ai/azure-openai",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "ai",
@@ -1475,7 +1475,7 @@
         }
       ],
       "path": "connectors/ai/cohere",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "ai",
@@ -1922,7 +1922,7 @@
         }
       ],
       "path": "connectors/ai/deepseek",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "ai",
@@ -2363,7 +2363,7 @@
         }
       ],
       "path": "connectors/ai/gemini",
-      "version": "0.2.0"
+      "version": "0.2.1"
     },
     {
       "category": "ai",
@@ -2670,7 +2670,7 @@
         }
       ],
       "path": "connectors/ai/groq",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "ai",
@@ -3251,7 +3251,7 @@
         }
       ],
       "path": "connectors/ai/jina",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "ai",
@@ -3848,7 +3848,7 @@
         }
       ],
       "path": "connectors/ai/mistral",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "ai",
@@ -4209,7 +4209,7 @@
         }
       ],
       "path": "connectors/ai/ollama",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "ai",
@@ -5021,7 +5021,7 @@
         }
       ],
       "path": "connectors/ai/openai",
-      "version": "0.3.1"
+      "version": "0.3.2"
     },
     {
       "category": "ai",
@@ -5346,7 +5346,7 @@
         }
       ],
       "path": "connectors/ai/openrouter",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "ai",
@@ -5528,7 +5528,7 @@
         }
       ],
       "path": "connectors/ai/perplexity",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "ai",
@@ -6035,7 +6035,7 @@
         }
       ],
       "path": "connectors/ai/voyage",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "ai",
@@ -8760,7 +8760,7 @@
         }
       ],
       "path": "connectors/cms/wordpress",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "category": "commerce",
@@ -9200,7 +9200,7 @@
         }
       ],
       "path": "connectors/commerce/shopify",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "category": "commerce",
@@ -9640,7 +9640,7 @@
         }
       ],
       "path": "connectors/commerce/woocommerce",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "category": "communication",
@@ -9980,7 +9980,7 @@
         }
       ],
       "path": "connectors/communication/discord",
-      "version": "0.2.1"
+      "version": "0.2.2"
     },
     {
       "category": "communication",
@@ -12127,7 +12127,7 @@
         }
       ],
       "path": "connectors/communication/mattermost",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "category": "communication",
@@ -12411,7 +12411,7 @@
         }
       ],
       "path": "connectors/communication/onesignal",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "communication",
@@ -13907,7 +13907,7 @@
         }
       ],
       "path": "connectors/communication/slack",
-      "version": "0.2.1"
+      "version": "0.2.2"
     },
     {
       "category": "communication",
@@ -14798,7 +14798,7 @@
         }
       ],
       "path": "connectors/communication/telegram",
-      "version": "0.3.1"
+      "version": "0.3.2"
     },
     {
       "category": "communication",
@@ -16097,7 +16097,7 @@
         }
       ],
       "path": "connectors/communication/zoom",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "category": "communication",
@@ -16519,7 +16519,7 @@
         }
       ],
       "path": "connectors/crm/brevo",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "crm",
@@ -16802,7 +16802,7 @@
         }
       ],
       "path": "connectors/crm/highlevel",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "category": "crm",
@@ -17280,7 +17280,7 @@
         }
       ],
       "path": "connectors/crm/odoo",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "category": "crm",
@@ -17527,7 +17527,7 @@
         }
       ],
       "path": "connectors/crm/pipedrive",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "category": "crm",
@@ -17810,7 +17810,7 @@
         }
       ],
       "path": "connectors/crm/rdstation",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "category": "crm",
@@ -17997,7 +17997,7 @@
         }
       ],
       "path": "connectors/crm/salesforce",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "crm",
@@ -18192,7 +18192,7 @@
         }
       ],
       "path": "connectors/crm/zoho-crm",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "data",
@@ -18390,7 +18390,7 @@
         }
       ],
       "path": "connectors/data/bigquery",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "data",
@@ -18900,7 +18900,7 @@
         }
       ],
       "path": "connectors/data/brasilapi",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "data",
@@ -19500,7 +19500,7 @@
         }
       ],
       "path": "connectors/data/firebase",
-      "version": "0.2.1"
+      "version": "0.2.2"
     },
     {
       "category": "data",
@@ -20481,7 +20481,7 @@
         }
       ],
       "path": "connectors/data/openweather",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "data",
@@ -20704,7 +20704,7 @@
         }
       ],
       "path": "connectors/data/pinecone",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "data",
@@ -20933,7 +20933,7 @@
         }
       ],
       "path": "connectors/data/qdrant",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "data",
@@ -21482,7 +21482,7 @@
         }
       ],
       "path": "connectors/data/supabase",
-      "version": "0.2.1"
+      "version": "0.2.2"
     },
     {
       "category": "data",
@@ -22053,7 +22053,7 @@
         }
       ],
       "path": "connectors/data/viacep",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "data",
@@ -22637,7 +22637,7 @@
         }
       ],
       "path": "connectors/dev/github",
-      "version": "0.2.1"
+      "version": "0.2.2"
     },
     {
       "category": "dev",
@@ -22942,7 +22942,7 @@
         }
       ],
       "path": "connectors/dev/gitlab",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "category": "dev",
@@ -23068,7 +23068,7 @@
         }
       ],
       "path": "connectors/dev/jira",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "category": "dev",
@@ -23206,7 +23206,7 @@
         }
       ],
       "path": "connectors/dev/linear",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "category": "dev",
@@ -23466,7 +23466,7 @@
         }
       ],
       "path": "connectors/dev/plane",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "documents",
@@ -24199,7 +24199,7 @@
         }
       ],
       "path": "connectors/documents/gotenberg",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "documents",
@@ -25073,7 +25073,7 @@
         }
       ],
       "path": "connectors/esign/clicksign",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "esign",
@@ -25306,7 +25306,7 @@
         }
       ],
       "path": "connectors/esign/docusign",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "esign",
@@ -25604,7 +25604,7 @@
         }
       ],
       "path": "connectors/esign/zapsign",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "category": "finance",
@@ -25975,7 +25975,7 @@
         }
       ],
       "path": "connectors/finance/openexchangerates",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "finance",
@@ -26227,7 +26227,7 @@
         }
       ],
       "path": "connectors/finance/quickbooks",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "finance",
@@ -26542,7 +26542,7 @@
         }
       ],
       "path": "connectors/finance/xero",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "fiscal",
@@ -28519,7 +28519,7 @@
         }
       ],
       "path": "connectors/geo/google-maps",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "geo",
@@ -28637,7 +28637,7 @@
         }
       ],
       "path": "connectors/geo/ipinfo",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "geo",
@@ -28779,7 +28779,7 @@
         }
       ],
       "path": "connectors/geo/mapbox",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "identity",
@@ -29498,7 +29498,7 @@
         }
       ],
       "path": "connectors/identity/github-oauth",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "identity",
@@ -29814,7 +29814,7 @@
         }
       ],
       "path": "connectors/identity/oidc",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "iot",
@@ -30177,7 +30177,7 @@
         }
       ],
       "path": "connectors/language/deepl",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "language",
@@ -32183,7 +32183,7 @@
         }
       ],
       "path": "connectors/marketing/google-analytics",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "marketing",
@@ -32472,7 +32472,7 @@
         }
       ],
       "path": "connectors/marketing/hunter",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "marketing",
@@ -33225,7 +33225,7 @@
         }
       ],
       "path": "connectors/marketing/mailchimp",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "marketing",
@@ -34823,7 +34823,7 @@
         }
       ],
       "path": "connectors/media/azure-vision",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "media",
@@ -34968,7 +34968,7 @@
         }
       ],
       "path": "connectors/media/cloudinary",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "media",
@@ -35841,7 +35841,7 @@
         }
       ],
       "path": "connectors/observability/posthog",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "observability",
@@ -35981,7 +35981,7 @@
         }
       ],
       "path": "connectors/observability/sentry",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "observability",
@@ -41533,7 +41533,7 @@
         }
       ],
       "path": "connectors/productivity/airtable",
-      "version": "0.2.1"
+      "version": "0.2.2"
     },
     {
       "category": "productivity",
@@ -41867,7 +41867,7 @@
         }
       ],
       "path": "connectors/productivity/asana",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "category": "productivity",
@@ -42502,7 +42502,7 @@
         }
       ],
       "path": "connectors/productivity/baserow",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "category": "productivity",
@@ -42779,7 +42779,7 @@
         }
       ],
       "path": "connectors/productivity/calcom",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "productivity",
@@ -43157,7 +43157,7 @@
         }
       ],
       "path": "connectors/productivity/clickup",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "category": "productivity",
@@ -44555,7 +44555,7 @@
         }
       ],
       "path": "connectors/productivity/google-calendar",
-      "version": "0.2.0"
+      "version": "0.2.1"
     },
     {
       "category": "productivity",
@@ -45221,7 +45221,7 @@
         }
       ],
       "path": "connectors/productivity/google-docs",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "category": "productivity",
@@ -46332,7 +46332,7 @@
         }
       ],
       "path": "connectors/productivity/google-slides",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "productivity",
@@ -46575,7 +46575,7 @@
         }
       ],
       "path": "connectors/productivity/google-tasks",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "category": "productivity",
@@ -47234,7 +47234,7 @@
         }
       ],
       "path": "connectors/productivity/monday",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "productivity",
@@ -48467,7 +48467,7 @@
         }
       ],
       "path": "connectors/productivity/msgraph",
-      "version": "0.2.1"
+      "version": "0.2.2"
     },
     {
       "category": "productivity",
@@ -48867,7 +48867,7 @@
         }
       ],
       "path": "connectors/productivity/nocodb",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "productivity",
@@ -49140,7 +49140,7 @@
         }
       ],
       "path": "connectors/productivity/notion",
-      "version": "0.2.1"
+      "version": "0.2.2"
     },
     {
       "category": "productivity",
@@ -49411,7 +49411,7 @@
         }
       ],
       "path": "connectors/productivity/todoist",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "category": "productivity",
@@ -49744,7 +49744,7 @@
         }
       ],
       "path": "connectors/productivity/trello",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "category": "search",
@@ -51301,7 +51301,7 @@
         }
       ],
       "path": "connectors/security/aws-kms",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "security",
@@ -51611,7 +51611,7 @@
         }
       ],
       "path": "connectors/security/azure-keyvault",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "security",
@@ -53001,7 +53001,7 @@
         }
       ],
       "path": "connectors/shipping/correios",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "shipping",
@@ -53641,7 +53641,7 @@
         }
       ],
       "path": "connectors/shipping/melhorenvio",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "shipping",
@@ -54282,7 +54282,7 @@
         }
       ],
       "path": "connectors/shipping/shippo",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "category": "social",
@@ -54865,7 +54865,7 @@
         }
       ],
       "path": "connectors/social/facebook-pages",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "category": "social",
@@ -55518,7 +55518,7 @@
         }
       ],
       "path": "connectors/social/instagram",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "category": "social",
@@ -55738,7 +55738,7 @@
         }
       ],
       "path": "connectors/social/linkedin",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "category": "social",
@@ -56837,7 +56837,7 @@
         }
       ],
       "path": "connectors/social/x",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "category": "social",
@@ -57239,7 +57239,7 @@
         }
       ],
       "path": "connectors/social/youtube",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "category": "storage",
@@ -58350,7 +58350,7 @@
         }
       ],
       "path": "connectors/storage/dropbox",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "storage",
@@ -59532,7 +59532,7 @@
         }
       ],
       "path": "connectors/support/crisp",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "category": "support",
@@ -60117,7 +60117,7 @@
         }
       ],
       "path": "connectors/support/intercom",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "category": "support",
@@ -60339,7 +60339,7 @@
         }
       ],
       "path": "connectors/support/servicenow",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "category": "support",
@@ -60923,7 +60923,7 @@
         }
       ],
       "path": "connectors/support/zendesk",
-      "version": "0.1.0"
+      "version": "0.1.1"
     }
   ],
   "nodes": [
@@ -62268,7 +62268,7 @@
       ],
       "name": "rss/read",
       "path": "nodes/rss/read",
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "connections": {},
@@ -62473,7 +62473,7 @@
       ],
       "name": "web/fetch-readable",
       "path": "nodes/web/fetch-readable",
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "connections": {},

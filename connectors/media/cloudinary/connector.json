@@ -1,6 +1,6 @@
 {
   "name": "cloudinary",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "media",
   "description": "Upload images to Cloudinary with signed requests, once per step, with optional incoming transformations.",
   "keywords": ["cloudinary", "image", "upload", "media", "cdn", "photo", "storage", "transformation", "asset"],

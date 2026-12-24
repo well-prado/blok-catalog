@@ -1,7 +1,12 @@
 // Discord's answers mapped to the STANDARD.md common codes, for both discord nodes. A refusal is {message, code}
 // with a 4xx; a 429 says retry_after (seconds) in its body as well as in its Retry-After header.
 
-export const fail = (code: string, message: string) => Object.assign(new Error(message), { code });
+// "(retry after N s)" in a rate_limited message also goes to BLOK as retryAfterMs: the run tries again only after it.
+const waitOf = (code: string, message: string) => {
+  const s = code === "rate_limited" ? Number(/retry after (\d+(?:\.\d+)?) s\b/.exec(message)?.[1]) : 0;
+  return s > 0 ? { retryAfterMs: Math.ceil(s * 1000) } : {};
+};
+export const fail = (code: string, message: string) => Object.assign(new Error(message), { code, ...waitOf(code, message) });
 
 export const MAYBE = "; the message may have been sent";
 

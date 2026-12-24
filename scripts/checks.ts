@@ -108,6 +108,12 @@ function checkContract(root: string, c: Found, file: string, k: any, add: (r: Ru
   }
 }
 
+// A file that makes its own errors and writes a service's wait in one ("retry after ${..} s") hands it to BLOK too,
+// as the error's retryAfterMs: without it the run tries again on its own backoff and gives up while the service
+// still refuses (BLOK-262).
+const WAIT_HIDDEN = 'tells "retry after N s" only in the message: its fail() must set retryAfterMs (STANDARD.md, Errors)';
+const hidesWait = (text: string) => /const fail = /.test(text) && /retry after \$\{/.test(text) && !text.includes("retryAfterMs");
+
 function checkSources(root: string, c: Found, add: (r: Rule, at: string, m: string) => void) {
   const pkgPath = join(root, c.dir, "package.json");
   const pkg = existsSync(pkgPath) ? readJson(pkgPath) : {};
@@ -118,6 +124,7 @@ function checkSources(root: string, c: Found, add: (r: Rule, at: string, m: stri
     if (inNodes && SECRET_LITERAL.test(text)) add("secret", file, "a long literal assigned to a secret-sounding name");
     if (!CODE.test(file)) continue;
     if (inNodes && ENV.test(text)) add("env", file, "reads the environment: take secrets from ctx.connections");
+    if (inNodes && hidesWait(text)) add("standard", file, WAIT_HIDDEN);
     const deps = { ...pkg.dependencies, ...(inNodes ? {} : pkg.devDependencies) };
     for (const [, spec] of text.matchAll(IMPORT)) {
       const problem = importProblem(c.dir, file, spec!, inNodes, deps);
@@ -177,6 +184,7 @@ function checkNodeSources(root: string, p: NodePack, add: (r: Rule, at: string, 
     if (!CODE.test(file)) continue;
     if (SECRET_LITERAL.test(text)) add("secret", file, "a long literal assigned to a secret-sounding name");
     if (ENV.test(text)) add("env", file, "reads the environment: take secrets from ctx.connections");
+    if (hidesWait(text)) add("standard", file, WAIT_HIDDEN);
     for (const [, spec] of text.matchAll(IMPORT)) {
       let problem: string | null = null;
       if (spec!.startsWith("/")) problem = "an absolute path";

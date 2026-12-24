@@ -1,6 +1,6 @@
 {
   "name": "msgraph",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "category": "productivity",
   "description": "Outlook email and calendar (Teams meetings too), OneDrive and SharePoint files, Excel rows and SharePoint lists through Microsoft Graph, with a delegated access token or the app's client credentials.",
   "keywords": ["microsoft", "graph", "msgraph", "outlook", "office365", "microsoft365", "calendar", "agenda", "event", "teams", "email", "mail", "send", "onedrive", "sharepoint", "excel", "files", "list", "inbox"],
