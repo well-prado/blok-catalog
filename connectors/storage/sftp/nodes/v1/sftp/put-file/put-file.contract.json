@@ -1,0 +1,80 @@
+{
+  "id": "sftp/put-file@1",
+  "description": "Writes one file on an SFTP server, up to 5 MB, replacing the one that is there; implements storage/put@1. The file appears whole: its bytes go to a hidden file that is renamed at the end. A replay writes the same file again.",
+  "implements": "storage/put@1",
+  "input": {
+    "type": "object",
+    "properties": {
+      "key": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1024,
+        "description": "The file's path, below the connection's root when it has one."
+      },
+      "body": {
+        "type": "string",
+        "description": "The content as text (UTF-8); or contentBase64."
+      },
+      "contentBase64": {
+        "type": "string",
+        "maxLength": 7000000,
+        "pattern": "^[A-Za-z0-9+/]*={0,2}$",
+        "description": "The content in base64."
+      },
+      "createFolders": {
+        "type": "boolean",
+        "description": "Make the folders that are missing."
+      },
+      "direct": {
+        "type": "boolean",
+        "description": "Write straight to the file, for a server that allows no rename."
+      }
+    },
+    "required": [
+      "key"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "key": {
+        "type": "string"
+      },
+      "size": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "key",
+      "size"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "quota_exceeded",
+    "provider_rejected",
+    "upstream_unavailable",
+    "sftp_too_large"
+  ],
+  "retryable": [
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "sftp.write"
+  ],
+  "connections": {
+    "sftp": {
+      "provider": "sftp"
+    }
+  },
+  "uses": {
+    "modules": [
+      "sftp/lib@1"
+    ]
+  }
+}

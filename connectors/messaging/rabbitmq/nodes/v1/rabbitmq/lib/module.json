@@ -1,0 +1,8 @@
+{
+  "id": "rabbitmq/lib@1",
+  "uses": {
+    "packages": {
+      "amqplib": "2.4.4"
+    }
+  }
+}

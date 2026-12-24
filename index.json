@@ -11304,6 +11304,614 @@
     {
       "category": "communication",
       "connections": {
+        "imap": {
+          "fields": {
+            "accessToken": "Optional. Instead of the password: an OAuth 2 access token (secret), as Gmail and Microsoft 365 ask.",
+            "host": "The IMAP server's host name.",
+            "password": "The password, or an app password (secret).",
+            "port": "Optional. Default 993 for tls, 143 otherwise.",
+            "security": "Optional. tls (default), starttls (refused when the server offers none) or none.",
+            "user": "The login, usually the address."
+          },
+          "provider": "imap"
+        }
+      },
+      "dependencies": {
+        "imapflow": "2.15.2",
+        "mailparser": "3.15.9"
+      },
+      "description": "Read a mailbox over IMAP (Gmail, Microsoft 365, any mail server): list new messages, read one with its attachments, mark and move them.",
+      "keywords": [
+        "imap",
+        "email",
+        "inbox",
+        "mail",
+        "read email",
+        "attachments",
+        "gmail",
+        "outlook",
+        "mailbox"
+      ],
+      "name": "imap",
+      "nodes": [
+        {
+          "connections": {
+            "imap": {
+              "provider": "imap"
+            }
+          },
+          "description": "Reads one message of an IMAP mailbox, parsed: subject, people, text, html and attachments (their content too when asked, 5 MB in all). Does not mark it as seen. The html is the sender's: pass it through html/sanitize@1 before showing it.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "quota_exceeded",
+            "upstream_unavailable",
+            "imap_too_large"
+          ],
+          "id": "imap/get-message@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "attachments": {
+                "description": "Answer the attachments' content too; default only their names and sizes.",
+                "type": "boolean"
+              },
+              "mailbox": {
+                "description": "Default INBOX.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "uid": {
+                "description": "The message's uid, from imap/list-messages@1.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "uidValidity": {
+                "description": "The uidValidity the uid came with: conflict when the server has renumbered the mailbox since.",
+                "pattern": "^[0-9]+$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "uid"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "attachments": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "contentBase64": {
+                      "type": "string"
+                    },
+                    "contentId": {
+                      "description": "How the html names an inline image (cid:).",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "contentType": {
+                      "type": "string"
+                    },
+                    "filename": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "size": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "filename",
+                    "contentType",
+                    "size",
+                    "contentId"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "cc": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "address": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "address"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "date": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "flags": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "from": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "address": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "address"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "html": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "inReplyTo": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "messageId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "references": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "replyTo": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "address": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "address"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "subject": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "to": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "address": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "address"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "uid": {
+                "type": "integer"
+              },
+              "uidValidity": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "uid",
+              "uidValidity",
+              "messageId",
+              "inReplyTo",
+              "references",
+              "subject",
+              "from",
+              "to",
+              "cc",
+              "replyTo",
+              "date",
+              "flags",
+              "text",
+              "html",
+              "attachments"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "imap": {
+              "provider": "imap"
+            }
+          },
+          "description": "Lists the messages of an IMAP mailbox that match a filter, without their bodies, oldest first. Pass the last answer's lastUid as afterUid to get only what arrived since. Marks nothing as seen.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "quota_exceeded",
+            "upstream_unavailable"
+          ],
+          "id": "imap/list-messages@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "afterUid": {
+                "description": "Only messages with a larger uid.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "before": {
+                "description": "Received before this day.",
+                "format": "date",
+                "type": "string"
+              },
+              "from": {
+                "type": "string"
+              },
+              "limit": {
+                "description": "Default 50.",
+                "maximum": 500,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "mailbox": {
+                "description": "Default INBOX.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "newest": {
+                "description": "The newest ones when there are more than limit; default the oldest.",
+                "type": "boolean"
+              },
+              "since": {
+                "description": "Received on this day or later.",
+                "format": "date",
+                "type": "string"
+              },
+              "subject": {
+                "description": "Text in the subject.",
+                "type": "string"
+              },
+              "text": {
+                "description": "Text in the body.",
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              },
+              "uidValidity": {
+                "description": "The uidValidity the uid came with: conflict when the server has renumbered the mailbox since.",
+                "pattern": "^[0-9]+$",
+                "type": "string"
+              },
+              "unseen": {
+                "description": "Only messages not seen yet.",
+                "type": "boolean"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "lastUid": {
+                "description": "The largest uid answered, or afterUid when there is none.",
+                "type": "integer"
+              },
+              "messages": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "date": {
+                      "description": "The Date header.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "flags": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "from": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "address": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "address"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "messageId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "receivedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "size": {
+                      "type": "integer"
+                    },
+                    "subject": {
+                      "type": "string"
+                    },
+                    "to": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "address": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "address"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "uid": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "uid",
+                    "messageId",
+                    "subject",
+                    "from",
+                    "to",
+                    "date",
+                    "receivedAt",
+                    "size",
+                    "flags"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "more": {
+                "description": "More messages matched than limit.",
+                "type": "boolean"
+              },
+              "uidValidity": {
+                "description": "Changes when the server renumbers the mailbox: every uid kept is then void.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "messages",
+              "uidValidity",
+              "lastUid",
+              "more"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "imap": {
+              "provider": "imap"
+            }
+          },
+          "description": "Moves a message to another IMAP mailbox (Done, Trash). A step that has started before and no longer finds the message answers maybe_moved.",
+          "effects": [
+            "imap.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "quota_exceeded",
+            "upstream_unavailable"
+          ],
+          "id": "imap/move-message@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "mailbox": {
+                "description": "Default INBOX.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "to": {
+                "description": "The mailbox to move it to; it must exist.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "uid": {
+                "description": "The message's uid, from imap/list-messages@1.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "uidValidity": {
+                "description": "The uidValidity the uid came with: conflict when the server has renumbered the mailbox since.",
+                "pattern": "^[0-9]+$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "uid",
+              "to"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "moved",
+                  "maybe_moved"
+                ],
+                "type": "string"
+              },
+              "uid": {
+                "description": "Its uid in the new mailbox, when the server says it.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "imap": {
+              "provider": "imap"
+            }
+          },
+          "description": "Marks a message of an IMAP mailbox as seen, flagged or answered, or takes the mark off. Doing it again changes nothing, so a replay is safe.",
+          "effects": [
+            "imap.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "quota_exceeded",
+            "upstream_unavailable"
+          ],
+          "id": "imap/set-flags@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "answered": {
+                "type": "boolean"
+              },
+              "flagged": {
+                "type": "boolean"
+              },
+              "mailbox": {
+                "description": "Default INBOX.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "seen": {
+                "type": "boolean"
+              },
+              "uid": {
+                "description": "The message's uid, from imap/list-messages@1.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "uidValidity": {
+                "description": "The uidValidity the uid came with: conflict when the server has renumbered the mailbox since.",
+                "pattern": "^[0-9]+$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "uid"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "flags": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "uid": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "uid",
+              "flags"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/communication/imap",
+      "version": "0.1.0"
+    },
+    {
+      "category": "communication",
+      "connections": {
         "mailgun": {
           "fields": {
             "apiBase": "Optional. Another base URL; wins over region. The tests point it at the fake.",
@@ -19988,6 +20596,198 @@
     {
       "category": "data",
       "connections": {
+        "mysql": {
+          "fields": {
+            "ca": "Optional. The PEM certificate authority of a server whose certificate is private (RDS, DigitalOcean, Aiven).",
+            "database": "The database the nodes work in.",
+            "host": "The server's host name.",
+            "password": "The user's password (secret).",
+            "port": "Optional. Default 3306.",
+            "tls": "Optional. verify (default), no-verify (TLS, any certificate) or off.",
+            "user": "The user."
+          },
+          "provider": "mysql"
+        }
+      },
+      "dependencies": {
+        "mysql2": "3.27.0"
+      },
+      "description": "Query and change a MySQL or MariaDB database with mysql2: streamed reads, and writes in a transaction that can be made exactly-once.",
+      "keywords": [
+        "mysql",
+        "mariadb",
+        "sql",
+        "database",
+        "query",
+        "insert",
+        "update",
+        "aurora",
+        "planetscale"
+      ],
+      "name": "mysql",
+      "nodes": [
+        {
+          "connections": {
+            "mysql": {
+              "provider": "mysql"
+            }
+          },
+          "description": "Runs one writing statement in a transaction of its own on a MySQL or MariaDB database. MySQL takes no idempotency key: a step that has started before changes nothing and answers maybe_applied, unless once is on, which keeps the step's key in the app's blok_once table in the same transaction and makes the write happen exactly once. mysql_not_applied (retryable) means the transaction never committed.",
+          "effects": [
+            "mysql.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "timeout",
+            "upstream_unavailable",
+            "mysql_not_applied"
+          ],
+          "id": "mysql/execute@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "expectRows": {
+                "description": "Roll back with conflict unless the statement touches this many rows (an UPDATE counts the rows it matches).",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "once": {
+                "description": "Exactly once in a durable run; needs the blok_once table (README). Only for INSERT, UPDATE, DELETE and REPLACE.",
+                "type": "boolean"
+              },
+              "params": {
+                "description": "The values of ?, in order.",
+                "items": {
+                  "description": "Text, number, boolean or null; a list or object is sent as JSON text."
+                },
+                "type": "array"
+              },
+              "sql": {
+                "description": "One statement with ? parameters; never build values into the text.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "timeoutMs": {
+                "description": "Milliseconds before the statement is stopped with timeout; default 30000.",
+                "maximum": 600000,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "sql"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "affectedRows": {
+                "description": "Rows matched by an UPDATE, or inserted, replaced or deleted.",
+                "type": "integer"
+              },
+              "insertId": {
+                "description": "The first AUTO_INCREMENT id the statement made.",
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "applied",
+                  "maybe_applied"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "mysql": {
+              "provider": "mysql"
+            }
+          },
+          "description": "Runs one reading statement (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN, TABLE, VALUES) in a READ ONLY transaction on a MySQL or MariaDB database and answers its rows. ? takes the parameters. DATETIME stays MySQL's text, DECIMAL and integers beyond 2^53 come as text, binary columns in base64.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "timeout",
+            "upstream_unavailable"
+          ],
+          "id": "mysql/query@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "maxRows": {
+                "description": "How many rows to answer at most; default 1000. truncated says there were more.",
+                "maximum": 10000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "params": {
+                "description": "The values of ?, in order.",
+                "items": {
+                  "description": "Text, number, boolean or null; a list or object is sent as JSON text."
+                },
+                "type": "array"
+              },
+              "sql": {
+                "description": "One statement with ? parameters; never build values into the text.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "timeoutMs": {
+                "description": "Milliseconds before the statement is stopped with timeout; default 30000.",
+                "maximum": 600000,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "sql"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "rows": {
+                "items": {
+                  "description": "Values by column name."
+                },
+                "type": "array"
+              },
+              "truncated": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "rows",
+              "truncated"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/data/mysql",
+      "version": "0.1.0"
+    },
+    {
+      "category": "data",
+      "connections": {
         "nasa": {
           "fields": {
             "apiBase": "Optional. Default https://api.nasa.gov; the tests point it at the fake.",
@@ -21142,6 +21942,387 @@
       ],
       "path": "connectors/data/redis",
       "version": "0.2.0"
+    },
+    {
+      "category": "data",
+      "connections": {
+        "snowflake": {
+          "fields": {
+            "account": "The account identifier, <organization>-<account>, as in <organization>-<account>.snowflakecomputing.com.",
+            "apiBase": "Optional. Base URL; default https://<account>.snowflakecomputing.com.",
+            "database": "Optional. Case matters.",
+            "privateKey": "The user's private key in PEM (secret).",
+            "privateKeyPassphrase": "Optional. The key's passphrase (secret).",
+            "role": "Optional. Case matters.",
+            "schema": "Optional. Case matters.",
+            "token": "A programmatic access token or OAuth token (secret). Leave it out to sign in with a key pair.",
+            "tokenType": "Optional. PROGRAMMATIC_ACCESS_TOKEN or OAUTH; Snowflake reads it from the token otherwise.",
+            "user": "The user of the key pair.",
+            "warehouse": "Optional. Default: the user's own. Case matters."
+          },
+          "provider": "snowflake"
+        }
+      },
+      "dependencies": {},
+      "description": "Query and change a Snowflake account over its SQL API: a token or a key pair, no driver, and writes a retry cannot repeat.",
+      "keywords": [
+        "snowflake",
+        "data warehouse",
+        "warehouse",
+        "sql",
+        "query",
+        "analytics",
+        "bi"
+      ],
+      "name": "snowflake",
+      "nodes": [
+        {
+          "connections": {
+            "snowflake": {
+              "provider": "snowflake"
+            }
+          },
+          "description": "Runs one writing statement (INSERT, UPDATE, DELETE, MERGE, COPY INTO, CALL, DDL) on the Snowflake SQL API. The step's key makes the request id, and a repeated step sends it again with retry=true: Snowflake does not run again a statement that already succeeded.",
+          "effects": [
+            "snowflake.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "quota_exceeded",
+            "rate_limited",
+            "timeout",
+            "upstream_unavailable"
+          ],
+          "id": "snowflake/execute@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "params": {
+                "description": "The values of ?, in order.",
+                "items": {
+                  "description": "Text, number, boolean or null; a list or object is sent as JSON text (PARSE_JSON(?))."
+                },
+                "type": "array"
+              },
+              "sql": {
+                "description": "One statement with ? parameters; never build values into the text.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "timeoutMs": {
+                "description": "Milliseconds before the statement is stopped with timeout; default 60000.",
+                "maximum": 3600000,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "sql"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "affectedRows": {
+                "type": "integer"
+              },
+              "deleted": {
+                "type": "integer"
+              },
+              "inserted": {
+                "type": "integer"
+              },
+              "queryId": {
+                "type": "string"
+              },
+              "updated": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "affectedRows",
+              "inserted",
+              "updated",
+              "deleted",
+              "queryId"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "snowflake": {
+              "provider": "snowflake"
+            }
+          },
+          "description": "Runs one reading statement (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN, LIST) on the Snowflake SQL API and answers its rows, waiting while it runs. ? takes the parameters. Numbers with decimals and integers beyond 2^53 come as text, times in ISO 8601 with milliseconds (one without a zone is read as UTC), BINARY in hexadecimal.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "quota_exceeded",
+            "rate_limited",
+            "timeout",
+            "upstream_unavailable"
+          ],
+          "id": "snowflake/query@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "maxRows": {
+                "description": "How many rows to answer at most; default 1000. truncated says there were more.",
+                "maximum": 10000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "params": {
+                "description": "The values of ?, in order.",
+                "items": {
+                  "description": "Text, number, boolean or null; a list or object is sent as JSON text (PARSE_JSON(?))."
+                },
+                "type": "array"
+              },
+              "sql": {
+                "description": "One statement with ? parameters; never build values into the text.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "timeoutMs": {
+                "description": "Milliseconds before the statement is stopped with timeout; default 60000.",
+                "maximum": 3600000,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "sql"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "queryId": {
+                "type": "string"
+              },
+              "rows": {
+                "items": {
+                  "description": "Values by column name."
+                },
+                "type": "array"
+              },
+              "truncated": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "rows",
+              "truncated",
+              "queryId"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/data/snowflake",
+      "version": "0.1.0"
+    },
+    {
+      "category": "data",
+      "connections": {
+        "sqlserver": {
+          "fields": {
+            "ca": "Optional. The PEM certificate authority of a server whose certificate is private (RDS, DigitalOcean, Aiven).",
+            "database": "The database the nodes work in.",
+            "host": "The server's host name.",
+            "password": "The login's password (secret).",
+            "port": "Optional. Default 1433.",
+            "tls": "Optional. verify (default), no-verify (TLS, any certificate) or off.",
+            "user": "The SQL login."
+          },
+          "provider": "sqlserver"
+        }
+      },
+      "dependencies": {
+        "mssql": "12.8.9"
+      },
+      "description": "Query and change a Microsoft SQL Server or Azure SQL database with mssql: streamed reads, and writes in a transaction that can be made exactly-once.",
+      "keywords": [
+        "sqlserver",
+        "mssql",
+        "sql server",
+        "microsoft",
+        "azure sql",
+        "database",
+        "sql",
+        "query",
+        "tsql"
+      ],
+      "name": "sqlserver",
+      "nodes": [
+        {
+          "connections": {
+            "sqlserver": {
+              "provider": "sqlserver"
+            }
+          },
+          "description": "Runs one writing statement in a transaction of its own on a SQL Server or Azure SQL database, and answers the rows of its OUTPUT clause. SQL Server takes no idempotency key: a step that has started before changes nothing and answers maybe_applied, unless once is on, which keeps the step's key in the app's blok_once table in the same transaction and makes the write happen exactly once. sqlserver_not_applied (retryable) means the transaction never committed.",
+          "effects": [
+            "sqlserver.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "timeout",
+            "upstream_unavailable",
+            "sqlserver_not_applied"
+          ],
+          "id": "sqlserver/execute@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "expectRows": {
+                "description": "Roll back with conflict unless the last statement touches this many rows.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "once": {
+                "description": "Exactly once in a durable run; needs the blok_once table (README).",
+                "type": "boolean"
+              },
+              "params": {
+                "description": "Values by parameter name: text, number, boolean or null; a list or object is sent as JSON text (OPENJSON).",
+                "type": "object"
+              },
+              "sql": {
+                "description": "T-SQL with @name parameters; never build values into the text.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "timeoutMs": {
+                "description": "Milliseconds before the statement is stopped with timeout; default 30000.",
+                "maximum": 600000,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "sql"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "affectedRows": {
+                "description": "Rows the last statement touched.",
+                "type": "integer"
+              },
+              "rows": {
+                "description": "The OUTPUT clause's rows, at most 1000.",
+                "items": {
+                  "description": "Values by column name."
+                },
+                "type": "array"
+              },
+              "status": {
+                "enum": [
+                  "applied",
+                  "maybe_applied"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "sqlserver": {
+              "provider": "sqlserver"
+            }
+          },
+          "description": "Runs one query on a SQL Server or Azure SQL database and answers the rows of its first result. It runs in a transaction that is always rolled back, so a statement that writes leaves nothing behind. @name takes the parameters. Integers beyond 2^53 come as text, binary columns in base64, times in ISO 8601 (one without a zone is read as UTC).",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "timeout",
+            "upstream_unavailable"
+          ],
+          "id": "sqlserver/query@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "maxRows": {
+                "description": "How many rows to answer at most; default 1000. truncated says there were more.",
+                "maximum": 10000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "params": {
+                "description": "Values by parameter name: text, number, boolean or null; a list or object is sent as JSON text (OPENJSON).",
+                "type": "object"
+              },
+              "sql": {
+                "description": "T-SQL with @name parameters; never build values into the text.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "timeoutMs": {
+                "description": "Milliseconds before the statement is stopped with timeout; default 30000.",
+                "maximum": 600000,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "sql"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "rows": {
+                "items": {
+                  "description": "Values by column name."
+                },
+                "type": "array"
+              },
+              "truncated": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "rows",
+              "truncated"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/data/sqlserver",
+      "version": "0.1.0"
     },
     {
       "category": "data",
@@ -35337,6 +36518,778 @@
         }
       ],
       "path": "connectors/media/spotify",
+      "version": "0.1.0"
+    },
+    {
+      "category": "messaging",
+      "connections": {
+        "kafka": {
+          "fields": {
+            "brokers": "The brokers, host:port, separated by commas.",
+            "ca": "Optional. The PEM certificate authority of a server whose certificate is private (RDS, DigitalOcean, Aiven).",
+            "mechanism": "Optional. PLAIN (default), SCRAM-SHA-256 or SCRAM-SHA-512.",
+            "password": "The SASL password or API secret (secret).",
+            "tls": "Optional. verify (default), no-verify (TLS, any certificate) or off.",
+            "user": "Optional. The SASL user, or Confluent Cloud's API key."
+          },
+          "provider": "kafka"
+        }
+      },
+      "dependencies": {
+        "@platformatic/kafka": "2.24.0"
+      },
+      "description": "Write records to Apache Kafka and read them from an offset the app keeps, with no consumer group (Kafka, Redpanda, Confluent Cloud, Amazon MSK).",
+      "keywords": [
+        "kafka",
+        "redpanda",
+        "confluent",
+        "msk",
+        "event streaming",
+        "topic",
+        "producer",
+        "consumer",
+        "events"
+      ],
+      "name": "kafka",
+      "nodes": [
+        {
+          "connections": {
+            "kafka": {
+              "provider": "kafka"
+            }
+          },
+          "description": "Writes up to 1000 records to a Kafka topic and waits until every in-sync replica has them. Kafka takes no idempotency key from one process to the next: a step that has started before writes nothing and answers maybe_sent, unless atLeastOnce is on. Every record carries a blok-message-id header, the same on every start. kafka_not_sent (retryable) means no record left.",
+          "effects": [
+            "kafka.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "upstream_unavailable",
+            "kafka_not_sent"
+          ],
+          "id": "kafka/produce@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "atLeastOnce": {
+                "description": "Write again when the step starts again; the consumer drops repeats by blok-message-id.",
+                "type": "boolean"
+              },
+              "records": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "headers": {
+                      "description": "Header values are text.",
+                      "type": "object"
+                    },
+                    "key": {
+                      "description": "Records with the same key keep their order.",
+                      "type": "string"
+                    },
+                    "partition": {
+                      "description": "Default: chosen by the key.",
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "value": {
+                      "description": "Text as it is; null is a tombstone; anything else as JSON."
+                    }
+                  },
+                  "required": [
+                    "value"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 1000,
+                "minItems": 1,
+                "type": "array"
+              },
+              "topic": {
+                "maxLength": 249,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9._-]+$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "topic",
+              "records"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "offsets": {
+                "description": "The first offset written in each partition.",
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "offset": {
+                      "type": "string"
+                    },
+                    "partition": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "partition",
+                    "offset"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "status": {
+                "enum": [
+                  "sent",
+                  "maybe_sent"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "count",
+              "offsets"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "kafka": {
+              "provider": "kafka"
+            }
+          },
+          "description": "Reads records from a Kafka topic starting at the offsets it is given and answers next, the offsets to go on from. It joins no consumer group and commits nothing: the app keeps next, so a replay reads the same records. Records of an aborted transaction are left out. An offset the topic no longer has fails with conflict.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "upstream_unavailable"
+          ],
+          "id": "kafka/read@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "format": {
+                "description": "How a value comes: text (default), json (parsed; text when it is not JSON) or base64.",
+                "enum": [
+                  "text",
+                  "json",
+                  "base64"
+                ],
+                "type": "string"
+              },
+              "from": {
+                "description": "Where a partition with no offset starts; default earliest.",
+                "enum": [
+                  "earliest",
+                  "latest"
+                ],
+                "type": "string"
+              },
+              "maxRecords": {
+                "description": "Default 100.",
+                "maximum": 1000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "maxWaitMs": {
+                "description": "How long to wait when there is nothing new; default 1000.",
+                "maximum": 30000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "offsets": {
+                "description": "The next of an earlier read; a partition that is missing starts at from.",
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "offset": {
+                      "pattern": "^[0-9]{1,19}$",
+                      "type": "string"
+                    },
+                    "partition": {
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "partition",
+                    "offset"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "topic": {
+                "maxLength": 249,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9._-]+$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "topic"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "atEnd": {
+                "description": "No more records right now.",
+                "type": "boolean"
+              },
+              "next": {
+                "description": "Pass it as offsets to the next read.",
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "offset": {
+                      "type": "string"
+                    },
+                    "partition": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "partition",
+                    "offset"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "records": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "headers": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "value"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "key": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "offset": {
+                      "type": "string"
+                    },
+                    "partition": {
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "description": "The value, as format says; null for a tombstone."
+                    }
+                  },
+                  "required": [
+                    "partition",
+                    "offset",
+                    "key",
+                    "value",
+                    "headers",
+                    "timestamp"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "records",
+              "next",
+              "atEnd"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/messaging/kafka",
+      "version": "0.1.0"
+    },
+    {
+      "category": "messaging",
+      "connections": {
+        "mqtt": {
+          "fields": {
+            "ca": "Optional. The PEM certificate authority of a server whose certificate is private (RDS, DigitalOcean, Aiven).",
+            "clientId": "Optional. Default a new one for each call; a broker lets one connection at a time use an id.",
+            "password": "Optional. The password (secret).",
+            "url": "The broker's mqtt://, mqtts://, ws:// or wss:// URL.",
+            "user": "Optional. The user.",
+            "version": "Optional. 4 (MQTT 3.1.1, default) or 5."
+          },
+          "provider": "mqtt"
+        }
+      },
+      "dependencies": {
+        "mqtt": "5.18.1"
+      },
+      "description": "Publish to an MQTT broker (Mosquitto, HiveMQ, EMQX, AWS IoT) and read the retained state of devices.",
+      "keywords": [
+        "mqtt",
+        "iot",
+        "mosquitto",
+        "hivemq",
+        "emqx",
+        "device",
+        "sensor",
+        "publish",
+        "home assistant"
+      ],
+      "name": "mqtt",
+      "nodes": [
+        {
+          "connections": {
+            "mqtt": {
+              "provider": "mqtt"
+            }
+          },
+          "description": "Publishes one message to an MQTT topic, with QoS 1 by default. MQTT takes no idempotency key: a step that has started before publishes nothing and answers maybe_sent, unless atLeastOnce is on. mqtt_not_sent (retryable) means the message never left.",
+          "effects": [
+            "mqtt.publish"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "quota_exceeded",
+            "upstream_unavailable",
+            "mqtt_not_sent"
+          ],
+          "id": "mqtt/publish@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "atLeastOnce": {
+                "description": "Publish again when the step starts again.",
+                "type": "boolean"
+              },
+              "contentBase64": {
+                "description": "Bytes instead of message.",
+                "maxLength": 7000000,
+                "pattern": "^[A-Za-z0-9+/]*={0,2}$",
+                "type": "string"
+              },
+              "message": {
+                "description": "Text as it is; anything else as JSON."
+              },
+              "qos": {
+                "description": "0 at most once, 1 at least once (default), 2 exactly once to the broker.",
+                "enum": [
+                  0,
+                  1,
+                  2
+                ],
+                "type": "integer"
+              },
+              "retain": {
+                "description": "The broker keeps it as the topic's last value.",
+                "type": "boolean"
+              },
+              "topic": {
+                "maxLength": 65535,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "topic"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "sent",
+                  "maybe_sent"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "mqtt": {
+              "provider": "mqtt"
+            }
+          },
+          "description": "Reads the last retained message of every MQTT topic the filters match (+ one level, # the rest): a device's state, a sensor's last value.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "quota_exceeded",
+            "upstream_unavailable"
+          ],
+          "id": "mqtt/read-retained@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "format": {
+                "description": "How a value comes: text (default), json (parsed; text when it is not JSON) or base64.",
+                "enum": [
+                  "text",
+                  "json",
+                  "base64"
+                ],
+                "type": "string"
+              },
+              "limit": {
+                "description": "Default 100.",
+                "maximum": 1000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "quietMs": {
+                "description": "Stop when no message has come for this long; default 500.",
+                "maximum": 10000,
+                "minimum": 50,
+                "type": "integer"
+              },
+              "topics": {
+                "description": "Topic filters.",
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "topics"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "messages": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "topic": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "description": "The payload, as format says."
+                    }
+                  },
+                  "required": [
+                    "topic",
+                    "value"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "more": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "messages",
+              "more"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/messaging/mqtt",
+      "version": "0.1.0"
+    },
+    {
+      "category": "messaging",
+      "connections": {
+        "rabbitmq": {
+          "fields": {
+            "ca": "Optional. The PEM certificate authority of a server whose certificate is private (RDS, DigitalOcean, Aiven).",
+            "url": "The amqp:// or amqps:// URL with its user, password and virtual host (secret)."
+          },
+          "provider": "rabbitmq"
+        }
+      },
+      "dependencies": {
+        "amqplib": "2.4.4"
+      },
+      "description": "Publish messages to RabbitMQ with the broker's confirm, and read what waits in a queue.",
+      "keywords": [
+        "rabbitmq",
+        "amqp",
+        "queue",
+        "message broker",
+        "publish",
+        "exchange",
+        "cloudamqp",
+        "amazon mq"
+      ],
+      "name": "rabbitmq",
+      "nodes": [
+        {
+          "connections": {
+            "rabbitmq": {
+              "provider": "rabbitmq"
+            }
+          },
+          "description": "Reads up to limit messages waiting in a RabbitMQ queue. By default they stay in it (marked redelivered). With remove they leave the queue before the next step runs: a crash right after loses them, so for work that may not be lost let the consumer call the app over HTTP instead.",
+          "effects": [
+            "rabbitmq.consume"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "upstream_unavailable"
+          ],
+          "id": "rabbitmq/get-messages@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "format": {
+                "description": "How a value comes: text (default), json (parsed; text when it is not JSON) or base64.",
+                "enum": [
+                  "text",
+                  "json",
+                  "base64"
+                ],
+                "type": "string"
+              },
+              "limit": {
+                "description": "Default 10.",
+                "maximum": 500,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "queue": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "remove": {
+                "description": "Take the messages out of the queue.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "queue"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "left": {
+                "description": "Messages still waiting in the queue after these.",
+                "type": "integer"
+              },
+              "messages": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "contentType": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "exchange": {
+                      "type": "string"
+                    },
+                    "headers": {
+                      "description": "The message's headers, an object."
+                    },
+                    "messageId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "redelivered": {
+                      "type": "boolean"
+                    },
+                    "routingKey": {
+                      "type": "string"
+                    },
+                    "sentAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "value": {
+                      "description": "The body, as format says."
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "messageId",
+                    "exchange",
+                    "routingKey",
+                    "contentType",
+                    "headers",
+                    "redelivered",
+                    "sentAt"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "messages",
+              "left"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "rabbitmq": {
+              "provider": "rabbitmq"
+            }
+          },
+          "description": "Publishes one persistent message to a RabbitMQ exchange, or straight to a queue, and waits for the broker's confirm; a message no queue takes fails with not_found. RabbitMQ takes no idempotency key: a step that has started before publishes nothing and answers maybe_sent, unless atLeastOnce is on, which sends again with the same messageId. rabbitmq_not_sent (retryable) means the message never left.",
+          "effects": [
+            "rabbitmq.publish"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "upstream_unavailable",
+            "rabbitmq_not_sent"
+          ],
+          "id": "rabbitmq/publish@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "atLeastOnce": {
+                "description": "Send again when the step starts again; the consumer drops repeats by messageId.",
+                "type": "boolean"
+              },
+              "contentBase64": {
+                "description": "Bytes instead of message.",
+                "maxLength": 7000000,
+                "pattern": "^[A-Za-z0-9+/]*={0,2}$",
+                "type": "string"
+              },
+              "contentType": {
+                "description": "Default text/plain for text, application/json for anything else, application/octet-stream for bytes.",
+                "type": "string"
+              },
+              "exchange": {
+                "description": "The exchange to publish to.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "expiresInMs": {
+                "description": "The queue drops the message after this long.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "headers": {
+                "description": "The message's headers.",
+                "type": "object"
+              },
+              "message": {
+                "description": "Text as it is; anything else as JSON."
+              },
+              "messageId": {
+                "description": "Default the step's key: the same on every start.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "priority": {
+                "maximum": 255,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "queue": {
+                "description": "The queue to send to; or exchange.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "routingKey": {
+                "description": "With exchange; default empty.",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "messageId": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "sent",
+                  "maybe_sent"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "messageId"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/messaging/rabbitmq",
       "version": "0.1.0"
     },
     {
@@ -59404,6 +61357,395 @@
       ],
       "path": "connectors/storage/s3",
       "version": "0.2.0"
+    },
+    {
+      "category": "storage",
+      "connections": {
+        "sftp": {
+          "fields": {
+            "host": "The SFTP server's host name.",
+            "hostFingerprint": "The server key's SHA-256 fingerprint, SHA256:...: ssh-keyscan <host> | ssh-keygen -lf - prints it.",
+            "passphrase": "Optional. The key's passphrase (secret).",
+            "password": "The password (secret), or use privateKey.",
+            "port": "Optional. Default 22.",
+            "privateKey": "The user's private key in PEM or OpenSSH format (secret).",
+            "root": "Optional. The folder every key is below.",
+            "user": "The user."
+          },
+          "provider": "sftp"
+        }
+      },
+      "dependencies": {
+        "ssh2-sftp-client": "13.0.1"
+      },
+      "description": "List, read, write, move and delete files on an SFTP server (a bank, an ERP, a partner's drop folder), checking the server's key.",
+      "keywords": [
+        "sftp",
+        "ssh",
+        "files",
+        "upload",
+        "download",
+        "file transfer",
+        "ftp",
+        "bank",
+        "edi"
+      ],
+      "name": "sftp",
+      "nodes": [
+        {
+          "connections": {
+            "sftp": {
+              "provider": "sftp"
+            }
+          },
+          "description": "Deletes one file of an SFTP server; implements storage/delete@1. A file that is not there answers deleted false.",
+          "effects": [
+            "sftp.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "quota_exceeded",
+            "provider_rejected",
+            "upstream_unavailable"
+          ],
+          "id": "sftp/delete-file@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "key": {
+                "description": "The file's path, below the connection's root when it has one.",
+                "maxLength": 1024,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "deleted": {
+                "type": "boolean"
+              },
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key",
+              "deleted"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "sftp": {
+              "provider": "sftp"
+            }
+          },
+          "description": "Reads one file of an SFTP server, up to 5 MB; implements storage/get@1. A missing file fails with not_found.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "quota_exceeded",
+            "provider_rejected",
+            "upstream_unavailable",
+            "sftp_too_large"
+          ],
+          "id": "sftp/get-file@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "as": {
+                "description": "text answers the content as UTF-8 text too.",
+                "enum": [
+                  "text",
+                  "base64"
+                ],
+                "type": "string"
+              },
+              "key": {
+                "description": "The file's path, below the connection's root when it has one.",
+                "maxLength": 1024,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "contentBase64": {
+                "type": "string"
+              },
+              "key": {
+                "type": "string"
+              },
+              "size": {
+                "type": "integer"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key",
+              "contentBase64",
+              "size"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "sftp": {
+              "provider": "sftp"
+            }
+          },
+          "description": "Lists the files and folders in one folder of an SFTP server, by name; pattern filters them (*.csv).",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "quota_exceeded",
+            "provider_rejected",
+            "upstream_unavailable"
+          ],
+          "id": "sftp/list-files@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "folder": {
+                "description": "Default: the connection's root, or the user's home.",
+                "maxLength": 1024,
+                "type": "string"
+              },
+              "limit": {
+                "description": "Default 1000.",
+                "maximum": 10000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "pattern": {
+                "description": "* is any text, ? one character.",
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "files": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "key": {
+                      "description": "Goes into the other nodes' key.",
+                      "type": "string"
+                    },
+                    "modifiedAt": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "size": {
+                      "type": "integer"
+                    },
+                    "type": {
+                      "enum": [
+                        "file",
+                        "folder",
+                        "link",
+                        "other"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "name",
+                    "type",
+                    "size",
+                    "modifiedAt"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "more": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "files",
+              "more"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "sftp": {
+              "provider": "sftp"
+            }
+          },
+          "description": "Moves or renames one file on an SFTP server, such as to a done folder once it is handled. A file already at the new place fails with conflict unless overwrite is on. A replay that finds the move done answers moved.",
+          "effects": [
+            "sftp.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "quota_exceeded",
+            "provider_rejected",
+            "upstream_unavailable",
+            "conflict"
+          ],
+          "id": "sftp/move-file@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "createFolders": {
+                "description": "Make the folders that are missing.",
+                "type": "boolean"
+              },
+              "key": {
+                "description": "The file's path, below the connection's root when it has one.",
+                "maxLength": 1024,
+                "minLength": 1,
+                "type": "string"
+              },
+              "overwrite": {
+                "type": "boolean"
+              },
+              "to": {
+                "description": "The new path.",
+                "maxLength": 1024,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "key",
+              "to"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "key": {
+                "description": "The new path.",
+                "type": "string"
+              },
+              "moved": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "key",
+              "moved"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "sftp": {
+              "provider": "sftp"
+            }
+          },
+          "description": "Writes one file on an SFTP server, up to 5 MB, replacing the one that is there; implements storage/put@1. The file appears whole: its bytes go to a hidden file that is renamed at the end. A replay writes the same file again.",
+          "effects": [
+            "sftp.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "quota_exceeded",
+            "provider_rejected",
+            "upstream_unavailable",
+            "sftp_too_large"
+          ],
+          "id": "sftp/put-file@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "body": {
+                "description": "The content as text (UTF-8); or contentBase64.",
+                "type": "string"
+              },
+              "contentBase64": {
+                "description": "The content in base64.",
+                "maxLength": 7000000,
+                "pattern": "^[A-Za-z0-9+/]*={0,2}$",
+                "type": "string"
+              },
+              "createFolders": {
+                "description": "Make the folders that are missing.",
+                "type": "boolean"
+              },
+              "direct": {
+                "description": "Write straight to the file, for a server that allows no rename.",
+                "type": "boolean"
+              },
+              "key": {
+                "description": "The file's path, below the connection's root when it has one.",
+                "maxLength": 1024,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "size": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "key",
+              "size"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/storage/sftp",
+      "version": "0.1.0"
     },
     {
       "category": "support",

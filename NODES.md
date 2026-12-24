@@ -1214,6 +1214,54 @@ Sends a notification to whoever follows the application. Gotify takes no idempot
 - Add: `blokctl node add gotify/send-notification@1`
 - Version: 0.1.0 (connector gotify)
 
+## imap/get-message@1
+
+Reads one message of an IMAP mailbox, parsed: subject, people, text, html and attachments (their content too when asked, 5 MB in all). Does not mark it as seen. The html is the sender's: pass it through html/sanitize@1 before showing it.
+
+- Input: `attachments` boolean, `mailbox` string, `uid` integer (required), `uidValidity` string
+- Output: `attachments` array (required), `cc` array (required), `date` ["string","null"] (required), `flags` array (required), `from` array (required), `html` ["string","null"] (required), `inReplyTo` ["string","null"] (required), `messageId` ["string","null"] (required), `references` array (required), `replyTo` array (required), `subject` string (required), `text` string (required), `to` array (required), `uid` integer (required), `uidValidity` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `quota_exceeded`, `upstream_unavailable`, `imap_too_large`
+- Effects: none
+- Connections: `imap`
+- Add: `blokctl node add imap/get-message@1`
+- Version: 0.1.0 (connector imap)
+
+## imap/list-messages@1
+
+Lists the messages of an IMAP mailbox that match a filter, without their bodies, oldest first. Pass the last answer's lastUid as afterUid to get only what arrived since. Marks nothing as seen.
+
+- Input: `afterUid` integer, `before` string, `from` string, `limit` integer, `mailbox` string, `newest` boolean, `since` string, `subject` string, `text` string, `to` string, `uidValidity` string, `unseen` boolean
+- Output: `lastUid` integer (required), `messages` array (required), `more` boolean (required), `uidValidity` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `quota_exceeded`, `upstream_unavailable`
+- Effects: none
+- Connections: `imap`
+- Add: `blokctl node add imap/list-messages@1`
+- Version: 0.1.0 (connector imap)
+
+## imap/move-message@1
+
+Moves a message to another IMAP mailbox (Done, Trash). A step that has started before and no longer finds the message answers maybe_moved.
+
+- Input: `mailbox` string, `to` string (required), `uid` integer (required), `uidValidity` string
+- Output: `status` string (required), `uid` integer
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `quota_exceeded`, `upstream_unavailable`
+- Effects: `imap.write`
+- Connections: `imap`
+- Add: `blokctl node add imap/move-message@1`
+- Version: 0.1.0 (connector imap)
+
+## imap/set-flags@1
+
+Marks a message of an IMAP mailbox as seen, flagged or answered, or takes the mark off. Doing it again changes nothing, so a replay is safe.
+
+- Input: `answered` boolean, `flagged` boolean, `mailbox` string, `seen` boolean, `uid` integer (required), `uidValidity` string
+- Output: `flags` array (required), `uid` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `quota_exceeded`, `upstream_unavailable`
+- Effects: `imap.write`
+- Connections: `imap`
+- Add: `blokctl node add imap/set-flags@1`
+- Version: 0.1.0 (connector imap)
+
 ## mailgun/send-email@1
 
 Sends one e-mail through Mailgun (POST /v3/<domain>/messages, multipart form, basic auth api:<key>) in the US (api.mailgun.net) or EU (api.eu.mailgun.net) region the mailgun connection names (apiKey, domain, region?, apiBase?). Mailgun takes no idempotency key, so the node sends only on the step's first start and answers status maybe_sent, without sending, when the step started before.
@@ -2270,6 +2318,30 @@ Updates the first document a filter matches in a MongoDB collection (updateOne),
 - Add: `blokctl node add mongodb/update-one@1`
 - Version: 0.2.0 (connector mongodb)
 
+## mysql/execute@1
+
+Runs one writing statement in a transaction of its own on a MySQL or MariaDB database. MySQL takes no idempotency key: a step that has started before changes nothing and answers maybe_applied, unless once is on, which keeps the step's key in the app's blok_once table in the same transaction and makes the write happen exactly once. mysql_not_applied (retryable) means the transaction never committed.
+
+- Input: `expectRows` integer, `once` boolean, `params` array, `sql` string (required), `timeoutMs` integer
+- Output: `affectedRows` integer, `insertId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `timeout`, `upstream_unavailable`, `mysql_not_applied`
+- Effects: `mysql.write`
+- Connections: `mysql`
+- Add: `blokctl node add mysql/execute@1`
+- Version: 0.1.0 (connector mysql)
+
+## mysql/query@1
+
+Runs one reading statement (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN, TABLE, VALUES) in a READ ONLY transaction on a MySQL or MariaDB database and answers its rows. ? takes the parameters. DATETIME stays MySQL's text, DECIMAL and integers beyond 2^53 come as text, binary columns in base64.
+
+- Input: `maxRows` integer, `params` array, `sql` string (required), `timeoutMs` integer
+- Output: `rows` array (required), `truncated` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `timeout`, `upstream_unavailable`
+- Effects: none
+- Connections: `mysql`
+- Add: `blokctl node add mysql/query@1`
+- Version: 0.1.0 (connector mysql)
+
 ## nasa/near-earth-objects@1
 
 Lists the asteroids that pass near the Earth in up to 7 days, by date.
@@ -2413,6 +2485,54 @@ Sets a string key in Redis (SET), with an optional expiry (EX) and only when abs
 - Connections: `redis`
 - Add: `blokctl node add redis/set@1`
 - Version: 0.2.0 (connector redis)
+
+## snowflake/execute@1
+
+Runs one writing statement (INSERT, UPDATE, DELETE, MERGE, COPY INTO, CALL, DDL) on the Snowflake SQL API. The step's key makes the request id, and a repeated step sends it again with retry=true: Snowflake does not run again a statement that already succeeded.
+
+- Input: `params` array, `sql` string (required), `timeoutMs` integer
+- Output: `affectedRows` integer (required), `deleted` integer (required), `inserted` integer (required), `queryId` string (required), `updated` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `quota_exceeded`, `rate_limited`, `timeout`, `upstream_unavailable`
+- Effects: `snowflake.write`
+- Connections: `snowflake`
+- Add: `blokctl node add snowflake/execute@1`
+- Version: 0.1.0 (connector snowflake)
+
+## snowflake/query@1
+
+Runs one reading statement (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN, LIST) on the Snowflake SQL API and answers its rows, waiting while it runs. ? takes the parameters. Numbers with decimals and integers beyond 2^53 come as text, times in ISO 8601 with milliseconds (one without a zone is read as UTC), BINARY in hexadecimal.
+
+- Input: `maxRows` integer, `params` array, `sql` string (required), `timeoutMs` integer
+- Output: `queryId` string (required), `rows` array (required), `truncated` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `quota_exceeded`, `rate_limited`, `timeout`, `upstream_unavailable`
+- Effects: none
+- Connections: `snowflake`
+- Add: `blokctl node add snowflake/query@1`
+- Version: 0.1.0 (connector snowflake)
+
+## sqlserver/execute@1
+
+Runs one writing statement in a transaction of its own on a SQL Server or Azure SQL database, and answers the rows of its OUTPUT clause. SQL Server takes no idempotency key: a step that has started before changes nothing and answers maybe_applied, unless once is on, which keeps the step's key in the app's blok_once table in the same transaction and makes the write happen exactly once. sqlserver_not_applied (retryable) means the transaction never committed.
+
+- Input: `expectRows` integer, `once` boolean, `params` object, `sql` string (required), `timeoutMs` integer
+- Output: `affectedRows` integer, `rows` array, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `timeout`, `upstream_unavailable`, `sqlserver_not_applied`
+- Effects: `sqlserver.write`
+- Connections: `sqlserver`
+- Add: `blokctl node add sqlserver/execute@1`
+- Version: 0.1.0 (connector sqlserver)
+
+## sqlserver/query@1
+
+Runs one query on a SQL Server or Azure SQL database and answers the rows of its first result. It runs in a transaction that is always rolled back, so a statement that writes leaves nothing behind. @name takes the parameters. Integers beyond 2^53 come as text, binary columns in base64, times in ISO 8601 (one without a zone is read as UTC).
+
+- Input: `maxRows` integer, `params` object, `sql` string (required), `timeoutMs` integer
+- Output: `rows` array (required), `truncated` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `timeout`, `upstream_unavailable`
+- Effects: none
+- Connections: `sqlserver`
+- Add: `blokctl node add sqlserver/query@1`
+- Version: 0.1.0 (connector sqlserver)
 
 ## supabase/insert@1
 
@@ -3985,6 +4105,78 @@ Searches tracks.
 - Connections: `spotify`
 - Add: `blokctl node add spotify/search-tracks@1`
 - Version: 0.1.0 (connector spotify)
+
+## kafka/produce@1
+
+Writes up to 1000 records to a Kafka topic and waits until every in-sync replica has them. Kafka takes no idempotency key from one process to the next: a step that has started before writes nothing and answers maybe_sent, unless atLeastOnce is on. Every record carries a blok-message-id header, the same on every start. kafka_not_sent (retryable) means no record left.
+
+- Input: `atLeastOnce` boolean, `records` array (required), `topic` string (required)
+- Output: `count` integer (required), `offsets` array (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `upstream_unavailable`, `kafka_not_sent`
+- Effects: `kafka.write`
+- Connections: `kafka`
+- Add: `blokctl node add kafka/produce@1`
+- Version: 0.1.0 (connector kafka)
+
+## kafka/read@1
+
+Reads records from a Kafka topic starting at the offsets it is given and answers next, the offsets to go on from. It joins no consumer group and commits nothing: the app keeps next, so a replay reads the same records. Records of an aborted transaction are left out. An offset the topic no longer has fails with conflict.
+
+- Input: `format` string, `from` string, `maxRecords` integer, `maxWaitMs` integer, `offsets` array, `topic` string (required)
+- Output: `atEnd` boolean (required), `next` array (required), `records` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `upstream_unavailable`
+- Effects: none
+- Connections: `kafka`
+- Add: `blokctl node add kafka/read@1`
+- Version: 0.1.0 (connector kafka)
+
+## mqtt/publish@1
+
+Publishes one message to an MQTT topic, with QoS 1 by default. MQTT takes no idempotency key: a step that has started before publishes nothing and answers maybe_sent, unless atLeastOnce is on. mqtt_not_sent (retryable) means the message never left.
+
+- Input: `atLeastOnce` boolean, `contentBase64` string, `message` any, `qos` integer, `retain` boolean, `topic` string (required)
+- Output: `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `quota_exceeded`, `upstream_unavailable`, `mqtt_not_sent`
+- Effects: `mqtt.publish`
+- Connections: `mqtt`
+- Add: `blokctl node add mqtt/publish@1`
+- Version: 0.1.0 (connector mqtt)
+
+## mqtt/read-retained@1
+
+Reads the last retained message of every MQTT topic the filters match (+ one level, # the rest): a device's state, a sensor's last value.
+
+- Input: `format` string, `limit` integer, `quietMs` integer, `topics` array (required)
+- Output: `messages` array (required), `more` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `quota_exceeded`, `upstream_unavailable`
+- Effects: none
+- Connections: `mqtt`
+- Add: `blokctl node add mqtt/read-retained@1`
+- Version: 0.1.0 (connector mqtt)
+
+## rabbitmq/get-messages@1
+
+Reads up to limit messages waiting in a RabbitMQ queue. By default they stay in it (marked redelivered). With remove they leave the queue before the next step runs: a crash right after loses them, so for work that may not be lost let the consumer call the app over HTTP instead.
+
+- Input: `format` string, `limit` integer, `queue` string (required), `remove` boolean
+- Output: `left` integer (required), `messages` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `upstream_unavailable`
+- Effects: `rabbitmq.consume`
+- Connections: `rabbitmq`
+- Add: `blokctl node add rabbitmq/get-messages@1`
+- Version: 0.1.0 (connector rabbitmq)
+
+## rabbitmq/publish@1
+
+Publishes one persistent message to a RabbitMQ exchange, or straight to a queue, and waits for the broker's confirm; a message no queue takes fails with not_found. RabbitMQ takes no idempotency key: a step that has started before publishes nothing and answers maybe_sent, unless atLeastOnce is on, which sends again with the same messageId. rabbitmq_not_sent (retryable) means the message never left.
+
+- Input: `atLeastOnce` boolean, `contentBase64` string, `contentType` string, `exchange` string, `expiresInMs` integer, `headers` object, `message` any, `messageId` string, `priority` integer, `queue` string, `routingKey` string
+- Output: `messageId` string (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `upstream_unavailable`, `rabbitmq_not_sent`
+- Effects: `rabbitmq.publish`
+- Connections: `rabbitmq`
+- Add: `blokctl node add rabbitmq/publish@1`
+- Version: 0.1.0 (connector rabbitmq)
 
 ## pagerduty/acknowledge-alert@1
 
@@ -6745,6 +6937,66 @@ Writes an object to the s3 connection's bucket (AWS S3, R2, MinIO or any S3-comp
 - Connections: `s3`
 - Add: `blokctl node add s3/put-object@1`
 - Version: 0.2.0 (connector s3)
+
+## sftp/delete-file@1
+
+Deletes one file of an SFTP server; implements storage/delete@1. A file that is not there answers deleted false.
+
+- Input: `key` string (required)
+- Output: `deleted` boolean (required), `key` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `quota_exceeded`, `provider_rejected`, `upstream_unavailable`
+- Effects: `sftp.write`
+- Connections: `sftp`
+- Add: `blokctl node add sftp/delete-file@1`
+- Version: 0.1.0 (connector sftp)
+
+## sftp/get-file@1
+
+Reads one file of an SFTP server, up to 5 MB; implements storage/get@1. A missing file fails with not_found.
+
+- Input: `as` string, `key` string (required)
+- Output: `contentBase64` string (required), `key` string (required), `size` integer (required), `text` string
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `quota_exceeded`, `provider_rejected`, `upstream_unavailable`, `sftp_too_large`
+- Effects: none
+- Connections: `sftp`
+- Add: `blokctl node add sftp/get-file@1`
+- Version: 0.1.0 (connector sftp)
+
+## sftp/list-files@1
+
+Lists the files and folders in one folder of an SFTP server, by name; pattern filters them (*.csv).
+
+- Input: `folder` string, `limit` integer, `pattern` string
+- Output: `files` array (required), `more` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `quota_exceeded`, `provider_rejected`, `upstream_unavailable`
+- Effects: none
+- Connections: `sftp`
+- Add: `blokctl node add sftp/list-files@1`
+- Version: 0.1.0 (connector sftp)
+
+## sftp/move-file@1
+
+Moves or renames one file on an SFTP server, such as to a done folder once it is handled. A file already at the new place fails with conflict unless overwrite is on. A replay that finds the move done answers moved.
+
+- Input: `createFolders` boolean, `key` string (required), `overwrite` boolean, `to` string (required)
+- Output: `key` string (required), `moved` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `quota_exceeded`, `provider_rejected`, `upstream_unavailable`, `conflict`
+- Effects: `sftp.write`
+- Connections: `sftp`
+- Add: `blokctl node add sftp/move-file@1`
+- Version: 0.1.0 (connector sftp)
+
+## sftp/put-file@1
+
+Writes one file on an SFTP server, up to 5 MB, replacing the one that is there; implements storage/put@1. The file appears whole: its bytes go to a hidden file that is renamed at the end. A replay writes the same file again.
+
+- Input: `body` string, `contentBase64` string, `createFolders` boolean, `direct` boolean, `key` string (required)
+- Output: `key` string (required), `size` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `quota_exceeded`, `provider_rejected`, `upstream_unavailable`, `sftp_too_large`
+- Effects: `sftp.write`
+- Connections: `sftp`
+- Add: `blokctl node add sftp/put-file@1`
+- Version: 0.1.0 (connector sftp)
 
 ## crisp/send-message@1
 

@@ -1,0 +1,33 @@
+{
+  "node": "sqlserver/execute@1",
+  "connections": {
+    "sqlserver": {
+      "host": "127.0.0.1",
+      "port": "9",
+      "user": "blok",
+      "password": "fake-pass",
+      "database": "app",
+      "tls": "off"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: sqlserver_not_applied",
+      "input": {
+        "sql": "delete from t"
+      },
+      "expect": {
+        "error": "sqlserver_not_applied"
+      }
+    },
+    {
+      "name": "a commit of its own: invalid_input",
+      "input": {
+        "sql": "delete from t; commit"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "id": "imap/move-message@1",
+  "description": "Moves a message to another IMAP mailbox (Done, Trash). A step that has started before and no longer finds the message answers maybe_moved.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "uid": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "The message's uid, from imap/list-messages@1."
+      },
+      "to": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The mailbox to move it to; it must exist."
+      },
+      "mailbox": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Default INBOX."
+      },
+      "uidValidity": {
+        "type": "string",
+        "pattern": "^[0-9]+$",
+        "description": "The uidValidity the uid came with: conflict when the server has renumbered the mailbox since."
+      }
+    },
+    "required": [
+      "uid",
+      "to"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "moved",
+          "maybe_moved"
+        ]
+      },
+      "uid": {
+        "type": "integer",
+        "description": "Its uid in the new mailbox, when the server says it."
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "quota_exceeded",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "imap.write"
+  ],
+  "connections": {
+    "imap": {
+      "provider": "imap"
+    }
+  },
+  "uses": {
+    "modules": [
+      "imap/lib@1"
+    ]
+  }
+}

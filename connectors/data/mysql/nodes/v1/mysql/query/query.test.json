@@ -1,0 +1,42 @@
+{
+  "node": "mysql/query@1",
+  "connections": {
+    "mysql": {
+      "host": "127.0.0.1",
+      "port": "9",
+      "user": "blok",
+      "password": "fake-pass",
+      "database": "app",
+      "tls": "off"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "sql": "select 1"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    },
+    {
+      "name": "a statement that writes: invalid_input",
+      "input": {
+        "sql": "/* x */ drop table t"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "an executable comment: invalid_input",
+      "input": {
+        "sql": "/*!50000 drop */ table t"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

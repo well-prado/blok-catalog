@@ -1,0 +1,88 @@
+{
+  "id": "snowflake/execute@1",
+  "description": "Runs one writing statement (INSERT, UPDATE, DELETE, MERGE, COPY INTO, CALL, DDL) on the Snowflake SQL API. The step's key makes the request id, and a repeated step sends it again with retry=true: Snowflake does not run again a statement that already succeeded.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "sql": {
+        "type": "string",
+        "minLength": 1,
+        "description": "One statement with ? parameters; never build values into the text."
+      },
+      "params": {
+        "type": "array",
+        "items": {
+          "description": "Text, number, boolean or null; a list or object is sent as JSON text (PARSE_JSON(?))."
+        },
+        "description": "The values of ?, in order."
+      },
+      "timeoutMs": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 3600000,
+        "description": "Milliseconds before the statement is stopped with timeout; default 60000."
+      }
+    },
+    "required": [
+      "sql"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "affectedRows": {
+        "type": "integer"
+      },
+      "inserted": {
+        "type": "integer"
+      },
+      "updated": {
+        "type": "integer"
+      },
+      "deleted": {
+        "type": "integer"
+      },
+      "queryId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "affectedRows",
+      "inserted",
+      "updated",
+      "deleted",
+      "queryId"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "quota_exceeded",
+    "rate_limited",
+    "timeout",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "timeout",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "snowflake.write"
+  ],
+  "connections": {
+    "snowflake": {
+      "provider": "snowflake"
+    }
+  },
+  "uses": {
+    "modules": [
+      "snowflake/lib@1"
+    ]
+  }
+}

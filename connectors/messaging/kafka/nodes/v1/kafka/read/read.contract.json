@@ -1,0 +1,182 @@
+{
+  "id": "kafka/read@1",
+  "description": "Reads records from a Kafka topic starting at the offsets it is given and answers next, the offsets to go on from. It joins no consumer group and commits nothing: the app keeps next, so a replay reads the same records. Records of an aborted transaction are left out. An offset the topic no longer has fails with conflict.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "topic": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 249,
+        "pattern": "^[A-Za-z0-9._-]+$"
+      },
+      "offsets": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "partition": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "offset": {
+              "type": "string",
+              "pattern": "^[0-9]{1,19}$"
+            }
+          },
+          "required": [
+            "partition",
+            "offset"
+          ],
+          "additionalProperties": false
+        },
+        "description": "The next of an earlier read; a partition that is missing starts at from."
+      },
+      "from": {
+        "type": "string",
+        "enum": [
+          "earliest",
+          "latest"
+        ],
+        "description": "Where a partition with no offset starts; default earliest."
+      },
+      "maxRecords": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000,
+        "description": "Default 100."
+      },
+      "maxWaitMs": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 30000,
+        "description": "How long to wait when there is nothing new; default 1000."
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "text",
+          "json",
+          "base64"
+        ],
+        "description": "How a value comes: text (default), json (parsed; text when it is not JSON) or base64."
+      }
+    },
+    "required": [
+      "topic"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "records": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "partition": {
+              "type": "integer"
+            },
+            "offset": {
+              "type": "string"
+            },
+            "key": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "value": {
+              "description": "The value, as format says; null for a tombstone."
+            },
+            "headers": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "value"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "timestamp": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "partition",
+            "offset",
+            "key",
+            "value",
+            "headers",
+            "timestamp"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "next": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "partition": {
+              "type": "integer"
+            },
+            "offset": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "partition",
+            "offset"
+          ],
+          "additionalProperties": false
+        },
+        "description": "Pass it as offsets to the next read."
+      },
+      "atEnd": {
+        "type": "boolean",
+        "description": "No more records right now."
+      }
+    },
+    "required": [
+      "records",
+      "next",
+      "atEnd"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "kafka": {
+      "provider": "kafka"
+    }
+  },
+  "uses": {
+    "modules": [
+      "kafka/lib@1"
+    ]
+  }
+}

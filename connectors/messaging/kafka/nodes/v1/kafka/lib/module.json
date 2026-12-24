@@ -1,0 +1,8 @@
+{
+  "id": "kafka/lib@1",
+  "uses": {
+    "packages": {
+      "@platformatic/kafka": "2.24.0"
+    }
+  }
+}

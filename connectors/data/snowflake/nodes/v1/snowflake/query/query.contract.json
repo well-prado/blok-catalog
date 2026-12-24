@@ -1,0 +1,86 @@
+{
+  "id": "snowflake/query@1",
+  "description": "Runs one reading statement (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN, LIST) on the Snowflake SQL API and answers its rows, waiting while it runs. ? takes the parameters. Numbers with decimals and integers beyond 2^53 come as text, times in ISO 8601 with milliseconds (one without a zone is read as UTC), BINARY in hexadecimal.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "sql": {
+        "type": "string",
+        "minLength": 1,
+        "description": "One statement with ? parameters; never build values into the text."
+      },
+      "params": {
+        "type": "array",
+        "items": {
+          "description": "Text, number, boolean or null; a list or object is sent as JSON text (PARSE_JSON(?))."
+        },
+        "description": "The values of ?, in order."
+      },
+      "maxRows": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10000,
+        "description": "How many rows to answer at most; default 1000. truncated says there were more."
+      },
+      "timeoutMs": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 3600000,
+        "description": "Milliseconds before the statement is stopped with timeout; default 60000."
+      }
+    },
+    "required": [
+      "sql"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "rows": {
+        "type": "array",
+        "items": {
+          "description": "Values by column name."
+        }
+      },
+      "truncated": {
+        "type": "boolean"
+      },
+      "queryId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "rows",
+      "truncated",
+      "queryId"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "quota_exceeded",
+    "rate_limited",
+    "timeout",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "snowflake": {
+      "provider": "snowflake"
+    }
+  },
+  "uses": {
+    "modules": [
+      "snowflake/lib@1"
+    ]
+  }
+}
