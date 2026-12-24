@@ -1,0 +1,117 @@
+{
+  "id": "pgvector/query@1",
+  "implements": "vector/query@1",
+  "description": "Finds the rows nearest a vector in a Postgres table with a pgvector column, best first, optionally only those whose metadata fits a filter. Reads only.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "collection": {
+        "type": "string",
+        "pattern": "^[A-Za-z_][A-Za-z0-9_]*([.][A-Za-z_][A-Za-z0-9_]*)?$",
+        "description": "The table, or schema.table."
+      },
+      "vector": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 1
+      },
+      "topK": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000
+      },
+      "filter": {
+        "type": "object",
+        "additionalProperties": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "array"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "description": "Every key must equal its value in the metadata (or be in it, when it is a list); a list matches any of its values."
+      },
+      "metric": {
+        "type": "string",
+        "enum": [
+          "cosine",
+          "l2",
+          "inner_product"
+        ],
+        "description": "Default cosine. Use the one the table's index was made for."
+      }
+    },
+    "required": [
+      "collection",
+      "vector",
+      "topK"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "matches": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "score": {
+              "type": "number",
+              "description": "Higher is nearer: cosine similarity, minus the distance (l2), or the inner product."
+            },
+            "metadata": {
+              "description": "The row's metadata."
+            }
+          },
+          "required": [
+            "id",
+            "score",
+            "metadata"
+          ],
+          "additionalProperties": false
+        },
+        "description": "Best first."
+      }
+    },
+    "required": [
+      "matches"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "rate_limited",
+    "timeout",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "pgvector": {
+      "provider": "pgvector"
+    }
+  },
+  "uses": {
+    "modules": [
+      "pgvector/lib@1"
+    ]
+  }
+}

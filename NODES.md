@@ -4310,6 +4310,42 @@ Reads what a link shows.
 - Add: `blokctl node add peekalink/preview-link@1`
 - Version: 0.1.0 (connector peekalink)
 
+## pgvector/delete@1
+
+Deletes rows from a Postgres table with a pgvector column, by their ids or by a filter on their metadata (every part of a document, say). Repeating it deletes nothing more.
+
+- Input: `collection` string (required), `filter` object, `ids` array
+- Output: `deleted` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `rate_limited`, `timeout`, `upstream_unavailable`
+- Effects: `pgvector.delete`
+- Connections: `pgvector`
+- Add: `blokctl node add pgvector/delete@1`
+- Version: 0.1.0 (connector pgvector)
+
+## pgvector/query@1
+
+Finds the rows nearest a vector in a Postgres table with a pgvector column, best first, optionally only those whose metadata fits a filter. Reads only.
+
+- Input: `collection` string (required), `filter` object, `metric` string, `topK` integer (required), `vector` array (required)
+- Output: `matches` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `rate_limited`, `timeout`, `upstream_unavailable`
+- Effects: none
+- Connections: `pgvector`
+- Add: `blokctl node add pgvector/query@1`
+- Version: 0.1.0 (connector pgvector)
+
+## pgvector/upsert@1
+
+Writes items (id, vector, metadata) into a Postgres table with a pgvector column, in one transaction. The same id replaces its row, so repeating the step changes nothing. The table has the columns id, embedding and metadata (the README gives its SQL).
+
+- Input: `collection` string (required), `items` array (required)
+- Output: `upserted` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `rate_limited`, `timeout`, `upstream_unavailable`
+- Effects: `pgvector.write`
+- Connections: `pgvector`
+- Add: `blokctl node add pgvector/upsert@1`
+- Version: 0.1.0 (connector pgvector)
+
 ## pinecone/query@1
 
 Finds the topK vectors nearest a vector in a Pinecone index (POST {indexHost}/query, API version 2025-10), in a namespace (namespace, or collection as the vector/query@1 interface names it) or the default one, optionally only those whose metadata equals a filter (a list value matches any of its values). Answers each match's id, score and metadata. Reads only. The key and the index host come from the pinecone connection (apiKey, indexHost).
