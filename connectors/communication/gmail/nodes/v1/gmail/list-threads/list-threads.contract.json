@@ -1,0 +1,92 @@
+{
+  "id": "gmail/list-threads@1",
+  "description": "Lists conversations a Gmail search finds, newest first.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "As in Gmail's search box: from:ana is:unread newer_than:2d."
+      },
+      "labelIds": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 500,
+        "description": "How many to return."
+      },
+      "pageToken": {
+        "type": "string",
+        "description": "nextPageToken of the page before."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "threads": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "snippet": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "snippet"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "nextPageToken": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "threads",
+      "nextPageToken"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "gmail": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "gmail/lib@1"
+    ]
+  }
+}

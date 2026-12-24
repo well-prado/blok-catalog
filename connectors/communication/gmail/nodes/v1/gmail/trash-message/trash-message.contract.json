@@ -1,0 +1,62 @@
+{
+  "id": "gmail/trash-message@1",
+  "description": "Moves a message or a whole conversation to the trash, or back. Gmail empties the trash after 30 days.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "messageId": {
+        "type": "string"
+      },
+      "threadId": {
+        "type": "string",
+        "description": "The whole conversation instead."
+      },
+      "restore": {
+        "type": "boolean",
+        "description": "Takes it out of the trash."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "trashed": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "trashed"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "gmail.write"
+  ],
+  "connections": {
+    "gmail": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "gmail/lib@1"
+    ]
+  }
+}

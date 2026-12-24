@@ -1,0 +1,89 @@
+{
+  "id": "msgraph/send-channel-message@1",
+  "description": "Posts in a Teams channel, or answers a post, as the signed-in person. Microsoft Graph takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "teamId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "channelId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1
+      },
+      "html": {
+        "type": "boolean",
+        "description": "text is HTML. Default: plain text."
+      },
+      "replyTo": {
+        "type": "string",
+        "description": "The post being answered."
+      }
+    },
+    "required": [
+      "teamId",
+      "channelId",
+      "text"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      },
+      "messageId": {
+        "type": "string"
+      },
+      "url": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "msgraph.send"
+  ],
+  "connections": {
+    "msgraph": {
+      "provider": "microsoft"
+    }
+  },
+  "uses": {
+    "modules": [
+      "msgraph/lib@1"
+    ]
+  }
+}

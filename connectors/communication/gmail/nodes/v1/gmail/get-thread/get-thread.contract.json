@@ -1,0 +1,125 @@
+{
+  "id": "gmail/get-thread@1",
+  "description": "Reads a whole conversation, each message as plain text, oldest first.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "threadId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "threadId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "threadId": {
+        "type": "string"
+      },
+      "subject": {
+        "type": "string"
+      },
+      "messages": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "from": {
+              "type": "string"
+            },
+            "to": {
+              "type": "string"
+            },
+            "date": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string",
+              "description": "The plain text, or the HTML with its tags off."
+            },
+            "labelIds": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "attachments": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "filename": {
+                    "type": "string"
+                  },
+                  "attachmentId": {
+                    "type": "string"
+                  },
+                  "size": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "filename",
+                  "attachmentId",
+                  "size"
+                ],
+                "additionalProperties": false
+              },
+              "description": "Download them with get-attachment."
+            }
+          },
+          "required": [
+            "id",
+            "from",
+            "to",
+            "date",
+            "text",
+            "labelIds",
+            "attachments"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "threadId",
+      "subject",
+      "messages"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "gmail": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "gmail/lib@1"
+    ]
+  }
+}

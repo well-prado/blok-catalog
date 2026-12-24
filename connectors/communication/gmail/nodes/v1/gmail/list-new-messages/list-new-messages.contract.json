@@ -1,0 +1,79 @@
+{
+  "id": "gmail/list-new-messages@1",
+  "description": "Lists the messages that arrived since a point in the mailbox's history, for a workflow that runs on a schedule.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "historyId": {
+        "type": "string",
+        "description": "historyId of the run before. Left out: starts now, with no message."
+      },
+      "labelId": {
+        "type": "string",
+        "description": "Default INBOX."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "messages": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "threadId": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "threadId"
+          ],
+          "additionalProperties": false
+        },
+        "description": "Oldest first."
+      },
+      "historyId": {
+        "type": "string",
+        "description": "Keep it for the next run."
+      }
+    },
+    "required": [
+      "messages",
+      "historyId"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "gmail": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "gmail/lib@1"
+    ]
+  }
+}

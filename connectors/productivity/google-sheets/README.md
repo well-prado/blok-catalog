@@ -1,6 +1,6 @@
 # google-sheets
 
-Reads, finds, appends, updates and upserts rows in Google Sheets, and makes spreadsheets, through the Sheets API v4, over
+Reads, finds, appends, updates, upserts and deletes rows in Google Sheets, and makes spreadsheets and tabs, through the Sheets API v4, over
 plain `fetch` (no googleapis package).
 
 | Node | What it does | Effects |
@@ -13,6 +13,11 @@ plain `fetch` (no googleapis package).
 | `google-sheets/clear-range@1` | Empties a range's values; formats stay. `{spreadsheetId, range}` → `{clearedRange}` | `sheets.update` |
 | `google-sheets/list-tabs@1` | Lists a spreadsheet's tabs and their size. `{spreadsheetId}` → `{title, url, tabs}` | none |
 | `google-sheets/create-spreadsheet@1` | Creates a spreadsheet, with one tab per name given and its header row. `{title, tabs?}` → `{status, id?, url?}` | `sheets.create` |
+| `google-sheets/delete-rows@1` | Deletes rows of a tab; those below move up. `{spreadsheetId, sheet, firstRow, count?}` → `{status}` | `google-sheets.write` |
+| `google-sheets/add-tab@1` | Adds a tab, with a header row when given. A name already there is conflict. `{spreadsheetId, sheet, columns?}` → `{sheetId}` | `google-sheets.write` |
+| `google-sheets/delete-tab@1` | Deletes a tab with all it holds. `{spreadsheetId, sheet}` → `{deleted}` | `google-sheets.delete` |
+| `google-sheets/copy-tab@1` | Copies a tab inside the same spreadsheet, for example a month's template. `{spreadsheetId, sheet, newName}` → `{status, sheetId?}` | `google-sheets.write` |
+| `google-sheets/list-new-rows@1` | Lists the rows added below the last one seen, by the names in row 1, for a workflow that runs on a schedule. `{spreadsheetId, sheet, lastRow?}` → `{rows, lastRow}` | none |
 
 `valueInputOption` defaults to `RAW`: values are stored as given. `USER_ENTERED` parses them as if typed, so a cell
 that starts with `=` becomes a formula; never use it with text a user sent.
@@ -108,8 +113,33 @@ step finds the one it wrote. Two runs at the same moment can still add the same 
 { "name": "createSpreadsheet", "node": "google-sheets/create-spreadsheet@1", "inputs": { "title": "CRM", "tabs": [ { "title": "Leads", "columns": [ "email" ] } ] }, "connect": { "sheets": "sheets" } }
 ```
 
+## More steps
+
+`list-new-rows` is how a cron workflow watches a sheet that only grows (a form's answers): keep `lastRow` and give it back.
+
+```json
+{ "name": "deleteRows", "node": "google-sheets/delete-rows@1", "inputs": { "spreadsheetId": "s1", "sheet": "Old", "firstRow": 3, "count": 2 }, "connect": { "sheets": "sheets" } }
+```
+
+```json
+{ "name": "addTab", "node": "google-sheets/add-tab@1", "inputs": { "spreadsheetId": "s1", "sheet": "2027", "columns": [ "Name" ] }, "connect": { "sheets": "sheets" } }
+```
+
+```json
+{ "name": "deleteTab", "node": "google-sheets/delete-tab@1", "inputs": { "spreadsheetId": "s1", "sheet": "Old" }, "connect": { "sheets": "sheets" } }
+```
+
+```json
+{ "name": "copyTab", "node": "google-sheets/copy-tab@1", "inputs": { "spreadsheetId": "s1", "sheet": "Leads", "newName": "Jan" }, "connect": { "sheets": "sheets" } }
+```
+
+```json
+{ "name": "listNewRows", "node": "google-sheets/list-new-rows@1", "inputs": { "spreadsheetId": "s1", "sheet": "Leads", "lastRow": 2 }, "connect": { "sheets": "sheets" } }
+```
+
 ## Changelog
 
+- 0.4.0: `google-sheets/delete-rows@1`, `google-sheets/add-tab@1`, `google-sheets/delete-tab@1`, `google-sheets/copy-tab@1` and `google-sheets/list-new-rows@1`.
 - 0.3.0: `google-sheets/find-rows@1`, `google-sheets/upsert-row@1`, `google-sheets/clear-range@1`, `google-sheets/list-tabs@1`, `google-sheets/create-spreadsheet@1`.
 - 0.2.0: catalog standard v1. Common error codes: `google_sheets_refused` is now `invalid_input`, `forbidden`,
   `conflict` or `provider_rejected` by HTTP status; `google_sheets_unauthorized`, `google_sheets_not_found`,

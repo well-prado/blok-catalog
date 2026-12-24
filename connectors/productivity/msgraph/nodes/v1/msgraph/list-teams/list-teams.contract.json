@@ -1,0 +1,73 @@
+{
+  "id": "msgraph/list-teams@1",
+  "description": "Lists the teams a person is in.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "user": {
+        "type": "string",
+        "description": "Whose. Left out: the signed-in user's."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "teams": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "description"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "teams"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "msgraph": {
+      "provider": "microsoft"
+    }
+  },
+  "uses": {
+    "modules": [
+      "msgraph/lib@1"
+    ]
+  }
+}

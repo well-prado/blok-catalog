@@ -1,0 +1,34 @@
+{
+  "node": "google-drive/share-file@1",
+  "connections": {
+    "drive": {
+      "accessToken": "fake-accesstoken",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "a person with no email: invalid_input",
+      "input": {
+        "fileId": "f1",
+        "role": "reader",
+        "with": "user"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "fileId": "f1",
+        "role": "writer",
+        "with": "user",
+        "email": "ana@example.com"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

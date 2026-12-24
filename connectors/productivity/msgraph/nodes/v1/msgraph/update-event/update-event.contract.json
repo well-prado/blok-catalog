@@ -1,0 +1,115 @@
+{
+  "id": "msgraph/update-event@1",
+  "description": "Changes an event. Only what is given changes; the people invited get the update.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "user": {
+        "type": "string",
+        "description": "Whose. Left out: the signed-in user's."
+      },
+      "eventId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "subject": {
+        "type": "string"
+      },
+      "body": {
+        "type": "string",
+        "description": "HTML."
+      },
+      "start": {
+        "type": "object",
+        "properties": {
+          "dateTime": {
+            "type": "string",
+            "description": "2027-01-10T10:00:00, in timeZone."
+          },
+          "timeZone": {
+            "type": "string",
+            "description": "America/Sao_Paulo, UTC, ..."
+          }
+        },
+        "required": [
+          "dateTime",
+          "timeZone"
+        ],
+        "additionalProperties": false
+      },
+      "end": {
+        "type": "object",
+        "properties": {
+          "dateTime": {
+            "type": "string",
+            "description": "2027-01-10T10:00:00, in timeZone."
+          },
+          "timeZone": {
+            "type": "string",
+            "description": "America/Sao_Paulo, UTC, ..."
+          }
+        },
+        "required": [
+          "dateTime",
+          "timeZone"
+        ],
+        "additionalProperties": false
+      },
+      "location": {
+        "type": "string"
+      },
+      "attendees": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Emails. Replaces the old ones."
+      }
+    },
+    "required": [
+      "eventId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "eventId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "eventId"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "msgraph.write"
+  ],
+  "connections": {
+    "msgraph": {
+      "provider": "microsoft"
+    }
+  },
+  "uses": {
+    "modules": [
+      "msgraph/lib@1"
+    ]
+  }
+}

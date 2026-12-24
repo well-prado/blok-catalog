@@ -1,6 +1,6 @@
 {
   "id": "openai/generate-image@1",
-  "description": "Makes images from a prompt with OpenAI (POST {apiBase}/images/generations). model defaults to gpt-image-2; n is 1 to 4. Answers each image as contentBase64 with its contentType, and the tokens billed when OpenAI says them. The images together are at most 5 MB: more is refused (ask for fewer, smaller, jpeg or webp ones, or a lower compression). The key comes from the openai connection (apiKey; optional apiBase and organization). Errors are the common codes (a prompt the safety system refuses is invalid_input); rate_limited and upstream_unavailable are retryable. Changes nothing: a retry only costs other images.",
+  "description": "Makes images from a prompt with OpenAI (POST {apiBase}/images/generations). model defaults to gpt-image-2.6-sunburst; n is 1 to 4. Answers each image as contentBase64 with its contentType, and the tokens billed when OpenAI says them. The images together are at most 5 MB: more is refused (ask for fewer, smaller, jpeg or webp ones, or a lower compression). The key comes from the openai connection (apiKey; optional apiBase and organization). Errors are the common codes (a prompt the safety system refuses is invalid_input); rate_limited and upstream_unavailable are retryable. Changes nothing: a retry only costs other images.",
   "input": {
     "type": "object",
     "properties": {
@@ -14,8 +14,8 @@
         "type": "string",
         "minLength": 1,
         "maxLength": 64,
-        "default": "gpt-image-2",
-        "description": "A GPT image model (gpt-image-2, gpt-image-2.5-flare, gpt-image-1...)."
+        "default": "gpt-image-2.6-sunburst",
+        "description": "A GPT image model (gpt-image-2.6-sunburst, gpt-image-2.6-flare, ...)."
       },
       "size": {
         "type": "string",

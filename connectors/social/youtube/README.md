@@ -8,6 +8,12 @@ Search YouTube videos, read their details and comments, and answer a comment thr
 | `youtube/get-videos@1` | Reads up to 50 videos' details and counts. `{videoIds}` → `{videos}` | none |
 | `youtube/list-comments@1` | Lists a video's top comments, newest first, a page at a time. `{videoId, limit?, cursor?}` → `{comments, cursor}` | none |
 | `youtube/reply-comment@1` | Answers a comment as the connection's channel. `{commentId, text}` → `{status, id?}` | `youtube.comment` |
+| `youtube/add-to-playlist@1` | Adds a video to a playlist, once: one already in it stays where it is. `{playlistId, videoId}` → `{itemId, added}` | `youtube.write` |
+| `youtube/upload-video@1` | Uploads a video, 10 MB at most, with its title, description and tags. `{contentBase64, mimeType?, title, description?, tags?, categoryId?, privacy?, publishAt?, madeForKids?, notifySubscribers?}` → `{status, videoId?, url?}` | `youtube.write` |
+| `youtube/update-video@1` | Changes a video's title, description, tags or privacy. What is not given stays. `{videoId, title?, description?, tags?, privacy?}` → `{videoId}` | `youtube.write` |
+| `youtube/get-channel@1` | Reads a channel by @handle or id, or the account's own: its numbers and the playlist of its uploads. `{handle?, channelId?}` → `{channelId, title, description, handle, subscribers, views, videos, uploadsPlaylistId}` | none |
+| `youtube/list-playlist-videos@1` | Lists a playlist's videos, or a channel's uploads, one page at a time. It costs 1 unit, against 100 for a search. `{playlistId, limit?, pageToken?}` → `{videos, nextPageToken}` | none |
+| `youtube/create-playlist@1` | Creates a playlist. `{title, description?, privacy?}` → `{status, playlistId?}` | `youtube.write` |
 
 Errors are the catalog's common codes (STANDARD.md), the message in the YouTube Data API's words: `invalid_input` (400, 422),
 `unauthorized` (401), `forbidden` (403), `not_found` (404), `conflict` (409), `provider_rejected` (any other 4xx),
@@ -64,6 +70,36 @@ bun test             # from this folder, against the fake
 bun run fake         # the fake alone
 ```
 
+## More steps
+
+Writing needs `accessToken` with the scope `youtube` (or `youtube.upload`). An upload costs 1,600 of the 10,000 units a
+project has a day, and Google keeps every video of a project it has not audited as `private`, whatever `privacy` says.
+
+```json
+{ "name": "addToPlaylist", "node": "youtube/add-to-playlist@1", "inputs": { "playlistId": "PL1", "videoId": "v9" }, "connect": { "google": "google" } }
+```
+
+```json
+{ "name": "uploadVideo", "node": "youtube/upload-video@1", "inputs": { "contentBase64": "aGk=", "title": "Demo", "tags": [ "blok" ] }, "connect": { "google": "google" } }
+```
+
+```json
+{ "name": "updateVideo", "node": "youtube/update-video@1", "inputs": { "videoId": "v1", "title": "New", "privacy": "public" }, "connect": { "google": "google" } }
+```
+
+```json
+{ "name": "getChannel", "node": "youtube/get-channel@1", "inputs": { "handle": "@blok" }, "connect": { "google": "google" } }
+```
+
+```json
+{ "name": "listPlaylistVideos", "node": "youtube/list-playlist-videos@1", "inputs": { "playlistId": "UU1", "limit": 5 }, "connect": { "google": "google" } }
+```
+
+```json
+{ "name": "createPlaylist", "node": "youtube/create-playlist@1", "inputs": { "title": "Lessons", "privacy": "public" }, "connect": { "google": "google" } }
+```
+
 ## Changelog
 
+- 0.2.0: `youtube/upload-video@1`, `youtube/update-video@1`, `youtube/get-channel@1`, `youtube/list-playlist-videos@1`, `youtube/create-playlist@1` and `youtube/add-to-playlist@1`.
 - 0.1.0: first release.

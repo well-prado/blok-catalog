@@ -1,0 +1,31 @@
+{
+  "node": "google-drive/update-file@1",
+  "connections": {
+    "drive": {
+      "accessToken": "fake-accesstoken",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing to change: invalid_input",
+      "input": {
+        "fileId": "f1"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "fileId": "f1",
+        "name": "b.pdf",
+        "folderId": "p2"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

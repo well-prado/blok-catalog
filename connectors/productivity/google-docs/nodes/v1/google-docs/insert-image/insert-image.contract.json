@@ -1,0 +1,74 @@
+{
+  "id": "google-docs/insert-image@1",
+  "description": "Puts an image, by public URL, at the end of a document. Google Docs takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_inserted.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Public https, PNG, JPEG or GIF, under 50 MB."
+      },
+      "widthPoints": {
+        "type": "number",
+        "minimum": 1,
+        "description": "72 points make an inch. The height follows."
+      }
+    },
+    "required": [
+      "documentId",
+      "url"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "inserted",
+          "maybe_inserted"
+        ]
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "google-docs.write"
+  ],
+  "connections": {
+    "google": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "google-docs/lib@1"
+    ]
+  }
+}

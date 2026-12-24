@@ -1,0 +1,127 @@
+{
+  "id": "openai/describe-image@1",
+  "description": "Answers a question about images, or reads what is written in them, as text or as JSON of a given shape.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string",
+        "minLength": 1,
+        "description": "One that sees images."
+      },
+      "prompt": {
+        "type": "string",
+        "description": "Default: describe the image."
+      },
+      "images": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "A public address."
+            },
+            "contentBase64": {
+              "type": "string",
+              "description": "Its bytes instead, 5 MB at most."
+            },
+            "contentType": {
+              "type": "string",
+              "description": "Of contentBase64. Default image/png."
+            }
+          },
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "maxItems": 10
+      },
+      "detail": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "low",
+          "high"
+        ],
+        "description": "low is cheaper; high reads small print."
+      },
+      "maxTokens": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "jsonSchema": {
+        "type": "object",
+        "description": "Answers JSON of this shape in json."
+      }
+    },
+    "required": [
+      "model",
+      "images"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string"
+      },
+      "json": {},
+      "finishReason": {
+        "type": "string",
+        "description": "length means maxTokens cut it."
+      },
+      "usage": {
+        "type": "object",
+        "properties": {
+          "inputTokens": {
+            "type": "integer"
+          },
+          "outputTokens": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "inputTokens",
+          "outputTokens"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "text",
+      "finishReason",
+      "usage"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "network"
+  ],
+  "connections": {
+    "openai": {
+      "provider": "openai"
+    }
+  },
+  "uses": {
+    "modules": [
+      "openai/lib@1"
+    ]
+  }
+}

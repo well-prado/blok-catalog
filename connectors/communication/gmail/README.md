@@ -1,6 +1,6 @@
 # gmail
 
-Sends, answers, reads, drafts and labels email in a Gmail account through the Gmail API v1, over plain `fetch` (no googleapis
+Sends, answers, reads, drafts, labels and trashes email in a Gmail account through the Gmail API v1, over plain `fetch` (no googleapis
 package).
 
 | Node | What it does | Effects |
@@ -13,6 +13,12 @@ package).
 | `gmail/create-draft@1` | Writes a draft for a person to check and send. `{to, subject, text?, html?, cc?, bcc?, attachments?}` → `{status, draftId?, messageId?}` | `gmail.draft` |
 | `gmail/modify-labels@1` | Adds and removes a message's labels. Removing UNREAD marks it read, removing INBOX archives it. `{messageId, add?, remove?}` → `{id, labelIds}` | `gmail.modify` |
 | `gmail/list-labels@1` | Lists the account's labels and their ids. `{}` → `{labels}` | none |
+| `gmail/get-thread@1` | Reads a whole conversation, each message as plain text, oldest first. `{threadId}` → `{threadId, subject, messages}` | none |
+| `gmail/list-threads@1` | Lists conversations a Gmail search finds, newest first. `{query?, labelIds?, limit?, pageToken?}` → `{threads, nextPageToken}` | none |
+| `gmail/trash-message@1` | Moves a message or a whole conversation to the trash, or back. Gmail empties the trash after 30 days. `{messageId?, threadId?, restore?}` → `{trashed}` | `gmail.write` |
+| `gmail/create-label@1` | Creates a label. One that is there already is answered, not repeated. `{name}` → `{labelId, created}` | `gmail.write` |
+| `gmail/send-draft@1` | Sends a draft, for example one a person has read and approved. `{draftId}` → `{status, messageId?, threadId?}` | `gmail.send` |
+| `gmail/list-new-messages@1` | Lists the messages that arrived since a point in the mailbox's history, for a workflow that runs on a schedule. `{historyId?, labelId?}` → `{messages, historyId}` | none |
 
 Errors are the catalog's common codes (`STANDARD.md`), each in Google's words and never with the token:
 
@@ -124,8 +130,39 @@ Each contract has a `<node>.test.json` beside it with the cases `blokctl test` r
 { "name": "listLabels", "node": "gmail/list-labels@1", "inputs": {}, "connect": { "gmail": "gmail" } }
 ```
 
+## More steps
+
+`list-new-messages` is how a cron workflow watches a mailbox: the first run, with no `historyId`, answers no message and the
+position to keep; each later run answers what arrived since. Gmail keeps about a week of history: an older position is
+`not_found`, and the workflow starts again without one.
+
+```json
+{ "name": "getThread", "node": "gmail/get-thread@1", "inputs": { "threadId": "t1" }, "connect": { "gmail": "gmail" } }
+```
+
+```json
+{ "name": "listThreads", "node": "gmail/list-threads@1", "inputs": { "query": "is:unread", "limit": 10 }, "connect": { "gmail": "gmail" } }
+```
+
+```json
+{ "name": "trashMessage", "node": "gmail/trash-message@1", "inputs": { "messageId": "m1" }, "connect": { "gmail": "gmail" } }
+```
+
+```json
+{ "name": "createLabel", "node": "gmail/create-label@1", "inputs": { "name": "Leads" }, "connect": { "gmail": "gmail" } }
+```
+
+```json
+{ "name": "sendDraft", "node": "gmail/send-draft@1", "inputs": { "draftId": "d1" }, "connect": { "gmail": "gmail" } }
+```
+
+```json
+{ "name": "listNewMessages", "node": "gmail/list-new-messages@1", "inputs": { "historyId": "100" }, "connect": { "gmail": "gmail" } }
+```
+
 ## Changelog
 
+- 0.4.0: `gmail/get-thread@1`, `gmail/list-threads@1`, `gmail/trash-message@1`, `gmail/create-label@1`, `gmail/send-draft@1` and `gmail/list-new-messages@1`.
 - 0.3.0: `gmail/get-message@1`, `gmail/get-attachment@1`, `gmail/reply@1`, `gmail/create-draft@1`, `gmail/modify-labels@1`, `gmail/list-labels@1`; `send` takes `attachments`.
 - 0.2.0: catalog standard v1. Errors are the common codes: `gmail_invalid_message` became `invalid_input`,
   `gmail_unauthorized` `unauthorized`, `gmail_not_found` `not_found`, `gmail_rate_limited` `rate_limited`,

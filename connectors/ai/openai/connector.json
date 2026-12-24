@@ -1,10 +1,19 @@
 {
   "name": "openai",
-  "version": "0.3.3",
+  "version": "0.4.0",
   "category": "ai",
-  "description": "Chat completions (with JSON-schema structured output), embeddings, speech to text, text to speech, image generation and moderation on OpenAI, or on any OpenAI-compatible provider through apiBase.",
-  "keywords": ["openai", "gpt", "llm", "ai", "chat", "completion", "embeddings", "vectors", "structured output", "json schema", "openai-compatible", "transcribe", "transcription", "speech-to-text", "stt", "whisper", "text-to-speech", "tts", "voice", "audio", "image generation", "gpt-image", "moderation", "content safety"],
-  "nodes": ["openai/chat@1", "openai/embed@1", "openai/transcribe@1", "openai/speak@1", "openai/generate-image@1", "openai/moderate@1"],
+  "description": "Chat with JSON output, understand and edit images, embeddings, speech, transcription and moderation with OpenAI or any OpenAI-compatible API.",
+  "keywords": ["openai", "gpt", "llm", "ai", "chat", "completion", "embeddings", "vectors", "structured output", "json schema", "openai-compatible", "transcribe", "transcription", "speech-to-text", "stt", "whisper", "text-to-speech", "tts", "voice", "audio", "image generation", "gpt-image", "moderation", "content safety", "vision", "ocr", "image edit"],
+  "nodes": [
+    "openai/chat@1",
+    "openai/describe-image@1",
+    "openai/edit-image@1",
+    "openai/embed@1",
+    "openai/generate-image@1",
+    "openai/moderate@1",
+    "openai/speak@1",
+    "openai/transcribe@1"
+  ],
   "connections": {
     "openai": {
       "provider": "openai",

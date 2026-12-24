@@ -4835,7 +4835,7 @@
         }
       },
       "dependencies": {},
-      "description": "Chat completions (with JSON-schema structured output), embeddings, speech to text, text to speech, image generation and moderation on OpenAI, or on any OpenAI-compatible provider through apiBase.",
+      "description": "Chat with JSON output, understand and edit images, embeddings, speech, transcription and moderation with OpenAI or any OpenAI-compatible API.",
       "keywords": [
         "openai",
         "gpt",
@@ -4860,7 +4860,10 @@
         "image generation",
         "gpt-image",
         "moderation",
-        "content safety"
+        "content safety",
+        "vision",
+        "ocr",
+        "image edit"
       ],
       "name": "openai",
       "nodes": [
@@ -5007,6 +5010,255 @@
               "provider": "openai"
             }
           },
+          "description": "Answers a question about images, or reads what is written in them, as text or as JSON of a given shape.",
+          "effects": [
+            "network"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "timeout",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "openai/describe-image@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "detail": {
+                "description": "low is cheaper; high reads small print.",
+                "enum": [
+                  "auto",
+                  "low",
+                  "high"
+                ],
+                "type": "string"
+              },
+              "images": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "contentBase64": {
+                      "description": "Its bytes instead, 5 MB at most.",
+                      "type": "string"
+                    },
+                    "contentType": {
+                      "description": "Of contentBase64. Default image/png.",
+                      "type": "string"
+                    },
+                    "url": {
+                      "description": "A public address.",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "maxItems": 10,
+                "minItems": 1,
+                "type": "array"
+              },
+              "jsonSchema": {
+                "description": "Answers JSON of this shape in json.",
+                "type": "object"
+              },
+              "maxTokens": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "model": {
+                "description": "One that sees images.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "prompt": {
+                "description": "Default: describe the image.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "model",
+              "images"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "finishReason": {
+                "description": "length means maxTokens cut it.",
+                "type": "string"
+              },
+              "json": {},
+              "text": {
+                "type": "string"
+              },
+              "usage": {
+                "additionalProperties": false,
+                "properties": {
+                  "inputTokens": {
+                    "type": "integer"
+                  },
+                  "outputTokens": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "inputTokens",
+                  "outputTokens"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "text",
+              "finishReason",
+              "usage"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "openai": {
+              "provider": "openai"
+            }
+          },
+          "description": "Changes an image, or makes one out of several, as a prompt says.",
+          "effects": [
+            "network"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "timeout",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "openai/edit-image@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "background": {
+                "enum": [
+                  "auto",
+                  "opaque",
+                  "transparent"
+                ],
+                "type": "string"
+              },
+              "format": {
+                "description": "Default png.",
+                "enum": [
+                  "png",
+                  "jpeg",
+                  "webp"
+                ],
+                "type": "string"
+              },
+              "images": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "contentBase64": {
+                      "description": "5 MB at most.",
+                      "type": "string"
+                    },
+                    "contentType": {
+                      "description": "Default image/png.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "contentBase64"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 16,
+                "minItems": 1,
+                "type": "array"
+              },
+              "maskBase64": {
+                "description": "A PNG of the first image's size: only where it is transparent changes.",
+                "type": "string"
+              },
+              "model": {
+                "description": "Default gpt-image-2.6-sunburst.",
+                "type": "string"
+              },
+              "prompt": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "quality": {
+                "enum": [
+                  "auto",
+                  "low",
+                  "medium",
+                  "high"
+                ],
+                "type": "string"
+              },
+              "size": {
+                "description": "auto, or WIDTHxHEIGHT.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "prompt",
+              "images"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "contentBase64": {
+                "type": "string"
+              },
+              "contentType": {
+                "type": "string"
+              },
+              "usage": {
+                "additionalProperties": false,
+                "properties": {
+                  "inputTokens": {
+                    "type": "integer"
+                  },
+                  "outputTokens": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "inputTokens",
+                  "outputTokens"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "contentBase64",
+              "contentType",
+              "usage"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "openai": {
+              "provider": "openai"
+            }
+          },
           "description": "OpenAI Embeddings (POST {apiBase}/embeddings) for one text or a list, or the same call on an OpenAI-compatible provider through apiBase; implements llm/embed@1. The app names the model. Give input (a text or a list) or inputs (a list); dimensions shortens the vectors on models that allow it. Answers one vector per text, in the order given. The key comes from the openai connection (apiKey; optional apiBase and organization). Errors are the common codes; rate_limited and upstream_unavailable are retryable.",
           "effects": [
             "network"
@@ -5120,7 +5372,7 @@
               "provider": "openai"
             }
           },
-          "description": "Makes images from a prompt with OpenAI (POST {apiBase}/images/generations). model defaults to gpt-image-2; n is 1 to 4. Answers each image as contentBase64 with its contentType, and the tokens billed when OpenAI says them. The images together are at most 5 MB: more is refused (ask for fewer, smaller, jpeg or webp ones, or a lower compression). The key comes from the openai connection (apiKey; optional apiBase and organization). Errors are the common codes (a prompt the safety system refuses is invalid_input); rate_limited and upstream_unavailable are retryable. Changes nothing: a retry only costs other images.",
+          "description": "Makes images from a prompt with OpenAI (POST {apiBase}/images/generations). model defaults to gpt-image-2.6-sunburst; n is 1 to 4. Answers each image as contentBase64 with its contentType, and the tokens billed when OpenAI says them. The images together are at most 5 MB: more is refused (ask for fewer, smaller, jpeg or webp ones, or a lower compression). The key comes from the openai connection (apiKey; optional apiBase and organization). Errors are the common codes (a prompt the safety system refuses is invalid_input); rate_limited and upstream_unavailable are retryable. Changes nothing: a retry only costs other images.",
           "effects": [
             "network"
           ],
@@ -5164,8 +5416,8 @@
                 "type": "string"
               },
               "model": {
-                "default": "gpt-image-2",
-                "description": "A GPT image model (gpt-image-2, gpt-image-2.5-flare, gpt-image-1...).",
+                "default": "gpt-image-2.6-sunburst",
+                "description": "A GPT image model (gpt-image-2.6-sunburst, gpt-image-2.6-flare, ...).",
                 "maxLength": 64,
                 "minLength": 1,
                 "type": "string"
@@ -5632,7 +5884,7 @@
         }
       ],
       "path": "connectors/ai/openai",
-      "version": "0.3.3"
+      "version": "0.4.0"
     },
     {
       "category": "ai",
@@ -13372,7 +13624,7 @@
         }
       },
       "dependencies": {},
-      "description": "Send, answer, read, draft and label email in a Gmail account through the Gmail API, with an OAuth access token the app obtains.",
+      "description": "Send, answer, read, draft, label and trash email in a Gmail account, whole conversations too, through the Gmail API, with an OAuth access token the app obtains.",
       "keywords": [
         "gmail",
         "google",
@@ -13386,7 +13638,11 @@
         "reply",
         "draft",
         "label",
-        "attachment"
+        "attachment",
+        "thread",
+        "conversation",
+        "trash",
+        "history"
       ],
       "name": "gmail",
       "nodes": [
@@ -13489,6 +13745,60 @@
             },
             "required": [
               "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "gmail": {
+              "provider": "google"
+            }
+          },
+          "description": "Creates a label. One that is there already is answered, not repeated.",
+          "effects": [
+            "gmail.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "timeout",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "gmail/create-label@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "description": "Parent/Child nests it.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "created": {
+                "type": "boolean"
+              },
+              "labelId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "labelId",
+              "created"
             ],
             "type": "object"
           }
@@ -13683,6 +13993,122 @@
               "provider": "google"
             }
           },
+          "description": "Reads a whole conversation, each message as plain text, oldest first.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "timeout",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "gmail/get-thread@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "threadId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "threadId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "messages": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "attachments": {
+                      "description": "Download them with get-attachment.",
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "attachmentId": {
+                            "type": "string"
+                          },
+                          "filename": {
+                            "type": "string"
+                          },
+                          "size": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "filename",
+                          "attachmentId",
+                          "size"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "date": {
+                      "type": "string"
+                    },
+                    "from": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "labelIds": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "text": {
+                      "description": "The plain text, or the HTML with its tags off.",
+                      "type": "string"
+                    },
+                    "to": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "from",
+                    "to",
+                    "date",
+                    "text",
+                    "labelIds",
+                    "attachments"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "subject": {
+                "type": "string"
+              },
+              "threadId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "threadId",
+              "subject",
+              "messages"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "gmail": {
+              "provider": "google"
+            }
+          },
           "description": "Lists the account's labels and their ids.",
           "effects": [],
           "errors": [
@@ -13811,6 +14237,159 @@
             "required": [
               "messages",
               "resultSizeEstimate"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "gmail": {
+              "provider": "google"
+            }
+          },
+          "description": "Lists the messages that arrived since a point in the mailbox's history, for a workflow that runs on a schedule.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "timeout",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "gmail/list-new-messages@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "historyId": {
+                "description": "historyId of the run before. Left out: starts now, with no message.",
+                "type": "string"
+              },
+              "labelId": {
+                "description": "Default INBOX.",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "historyId": {
+                "description": "Keep it for the next run.",
+                "type": "string"
+              },
+              "messages": {
+                "description": "Oldest first.",
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "threadId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "threadId"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "messages",
+              "historyId"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "gmail": {
+              "provider": "google"
+            }
+          },
+          "description": "Lists conversations a Gmail search finds, newest first.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "timeout",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "gmail/list-threads@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "labelIds": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 500,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "pageToken": {
+                "description": "nextPageToken of the page before.",
+                "type": "string"
+              },
+              "query": {
+                "description": "As in Gmail's search box: from:ana is:unread newer_than:2d.",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "nextPageToken": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "threads": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "snippet": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "snippet"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "threads",
+              "nextPageToken"
             ],
             "type": "object"
           }
@@ -13960,6 +14539,65 @@
                 "type": "string"
               },
               "to": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "gmail": {
+              "provider": "google"
+            }
+          },
+          "description": "Sends a draft, for example one a person has read and approved. Gmail takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+          "effects": [
+            "gmail.send"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "timeout",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "gmail/send-draft@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "draftId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "draftId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "messageId": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "sent",
+                  "maybe_sent"
+                ],
+                "type": "string"
+              },
+              "threadId": {
                 "type": "string"
               }
             },
@@ -14139,10 +14777,63 @@
             ],
             "type": "object"
           }
+        },
+        {
+          "connections": {
+            "gmail": {
+              "provider": "google"
+            }
+          },
+          "description": "Moves a message or a whole conversation to the trash, or back. Gmail empties the trash after 30 days.",
+          "effects": [
+            "gmail.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "timeout",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "gmail/trash-message@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "messageId": {
+                "type": "string"
+              },
+              "restore": {
+                "description": "Takes it out of the trash.",
+                "type": "boolean"
+              },
+              "threadId": {
+                "description": "The whole conversation instead.",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "trashed": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "trashed"
+            ],
+            "type": "object"
+          }
         }
       ],
       "path": "connectors/communication/gmail",
-      "version": "0.3.2"
+      "version": "0.4.0"
     },
     {
       "category": "communication",
@@ -66240,7 +66931,7 @@
         }
       },
       "dependencies": {},
-      "description": "Create, list, change and delete Google Calendar events (with an optional Google Meet link) and ask when calendars are busy, through the Calendar API v3, with an OAuth access token the app obtains.",
+      "description": "Create, read, list, watch, change and delete Google Calendar events (with an optional Google Meet link) and ask when calendars are busy, through the Calendar API v3, with an OAuth access token the app obtains.",
       "keywords": [
         "google",
         "calendar",
@@ -66251,7 +66942,9 @@
         "meet",
         "schedule",
         "freebusy",
-        "availability"
+        "availability",
+        "sync",
+        "changes"
       ],
       "name": "google-calendar",
       "nodes": [
@@ -66653,6 +67346,330 @@
               "provider": "google"
             }
           },
+          "description": "Reads one event, with who said they are coming.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "timeout",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "google-calendar/get-event@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "calendarId": {
+                "description": "Default primary.",
+                "type": "string"
+              },
+              "eventId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "eventId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "event": {
+                "additionalProperties": false,
+                "properties": {
+                  "allDay": {
+                    "type": "boolean"
+                  },
+                  "attendees": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "email": {
+                          "type": "string"
+                        },
+                        "response": {
+                          "description": "accepted, declined, tentative or needsAction.",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "email",
+                        "response"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "end": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "location": {
+                    "type": "string"
+                  },
+                  "meetUrl": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "start": {
+                    "description": "A date-time, or a date on an all-day event.",
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "summary": {
+                    "type": "string"
+                  },
+                  "updated": {
+                    "type": "string"
+                  },
+                  "url": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "status",
+                  "summary",
+                  "description",
+                  "location",
+                  "start",
+                  "end",
+                  "allDay",
+                  "attendees",
+                  "url",
+                  "meetUrl",
+                  "updated"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "event"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "calendar": {
+              "provider": "google"
+            }
+          },
+          "description": "Lists the calendars the account sees.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "timeout",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "google-calendar/list-calendars@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "calendars": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "primary": {
+                      "type": "boolean"
+                    },
+                    "role": {
+                      "description": "owner, writer, reader or freeBusyReader.",
+                      "type": "string"
+                    },
+                    "timeZone": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "primary",
+                    "role",
+                    "timeZone"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "calendars"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "calendar": {
+              "provider": "google"
+            }
+          },
+          "description": "Lists the events made, changed or cancelled since a point in time, for a workflow that runs on a schedule.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "timeout",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "google-calendar/list-changed-events@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "calendarId": {
+                "description": "Default primary.",
+                "type": "string"
+              },
+              "syncToken": {
+                "description": "syncToken of the run before. Left out: starts now, with no event.",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "events": {
+                "description": "A cancelled one has status cancelled and little else.",
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "allDay": {
+                      "type": "boolean"
+                    },
+                    "attendees": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "email": {
+                            "type": "string"
+                          },
+                          "response": {
+                            "description": "accepted, declined, tentative or needsAction.",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "email",
+                          "response"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "end": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "location": {
+                      "type": "string"
+                    },
+                    "meetUrl": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "start": {
+                      "description": "A date-time, or a date on an all-day event.",
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "summary": {
+                      "type": "string"
+                    },
+                    "updated": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "status",
+                    "summary",
+                    "description",
+                    "location",
+                    "start",
+                    "end",
+                    "allDay",
+                    "attendees",
+                    "url",
+                    "meetUrl",
+                    "updated"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "syncToken": {
+                "description": "Keep it for the next run.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "events",
+              "syncToken"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "calendar": {
+              "provider": "google"
+            }
+          },
           "description": "Lists a calendar's events in a period, by start, repeated ones one by one.",
           "effects": [],
           "errors": [
@@ -66988,7 +68005,7 @@
         }
       ],
       "path": "connectors/productivity/google-calendar",
-      "version": "0.2.2"
+      "version": "0.3.0"
     },
     {
       "category": "productivity",
@@ -67403,7 +68420,7 @@
         }
       },
       "dependencies": {},
-      "description": "Create Google Docs, read their text, append text and fill a template's {{fields}} through the Docs API v1.",
+      "description": "Create, read, fill and edit Google Docs documents through the Docs API v1, with an OAuth access token the app obtains.",
       "keywords": [
         "google",
         "docs",
@@ -67412,7 +68429,10 @@
         "template",
         "text",
         "contract",
-        "documents"
+        "documents",
+        "replace",
+        "image",
+        "edit"
       ],
       "name": "google-docs",
       "nodes": [
@@ -67603,6 +68623,68 @@
               "provider": "google"
             }
           },
+          "description": "Puts an image, by public URL, at the end of a document. Google Docs takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_inserted.",
+          "effects": [
+            "google-docs.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "google-docs/insert-image@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "documentId": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "url": {
+                "description": "Public https, PNG, JPEG or GIF, under 50 MB.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "widthPoints": {
+                "description": "72 points make an inch. The height follows.",
+                "minimum": 1,
+                "type": "number"
+              }
+            },
+            "required": [
+              "documentId",
+              "url"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "inserted",
+                  "maybe_inserted"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "google": {
+              "provider": "google"
+            }
+          },
           "description": "Reads a document's title and plain text, table cells separated by tabs.",
           "effects": [],
           "errors": [
@@ -67651,10 +68733,91 @@
             ],
             "type": "object"
           }
+        },
+        {
+          "connections": {
+            "google": {
+              "provider": "google"
+            }
+          },
+          "description": "Replaces texts all over a document. Repeating it finds nothing left to replace.",
+          "effects": [
+            "google-docs.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "google-docs/replace-text@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "documentId": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "replacements": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "find": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "matchCase": {
+                      "description": "Default true.",
+                      "type": "boolean"
+                    },
+                    "replaceWith": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "find",
+                    "replaceWith"
+                  ],
+                  "type": "object"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "documentId",
+              "replacements"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "counts": {
+                "description": "One for each replacement, in order.",
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "replaced": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "replaced",
+              "counts"
+            ],
+            "type": "object"
+          }
         }
       ],
       "path": "connectors/productivity/google-docs",
-      "version": "0.1.3"
+      "version": "0.2.0"
     },
     {
       "category": "productivity",
@@ -67668,7 +68831,7 @@
         }
       },
       "dependencies": {},
-      "description": "List, upload and download Google Drive files through the Drive API v3, with an OAuth access token the app obtains.",
+      "description": "List, read, upload, download, copy, move, share and trash Google Drive files and folders through the Drive API v3, with an OAuth access token the app obtains.",
       "keywords": [
         "google",
         "drive",
@@ -67678,10 +68841,186 @@
         "download",
         "storage",
         "folder",
-        "documents"
+        "documents",
+        "share",
+        "move",
+        "copy",
+        "trash",
+        "changes"
       ],
       "name": "google-drive",
       "nodes": [
+        {
+          "connections": {
+            "drive": {
+              "provider": "google"
+            }
+          },
+          "description": "Copies a file, for example a Docs template, with a new name and folder. Google Drive takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+          "effects": [
+            "google-drive.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "google-drive/copy-file@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "fileId": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "parentId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "fileId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "file": {
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "mimeType": {
+                    "type": "string"
+                  },
+                  "modifiedTime": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "parents": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "size": {
+                    "description": "Null for Docs, Sheets and folders.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "trashed": {
+                    "type": "boolean"
+                  },
+                  "url": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "mimeType",
+                  "size",
+                  "modifiedTime",
+                  "parents",
+                  "url",
+                  "trashed"
+                ],
+                "type": "object"
+              },
+              "status": {
+                "enum": [
+                  "created",
+                  "maybe_created"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "drive": {
+              "provider": "google"
+            }
+          },
+          "description": "Creates a folder. With reuse, one of that name already in the same place is answered instead. Drive takes no idempotency key: without reuse, a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+          "effects": [
+            "google-drive.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "google-drive/create-folder@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "parentId": {
+                "description": "Default: My Drive.",
+                "type": "string"
+              },
+              "reuse": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "folderId": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "created",
+                  "found",
+                  "maybe_created"
+                ],
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
         {
           "connections": {
             "drive": {
@@ -67753,6 +69092,203 @@
               "encoding",
               "content",
               "size"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "drive": {
+              "provider": "google"
+            }
+          },
+          "description": "Reads a file's or folder's name, type, size, folder and link.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "google-drive/get-file@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "fileId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "fileId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "file": {
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "mimeType": {
+                    "type": "string"
+                  },
+                  "modifiedTime": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "parents": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "size": {
+                    "description": "Null for Docs, Sheets and folders.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "trashed": {
+                    "type": "boolean"
+                  },
+                  "url": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "mimeType",
+                  "size",
+                  "modifiedTime",
+                  "parents",
+                  "url",
+                  "trashed"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "file"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "drive": {
+              "provider": "google"
+            }
+          },
+          "description": "Lists the files added or changed since a point in time, for a workflow that runs on a schedule.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "google-drive/list-changes@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "cursor": {
+                "description": "cursor of the run before. Left out: starts now, with no file.",
+                "type": "string"
+              },
+              "folderId": {
+                "description": "Only files directly in this folder.",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "cursor": {
+                "description": "Keep it for the next run.",
+                "type": "string"
+              },
+              "files": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "mimeType": {
+                      "type": "string"
+                    },
+                    "modifiedTime": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "parents": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "size": {
+                      "description": "Null for Docs, Sheets and folders.",
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "trashed": {
+                      "type": "boolean"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "mimeType",
+                    "size",
+                    "modifiedTime",
+                    "parents",
+                    "url",
+                    "trashed"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "removedIds": {
+                "description": "Deleted for good, or no longer visible.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "files",
+              "removedIds",
+              "cursor"
             ],
             "type": "object"
           }
@@ -67854,6 +69390,248 @@
               "provider": "google"
             }
           },
+          "description": "Shares a file or folder with a person, a group, a company or anyone with the link.",
+          "effects": [
+            "google-drive.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "google-drive/share-file@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "domain": {
+                "type": "string"
+              },
+              "email": {
+                "description": "Of the user or group.",
+                "type": "string"
+              },
+              "fileId": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "message": {
+                "description": "In that email.",
+                "type": "string"
+              },
+              "notify": {
+                "description": "Google emails them. Default false.",
+                "type": "boolean"
+              },
+              "role": {
+                "enum": [
+                  "reader",
+                  "commenter",
+                  "writer"
+                ],
+                "type": "string"
+              },
+              "with": {
+                "description": "anyone: whoever has the link.",
+                "enum": [
+                  "user",
+                  "group",
+                  "domain",
+                  "anyone"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "fileId",
+              "role",
+              "with"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "permissionId": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "permissionId",
+              "url"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "drive": {
+              "provider": "google"
+            }
+          },
+          "description": "Moves a file or folder to the trash, or back. Drive empties the trash after 30 days.",
+          "effects": [
+            "google-drive.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "google-drive/trash-file@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "fileId": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "restore": {
+                "description": "Takes it out of the trash.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "fileId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "trashed": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "trashed"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "drive": {
+              "provider": "google"
+            }
+          },
+          "description": "Renames a file or folder, moves it to another folder, or changes its description.",
+          "effects": [
+            "google-drive.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "google-drive/update-file@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "description": {
+                "type": "string"
+              },
+              "fileId": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "folderId": {
+                "description": "Moves it here.",
+                "type": "string"
+              },
+              "name": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "fileId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "file": {
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "mimeType": {
+                    "type": "string"
+                  },
+                  "modifiedTime": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "parents": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "size": {
+                    "description": "Null for Docs, Sheets and folders.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "trashed": {
+                    "type": "boolean"
+                  },
+                  "url": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "mimeType",
+                  "size",
+                  "modifiedTime",
+                  "parents",
+                  "url",
+                  "trashed"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "file"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "drive": {
+              "provider": "google"
+            }
+          },
           "description": "Uploads a file to Google Drive (Drive API v3 files.create, multipart upload, up to 5 MB), from text or base64 content, optionally into a folder. The OAuth access token comes from the drive connection (field accessToken; optional apiBase). Drive takes no idempotency key: a step that has started before (a crash or timeout after it began) uploads nothing and answers status maybe_uploaded.",
           "effects": [
             "drive.upload"
@@ -67937,7 +69715,7 @@
         }
       ],
       "path": "connectors/productivity/google-drive",
-      "version": "0.2.2"
+      "version": "0.3.0"
     },
     {
       "category": "productivity",
@@ -67951,7 +69729,7 @@
         }
       },
       "dependencies": {},
-      "description": "Read, find, append, update and upsert rows in Google Sheets, and make spreadsheets, through the Sheets API v4, with an OAuth access token the app obtains.",
+      "description": "Read, find, append, update, upsert and delete rows in Google Sheets, make spreadsheets and their tabs, through the Sheets API v4, with an OAuth access token the app obtains.",
       "keywords": [
         "google",
         "sheets",
@@ -67964,10 +69742,73 @@
         "gsheets",
         "upsert",
         "lookup",
-        "find"
+        "find",
+        "delete",
+        "tab",
+        "worksheet"
       ],
       "name": "google-sheets",
       "nodes": [
+        {
+          "connections": {
+            "sheets": {
+              "provider": "google"
+            }
+          },
+          "description": "Adds a tab, with a header row when given. A name already there is conflict.",
+          "effects": [
+            "google-sheets.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "google-sheets/add-tab@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "columns": {
+                "description": "Row 1.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "sheet": {
+                "description": "The tab's name.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "spreadsheetId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "spreadsheetId",
+              "sheet"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "sheetId": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "sheetId"
+            ],
+            "type": "object"
+          }
+        },
         {
           "connections": {
             "sheets": {
@@ -68121,6 +69962,71 @@
               "provider": "google"
             }
           },
+          "description": "Copies a tab inside the same spreadsheet, for example a month's template. Google Sheets takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+          "effects": [
+            "google-sheets.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "google-sheets/copy-tab@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "newName": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "sheet": {
+                "description": "The tab's name.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "spreadsheetId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "spreadsheetId",
+              "sheet",
+              "newName"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "sheetId": {
+                "type": "integer"
+              },
+              "status": {
+                "enum": [
+                  "created",
+                  "maybe_created"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "sheets": {
+              "provider": "google"
+            }
+          },
           "description": "Creates a spreadsheet, with one tab per name given and its header row. Google Sheets takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
           "effects": [
             "sheets.create"
@@ -68204,6 +70110,128 @@
               "provider": "google"
             }
           },
+          "description": "Deletes rows of a tab; those below move up. Repeating it would delete the rows that moved up: a step that has started before (a crash or a lost answer) deletes nothing and answers status maybe_deleted.",
+          "effects": [
+            "google-sheets.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "google-sheets/delete-rows@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "count": {
+                "description": "Default 1.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "firstRow": {
+                "description": "Counted from 1, as the sheet shows them.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "sheet": {
+                "description": "The tab's name.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "spreadsheetId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "spreadsheetId",
+              "sheet",
+              "firstRow"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "deleted",
+                  "maybe_deleted"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "sheets": {
+              "provider": "google"
+            }
+          },
+          "description": "Deletes a tab with all it holds.",
+          "effects": [
+            "google-sheets.delete"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "google-sheets/delete-tab@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "sheet": {
+                "description": "The tab's name.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "spreadsheetId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "spreadsheetId",
+              "sheet"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "deleted": {
+                "description": "False when there was no such tab.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "deleted"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "sheets": {
+              "provider": "google"
+            }
+          },
           "description": "Finds the rows of a tab whose columns hold the given values. Row 1 names the columns; no values gives every row.",
           "effects": [],
           "errors": [
@@ -68277,6 +70305,83 @@
             "required": [
               "rows",
               "found"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "sheets": {
+              "provider": "google"
+            }
+          },
+          "description": "Lists the rows added below the last one seen, by the names in row 1, for a workflow that runs on a schedule.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "google-sheets/list-new-rows@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "lastRow": {
+                "description": "lastRow of the run before. Left out: starts now, with no row.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "sheet": {
+                "description": "The tab's name.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "spreadsheetId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "spreadsheetId",
+              "sheet"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "lastRow": {
+                "description": "Keep it for the next run.",
+                "type": "integer"
+              },
+              "rows": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "row": {
+                      "type": "integer"
+                    },
+                    "values": {
+                      "description": "Column name to text."
+                    }
+                  },
+                  "required": [
+                    "row",
+                    "values"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "rows",
+              "lastRow"
             ],
             "type": "object"
           }
@@ -68601,7 +70706,7 @@
         }
       ],
       "path": "connectors/productivity/google-sheets",
-      "version": "0.3.2"
+      "version": "0.4.0"
     },
     {
       "category": "productivity",
@@ -69685,7 +71790,7 @@
         }
       },
       "dependencies": {},
-      "description": "Outlook email and calendar (Teams meetings too), OneDrive and SharePoint files, Excel rows, SharePoint lists, To Do tasks and Entra ID users and groups through Microsoft Graph, with a delegated access token or the app's client credentials.",
+      "description": "Outlook email, calendar and contacts, Teams channels, chats and meetings, OneDrive and SharePoint files, Excel rows, SharePoint lists, To Do tasks and Entra ID users and groups through Microsoft Graph, with a delegated access token or the app's client credentials.",
       "keywords": [
         "microsoft",
         "graph",
@@ -69712,7 +71817,12 @@
         "azure-ad",
         "users",
         "groups",
-        "onboarding"
+        "onboarding",
+        "contacts",
+        "channel",
+        "chat",
+        "reply",
+        "events"
       ],
       "name": "msgraph",
       "nodes": [
@@ -69848,6 +71958,174 @@
                   "appended",
                   "maybe_appended"
                 ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "msgraph": {
+              "provider": "microsoft"
+            }
+          },
+          "description": "Adds a person to an Outlook address book. Microsoft Graph takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+          "effects": [
+            "msgraph.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "timeout",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "msgraph/create-contact@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "company": {
+                "type": "string"
+              },
+              "emails": {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 3,
+                "type": "array"
+              },
+              "firstName": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "jobTitle": {
+                "type": "string"
+              },
+              "lastName": {
+                "type": "string"
+              },
+              "mobilePhone": {
+                "type": "string"
+              },
+              "notes": {
+                "type": "string"
+              },
+              "user": {
+                "description": "Whose. Left out: the signed-in user's.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "firstName"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "contactId": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "created",
+                  "maybe_created"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "msgraph": {
+              "provider": "microsoft"
+            }
+          },
+          "description": "Writes an email in the Drafts folder, new or as an answer, for a person to look at and send. Microsoft Graph takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+          "effects": [
+            "msgraph.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "timeout",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "msgraph/create-draft@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "cc": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "html": {
+                "description": "text is HTML. Default: plain text.",
+                "type": "boolean"
+              },
+              "replyToMessageId": {
+                "description": "Drafts an answer to this message; to and subject come from it.",
+                "type": "string"
+              },
+              "subject": {
+                "type": "string"
+              },
+              "text": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "to": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "user": {
+                "description": "Whose. Left out: the signed-in user's.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "messageId": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "created",
+                  "maybe_created"
+                ],
+                "type": "string"
+              },
+              "url": {
                 "type": "string"
               }
             },
@@ -70290,6 +72568,64 @@
               "provider": "microsoft"
             }
           },
+          "description": "Takes an event off a calendar. When it is the organizer's, the people invited get a cancellation.",
+          "effects": [
+            "msgraph.delete"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "timeout",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "msgraph/delete-event@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "eventId": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "message": {
+                "description": "Sent with the cancellation. Only the organizer can.",
+                "type": "string"
+              },
+              "user": {
+                "description": "Whose. Left out: the signed-in user's.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "eventId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "deleted": {
+                "description": "False when it was already gone.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "deleted"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "msgraph": {
+              "provider": "microsoft"
+            }
+          },
           "description": "Downloads a file of up to 5 MB from OneDrive or SharePoint.",
           "effects": [],
           "errors": [
@@ -70480,6 +72816,574 @@
               "body",
               "bodyType",
               "attachments"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "msgraph": {
+              "provider": "microsoft"
+            }
+          },
+          "description": "Lists a Teams channel's posts, the last active first.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "timeout",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "msgraph/list-channel-messages@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "channelId": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "cursor": {
+                "description": "The previous answer's cursor.",
+                "type": "string"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 50,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "teamId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "teamId",
+              "channelId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "cursor": {
+                "description": "Null on the last page.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "messages": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "from": {
+                      "description": "Null for a system message.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "replies": {
+                      "description": "Of the first page of them.",
+                      "type": "integer"
+                    },
+                    "text": {
+                      "description": "With its tags off.",
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "from",
+                    "text",
+                    "createdAt",
+                    "url",
+                    "replies"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "messages",
+              "cursor"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "msgraph": {
+              "provider": "microsoft"
+            }
+          },
+          "description": "Lists a team's channels.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "timeout",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "msgraph/list-channels@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "teamId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "teamId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "channels": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "description": "standard, private or shared.",
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "type",
+                    "url"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "channels"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "msgraph": {
+              "provider": "microsoft"
+            }
+          },
+          "description": "Lists a person's Teams chats, with who is in them.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "timeout",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "msgraph/list-chats@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "cursor": {
+                "description": "The previous answer's cursor.",
+                "type": "string"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 50,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "user": {
+                "description": "Whose. Left out: the signed-in user's.",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "chats": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "members": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "topic": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "type": {
+                      "description": "oneOnOne, group or meeting.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "topic",
+                    "members"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "cursor": {
+                "description": "Null on the last page.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "chats",
+              "cursor"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "msgraph": {
+              "provider": "microsoft"
+            }
+          },
+          "description": "Lists the contacts of an Outlook address book, by name.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "timeout",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "msgraph/list-contacts@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "cursor": {
+                "description": "The previous answer's cursor.",
+                "type": "string"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "search": {
+                "description": "The start of a name.",
+                "type": "string"
+              },
+              "user": {
+                "description": "Whose. Left out: the signed-in user's.",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "contacts": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "company": {
+                      "type": "string"
+                    },
+                    "emails": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "jobTitle": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "phones": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "emails",
+                    "phones",
+                    "company",
+                    "jobTitle"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "cursor": {
+                "description": "Null on the last page.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "contacts",
+              "cursor"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "msgraph": {
+              "provider": "microsoft"
+            }
+          },
+          "description": "Lists what is in a calendar between two moments, each repeat of a series on its own.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "timeout",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "msgraph/list-events@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "cursor": {
+                "description": "The previous answer's cursor.",
+                "type": "string"
+              },
+              "from": {
+                "description": "ISO 8601.",
+                "type": "string"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "timeZone": {
+                "description": "Of the times answered. Default UTC.",
+                "type": "string"
+              },
+              "until": {
+                "description": "ISO 8601.",
+                "type": "string"
+              },
+              "user": {
+                "description": "Whose. Left out: the signed-in user's.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "from",
+              "until"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "cursor": {
+                "description": "Null on the last page.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "events": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "allDay": {
+                      "type": "boolean"
+                    },
+                    "attendees": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "email": {
+                            "type": "string"
+                          },
+                          "response": {
+                            "description": "accepted, declined, tentativelyAccepted, none or notResponded.",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "email",
+                          "response"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "cancelled": {
+                      "type": "boolean"
+                    },
+                    "end": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "dateTime": {
+                          "description": "2027-01-10T10:00:00, in timeZone.",
+                          "type": "string"
+                        },
+                        "timeZone": {
+                          "description": "America/Sao_Paulo, UTC, ...",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "dateTime",
+                        "timeZone"
+                      ],
+                      "type": "object"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "location": {
+                      "type": "string"
+                    },
+                    "meetingUrl": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "organizer": {
+                      "type": "string"
+                    },
+                    "preview": {
+                      "description": "The start of its text.",
+                      "type": "string"
+                    },
+                    "start": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "dateTime": {
+                          "description": "2027-01-10T10:00:00, in timeZone.",
+                          "type": "string"
+                        },
+                        "timeZone": {
+                          "description": "America/Sao_Paulo, UTC, ...",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "dateTime",
+                        "timeZone"
+                      ],
+                      "type": "object"
+                    },
+                    "subject": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "subject",
+                    "start",
+                    "end",
+                    "allDay",
+                    "location",
+                    "organizer",
+                    "attendees",
+                    "cancelled",
+                    "url",
+                    "meetingUrl",
+                    "preview"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "events",
+              "cursor"
             ],
             "type": "object"
           }
@@ -70805,6 +73709,70 @@
               "provider": "microsoft"
             }
           },
+          "description": "Lists the teams a person is in.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "timeout",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "msgraph/list-teams@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "user": {
+                "description": "Whose. Left out: the signed-in user's.",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "teams": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "description": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "description"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "teams"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "msgraph": {
+              "provider": "microsoft"
+            }
+          },
           "description": "Lists the tasks of a To Do list, a page at a time.",
           "effects": [],
           "errors": [
@@ -71112,6 +74080,223 @@
               "provider": "microsoft"
             }
           },
+          "description": "Answers an email, to its sender or to all, in the same conversation. Microsoft Graph takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+          "effects": [
+            "msgraph.send"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "timeout",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "msgraph/reply-message@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "all": {
+                "description": "To everybody in it.",
+                "type": "boolean"
+              },
+              "html": {
+                "description": "text is HTML. Default: plain text.",
+                "type": "boolean"
+              },
+              "messageId": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "text": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "user": {
+                "description": "Whose. Left out: the signed-in user's.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "messageId",
+              "text"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "sent",
+                  "maybe_sent"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "msgraph": {
+              "provider": "microsoft"
+            }
+          },
+          "description": "Posts in a Teams channel, or answers a post, as the signed-in person. Microsoft Graph takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+          "effects": [
+            "msgraph.send"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "timeout",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "msgraph/send-channel-message@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "channelId": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "html": {
+                "description": "text is HTML. Default: plain text.",
+                "type": "boolean"
+              },
+              "replyTo": {
+                "description": "The post being answered.",
+                "type": "string"
+              },
+              "teamId": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "text": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "teamId",
+              "channelId",
+              "text"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "messageId": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "sent",
+                  "maybe_sent"
+                ],
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "msgraph": {
+              "provider": "microsoft"
+            }
+          },
+          "description": "Writes in a Teams chat, or to a person by email, as the signed-in person. Microsoft Graph takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+          "effects": [
+            "msgraph.send"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "timeout",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "msgraph/send-chat-message@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "chatId": {
+                "type": "string"
+              },
+              "html": {
+                "description": "text is HTML. Default: plain text.",
+                "type": "boolean"
+              },
+              "text": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "to": {
+                "description": "A person's email instead: their one-on-one chat is opened when there is none.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "chatId": {
+                "type": "string"
+              },
+              "messageId": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "sent",
+                  "maybe_sent"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "msgraph": {
+              "provider": "microsoft"
+            }
+          },
           "description": "Sends an email from a Microsoft 365 / Outlook mailbox through Microsoft Graph (POST /v1.0/users/{from}/sendMail, answered 202 with no body). Graph gives no message id and takes no idempotency key: the node makes its own id (ctx.stepKey, or a random UUID outside a run), sends it in the X-Blok-Message-Id header of the message so it can be found in Sent Items, and answers it as id. A step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent. The token comes from the msgraph connection: accessToken, or tenantId, clientId and clientSecret (client credentials, application permission Mail.Send); optional apiBase and authBase.",
           "effects": [
             "msgraph.send"
@@ -71251,6 +74436,183 @@
               "id",
               "provider",
               "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "msgraph": {
+              "provider": "microsoft"
+            }
+          },
+          "description": "Changes an event. Only what is given changes; the people invited get the update.",
+          "effects": [
+            "msgraph.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "timeout",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "msgraph/update-event@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "attendees": {
+                "description": "Emails. Replaces the old ones.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "body": {
+                "description": "HTML.",
+                "type": "string"
+              },
+              "end": {
+                "additionalProperties": false,
+                "properties": {
+                  "dateTime": {
+                    "description": "2027-01-10T10:00:00, in timeZone.",
+                    "type": "string"
+                  },
+                  "timeZone": {
+                    "description": "America/Sao_Paulo, UTC, ...",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "dateTime",
+                  "timeZone"
+                ],
+                "type": "object"
+              },
+              "eventId": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "location": {
+                "type": "string"
+              },
+              "start": {
+                "additionalProperties": false,
+                "properties": {
+                  "dateTime": {
+                    "description": "2027-01-10T10:00:00, in timeZone.",
+                    "type": "string"
+                  },
+                  "timeZone": {
+                    "description": "America/Sao_Paulo, UTC, ...",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "dateTime",
+                  "timeZone"
+                ],
+                "type": "object"
+              },
+              "subject": {
+                "type": "string"
+              },
+              "user": {
+                "description": "Whose. Left out: the signed-in user's.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "eventId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "eventId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "eventId"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "msgraph": {
+              "provider": "microsoft"
+            }
+          },
+          "description": "Marks an email read, flags it, sets its categories, or moves it to another folder.",
+          "effects": [
+            "msgraph.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "timeout",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "msgraph/update-message@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "categories": {
+                "description": "Replaces the old ones.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "flagged": {
+                "type": "boolean"
+              },
+              "isRead": {
+                "type": "boolean"
+              },
+              "messageId": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "moveTo": {
+                "description": "archive, deleteditems, junkemail, inbox, or a folder's id.",
+                "type": "string"
+              },
+              "user": {
+                "description": "Whose. Left out: the signed-in user's.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "messageId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "messageId": {
+                "description": "A moved message has a new id.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "messageId"
             ],
             "type": "object"
           }
@@ -71503,7 +74865,7 @@
         }
       ],
       "path": "connectors/productivity/msgraph",
-      "version": "0.3.0"
+      "version": "0.4.0"
     },
     {
       "category": "productivity",
@@ -81837,7 +85199,7 @@
         }
       },
       "dependencies": {},
-      "description": "Search YouTube videos, read their details and comments, and answer a comment through the YouTube Data API v3.",
+      "description": "Search, read, upload and change YouTube videos, keep playlists, read channels, and read and answer comments, through the YouTube Data API v3.",
       "keywords": [
         "youtube",
         "video",
@@ -81845,10 +85207,220 @@
         "channel",
         "comments",
         "google",
-        "social"
+        "social",
+        "upload",
+        "playlist",
+        "shorts"
       ],
       "name": "youtube",
       "nodes": [
+        {
+          "connections": {
+            "google": {
+              "provider": "google"
+            }
+          },
+          "description": "Adds a video to a playlist, once: one already in it stays where it is.",
+          "effects": [
+            "youtube.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "youtube/add-to-playlist@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "playlistId": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "videoId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "playlistId",
+              "videoId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "added": {
+                "type": "boolean"
+              },
+              "itemId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "itemId",
+              "added"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "google": {
+              "provider": "google"
+            }
+          },
+          "description": "Creates a playlist. YouTube takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+          "effects": [
+            "youtube.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "youtube/create-playlist@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "description": {
+                "type": "string"
+              },
+              "privacy": {
+                "description": "Default private.",
+                "enum": [
+                  "private",
+                  "unlisted",
+                  "public"
+                ],
+                "type": "string"
+              },
+              "title": {
+                "maxLength": 150,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "title"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "playlistId": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "created",
+                  "maybe_created"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "google": {
+              "provider": "google"
+            }
+          },
+          "description": "Reads a channel by @handle or id, or the account's own: its numbers and the playlist of its uploads.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "youtube/get-channel@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "channelId": {
+                "type": "string"
+              },
+              "handle": {
+                "description": "@blok.",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "channelId": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "handle": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "subscribers": {
+                "description": "Null when hidden.",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "title": {
+                "type": "string"
+              },
+              "uploadsPlaylistId": {
+                "description": "Give it to list-playlist-videos.",
+                "type": "string"
+              },
+              "videos": {
+                "type": "integer"
+              },
+              "views": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "channelId",
+              "title",
+              "description",
+              "handle",
+              "subscribers",
+              "views",
+              "videos",
+              "uploadsPlaylistId"
+            ],
+            "type": "object"
+          }
+        },
         {
           "connections": {
             "google": {
@@ -82051,6 +85623,105 @@
               "provider": "google"
             }
           },
+          "description": "Lists a playlist's videos, or a channel's uploads, one page at a time. It costs 1 unit, against 100 for a search.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "youtube/list-playlist-videos@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 50,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "pageToken": {
+                "description": "nextPageToken of the page before.",
+                "type": "string"
+              },
+              "playlistId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "playlistId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "nextPageToken": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "videos": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "description": {
+                      "type": "string"
+                    },
+                    "itemId": {
+                      "description": "The entry in the playlist.",
+                      "type": "string"
+                    },
+                    "position": {
+                      "type": "integer"
+                    },
+                    "publishedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "videoId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "itemId",
+                    "videoId",
+                    "title",
+                    "description",
+                    "publishedAt",
+                    "position"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "videos",
+              "nextPageToken"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "google": {
+              "provider": "google"
+            }
+          },
           "description": "Answers a comment as the connection's channel. the YouTube Data API takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_posted.",
           "effects": [
             "youtube.comment"
@@ -82221,10 +85892,186 @@
             ],
             "type": "object"
           }
+        },
+        {
+          "connections": {
+            "google": {
+              "provider": "google"
+            }
+          },
+          "description": "Changes a video's title, description, tags or privacy. What is not given stays.",
+          "effects": [
+            "youtube.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "youtube/update-video@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "description": {
+                "maxLength": 5000,
+                "type": "string"
+              },
+              "privacy": {
+                "enum": [
+                  "private",
+                  "unlisted",
+                  "public"
+                ],
+                "type": "string"
+              },
+              "tags": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "title": {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              "videoId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "videoId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "videoId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "videoId"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "google": {
+              "provider": "google"
+            }
+          },
+          "description": "Uploads a video, 10 MB at most, with its title, description and tags. YouTube takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_uploaded.",
+          "effects": [
+            "youtube.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "youtube/upload-video@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "categoryId": {
+                "description": "Default 22, People & Blogs.",
+                "type": "string"
+              },
+              "contentBase64": {
+                "description": "The video file.",
+                "maxLength": 13981016,
+                "minLength": 1,
+                "type": "string"
+              },
+              "description": {
+                "maxLength": 5000,
+                "type": "string"
+              },
+              "madeForKids": {
+                "description": "Default false.",
+                "type": "boolean"
+              },
+              "mimeType": {
+                "description": "Default video/mp4.",
+                "type": "string"
+              },
+              "notifySubscribers": {
+                "description": "Default true.",
+                "type": "boolean"
+              },
+              "privacy": {
+                "description": "Default private.",
+                "enum": [
+                  "private",
+                  "unlisted",
+                  "public"
+                ],
+                "type": "string"
+              },
+              "publishAt": {
+                "description": "ISO 8601: private until then.",
+                "type": "string"
+              },
+              "tags": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "title": {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "contentBase64",
+              "title"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "uploaded",
+                  "maybe_uploaded"
+                ],
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "videoId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
         }
       ],
       "path": "connectors/social/youtube",
-      "version": "0.1.3"
+      "version": "0.2.0"
     },
     {
       "category": "storage",

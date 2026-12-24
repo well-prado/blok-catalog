@@ -1,0 +1,31 @@
+{
+  "node": "msgraph/update-message@1",
+  "connections": {
+    "msgraph": {
+      "accessToken": "fake-accesstoken",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing to change: invalid_input",
+      "input": {
+        "messageId": "m1"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "messageId": "m1",
+        "isRead": true,
+        "moveTo": "archive"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

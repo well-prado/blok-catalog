@@ -1,7 +1,7 @@
 # openai
 
-Chat completions (with JSON-schema structured output), embeddings, speech to text, text to speech, image generation
-and moderation on OpenAI, over plain `fetch`. Through `apiBase` the same nodes call any OpenAI-compatible provider.
+Chat completions (with JSON-schema structured output), embeddings, speech to text, text to speech, image generation,
+editing and understanding, and moderation on OpenAI, over plain `fetch`. Through `apiBase` the same nodes call any OpenAI-compatible provider.
 
 | Node | What it does | Implements | Effects |
 |---|---|---|---|
@@ -9,8 +9,10 @@ and moderation on OpenAI, over plain `fetch`. Through `apiBase` the same nodes c
 | `openai/embed@1` | `POST /embeddings`: `{model, input: text \| [texts] \| inputs: [texts], dimensions?}` → `{vectors (input order), usage: {inputTokens, input}}` | `llm/embed@1` | `network` |
 | `openai/transcribe@1` | `POST /audio/transcriptions` (multipart): `{contentBase64 (≤ 5 MB), contentType?, filename?, model? (gpt-transcribe), language?, prompt?, temperature?}` → `{text, segments?: [{start, end, text, speaker?}], language?, durationSeconds?}` | `audio/transcribe@1` | `network` |
 | `openai/speak@1` | **Deprecated: stops working on 2027-01-06; use `elevenlabs/speak@1`.** `POST /audio/speech`: `{text (≤ 4096), voice, model? (gpt-4o-mini-tts), format? (mp3), instructions?, speed?}` → `{contentBase64 (≤ 5 MB), contentType, characters}` | `speech/synthesize@1` | `network` |
-| `openai/generate-image@1` | `POST /images/generations`: `{prompt, model? (gpt-image-2), size?, quality?, n? (1-4), format? (png), background?, compression?}` → `{images: [{contentBase64, contentType, revisedPrompt?}] (≤ 5 MB together), usage?: {inputTokens, outputTokens, totalTokens}}` | | `network` |
+| `openai/generate-image@1` | `POST /images/generations`: `{prompt, model? (gpt-image-2.6-sunburst), size?, quality?, n? (1-4), format? (png), background?, compression?}` → `{images: [{contentBase64, contentType, revisedPrompt?}] (≤ 5 MB together), usage?: {inputTokens, outputTokens, totalTokens}}` | | `network` |
 | `openai/moderate@1` | `POST /moderations`: `{text? and/or imageBase64?, imageContentType?, model? (omni-moderation-latest)}` → `{flagged, categories: [flagged names], scores: {harassment, …, violenceGraphic}}` | | `network` |
+| `openai/describe-image@1` | Answers a question about images, or reads what is written in them, as text or as JSON of a given shape. `{model, prompt?, images, detail?, maxTokens?, jsonSchema?}` → `{text, json?, finishReason, usage}` |  | `network` |
+| `openai/edit-image@1` | Changes an image, or makes one out of several, as a prompt says. `{prompt, images, maskBase64?, model?, size?, quality?, format?, background?}` → `{contentBase64, contentType, usage}` |  | `network` |
 
 ```json
 {
@@ -179,8 +181,19 @@ bun test             # from this folder, against the fake
 bun run fake         # the fake alone: prints its URL and key
 ```
 
+## More steps
+
+```json
+{ "name": "describeImage", "node": "openai/describe-image@1", "inputs": { "model": "gpt-6-mini", "prompt": "What does it say?", "images": [ { "contentBase64": "iVBORw0KGgo=" }, { "url": "https://example.com/a.png" } ], "detail": "high" }, "connect": { "openai": "openai" } }
+```
+
+```json
+{ "name": "editImage", "node": "openai/edit-image@1", "inputs": { "prompt": "Make it blue", "images": [ { "contentBase64": "iVBORw0KGgo=" } ], "format": "webp" }, "connect": { "openai": "openai" } }
+```
+
 ## Changelog
 
+- 0.4.0: `openai/describe-image@1` and `openai/edit-image@1`. `generate-image` now uses `gpt-image-2.6-sunburst` when no model is given: OpenAI turns `gpt-image-2` off on February 10, 2027.
 - 0.3.1 (Plane CAT-32): `openai/speak@1` deprecated. OpenAI shuts down `tts-1`, `tts-1-hd` and `gpt-4o-mini-tts`
   on 2027-01-06 with no successor on `/audio/speech`; use `elevenlabs/speak@1` (same `speech/synthesize@1`).
 - 0.3.0 (Plane CAT-19): media nodes. `openai/transcribe@1` (implements `audio/transcribe@1`), `openai/speak@1`

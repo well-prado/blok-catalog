@@ -1,0 +1,140 @@
+{
+  "id": "google-calendar/list-changed-events@1",
+  "description": "Lists the events made, changed or cancelled since a point in time, for a workflow that runs on a schedule.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "calendarId": {
+        "type": "string",
+        "description": "Default primary."
+      },
+      "syncToken": {
+        "type": "string",
+        "description": "syncToken of the run before. Left out: starts now, with no event."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "events": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            },
+            "summary": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "location": {
+              "type": "string"
+            },
+            "start": {
+              "type": "string",
+              "description": "A date-time, or a date on an all-day event."
+            },
+            "end": {
+              "type": "string"
+            },
+            "allDay": {
+              "type": "boolean"
+            },
+            "attendees": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string"
+                  },
+                  "response": {
+                    "type": "string",
+                    "description": "accepted, declined, tentative or needsAction."
+                  }
+                },
+                "required": [
+                  "email",
+                  "response"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "url": {
+              "type": "string"
+            },
+            "meetUrl": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "updated": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "status",
+            "summary",
+            "description",
+            "location",
+            "start",
+            "end",
+            "allDay",
+            "attendees",
+            "url",
+            "meetUrl",
+            "updated"
+          ],
+          "additionalProperties": false
+        },
+        "description": "A cancelled one has status cancelled and little else."
+      },
+      "syncToken": {
+        "type": "string",
+        "description": "Keep it for the next run."
+      }
+    },
+    "required": [
+      "events",
+      "syncToken"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "calendar": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "google-calendar/lib@1"
+    ]
+  }
+}
