@@ -10,7 +10,12 @@ export type Ctx = { connections?: { qdrant?: Conn } };
 export const settings = { timeoutMs: 10_000 }; // tests shorten it
 export const ID_KEY = "_blokId"; // the payload key that keeps the item's own string id
 
-export const fail = (code: string, message: string) => Object.assign(new Error(message), { code });
+// "(retry after N s)" in a rate_limited message also goes to BLOK as retryAfterMs: the run tries again only after it.
+const waitOf = (code: string, message: string) => {
+  const s = code === "rate_limited" ? Number(/retry after (\d+(?:\.\d+)?) s\b/.exec(message)?.[1]) : 0;
+  return s > 0 ? { retryAfterMs: Math.ceil(s * 1000) } : {};
+};
+export const fail = (code: string, message: string) => Object.assign(new Error(message), { code, ...waitOf(code, message) });
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 // A fixed namespace for the version 5 UUIDs (RFC 4122 §4.3) of ids that are not UUIDs already.

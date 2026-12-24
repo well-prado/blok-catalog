@@ -14,7 +14,12 @@ const FORBIDDEN = new Set(["USER_DOES_NOT_BELONG_TO_SPECIFIED_ACCOUNT", "ACCOUNT
 const NOT_FOUND = new Set(["ENVELOPE_DOES_NOT_EXIST", "INVALID_ENVELOPE_ID"]);
 const RATE = new Set(["HOURLY_APIINVOCATION_LIMIT_EXCEEDED", "BURST_APIINVOCATION_LIMIT_EXCEEDED"]);
 
-export const fail = (code: string, message: string) => Object.assign(new Error(message), { code });
+// "(retry after N s)" in a rate_limited message also goes to BLOK as retryAfterMs: the run tries again only after it.
+const waitOf = (code: string, message: string) => {
+  const s = code === "rate_limited" ? Number(/retry after (\d+(?:\.\d+)?) s\b/.exec(message)?.[1]) : 0;
+  return s > 0 ? { retryAfterMs: Math.ceil(s * 1000) } : {};
+};
+export const fail = (code: string, message: string) => Object.assign(new Error(message), { code, ...waitOf(code, message) });
 
 export type Status = "draft" | "sent" | "signed" | "declined" | "canceled" | "expired";
 // DocuSign's envelope statuses. voided is told apart by its voidedReason (DocuSign voids an expired envelope).

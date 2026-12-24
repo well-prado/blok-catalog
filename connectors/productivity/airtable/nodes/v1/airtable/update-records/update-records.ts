@@ -26,7 +26,12 @@ type Rec = { id: string; createdTime?: string; fields: unknown };
 
 const TIMEOUT_MS = 10_000;
 
-const fail = (code: string, message: string) => Object.assign(new Error(message), { code });
+// "(retry after N s)" in a rate_limited message also goes to BLOK as retryAfterMs: the run tries again only after it.
+const waitOf = (code: string, message: string) => {
+  const s = code === "rate_limited" ? Number(/retry after (\d+(?:\.\d+)?) s\b/.exec(message)?.[1]) : 0;
+  return s > 0 ? { retryAfterMs: Math.ceil(s * 1000) } : {};
+};
+const fail = (code: string, message: string) => Object.assign(new Error(message), { code, ...waitOf(code, message) });
 
 // A refused request's HTTP status as the catalog's common code (STANDARD.md).
 const refusedCode = (status: number) =>

@@ -36,7 +36,12 @@ export type ChatOutput = {
 
 export const DEFAULT_TIMEOUT_MS = 300_000; // a long completion takes minutes
 
-export const fail = (code: string, message: string) => Object.assign(new Error(message), { code });
+// "(retry after N s)" in a rate_limited message also goes to BLOK as retryAfterMs: the run tries again only after it.
+const waitOf = (code: string, message: string) => {
+  const s = code === "rate_limited" ? Number(/retry after (\d+(?:\.\d+)?) s\b/.exec(message)?.[1]) : 0;
+  return s > 0 ? { retryAfterMs: Math.ceil(s * 1000) } : {};
+};
+export const fail = (code: string, message: string) => Object.assign(new Error(message), { code, ...waitOf(code, message) });
 
 const text = (v: unknown) => (typeof v === "string" ? v : JSON.stringify(v ?? ""));
 

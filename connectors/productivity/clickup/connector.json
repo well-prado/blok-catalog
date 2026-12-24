@@ -1,6 +1,6 @@
 {
   "name": "clickup",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "productivity",
   "description": "Create, update, list and comment on ClickUp tasks through the ClickUp API v2.",
   "keywords": [

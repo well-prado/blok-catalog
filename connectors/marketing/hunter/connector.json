@@ -1,6 +1,6 @@
 {
   "name": "hunter",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "marketing",
   "description": "Find a person's professional e-mail, list a company's, and check whether an address takes mail, through the Hunter API v2.",
   "keywords": [

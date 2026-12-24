@@ -1,6 +1,6 @@
 {
   "name": "docusign",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "esign",
   "description": "Send documents for electronic signature with DocuSign (eSignature REST API v2.1) and read an envelope's status. Implements esign/send@1 and esign/status@1.",
   "keywords": ["docusign", "esign", "e-signature", "signature", "sign", "contract", "envelope", "document", "assinatura"],

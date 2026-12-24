@@ -203,6 +203,16 @@ test.each([
   expect(rulesRed(dir)).toEqual(["env"]);
 });
 
+test("standard: a handler that tells the wait only in its message is red", () => {
+  const dir = fixture();
+  const fail = "const fail = (code: string, message: string) => Object.assign(new Error(message), { code });";
+  const raise = "export const busy = (s: number) => fail(\"rate_limited\", `slow down (retry after ${s} s)`);";
+  edit(dir, HANDLER, (text) => `${text}\n${fail}\n${raise}\n`);
+  expect(rulesRed(dir)).toEqual(["standard"]);
+  edit(dir, HANDLER, (text) => text.replace("{ code }", "{ code, retryAfterMs: 1000 }"));
+  expect(rulesRed(dir)).toEqual([]);
+});
+
 test.each([
   ["a Telegram bot token", `const t = "${"1234567890"}:${"A".repeat(35)}";`],
   ["an AWS access key", `const k = "AKIA${"Q".repeat(16)}";`],

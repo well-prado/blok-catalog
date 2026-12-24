@@ -1,6 +1,6 @@
 {
   "name": "slack",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "category": "communication",
   "description": "Post and update Slack messages with a bot (Web API), or post through an incoming webhook.",
   "keywords": ["slack", "bot", "chat", "message", "notification", "messaging", "alert", "webhook", "channel", "thread"],

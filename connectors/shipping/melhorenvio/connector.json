@@ -1,6 +1,6 @@
 {
   "name": "melhorenvio",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "shipping",
   "description": "Quote freight, buy labels and track shipments on Melhor Envio (Correios, Jadlog, Loggi and others), money in integer cents.",
   "keywords": ["melhor envio", "melhorenvio", "frete", "shipping", "freight", "label", "etiqueta", "correios", "jadlog", "rastreio", "tracking", "brasil"],

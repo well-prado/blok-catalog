@@ -1,6 +1,6 @@
 {
   "name": "nocodb",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "productivity",
   "description": "List, create, update and upsert records of a NocoDB table through the Data API v3, in the cloud or self-hosted.",
   "keywords": [
