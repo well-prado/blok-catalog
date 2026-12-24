@@ -40,6 +40,17 @@ describe("zulip/send-message@1", () => {
     expect(fake.requests).toHaveLength(0);
   });
 
+  test("to people by id; ids and addresses together: invalid_input", async () => {
+    await sendMessage({ users: ["8", "11"], content: "Hi" }, ctx());
+    expect(new URLSearchParams(fake.requests[0]!.body).get("to")).toBe("[8,11]");
+    expect((await failure(sendMessage({ users: ["8", "ada@example.com"], content: "Hi" }, ctx()), sendMessageContract, conn)).code).toBe("invalid_input");
+  });
+
+  test("a channel that does not exist: not_found", async () => {
+    fake.script({ path: "/api/v1/messages", status: 400, body: { result: "error", msg: "Channel 'nope' does not exist", code: "STREAM_DOES_NOT_EXIST", stream: "nope" } });
+    expect((await failure(sendMessage(input, ctx()), sendMessageContract, conn)).code).toBe("not_found");
+  });
+
   test("to people", async () => {
     await sendMessage({ users: ["ada@example.com"], content: "Hi" }, ctx());
     expect(Object.fromEntries(new URLSearchParams(fake.requests[0]!.body))).toEqual({ type: "private", to: '["ada@example.com"]', content: "Hi" });

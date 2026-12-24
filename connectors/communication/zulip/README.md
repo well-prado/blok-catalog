@@ -57,4 +57,5 @@ bun run fake         # the fake alone
 
 ## Changelog
 
+- 0.2.0: `users` takes ids too; a channel that does not exist is `not_found`, not `invalid_input`.
 - 0.1.0: first release.

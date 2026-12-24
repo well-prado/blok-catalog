@@ -27697,7 +27697,7 @@
         }
       ],
       "path": "connectors/communication/rocketchat",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "category": "communication",
@@ -34173,7 +34173,7 @@
                 "type": "string"
               },
               "users": {
-                "description": "The addresses of who gets a direct message.",
+                "description": "Who gets a direct message: user ids, or addresses. A server that hides addresses (Zulip's default) knows people only by their id, or by the address its API gives.",
                 "items": {
                   "minLength": 1,
                   "type": "string"
@@ -34208,7 +34208,7 @@
         }
       ],
       "path": "connectors/communication/zulip",
-      "version": "0.1.1"
+      "version": "0.2.0"
     },
     {
       "category": "crm",
@@ -44338,7 +44338,7 @@
         }
       ],
       "path": "connectors/data/milvus",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "category": "data",
@@ -58071,7 +58071,7 @@
         }
       ],
       "path": "connectors/finance/invoice-ninja",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "finance",
@@ -105024,6 +105024,10 @@
               "index": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "waitVisible": {
+                "description": "Ends only once a search sees the change, a second or so. Default false: a query right after may miss it.",
+                "type": "boolean"
               }
             },
             "required": [
@@ -105092,6 +105096,10 @@
               "index": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "waitVisible": {
+                "description": "Ends only once a search sees the change, a second or so. Default false: a query right after may miss it.",
+                "type": "boolean"
               }
             },
             "required": [
@@ -105205,7 +105213,7 @@
         }
       ],
       "path": "connectors/search/elasticsearch",
-      "version": "0.1.1"
+      "version": "0.2.0"
     },
     {
       "category": "search",
@@ -106350,19 +106358,27 @@
                   "type": "string"
                 },
                 "type": "array"
+              },
+              "unresponsive": {
+                "description": "The engines that failed and why, as in \"google: CAPTCHA\". With no results, the search may have failed rather than found nothing.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
               }
             },
             "required": [
               "results",
               "suggestions",
-              "answers"
+              "answers",
+              "unresponsive"
             ],
             "type": "object"
           }
         }
       ],
       "path": "connectors/search/searxng",
-      "version": "0.1.0"
+      "version": "0.2.0"
     },
     {
       "category": "search",

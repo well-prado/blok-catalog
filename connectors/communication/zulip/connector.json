@@ -1,6 +1,6 @@
 {
   "name": "zulip",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "category": "communication",
   "description": "Send messages to Zulip channels and people, and read a topic.",
   "keywords": [

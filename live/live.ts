@@ -34,6 +34,7 @@ export type Kit = {
 export type Call = (label: string, id: string, input: unknown, expect?: { fails?: string; on?: string }) => Promise<any>;
 export type Service = {
   connector: string;
+  handle?: string; // the connection's name in the contracts, when it is not the connector's
   needs?: string[]; // a hosted service: the variables with its test account's keys; it starts no container
   up: (kit: Kit) => Promise<{ connection: Fields; bad?: Fields }>; // bad: the same service, a wrong credential
   cases: (call: Call, kit: Kit) => Promise<void>;
@@ -86,7 +87,7 @@ async function run(name: string, service: Service): Promise<boolean> {
     writeFileSync(join(dir, "live.json"), JSON.stringify({
       $schema: "../../../.blok/project-workflow.schema.json", name: "live", version: "1.0.0", description: "One live call.",
       trigger: { http: { method: "POST", path: "/live", errors: Object.fromEntries((contract.errors as string[]).map((e) => [e, 422])) } },
-      steps: [{ name: "call", node: id, inputs: input, connect: { [service.connector]: on ?? service.connector } }],
+      steps: [{ name: "call", node: id, inputs: input, connect: { [service.handle ?? service.connector]: on ?? service.connector } }],
     }));
     // Not spawnSync: a webhook the call sets off is answered by this process while the call waits.
     const p = Bun.spawn([BLOKCTL!, "run", "workflows/live@1"], { cwd: app, stdout: "pipe", stderr: "pipe" });
