@@ -1,0 +1,61 @@
+{
+  "id": "sqs/delete-message@1",
+  "description": "Says a received message was handled: it leaves the queue.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "queueUrl": {
+        "type": "string",
+        "minLength": 1
+      },
+      "receiptHandle": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "queueUrl",
+      "receiptHandle"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "deleted": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "deleted"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "sqs.delete"
+  ],
+  "connections": {
+    "sqs": {
+      "provider": "aws"
+    }
+  },
+  "uses": {
+    "modules": [
+      "sqs/lib@1"
+    ]
+  }
+}

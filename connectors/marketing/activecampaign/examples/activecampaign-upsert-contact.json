@@ -1,0 +1,50 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "ActivecampaignUpsertContact",
+  "description": "Adds a contact, or updates the one with that address, for a signed-in caller. Ejected as workflows/v1/activecampaign-upsert-contact/activecampaign-upsert-contact.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/activecampaign/upsert-contact",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "activecampaign/upsert-contact@1",
+      "inputs": {
+        "email": "ada@example.com",
+        "firstName": "Ada",
+        "fields": [
+          {
+            "id": "1",
+            "value": "x"
+          }
+        ]
+      },
+      "connect": {
+        "activecampaign": "activecampaign"
+      }
+    }
+  ]
+}

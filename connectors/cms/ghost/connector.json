@@ -1,0 +1,30 @@
+{
+  "name": "ghost",
+  "version": "0.1.0",
+  "category": "cms",
+  "description": "Write and list Ghost posts and add newsletter members, through the Admin API.",
+  "keywords": [
+    "ghost",
+    "blog",
+    "cms",
+    "newsletter",
+    "members",
+    "posts",
+    "publishing"
+  ],
+  "nodes": [
+    "ghost/create-member@1",
+    "ghost/create-post@1",
+    "ghost/list-posts@1"
+  ],
+  "connections": {
+    "ghost": {
+      "provider": "ghost",
+      "fields": {
+        "url": "The admin domain, e.g. https://blog.example.com or https://name.ghost.io.",
+        "adminKey": "A custom integration's Admin API key, id:secret (secret)."
+      }
+    }
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,26 @@
+{
+  "node": "apitemplate/create-image@1",
+  "connections": {
+    "apitemplate": {
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "templateId": "t2",
+        "overrides": [
+          {
+            "name": "title",
+            "text": "Hello"
+          }
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

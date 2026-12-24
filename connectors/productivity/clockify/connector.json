@@ -1,0 +1,31 @@
+{
+  "name": "clockify",
+  "version": "0.1.0",
+  "category": "productivity",
+  "description": "Log time, list time entries and manage projects in Clockify through its REST API.",
+  "keywords": [
+    "clockify",
+    "time-tracking",
+    "timesheet",
+    "projects",
+    "hours",
+    "productivity"
+  ],
+  "nodes": [
+    "clockify/create-project@1",
+    "clockify/list-entries@1",
+    "clockify/list-projects@1",
+    "clockify/log-time@1"
+  ],
+  "connections": {
+    "clockify": {
+      "provider": "clockify",
+      "fields": {
+        "apiKey": "The user's API key (secret): Profile settings.",
+        "workspaceId": "The workspace's id.",
+        "apiBase": "Optional. Default https://api.clockify.me/api; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

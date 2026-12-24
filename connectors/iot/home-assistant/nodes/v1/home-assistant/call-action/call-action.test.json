@@ -1,0 +1,24 @@
+{
+  "node": "home-assistant/call-action@1",
+  "connections": {
+    "home-assistant": {
+      "url": "http://127.0.0.1:9",
+      "token": "fake-token"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "action": "light.turn_on",
+        "entityId": "light.kitchen",
+        "data": {
+          "brightness": 180
+        }
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

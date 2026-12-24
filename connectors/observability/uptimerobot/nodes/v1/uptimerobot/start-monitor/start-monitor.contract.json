@@ -1,0 +1,87 @@
+{
+  "id": "uptimerobot/start-monitor@1",
+  "description": "Starts a paused monitor again.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "monitor": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "description": "UP, DOWN, PAUSED, ... as UptimeRobot names it."
+          },
+          "interval": {
+            "type": "integer",
+            "description": "Seconds."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "url",
+          "type",
+          "status",
+          "interval"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "monitor"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "uptimerobot.write"
+  ],
+  "connections": {
+    "uptimerobot": {
+      "provider": "uptimerobot"
+    }
+  },
+  "uses": {
+    "modules": [
+      "uptimerobot/lib@1"
+    ]
+  }
+}

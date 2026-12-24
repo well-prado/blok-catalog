@@ -1,0 +1,61 @@
+{
+  "id": "dynamodb/delete-item@1",
+  "description": "Deletes one item by its key; one that is not there is no error.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "table": {
+        "type": "string",
+        "minLength": 1
+      },
+      "key": {
+        "type": "object",
+        "description": "The whole key: {pk} or {pk, sk}."
+      }
+    },
+    "required": [
+      "table",
+      "key"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "deleted": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "deleted"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "dynamodb.write"
+  ],
+  "connections": {
+    "dynamodb": {
+      "provider": "aws"
+    }
+  },
+  "uses": {
+    "modules": [
+      "dynamodb/lib@1"
+    ]
+  }
+}

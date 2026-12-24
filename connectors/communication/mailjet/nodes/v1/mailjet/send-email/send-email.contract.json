@@ -1,0 +1,143 @@
+{
+  "id": "mailjet/send-email@1",
+  "implements": "email/send@1",
+  "description": "Sends one e-mail. Mailjet takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "to": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1,
+        "maxItems": 50,
+        "description": "a@example.com or \"Name <a@example.com>\"."
+      },
+      "from": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A sender Mailjet has validated."
+      },
+      "subject": {
+        "type": "string",
+        "minLength": 1
+      },
+      "html": {
+        "type": "string"
+      },
+      "text": {
+        "type": "string",
+        "description": "Give html, text or both."
+      },
+      "replyTo": {
+        "type": "string"
+      },
+      "cc": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "bcc": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "attachments": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "filename": {
+              "type": "string",
+              "minLength": 1
+            },
+            "contentBase64": {
+              "type": "string"
+            },
+            "contentType": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "filename",
+            "contentBase64"
+          ],
+          "additionalProperties": false
+        },
+        "maxItems": 10
+      },
+      "tags": {
+        "type": "object",
+        "description": "{campaign} goes as CustomCampaign, the rest as the event payload."
+      }
+    },
+    "required": [
+      "to",
+      "from",
+      "subject"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      },
+      "id": {
+        "type": "string",
+        "description": "Empty when status is maybe_sent."
+      },
+      "provider": {
+        "type": "string",
+        "enum": [
+          "mailjet"
+        ]
+      }
+    },
+    "required": [
+      "status",
+      "id",
+      "provider"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "email.send"
+  ],
+  "connections": {
+    "mailjet": {
+      "provider": "mailjet"
+    }
+  },
+  "uses": {
+    "modules": [
+      "mailjet/lib@1"
+    ]
+  }
+}

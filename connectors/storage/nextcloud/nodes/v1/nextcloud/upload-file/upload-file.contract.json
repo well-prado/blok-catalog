@@ -1,0 +1,85 @@
+{
+  "id": "nextcloud/upload-file@1",
+  "description": "Writes a file, over the one that was there. Repeating it writes the same bytes again.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "path": {
+        "type": "string",
+        "minLength": 1,
+        "description": "From the user's root: Reports/may.pdf."
+      },
+      "contentBase64": {
+        "type": "string",
+        "maxLength": 6990508,
+        "description": "The bytes, base64, at most 5 MB. Give contentBase64 or text."
+      },
+      "text": {
+        "type": "string",
+        "description": "Text to write as UTF-8."
+      },
+      "contentType": {
+        "type": "string"
+      },
+      "createFolders": {
+        "type": "boolean",
+        "description": "Make the missing parent folders (Nextcloud 32 and newer)."
+      }
+    },
+    "required": [
+      "path"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "path": {
+        "type": "string"
+      },
+      "bytes": {
+        "type": "integer"
+      },
+      "etag": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "path",
+      "bytes",
+      "etag"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "nextcloud.write"
+  ],
+  "connections": {
+    "nextcloud": {
+      "provider": "nextcloud"
+    }
+  },
+  "uses": {
+    "modules": [
+      "nextcloud/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "segment",
+  "version": "0.1.0",
+  "category": "marketing",
+  "description": "Send events and people to Segment, once each however often the step is retried.",
+  "keywords": [
+    "segment",
+    "twilio",
+    "cdp",
+    "analytics",
+    "events",
+    "tracking",
+    "identify"
+  ],
+  "nodes": [
+    "segment/identify@1",
+    "segment/track@1"
+  ],
+  "connections": {
+    "segment": {
+      "provider": "segment",
+      "fields": {
+        "writeKey": "The HTTP API source's write key (secret).",
+        "apiBase": "Optional. Default https://api.segment.io; https://events.eu1.segmentapis.com for a workspace in Europe."
+      }
+    }
+  },
+  "dependencies": {}
+}

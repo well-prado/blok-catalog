@@ -1,0 +1,21 @@
+{
+  "node": "ghost/create-member@1",
+  "connections": {
+    "ghost": {
+      "url": "http://127.0.0.1:9",
+      "adminKey": "fake:00ff"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "email": "ada@example.com",
+        "name": "Ada"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

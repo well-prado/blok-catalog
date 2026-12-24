@@ -1,0 +1,65 @@
+{
+  "id": "dynamodb/put-item@1",
+  "description": "Writes an item, over the one with the same key.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "table": {
+        "type": "string",
+        "minLength": 1
+      },
+      "item": {
+        "type": "object",
+        "description": "Plain JSON, its key included."
+      },
+      "onlyIfAbsent": {
+        "type": "string",
+        "description": "The key's name: refuse with conflict when an item with this key is there."
+      }
+    },
+    "required": [
+      "table",
+      "item"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "written": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "written"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "dynamodb.write"
+  ],
+  "connections": {
+    "dynamodb": {
+      "provider": "aws"
+    }
+  },
+  "uses": {
+    "modules": [
+      "dynamodb/lib@1"
+    ]
+  }
+}

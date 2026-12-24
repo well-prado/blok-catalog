@@ -1,0 +1,116 @@
+{
+  "id": "dropcontact/enrich@1",
+  "description": "Asks Dropcontact to enrich up to 250 people. The answer comes later: read it with get-enrichment. It spends credits. Dropcontact takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_requested.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "contacts": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "email": {
+              "type": "string"
+            },
+            "firstName": {
+              "type": "string"
+            },
+            "lastName": {
+              "type": "string"
+            },
+            "fullName": {
+              "type": "string"
+            },
+            "company": {
+              "type": "string"
+            },
+            "website": {
+              "type": "string"
+            },
+            "linkedin": {
+              "type": "string"
+            },
+            "phone": {
+              "type": "string"
+            },
+            "ref": {
+              "type": "string",
+              "description": "Your own id, handed back in customFields.ref."
+            }
+          },
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "maxItems": 250
+      },
+      "siren": {
+        "type": "boolean",
+        "description": "Also French company data (SIREN, VAT, address)."
+      },
+      "language": {
+        "type": "string",
+        "enum": [
+          "en",
+          "fr"
+        ]
+      }
+    },
+    "required": [
+      "contacts"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "requested",
+          "maybe_requested"
+        ]
+      },
+      "requestId": {
+        "type": "string"
+      },
+      "creditsLeft": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "dropcontact.credits"
+  ],
+  "connections": {
+    "dropcontact": {
+      "provider": "dropcontact"
+    }
+  },
+  "uses": {
+    "modules": [
+      "dropcontact/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "id": "customer-io/track-event@1",
+  "description": "Records that a person did something; campaigns can start from it. Customer.io takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "personId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "purchase, signed_up, ..."
+      },
+      "data": {
+        "type": "object"
+      },
+      "timestamp": {
+        "type": "integer",
+        "description": "Unix seconds; default now."
+      }
+    },
+    "required": [
+      "personId",
+      "name"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "customer_io.event"
+  ],
+  "connections": {
+    "customer-io": {
+      "provider": "customer-io"
+    }
+  },
+  "uses": {
+    "modules": [
+      "customer-io/lib@1"
+    ]
+  }
+}

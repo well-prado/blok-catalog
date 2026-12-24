@@ -1,0 +1,21 @@
+{
+  "node": "thehive/comment-case@1",
+  "connections": {
+    "thehive": {
+      "url": "http://127.0.0.1:9",
+      "apiKey": "fake-apikey"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "caseId": "7",
+        "message": "Blocked"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

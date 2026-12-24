@@ -1,0 +1,61 @@
+{
+  "id": "serpapi/search@1",
+  "description": "Runs any SerpApi engine (google_news, google_images, google_shopping, google_maps, youtube, ...) and answers what it answers.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "engine": {
+        "type": "string",
+        "minLength": 1
+      },
+      "params": {
+        "type": "object",
+        "description": "The engine's own parameters: {q, gl, hl, ...}."
+      }
+    },
+    "required": [
+      "engine",
+      "params"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "description": "SerpApi's answer."
+      }
+    },
+    "required": [
+      "data"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "serpapi": {
+      "provider": "serpapi"
+    }
+  },
+  "uses": {
+    "modules": [
+      "serpapi/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "mailerlite",
+  "version": "0.1.0",
+  "category": "marketing",
+  "description": "Add and update MailerLite subscribers and put them in groups.",
+  "keywords": [
+    "mailerlite",
+    "newsletter",
+    "email-marketing",
+    "subscribers",
+    "groups",
+    "marketing"
+  ],
+  "nodes": [
+    "mailerlite/get-subscriber@1",
+    "mailerlite/list-groups@1",
+    "mailerlite/upsert-subscriber@1"
+  ],
+  "connections": {
+    "mailerlite": {
+      "provider": "mailerlite",
+      "fields": {
+        "apiKey": "An API token (secret): Integrations, MailerLite API.",
+        "apiBase": "Optional. Default https://connect.mailerlite.com/api; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

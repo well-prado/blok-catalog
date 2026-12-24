@@ -1,0 +1,47 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "GhostCreatePost",
+  "description": "Writes a post from HTML: a draft, a published one or a scheduled one, for a signed-in caller. Ejected as workflows/v1/ghost-create-post/ghost-create-post.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/ghost/create-post",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "ghost/create-post@1",
+      "inputs": {
+        "title": "Hello",
+        "html": "<p>Hi</p>",
+        "tags": [
+          "News"
+        ]
+      },
+      "connect": {
+        "ghost": "ghost"
+      }
+    }
+  ]
+}

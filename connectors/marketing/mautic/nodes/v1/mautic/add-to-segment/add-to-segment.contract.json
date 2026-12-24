@@ -1,0 +1,59 @@
+{
+  "id": "mautic/add-to-segment@1",
+  "description": "Puts a contact in a segment; one that is in it stays in it.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "segmentId": {
+        "type": "integer"
+      },
+      "contactId": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "segmentId",
+      "contactId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "added": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "added"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "mautic.write"
+  ],
+  "connections": {
+    "mautic": {
+      "provider": "mautic"
+    }
+  },
+  "uses": {
+    "modules": [
+      "mautic/lib@1"
+    ]
+  }
+}

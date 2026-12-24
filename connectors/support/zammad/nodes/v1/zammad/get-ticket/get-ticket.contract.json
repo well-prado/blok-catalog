@@ -1,0 +1,136 @@
+{
+  "id": "zammad/get-ticket@1",
+  "description": "Reads a ticket and its messages.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "ticketId": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "ticketId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "ticket": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "number": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "stateId": {
+            "type": "integer"
+          },
+          "priorityId": {
+            "type": "integer"
+          },
+          "customerId": {
+            "type": "integer"
+          },
+          "ownerId": {
+            "type": "integer"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "title",
+          "stateId",
+          "priorityId",
+          "customerId",
+          "ownerId",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "messages": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer"
+            },
+            "from": {
+              "type": "string"
+            },
+            "sender": {
+              "type": "string",
+              "description": "Agent, Customer or System."
+            },
+            "kind": {
+              "type": "string",
+              "description": "email, note, phone..."
+            },
+            "body": {
+              "type": "string"
+            },
+            "contentType": {
+              "type": "string"
+            },
+            "internal": {
+              "type": "boolean"
+            },
+            "createdAt": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "from",
+            "sender",
+            "kind",
+            "body",
+            "contentType",
+            "internal",
+            "createdAt"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "ticket",
+      "messages"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "zammad": {
+      "provider": "zammad"
+    }
+  },
+  "uses": {
+    "modules": [
+      "zammad/lib@1"
+    ]
+  }
+}

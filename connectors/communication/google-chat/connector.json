@@ -1,0 +1,30 @@
+{
+  "name": "google-chat",
+  "version": "0.1.0",
+  "category": "communication",
+  "description": "Post messages to Google Chat spaces and threads, and list spaces and messages, through the Chat API v1.",
+  "keywords": [
+    "google",
+    "chat",
+    "google-chat",
+    "message",
+    "workspace",
+    "notification",
+    "thread"
+  ],
+  "nodes": [
+    "google-chat/list-messages@1",
+    "google-chat/list-spaces@1",
+    "google-chat/post-message@1"
+  ],
+  "connections": {
+    "google": {
+      "provider": "google",
+      "fields": {
+        "accessToken": "A Google OAuth 2.0 access token with chat.messages (or chat.messages.create) and chat.spaces.readonly; a Chat app may use a service account with chat.bot (secret). The app mints and refreshes it.",
+        "apiBase": "Optional. Default https://chat.googleapis.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

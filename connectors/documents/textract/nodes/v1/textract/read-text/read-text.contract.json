@@ -1,0 +1,94 @@
+{
+  "id": "textract/read-text@1",
+  "description": "Reads a page's text, line by line.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "contentBase64": {
+        "type": "string",
+        "maxLength": 6990508,
+        "description": "The file, base64, at most 5 MB. Give it or s3."
+      },
+      "s3": {
+        "type": "object",
+        "properties": {
+          "bucket": {
+            "type": "string",
+            "minLength": 1
+          },
+          "key": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "bucket",
+          "key"
+        ],
+        "additionalProperties": false,
+        "description": "A file in S3, in the connection's region."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "description": "Every line, one below the other."
+      },
+      "lines": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "confidence": {
+              "type": "number",
+              "description": "Percent."
+            }
+          },
+          "required": [
+            "text",
+            "confidence"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "text",
+      "lines"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "textract": {
+      "provider": "aws"
+    }
+  },
+  "uses": {
+    "modules": [
+      "textract/lib@1"
+    ]
+  }
+}

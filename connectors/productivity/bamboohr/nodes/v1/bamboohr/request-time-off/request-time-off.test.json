@@ -1,0 +1,24 @@
+{
+  "node": "bamboohr/request-time-off@1",
+  "connections": {
+    "bamboohr": {
+      "companyDomain": "fake-companydomain",
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "employeeId": "4",
+        "start": "2026-01-05",
+        "end": "2026-01-06",
+        "timeOffTypeId": "78"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

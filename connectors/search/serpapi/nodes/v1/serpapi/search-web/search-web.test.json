@@ -1,0 +1,21 @@
+{
+  "node": "serpapi/search-web@1",
+  "connections": {
+    "serpapi": {
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "query": "coffee",
+        "country": "br"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "id": "seven/send-sms@1",
+  "description": "Sends an SMS. seven takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "to": {
+        "type": "string",
+        "minLength": 1,
+        "description": "E.164."
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1520
+      },
+      "sender": {
+        "type": "string",
+        "description": "Up to 11 letters and digits, or 16 digits."
+      },
+      "label": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9._@-]{1,100}$",
+        "description": "Yours, for seven's statistics."
+      }
+    },
+    "required": [
+      "to",
+      "text"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      },
+      "id": {
+        "type": "string"
+      },
+      "price": {
+        "type": "number",
+        "description": "In euro."
+      },
+      "parts": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "seven.sms"
+  ],
+  "connections": {
+    "seven": {
+      "provider": "seven"
+    }
+  },
+  "uses": {
+    "modules": [
+      "seven/lib@1"
+    ]
+  }
+}

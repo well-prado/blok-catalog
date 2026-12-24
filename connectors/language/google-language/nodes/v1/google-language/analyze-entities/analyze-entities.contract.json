@@ -1,0 +1,92 @@
+{
+  "id": "google-language/analyze-entities@1",
+  "description": "Finds the people, places, companies, dates and other names in a text.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "At most about 1 million bytes."
+      },
+      "language": {
+        "type": "string",
+        "description": "ISO code; Google finds it out when absent."
+      }
+    },
+    "required": [
+      "text"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "entities": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "description": "PERSON, LOCATION, ORGANIZATION, DATE, ..."
+            },
+            "mentions": {
+              "type": "integer"
+            },
+            "wikipediaUrl": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "name",
+            "type",
+            "mentions",
+            "wikipediaUrl"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "language": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "entities",
+      "language"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "google": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "google-language/lib@1"
+    ]
+  }
+}

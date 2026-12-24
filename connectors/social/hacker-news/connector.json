@@ -1,0 +1,28 @@
+{
+  "name": "hacker-news",
+  "version": "0.1.0",
+  "category": "social",
+  "description": "Search Hacker News and read its front page and discussions; no account needed.",
+  "keywords": [
+    "hacker-news",
+    "hn",
+    "news",
+    "search",
+    "social",
+    "listening"
+  ],
+  "nodes": [
+    "hacker-news/front-page@1",
+    "hacker-news/get-comments@1",
+    "hacker-news/search-stories@1"
+  ],
+  "connections": {
+    "hacker-news": {
+      "provider": "hacker-news",
+      "fields": {
+        "apiBase": "Optional. Default https://hn.algolia.com/api/v1; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

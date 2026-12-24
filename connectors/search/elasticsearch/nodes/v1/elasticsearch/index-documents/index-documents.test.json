@@ -1,0 +1,39 @@
+{
+  "node": "elasticsearch/index-documents@1",
+  "connections": {
+    "elasticsearch": {
+      "url": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "no id: invalid_input",
+      "input": {
+        "index": "a",
+        "documents": [
+          {
+            "x": 1
+          }
+        ]
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "index": "articles",
+        "documents": [
+          {
+            "id": 1,
+            "title": "Hello"
+          }
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

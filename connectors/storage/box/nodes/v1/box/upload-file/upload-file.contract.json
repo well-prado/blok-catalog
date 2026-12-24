@@ -1,0 +1,98 @@
+{
+  "id": "box/upload-file@1",
+  "description": "Uploads a new file of at most 5 MB to a folder.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "folderId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "0 for the root."
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "contentBase64": {
+        "type": "string",
+        "maxLength": 6990508
+      }
+    },
+    "required": [
+      "folderId",
+      "name",
+      "contentBase64"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "file": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "folder": {
+            "type": "boolean"
+          },
+          "bytes": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "modifiedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "folder",
+          "bytes",
+          "modifiedAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "file"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "box.write"
+  ],
+  "connections": {
+    "box": {
+      "provider": "box"
+    }
+  },
+  "uses": {
+    "modules": [
+      "box/lib@1"
+    ]
+  }
+}

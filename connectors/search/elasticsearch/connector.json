@@ -1,0 +1,32 @@
+{
+  "name": "elasticsearch",
+  "version": "0.1.0",
+  "category": "search",
+  "description": "Index, search and delete documents in Elasticsearch (or OpenSearch), as search/index@1, search/query@1 and search/delete@1.",
+  "keywords": [
+    "elasticsearch",
+    "opensearch",
+    "elastic",
+    "search",
+    "full-text",
+    "logs",
+    "self-hosted"
+  ],
+  "nodes": [
+    "elasticsearch/delete-documents@1",
+    "elasticsearch/index-documents@1",
+    "elasticsearch/query@1"
+  ],
+  "connections": {
+    "elasticsearch": {
+      "provider": "elasticsearch",
+      "fields": {
+        "url": "The cluster's address, e.g. https://acme.es.us-east-1.aws.elastic.cloud.",
+        "apiKey": "An encoded API key (secret). Give it, or username and password.",
+        "username": "For basic authentication, which OpenSearch takes too.",
+        "password": "Its password (secret)."
+      }
+    }
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,83 @@
+{
+  "id": "apitemplate/create-pdf-from-html@1",
+  "description": "Makes a PDF from HTML; {{name}} in it takes its value from data.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "html": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The body, Jinja2 allowed."
+      },
+      "css": {
+        "type": "string"
+      },
+      "data": {
+        "type": "object"
+      },
+      "paperSize": {
+        "type": "string",
+        "enum": [
+          "A4",
+          "A3",
+          "A5",
+          "Letter",
+          "Legal"
+        ]
+      },
+      "landscape": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "html"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "Where the file is, for a limited time."
+      },
+      "ref": {
+        "type": "string",
+        "description": "APITemplate's transaction reference."
+      }
+    },
+    "required": [
+      "url",
+      "ref"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "apitemplate.render"
+  ],
+  "connections": {
+    "apitemplate": {
+      "provider": "apitemplate"
+    }
+  },
+  "uses": {
+    "modules": [
+      "apitemplate/lib@1"
+    ]
+  }
+}

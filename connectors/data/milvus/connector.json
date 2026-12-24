@@ -1,0 +1,33 @@
+{
+  "name": "milvus",
+  "version": "0.1.0",
+  "category": "data",
+  "description": "Write, search and delete vectors in Milvus or Zilliz Cloud, as vector/upsert@1 and vector/query@1.",
+  "keywords": [
+    "milvus",
+    "zilliz",
+    "vector",
+    "embeddings",
+    "rag",
+    "search",
+    "self-hosted"
+  ],
+  "nodes": [
+    "milvus/delete-vectors@1",
+    "milvus/query@1",
+    "milvus/upsert@1"
+  ],
+  "connections": {
+    "milvus": {
+      "provider": "milvus",
+      "fields": {
+        "url": "The server's address, e.g. http://milvus:19530 or the Zilliz Cloud cluster endpoint.",
+        "token": "user:password, or the Zilliz Cloud API key (secret).",
+        "idField": "Optional. The primary key's name; default id.",
+        "vectorField": "Optional. The vector field's name; default vector.",
+        "database": "Optional. Default the server's default database."
+      }
+    }
+  },
+  "dependencies": {}
+}

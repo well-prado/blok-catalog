@@ -1,0 +1,142 @@
+{
+  "id": "strava/create-activity@1",
+  "description": "Adds an activity by hand. Strava takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "sport": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Run, Ride, Swim, Walk, WeightTraining, ..."
+      },
+      "startedAt": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The athlete's local time, ISO 8601: 2026-01-01T06:00:00."
+      },
+      "elapsedTime": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Seconds."
+      },
+      "distance": {
+        "type": "number",
+        "minimum": 0,
+        "description": "Metres."
+      },
+      "description": {
+        "type": "string"
+      },
+      "commute": {
+        "type": "boolean"
+      },
+      "indoor": {
+        "type": "boolean",
+        "description": "On a trainer or a treadmill."
+      }
+    },
+    "required": [
+      "name",
+      "sport",
+      "startedAt",
+      "elapsedTime"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "maybe_created"
+        ]
+      },
+      "activity": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sport": {
+            "type": "string",
+            "description": "Run, Ride, Swim, ..."
+          },
+          "distance": {
+            "type": "number",
+            "description": "Metres."
+          },
+          "movingTime": {
+            "type": "integer",
+            "description": "Seconds."
+          },
+          "elapsedTime": {
+            "type": "integer",
+            "description": "Seconds."
+          },
+          "elevationGain": {
+            "type": "number",
+            "description": "Metres."
+          },
+          "startedAt": {
+            "type": "string",
+            "description": "ISO 8601."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "sport",
+          "distance",
+          "movingTime",
+          "elapsedTime",
+          "elevationGain",
+          "startedAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "strava.write"
+  ],
+  "connections": {
+    "strava": {
+      "provider": "strava"
+    }
+  },
+  "uses": {
+    "modules": [
+      "strava/lib@1"
+    ]
+  }
+}

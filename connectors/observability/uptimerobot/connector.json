@@ -1,0 +1,30 @@
+{
+  "name": "uptimerobot",
+  "version": "0.1.0",
+  "category": "observability",
+  "description": "List, create, pause and resume UptimeRobot monitors.",
+  "keywords": [
+    "uptimerobot",
+    "uptime",
+    "monitoring",
+    "status",
+    "alerts",
+    "website"
+  ],
+  "nodes": [
+    "uptimerobot/create-monitor@1",
+    "uptimerobot/list-monitors@1",
+    "uptimerobot/pause-monitor@1",
+    "uptimerobot/start-monitor@1"
+  ],
+  "connections": {
+    "uptimerobot": {
+      "provider": "uptimerobot",
+      "fields": {
+        "apiKey": "The account's main API key (secret).",
+        "apiBase": "Optional. Default https://api.uptimerobot.com/v3; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

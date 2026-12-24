@@ -1,0 +1,62 @@
+{
+  "id": "pagerduty/resolve-alert@1",
+  "description": "Closes an alert. Repeating it changes nothing.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "dedupKey": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The alert's, as trigger-alert answered it."
+      }
+    },
+    "required": [
+      "dedupKey"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "dedupKey": {
+        "type": "string",
+        "description": "What acknowledge-alert and resolve-alert take."
+      },
+      "message": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "dedupKey",
+      "message"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "pagerduty.alert"
+  ],
+  "connections": {
+    "pagerduty": {
+      "provider": "pagerduty"
+    }
+  },
+  "uses": {
+    "modules": [
+      "pagerduty/lib@1"
+    ]
+  }
+}

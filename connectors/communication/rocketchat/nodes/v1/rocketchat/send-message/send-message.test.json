@@ -1,0 +1,22 @@
+{
+  "node": "rocketchat/send-message@1",
+  "connections": {
+    "rocketchat": {
+      "url": "http://127.0.0.1:9",
+      "authToken": "fake-authtoken",
+      "userId": "fake-userid"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "channel": "#general",
+        "text": "Deployed"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}
