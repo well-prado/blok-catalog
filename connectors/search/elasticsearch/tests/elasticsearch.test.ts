@@ -40,6 +40,13 @@ describe("elasticsearch/index-documents@1", () => {
     expect(fake.requests[0]!.body).toBe('{"index":{"_id":"1"}}\n{"id":1,"title":"Hello"}\n{"index":{"_id":"2"}}\n{"id":2}\n');
   });
 
+  test("waitVisible: the call ends once a search sees the documents", async () => {
+    await indexDocuments({ ...input, waitVisible: true }, ctx());
+    await deleteDocuments({ index: "articles", ids: ["1"], waitVisible: true }, ctx());
+    await indexDocuments(input, ctx());
+    expect(fake.requests.map((r) => r.query.get("refresh"))).toEqual(["wait_for", "wait_for", null]);
+  });
+
   test("a document refused inside a 200: invalid_input, saying which", async () => {
     fake.script({ path: "/articles/_bulk", body: { errors: true, items: [{ index: { _id: "1", status: 400, error: { type: "mapper_parsing_exception", reason: "failed to parse field" } } }] } });
     const e = await failure(indexDocuments(input, ctx()), indexDocumentsContract, conn);

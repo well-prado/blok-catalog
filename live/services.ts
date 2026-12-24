@@ -1,6 +1,8 @@
 // The real services: how each starts in Docker, and the calls every node of its connector makes on it.
 import type { Fields, Kit, Service } from "./live";
 import { ACCOUNTS } from "./accounts";
+import { ENGINES } from "./engines";
+import { SELFHOSTED } from "./selfhosted";
 import { PNG, same } from "./values";
 
 const PASSWORD = `Live-${crypto.randomUUID()}`;
@@ -41,6 +43,8 @@ const php = (kit: Kit, code: string, installing = false) =>
 
 export const SERVICES: Record<string, Service> = {
   ...ACCOUNTS,
+  ...ENGINES,
+  ...SELFHOSTED,
   wordpress: {
     connector: "wordpress",
     async up(kit) {

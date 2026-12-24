@@ -21,6 +21,10 @@
       "idField": {
         "type": "string",
         "description": "Default id."
+      },
+      "waitVisible": {
+        "type": "boolean",
+        "description": "Ends only once a search sees the change, a second or so. Default false: a query right after may miss it."
       }
     },
     "required": [

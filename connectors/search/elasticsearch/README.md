@@ -4,9 +4,9 @@ Index, search and delete documents in Elasticsearch (or OpenSearch), as search/i
 
 | Node | What it does | Effects |
 |---|---|---|
-| `elasticsearch/index-documents@1` | Writes documents by id; the same id again replaces it. `{index, documents, idField?}` → `{status, count}` | `elasticsearch.write` |
+| `elasticsearch/index-documents@1` | Writes documents by id; the same id again replaces it. `{index, documents, idField?, waitVisible?}` → `{status, count}` | `elasticsearch.write` |
 | `elasticsearch/query@1` | Searches documents, by words and by Elasticsearch's own query. `{index, q?, filter?, query?, sort?, limit?, cursor?}` → `{hits, total, cursor?}` | none |
-| `elasticsearch/delete-documents@1` | Deletes documents by id; one that is not there is no error. `{index, ids}` → `{status, count}` | `elasticsearch.write` |
+| `elasticsearch/delete-documents@1` | Deletes documents by id; one that is not there is no error. `{index, ids, waitVisible?}` → `{status, count}` | `elasticsearch.write` |
 
 Errors are the catalog's common codes (STANDARD.md), the message in Elasticsearch's words: `invalid_input` (400, 422),
 `unauthorized` (401), `forbidden` (403), `not_found` (404), `conflict` (409), `provider_rejected` (any other 4xx),
@@ -25,6 +25,9 @@ or less is waited for once inside the node.
 ```bash
 blokctl connection add elasticsearch --name elasticsearch --field url=<url>
 ```
+
+Elasticsearch shows a write to searches about a second later. A step that queries what the step before wrote gives that
+one `waitVisible: true`.
 
 ## Steps
 
@@ -57,4 +60,5 @@ bun run fake         # the fake alone
 
 ## Changelog
 
+- 0.2.0: `waitVisible` in index-documents and delete-documents.
 - 0.1.0: first release.

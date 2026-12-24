@@ -56,6 +56,8 @@ const parse = (bytes: Uint8Array): any => {
 const classify = (status: number, data: any): string | undefined => {
   const code = data?.errorType;
   if (code === "error-room-not-found" || code === "error-invalid-room") return "not_found";
+  if (data?.error === "[invalid-channel]") return "not_found";
+  if (data?.error === "restricted-workspace") return "forbidden"; // the server only reads until it is registered
   if (code === "error-not-allowed" || code === "error-action-not-allowed") return "forbidden";
   return status === 200 && data?.success === false ? "provider_rejected" : undefined;
 };

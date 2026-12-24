@@ -62,4 +62,6 @@ bun run fake         # the fake alone
 
 ## Changelog
 
+- 0.1.2: a workspace that only reads (`restricted-workspace`) is `forbidden` and a channel that does not exist `not_found`,
+  no longer `invalid_input`.
 - 0.1.0: first release.
