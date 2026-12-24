@@ -54,7 +54,7 @@ describe.skipIf(!hasBlokctl)("privacy-center", () => {
   const count = (sql: string, ...params: string[]) => (db.query(sql).get(...params) as { n: number }).n;
 
   test("a visitor who is not signed in is sent to the login page", async () => {
-    expect(await page(null)).toMatchObject({ status: 302, location: "/login" });
+    expect(await page(null)).toMatchObject({ status: 302, location: "/login?returnTo=/privacy" });
     const res = await fetch(`${app.url}/privacy/center/export`, { method: "POST", headers: { "x-inertia": "true" }, redirect: "manual" });
     expect(res.status).toBe(302);
     expect(res.headers.get("location")).toBe("/login");

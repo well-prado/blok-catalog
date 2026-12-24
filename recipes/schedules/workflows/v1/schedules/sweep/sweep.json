@@ -1,0 +1,80 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "schedules/sweep",
+  "description": "Fires up to 500 due schedules: in one transaction it claims them, moves each to its next time, queues one job per time that came, and queues the next sweep until none is due.",
+  "version": "1.0.0",
+  "trigger": {
+    "queue": {
+      "name": "schedules-sweep"
+    }
+  },
+  "steps": [
+    {
+      "name": "now",
+      "node": "time/now@1",
+      "inputs": {}
+    },
+    {
+      "transaction": "fire",
+      "steps": [
+        {
+          "name": "claimed",
+          "node": "db/write@1",
+          "inputs": {
+            "query": "schedules/claim-due",
+            "params": {
+              "now": "${now.unixMs}"
+            }
+          }
+        },
+        {
+          "name": "due",
+          "node": "cron/due@1",
+          "inputs": {
+            "schedules": "${claimed.rows}"
+          }
+        },
+        {
+          "name": "moved",
+          "node": "db/write@1",
+          "each": "${due.schedules}",
+          "inputs": {
+            "query": "schedules/move",
+            "params": {
+              "id": "${item.id}",
+              "due": "${item.dueMs}",
+              "error": "${item.error}"
+            }
+          }
+        },
+        {
+          "name": "queued",
+          "node": "queue/enqueue@1",
+          "each": "${due.fires}",
+          "inputs": {
+            "queue": "schedule-fired",
+            "id": "schedule:${item.id}:${item.unixMs}",
+            "payload": {
+              "scheduleId": "${item.id}",
+              "at": "${item.iso}",
+              "atMs": "${item.unixMs}",
+              "data": "${item.data}"
+            }
+          }
+        },
+        {
+          "name": "again",
+          "node": "queue/enqueue@1",
+          "if": "${claimed.rowsAffected} > 0",
+          "inputs": {
+            "queue": "schedules-sweep",
+            "payload": {}
+          }
+        }
+      ]
+    }
+  ],
+  "result": {
+    "claimed": "${claimed.rowsAffected}"
+  }
+}

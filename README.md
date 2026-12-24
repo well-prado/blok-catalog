@@ -115,6 +115,7 @@ prints its setup steps. `blokctl catalog search` finds recipes with the connecto
 | `outbound-webhooks` | Webhooks for your users: signed (Standard Webhooks), queued, retried with backoff |
 | `pix-checkout` | Pix checkout on Asaas: one charge per order, QR code, webhook marks it paid once |
 | `rag` | Questions answered from your own PDFs: chunk, embed, Qdrant, Claude, with sources |
+| `schedules` | Schedules users create at run time, each with its cron and time zone, fired once also when a server dies |
 | `signed-onboarding` | B2B onboarding: contract PDF, Clicksign signature, webhook activates the account |
 
 A recipe holds no node code: when one needs a node, that node belongs in a connector or the core. Its tests need a
