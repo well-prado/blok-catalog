@@ -160,6 +160,18 @@ export const ACCOUNTS: Record<string, Service> = {
     },
   },
 
+  // Stripe Projects gives the Track API's key and no App API key, so send-email is not called.
+  "customer-io": {
+    connector: "customer-io", needs: ["CUSTOMERIO_SITE_ID", "CUSTOMERIO_API_KEY"],
+    up: async () => ({ connection: { siteId: env("CUSTOMERIO_SITE_ID"), trackKey: env("CUSTOMERIO_API_KEY") }, bad: { siteId: env("CUSTOMERIO_SITE_ID"), trackKey: WRONG } }),
+    async cases(call) {
+      const personId = `live-${run}`;
+      same("the person", (await call("a person", "customer-io/identify@1", { personId, attributes: { plan: "pro" } }))?.updated, true);
+      same("the event", (await call("an event", "customer-io/track-event@1", { personId, name: "live_test", data: { from: "blok-catalog" } }))?.status, "sent");
+      await call("a wrong key", "customer-io/identify@1", { personId }, { fails: "unauthorized", on: "bad" });
+    },
+  },
+
   // Stripe Projects gives no service_role key and no table, so this checks only what the public key can reach.
   supabase: {
     connector: "supabase", needs: ["SUPABASE_PROJECT_URL", "SUPABASE_PUBLISHABLE_KEY"],
