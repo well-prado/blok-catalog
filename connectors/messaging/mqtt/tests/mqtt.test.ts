@@ -3,6 +3,8 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { PASSWORD, startMosquitto } from "../fake/server";
 import publishContract from "../nodes/v1/mqtt/publish/publish.contract.json";
 import readContract from "../nodes/v1/mqtt/read-retained/read-retained.contract.json";
+import listenContract from "../nodes/v1/mqtt/listen/listen.contract.json";
+import listen from "../nodes/v1/mqtt/listen/listen";
 import publish from "../nodes/v1/mqtt/publish/publish";
 import readRetained from "../nodes/v1/mqtt/read-retained/read-retained";
 
@@ -73,5 +75,81 @@ describe("mqtt/read-retained@1", () => {
 
   test("nothing listening", async () => {
     expect((await failure(readRetained({ topics: ["home/#"] }, ctx({}, { url: "mqtt://127.0.0.1:9" })), readContract)).code).toBe("upstream_unavailable");
+  });
+});
+
+describe("mqtt/listen@1", () => {
+  // A host's ctx.deliver: stores messages and cursor; `lose` fails that store, as a crash before it.
+  const host = (conn = {}) => {
+    const state = { got: [] as any[], cursor: null as any, lose: 0 };
+    let calls = 0;
+    const deliver = async (messages: any[], cursor?: any) => {
+      if (messages.length && ++calls === state.lose) throw Object.assign(new Error("gone"), { code: "source_lost" });
+      state.got.push(...messages);
+      state.cursor = cursor ?? state.cursor;
+      return messages.length;
+    };
+    const run = (input: any, listenMs = 500) => listen(input, { ...ctx({}, conn), deliver, cursor: state.cursor, listenMs } as any);
+    return { state, run, seen: () => state.got.map((m) => m.value.value) };
+  };
+
+  for (const version of ["4", "5"])
+    test(`MQTT ${version}: hears messages, also those sent while it was away, each once`, async () => {
+      const topic = `home/l${version}/a`;
+      const input = { topics: [`home/l${version}/+`], clientId: `app-${version}`, format: "json" };
+      const { state, run, seen } = host({ version });
+      const first = run(input);
+      await Bun.sleep(200);
+      await publish({ topic, message: { n: 1 } }, ctx());
+      await first;
+      await publish({ topic, message: { n: 2 } }, ctx());
+      await publish({ topic, message: { n: 3 } }, ctx());
+      await run(input);
+      await run(input);
+      expect(seen()).toEqual([{ n: 1 }, { n: 2 }, { n: 3 }]);
+      expect(state.got[0]).toMatchObject({ key: topic, value: { topic, qos: 1 } });
+    });
+
+  test("a message that was not stored comes again", async () => {
+    const input = { topics: ["home/again/#"], clientId: "app-again" };
+    const { state, run, seen } = host();
+    await run(input);
+    for (const message of ["a", "b", "c"]) await publish({ topic: "home/again/x", message }, ctx());
+    state.lose = 2;
+    expect((await run(input).catch((e: any) => e)).code).toBe("source_lost");
+    await run(input);
+    expect(seen()).toEqual(["a", "b", "c"]);
+  });
+
+  test("a stream of messages loses and repeats none when a call ends in the middle", async () => {
+    const input = { topics: ["home/busy"], clientId: "app-busy" };
+    const { run, seen } = host();
+    await run(input, 50);
+    const sending = (async () => {
+      const client = await server.open();
+      for (let i = 0; i < 300; i++) await client.publishAsync("home/busy", String(i), { qos: 1 });
+      await client.endAsync();
+    })();
+    for (let i = 0; i < 8; i++) await run(input, 60);
+    await sending;
+    await run(input, 1_000);
+    expect(seen()).toEqual(Array.from({ length: 300 }, (_, i) => String(i)));
+  }, 20_000);
+
+  test("retained state is left out, and a topic taken off the list stops", async () => {
+    await publish({ topic: "home/r/one", message: "state", retain: true } as any, ctx());
+    const { run, seen } = host();
+    await run({ topics: ["home/r/#", "home/s/#"], clientId: "app-r" });
+    await run({ topics: ["home/s/#"], clientId: "app-r" });
+    await publish({ topic: "home/r/one", message: "no" }, ctx());
+    await publish({ topic: "home/s/one", message: "yes" }, ctx());
+    await run({ topics: ["home/s/#"], clientId: "app-r" });
+    expect(seen()).toEqual(["yes"]);
+  });
+
+  test("a wrong password; nothing listening", async () => {
+    const run = (conn: object) => failure(listen({ topics: ["a"], clientId: "app-x" }, { ...ctx({}, conn), deliver: async () => 0, listenMs: 300 } as any), listenContract);
+    expect((await run({ password: "wrong" })).code).toBe("unauthorized");
+    expect((await run({ url: "mqtt://127.0.0.1:9" })).code).toBe("upstream_unavailable");
   });
 });

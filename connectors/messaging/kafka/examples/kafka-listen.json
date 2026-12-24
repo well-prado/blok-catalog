@@ -1,0 +1,36 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "KafkaListen",
+  "description": "Runs once for each Kafka record and counts it: put your own steps in its place. Ejected as workflows/v1/kafka-listen/kafka-listen.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "stream": {
+      "name": "kafka-orders",
+      "group": "app",
+      "partitions": 3,
+      "maxAttempts": 10,
+      "source": {
+        "node": "kafka/listen@1",
+        "inputs": {
+          "topic": "orders",
+          "format": "json"
+        },
+        "connect": {
+          "kafka": "kafka"
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "count",
+      "node": "counter/incr@1",
+      "inputs": {
+        "key": "kafka:orders"
+      }
+    }
+  ],
+  "result": {
+    "seen": "${count.value}"
+  }
+}

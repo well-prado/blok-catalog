@@ -1,8 +1,8 @@
 {
   "name": "kafka",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "category": "messaging",
-  "description": "Write records to Apache Kafka and read them from an offset the app keeps, with no consumer group (Kafka, Redpanda, Confluent Cloud, Amazon MSK).",
+  "description": "Run a workflow for each record of an Apache Kafka topic, write records, and read them from an offset the app keeps, with no consumer group (Kafka, Redpanda, Confluent Cloud, Amazon MSK).",
   "keywords": [
     "kafka",
     "redpanda",
@@ -12,9 +12,12 @@
     "topic",
     "producer",
     "consumer",
-    "events"
+    "events",
+    "trigger",
+    "consumer"
   ],
   "nodes": [
+    "kafka/listen@1",
     "kafka/produce@1",
     "kafka/read@1"
   ],
