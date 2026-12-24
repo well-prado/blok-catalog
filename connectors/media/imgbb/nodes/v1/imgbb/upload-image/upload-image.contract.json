@@ -1,0 +1,94 @@
+{
+  "id": "imgbb/upload-image@1",
+  "description": "Uploads an image, or copies one from an address, and answers its public address. ImgBB takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "contentBase64": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The image in base64, or a data: URI, at most 32 MB. Give it or imageUrl."
+      },
+      "imageUrl": {
+        "type": "string",
+        "minLength": 4
+      },
+      "name": {
+        "type": "string"
+      },
+      "expiresInSeconds": {
+        "type": "integer",
+        "minimum": 60,
+        "maximum": 15552000,
+        "description": "Deletes it after this long. Default never."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "maybe_created"
+        ]
+      },
+      "imageId": {
+        "type": "string"
+      },
+      "url": {
+        "type": "string",
+        "description": "The file itself."
+      },
+      "pageUrl": {
+        "type": "string"
+      },
+      "thumbnailUrl": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "deleteUrl": {
+        "type": "string",
+        "description": "A page where a person deletes it."
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "imgbb.write"
+  ],
+  "connections": {
+    "imgbb": {
+      "provider": "imgbb"
+    }
+  },
+  "uses": {
+    "modules": [
+      "imgbb/lib@1"
+    ]
+  }
+}

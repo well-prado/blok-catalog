@@ -1,0 +1,160 @@
+{
+  "id": "pexels/search-photos@1",
+  "description": "Finds photos by what they show.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "In English, or with locale."
+      },
+      "orientation": {
+        "type": "string",
+        "enum": [
+          "landscape",
+          "portrait",
+          "square"
+        ]
+      },
+      "size": {
+        "type": "string",
+        "enum": [
+          "large",
+          "medium",
+          "small"
+        ],
+        "description": "At least 24, 12 or 4 megapixels."
+      },
+      "color": {
+        "type": "string",
+        "description": "red, blue, or #ffffff."
+      },
+      "locale": {
+        "type": "string",
+        "description": "The language of query: pt-BR."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 80,
+        "description": "How many to return."
+      },
+      "page": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "From 1."
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "photos": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer"
+            },
+            "url": {
+              "type": "string",
+              "description": "Its page, to link to."
+            },
+            "alt": {
+              "type": "string",
+              "description": "What it shows."
+            },
+            "photographer": {
+              "type": "string"
+            },
+            "photographerUrl": {
+              "type": "string"
+            },
+            "width": {
+              "type": "integer"
+            },
+            "height": {
+              "type": "integer"
+            },
+            "originalUrl": {
+              "type": "string"
+            },
+            "largeUrl": {
+              "type": "string"
+            },
+            "mediumUrl": {
+              "type": "string"
+            },
+            "portraitUrl": {
+              "type": "string",
+              "description": "800 by 1200."
+            },
+            "landscapeUrl": {
+              "type": "string",
+              "description": "1200 by 627."
+            }
+          },
+          "required": [
+            "id",
+            "url",
+            "alt",
+            "photographer",
+            "photographerUrl",
+            "width",
+            "height",
+            "originalUrl",
+            "largeUrl",
+            "mediumUrl",
+            "portraitUrl",
+            "landscapeUrl"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "total": {
+        "type": "integer"
+      },
+      "more": {
+        "type": "boolean",
+        "description": "There is another page."
+      }
+    },
+    "required": [
+      "photos",
+      "total",
+      "more"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "pexels": {
+      "provider": "pexels"
+    }
+  },
+  "uses": {
+    "modules": [
+      "pexels/lib@1"
+    ]
+  }
+}

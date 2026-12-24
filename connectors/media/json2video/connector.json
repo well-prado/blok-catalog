@@ -1,0 +1,31 @@
+{
+  "name": "json2video",
+  "version": "0.1.0",
+  "category": "media",
+  "description": "Videos from a JSON of scenes, and whole narrated reels from an idea or a script, with voice, pictures and subtitles.",
+  "keywords": [
+    "json2video",
+    "video",
+    "reels",
+    "shorts",
+    "subtitles",
+    "voice-over",
+    "social-media"
+  ],
+  "nodes": [
+    "json2video/create-movie@1",
+    "json2video/create-reel@1",
+    "json2video/get-movie@1",
+    "json2video/get-reel@1"
+  ],
+  "connections": {
+    "json2video": {
+      "provider": "json2video",
+      "fields": {
+        "apiKey": "An API key (secret).",
+        "apiBase": "Optional. Default https://api.json2video.com/v2; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

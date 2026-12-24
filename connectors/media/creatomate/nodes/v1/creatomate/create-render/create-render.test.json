@@ -1,0 +1,32 @@
+{
+  "node": "creatomate/create-render@1",
+  "connections": {
+    "creatomate": {
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "neither a template nor a source: invalid_input",
+      "input": {},
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "templateId": "tpl_1",
+        "modifications": {
+          "Title": "Hi"
+        },
+        "scale": 0.5,
+        "reference": "order-1"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

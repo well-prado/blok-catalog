@@ -314,6 +314,54 @@ Reads text aloud with ElevenLabs text-to-speech (POST /v1/text-to-speech/:voice)
 - Add: `blokctl node add elevenlabs/speak@1`
 - Version: 0.1.1 (connector elevenlabs)
 
+## fal/cancel-run@1
+
+Takes a run out of the queue, or asks a running one to stop.
+
+- Input: `model` string (required), `runId` string (required)
+- Output: `state` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `fal.run`
+- Connections: `fal`
+- Add: `blokctl node add fal/cancel-run@1`
+- Version: 0.1.0 (connector fal)
+
+## fal/get-run@1
+
+Reads a run: its place in the queue, and what the model made once it ends.
+
+- Input: `model` string (required), `runId` string (required)
+- Output: `error` ["string","null"] (required), `output` any (required), `position` ["integer","null"] (required), `state` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `fal`
+- Add: `blokctl node add fal/get-run@1`
+- Version: 0.1.0 (connector fal)
+
+## fal/start-run@1
+
+Puts a model's run in fal's queue; get-run answers its result, or a webhook brings it. fal takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.
+
+- Input: `input` object (required), `model` string (required), `webhookUrl` string
+- Output: `runId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `fal.run`
+- Connections: `fal`
+- Add: `blokctl node add fal/start-run@1`
+- Version: 0.1.0 (connector fal)
+
+## fal/verify-webhook@1
+
+Checks fal's signature over the raw body, with the keys fal publishes, and answers the run's result.
+
+- Input: `body` string (required), `requestId` string (required), `signature` string (required), `timestamp` string (required), `userId` string (required)
+- Output: `error` ["string","null"] (required), `output` any (required), `runId` string (required), `state` string (required)
+- Errors: `invalid_signature`, `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `fal`
+- Add: `blokctl node add fal/verify-webhook@1`
+- Version: 0.1.0 (connector fal)
+
 ## gemini/embed@1
 
 Gemini embeddings; implements llm/embed@1. One text is one embedContent call (POST {apiBase}/models/{model}:embedContent); a list of inputs is one batchEmbedContents call. The app names the model; dimensions is sent as outputDimensionality. Answers the vectors in input order, vector (the first), and the tokens it cost when Gemini reports them (0 otherwise). The key comes from the gemini connection (apiKey, sent in the x-goog-api-key header; optional apiBase). Errors are the common codes; rate_limited and upstream_unavailable are retryable.
@@ -350,6 +398,90 @@ Asks a model Groq serves for the next message. A schema is sent as a best-effort
 - Add: `blokctl node add groq/chat@1`
 - Version: 0.1.2 (connector groq)
 
+## heygen/create-video@1
+
+Makes a video of an avatar, or of a person in a photo, saying a script or an audio; get-video answers it when ready.
+
+- Input: `aspectRatio` string, `audioUrl` string, `avatarId` string, `backgroundColor` string, `captions` boolean, `engine` string, `imageUrl` string, `reference` string, `resolution` string, `script` string, `title` string, `voiceId` string, `webhookUrl` string
+- Output: `videoId` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `heygen.run`
+- Connections: `heygen`
+- Add: `blokctl node add heygen/create-video@1`
+- Version: 0.1.0 (connector heygen)
+
+## heygen/get-translation@1
+
+Tells whether a translated video is ready, and where it is.
+
+- Input: `translationId` string (required)
+- Output: `audioUrl` ["string","null"] (required), `error` ["string","null"] (required), `language` ["string","null"] (required), `state` string (required), `subtitleUrl` ["string","null"] (required), `translationId` string (required), `videoUrl` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `heygen`
+- Add: `blokctl node add heygen/get-translation@1`
+- Version: 0.1.0 (connector heygen)
+
+## heygen/get-video@1
+
+Tells whether a video is ready, and where its files are.
+
+- Input: `videoId` string (required)
+- Output: `durationSeconds` ["number","null"] (required), `error` ["string","null"] (required), `state` string (required), `subtitleUrl` ["string","null"] (required), `thumbnailUrl` ["string","null"] (required), `videoId` string (required), `videoUrl` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `heygen`
+- Add: `blokctl node add heygen/get-video@1`
+- Version: 0.1.0 (connector heygen)
+
+## heygen/list-avatars@1
+
+Lists the avatars' looks create-video takes, yours or HeyGen's.
+
+- Input: `cursor` string, `limit` integer, `ownership` string, `type` string
+- Output: `avatars` array (required), `cursor` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `heygen`
+- Add: `blokctl node add heygen/list-avatars@1`
+- Version: 0.1.0 (connector heygen)
+
+## heygen/list-voices@1
+
+Lists HeyGen's voices, or your clones, by language and style.
+
+- Input: `cursor` string, `gender` string, `language` string, `limit` integer, `locale` string, `query` string, `type` string
+- Output: `cursor` ["string","null"] (required), `voices` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `heygen`
+- Add: `blokctl node add heygen/list-voices@1`
+- Version: 0.1.0 (connector heygen)
+
+## heygen/translate-video@1
+
+Translates a video, with the speaker's voice and lips; get-translation answers each language.
+
+- Input: `audioOnly` boolean, `languages` array (required), `mode` string, `reference` string, `title` string, `videoUrl` string (required), `webhookUrl` string
+- Output: `translationIds` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `heygen.run`
+- Connections: `heygen`
+- Add: `blokctl node add heygen/translate-video@1`
+- Version: 0.1.0 (connector heygen)
+
+## heygen/verify-webhook@1
+
+Checks the signature of a call to a webhook endpoint registered at HeyGen, and answers its event.
+
+- Input: `body` string (required), `signature` string (required)
+- Output: `data` any (required), `reference` ["string","null"] (required), `type` string (required), `videoId` ["string","null"] (required), `videoUrl` ["string","null"] (required)
+- Errors: `invalid_signature`, `invalid_input`
+- Effects: none
+- Connections: `heygen`
+- Add: `blokctl node add heygen/verify-webhook@1`
+- Version: 0.1.0 (connector heygen)
+
 ## huggingface/chat@1
 
 Asks an open model for the next message. A suffix on the model picks the provider: :fastest, :cheapest or a provider's name.
@@ -374,6 +506,54 @@ Turns texts into embedding vectors.
 - Add: `blokctl node add huggingface/embed@1`
 - Version: 0.1.1 (connector huggingface)
 
+## ideogram/generate-image@1
+
+Starts images from a prompt; get-generation answers them. Ideogram takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.
+
+- Input: `aspectRatio` string, `avoid` string, `count` integer, `prompt` string (required), `rewritePrompt` string, `seed` integer, `size` string, `style` string
+- Output: `generationId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `ideogram.run`
+- Connections: `ideogram`
+- Add: `blokctl node add ideogram/generate-image@1`
+- Version: 0.1.0 (connector ideogram)
+
+## ideogram/get-generation@1
+
+Tells whether the images are ready, and where they are.
+
+- Input: `generationId` string (required)
+- Output: `error` ["string","null"] (required), `generationId` string (required), `images` array (required), `state` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `ideogram`
+- Add: `blokctl node add ideogram/get-generation@1`
+- Version: 0.1.0 (connector ideogram)
+
+## ideogram/remix-image@1
+
+Starts new images from a picture and a prompt; get-generation answers them. Ideogram takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.
+
+- Input: `aspectRatio` string, `avoid` string, `contentBase64` string (required), `count` integer, `prompt` string (required), `weight` integer
+- Output: `generationId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `ideogram.run`
+- Connections: `ideogram`
+- Add: `blokctl node add ideogram/remix-image@1`
+- Version: 0.1.0 (connector ideogram)
+
+## ideogram/remove-background@1
+
+Starts taking the background off a picture; get-generation answers the PNG. Ideogram takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.
+
+- Input: `contentBase64` string (required)
+- Output: `generationId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `ideogram.run`
+- Connections: `ideogram`
+- Add: `blokctl node add ideogram/remove-background@1`
+- Version: 0.1.0 (connector ideogram)
+
 ## jina/read-page@1
 
 Reads a public web page or PDF as Markdown.
@@ -397,6 +577,42 @@ Searches the web and answers the top pages with their text as Markdown.
 - Connections: `jina`
 - Add: `blokctl node add jina/search@1`
 - Version: 0.1.2 (connector jina)
+
+## leonardo/get-generation@1
+
+Tells whether a generation is ready, and where its files are.
+
+- Input: `generationId` string (required)
+- Output: `files` array (required), `generationId` string (required), `state` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `leonardo`
+- Add: `blokctl node add leonardo/get-generation@1`
+- Version: 0.1.0 (connector leonardo)
+
+## leonardo/list-models@1
+
+Lists the models the API takes, with the JSON Schema of each one's parameters.
+
+- Input: none
+- Output: `models` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `leonardo`
+- Add: `blokctl node add leonardo/list-models@1`
+- Version: 0.1.0 (connector leonardo)
+
+## leonardo/start-generation@1
+
+Starts images, a video or audio with a model; get-generation answers the files. Leonardo.Ai takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.
+
+- Input: `height` integer, `model` string (required), `parameters` object, `prompt` string (required), `public` boolean, `quantity` integer, `width` integer
+- Output: `costUsd` ["string","null"], `generationId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `leonardo.run`
+- Connections: `leonardo`
+- Add: `blokctl node add leonardo/start-generation@1`
+- Version: 0.1.0 (connector leonardo)
 
 ## mcp/call-tool@1
 
@@ -637,6 +853,90 @@ Turns texts into embedding vectors.
 - Connections: `qwen`
 - Add: `blokctl node add qwen/embed@1`
 - Version: 0.1.0 (connector qwen)
+
+## replicate/cancel-run@1
+
+Stops a run; one that has ended stays as it is.
+
+- Input: `runId` string (required)
+- Output: `error` ["string","null"] (required), `output` any (required), `runId` string (required), `state` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `replicate.run`
+- Connections: `replicate`
+- Add: `blokctl node add replicate/cancel-run@1`
+- Version: 0.1.0 (connector replicate)
+
+## replicate/get-run@1
+
+Reads a run: whether it ended, and what the model made.
+
+- Input: `runId` string (required)
+- Output: `error` ["string","null"] (required), `output` any (required), `runId` string (required), `state` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `replicate`
+- Add: `blokctl node add replicate/get-run@1`
+- Version: 0.1.0 (connector replicate)
+
+## replicate/start-run@1
+
+Runs a model, waiting up to 60 seconds for its result if asked; get-run or a webhook brings a longer one. Replicate takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.
+
+- Input: `input` object (required), `maxSeconds` integer, `model` string (required), `waitSeconds` integer, `webhookUrl` string
+- Output: `error` ["string","null"], `output` any, `runId` string, `state` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `replicate.run`
+- Connections: `replicate`
+- Add: `blokctl node add replicate/start-run@1`
+- Version: 0.1.0 (connector replicate)
+
+## replicate/verify-webhook@1
+
+Checks Replicate's signature over the raw body and answers the run it is about.
+
+- Input: `body` string (required), `id` string (required), `signature` string (required), `timestamp` string (required)
+- Output: `error` ["string","null"] (required), `eventId` string (required), `output` any (required), `runId` string (required), `state` string (required)
+- Errors: `invalid_signature`, `invalid_input`
+- Effects: none
+- Connections: `replicate`
+- Add: `blokctl node add replicate/verify-webhook@1`
+- Version: 0.1.0 (connector replicate)
+
+## runway/get-task@1
+
+Tells how far a video or image is, and where its files are when it ends.
+
+- Input: `taskId` string (required)
+- Output: `error` ["string","null"] (required), `errorCode` ["string","null"] (required), `files` array (required), `progress` ["number","null"] (required), `state` string (required), `taskId` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `runway`
+- Add: `blokctl node add runway/get-task@1`
+- Version: 0.1.0 (connector runway)
+
+## runway/start-image@1
+
+Starts an image from a text, with reference pictures if given; get-task answers it. Runway takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.
+
+- Input: `model` string (required), `options` object, `prompt` string (required), `ratio` string, `referenceImageUrls` array
+- Output: `credits` ["number","null"], `status` string (required), `taskId` string
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `runway.run`
+- Connections: `runway`
+- Add: `blokctl node add runway/start-image@1`
+- Version: 0.1.0 (connector runway)
+
+## runway/start-video@1
+
+Starts a video from a text, or from a picture that becomes its first frame; get-task answers it. Runway takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.
+
+- Input: `durationSeconds` integer, `imageUrl` string, `model` string (required), `options` object, `prompt` string, `ratio` string
+- Output: `credits` ["number","null"], `status` string (required), `taskId` string
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `runway.run`
+- Connections: `runway`
+- Add: `blokctl node add runway/start-video@1`
+- Version: 0.1.0 (connector runway)
 
 ## transcribe/get-transcription@1
 
@@ -8077,6 +8377,138 @@ Uploads an image to Cloudinary (POST /v1_1/{cloud}/image/upload, signed with SHA
 - Connections: `cloudinary`
 - Add: `blokctl node add cloudinary/upload@1`
 - Version: 0.1.2 (connector cloudinary)
+
+## creatomate/create-render@1
+
+Starts a video or image from a template, or from a RenderScript of your own; get-render answers the file. Creatomate takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.
+
+- Input: `modifications` object, `reference` string, `scale` number, `source` object, `templateId` string, `webhookUrl` string
+- Output: `problems` array, `renderId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `creatomate.run`
+- Connections: `creatomate`
+- Add: `blokctl node add creatomate/create-render@1`
+- Version: 0.1.0 (connector creatomate)
+
+## creatomate/get-render@1
+
+Tells whether a render is ready, and where its file is.
+
+- Input: `renderId` string (required)
+- Output: `durationSeconds` ["number","null"] (required), `error` ["string","null"] (required), `height` ["integer","null"] (required), `reference` ["string","null"] (required), `renderId` string (required), `state` string (required), `url` ["string","null"] (required), `width` ["integer","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `creatomate`
+- Add: `blokctl node add creatomate/get-render@1`
+- Version: 0.1.0 (connector creatomate)
+
+## creatomate/list-templates@1
+
+Lists the project's templates.
+
+- Input: `tags` array
+- Output: `templates` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `creatomate`
+- Add: `blokctl node add creatomate/list-templates@1`
+- Version: 0.1.0 (connector creatomate)
+
+## imgbb/upload-image@1
+
+Uploads an image, or copies one from an address, and answers its public address. ImgBB takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `contentBase64` string, `expiresInSeconds` integer, `imageUrl` string, `name` string
+- Output: `deleteUrl` string, `imageId` string, `pageUrl` string, `status` string (required), `thumbnailUrl` ["string","null"], `url` string
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `imgbb.write`
+- Connections: `imgbb`
+- Add: `blokctl node add imgbb/upload-image@1`
+- Version: 0.1.0 (connector imgbb)
+
+## json2video/create-movie@1
+
+Starts a video from its scenes, or from a template and its variables; get-movie answers the file. JSON2Video takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.
+
+- Input: `data` object, `movie` object, `templateId` string, `variables` object, `webhookUrl` string
+- Output: `movieId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `json2video.run`
+- Connections: `json2video`
+- Add: `blokctl node add json2video/create-movie@1`
+- Version: 0.1.0 (connector json2video)
+
+## json2video/create-reel@1
+
+Makes a whole narrated reel of up to 90 seconds from an idea or a script; get-reel answers the file.
+
+- Input: `data` object, `format` string, `idea` string, `language` string, `lengthSeconds` integer, `photos` array, `script` string, `type` string, `voice` string, `webhookUrl` string
+- Output: `reelId` string (required), `state` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `json2video.run`
+- Connections: `json2video`
+- Add: `blokctl node add json2video/create-reel@1`
+- Version: 0.1.0 (connector json2video)
+
+## json2video/get-movie@1
+
+Tells whether a movie is ready, and where its file is.
+
+- Input: `movieId` string (required)
+- Output: `data` any (required), `durationSeconds` ["number","null"] (required), `error` ["string","null"] (required), `movieId` string (required), `state` string (required), `thumbnailUrl` ["string","null"] (required), `url` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `json2video`
+- Add: `blokctl node add json2video/get-movie@1`
+- Version: 0.1.0 (connector json2video)
+
+## json2video/get-reel@1
+
+Tells whether a reel is ready, and where its file is.
+
+- Input: `reelId` string (required)
+- Output: `error` ["string","null"] (required), `reelId` string (required), `state` string (required), `title` ["string","null"] (required), `url` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `json2video`
+- Add: `blokctl node add json2video/get-reel@1`
+- Version: 0.1.0 (connector json2video)
+
+## pexels/list-curated@1
+
+Lists the photos Pexels' team picked, new ones every hour.
+
+- Input: `limit` integer, `page` integer
+- Output: `more` boolean (required), `photos` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `pexels`
+- Add: `blokctl node add pexels/list-curated@1`
+- Version: 0.1.0 (connector pexels)
+
+## pexels/search-photos@1
+
+Finds photos by what they show.
+
+- Input: `color` string, `limit` integer, `locale` string, `orientation` string, `page` integer, `query` string (required), `size` string
+- Output: `more` boolean (required), `photos` array (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `pexels`
+- Add: `blokctl node add pexels/search-photos@1`
+- Version: 0.1.0 (connector pexels)
+
+## pexels/search-videos@1
+
+Finds videos by what they show, each with its files by size.
+
+- Input: `limit` integer, `locale` string, `orientation` string, `page` integer, `query` string (required), `size` string
+- Output: `more` boolean (required), `total` integer (required), `videos` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `pexels`
+- Add: `blokctl node add pexels/search-videos@1`
+- Version: 0.1.0 (connector pexels)
 
 ## rekognition/compare-faces@1
 

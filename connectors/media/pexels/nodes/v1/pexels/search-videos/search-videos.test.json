@@ -1,0 +1,22 @@
+{
+  "node": "pexels/search-videos@1",
+  "connections": {
+    "pexels": {
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "query": "cat",
+        "orientation": "portrait",
+        "limit": 1
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

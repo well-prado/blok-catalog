@@ -2072,6 +2072,322 @@
     {
       "category": "ai",
       "connections": {
+        "fal": {
+          "fields": {
+            "apiBase": "Optional. Default https://queue.fal.run; the tests point it at the fake.",
+            "apiKey": "An API key (secret), from fal.ai/dashboard/keys."
+          },
+          "provider": "fal"
+        }
+      },
+      "dependencies": {},
+      "description": "Run any fal model (Flux, Kling, Veo, Seedance, speech and hundreds more): start it in the queue, follow it, and get its images, videos or audio.",
+      "keywords": [
+        "fal",
+        "image-generation",
+        "video-generation",
+        "flux",
+        "kling",
+        "ai",
+        "text-to-image",
+        "text-to-video"
+      ],
+      "name": "fal",
+      "nodes": [
+        {
+          "connections": {
+            "fal": {
+              "provider": "fal"
+            }
+          },
+          "description": "Takes a run out of the queue, or asks a running one to stop.",
+          "effects": [
+            "fal.run"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "fal/cancel-run@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "model": {
+                "description": "The model given to start-run.",
+                "minLength": 3,
+                "type": "string"
+              },
+              "runId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "model",
+              "runId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "state": {
+                "description": "A running model may still end: get-run tells.",
+                "enum": [
+                  "canceling",
+                  "already_ended"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "state"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "fal": {
+              "provider": "fal"
+            }
+          },
+          "description": "Reads a run: its place in the queue, and what the model made once it ends.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "fal/get-run@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "model": {
+                "description": "The model given to start-run.",
+                "minLength": 3,
+                "type": "string"
+              },
+              "runId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "model",
+              "runId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "error": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "output": {
+                "description": "What the model made, with the addresses of its files. Null until it ends."
+              },
+              "position": {
+                "description": "Runs ahead of it in the queue.",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "state": {
+                "enum": [
+                  "queued",
+                  "running",
+                  "succeeded",
+                  "failed"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "state",
+              "position",
+              "output",
+              "error"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "fal": {
+              "provider": "fal"
+            }
+          },
+          "description": "Puts a model's run in fal's queue; get-run answers its result, or a webhook brings it. fal takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.",
+          "effects": [
+            "fal.run"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "fal/start-run@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "input": {
+                "description": "What the model's page asks for: { \"prompt\": \"a cat\" }.",
+                "type": "object"
+              },
+              "model": {
+                "description": "fal-ai/flux/schnell",
+                "minLength": 3,
+                "type": "string"
+              },
+              "webhookUrl": {
+                "description": "fal posts the result to it: verify-webhook checks it.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "model",
+              "input"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "runId": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "started",
+                  "maybe_started"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "fal": {
+              "provider": "fal"
+            }
+          },
+          "description": "Checks fal's signature over the raw body, with the keys fal publishes, and answers the run's result.",
+          "effects": [],
+          "errors": [
+            "invalid_signature",
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "fal/verify-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "body": {
+                "description": "The request's raw body, byte for byte: ${request.rawBody}.",
+                "type": "string"
+              },
+              "requestId": {
+                "description": "The X-Fal-Webhook-Request-Id header.",
+                "type": "string"
+              },
+              "signature": {
+                "description": "The X-Fal-Webhook-Signature header.",
+                "type": "string"
+              },
+              "timestamp": {
+                "description": "The X-Fal-Webhook-Timestamp header.",
+                "type": "string"
+              },
+              "userId": {
+                "description": "The X-Fal-Webhook-User-Id header.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "requestId",
+              "userId",
+              "timestamp",
+              "signature",
+              "body"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "error": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "output": {
+                "description": "What the model made; on a failure, its details."
+              },
+              "runId": {
+                "type": "string"
+              },
+              "state": {
+                "enum": [
+                  "succeeded",
+                  "failed"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "runId",
+              "state",
+              "output",
+              "error"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/ai/fal",
+      "version": "0.1.0"
+    },
+    {
+      "category": "ai",
+      "connections": {
         "gemini": {
           "fields": {
             "apiBase": "Optional. Base URL up to /v1beta; default https://generativelanguage.googleapis.com/v1beta.",
@@ -2801,6 +3117,723 @@
     {
       "category": "ai",
       "connections": {
+        "heygen": {
+          "fields": {
+            "apiBase": "Optional. Default https://api.heygen.com/v3; the tests point it at the fake.",
+            "apiKey": "An API key (secret), from Settings, API.",
+            "webhookSecret": "The secret HeyGen answers when the webhook endpoint is created, for verify-webhook."
+          },
+          "provider": "heygen"
+        }
+      },
+      "dependencies": {},
+      "description": "Videos of a talking avatar or photo from a script, and videos translated with the speaker's own voice.",
+      "keywords": [
+        "heygen",
+        "avatar",
+        "video-generation",
+        "talking-photo",
+        "translation",
+        "lip-sync",
+        "ai"
+      ],
+      "name": "heygen",
+      "nodes": [
+        {
+          "connections": {
+            "heygen": {
+              "provider": "heygen"
+            }
+          },
+          "description": "Makes a video of an avatar, or of a person in a photo, saying a script or an audio; get-video answers it when ready.",
+          "effects": [
+            "heygen.run"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "heygen/create-video@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "aspectRatio": {
+                "enum": [
+                  "16:9",
+                  "9:16",
+                  "4:5",
+                  "5:4",
+                  "1:1",
+                  "auto"
+                ],
+                "type": "string"
+              },
+              "audioUrl": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "avatarId": {
+                "description": "A look of list-avatars. Give it or imageUrl.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "backgroundColor": {
+                "description": "#ffffff",
+                "type": "string"
+              },
+              "captions": {
+                "description": "Also makes a subtitle file.",
+                "type": "boolean"
+              },
+              "engine": {
+                "description": "avatar_iii, avatar_iv, avatar_v, heygen-avatar-6, ... Default HeyGen's.",
+                "type": "string"
+              },
+              "imageUrl": {
+                "description": "A photo with a clear face.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "reference": {
+                "description": "Yours, sent back in the webhook.",
+                "type": "string"
+              },
+              "resolution": {
+                "enum": [
+                  "720p",
+                  "1080p",
+                  "4k"
+                ],
+                "type": "string"
+              },
+              "script": {
+                "description": "What it says. Give it or audioUrl.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "voiceId": {
+                "description": "Of list-voices. Default the avatar's own; a photo needs one.",
+                "type": "string"
+              },
+              "webhookUrl": {
+                "description": "HeyGen calls it when the video is ready or fails.",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "videoId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "videoId"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "heygen": {
+              "provider": "heygen"
+            }
+          },
+          "description": "Tells whether a translated video is ready, and where it is.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "heygen/get-translation@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "translationId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "translationId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "audioUrl": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "error": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "language": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "state": {
+                "enum": [
+                  "running",
+                  "completed",
+                  "failed"
+                ],
+                "type": "string"
+              },
+              "subtitleUrl": {
+                "description": "SRT.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "translationId": {
+                "type": "string"
+              },
+              "videoUrl": {
+                "description": "Expires: copy the file.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "translationId",
+              "state",
+              "language",
+              "videoUrl",
+              "audioUrl",
+              "subtitleUrl",
+              "error"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "heygen": {
+              "provider": "heygen"
+            }
+          },
+          "description": "Tells whether a video is ready, and where its files are.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "heygen/get-video@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "videoId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "videoId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "durationSeconds": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "error": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "state": {
+                "enum": [
+                  "running",
+                  "completed",
+                  "failed"
+                ],
+                "type": "string"
+              },
+              "subtitleUrl": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "thumbnailUrl": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "videoId": {
+                "type": "string"
+              },
+              "videoUrl": {
+                "description": "Expires: copy the file, or read the video again.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "videoId",
+              "state",
+              "videoUrl",
+              "thumbnailUrl",
+              "subtitleUrl",
+              "durationSeconds",
+              "error"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "heygen": {
+              "provider": "heygen"
+            }
+          },
+          "description": "Lists the avatars' looks create-video takes, yours or HeyGen's.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "heygen/list-avatars@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "cursor": {
+                "description": "The previous answer's cursor.",
+                "type": "string"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 50,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "ownership": {
+                "description": "Default both.",
+                "enum": [
+                  "public",
+                  "private"
+                ],
+                "type": "string"
+              },
+              "type": {
+                "enum": [
+                  "studio_avatar",
+                  "digital_twin",
+                  "photo_avatar"
+                ],
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "avatars": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "avatarId": {
+                      "type": "string"
+                    },
+                    "defaultVoiceId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "gender": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "previewUrl": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "type": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "avatarId",
+                    "name",
+                    "type",
+                    "gender",
+                    "defaultVoiceId",
+                    "previewUrl"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "cursor": {
+                "description": "Null on the last page.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "avatars",
+              "cursor"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "heygen": {
+              "provider": "heygen"
+            }
+          },
+          "description": "Lists HeyGen's voices, or your clones, by language and style.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "heygen/list-voices@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "cursor": {
+                "description": "The previous answer's cursor.",
+                "type": "string"
+              },
+              "gender": {
+                "enum": [
+                  "male",
+                  "female"
+                ],
+                "type": "string"
+              },
+              "language": {
+                "description": "Two letters, of public voices: pt.",
+                "type": "string"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 50,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "locale": {
+                "description": "With language: pt-BR.",
+                "type": "string"
+              },
+              "query": {
+                "description": "Words of the voice: calm, narrator.",
+                "type": "string"
+              },
+              "type": {
+                "description": "Default public.",
+                "enum": [
+                  "public",
+                  "private"
+                ],
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "cursor": {
+                "description": "Null on the last page.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "voices": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "gender": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "language": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "locale": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "previewUrl": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "voiceId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "voiceId",
+                    "name",
+                    "language",
+                    "locale",
+                    "gender",
+                    "previewUrl"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "voices",
+              "cursor"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "heygen": {
+              "provider": "heygen"
+            }
+          },
+          "description": "Translates a video, with the speaker's voice and lips; get-translation answers each language.",
+          "effects": [
+            "heygen.run"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "heygen/translate-video@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "audioOnly": {
+                "description": "Keeps the lips as they are.",
+                "type": "boolean"
+              },
+              "languages": {
+                "items": {
+                  "description": "In English: Portuguese (Brazil), Spanish.",
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "mode": {
+                "description": "Default speed.",
+                "enum": [
+                  "speed",
+                  "precision"
+                ],
+                "type": "string"
+              },
+              "reference": {
+                "description": "Yours, sent back in the webhook.",
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "videoUrl": {
+                "description": "A public address HeyGen can download.",
+                "minLength": 4,
+                "type": "string"
+              },
+              "webhookUrl": {
+                "description": "HeyGen calls it when each one ends.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "videoUrl",
+              "languages"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "translationIds": {
+                "description": "One for each language, in order.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "translationIds"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "heygen": {
+              "provider": "heygen"
+            }
+          },
+          "description": "Checks the signature of a call to a webhook endpoint registered at HeyGen, and answers its event.",
+          "effects": [],
+          "errors": [
+            "invalid_signature",
+            "invalid_input"
+          ],
+          "id": "heygen/verify-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "body": {
+                "description": "The request's raw body, byte for byte: ${request.rawBody}.",
+                "type": "string"
+              },
+              "signature": {
+                "description": "The Signature header.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "signature",
+              "body"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "data": {
+                "description": "The event's own data."
+              },
+              "reference": {
+                "description": "What you gave as reference.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "type": {
+                "description": "avatar_video.success, avatar_video.fail, video_translate.success, ...",
+                "type": "string"
+              },
+              "videoId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "videoUrl": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "videoId",
+              "videoUrl",
+              "reference",
+              "data"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/ai/heygen",
+      "version": "0.1.0"
+    },
+    {
+      "category": "ai",
+      "connections": {
         "huggingface": {
           "fields": {
             "apiBase": "Optional. Default https://router.huggingface.co/v1; the tests point it at the fake.",
@@ -3186,6 +4219,374 @@
     {
       "category": "ai",
       "connections": {
+        "ideogram": {
+          "fields": {
+            "apiBase": "Optional. Default https://api.ideogram.ai/v2; the tests point it at the fake.",
+            "apiKey": "An API key (secret)."
+          },
+          "provider": "ideogram"
+        }
+      },
+      "dependencies": {},
+      "description": "Images with text that reads right: logos, posters and ads from a prompt, changes to a picture, and its background taken off.",
+      "keywords": [
+        "ideogram",
+        "image-generation",
+        "logo",
+        "poster",
+        "text-to-image",
+        "remove-background",
+        "ai"
+      ],
+      "name": "ideogram",
+      "nodes": [
+        {
+          "connections": {
+            "ideogram": {
+              "provider": "ideogram"
+            }
+          },
+          "description": "Starts images from a prompt; get-generation answers them. Ideogram takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.",
+          "effects": [
+            "ideogram.run"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "ideogram/generate-image@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "aspectRatio": {
+                "description": "16x9, 1x1, 9x16. Default Ideogram's choice.",
+                "type": "string"
+              },
+              "avoid": {
+                "description": "What must not appear.",
+                "type": "string"
+              },
+              "count": {
+                "description": "Default 1.",
+                "maximum": 8,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "prompt": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "rewritePrompt": {
+                "description": "Ideogram's Magic Prompt.",
+                "enum": [
+                  "auto",
+                  "on",
+                  "off"
+                ],
+                "type": "string"
+              },
+              "seed": {
+                "type": "integer"
+              },
+              "size": {
+                "enum": [
+                  "1k",
+                  "2k",
+                  "4k"
+                ],
+                "type": "string"
+              },
+              "style": {
+                "enum": [
+                  "auto",
+                  "general",
+                  "realistic",
+                  "design",
+                  "fiction"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "prompt"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "generationId": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "started",
+                  "maybe_started"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "ideogram": {
+              "provider": "ideogram"
+            }
+          },
+          "description": "Tells whether the images are ready, and where they are.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "ideogram/get-generation@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "generationId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "generationId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "error": {
+                "description": "content_policy_violation, ...",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "generationId": {
+                "type": "string"
+              },
+              "images": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "prompt": {
+                      "description": "The one the image was made from.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "resolution": {
+                      "description": "2048x2048",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "safe": {
+                      "type": "boolean"
+                    },
+                    "url": {
+                      "description": "Null when it did not pass the safety check.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "url",
+                    "safe",
+                    "resolution",
+                    "prompt"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "state": {
+                "enum": [
+                  "running",
+                  "succeeded",
+                  "failed"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "generationId",
+              "state",
+              "images",
+              "error"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "ideogram": {
+              "provider": "ideogram"
+            }
+          },
+          "description": "Starts new images from a picture and a prompt; get-generation answers them. Ideogram takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.",
+          "effects": [
+            "ideogram.run"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "ideogram/remix-image@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "aspectRatio": {
+                "description": "16x9, 1x1, 9x16.",
+                "type": "string"
+              },
+              "avoid": {
+                "description": "What must not appear.",
+                "type": "string"
+              },
+              "contentBase64": {
+                "description": "The image in base64, or a data: URI.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "count": {
+                "description": "Default 1.",
+                "maximum": 8,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "prompt": {
+                "description": "What to make of it.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "weight": {
+                "description": "How close to the picture, 1 to 100.",
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "contentBase64",
+              "prompt"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "generationId": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "started",
+                  "maybe_started"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "ideogram": {
+              "provider": "ideogram"
+            }
+          },
+          "description": "Starts taking the background off a picture; get-generation answers the PNG. Ideogram takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.",
+          "effects": [
+            "ideogram.run"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "ideogram/remove-background@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "contentBase64": {
+                "description": "The image in base64, or a data: URI.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "contentBase64"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "generationId": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "started",
+                  "maybe_started"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/ai/ideogram",
+      "version": "0.1.0"
+    },
+    {
+      "category": "ai",
+      "connections": {
         "jina": {
           "fields": {
             "apiBase": "Optional. Default https://r.jina.ai, and https://s.jina.ai for search; the tests point it at the fake.",
@@ -3378,6 +4779,267 @@
       ],
       "path": "connectors/ai/jina",
       "version": "0.1.2"
+    },
+    {
+      "category": "ai",
+      "connections": {
+        "leonardo": {
+          "fields": {
+            "apiBase": "Optional. Default https://cloud.leonardo.ai/api/rest; the tests point it at the fake.",
+            "apiKey": "A production API key (secret)."
+          },
+          "provider": "leonardo"
+        }
+      },
+      "dependencies": {},
+      "description": "Images, videos and audio with the models of Leonardo.Ai: Lucid, Phoenix, FLUX, Kling, Seedance and others.",
+      "keywords": [
+        "leonardo",
+        "image-generation",
+        "video-generation",
+        "flux",
+        "ai",
+        "text-to-image"
+      ],
+      "name": "leonardo",
+      "nodes": [
+        {
+          "connections": {
+            "leonardo": {
+              "provider": "leonardo"
+            }
+          },
+          "description": "Tells whether a generation is ready, and where its files are.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "leonardo/get-generation@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "generationId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "generationId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "files": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "nsfw": {
+                      "type": "boolean"
+                    },
+                    "url": {
+                      "description": "The picture; for a video, its first frame when there is one.",
+                      "type": "string"
+                    },
+                    "videoUrl": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "url",
+                    "videoUrl",
+                    "nsfw"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "generationId": {
+                "type": "string"
+              },
+              "state": {
+                "enum": [
+                  "running",
+                  "succeeded",
+                  "failed"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "generationId",
+              "state",
+              "files"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "leonardo": {
+              "provider": "leonardo"
+            }
+          },
+          "description": "Lists the models the API takes, with the JSON Schema of each one's parameters.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "leonardo/list-models@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "models": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "parameters": {
+                      "description": "A JSON Schema."
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "parameters"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "models"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "leonardo": {
+              "provider": "leonardo"
+            }
+          },
+          "description": "Starts images, a video or audio with a model; get-generation answers the files. Leonardo.Ai takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.",
+          "effects": [
+            "leonardo.run"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "leonardo/start-generation@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "height": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "model": {
+                "description": "lucid-origin, flux-schnell, kling-4.0, ...",
+                "minLength": 1,
+                "type": "string"
+              },
+              "parameters": {
+                "description": "The model's other fields: { \"style_ids\": [\"...\"], \"seed\": 7 }.",
+                "type": "object"
+              },
+              "prompt": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "public": {
+                "description": "Shows it in Leonardo's gallery. Default false.",
+                "type": "boolean"
+              },
+              "quantity": {
+                "description": "How many. Default the model's own.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "width": {
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "model",
+              "prompt"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "costUsd": {
+                "description": "In dollars, as Leonardo writes it: 0.7071.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "generationId": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "started",
+                  "maybe_started"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/ai/leonardo",
+      "version": "0.1.0"
     },
     {
       "category": "ai",
@@ -7056,6 +8718,636 @@
         }
       ],
       "path": "connectors/ai/qwen",
+      "version": "0.1.0"
+    },
+    {
+      "category": "ai",
+      "connections": {
+        "replicate": {
+          "fields": {
+            "apiBase": "Optional. Default https://api.replicate.com/v1; the tests point it at the fake.",
+            "apiToken": "An API token (secret).",
+            "webhookSecret": "The signing key, whsec_..., of GET /v1/webhooks/default/secret, for verify-webhook."
+          },
+          "provider": "replicate"
+        }
+      },
+      "dependencies": {},
+      "description": "Run any model on Replicate (images, video, speech, language): start it, follow it, stop it, and check its webhooks.",
+      "keywords": [
+        "replicate",
+        "image-generation",
+        "video-generation",
+        "flux",
+        "ai",
+        "models",
+        "text-to-image"
+      ],
+      "name": "replicate",
+      "nodes": [
+        {
+          "connections": {
+            "replicate": {
+              "provider": "replicate"
+            }
+          },
+          "description": "Stops a run; one that has ended stays as it is.",
+          "effects": [
+            "replicate.run"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "replicate/cancel-run@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "runId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "runId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "error": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "output": {
+                "description": "What the model made: often a list of file addresses, which Replicate deletes after an hour. Null until it ends."
+              },
+              "runId": {
+                "type": "string"
+              },
+              "state": {
+                "description": "running until it ends.",
+                "enum": [
+                  "running",
+                  "succeeded",
+                  "failed",
+                  "canceled"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "runId",
+              "state",
+              "output",
+              "error"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "replicate": {
+              "provider": "replicate"
+            }
+          },
+          "description": "Reads a run: whether it ended, and what the model made.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "replicate/get-run@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "runId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "runId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "error": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "output": {
+                "description": "What the model made: often a list of file addresses, which Replicate deletes after an hour. Null until it ends."
+              },
+              "runId": {
+                "type": "string"
+              },
+              "state": {
+                "description": "running until it ends.",
+                "enum": [
+                  "running",
+                  "succeeded",
+                  "failed",
+                  "canceled"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "runId",
+              "state",
+              "output",
+              "error"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "replicate": {
+              "provider": "replicate"
+            }
+          },
+          "description": "Runs a model, waiting up to 60 seconds for its result if asked; get-run or a webhook brings a longer one. Replicate takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.",
+          "effects": [
+            "replicate.run"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "replicate/start-run@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "input": {
+                "description": "What the model's page asks for: { \"prompt\": \"a cat\" }.",
+                "type": "object"
+              },
+              "maxSeconds": {
+                "description": "Cancels the run after this long.",
+                "minimum": 5,
+                "type": "integer"
+              },
+              "model": {
+                "description": "owner/name, or owner/name:version for a model that is not official.",
+                "minLength": 3,
+                "type": "string"
+              },
+              "waitSeconds": {
+                "description": "Default 0: answers at once.",
+                "maximum": 60,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "webhookUrl": {
+                "description": "Replicate posts the run to it when it ends: verify-webhook checks it.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "model",
+              "input"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "error": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "output": {
+                "description": "What the model made: often a list of file addresses, which Replicate deletes after an hour. Null until it ends."
+              },
+              "runId": {
+                "type": "string"
+              },
+              "state": {
+                "description": "running until it ends.",
+                "enum": [
+                  "running",
+                  "succeeded",
+                  "failed",
+                  "canceled"
+                ],
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "started",
+                  "maybe_started"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "replicate": {
+              "provider": "replicate"
+            }
+          },
+          "description": "Checks Replicate's signature over the raw body and answers the run it is about.",
+          "effects": [],
+          "errors": [
+            "invalid_signature",
+            "invalid_input"
+          ],
+          "id": "replicate/verify-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "body": {
+                "description": "The request's raw body, byte for byte: ${request.rawBody}.",
+                "type": "string"
+              },
+              "id": {
+                "description": "The webhook-id header: the same when Replicate sends it again.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "signature": {
+                "description": "The webhook-signature header.",
+                "type": "string"
+              },
+              "timestamp": {
+                "description": "The webhook-timestamp header.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "signature",
+              "timestamp",
+              "id",
+              "body"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "error": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "eventId": {
+                "description": "Keep it to skip one that comes twice.",
+                "type": "string"
+              },
+              "output": {
+                "description": "What the model made: often a list of file addresses, which Replicate deletes after an hour. Null until it ends."
+              },
+              "runId": {
+                "type": "string"
+              },
+              "state": {
+                "description": "running until it ends.",
+                "enum": [
+                  "running",
+                  "succeeded",
+                  "failed",
+                  "canceled"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "eventId",
+              "runId",
+              "state",
+              "output",
+              "error"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/ai/replicate",
+      "version": "0.1.0"
+    },
+    {
+      "category": "ai",
+      "connections": {
+        "runway": {
+          "fields": {
+            "apiBase": "Optional. Default https://api.dev.runwayml.com; the tests point it at the fake.",
+            "apiKey": "An API key (secret), key_..., of Runway's developer portal."
+          },
+          "provider": "runway"
+        }
+      },
+      "dependencies": {},
+      "description": "Videos and images from a text or a picture with Runway's API: Gen-4.5, Veo, Kling, Seedance, GPT Image and others.",
+      "keywords": [
+        "runway",
+        "video-generation",
+        "image-to-video",
+        "text-to-video",
+        "gen-4",
+        "veo",
+        "ai"
+      ],
+      "name": "runway",
+      "nodes": [
+        {
+          "connections": {
+            "runway": {
+              "provider": "runway"
+            }
+          },
+          "description": "Tells how far a video or image is, and where its files are when it ends.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "runway/get-task@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "taskId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "taskId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "error": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "errorCode": {
+                "description": "SAFETY..., INTERNAL..., INPUT_PREPROCESSING..., ASSET.INVALID",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "files": {
+                "items": {
+                  "description": "Expires: copy the file.",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "progress": {
+                "description": "0 to 1, while it runs.",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "state": {
+                "description": "running until it ends.",
+                "enum": [
+                  "running",
+                  "succeeded",
+                  "failed",
+                  "canceled"
+                ],
+                "type": "string"
+              },
+              "taskId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "taskId",
+              "state",
+              "progress",
+              "files",
+              "error",
+              "errorCode"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "runway": {
+              "provider": "runway"
+            }
+          },
+          "description": "Starts an image from a text, with reference pictures if given; get-task answers it. Runway takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.",
+          "effects": [
+            "runway.run"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "runway/start-image@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "model": {
+                "description": "gen4_image, gpt_image_2, gemini_image3_pro, ...",
+                "minLength": 1,
+                "type": "string"
+              },
+              "options": {
+                "description": "The model's other fields: { \"quality\": \"high\" }.",
+                "type": "object"
+              },
+              "prompt": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "ratio": {
+                "description": "1024:1024, 1920:1080. Most models need it.",
+                "type": "string"
+              },
+              "referenceImageUrls": {
+                "description": "https addresses or data: URIs.",
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "model",
+              "prompt"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "credits": {
+                "description": "What it should cost.",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "started",
+                  "maybe_started"
+                ],
+                "type": "string"
+              },
+              "taskId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "runway": {
+              "provider": "runway"
+            }
+          },
+          "description": "Starts a video from a text, or from a picture that becomes its first frame; get-task answers it. Runway takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.",
+          "effects": [
+            "runway.run"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "runway/start-video@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "durationSeconds": {
+                "description": "gen4.5 needs it.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "imageUrl": {
+                "description": "The first frame: an https address or a data: URI.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "model": {
+                "description": "gen4.5, veo3.1, kling_4, seedance2_6, ...",
+                "minLength": 1,
+                "type": "string"
+              },
+              "options": {
+                "description": "The model's other fields: { \"audio\": true, \"seed\": 7 }.",
+                "type": "object"
+              },
+              "prompt": {
+                "description": "What happens in it. Most models need it.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "ratio": {
+                "description": "1280:720, 720:1280. Most models need it.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "model"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "credits": {
+                "description": "What it should cost.",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "started",
+                  "maybe_started"
+                ],
+                "type": "string"
+              },
+              "taskId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/ai/runway",
       "version": "0.1.0"
     },
     {
@@ -67894,6 +70186,1221 @@
       ],
       "path": "connectors/media/cloudinary",
       "version": "0.1.2"
+    },
+    {
+      "category": "media",
+      "connections": {
+        "creatomate": {
+          "fields": {
+            "apiBase": "Optional. Default https://api.creatomate.com/v2; the tests point it at the fake.",
+            "apiKey": "A project's API key (secret), from Project Settings."
+          },
+          "provider": "creatomate"
+        }
+      },
+      "dependencies": {},
+      "description": "Videos and images from a template, with your texts, pictures and clips in place of its own.",
+      "keywords": [
+        "creatomate",
+        "video",
+        "template",
+        "render",
+        "social-media",
+        "image"
+      ],
+      "name": "creatomate",
+      "nodes": [
+        {
+          "connections": {
+            "creatomate": {
+              "provider": "creatomate"
+            }
+          },
+          "description": "Starts a video or image from a template, or from a RenderScript of your own; get-render answers the file. Creatomate takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.",
+          "effects": [
+            "creatomate.run"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "creatomate/create-render@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "modifications": {
+                "description": "By element: { \"Title\": \"Hi\", \"Photo.source\": \"https://...\" }.",
+                "type": "object"
+              },
+              "reference": {
+                "description": "Yours, sent back as metadata.",
+                "type": "string"
+              },
+              "scale": {
+                "description": "0.5 makes it at half the size, and costs less.",
+                "type": "number"
+              },
+              "source": {
+                "description": "A whole RenderScript, in place of a template.",
+                "type": "object"
+              },
+              "templateId": {
+                "description": "Give it or source.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "webhookUrl": {
+                "description": "Creatomate calls it when the render ends.",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "problems": {
+                "description": "What will make it fail, or was ignored, in Creatomate's words.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "renderId": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "started",
+                  "maybe_started"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "creatomate": {
+              "provider": "creatomate"
+            }
+          },
+          "description": "Tells whether a render is ready, and where its file is.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "creatomate/get-render@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "renderId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "renderId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "durationSeconds": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "error": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "height": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "reference": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "renderId": {
+                "type": "string"
+              },
+              "state": {
+                "enum": [
+                  "running",
+                  "succeeded",
+                  "failed"
+                ],
+                "type": "string"
+              },
+              "url": {
+                "description": "Null until it is ready.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "width": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "renderId",
+              "state",
+              "url",
+              "width",
+              "height",
+              "durationSeconds",
+              "error",
+              "reference"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "creatomate": {
+              "provider": "creatomate"
+            }
+          },
+          "description": "Lists the project's templates.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "creatomate/list-templates@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "tags": {
+                "description": "Only those with these tags.",
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "templates": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "tags": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "templateId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "templateId",
+                    "name",
+                    "tags"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "templates"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/media/creatomate",
+      "version": "0.1.0"
+    },
+    {
+      "category": "media",
+      "connections": {
+        "imgbb": {
+          "fields": {
+            "apiBase": "Optional. Default https://api.imgbb.com/1; the tests point it at the fake.",
+            "apiKey": "An API key (secret), from api.imgbb.com."
+          },
+          "provider": "imgbb"
+        }
+      },
+      "dependencies": {},
+      "description": "Put an image on a public address, for the services that only take a link.",
+      "keywords": [
+        "imgbb",
+        "image",
+        "hosting",
+        "upload",
+        "public-url"
+      ],
+      "name": "imgbb",
+      "nodes": [
+        {
+          "connections": {
+            "imgbb": {
+              "provider": "imgbb"
+            }
+          },
+          "description": "Uploads an image, or copies one from an address, and answers its public address. ImgBB takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+          "effects": [
+            "imgbb.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "imgbb/upload-image@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "contentBase64": {
+                "description": "The image in base64, or a data: URI, at most 32 MB. Give it or imageUrl.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "expiresInSeconds": {
+                "description": "Deletes it after this long. Default never.",
+                "maximum": 15552000,
+                "minimum": 60,
+                "type": "integer"
+              },
+              "imageUrl": {
+                "minLength": 4,
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "deleteUrl": {
+                "description": "A page where a person deletes it.",
+                "type": "string"
+              },
+              "imageId": {
+                "type": "string"
+              },
+              "pageUrl": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "created",
+                  "maybe_created"
+                ],
+                "type": "string"
+              },
+              "thumbnailUrl": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "url": {
+                "description": "The file itself.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/media/imgbb",
+      "version": "0.1.0"
+    },
+    {
+      "category": "media",
+      "connections": {
+        "json2video": {
+          "fields": {
+            "apiBase": "Optional. Default https://api.json2video.com/v2; the tests point it at the fake.",
+            "apiKey": "An API key (secret)."
+          },
+          "provider": "json2video"
+        }
+      },
+      "dependencies": {},
+      "description": "Videos from a JSON of scenes, and whole narrated reels from an idea or a script, with voice, pictures and subtitles.",
+      "keywords": [
+        "json2video",
+        "video",
+        "reels",
+        "shorts",
+        "subtitles",
+        "voice-over",
+        "social-media"
+      ],
+      "name": "json2video",
+      "nodes": [
+        {
+          "connections": {
+            "json2video": {
+              "provider": "json2video"
+            }
+          },
+          "description": "Starts a video from its scenes, or from a template and its variables; get-movie answers the file. JSON2Video takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.",
+          "effects": [
+            "json2video.run"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "json2video/create-movie@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "data": {
+                "description": "Yours, sent back in get-movie and the webhook.",
+                "type": "object"
+              },
+              "movie": {
+                "description": "The movie JSON: { \"resolution\": \"full-hd\", \"scenes\": [...] }. Give it or templateId.",
+                "type": "object"
+              },
+              "templateId": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "variables": {
+                "description": "The template's variables.",
+                "type": "object"
+              },
+              "webhookUrl": {
+                "description": "JSON2Video calls it when the video ends.",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "movieId": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "started",
+                  "maybe_started"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "json2video": {
+              "provider": "json2video"
+            }
+          },
+          "description": "Makes a whole narrated reel of up to 90 seconds from an idea or a script; get-reel answers the file.",
+          "effects": [
+            "json2video.run"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "json2video/create-reel@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "data": {
+                "description": "Yours, sent back in the webhook.",
+                "type": "object"
+              },
+              "format": {
+                "description": "Default vertical.",
+                "enum": [
+                  "vertical",
+                  "horizontal",
+                  "square"
+                ],
+                "type": "string"
+              },
+              "idea": {
+                "description": "A topic: JSON2Video writes the script. Give it or script.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "language": {
+                "description": "en, pt.",
+                "type": "string"
+              },
+              "lengthSeconds": {
+                "description": "With idea. Default 30.",
+                "maximum": 90,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "photos": {
+                "description": "Addresses of your own pictures.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "script": {
+                "description": "Said word for word.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": {
+                "description": "Default photo: pictures that move. motion costs twelve times as much and needs a paid account.",
+                "enum": [
+                  "photo",
+                  "motion"
+                ],
+                "type": "string"
+              },
+              "voice": {
+                "description": "The name or id of a voice.",
+                "type": "string"
+              },
+              "webhookUrl": {
+                "description": "JSON2Video calls it when the reel ends.",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "reelId": {
+                "type": "string"
+              },
+              "state": {
+                "enum": [
+                  "running",
+                  "waiting",
+                  "succeeded",
+                  "failed"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "reelId",
+              "state"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "json2video": {
+              "provider": "json2video"
+            }
+          },
+          "description": "Tells whether a movie is ready, and where its file is.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "json2video/get-movie@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "movieId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "movieId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "data": {
+                "description": "What you gave as data."
+              },
+              "durationSeconds": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "error": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "movieId": {
+                "type": "string"
+              },
+              "state": {
+                "enum": [
+                  "running",
+                  "succeeded",
+                  "failed"
+                ],
+                "type": "string"
+              },
+              "thumbnailUrl": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "movieId",
+              "state",
+              "url",
+              "thumbnailUrl",
+              "durationSeconds",
+              "error",
+              "data"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "json2video": {
+              "provider": "json2video"
+            }
+          },
+          "description": "Tells whether a reel is ready, and where its file is.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "json2video/get-reel@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "reelId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "reelId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "error": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "reelId": {
+                "type": "string"
+              },
+              "state": {
+                "description": "waiting: it stopped for you to go on in JSON2Video.",
+                "enum": [
+                  "running",
+                  "waiting",
+                  "succeeded",
+                  "failed"
+                ],
+                "type": "string"
+              },
+              "title": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "reelId",
+              "state",
+              "title",
+              "url",
+              "error"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/media/json2video",
+      "version": "0.1.0"
+    },
+    {
+      "category": "media",
+      "connections": {
+        "pexels": {
+          "fields": {
+            "apiBase": "Optional. Default https://api.pexels.com; the tests point it at the fake.",
+            "apiKey": "An API key (secret), from pexels.com/api."
+          },
+          "provider": "pexels"
+        }
+      },
+      "dependencies": {},
+      "description": "Free stock photos and videos, found by what they show.",
+      "keywords": [
+        "pexels",
+        "stock",
+        "photos",
+        "videos",
+        "images",
+        "social-media"
+      ],
+      "name": "pexels",
+      "nodes": [
+        {
+          "connections": {
+            "pexels": {
+              "provider": "pexels"
+            }
+          },
+          "description": "Lists the photos Pexels' team picked, new ones every hour.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "pexels/list-curated@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 80,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "page": {
+                "description": "From 1.",
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "more": {
+                "description": "There is another page.",
+                "type": "boolean"
+              },
+              "photos": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "alt": {
+                      "description": "What it shows.",
+                      "type": "string"
+                    },
+                    "height": {
+                      "type": "integer"
+                    },
+                    "id": {
+                      "type": "integer"
+                    },
+                    "landscapeUrl": {
+                      "description": "1200 by 627.",
+                      "type": "string"
+                    },
+                    "largeUrl": {
+                      "type": "string"
+                    },
+                    "mediumUrl": {
+                      "type": "string"
+                    },
+                    "originalUrl": {
+                      "type": "string"
+                    },
+                    "photographer": {
+                      "type": "string"
+                    },
+                    "photographerUrl": {
+                      "type": "string"
+                    },
+                    "portraitUrl": {
+                      "description": "800 by 1200.",
+                      "type": "string"
+                    },
+                    "url": {
+                      "description": "Its page, to link to.",
+                      "type": "string"
+                    },
+                    "width": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "url",
+                    "alt",
+                    "photographer",
+                    "photographerUrl",
+                    "width",
+                    "height",
+                    "originalUrl",
+                    "largeUrl",
+                    "mediumUrl",
+                    "portraitUrl",
+                    "landscapeUrl"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "photos",
+              "more"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "pexels": {
+              "provider": "pexels"
+            }
+          },
+          "description": "Finds photos by what they show.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "pexels/search-photos@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "color": {
+                "description": "red, blue, or #ffffff.",
+                "type": "string"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 80,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "locale": {
+                "description": "The language of query: pt-BR.",
+                "type": "string"
+              },
+              "orientation": {
+                "enum": [
+                  "landscape",
+                  "portrait",
+                  "square"
+                ],
+                "type": "string"
+              },
+              "page": {
+                "description": "From 1.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "query": {
+                "description": "In English, or with locale.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "size": {
+                "description": "At least 24, 12 or 4 megapixels.",
+                "enum": [
+                  "large",
+                  "medium",
+                  "small"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "query"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "more": {
+                "description": "There is another page.",
+                "type": "boolean"
+              },
+              "photos": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "alt": {
+                      "description": "What it shows.",
+                      "type": "string"
+                    },
+                    "height": {
+                      "type": "integer"
+                    },
+                    "id": {
+                      "type": "integer"
+                    },
+                    "landscapeUrl": {
+                      "description": "1200 by 627.",
+                      "type": "string"
+                    },
+                    "largeUrl": {
+                      "type": "string"
+                    },
+                    "mediumUrl": {
+                      "type": "string"
+                    },
+                    "originalUrl": {
+                      "type": "string"
+                    },
+                    "photographer": {
+                      "type": "string"
+                    },
+                    "photographerUrl": {
+                      "type": "string"
+                    },
+                    "portraitUrl": {
+                      "description": "800 by 1200.",
+                      "type": "string"
+                    },
+                    "url": {
+                      "description": "Its page, to link to.",
+                      "type": "string"
+                    },
+                    "width": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "url",
+                    "alt",
+                    "photographer",
+                    "photographerUrl",
+                    "width",
+                    "height",
+                    "originalUrl",
+                    "largeUrl",
+                    "mediumUrl",
+                    "portraitUrl",
+                    "landscapeUrl"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "total": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "photos",
+              "total",
+              "more"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "pexels": {
+              "provider": "pexels"
+            }
+          },
+          "description": "Finds videos by what they show, each with its files by size.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "pexels/search-videos@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 80,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "locale": {
+                "description": "The language of query: pt-BR.",
+                "type": "string"
+              },
+              "orientation": {
+                "enum": [
+                  "landscape",
+                  "portrait",
+                  "square"
+                ],
+                "type": "string"
+              },
+              "page": {
+                "description": "From 1.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "query": {
+                "description": "In English, or with locale.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "size": {
+                "description": "At least 4K, Full HD or HD.",
+                "enum": [
+                  "large",
+                  "medium",
+                  "small"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "query"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "more": {
+                "description": "There is another page.",
+                "type": "boolean"
+              },
+              "total": {
+                "type": "integer"
+              },
+              "videos": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "author": {
+                      "type": "string"
+                    },
+                    "authorUrl": {
+                      "type": "string"
+                    },
+                    "durationSeconds": {
+                      "type": "number"
+                    },
+                    "files": {
+                      "description": "The widest first.",
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "height": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "quality": {
+                            "description": "hd, sd, uhd, hls.",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "type": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string"
+                          },
+                          "width": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "url",
+                          "quality",
+                          "type",
+                          "width",
+                          "height"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "height": {
+                      "type": "integer"
+                    },
+                    "id": {
+                      "type": "integer"
+                    },
+                    "imageUrl": {
+                      "description": "A still.",
+                      "type": "string"
+                    },
+                    "url": {
+                      "description": "Its page, to link to.",
+                      "type": "string"
+                    },
+                    "width": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "url",
+                    "author",
+                    "authorUrl",
+                    "durationSeconds",
+                    "width",
+                    "height",
+                    "imageUrl",
+                    "files"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "videos",
+              "total",
+              "more"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/media/pexels",
+      "version": "0.1.0"
     },
     {
       "category": "media",

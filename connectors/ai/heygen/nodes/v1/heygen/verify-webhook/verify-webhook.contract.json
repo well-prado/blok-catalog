@@ -1,0 +1,76 @@
+{
+  "id": "heygen/verify-webhook@1",
+  "description": "Checks the signature of a call to a webhook endpoint registered at HeyGen, and answers its event.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "signature": {
+        "type": "string",
+        "description": "The Signature header."
+      },
+      "body": {
+        "type": "string",
+        "description": "The request's raw body, byte for byte: ${request.rawBody}."
+      }
+    },
+    "required": [
+      "signature",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string",
+        "description": "avatar_video.success, avatar_video.fail, video_translate.success, ..."
+      },
+      "videoId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "videoUrl": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "reference": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "What you gave as reference."
+      },
+      "data": {
+        "description": "The event's own data."
+      }
+    },
+    "required": [
+      "type",
+      "videoId",
+      "videoUrl",
+      "reference",
+      "data"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_signature",
+    "invalid_input"
+  ],
+  "effects": [],
+  "connections": {
+    "heygen": {
+      "provider": "heygen"
+    }
+  },
+  "uses": {
+    "modules": [
+      "heygen/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "name": "ideogram",
+  "version": "0.1.0",
+  "category": "ai",
+  "description": "Images with text that reads right: logos, posters and ads from a prompt, changes to a picture, and its background taken off.",
+  "keywords": [
+    "ideogram",
+    "image-generation",
+    "logo",
+    "poster",
+    "text-to-image",
+    "remove-background",
+    "ai"
+  ],
+  "nodes": [
+    "ideogram/generate-image@1",
+    "ideogram/get-generation@1",
+    "ideogram/remix-image@1",
+    "ideogram/remove-background@1"
+  ],
+  "connections": {
+    "ideogram": {
+      "provider": "ideogram",
+      "fields": {
+        "apiKey": "An API key (secret).",
+        "apiBase": "Optional. Default https://api.ideogram.ai/v2; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

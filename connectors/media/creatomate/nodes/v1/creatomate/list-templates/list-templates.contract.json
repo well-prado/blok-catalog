@@ -1,0 +1,79 @@
+{
+  "id": "creatomate/list-templates@1",
+  "description": "Lists the project's templates.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "Only those with these tags."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "templates": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "templateId": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "templateId",
+            "name",
+            "tags"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "templates"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "creatomate": {
+      "provider": "creatomate"
+    }
+  },
+  "uses": {
+    "modules": [
+      "creatomate/lib@1"
+    ]
+  }
+}

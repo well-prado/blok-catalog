@@ -1,0 +1,96 @@
+{
+  "id": "leonardo/get-generation@1",
+  "description": "Tells whether a generation is ready, and where its files are.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "generationId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "generationId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "generationId": {
+        "type": "string"
+      },
+      "state": {
+        "type": "string",
+        "enum": [
+          "running",
+          "succeeded",
+          "failed"
+        ]
+      },
+      "files": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string",
+              "description": "The picture; for a video, its first frame when there is one."
+            },
+            "videoUrl": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "nsfw": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "id",
+            "url",
+            "videoUrl",
+            "nsfw"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "generationId",
+      "state",
+      "files"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "leonardo": {
+      "provider": "leonardo"
+    }
+  },
+  "uses": {
+    "modules": [
+      "leonardo/lib@1"
+    ]
+  }
+}

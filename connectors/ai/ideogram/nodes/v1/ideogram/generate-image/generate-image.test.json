@@ -1,0 +1,23 @@
+{
+  "node": "ideogram/generate-image@1",
+  "connections": {
+    "ideogram": {
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "prompt": "a poster that says BLOK",
+        "count": 2,
+        "aspectRatio": "9x16",
+        "style": "design"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

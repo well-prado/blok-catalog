@@ -1,0 +1,26 @@
+{
+  "name": "imgbb",
+  "version": "0.1.0",
+  "category": "media",
+  "description": "Put an image on a public address, for the services that only take a link.",
+  "keywords": [
+    "imgbb",
+    "image",
+    "hosting",
+    "upload",
+    "public-url"
+  ],
+  "nodes": [
+    "imgbb/upload-image@1"
+  ],
+  "connections": {
+    "imgbb": {
+      "provider": "imgbb",
+      "fields": {
+        "apiKey": "An API key (secret), from api.imgbb.com.",
+        "apiBase": "Optional. Default https://api.imgbb.com/1; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

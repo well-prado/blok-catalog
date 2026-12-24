@@ -1,0 +1,29 @@
+{
+  "node": "imgbb/upload-image@1",
+  "connections": {
+    "imgbb": {
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "no image: invalid_input",
+      "input": {},
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "contentBase64": "data:image/gif;base64,R0lGOD",
+        "name": "cat",
+        "expiresInSeconds": 600
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "id": "leonardo/list-models@1",
+  "description": "Lists the models the API takes, with the JSON Schema of each one's parameters.",
+  "input": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "models": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "parameters": {
+              "description": "A JSON Schema."
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "parameters"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "models"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "leonardo": {
+      "provider": "leonardo"
+    }
+  },
+  "uses": {
+    "modules": [
+      "leonardo/lib@1"
+    ]
+  }
+}

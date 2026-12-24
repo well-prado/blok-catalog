@@ -1,0 +1,68 @@
+{
+  "id": "ideogram/remove-background@1",
+  "description": "Starts taking the background off a picture; get-generation answers the PNG. Ideogram takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "contentBase64": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The image in base64, or a data: URI."
+      }
+    },
+    "required": [
+      "contentBase64"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "started",
+          "maybe_started"
+        ]
+      },
+      "generationId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "ideogram.run"
+  ],
+  "connections": {
+    "ideogram": {
+      "provider": "ideogram"
+    }
+  },
+  "uses": {
+    "modules": [
+      "ideogram/lib@1"
+    ]
+  }
+}

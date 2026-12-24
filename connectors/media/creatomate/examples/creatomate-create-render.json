@@ -1,0 +1,49 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "CreatomateCreateRender",
+  "description": "Starts a video or image from a template, or from a RenderScript of your own; get-render answers the file, for a signed-in caller. Ejected as workflows/v1/creatomate-create-render/creatomate-create-render.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/creatomate/create-render",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "quota_exceeded": 503,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "creatomate/create-render@1",
+      "inputs": {
+        "templateId": "tpl_1",
+        "modifications": {
+          "Title": "Hi"
+        },
+        "scale": 0.5,
+        "reference": "order-1"
+      },
+      "connect": {
+        "creatomate": "creatomate"
+      }
+    }
+  ]
+}

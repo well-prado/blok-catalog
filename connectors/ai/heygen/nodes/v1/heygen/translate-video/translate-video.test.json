@@ -1,0 +1,24 @@
+{
+  "node": "heygen/translate-video@1",
+  "connections": {
+    "heygen": {
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "videoUrl": "https://example.com/a.mp4",
+        "languages": [
+          "Spanish"
+        ],
+        "mode": "precision"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

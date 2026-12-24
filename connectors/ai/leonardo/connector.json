@@ -1,0 +1,29 @@
+{
+  "name": "leonardo",
+  "version": "0.1.0",
+  "category": "ai",
+  "description": "Images, videos and audio with the models of Leonardo.Ai: Lucid, Phoenix, FLUX, Kling, Seedance and others.",
+  "keywords": [
+    "leonardo",
+    "image-generation",
+    "video-generation",
+    "flux",
+    "ai",
+    "text-to-image"
+  ],
+  "nodes": [
+    "leonardo/get-generation@1",
+    "leonardo/list-models@1",
+    "leonardo/start-generation@1"
+  ],
+  "connections": {
+    "leonardo": {
+      "provider": "leonardo",
+      "fields": {
+        "apiKey": "A production API key (secret).",
+        "apiBase": "Optional. Default https://cloud.leonardo.ai/api/rest; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

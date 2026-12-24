@@ -1,0 +1,30 @@
+{
+  "name": "runway",
+  "version": "0.1.0",
+  "category": "ai",
+  "description": "Videos and images from a text or a picture with Runway's API: Gen-4.5, Veo, Kling, Seedance, GPT Image and others.",
+  "keywords": [
+    "runway",
+    "video-generation",
+    "image-to-video",
+    "text-to-video",
+    "gen-4",
+    "veo",
+    "ai"
+  ],
+  "nodes": [
+    "runway/get-task@1",
+    "runway/start-image@1",
+    "runway/start-video@1"
+  ],
+  "connections": {
+    "runway": {
+      "provider": "runway",
+      "fields": {
+        "apiKey": "An API key (secret), key_..., of Runway's developer portal.",
+        "apiBase": "Optional. Default https://api.dev.runwayml.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

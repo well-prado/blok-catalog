@@ -1,0 +1,95 @@
+{
+  "id": "fal/verify-webhook@1",
+  "description": "Checks fal's signature over the raw body, with the keys fal publishes, and answers the run's result.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "requestId": {
+        "type": "string",
+        "description": "The X-Fal-Webhook-Request-Id header."
+      },
+      "userId": {
+        "type": "string",
+        "description": "The X-Fal-Webhook-User-Id header."
+      },
+      "timestamp": {
+        "type": "string",
+        "description": "The X-Fal-Webhook-Timestamp header."
+      },
+      "signature": {
+        "type": "string",
+        "description": "The X-Fal-Webhook-Signature header."
+      },
+      "body": {
+        "type": "string",
+        "description": "The request's raw body, byte for byte: ${request.rawBody}."
+      }
+    },
+    "required": [
+      "requestId",
+      "userId",
+      "timestamp",
+      "signature",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "runId": {
+        "type": "string"
+      },
+      "state": {
+        "type": "string",
+        "enum": [
+          "succeeded",
+          "failed"
+        ]
+      },
+      "output": {
+        "description": "What the model made; on a failure, its details."
+      },
+      "error": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "runId",
+      "state",
+      "output",
+      "error"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_signature",
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "fal": {
+      "provider": "fal"
+    }
+  },
+  "uses": {
+    "modules": [
+      "fal/lib@1"
+    ]
+  }
+}
