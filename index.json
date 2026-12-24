@@ -79425,6 +79425,658 @@
     {
       "category": "messaging",
       "connections": {
+        "nats": {
+          "fields": {
+            "ca": "Optional. The PEM certificate authority of a server whose certificate is private.",
+            "creds": "Optional. The whole text of a .creds file, as Synadia Cloud gives (secret).",
+            "password": "Optional. The password (secret).",
+            "token": "Optional. A token instead of user and password (secret).",
+            "url": "The server's nats:// or tls:// URL. Several of one cluster go with commas between them.",
+            "user": "Optional. The user."
+          },
+          "provider": "nats"
+        }
+      },
+      "dependencies": {
+        "@nats-io/jetstream": "3.5.0",
+        "@nats-io/kv": "3.5.0",
+        "@nats-io/transport-node": "3.5.0"
+      },
+      "description": "Run a workflow for each message of a NATS JetStream stream, publish and store messages, ask a NATS service, and keep values in a key-value bucket.",
+      "keywords": [
+        "nats",
+        "jetstream",
+        "publish",
+        "subscribe",
+        "request",
+        "reply",
+        "queue",
+        "stream",
+        "key value",
+        "trigger",
+        "consumer",
+        "microservices"
+      ],
+      "name": "nats",
+      "nodes": [
+        {
+          "connections": {
+            "nats": {
+              "provider": "nats"
+            }
+          },
+          "description": "Deletes one key of a NATS key-value bucket. A key that is not there is no error.",
+          "effects": [
+            "nats.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "upstream_unavailable"
+          ],
+          "id": "nats/delete-key@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "bucket": {
+                "description": "The key-value bucket. It has to exist.",
+                "maxLength": 200,
+                "minLength": 1,
+                "pattern": "^[a-zA-Z0-9_-]+$",
+                "type": "string"
+              },
+              "key": {
+                "maxLength": 500,
+                "minLength": 1,
+                "pattern": "^[-/_=.a-zA-Z0-9]+$",
+                "type": "string"
+              },
+              "purge": {
+                "description": "Also drop the key's history.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "bucket",
+              "key"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "deleted",
+                  "not_found"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "nats": {
+              "provider": "nats"
+            }
+          },
+          "description": "Reads one key of a NATS key-value bucket, with its revision for a later nats/set-key@1 with ifRevision.",
+          "effects": [
+            "network.read"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "upstream_unavailable"
+          ],
+          "id": "nats/get-key@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "bucket": {
+                "description": "The key-value bucket. It has to exist.",
+                "maxLength": 200,
+                "minLength": 1,
+                "pattern": "^[a-zA-Z0-9_-]+$",
+                "type": "string"
+              },
+              "format": {
+                "description": "How a value comes: text (default), json (parsed; text when it is not JSON) or base64.",
+                "enum": [
+                  "text",
+                  "json",
+                  "base64"
+                ],
+                "type": "string"
+              },
+              "key": {
+                "maxLength": 500,
+                "minLength": 1,
+                "pattern": "^[-/_=.a-zA-Z0-9]+$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "bucket",
+              "key"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "found": {
+                "description": "Whether the key exists.",
+                "type": "boolean"
+              },
+              "revision": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "updatedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "value": {
+                "description": "null when not found."
+              }
+            },
+            "required": [
+              "found",
+              "value",
+              "revision",
+              "updatedAt"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "nats": {
+              "provider": "nats"
+            }
+          },
+          "description": "Lists the keys of a NATS key-value bucket, all or those a filter matches (* one part, > the rest), in name order.",
+          "effects": [
+            "network.read"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "upstream_unavailable"
+          ],
+          "id": "nats/list-keys@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "bucket": {
+                "description": "The key-value bucket. It has to exist.",
+                "maxLength": 200,
+                "minLength": 1,
+                "pattern": "^[a-zA-Z0-9_-]+$",
+                "type": "string"
+              },
+              "filter": {
+                "description": "Such as orders.*",
+                "maxLength": 500,
+                "minLength": 1,
+                "type": "string"
+              },
+              "limit": {
+                "description": "Default 1000.",
+                "maximum": 10000,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "bucket"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "keys": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "more": {
+                "description": "The bucket has more than limit.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "keys",
+              "more"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "nats": {
+              "provider": "nats"
+            }
+          },
+          "description": "The source of a stream trigger: consumes a JetStream stream with a durable consumer, created when it is missing, and acknowledges each message only once the app's database holds it. The server keeps the place while the app is down. A message runs once: its sequence is its id. The workflow's request.body is subject, value, headers, sequence and publishedAt. Needs BLOK 3.0.0-beta.27.",
+          "effects": [
+            "stream.source"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "upstream_unavailable"
+          ],
+          "id": "nats/listen@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "consumer": {
+                "description": "The durable consumer's name: keep it, and give each trigger its own.",
+                "maxLength": 200,
+                "minLength": 1,
+                "pattern": "^[a-zA-Z0-9_-]+$",
+                "type": "string"
+              },
+              "format": {
+                "description": "How a value comes: text (default), json (parsed; text when it is not JSON) or base64.",
+                "enum": [
+                  "text",
+                  "json",
+                  "base64"
+                ],
+                "type": "string"
+              },
+              "from": {
+                "description": "Where a new consumer starts: the oldest message kept (default) or only what comes from now on.",
+                "enum": [
+                  "earliest",
+                  "latest"
+                ],
+                "type": "string"
+              },
+              "stream": {
+                "description": "The JetStream stream. It has to exist.",
+                "maxLength": 200,
+                "minLength": 1,
+                "pattern": "^[^\\s.*>/\\\\]+$",
+                "type": "string"
+              },
+              "subjects": {
+                "description": "Only these subjects (* one part, > the rest). Default all of the stream. A change is applied to the consumer.",
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "stream",
+              "consumer"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {},
+            "required": [],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "nats": {
+              "provider": "nats"
+            }
+          },
+          "description": "Stores one message in the JetStream stream that takes the subject, and waits until the server has it. The message id is the step's own, so a step that starts again within the stream's duplicate window (2 minutes by default) stores nothing twice. not_found: no stream takes the subject.",
+          "effects": [
+            "nats.publish"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "quota_exceeded",
+            "upstream_unavailable"
+          ],
+          "id": "nats/publish-to-stream@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "contentBase64": {
+                "description": "Bytes instead of message.",
+                "maxLength": 7000000,
+                "pattern": "^[A-Za-z0-9+/]*={0,2}$",
+                "type": "string"
+              },
+              "headers": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Headers of the message.",
+                "type": "object"
+              },
+              "id": {
+                "description": "The message id the server drops a repeat by. Default the step's own.",
+                "maxLength": 500,
+                "minLength": 1,
+                "type": "string"
+              },
+              "message": {
+                "description": "Text as it is; anything else as JSON."
+              },
+              "stream": {
+                "description": "Refuse with conflict when another stream takes the subject.",
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              "subject": {
+                "description": "Its name, with no * or >.",
+                "maxLength": 1000,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "subject"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "duplicate": {
+                "description": "The stream already had this id.",
+                "type": "boolean"
+              },
+              "sequence": {
+                "description": "The message's place in the stream.",
+                "type": "integer"
+              },
+              "stream": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "stream",
+              "sequence",
+              "duplicate"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "nats": {
+              "provider": "nats"
+            }
+          },
+          "description": "Publishes one message on a NATS subject to whoever listens now; nobody listening is no error. Core NATS keeps nothing: use nats/publish-to-stream@1 for a message that must not be lost. A step that has started before publishes nothing and answers maybe_sent, unless atLeastOnce is on. nats_not_sent (retryable) means the message never left.",
+          "effects": [
+            "nats.publish"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "upstream_unavailable",
+            "nats_not_sent"
+          ],
+          "id": "nats/publish@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "atLeastOnce": {
+                "description": "Send again when the step starts again.",
+                "type": "boolean"
+              },
+              "contentBase64": {
+                "description": "Bytes instead of message.",
+                "maxLength": 7000000,
+                "pattern": "^[A-Za-z0-9+/]*={0,2}$",
+                "type": "string"
+              },
+              "headers": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Headers of the message.",
+                "type": "object"
+              },
+              "message": {
+                "description": "Text as it is; anything else as JSON."
+              },
+              "subject": {
+                "description": "Its name, with no * or >.",
+                "maxLength": 1000,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "subject"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "sent",
+                  "maybe_sent"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "nats": {
+              "provider": "nats"
+            }
+          },
+          "description": "Asks a NATS service: sends a message and waits for the first reply. nats_not_sent (retryable) means nobody listens on the subject. A step that has started before sends nothing and answers maybe_sent, unless atLeastOnce is on: turn it on when asking twice does no harm. A service that answers with an error (Nats-Service-Error) is provider_rejected.",
+          "effects": [
+            "nats.publish"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "provider_rejected",
+            "timeout",
+            "upstream_unavailable",
+            "nats_not_sent"
+          ],
+          "id": "nats/request@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "atLeastOnce": {
+                "description": "Send again when the step starts again.",
+                "type": "boolean"
+              },
+              "contentBase64": {
+                "description": "Bytes instead of message.",
+                "maxLength": 7000000,
+                "pattern": "^[A-Za-z0-9+/]*={0,2}$",
+                "type": "string"
+              },
+              "headers": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Headers of the message.",
+                "type": "object"
+              },
+              "message": {
+                "description": "Text as it is; anything else as JSON."
+              },
+              "replyFormat": {
+                "description": "How the reply comes: text (default), json (parsed; text when it is not JSON) or base64.",
+                "enum": [
+                  "text",
+                  "json",
+                  "base64"
+                ],
+                "type": "string"
+              },
+              "subject": {
+                "description": "Its name, with no * or >.",
+                "maxLength": 1000,
+                "minLength": 1,
+                "type": "string"
+              },
+              "waitMs": {
+                "description": "How long to wait for the reply. Default 10000.",
+                "maximum": 300000,
+                "minimum": 100,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "subject"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "headers": {
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "reply": {
+                "description": "null with maybe_sent."
+              },
+              "status": {
+                "enum": [
+                  "replied",
+                  "maybe_sent"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "reply",
+              "headers"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "nats": {
+              "provider": "nats"
+            }
+          },
+          "description": "Writes one key of a NATS key-value bucket. With ifRevision it writes only when the key is still at that revision (0: only when it does not exist), else conflict. A step that starts again after its write was stored answers that write.",
+          "effects": [
+            "nats.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "quota_exceeded",
+            "upstream_unavailable"
+          ],
+          "id": "nats/set-key@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "bucket": {
+                "description": "The key-value bucket. It has to exist.",
+                "maxLength": 200,
+                "minLength": 1,
+                "pattern": "^[a-zA-Z0-9_-]+$",
+                "type": "string"
+              },
+              "contentBase64": {
+                "description": "Bytes instead of value.",
+                "maxLength": 7000000,
+                "pattern": "^[A-Za-z0-9+/]*={0,2}$",
+                "type": "string"
+              },
+              "ifRevision": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "key": {
+                "maxLength": 500,
+                "minLength": 1,
+                "pattern": "^[-/_=.a-zA-Z0-9]+$",
+                "type": "string"
+              },
+              "value": {
+                "description": "Text as it is; anything else as JSON."
+              }
+            },
+            "required": [
+              "bucket",
+              "key"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "revision": {
+                "description": "The key's new revision.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "revision"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/messaging/nats",
+      "version": "0.1.0"
+    },
+    {
+      "category": "messaging",
+      "connections": {
         "rabbitmq": {
           "fields": {
             "ca": "Optional. The PEM certificate authority of a server whose certificate is private (RDS, DigitalOcean, Aiven).",

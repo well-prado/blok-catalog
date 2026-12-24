@@ -1,0 +1,82 @@
+{
+  "id": "nats/publish@1",
+  "description": "Publishes one message on a NATS subject to whoever listens now; nobody listening is no error. Core NATS keeps nothing: use nats/publish-to-stream@1 for a message that must not be lost. A step that has started before publishes nothing and answers maybe_sent, unless atLeastOnce is on. nats_not_sent (retryable) means the message never left.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "subject": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1000,
+        "description": "Its name, with no * or >."
+      },
+      "message": {
+        "description": "Text as it is; anything else as JSON."
+      },
+      "contentBase64": {
+        "type": "string",
+        "maxLength": 7000000,
+        "pattern": "^[A-Za-z0-9+/]*={0,2}$",
+        "description": "Bytes instead of message."
+      },
+      "headers": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "description": "Headers of the message."
+      },
+      "atLeastOnce": {
+        "type": "boolean",
+        "description": "Send again when the step starts again."
+      }
+    },
+    "required": [
+      "subject"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "upstream_unavailable",
+    "nats_not_sent"
+  ],
+  "retryable": [
+    "upstream_unavailable",
+    "nats_not_sent"
+  ],
+  "nothingDone": [
+    "nats_not_sent"
+  ],
+  "effects": [
+    "nats.publish"
+  ],
+  "connections": {
+    "nats": {
+      "provider": "nats"
+    }
+  },
+  "uses": {
+    "modules": [
+      "nats/lib@1"
+    ]
+  }
+}

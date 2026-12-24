@@ -1,0 +1,78 @@
+{
+  "id": "nats/set-key@1",
+  "description": "Writes one key of a NATS key-value bucket. With ifRevision it writes only when the key is still at that revision (0: only when it does not exist), else conflict. A step that starts again after its write was stored answers that write.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "bucket": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "pattern": "^[a-zA-Z0-9_-]+$",
+        "description": "The key-value bucket. It has to exist."
+      },
+      "key": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500,
+        "pattern": "^[-/_=.a-zA-Z0-9]+$"
+      },
+      "value": {
+        "description": "Text as it is; anything else as JSON."
+      },
+      "contentBase64": {
+        "type": "string",
+        "maxLength": 7000000,
+        "pattern": "^[A-Za-z0-9+/]*={0,2}$",
+        "description": "Bytes instead of value."
+      },
+      "ifRevision": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "required": [
+      "bucket",
+      "key"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "revision": {
+        "type": "integer",
+        "description": "The key's new revision."
+      }
+    },
+    "required": [
+      "revision"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "quota_exceeded",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "nats.write"
+  ],
+  "connections": {
+    "nats": {
+      "provider": "nats"
+    }
+  },
+  "uses": {
+    "modules": [
+      "nats/lib@1"
+    ]
+  }
+}

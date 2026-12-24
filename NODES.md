@@ -9566,6 +9566,102 @@ Reads the last retained message of every MQTT topic the filters match (+ one lev
 - Add: `blokctl node add mqtt/read-retained@1`
 - Version: 0.2.0 (connector mqtt)
 
+## nats/delete-key@1
+
+Deletes one key of a NATS key-value bucket. A key that is not there is no error.
+
+- Input: `bucket` string (required), `key` string (required), `purge` boolean
+- Output: `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `upstream_unavailable`
+- Effects: `nats.write`
+- Connections: `nats`
+- Add: `blokctl node add nats/delete-key@1`
+- Version: 0.1.0 (connector nats)
+
+## nats/get-key@1
+
+Reads one key of a NATS key-value bucket, with its revision for a later nats/set-key@1 with ifRevision.
+
+- Input: `bucket` string (required), `format` string, `key` string (required)
+- Output: `found` boolean (required), `revision` ["integer","null"] (required), `updatedAt` ["string","null"] (required), `value` any (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `upstream_unavailable`
+- Effects: `network.read`
+- Connections: `nats`
+- Add: `blokctl node add nats/get-key@1`
+- Version: 0.1.0 (connector nats)
+
+## nats/list-keys@1
+
+Lists the keys of a NATS key-value bucket, all or those a filter matches (* one part, > the rest), in name order.
+
+- Input: `bucket` string (required), `filter` string, `limit` integer
+- Output: `keys` array (required), `more` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `upstream_unavailable`
+- Effects: `network.read`
+- Connections: `nats`
+- Add: `blokctl node add nats/list-keys@1`
+- Version: 0.1.0 (connector nats)
+
+## nats/listen@1
+
+The source of a stream trigger: consumes a JetStream stream with a durable consumer, created when it is missing, and acknowledges each message only once the app's database holds it. The server keeps the place while the app is down. A message runs once: its sequence is its id. The workflow's request.body is subject, value, headers, sequence and publishedAt. Needs BLOK 3.0.0-beta.27.
+
+- Input: `consumer` string (required), `format` string, `from` string, `stream` string (required), `subjects` array
+- Output: none
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `upstream_unavailable`
+- Effects: `stream.source`
+- Connections: `nats`
+- Add: `blokctl node add nats/listen@1`
+- Version: 0.1.0 (connector nats)
+
+## nats/publish-to-stream@1
+
+Stores one message in the JetStream stream that takes the subject, and waits until the server has it. The message id is the step's own, so a step that starts again within the stream's duplicate window (2 minutes by default) stores nothing twice. not_found: no stream takes the subject.
+
+- Input: `contentBase64` string, `headers` object, `id` string, `message` any, `stream` string, `subject` string (required)
+- Output: `duplicate` boolean (required), `sequence` integer (required), `stream` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `quota_exceeded`, `upstream_unavailable`
+- Effects: `nats.publish`
+- Connections: `nats`
+- Add: `blokctl node add nats/publish-to-stream@1`
+- Version: 0.1.0 (connector nats)
+
+## nats/publish@1
+
+Publishes one message on a NATS subject to whoever listens now; nobody listening is no error. Core NATS keeps nothing: use nats/publish-to-stream@1 for a message that must not be lost. A step that has started before publishes nothing and answers maybe_sent, unless atLeastOnce is on. nats_not_sent (retryable) means the message never left.
+
+- Input: `atLeastOnce` boolean, `contentBase64` string, `headers` object, `message` any, `subject` string (required)
+- Output: `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `upstream_unavailable`, `nats_not_sent`
+- Effects: `nats.publish`
+- Connections: `nats`
+- Add: `blokctl node add nats/publish@1`
+- Version: 0.1.0 (connector nats)
+
+## nats/request@1
+
+Asks a NATS service: sends a message and waits for the first reply. nats_not_sent (retryable) means nobody listens on the subject. A step that has started before sends nothing and answers maybe_sent, unless atLeastOnce is on: turn it on when asking twice does no harm. A service that answers with an error (Nats-Service-Error) is provider_rejected.
+
+- Input: `atLeastOnce` boolean, `contentBase64` string, `headers` object, `message` any, `replyFormat` string, `subject` string (required), `waitMs` integer
+- Output: `headers` any (required), `reply` any (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `provider_rejected`, `timeout`, `upstream_unavailable`, `nats_not_sent`
+- Effects: `nats.publish`
+- Connections: `nats`
+- Add: `blokctl node add nats/request@1`
+- Version: 0.1.0 (connector nats)
+
+## nats/set-key@1
+
+Writes one key of a NATS key-value bucket. With ifRevision it writes only when the key is still at that revision (0: only when it does not exist), else conflict. A step that starts again after its write was stored answers that write.
+
+- Input: `bucket` string (required), `contentBase64` string, `ifRevision` integer, `key` string (required), `value` any
+- Output: `revision` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `quota_exceeded`, `upstream_unavailable`
+- Effects: `nats.write`
+- Connections: `nats`
+- Add: `blokctl node add nats/set-key@1`
+- Version: 0.1.0 (connector nats)
+
 ## rabbitmq/get-messages@1
 
 Reads up to limit messages waiting in a RabbitMQ queue. By default they stay in it (marked redelivered). With remove they leave the queue before the next step runs: a crash right after loses them, so for work that may not be lost use rabbitmq/listen@1.

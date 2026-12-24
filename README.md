@@ -145,7 +145,7 @@ ejects each connector into a new app and runs its nodes through `blokctl run`: e
 the code it should. With no name it runs them all (`live/services.ts`): wordpress, woocommerce, nocodb, baserow,
 mattermost, odoo, gitlab and ollama; elasticsearch, meilisearch, typesense, qdrant, weaviate, milvus and cratedb; grist,
 ghost, strapi, matrix, rocketchat, zulip, gotify, nextcloud, searxng, gotenberg, mautic, invoice-ninja, growthbook and
-taiga. It needs Docker, `blokctl` and several GB of images, so it is not part of the
+taiga; ntfy, directus, neo4j, influxdb, influxdb3, chatwoot, gitea, loki, couchdb and opensearch. It needs Docker, `blokctl` and several GB of images, so it is not part of the
 gate: run it after a change to one of those connectors.
 
 Services that only exist hosted (`live/accounts.ts`: resend, upstash, turso, openrouter, elevenlabs, posthog, cloudinary,
