@@ -13,7 +13,12 @@ const NEVER_LEFT = new Set(["ECONNREFUSED", "ConnectionRefused", "ENOTFOUND", "E
 const RATE_LIMITED = new Set(["rateLimitExceeded", "userRateLimitExceeded"]); // Google says these with a 403 too
 const QUOTA = new Set(["quotaExceeded", "dailyLimitExceeded"]); // "Calendar usage limits exceeded": it does not clear by itself soon
 
-export const fail = (code: string, message: string) => Object.assign(new Error(message), { code });
+// "(retry after N s)" in a rate_limited message also goes to BLOK as retryAfterMs: the run tries again only after it.
+const waitOf = (code: string, message: string) => {
+  const s = code === "rate_limited" ? Number(/retry after (\d+(?:\.\d+)?) s\b/.exec(message)?.[1]) : 0;
+  return s > 0 ? { retryAfterMs: Math.ceil(s * 1000) } : {};
+};
+export const fail = (code: string, message: string) => Object.assign(new Error(message), { code, ...waitOf(code, message) });
 
 export function token(ctx: CalendarCtx): string {
   const t = ctx.connections?.calendar?.accessToken;

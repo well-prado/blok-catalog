@@ -53,6 +53,10 @@ never repeats a common meaning (`x_refused`, `x_unreachable`, `x_rate_limited`, 
   path that raises it, means nothing was done: never `upstream_unavailable` or `timeout`, and not when an earlier call of
   the same node already acted. Such a node throws another code there, or is listed with its reason in `NOT_NOTHING_DONE`
   (`scripts/checks.ts`).
+- A `rate_limited` error says how long the service asked to wait, when it tells: `(retry after N s)` in the message for
+  people, and the same wait as the error's `retryAfterMs` for BLOK, which then tries again only after it (BLOK newer
+  than beta.25; an older one ignores the field and retries on its own backoff). The node's `fail` sets it; the gate is
+  red for a file that writes the wait only in the message.
 
 ## Binary data
 

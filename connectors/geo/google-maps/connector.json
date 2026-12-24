@@ -1,6 +1,6 @@
 {
   "name": "google-maps",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "geo",
   "description": "Geocode addresses and coordinates, and compute distance and travel time matrices, with the Google Maps Platform (Geocoding API and Routes API).",
   "keywords": ["google maps", "maps", "geocode", "geocoding", "reverse geocoding", "address", "coordinates", "latitude", "longitude", "distance", "distance matrix", "route matrix", "travel time", "routes", "geo"],

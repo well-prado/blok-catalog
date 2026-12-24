@@ -10,7 +10,12 @@ type Output = { text: string; lines: Line[]; width?: number; height?: number; mo
 const TIMEOUT_MS = 30_000;
 const MAX_BYTES = 5 * 1024 * 1024;
 export const QUERY = "features=read&api-version=2024-02-01";
-const fail = (code: string, message: string) => Object.assign(new Error(message), { code });
+// "(retry after N s)" in a rate_limited message also goes to BLOK as retryAfterMs: the run tries again only after it.
+const waitOf = (code: string, message: string) => {
+  const s = code === "rate_limited" ? Number(/retry after (\d+(?:\.\d+)?) s\b/.exec(message)?.[1]) : 0;
+  return s > 0 ? { retryAfterMs: Math.ceil(s * 1000) } : {};
+};
+const fail = (code: string, message: string) => Object.assign(new Error(message), { code, ...waitOf(code, message) });
 
 export function request(input: Input): { headers: Record<string, string>; body: Uint8Array<ArrayBuffer> | string } {
   const hasBytes = typeof input.contentBase64 === "string" && input.contentBase64 !== "";

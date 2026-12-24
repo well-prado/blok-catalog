@@ -1,6 +1,6 @@
 {
   "name": "plane",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "dev",
   "description": "Create Plane work items and comment on them through the public API v1, safe to retry through external_id.",
   "keywords": ["plane", "issue", "work item", "ticket", "task", "comment", "project management", "tarefa"],
