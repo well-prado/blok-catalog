@@ -140,6 +140,12 @@ the code it should. With no name it runs them all (`live/services.ts`): wordpres
 mattermost, odoo, gitlab and ollama. It needs Docker, `blokctl` and several GB of images, so it is not part of the
 gate: run it after a change to one of those connectors.
 
+Services that only exist hosted (`live/accounts.ts`: resend, upstash, turso, openrouter, elevenlabs, posthog, cloudinary,
+clerk, auth0, supabase) run on test accounts, with no Docker. [Stripe Projects](https://docs.stripe.com/projects) creates
+the accounts and writes their keys to a `.env` outside this repository: `stripe projects add resend/email`, then
+`bun --env-file=<that .env> live/live.ts resend`. Use free plans and test accounts only. Auth0 also needs its application
+authorized for the Management API by hand (Applications > APIs), with read, create and update on users.
+
 ## The n8n rule
 
 n8n's integration list is a demand signal only: it says which services people connect. Its Sustainable Use License

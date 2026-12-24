@@ -78,8 +78,9 @@ export function sqlFailure(err: any, where = ""): Error {
   return fail("invalid_input", said);
 }
 
-function codeFor(status: number) {
-  if (status === 401) return "unauthorized";
+function codeFor(status: number, said: string) {
+  // A token that is no JWT at all is a 400 "JWT error: InvalidToken"; a well-formed wrong one is a 401.
+  if (status === 401 || (status === 400 && /^JWT error/.test(said))) return "unauthorized";
   if (status === 403) return "forbidden";
   if (status === 404) return "not_found";
   if (status === 429) return "rate_limited";
@@ -115,6 +116,6 @@ export function pipeline(ctx: Ctx) {
     } catch {}
     if (res.ok && Array.isArray(body?.results)) return body.results;
     const said = typeof body?.message === "string" ? body.message : typeof body?.error === "string" ? body.error : text.trim().slice(0, 200) || `HTTP ${res.status}`;
-    throw fail(res.ok ? "upstream_unavailable" : codeFor(res.status), said);
+    throw fail(res.ok ? "upstream_unavailable" : codeFor(res.status, said), said);
   };
 }

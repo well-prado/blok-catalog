@@ -1872,7 +1872,7 @@ Runs several SQL statements on a Turso (libSQL) database in one transaction and 
 - Effects: `turso.write`
 - Connections: `turso`
 - Add: `blokctl node add turso/batch@1`
-- Version: 0.1.1 (connector turso)
+- Version: 0.1.2 (connector turso)
 
 ## turso/execute@1
 
@@ -1884,7 +1884,7 @@ Runs one SQL statement on a Turso (libSQL) database over its HTTP API (POST /v2/
 - Effects: `turso.write`
 - Connections: `turso`
 - Add: `blokctl node add turso/execute@1`
-- Version: 0.1.1 (connector turso)
+- Version: 0.1.2 (connector turso)
 
 ## upstash/get@1
 

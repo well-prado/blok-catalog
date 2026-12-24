@@ -1,6 +1,6 @@
 // The real services: how each starts in Docker, and the calls every node of its connector makes on it.
 import type { Fields, Kit, Service } from "./live";
-import { SANDBOXES } from "./sandboxes";
+import { ACCOUNTS } from "./accounts";
 import { PNG, same } from "./values";
 
 const PASSWORD = `Live-${crypto.randomUUID()}`;
@@ -40,7 +40,7 @@ const php = (kit: Kit, code: string, installing = false) =>
   kit.exec("wp", ["php"], `<?php ${installing ? "define('WP_INSTALLING', true); " : ""}$_SERVER['HTTP_HOST'] = 'localhost:18081'; require '/var/www/html/wp-load.php'; global $wp_rewrite, $wpdb; ${code}`);
 
 export const SERVICES: Record<string, Service> = {
-  ...SANDBOXES,
+  ...ACCOUNTS,
   wordpress: {
     connector: "wordpress",
     async up(kit) {
