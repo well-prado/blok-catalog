@@ -1,6 +1,6 @@
 {
   "name": "linkedin",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "social",
   "description": "Publish, delete and identify the author of LinkedIn posts, as a person or a company page, through the Posts API.",
   "keywords": [

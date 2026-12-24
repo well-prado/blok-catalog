@@ -1,6 +1,6 @@
 {
   "name": "gitlab",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "dev",
   "description": "Create GitLab issues and comments, start pipelines and check webhooks, on gitlab.com or your own GitLab.",
   "keywords": [

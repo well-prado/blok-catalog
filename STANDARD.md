@@ -56,6 +56,10 @@ never repeats a common meaning (`x_refused`, `x_unreachable`, `x_rate_limited`, 
 - A node over a connection it opens itself (a database, a broker) knows when nothing left: the connection never opened,
   or its transaction never committed. It raises a retryable code of its own there, `<connector>_not_sent` or
   `<connector>_not_applied`, listed in `"nothingDone"`, and keeps `upstream_unavailable` for a lost answer.
+- A `rate_limited` error says how long the service asked to wait, when it tells: `(retry after N s)` in the message for
+  people, and the same wait as the error's `retryAfterMs` for BLOK, which then tries again only after it (BLOK newer
+  than beta.25; an older one ignores the field and retries on its own backoff). The node's `fail` sets it; the gate is
+  red for a file that writes the wait only in the message.
 
 ## Binary data
 

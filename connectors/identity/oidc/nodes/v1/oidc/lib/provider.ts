@@ -25,7 +25,12 @@ const CACHE_MS = 5 * 60_000;
 const SKEW_S = 60;
 export const APPLE = "https://appleid.apple.com";
 
-export const fail = (code: string, message: string) => Object.assign(new Error(message), { code });
+// "(retry after N s)" in a rate_limited message also goes to BLOK as retryAfterMs: the run tries again only after it.
+const waitOf = (code: string, message: string) => {
+  const s = code === "rate_limited" ? Number(/retry after (\d+(?:\.\d+)?) s\b/.exec(message)?.[1]) : 0;
+  return s > 0 ? { retryAfterMs: Math.ceil(s * 1000) } : {};
+};
+export const fail = (code: string, message: string) => Object.assign(new Error(message), { code, ...waitOf(code, message) });
 
 export function presetIssuer(c: Conn): string {
   if (c.preset === "google") return "https://accounts.google.com";

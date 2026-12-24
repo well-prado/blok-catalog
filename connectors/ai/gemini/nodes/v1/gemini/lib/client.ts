@@ -6,7 +6,12 @@ export type Conn = { apiKey?: string; apiBase?: string };
 export type Ctx = { connections?: { gemini?: Conn } };
 
 const RETRYABLE = new Set(["rate_limited", "upstream_unavailable"]);
-export const fail = (code: string, message: string) => Object.assign(new Error(message), { code, retryable: RETRYABLE.has(code) });
+// "(retry after N s)" in a rate_limited message also goes to BLOK as retryAfterMs: the run tries again only after it.
+const waitOf = (code: string, message: string) => {
+  const s = code === "rate_limited" ? Number(/retry after (\d+(?:\.\d+)?) s\b/.exec(message)?.[1]) : 0;
+  return s > 0 ? { retryAfterMs: Math.ceil(s * 1000) } : {};
+};
+export const fail = (code: string, message: string) => Object.assign(new Error(message), { code, retryable: RETRYABLE.has(code), ...waitOf(code, message) });
 
 // "gemini-3.8-flash" as the API's resource name, models/gemini-3.8-flash; a models/ or tunedModels/ prefix is kept.
 export const modelPath = (model: string) => (model.includes("/") ? model : `models/${model}`);

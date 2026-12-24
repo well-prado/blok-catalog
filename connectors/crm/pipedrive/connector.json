@@ -1,6 +1,6 @@
 {
   "name": "pipedrive",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "crm",
   "description": "Upsert people by e-mail and create deals in Pipedrive CRM through the API v1.",
   "keywords": ["pipedrive", "crm", "sales", "lead", "person", "contact", "deal", "pipeline", "funnel"],

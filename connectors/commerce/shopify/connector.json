@@ -1,6 +1,6 @@
 {
   "name": "shopify",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "commerce",
   "description": "Read Shopify orders and products, change anything through the Admin GraphQL API, and check webhooks.",
   "keywords": [

@@ -69,6 +69,12 @@ describe("snowflake/query@1", () => {
     expect(await code("select 1")).toBe("upstream_unavailable");
   });
 
+  test("a 429 tells BLOK how long Snowflake asked to wait", async () => {
+    using busy = Bun.serve({ port: 0, fetch: () => Response.json({ message: "x" }, { status: 429, headers: { "retry-after": "7" } }) });
+    const refused = await failure(query({ sql: "select 1" }, ctx({}, { apiBase: busy.url.origin })), queryContract);
+    expect([refused.code, (refused as any).retryAfterMs]).toEqual(["rate_limited", 7000]);
+  });
+
   test("a key pair signs a JWT the way Snowflake documents it", async () => {
     const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048, publicKeyEncoding: { type: "spki", format: "pem" }, privateKeyEncoding: { type: "pkcs8", format: "pem" } });
     const shell = privateKey.replaceAll("\n", "\\n"); // as a shell binds it

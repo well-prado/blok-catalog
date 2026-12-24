@@ -12,7 +12,12 @@ type Code = "invalid_input" | "unauthorized" | "forbidden" | "not_found" | "rate
 
 const TIMEOUT_MS = 10_000;
 
-const fail = (code: Code, message: string) => Object.assign(new Error(message), { code });
+// "(retry after N s)" in a rate_limited message also goes to BLOK as retryAfterMs: the run tries again only after it.
+const waitOf = (code: string, message: string) => {
+  const s = code === "rate_limited" ? Number(/retry after (\d+(?:\.\d+)?) s\b/.exec(message)?.[1]) : 0;
+  return s > 0 ? { retryAfterMs: Math.ceil(s * 1000) } : {};
+};
+const fail = (code: Code, message: string) => Object.assign(new Error(message), { code, ...waitOf(code, message) });
 
 // A UUID (version 8: custom) that is the same for the same step: the step's idempotency key.
 function uuidFrom(seed: string): string {

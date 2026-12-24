@@ -1,6 +1,6 @@
 {
   "name": "jira",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "dev",
   "description": "Create Jira Cloud issues, with a plain-text description sent as Atlassian Document Format.",
   "keywords": ["jira", "atlassian", "issue", "ticket", "bug", "task", "project management", "tarefa"],

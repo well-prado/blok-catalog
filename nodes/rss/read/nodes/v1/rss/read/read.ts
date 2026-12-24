@@ -9,7 +9,12 @@ type Input = { url?: string; xml?: string; baseUrl?: string; limit?: number; max
 type Item = { title: string; link?: string; published?: string; summary: string; id?: string };
 type Output = { url?: string; format: "rss" | "atom" | "rdf"; title: string; link?: string; items: Item[]; truncated: boolean };
 
-const fail = (code: string, message: string) => Object.assign(new Error(message), { code });
+// "(retry after N s)" in a rate_limited message also goes to BLOK as retryAfterMs: the run tries again only after it.
+const waitOf = (code: string, message: string) => {
+  const s = code === "rate_limited" ? Number(/retry after (\d+(?:\.\d+)?) s\b/.exec(message)?.[1]) : 0;
+  return s > 0 ? { retryAfterMs: Math.ceil(s * 1000) } : {};
+};
+const fail = (code: string, message: string) => Object.assign(new Error(message), { code, ...waitOf(code, message) });
 const MAX_REDIRECTS = 5;
 const SUMMARY_CHARS = 500;
 

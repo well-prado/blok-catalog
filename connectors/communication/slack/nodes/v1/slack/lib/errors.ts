@@ -1,7 +1,12 @@
 // Slack's answers mapped to the STANDARD.md common codes, for the three slack nodes. The Web API answers most
 // refusals with HTTP 200 and {ok: false, error: "<word>"}; an incoming webhook answers the word as text with a 4xx.
 
-export const fail = (code: string, message: string) => Object.assign(new Error(message), { code });
+// "(retry after N s)" in a rate_limited message also goes to BLOK as retryAfterMs: the run tries again only after it.
+const waitOf = (code: string, message: string) => {
+  const s = code === "rate_limited" ? Number(/retry after (\d+(?:\.\d+)?) s\b/.exec(message)?.[1]) : 0;
+  return s > 0 ? { retryAfterMs: Math.ceil(s * 1000) } : {};
+};
+export const fail = (code: string, message: string) => Object.assign(new Error(message), { code, ...waitOf(code, message) });
 
 const UNAUTHORIZED = new Set([
   "not_authed", "invalid_auth", "account_inactive", "token_revoked", "token_expired", "invalid_token", "no_service",
