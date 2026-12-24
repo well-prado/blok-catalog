@@ -60,6 +60,9 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
   const ok = status >= 200 && status < 300;
   if (ok && !error && answer?.data !== undefined) return { status: "done", data: answer.data };
   const said = String(error?.message ?? (ok ? "the answer is not GraphQL" : `HTTP ${status}`)).slice(0, 500);
-  const code = ok && error ? saidCode(error) : ok ? "provider_rejected" : refusedCode(status);
+  let code = ok && error ? saidCode(error) : ok ? "provider_rejected" : refusedCode(status);
+  // A limit reached after another field of the mutation ran: rate_limited would say that nothing was done.
+  const ran = writes && Object.values(answer?.data ?? {}).some((v) => v !== null);
+  if (code === "rate_limited" && ran) code = "upstream_unavailable";
   throw fail(code, (token ? said.replaceAll(token, "***") : said) + (code === "upstream_unavailable" ? maybe : ""));
 }

@@ -218,6 +218,9 @@
     "upstream_unavailable",
     "timeout"
   ],
+  "nothingDone": [
+    "rate_limited"
+  ],
   "effects": [
     "ga4.event"
   ],

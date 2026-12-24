@@ -1,6 +1,6 @@
 {
   "name": "expo",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "communication",
   "description": "Send push notifications to Expo / React Native apps through the Expo push API, in batches of 100, with per-token ticket errors.",
   "keywords": ["expo", "react-native", "push", "notification", "push-notification", "mobile", "ios", "android", "alert"],

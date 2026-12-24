@@ -46,6 +46,7 @@
   },
   "errors": ["invalid_input", "unauthorized", "forbidden", "provider_rejected", "rate_limited", "upstream_unavailable", "timeout"],
   "retryable": ["rate_limited", "upstream_unavailable"],
+  "nothingDone": ["rate_limited"],
   "effects": ["rdstation.write"],
   "uses": { "modules": ["rdstation/lib@1"] },
   "connections": { "rdstation": { "provider": "rdstation" } }

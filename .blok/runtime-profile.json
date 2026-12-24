@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "triggers": {
+    "http": 0,
+    "cron": 0,
+    "queue": 0,
+    "stream": 0,
+    "mcp": 0
+  },
+  "minCronIntervalSeconds": null,
+  "queues": [],
+  "streams": [],
+  "waits": false,
+  "realtime": false,
+  "runtimes": [],
+  "pages": false,
+  "ssr": false,
+  "longSyncRoutes": []
+}

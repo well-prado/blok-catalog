@@ -73,7 +73,8 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
 
   const tickets = results.flatMap((r) => (r.id ? [{ token: r.token, id: r.id }] : []));
   const failures = results.filter((r) => !r.id);
-  const first = failures[0];
+  // A call that may have sent wins: rate_limited says nothing went out (contract nothingDone), so every token must say so.
+  const first = failures.find((f) => f.code === "upstream_unavailable" || f.code === "timeout") ?? failures[0];
   if (!tickets.length && first?.code && failures.every((f) => f.code)) {
     const maybe = first.code === "upstream_unavailable" || first.code === "timeout" ? "; a notification may have been sent" : "";
     throw fail(first.code, `Expo did not take the notification (${first.detail})${maybe}`);

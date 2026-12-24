@@ -42,6 +42,7 @@
   },
   "errors": ["invalid_input", "unauthorized", "forbidden", "not_found", "provider_rejected", "rate_limited", "upstream_unavailable"],
   "retryable": ["rate_limited", "upstream_unavailable"],
+  "nothingDone": ["rate_limited"],
   "effects": ["firebase.fcm.send"],
   "connections": { "firebase": { "provider": "firebase" } }
 }

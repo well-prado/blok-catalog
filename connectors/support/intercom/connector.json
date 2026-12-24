@@ -1,6 +1,6 @@
 {
   "name": "intercom",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "support",
   "description": "Start Intercom conversations as a user or lead, landing in the team inbox.",
   "keywords": ["intercom", "support", "conversation", "inbox", "chat", "customer service", "atendimento"],

@@ -151,6 +151,16 @@ describe("standard", () => {
     ["an error that is neither common nor prefixed", (c: any) => (c.errors = ["went_wrong"])],
     ["a prefixed error renaming a common one", (c: any) => ((c.errors = ["echo_refused"]))],
     ["rate_limited not retryable", (c: any) => (c.errors = ["rate_limited"])],
+    ["a maybe_ answer after a plain 429", (c: any) => {
+      c.errors = c.retryable = ["rate_limited"];
+      c.effects = ["echo.send"];
+      c.output.properties.status = { enum: ["sent", "maybe_sent"] };
+    }],
+    ["nothingDone for an error it does not retry", (c: any) => {
+      c.errors = ["conflict"];
+      c.nothingDone = ["conflict"];
+    }],
+    ["nothingDone for an outage", (c: any) => (c.errors = c.retryable = c.nothingDone = ["upstream_unavailable"])],
     ["a const BLOK would not check", (c: any) => (c.input.properties.text = { const: "hi" })],
     ["implements an interface that does not exist", (c: any) => (c.implements = "echo/whisper@1")],
     ["implements without taking a required input", (c: any) => {

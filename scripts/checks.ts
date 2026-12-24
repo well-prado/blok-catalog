@@ -233,6 +233,32 @@ export function interfacePath(id: string) {
   return m ? join("interfaces", m[1]!, `${m[2]}@${m[3]}.json`) : null;
 }
 
+// Nodes that need no nothingDone or cannot have one, each with its reason: part of the work may be done when they
+// raise rate_limited, or a second start looks at the service before it acts.
+const NOT_NOTHING_DONE: Record<string, string> = {
+  "google-docs/create-document@1": "the text is a second call: the document already exists",
+  "melhorenvio/buy-label@1": "the checkout is a second call: the label is already in the cart",
+  "nfeio/issue-nfse@1": "a second start looks the invoice up by its external id first",
+  "focusnfe/issue-nfe@1": "a second start reads the note by its ref first and sends it when there is none",
+  "focusnfe/issue-nfse@1": "a second start reads the note by its ref first and sends it when there is none",
+};
+// Errors that never say whether the service acted.
+const UNKNOWN_OUTCOME = ["timeout", "upstream_unavailable"];
+
+// A node that answers `maybe_sent` on a second start would answer it after a plain 429 too, and never send (BLOK-259).
+function checkNothingDone(file: string, k: any, retryable: string[], add: (r: Rule, at: string, m: string) => void) {
+  const nothing = k.nothingDone ?? [];
+  if (!isStrings(nothing)) return add("standard", file, '"nothingDone" must be a list of error codes');
+  for (const e of nothing) {
+    if (!retryable.includes(e)) add("standard", file, `nothingDone "${e}" is not in "retryable"`);
+    if (UNKNOWN_OUTCOME.includes(e)) add("standard", file, `nothingDone "${e}": the service may have acted`);
+  }
+  const maybe = JSON.stringify(k.output ?? {}).includes('"maybe_');
+  const effects = isStrings(k.effects) && k.effects.length > 0;
+  if (effects && maybe && retryable.includes("rate_limited") && !nothing.includes("rate_limited") && !(k.id in NOT_NOTHING_DONE))
+    add("standard", file, 'answers "maybe_*" on a second start: list "rate_limited" in "nothingDone", or its reason in NOT_NOTHING_DONE (scripts/checks.ts)');
+}
+
 function checkErrors(prefix: string | null, file: string, k: any, add: (r: Rule, at: string, m: string) => void) {
   const errors: string[] = isStrings(k.errors) ? k.errors : [];
   for (const e of errors) {
@@ -244,6 +270,7 @@ function checkErrors(prefix: string | null, file: string, k: any, add: (r: Rule,
   }
   const retryable: string[] = isStrings(k.retryable) ? k.retryable : [];
   for (const e of MUST_RETRY) if (errors.includes(e) && !retryable.includes(e)) add("standard", file, `"${e}" must be in "retryable"`);
+  checkNothingDone(file, k, retryable, add);
 }
 
 // JSON Schema keywords the BLOK host does not check: a contract using one promises what nothing enforces.

@@ -1,6 +1,6 @@
 {
   "name": "google-docs",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "productivity",
   "description": "Create Google Docs, read their text, append text and fill a template's {{fields}} through the Docs API v1.",
   "keywords": [

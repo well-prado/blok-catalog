@@ -1,6 +1,6 @@
 {
   "name": "hubspot",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "category": "crm",
   "description": "Upsert and read contacts and create deals in HubSpot CRM through the CRM v3 API.",
   "keywords": ["hubspot", "crm", "contact", "deal", "lead", "sales", "marketing", "pipeline", "customer"],

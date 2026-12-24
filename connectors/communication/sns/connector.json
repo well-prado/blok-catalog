@@ -1,6 +1,6 @@
 {
   "name": "sns",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "communication",
   "description": "Send SMS through Amazon SNS (Publish to a phone number), signed with AWS Signature Version 4 written by hand: no SDK.",
   "keywords": ["sns", "aws", "amazon", "sms", "text message", "phone", "notification", "messaging", "otp", "sigv4"],

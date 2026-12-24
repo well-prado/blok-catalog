@@ -1,6 +1,6 @@
 {
   "name": "airtable",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "category": "productivity",
   "description": "List, create and upsert records in Airtable tables through the Airtable Web API.",
   "keywords": ["airtable", "spreadsheet", "table", "records", "base", "database", "no-code", "productivity"],

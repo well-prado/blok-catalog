@@ -48,6 +48,11 @@ never repeats a common meaning (`x_refused`, `x_unreachable`, `x_rate_limited`, 
 - `"effects"` lists what the node changes outside its output (`email.send`, `payment.charge`); `[]` for a read.
 - A node that moves money or sends a message sends `ctx.stepKey` as the idempotency key when the service takes one;
   when it does not, it acts only on `ctx.stepStarts == 1` and answers `maybe_sent` (or the like) otherwise.
+- Such a node lists `"nothingDone": ["rate_limited"]`: BLOK then does not count a start the service refused with that
+  error, so the retry sends (BLOK newer than beta.25; an older one ignores the field). Only for an error that, on every
+  path that raises it, means nothing was done: never `upstream_unavailable` or `timeout`, and not when an earlier call of
+  the same node already acted. Such a node throws another code there, or is listed with its reason in `NOT_NOTHING_DONE`
+  (`scripts/checks.ts`).
 
 ## Binary data
 

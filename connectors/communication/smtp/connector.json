@@ -1,6 +1,6 @@
 {
   "name": "smtp",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "category": "communication",
   "description": "Send email through any SMTP server (your provider's relay, Gmail, SES, Postmark, a company mail server) with nodemailer.",
   "keywords": ["smtp", "email", "mail", "send email", "nodemailer", "relay", "notification"],

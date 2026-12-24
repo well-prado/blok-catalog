@@ -180,6 +180,13 @@ describe("errors", () => {
     expect(contract.retryable).toContain("rate_limited");
   });
 
+  test("a limit beside a lost answer is not rate_limited: one may have been sent (nothingDone)", async () => {
+    fake.script({ status: 429, reason: "TooManyRequests" }, { status: 500, reason: "InternalServerError" });
+    const e = await failure(execute({ tokens: [T1, T2], ...msg }, ctx()));
+    expect(e.code).toBe("upstream_unavailable");
+    expect(e.message).toContain("may have been sent");
+  });
+
   test("500 and 503: upstream_unavailable, retryable", async () => {
     for (const [status, reason] of [[500, "InternalServerError"], [503, "ServiceUnavailable"]] as const) {
       fake.script({ status, reason });

@@ -1,6 +1,6 @@
 {
   "name": "odoo",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "crm",
   "description": "Create, update and search records of any Odoo model through the JSON-2 API of Odoo 19 and later.",
   "keywords": [
