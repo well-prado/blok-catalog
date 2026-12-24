@@ -1,0 +1,32 @@
+{
+  "node": "intercom/update-contact@1",
+  "connections": {
+    "intercom": {
+      "accessToken": "fake-accesstoken",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "not an id: invalid_input",
+      "input": {
+        "contactId": "../x"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "contactId": "c1",
+        "customAttributes": {
+          "plan": "pro"
+        }
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

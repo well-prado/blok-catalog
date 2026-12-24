@@ -1,0 +1,111 @@
+{
+  "id": "wordpress/get-post@1",
+  "description": "Reads a post or a page, with its text as it is edited.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string",
+        "enum": [
+          "posts",
+          "pages"
+        ],
+        "description": "Default posts."
+      },
+      "postId": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "postId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer"
+      },
+      "title": {
+        "type": "string"
+      },
+      "content": {
+        "type": "string",
+        "description": "HTML with the editor's blocks."
+      },
+      "excerpt": {
+        "type": "string"
+      },
+      "slug": {
+        "type": "string"
+      },
+      "url": {
+        "type": "string"
+      },
+      "postStatus": {
+        "type": "string"
+      },
+      "publishedAt": {
+        "type": "string"
+      },
+      "categoryIds": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        }
+      },
+      "tagIds": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        }
+      },
+      "featuredMediaId": {
+        "type": "integer",
+        "description": "0 for none."
+      },
+      "meta": {}
+    },
+    "required": [
+      "id",
+      "title",
+      "content",
+      "excerpt",
+      "slug",
+      "url",
+      "postStatus",
+      "publishedAt",
+      "categoryIds",
+      "tagIds",
+      "featuredMediaId",
+      "meta"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "wordpress": {
+      "provider": "wordpress"
+    }
+  },
+  "uses": {
+    "modules": [
+      "wordpress/lib@1"
+    ]
+  }
+}

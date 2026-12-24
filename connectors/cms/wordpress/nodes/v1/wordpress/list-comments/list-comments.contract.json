@@ -1,0 +1,119 @@
+{
+  "id": "wordpress/list-comments@1",
+  "description": "Lists comments, the newest first, of a post or that wait for approval.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "postId": {
+        "type": "integer"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "approve",
+          "hold",
+          "spam",
+          "trash"
+        ],
+        "description": "Default approve. The others need a user who may moderate."
+      },
+      "after": {
+        "type": "string",
+        "description": "ISO 8601."
+      },
+      "page": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "From 1."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "How many to return."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "comments": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer"
+            },
+            "postId": {
+              "type": "integer"
+            },
+            "author": {
+              "type": "string"
+            },
+            "html": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            },
+            "createdAt": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "postId",
+            "author",
+            "html",
+            "status",
+            "createdAt",
+            "url"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "total": {
+        "type": "integer"
+      },
+      "pages": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "comments",
+      "total",
+      "pages"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "wordpress": {
+      "provider": "wordpress"
+    }
+  },
+  "uses": {
+    "modules": [
+      "wordpress/lib@1"
+    ]
+  }
+}

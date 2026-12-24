@@ -1,0 +1,33 @@
+{
+  "node": "twilio/make-call@1",
+  "connections": {
+    "twilio": {
+      "accountSid": "fake-accountsid",
+      "authToken": "fake-authtoken",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing to say: invalid_input",
+      "input": {
+        "to": "+5511999998888",
+        "from": "+15005550006"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "to": "+5511999998888",
+        "from": "+15005550006",
+        "say": "Bom dia & boa sorte"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

@@ -5,6 +5,14 @@ Starts Intercom conversations through the REST API, as a user or lead, so the me
 | Node | What it does | Errors | Effects |
 |---|---|---|---|
 | `intercom/create-conversation@1` | `POST /conversations`: `{from: {type: user \| contact \| lead, id}, body, createdAt?}` → `{status: "created", messageId, conversationId, createdAt}` or `{status: "maybe_created"}` | `invalid_input` (empty body, a 400/422), `unauthorized` (401), `forbidden` (403: plan or scope), `not_found` (404: no such contact), `conflict` (409), `rate_limited` (429, with when to retry), `upstream_unavailable` (5xx, no answer, a dropped connection), `timeout` | `intercom.send` |
+| `intercom/find-contacts@1` | Finds contacts by email, phone, your own id, or a query. `{email?, phone?, externalId?, query?, limit?, cursor?}` → `{contacts, total, cursor}` | the common codes | none |
+| `intercom/create-contact@1` | Creates a contact. Intercom refuses an email or external id a user already has: conflict. `{email?, externalId?, name?, phone?, lead?, customAttributes?}` → `{contactId, externalId, email, name, phone, role, customAttributes, createdAt, lastSeenAt}` | the common codes | `intercom.write` |
+| `intercom/update-contact@1` | Changes a contact. Only what is given changes. `{contactId, email?, name?, phone?, ownerId?, unsubscribed?, customAttributes?}` → `{contactId, externalId, email, name, phone, role, customAttributes, createdAt, lastSeenAt}` | the common codes | `intercom.write` |
+| `intercom/tag-contact@1` | Puts a tag on a contact, making the tag when it is new. `{contactId, tag}` → `{tagId}` | the common codes | `intercom.write` |
+| `intercom/search-conversations@1` | Finds conversations by state, contact, who has them, or when they changed, the last changed first. `{state?, contactId?, adminId?, updatedAfter?, limit?, cursor?}` → `{conversations, total, cursor}` | the common codes | none |
+| `intercom/reply-conversation@1` | Answers a conversation as a teammate, or leaves a note only the team sees. `{conversationId, adminId, body, note?, attachmentUrls?}` → `{status}` | the common codes | `intercom.send` |
+| `intercom/close-conversation@1` | Closes a conversation, opens it again, or gives it to a teammate or team. `{conversationId, adminId, action, assigneeId?}` → `{state}` | the common codes | `intercom.write` |
+| `intercom/verify-webhook@1` | Checks the X-Hub-Signature of a webhook and answers its event, parsed. `{signature, body}` → `{topic, event}` | the common codes | none |
 
 ## Connection
 
@@ -67,7 +75,49 @@ One step per node, as the `examples/` workflows use them:
 ]
 ```
 
+## More steps
+
+Connection fields added in this version:
+
+- `clientSecret`: Optional. The app's client secret (secret), for verify-webhook.
+
+```json
+{ "name": "findContacts", "node": "intercom/find-contacts@1", "inputs": { "email": "ana@example.com" }, "connect": { "intercom": "intercom" } }
+```
+
+```json
+{ "name": "createContact", "node": "intercom/create-contact@1", "inputs": { "email": "ana@example.com", "name": "Ana" }, "connect": { "intercom": "intercom" } }
+```
+
+```json
+{ "name": "updateContact", "node": "intercom/update-contact@1", "inputs": { "contactId": "c1", "customAttributes": { "plan": "pro" } }, "connect": { "intercom": "intercom" } }
+```
+
+```json
+{ "name": "tagContact", "node": "intercom/tag-contact@1", "inputs": { "contactId": "c1", "tag": "vip" }, "connect": { "intercom": "intercom" } }
+```
+
+```json
+{ "name": "searchConversations", "node": "intercom/search-conversations@1", "inputs": { "state": "open" }, "connect": { "intercom": "intercom" } }
+```
+
+```json
+{ "name": "replyConversation", "node": "intercom/reply-conversation@1", "inputs": { "conversationId": "9", "adminId": "7", "body": "Hi" }, "connect": { "intercom": "intercom" } }
+```
+
+```json
+{ "name": "closeConversation", "node": "intercom/close-conversation@1", "inputs": { "conversationId": "9", "adminId": "7", "action": "close" }, "connect": { "intercom": "intercom" } }
+```
+
+```json
+{ "name": "verifyWebhook", "node": "intercom/verify-webhook@1", "inputs": { "signature": "${request.headers.x-hub-signature}", "body": "${request.rawBody}" }, "connect": { "intercom": "intercom" } }
+```
+
 ## Changelog
+
+### 0.2.0 - 2026-12-24
+
+- `intercom/find-contacts@1`, `intercom/create-contact@1`, `intercom/update-contact@1`, `intercom/tag-contact@1`, `intercom/search-conversations@1`, `intercom/reply-conversation@1`, `intercom/close-conversation@1` and `intercom/verify-webhook@1`.
 
 ### 0.1.0 - 2026-12-20
 

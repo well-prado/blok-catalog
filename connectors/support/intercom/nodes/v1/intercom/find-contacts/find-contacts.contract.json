@@ -1,0 +1,143 @@
+{
+  "id": "intercom/find-contacts@1",
+  "description": "Finds contacts by email, phone, your own id, or a query.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "email": {
+        "type": "string"
+      },
+      "phone": {
+        "type": "string"
+      },
+      "externalId": {
+        "type": "string"
+      },
+      "query": {
+        "type": "object",
+        "description": "Intercom's own: {field, operator, value}."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 150,
+        "description": "How many to return."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "cursor of the page before."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "contacts": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "contactId": {
+              "type": "string"
+            },
+            "externalId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "email": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "phone": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "role": {
+              "type": "string",
+              "description": "user or lead."
+            },
+            "customAttributes": {},
+            "createdAt": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "description": "Unix seconds."
+            },
+            "lastSeenAt": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "contactId",
+            "externalId",
+            "email",
+            "name",
+            "phone",
+            "role",
+            "customAttributes",
+            "createdAt",
+            "lastSeenAt"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "total": {
+        "type": "integer"
+      },
+      "cursor": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "contacts",
+      "total",
+      "cursor"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "intercom": {
+      "provider": "intercom"
+    }
+  },
+  "uses": {
+    "modules": [
+      "intercom/lib@1"
+    ]
+  }
+}

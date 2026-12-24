@@ -1,0 +1,168 @@
+{
+  "id": "woocommerce/list-products@1",
+  "description": "Finds products by name, SKU, category or stock, a page at a time.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "search": {
+        "type": "string"
+      },
+      "sku": {
+        "type": "string"
+      },
+      "categoryId": {
+        "type": "integer"
+      },
+      "stock": {
+        "type": "string",
+        "enum": [
+          "instock",
+          "outofstock",
+          "onbackorder"
+        ]
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "any",
+          "draft",
+          "pending",
+          "private",
+          "publish"
+        ]
+      },
+      "changedAfter": {
+        "type": "string",
+        "description": "ISO 8601."
+      },
+      "page": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "From 1."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "How many to return."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "products": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer"
+            },
+            "name": {
+              "type": "string"
+            },
+            "sku": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "description": "simple, variable, grouped or external."
+            },
+            "status": {
+              "type": "string"
+            },
+            "price": {
+              "type": "string"
+            },
+            "regularPrice": {
+              "type": "string"
+            },
+            "salePrice": {
+              "type": "string"
+            },
+            "stock": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "description": "Null when stock is not counted."
+            },
+            "inStock": {
+              "type": "boolean"
+            },
+            "url": {
+              "type": "string"
+            },
+            "categories": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "images": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "sku",
+            "type",
+            "status",
+            "price",
+            "regularPrice",
+            "salePrice",
+            "stock",
+            "inStock",
+            "url",
+            "categories",
+            "images"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "total": {
+        "type": "integer"
+      },
+      "pages": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "products",
+      "total",
+      "pages"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "woocommerce": {
+      "provider": "woocommerce"
+    }
+  },
+  "uses": {
+    "modules": [
+      "woocommerce/lib@1"
+    ]
+  }
+}

@@ -1,10 +1,19 @@
 {
   "name": "twilio",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "category": "communication",
-  "description": "Send SMS and verify webhooks through Twilio's Programmable Messaging REST API.",
-  "keywords": ["twilio", "sms", "text message", "phone", "message", "webhook", "notification", "messaging", "otp"],
-  "nodes": ["twilio/send-sms@1", "twilio/verify-webhook@1"],
+  "description": "Send SMS and WhatsApp messages, make calls, check a phone number and send login codes through Twilio, and check the signature of its webhooks.",
+  "keywords": ["twilio", "sms", "text message", "phone", "message", "webhook", "notification", "messaging", "otp", "whatsapp", "call", "voice", "lookup"],
+  "nodes": [
+    "twilio/check-code@1",
+    "twilio/list-messages@1",
+    "twilio/lookup-phone@1",
+    "twilio/make-call@1",
+    "twilio/send-code@1",
+    "twilio/send-sms@1",
+    "twilio/send-whatsapp@1",
+    "twilio/verify-webhook@1"
+  ],
   "connections": {
     "twilio": {
       "provider": "twilio",

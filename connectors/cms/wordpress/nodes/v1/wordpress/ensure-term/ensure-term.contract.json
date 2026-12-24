@@ -1,0 +1,75 @@
+{
+  "id": "wordpress/ensure-term@1",
+  "description": "Answers the id of a category or a tag with this name, creating it when there is none.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "taxonomy": {
+        "type": "string",
+        "enum": [
+          "categories",
+          "tags"
+        ]
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": {
+        "type": "string"
+      },
+      "parentId": {
+        "type": "integer",
+        "description": "Of a category."
+      }
+    },
+    "required": [
+      "taxonomy",
+      "name"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "termId": {
+        "type": "integer"
+      },
+      "created": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "termId",
+      "created"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "wordpress.write"
+  ],
+  "connections": {
+    "wordpress": {
+      "provider": "wordpress"
+    }
+  },
+  "uses": {
+    "modules": [
+      "wordpress/lib@1"
+    ]
+  }
+}

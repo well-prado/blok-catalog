@@ -1,0 +1,36 @@
+{
+  "node": "twilio/send-whatsapp@1",
+  "connections": {
+    "twilio": {
+      "accountSid": "fake-accountsid",
+      "authToken": "fake-authtoken",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing to send: invalid_input",
+      "input": {
+        "to": "+5511999998888",
+        "from": "+14155238886"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "to": "+5511999998888",
+        "from": "+14155238886",
+        "contentSid": "HX1",
+        "variables": {
+          "1": "Ana"
+        }
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

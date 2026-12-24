@@ -10513,7 +10513,7 @@
         }
       },
       "dependencies": {},
-      "description": "Create, update and list WordPress posts and pages, and upload media, through the WordPress REST API.",
+      "description": "Create, read, update, list and delete WordPress posts and pages, find or make categories and tags, read comments, and upload media, through the WordPress REST API.",
       "keywords": [
         "wordpress",
         "cms",
@@ -10521,7 +10521,10 @@
         "post",
         "page",
         "media",
-        "publish"
+        "publish",
+        "category",
+        "tag",
+        "comment"
       ],
       "name": "wordpress",
       "nodes": [
@@ -10640,6 +10643,342 @@
               "provider": "wordpress"
             }
           },
+          "description": "Puts a post or a page in the trash, or erases it for good.",
+          "effects": [
+            "wordpress.delete"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "wordpress/delete-post@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "forever": {
+                "type": "boolean"
+              },
+              "postId": {
+                "type": "integer"
+              },
+              "type": {
+                "description": "Default posts.",
+                "enum": [
+                  "posts",
+                  "pages"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "postId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "deleted": {
+                "description": "False when it was already gone.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "deleted"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "wordpress": {
+              "provider": "wordpress"
+            }
+          },
+          "description": "Answers the id of a category or a tag with this name, creating it when there is none.",
+          "effects": [
+            "wordpress.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "wordpress/ensure-term@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "description": {
+                "type": "string"
+              },
+              "name": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "parentId": {
+                "description": "Of a category.",
+                "type": "integer"
+              },
+              "taxonomy": {
+                "enum": [
+                  "categories",
+                  "tags"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "taxonomy",
+              "name"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "created": {
+                "type": "boolean"
+              },
+              "termId": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "termId",
+              "created"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "wordpress": {
+              "provider": "wordpress"
+            }
+          },
+          "description": "Reads a post or a page, with its text as it is edited.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "wordpress/get-post@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "postId": {
+                "type": "integer"
+              },
+              "type": {
+                "description": "Default posts.",
+                "enum": [
+                  "posts",
+                  "pages"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "postId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "categoryIds": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "content": {
+                "description": "HTML with the editor's blocks.",
+                "type": "string"
+              },
+              "excerpt": {
+                "type": "string"
+              },
+              "featuredMediaId": {
+                "description": "0 for none.",
+                "type": "integer"
+              },
+              "id": {
+                "type": "integer"
+              },
+              "meta": {},
+              "postStatus": {
+                "type": "string"
+              },
+              "publishedAt": {
+                "type": "string"
+              },
+              "slug": {
+                "type": "string"
+              },
+              "tagIds": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "title": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "content",
+              "excerpt",
+              "slug",
+              "url",
+              "postStatus",
+              "publishedAt",
+              "categoryIds",
+              "tagIds",
+              "featuredMediaId",
+              "meta"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "wordpress": {
+              "provider": "wordpress"
+            }
+          },
+          "description": "Lists comments, the newest first, of a post or that wait for approval.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "wordpress/list-comments@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "after": {
+                "description": "ISO 8601.",
+                "type": "string"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "page": {
+                "description": "From 1.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "postId": {
+                "type": "integer"
+              },
+              "status": {
+                "description": "Default approve. The others need a user who may moderate.",
+                "enum": [
+                  "approve",
+                  "hold",
+                  "spam",
+                  "trash"
+                ],
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "comments": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "author": {
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "html": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "integer"
+                    },
+                    "postId": {
+                      "type": "integer"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "postId",
+                    "author",
+                    "html",
+                    "status",
+                    "createdAt",
+                    "url"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "pages": {
+                "type": "integer"
+              },
+              "total": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "comments",
+              "total",
+              "pages"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "wordpress": {
+              "provider": "wordpress"
+            }
+          },
           "description": "Lists posts or pages, newest first, a page at a time.",
           "effects": [],
           "errors": [
@@ -10743,6 +11082,105 @@
             },
             "required": [
               "posts",
+              "total",
+              "pages"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "wordpress": {
+              "provider": "wordpress"
+            }
+          },
+          "description": "Lists the categories or tags, by name.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "wordpress/list-terms@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "page": {
+                "description": "From 1.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "search": {
+                "type": "string"
+              },
+              "taxonomy": {
+                "enum": [
+                  "categories",
+                  "tags"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "taxonomy"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "pages": {
+                "type": "integer"
+              },
+              "terms": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "count": {
+                      "description": "Of posts.",
+                      "type": "integer"
+                    },
+                    "id": {
+                      "type": "integer"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "parentId": {
+                      "type": "integer"
+                    },
+                    "slug": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "slug",
+                    "count",
+                    "parentId"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "total": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "terms",
               "total",
               "pages"
             ],
@@ -10908,7 +11346,7 @@
         }
       ],
       "path": "connectors/cms/wordpress",
-      "version": "0.1.3"
+      "version": "0.2.0"
     },
     {
       "category": "commerce",
@@ -11842,7 +12280,7 @@
         }
       },
       "dependencies": {},
-      "description": "Read and update WooCommerce orders, create and change products, and check webhooks through the WooCommerce REST API v3.",
+      "description": "Create, read and update WooCommerce orders, products and customers, and check webhooks through the WooCommerce REST API v3.",
       "keywords": [
         "woocommerce",
         "wordpress",
@@ -11851,10 +12289,490 @@
         "orders",
         "products",
         "webhook",
-        "commerce"
+        "commerce",
+        "customer",
+        "order note"
       ],
       "name": "woocommerce",
       "nodes": [
+        {
+          "connections": {
+            "woocommerce": {
+              "provider": "woocommerce"
+            }
+          },
+          "description": "Writes a note on an order, for the shop or emailed to the customer. WooCommerce takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+          "effects": [
+            "woocommerce.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "woocommerce/add-order-note@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "note": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "orderId": {
+                "type": "integer"
+              },
+              "toCustomer": {
+                "description": "Emails it to them.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "orderId",
+              "note"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "noteId": {
+                "type": "integer"
+              },
+              "status": {
+                "enum": [
+                  "created",
+                  "maybe_created"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "woocommerce": {
+              "provider": "woocommerce"
+            }
+          },
+          "description": "Creates a customer's account. WooCommerce refuses an email that has one.",
+          "effects": [
+            "woocommerce.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "woocommerce/create-customer@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "billing": {
+                "additionalProperties": false,
+                "properties": {
+                  "address1": {
+                    "type": "string"
+                  },
+                  "address2": {
+                    "type": "string"
+                  },
+                  "city": {
+                    "type": "string"
+                  },
+                  "company": {
+                    "type": "string"
+                  },
+                  "country": {
+                    "description": "BR, US, ...",
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string"
+                  },
+                  "firstName": {
+                    "type": "string"
+                  },
+                  "lastName": {
+                    "type": "string"
+                  },
+                  "phone": {
+                    "type": "string"
+                  },
+                  "postcode": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "email": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "firstName": {
+                "type": "string"
+              },
+              "lastName": {
+                "type": "string"
+              },
+              "shipping": {
+                "additionalProperties": false,
+                "properties": {
+                  "address1": {
+                    "type": "string"
+                  },
+                  "address2": {
+                    "type": "string"
+                  },
+                  "city": {
+                    "type": "string"
+                  },
+                  "company": {
+                    "type": "string"
+                  },
+                  "country": {
+                    "description": "BR, US, ...",
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string"
+                  },
+                  "firstName": {
+                    "type": "string"
+                  },
+                  "lastName": {
+                    "type": "string"
+                  },
+                  "phone": {
+                    "type": "string"
+                  },
+                  "postcode": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "username": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "email"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "customerId": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "customerId"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "woocommerce": {
+              "provider": "woocommerce"
+            }
+          },
+          "description": "Creates an order, paid already or to be paid at payUrl. WooCommerce takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+          "effects": [
+            "woocommerce.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "woocommerce/create-order@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "billing": {
+                "additionalProperties": false,
+                "properties": {
+                  "address1": {
+                    "type": "string"
+                  },
+                  "address2": {
+                    "type": "string"
+                  },
+                  "city": {
+                    "type": "string"
+                  },
+                  "company": {
+                    "type": "string"
+                  },
+                  "country": {
+                    "description": "BR, US, ...",
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string"
+                  },
+                  "firstName": {
+                    "type": "string"
+                  },
+                  "lastName": {
+                    "type": "string"
+                  },
+                  "phone": {
+                    "type": "string"
+                  },
+                  "postcode": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "coupons": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "customerId": {
+                "type": "integer"
+              },
+              "items": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "productId": {
+                      "type": "integer"
+                    },
+                    "quantity": {
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    "variationId": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "productId",
+                    "quantity"
+                  ],
+                  "type": "object"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "metadata": {
+                "type": "object"
+              },
+              "note": {
+                "description": "From the customer.",
+                "type": "string"
+              },
+              "paid": {
+                "description": "Counts the stock down and marks it processing.",
+                "type": "boolean"
+              },
+              "paymentMethod": {
+                "description": "pix, stripe, ...",
+                "type": "string"
+              },
+              "shipping": {
+                "additionalProperties": false,
+                "properties": {
+                  "address1": {
+                    "type": "string"
+                  },
+                  "address2": {
+                    "type": "string"
+                  },
+                  "city": {
+                    "type": "string"
+                  },
+                  "company": {
+                    "type": "string"
+                  },
+                  "country": {
+                    "description": "BR, US, ...",
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string"
+                  },
+                  "firstName": {
+                    "type": "string"
+                  },
+                  "lastName": {
+                    "type": "string"
+                  },
+                  "phone": {
+                    "type": "string"
+                  },
+                  "postcode": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "required": [
+              "items"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "order": {
+                "additionalProperties": false,
+                "properties": {
+                  "billing": {},
+                  "createdAt": {
+                    "type": "string"
+                  },
+                  "currency": {
+                    "type": "string"
+                  },
+                  "customerId": {
+                    "description": "0 for a guest.",
+                    "type": "integer"
+                  },
+                  "email": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "integer"
+                  },
+                  "items": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "productId": {
+                          "type": "integer"
+                        },
+                        "quantity": {
+                          "type": "number"
+                        },
+                        "sku": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "total": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "productId",
+                        "name",
+                        "quantity",
+                        "sku",
+                        "total"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "note": {
+                    "description": "From the customer.",
+                    "type": "string"
+                  },
+                  "number": {
+                    "type": "string"
+                  },
+                  "orderStatus": {
+                    "type": "string"
+                  },
+                  "payUrl": {
+                    "description": "Where it is paid, while it waits for that.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "paymentMethod": {
+                    "type": "string"
+                  },
+                  "phone": {
+                    "type": "string"
+                  },
+                  "shipping": {},
+                  "total": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "number",
+                  "orderStatus",
+                  "currency",
+                  "total",
+                  "createdAt",
+                  "customerId",
+                  "email",
+                  "phone",
+                  "paymentMethod",
+                  "note",
+                  "items",
+                  "billing",
+                  "shipping",
+                  "payUrl"
+                ],
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "created",
+                  "maybe_created"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "order"
+            ],
+            "type": "object"
+          }
+        },
         {
           "connections": {
             "woocommerce": {
@@ -11946,6 +12864,294 @@
             },
             "required": [
               "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "woocommerce": {
+              "provider": "woocommerce"
+            }
+          },
+          "description": "Puts a product in the trash, or erases it for good.",
+          "effects": [
+            "woocommerce.delete"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "woocommerce/delete-product@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "forever": {
+                "type": "boolean"
+              },
+              "productId": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "productId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "deleted": {
+                "description": "False when it was already gone.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "deleted"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "woocommerce": {
+              "provider": "woocommerce"
+            }
+          },
+          "description": "Reads an order: who bought, what, and where it goes.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "woocommerce/get-order@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "orderId": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "orderId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "billing": {},
+              "createdAt": {
+                "type": "string"
+              },
+              "currency": {
+                "type": "string"
+              },
+              "customerId": {
+                "description": "0 for a guest.",
+                "type": "integer"
+              },
+              "email": {
+                "type": "string"
+              },
+              "id": {
+                "type": "integer"
+              },
+              "items": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "productId": {
+                      "type": "integer"
+                    },
+                    "quantity": {
+                      "type": "number"
+                    },
+                    "sku": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "total": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "productId",
+                    "name",
+                    "quantity",
+                    "sku",
+                    "total"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "note": {
+                "description": "From the customer.",
+                "type": "string"
+              },
+              "number": {
+                "type": "string"
+              },
+              "orderStatus": {
+                "type": "string"
+              },
+              "payUrl": {
+                "description": "Where it is paid, while it waits for that.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "paymentMethod": {
+                "type": "string"
+              },
+              "phone": {
+                "type": "string"
+              },
+              "shipping": {},
+              "total": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "number",
+              "orderStatus",
+              "currency",
+              "total",
+              "createdAt",
+              "customerId",
+              "email",
+              "phone",
+              "paymentMethod",
+              "note",
+              "items",
+              "billing",
+              "shipping",
+              "payUrl"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "woocommerce": {
+              "provider": "woocommerce"
+            }
+          },
+          "description": "Finds the shop's customers by email or name, a page at a time.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "woocommerce/list-customers@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "page": {
+                "description": "From 1.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "role": {
+                "description": "Default customer; all for everybody.",
+                "type": "string"
+              },
+              "search": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "customers": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "billing": {},
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "firstName": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "integer"
+                    },
+                    "lastName": {
+                      "type": "string"
+                    },
+                    "paying": {
+                      "type": "boolean"
+                    },
+                    "username": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "email",
+                    "firstName",
+                    "lastName",
+                    "username",
+                    "createdAt",
+                    "paying",
+                    "billing"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "pages": {
+                "type": "integer"
+              },
+              "total": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "customers",
+              "total",
+              "pages"
             ],
             "type": "object"
           }
@@ -12082,6 +13288,165 @@
             },
             "required": [
               "orders",
+              "total",
+              "pages"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "woocommerce": {
+              "provider": "woocommerce"
+            }
+          },
+          "description": "Finds products by name, SKU, category or stock, a page at a time.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "woocommerce/list-products@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "categoryId": {
+                "type": "integer"
+              },
+              "changedAfter": {
+                "description": "ISO 8601.",
+                "type": "string"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "page": {
+                "description": "From 1.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "search": {
+                "type": "string"
+              },
+              "sku": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "any",
+                  "draft",
+                  "pending",
+                  "private",
+                  "publish"
+                ],
+                "type": "string"
+              },
+              "stock": {
+                "enum": [
+                  "instock",
+                  "outofstock",
+                  "onbackorder"
+                ],
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "pages": {
+                "type": "integer"
+              },
+              "products": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "categories": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "id": {
+                      "type": "integer"
+                    },
+                    "images": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "inStock": {
+                      "type": "boolean"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "price": {
+                      "type": "string"
+                    },
+                    "regularPrice": {
+                      "type": "string"
+                    },
+                    "salePrice": {
+                      "type": "string"
+                    },
+                    "sku": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "stock": {
+                      "description": "Null when stock is not counted.",
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "type": {
+                      "description": "simple, variable, grouped or external.",
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "sku",
+                    "type",
+                    "status",
+                    "price",
+                    "regularPrice",
+                    "salePrice",
+                    "stock",
+                    "inStock",
+                    "url",
+                    "categories",
+                    "images"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "total": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "products",
               "total",
               "pages"
             ],
@@ -12266,7 +13631,7 @@
         }
       ],
       "path": "connectors/commerce/woocommerce",
-      "version": "0.1.3"
+      "version": "0.2.0"
     },
     {
       "category": "communication",
@@ -21681,7 +23046,7 @@
         }
       },
       "dependencies": {},
-      "description": "Send SMS and verify webhooks through Twilio's Programmable Messaging REST API.",
+      "description": "Send SMS and WhatsApp messages, make calls, check a phone number and send login codes through Twilio, and check the signature of its webhooks.",
       "keywords": [
         "twilio",
         "sms",
@@ -21691,10 +23056,428 @@
         "webhook",
         "notification",
         "messaging",
-        "otp"
+        "otp",
+        "whatsapp",
+        "call",
+        "voice",
+        "lookup"
       ],
       "name": "twilio",
       "nodes": [
+        {
+          "connections": {
+            "twilio": {
+              "provider": "twilio"
+            }
+          },
+          "description": "Checks the code a person typed against the one twilio/send-code@1 sent.",
+          "effects": [
+            "twilio.verify"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "twilio/check-code@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "pattern": "^\\d{4,10}$",
+                "type": "string"
+              },
+              "serviceSid": {
+                "description": "Your Verify service: VA...",
+                "type": "string"
+              },
+              "to": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "serviceSid",
+              "to",
+              "code"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "approved": {
+                "type": "boolean"
+              },
+              "reason": {
+                "description": "wrong_code, or expired: used already, too old, or tried too often.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "approved",
+              "reason"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "twilio": {
+              "provider": "twilio"
+            }
+          },
+          "description": "Lists messages sent and received, the newest first.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "twilio/list-messages@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 1000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "sentAfter": {
+                "description": "YYYY-MM-DD.",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "messages": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "from": {
+                      "type": "string"
+                    },
+                    "inbound": {
+                      "type": "boolean"
+                    },
+                    "media": {
+                      "type": "integer"
+                    },
+                    "sentAt": {
+                      "description": "ISO 8601.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "sid": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "to": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "sid",
+                    "from",
+                    "to",
+                    "text",
+                    "status",
+                    "inbound",
+                    "sentAt",
+                    "media"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "messages"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "twilio": {
+              "provider": "twilio"
+            }
+          },
+          "description": "Says whether a phone number is valid and its country, and, for a fee, its line type.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "twilio/lookup-phone@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "country": {
+                "description": "BR, US: for a number with no +.",
+                "type": "string"
+              },
+              "lineType": {
+                "description": "Costs per lookup: mobile, landline, voip, ... and the carrier.",
+                "type": "boolean"
+              },
+              "phone": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "phone"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "carrier": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "country": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "lineType": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "national": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "phone": {
+                "description": "+E.164.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "valid": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "valid",
+              "phone",
+              "national",
+              "country",
+              "lineType",
+              "carrier"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "twilio": {
+              "provider": "twilio"
+            }
+          },
+          "description": "Calls a phone and reads a text aloud, or follows the TwiML at a URL. Twilio takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_called.",
+          "effects": [
+            "twilio.call"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "twilio/make-call@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "from": {
+                "description": "Your Twilio number.",
+                "type": "string"
+              },
+              "language": {
+                "description": "pt-BR, en-US, ... Default pt-BR.",
+                "type": "string"
+              },
+              "record": {
+                "type": "boolean"
+              },
+              "say": {
+                "description": "Read aloud.",
+                "maxLength": 3000,
+                "type": "string"
+              },
+              "statusCallback": {
+                "description": "Where Twilio tells how the call ended.",
+                "type": "string"
+              },
+              "to": {
+                "description": "+5511999998888.",
+                "pattern": "^\\+\\d{8,15}$",
+                "type": "string"
+              },
+              "twimlUrl": {
+                "description": "Instead of say.",
+                "type": "string"
+              },
+              "voice": {
+                "description": "Default the language's own.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "to",
+              "from"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "callSid": {
+                "type": "string"
+              },
+              "callStatus": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "called",
+                  "maybe_called"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "twilio": {
+              "provider": "twilio"
+            }
+          },
+          "description": "Sends a login code by SMS, WhatsApp, call or email with Twilio Verify, which makes it and remembers it. Twilio takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+          "effects": [
+            "twilio.send"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "twilio/send-code@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "channel": {
+                "description": "Default sms.",
+                "enum": [
+                  "sms",
+                  "whatsapp",
+                  "call",
+                  "email"
+                ],
+                "type": "string"
+              },
+              "locale": {
+                "description": "pt-BR, en, ...",
+                "type": "string"
+              },
+              "serviceSid": {
+                "description": "Your Verify service: VA...",
+                "type": "string"
+              },
+              "to": {
+                "description": "A phone in +E.164, or an email.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "serviceSid",
+              "to"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "sent",
+                  "maybe_sent"
+                ],
+                "type": "string"
+              },
+              "verificationSid": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
         {
           "connections": {
             "twilio": {
@@ -21805,6 +23588,86 @@
               "provider": "twilio"
             }
           },
+          "description": "Sends a WhatsApp message through Twilio: free text in the 24 hours after the person wrote, or an approved template. Twilio takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+          "effects": [
+            "twilio.send"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "twilio/send-whatsapp@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "contentSid": {
+                "description": "A template instead: HX...",
+                "type": "string"
+              },
+              "from": {
+                "description": "Your WhatsApp sender, +E.164.",
+                "pattern": "^\\+\\d{8,15}$",
+                "type": "string"
+              },
+              "mediaUrl": {
+                "description": "A public file sent along.",
+                "type": "string"
+              },
+              "text": {
+                "description": "At most 1600 characters.",
+                "type": "string"
+              },
+              "to": {
+                "description": "+5511999998888.",
+                "pattern": "^\\+\\d{8,15}$",
+                "type": "string"
+              },
+              "variables": {
+                "description": "Of the template: {\"1\": \"Ana\"}.",
+                "type": "object"
+              }
+            },
+            "required": [
+              "to",
+              "from"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "messageSid": {
+                "type": "string"
+              },
+              "messageStatus": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "sent",
+                  "maybe_sent"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "twilio": {
+              "provider": "twilio"
+            }
+          },
           "description": "Checks that a webhook really comes from Twilio: X-Twilio-Signature must be the base64 HMAC-SHA1, keyed by the auth token, of the full URL Twilio called (query string included) followed by every POST parameter's name and value sorted by name, compared in constant time. The auth token comes from the twilio connection. Fails with invalid_signature; changes nothing.",
           "effects": [],
           "errors": [
@@ -21855,7 +23718,7 @@
         }
       ],
       "path": "connectors/communication/twilio",
-      "version": "0.2.2"
+      "version": "0.3.0"
     },
     {
       "category": "communication",
@@ -38554,7 +40417,7 @@
         }
       },
       "dependencies": {},
-      "description": "Create GitLab issues and comments, start pipelines and check webhooks, on gitlab.com or your own GitLab.",
+      "description": "Create, find and change GitLab issues, comment, open and list merge requests, read and commit files, make releases, start pipelines and check webhooks, on gitlab.com or your own GitLab.",
       "keywords": [
         "gitlab",
         "issues",
@@ -38562,7 +40425,10 @@
         "pipeline",
         "ci",
         "webhook",
-        "dev"
+        "dev",
+        "merge request",
+        "file",
+        "release"
       ],
       "name": "gitlab",
       "nodes": [
@@ -38630,6 +40496,117 @@
                   "created",
                   "maybe_created"
                 ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "gitlab": {
+              "provider": "gitlab"
+            }
+          },
+          "description": "Creates, changes, moves or deletes files in one commit. GitLab takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_committed.",
+          "effects": [
+            "gitlab.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "gitlab/commit-files@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "branch": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "files": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "action": {
+                      "enum": [
+                        "create",
+                        "update",
+                        "delete",
+                        "move"
+                      ],
+                      "type": "string"
+                    },
+                    "contentBase64": {
+                      "description": "Its bytes instead.",
+                      "type": "string"
+                    },
+                    "from": {
+                      "description": "With move: the old path.",
+                      "type": "string"
+                    },
+                    "path": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "action",
+                    "path"
+                  ],
+                  "type": "object"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "message": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "newBranchFrom": {
+                "description": "Makes branch, starting at this one.",
+                "type": "string"
+              },
+              "project": {
+                "description": "Its id, or group/name.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "project",
+              "branch",
+              "message",
+              "files"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "commitId": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "committed",
+                  "maybe_committed"
+                ],
+                "type": "string"
+              },
+              "url": {
                 "type": "string"
               }
             },
@@ -38732,6 +40709,623 @@
               "provider": "gitlab"
             }
           },
+          "description": "Opens a merge request. GitLab refuses a second open one between the same branches: conflict.",
+          "effects": [
+            "gitlab.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "gitlab/create-merge-request@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "assigneeIds": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "description": {
+                "description": "Markdown.",
+                "type": "string"
+              },
+              "labels": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "project": {
+                "description": "Its id, or group/name.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "removeSourceBranch": {
+                "type": "boolean"
+              },
+              "reviewerIds": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "sourceBranch": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "squash": {
+                "type": "boolean"
+              },
+              "targetBranch": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "title": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "project",
+              "title",
+              "sourceBranch",
+              "targetBranch"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "iid": {
+                "type": "integer"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "iid",
+              "url"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "gitlab": {
+              "provider": "gitlab"
+            }
+          },
+          "description": "Makes a release, with its tag when there is none. One that exists is a conflict.",
+          "effects": [
+            "gitlab.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "gitlab/create-release@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "description": {
+                "description": "Markdown.",
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "project": {
+                "description": "Its id, or group/name.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "ref": {
+                "description": "Where the tag goes when it is new.",
+                "type": "string"
+              },
+              "tag": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "project",
+              "tag"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "url"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "gitlab": {
+              "provider": "gitlab"
+            }
+          },
+          "description": "Reads a file of a repository, 5 MB at most.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "gitlab/get-file@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "project": {
+                "description": "Its id, or group/name.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "ref": {
+                "description": "A branch, tag or commit. Default the main branch.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "project",
+              "path"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "contentBase64": {
+                "type": "string"
+              },
+              "lastCommitId": {
+                "type": "string"
+              },
+              "size": {
+                "type": "integer"
+              },
+              "text": {
+                "description": "When it is UTF-8 text.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "contentBase64",
+              "text",
+              "size",
+              "lastCommitId"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "gitlab": {
+              "provider": "gitlab"
+            }
+          },
+          "description": "Reads an issue.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "gitlab/get-issue@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "iid": {
+                "type": "integer"
+              },
+              "project": {
+                "description": "Its id, or group/name.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "project",
+              "iid"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "assignees": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "author": {
+                "type": "string"
+              },
+              "createdAt": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "dueDate": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "iid": {
+                "description": "Its number in the project.",
+                "type": "integer"
+              },
+              "labels": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "state": {
+                "description": "opened or closed.",
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "updatedAt": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "iid",
+              "title",
+              "description",
+              "state",
+              "labels",
+              "assignees",
+              "author",
+              "dueDate",
+              "url",
+              "createdAt",
+              "updatedAt"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "gitlab": {
+              "provider": "gitlab"
+            }
+          },
+          "description": "Lists a project's issues by state, label, assignee or words, the last changed first.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "gitlab/list-issues@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "assignee": {
+                "description": "A username.",
+                "type": "string"
+              },
+              "labels": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "page": {
+                "description": "From 1.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "project": {
+                "description": "Its id, or group/name.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "search": {
+                "type": "string"
+              },
+              "state": {
+                "description": "Default opened.",
+                "enum": [
+                  "opened",
+                  "closed",
+                  "all"
+                ],
+                "type": "string"
+              },
+              "updatedAfter": {
+                "description": "ISO 8601.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "project"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "issues": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "assignees": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "author": {
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "dueDate": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "iid": {
+                      "description": "Its number in the project.",
+                      "type": "integer"
+                    },
+                    "labels": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "state": {
+                      "description": "opened or closed.",
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "iid",
+                    "title",
+                    "description",
+                    "state",
+                    "labels",
+                    "assignees",
+                    "author",
+                    "dueDate",
+                    "url",
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "nextPage": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "issues",
+              "nextPage"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "gitlab": {
+              "provider": "gitlab"
+            }
+          },
+          "description": "Lists a project's merge requests, the last changed first.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "gitlab/list-merge-requests@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "author": {
+                "description": "A username.",
+                "type": "string"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "page": {
+                "description": "From 1.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "project": {
+                "description": "Its id, or group/name.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "state": {
+                "description": "Default opened.",
+                "enum": [
+                  "opened",
+                  "closed",
+                  "merged",
+                  "all"
+                ],
+                "type": "string"
+              },
+              "targetBranch": {
+                "type": "string"
+              },
+              "updatedAfter": {
+                "description": "ISO 8601.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "project"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "mergeRequests": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "author": {
+                      "type": "string"
+                    },
+                    "draft": {
+                      "type": "boolean"
+                    },
+                    "iid": {
+                      "type": "integer"
+                    },
+                    "sourceBranch": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "description": "opened, closed, merged or locked.",
+                      "type": "string"
+                    },
+                    "targetBranch": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "iid",
+                    "title",
+                    "state",
+                    "draft",
+                    "sourceBranch",
+                    "targetBranch",
+                    "author",
+                    "url",
+                    "updatedAt"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "nextPage": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "mergeRequests",
+              "nextPage"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "gitlab": {
+              "provider": "gitlab"
+            }
+          },
           "description": "Starts a pipeline on a branch or tag, with variables. GitLab takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
           "effects": [
             "gitlab.pipeline"
@@ -38799,6 +41393,146 @@
               "provider": "gitlab"
             }
           },
+          "description": "Closes or opens an issue, or changes its text, labels, people or date. Only what is given changes.",
+          "effects": [
+            "gitlab.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "gitlab/update-issue@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "addLabels": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "assigneeIds": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "description": {
+                "description": "Markdown.",
+                "type": "string"
+              },
+              "dueDate": {
+                "description": "YYYY-MM-DD.",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                "type": "string"
+              },
+              "iid": {
+                "type": "integer"
+              },
+              "project": {
+                "description": "Its id, or group/name.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "removeLabels": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "state": {
+                "enum": [
+                  "close",
+                  "reopen"
+                ],
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "project",
+              "iid"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "assignees": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "author": {
+                "type": "string"
+              },
+              "createdAt": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "dueDate": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "iid": {
+                "description": "Its number in the project.",
+                "type": "integer"
+              },
+              "labels": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "state": {
+                "description": "opened or closed.",
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "updatedAt": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "iid",
+              "title",
+              "description",
+              "state",
+              "labels",
+              "assignees",
+              "author",
+              "dueDate",
+              "url",
+              "createdAt",
+              "updatedAt"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "gitlab": {
+              "provider": "gitlab"
+            }
+          },
           "description": "Checks a GitLab webhook's X-Gitlab-Token against the connection's webhookSecret and answers the parsed event.",
           "effects": [],
           "errors": [
@@ -38844,7 +41578,7 @@
         }
       ],
       "path": "connectors/dev/gitlab",
-      "version": "0.1.3"
+      "version": "0.2.0"
     },
     {
       "category": "dev",
@@ -92822,13 +95556,14 @@
           "fields": {
             "accessToken": "An Intercom access token (Developer Hub app, or OAuth) (secret).",
             "apiBase": "Optional. https://api.eu.intercom.io or https://api.au.intercom.io for those regions, or the fake; default https://api.intercom.io.",
-            "apiVersion": "Optional. The Intercom-Version header; default 2.11."
+            "apiVersion": "Optional. The Intercom-Version header; default 2.11.",
+            "clientSecret": "Optional. The app's client secret (secret), for verify-webhook."
           },
           "provider": "intercom"
         }
       },
       "dependencies": {},
-      "description": "Start Intercom conversations as a user or lead, landing in the team inbox.",
+      "description": "Find, create, update and tag Intercom contacts, start, search, answer and close conversations, and check Intercom's webhooks.",
       "keywords": [
         "intercom",
         "support",
@@ -92836,10 +95571,189 @@
         "inbox",
         "chat",
         "customer service",
-        "atendimento"
+        "atendimento",
+        "contact",
+        "tag",
+        "search"
       ],
       "name": "intercom",
       "nodes": [
+        {
+          "connections": {
+            "intercom": {
+              "provider": "intercom"
+            }
+          },
+          "description": "Closes a conversation, opens it again, or gives it to a teammate or team.",
+          "effects": [
+            "intercom.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "intercom/close-conversation@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "enum": [
+                  "close",
+                  "open",
+                  "assign"
+                ],
+                "type": "string"
+              },
+              "adminId": {
+                "description": "Who does it.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "assigneeId": {
+                "description": "With assign. 0 for nobody.",
+                "type": "string"
+              },
+              "conversationId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "conversationId",
+              "adminId",
+              "action"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "state": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "state"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "intercom": {
+              "provider": "intercom"
+            }
+          },
+          "description": "Creates a contact. Intercom refuses an email or external id a user already has: conflict.",
+          "effects": [
+            "intercom.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "intercom/create-contact@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "customAttributes": {
+                "type": "object"
+              },
+              "email": {
+                "type": "string"
+              },
+              "externalId": {
+                "description": "Your own id for them.",
+                "type": "string"
+              },
+              "lead": {
+                "description": "A lead instead of a user.",
+                "type": "boolean"
+              },
+              "name": {
+                "type": "string"
+              },
+              "phone": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "contactId": {
+                "type": "string"
+              },
+              "createdAt": {
+                "description": "Unix seconds.",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "customAttributes": {},
+              "email": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "externalId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "lastSeenAt": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "phone": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "role": {
+                "description": "user or lead.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "contactId",
+              "externalId",
+              "email",
+              "name",
+              "phone",
+              "role",
+              "customAttributes",
+              "createdAt",
+              "lastSeenAt"
+            ],
+            "type": "object"
+          }
+        },
         {
           "connections": {
             "intercom": {
@@ -92929,10 +95843,579 @@
             ],
             "type": "object"
           }
+        },
+        {
+          "connections": {
+            "intercom": {
+              "provider": "intercom"
+            }
+          },
+          "description": "Finds contacts by email, phone, your own id, or a query.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "intercom/find-contacts@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "cursor": {
+                "description": "cursor of the page before.",
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              },
+              "externalId": {
+                "type": "string"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 150,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "phone": {
+                "type": "string"
+              },
+              "query": {
+                "description": "Intercom's own: {field, operator, value}.",
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "contacts": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "contactId": {
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "description": "Unix seconds.",
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "customAttributes": {},
+                    "email": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "externalId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "lastSeenAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "phone": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "role": {
+                      "description": "user or lead.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "contactId",
+                    "externalId",
+                    "email",
+                    "name",
+                    "phone",
+                    "role",
+                    "customAttributes",
+                    "createdAt",
+                    "lastSeenAt"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "cursor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "total": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "contacts",
+              "total",
+              "cursor"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "intercom": {
+              "provider": "intercom"
+            }
+          },
+          "description": "Answers a conversation as a teammate, or leaves a note only the team sees. Intercom takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+          "effects": [
+            "intercom.send"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "intercom/reply-conversation@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "adminId": {
+                "description": "Who answers.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "attachmentUrls": {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 10,
+                "type": "array"
+              },
+              "body": {
+                "description": "HTML.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "conversationId": {
+                "description": "last with contactId means their latest.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "note": {
+                "description": "Only the team sees it.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "conversationId",
+              "adminId",
+              "body"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "sent",
+                  "maybe_sent"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "intercom": {
+              "provider": "intercom"
+            }
+          },
+          "description": "Finds conversations by state, contact, who has them, or when they changed, the last changed first.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "intercom/search-conversations@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "adminId": {
+                "type": "string"
+              },
+              "contactId": {
+                "type": "string"
+              },
+              "cursor": {
+                "description": "cursor of the page before.",
+                "type": "string"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 150,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "state": {
+                "enum": [
+                  "open",
+                  "closed",
+                  "snoozed"
+                ],
+                "type": "string"
+              },
+              "updatedAfter": {
+                "description": "Unix seconds.",
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "conversations": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "adminId": {
+                      "description": "Who it is assigned to.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "contactIds": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "conversationId": {
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "integer"
+                    },
+                    "firstMessage": {
+                      "description": "HTML.",
+                      "type": "string"
+                    },
+                    "priority": {
+                      "type": "boolean"
+                    },
+                    "read": {
+                      "type": "boolean"
+                    },
+                    "state": {
+                      "description": "open, closed or snoozed.",
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "updatedAt": {
+                      "type": "integer"
+                    },
+                    "waitingSince": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "conversationId",
+                    "title",
+                    "state",
+                    "read",
+                    "priority",
+                    "contactIds",
+                    "adminId",
+                    "firstMessage",
+                    "createdAt",
+                    "updatedAt",
+                    "waitingSince"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "cursor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "total": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "conversations",
+              "total",
+              "cursor"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "intercom": {
+              "provider": "intercom"
+            }
+          },
+          "description": "Puts a tag on a contact, making the tag when it is new.",
+          "effects": [
+            "intercom.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "intercom/tag-contact@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "contactId": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "tag": {
+                "description": "Its name.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "contactId",
+              "tag"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "tagId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "tagId"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "intercom": {
+              "provider": "intercom"
+            }
+          },
+          "description": "Changes a contact. Only what is given changes.",
+          "effects": [
+            "intercom.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "intercom/update-contact@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "contactId": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "customAttributes": {
+                "type": "object"
+              },
+              "email": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "ownerId": {
+                "type": "integer"
+              },
+              "phone": {
+                "type": "string"
+              },
+              "unsubscribed": {
+                "description": "From emails.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "contactId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "contactId": {
+                "type": "string"
+              },
+              "createdAt": {
+                "description": "Unix seconds.",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "customAttributes": {},
+              "email": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "externalId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "lastSeenAt": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "phone": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "role": {
+                "description": "user or lead.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "contactId",
+              "externalId",
+              "email",
+              "name",
+              "phone",
+              "role",
+              "customAttributes",
+              "createdAt",
+              "lastSeenAt"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "intercom": {
+              "provider": "intercom"
+            }
+          },
+          "description": "Checks the X-Hub-Signature of a webhook and answers its event, parsed.",
+          "effects": [],
+          "errors": [
+            "invalid_signature",
+            "invalid_input"
+          ],
+          "id": "intercom/verify-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "body": {
+                "description": "The request's raw body, byte for byte: ${request.rawBody}.",
+                "type": "string"
+              },
+              "signature": {
+                "description": "The X-Hub-Signature header.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "signature",
+              "body"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "event": {},
+              "topic": {
+                "description": "conversation.user.created, contact.created, ...",
+                "type": "string"
+              }
+            },
+            "required": [
+              "topic",
+              "event"
+            ],
+            "type": "object"
+          }
         }
       ],
       "path": "connectors/support/intercom",
-      "version": "0.1.3"
+      "version": "0.2.0"
     },
     {
       "category": "support",

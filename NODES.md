@@ -1020,7 +1020,55 @@ Creates a post or a page, as a draft unless status says otherwise. WordPress tak
 - Effects: `wordpress.write`
 - Connections: `wordpress`
 - Add: `blokctl node add wordpress/create-post@1`
-- Version: 0.1.3 (connector wordpress)
+- Version: 0.2.0 (connector wordpress)
+
+## wordpress/delete-post@1
+
+Puts a post or a page in the trash, or erases it for good.
+
+- Input: `forever` boolean, `postId` integer (required), `type` string
+- Output: `deleted` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `wordpress.delete`
+- Connections: `wordpress`
+- Add: `blokctl node add wordpress/delete-post@1`
+- Version: 0.2.0 (connector wordpress)
+
+## wordpress/ensure-term@1
+
+Answers the id of a category or a tag with this name, creating it when there is none.
+
+- Input: `description` string, `name` string (required), `parentId` integer, `taxonomy` string (required)
+- Output: `created` boolean (required), `termId` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `wordpress.write`
+- Connections: `wordpress`
+- Add: `blokctl node add wordpress/ensure-term@1`
+- Version: 0.2.0 (connector wordpress)
+
+## wordpress/get-post@1
+
+Reads a post or a page, with its text as it is edited.
+
+- Input: `postId` integer (required), `type` string
+- Output: `categoryIds` array (required), `content` string (required), `excerpt` string (required), `featuredMediaId` integer (required), `id` integer (required), `meta` any (required), `postStatus` string (required), `publishedAt` string (required), `slug` string (required), `tagIds` array (required), `title` string (required), `url` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `wordpress`
+- Add: `blokctl node add wordpress/get-post@1`
+- Version: 0.2.0 (connector wordpress)
+
+## wordpress/list-comments@1
+
+Lists comments, the newest first, of a post or that wait for approval.
+
+- Input: `after` string, `limit` integer, `page` integer, `postId` integer, `status` string
+- Output: `comments` array (required), `pages` integer (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `wordpress`
+- Add: `blokctl node add wordpress/list-comments@1`
+- Version: 0.2.0 (connector wordpress)
 
 ## wordpress/list-posts@1
 
@@ -1032,7 +1080,19 @@ Lists posts or pages, newest first, a page at a time.
 - Effects: none
 - Connections: `wordpress`
 - Add: `blokctl node add wordpress/list-posts@1`
-- Version: 0.1.3 (connector wordpress)
+- Version: 0.2.0 (connector wordpress)
+
+## wordpress/list-terms@1
+
+Lists the categories or tags, by name.
+
+- Input: `limit` integer, `page` integer, `search` string, `taxonomy` string (required)
+- Output: `pages` integer (required), `terms` array (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `wordpress`
+- Add: `blokctl node add wordpress/list-terms@1`
+- Version: 0.2.0 (connector wordpress)
 
 ## wordpress/update-post@1
 
@@ -1044,7 +1104,7 @@ Changes a post or a page. Repeating it writes the same values again.
 - Effects: `wordpress.write`
 - Connections: `wordpress`
 - Add: `blokctl node add wordpress/update-post@1`
-- Version: 0.1.3 (connector wordpress)
+- Version: 0.2.0 (connector wordpress)
 
 ## wordpress/upload-media@1
 
@@ -1056,7 +1116,7 @@ Uploads a file to the media library. WordPress takes no idempotency key: a step 
 - Effects: `wordpress.write`
 - Connections: `wordpress`
 - Add: `blokctl node add wordpress/upload-media@1`
-- Version: 0.1.3 (connector wordpress)
+- Version: 0.2.0 (connector wordpress)
 
 ## magento/get-product@1
 
@@ -1178,6 +1238,42 @@ Checks a Shopify webhook's X-Shopify-Hmac-Sha256 over the raw body and answers t
 - Add: `blokctl node add shopify/verify-webhook@1`
 - Version: 0.1.3 (connector shopify)
 
+## woocommerce/add-order-note@1
+
+Writes a note on an order, for the shop or emailed to the customer. WooCommerce takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `note` string (required), `orderId` integer (required), `toCustomer` boolean
+- Output: `noteId` integer, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `woocommerce.write`
+- Connections: `woocommerce`
+- Add: `blokctl node add woocommerce/add-order-note@1`
+- Version: 0.2.0 (connector woocommerce)
+
+## woocommerce/create-customer@1
+
+Creates a customer's account. WooCommerce refuses an email that has one.
+
+- Input: `billing` object, `email` string (required), `firstName` string, `lastName` string, `shipping` object, `username` string
+- Output: `customerId` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `woocommerce.write`
+- Connections: `woocommerce`
+- Add: `blokctl node add woocommerce/create-customer@1`
+- Version: 0.2.0 (connector woocommerce)
+
+## woocommerce/create-order@1
+
+Creates an order, paid already or to be paid at payUrl. WooCommerce takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `billing` object, `coupons` array, `customerId` integer, `items` array (required), `metadata` object, `note` string, `paid` boolean, `paymentMethod` string, `shipping` object
+- Output: `order` ["object","null"] (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `woocommerce.write`
+- Connections: `woocommerce`
+- Add: `blokctl node add woocommerce/create-order@1`
+- Version: 0.2.0 (connector woocommerce)
+
 ## woocommerce/create-product@1
 
 Creates a simple product. With a sku, WooCommerce refuses a second one with the same sku. WooCommerce takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
@@ -1188,7 +1284,43 @@ Creates a simple product. With a sku, WooCommerce refuses a second one with the 
 - Effects: `woocommerce.write`
 - Connections: `woocommerce`
 - Add: `blokctl node add woocommerce/create-product@1`
-- Version: 0.1.3 (connector woocommerce)
+- Version: 0.2.0 (connector woocommerce)
+
+## woocommerce/delete-product@1
+
+Puts a product in the trash, or erases it for good.
+
+- Input: `forever` boolean, `productId` integer (required)
+- Output: `deleted` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `woocommerce.delete`
+- Connections: `woocommerce`
+- Add: `blokctl node add woocommerce/delete-product@1`
+- Version: 0.2.0 (connector woocommerce)
+
+## woocommerce/get-order@1
+
+Reads an order: who bought, what, and where it goes.
+
+- Input: `orderId` integer (required)
+- Output: `billing` any (required), `createdAt` string (required), `currency` string (required), `customerId` integer (required), `email` string (required), `id` integer (required), `items` array (required), `note` string (required), `number` string (required), `orderStatus` string (required), `payUrl` ["string","null"] (required), `paymentMethod` string (required), `phone` string (required), `shipping` any (required), `total` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `woocommerce`
+- Add: `blokctl node add woocommerce/get-order@1`
+- Version: 0.2.0 (connector woocommerce)
+
+## woocommerce/list-customers@1
+
+Finds the shop's customers by email or name, a page at a time.
+
+- Input: `email` string, `limit` integer, `page` integer, `role` string, `search` string
+- Output: `customers` array (required), `pages` integer (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `woocommerce`
+- Add: `blokctl node add woocommerce/list-customers@1`
+- Version: 0.2.0 (connector woocommerce)
 
 ## woocommerce/list-orders@1
 
@@ -1200,7 +1332,19 @@ Lists orders, newest first, a page at a time.
 - Effects: none
 - Connections: `woocommerce`
 - Add: `blokctl node add woocommerce/list-orders@1`
-- Version: 0.1.3 (connector woocommerce)
+- Version: 0.2.0 (connector woocommerce)
+
+## woocommerce/list-products@1
+
+Finds products by name, SKU, category or stock, a page at a time.
+
+- Input: `categoryId` integer, `changedAfter` string, `limit` integer, `page` integer, `search` string, `sku` string, `status` string, `stock` string
+- Output: `pages` integer (required), `products` array (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `woocommerce`
+- Add: `blokctl node add woocommerce/list-products@1`
+- Version: 0.2.0 (connector woocommerce)
 
 ## woocommerce/update-order@1
 
@@ -1212,7 +1356,7 @@ Moves an order to another status, or writes its meta data. Repeating it writes t
 - Effects: `woocommerce.write`
 - Connections: `woocommerce`
 - Add: `blokctl node add woocommerce/update-order@1`
-- Version: 0.1.3 (connector woocommerce)
+- Version: 0.2.0 (connector woocommerce)
 
 ## woocommerce/update-product@1
 
@@ -1224,7 +1368,7 @@ Changes a product's price, stock, name or status. Repeating it writes the same v
 - Effects: `woocommerce.write`
 - Connections: `woocommerce`
 - Add: `blokctl node add woocommerce/update-product@1`
-- Version: 0.1.3 (connector woocommerce)
+- Version: 0.2.0 (connector woocommerce)
 
 ## woocommerce/verify-webhook@1
 
@@ -1236,7 +1380,7 @@ Checks a WooCommerce webhook's X-WC-Webhook-Signature over the raw body and answ
 - Effects: none
 - Connections: `woocommerce`
 - Add: `blokctl node add woocommerce/verify-webhook@1`
-- Version: 0.1.3 (connector woocommerce)
+- Version: 0.2.0 (connector woocommerce)
 
 ## apns/send@1
 
@@ -2426,6 +2570,66 @@ Checks that an update comes from Telegram (the secret set-webhook gave it, compa
 - Add: `blokctl node add telegram/verify-webhook@1`
 - Version: 0.4.0 (connector telegram)
 
+## twilio/check-code@1
+
+Checks the code a person typed against the one twilio/send-code@1 sent.
+
+- Input: `code` string (required), `serviceSid` string (required), `to` string (required)
+- Output: `approved` boolean (required), `reason` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `twilio.verify`
+- Connections: `twilio`
+- Add: `blokctl node add twilio/check-code@1`
+- Version: 0.3.0 (connector twilio)
+
+## twilio/list-messages@1
+
+Lists messages sent and received, the newest first.
+
+- Input: `from` string, `limit` integer, `sentAfter` string, `to` string
+- Output: `messages` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `twilio`
+- Add: `blokctl node add twilio/list-messages@1`
+- Version: 0.3.0 (connector twilio)
+
+## twilio/lookup-phone@1
+
+Says whether a phone number is valid and its country, and, for a fee, its line type.
+
+- Input: `country` string, `lineType` boolean, `phone` string (required)
+- Output: `carrier` ["string","null"] (required), `country` ["string","null"] (required), `lineType` ["string","null"] (required), `national` ["string","null"] (required), `phone` ["string","null"] (required), `valid` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `twilio`
+- Add: `blokctl node add twilio/lookup-phone@1`
+- Version: 0.3.0 (connector twilio)
+
+## twilio/make-call@1
+
+Calls a phone and reads a text aloud, or follows the TwiML at a URL. Twilio takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_called.
+
+- Input: `from` string (required), `language` string, `record` boolean, `say` string, `statusCallback` string, `to` string (required), `twimlUrl` string, `voice` string
+- Output: `callSid` string, `callStatus` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `twilio.call`
+- Connections: `twilio`
+- Add: `blokctl node add twilio/make-call@1`
+- Version: 0.3.0 (connector twilio)
+
+## twilio/send-code@1
+
+Sends a login code by SMS, WhatsApp, call or email with Twilio Verify, which makes it and remembers it. Twilio takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.
+
+- Input: `channel` string, `locale` string, `serviceSid` string (required), `to` string (required)
+- Output: `status` string (required), `verificationSid` string
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `twilio.send`
+- Connections: `twilio`
+- Add: `blokctl node add twilio/send-code@1`
+- Version: 0.3.0 (connector twilio)
+
 ## twilio/send-sms@1
 
 Sends an SMS through Twilio's Programmable Messaging REST API (POST /2010-04-01/Accounts/<AccountSid>/Messages.json, Basic auth, form-encoded). It implements sms/send@1: text and sender are that interface's names for body and from. Account SID and auth token come from the twilio connection (optional apiBase, default https://api.twilio.com). Give body (or text), and from (or sender) or messagingServiceSid; a missing one is refused before sending (invalid_input). sent means Twilio accepted it (twilioStatus queued or accepted): delivery arrives later on the status callback. Twilio takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent. Errors: invalid_input (400, e.g. 21211 invalid number), unauthorized (401/20003), forbidden (403; 21408 region not enabled, 21608 trial to an unverified number), not_found (404), provider_rejected (21610 the recipient replied STOP, 21612, 21614 and other undeliverable routes), conflict (409), rate_limited (429/20429), upstream_unavailable (5xx, connection refused), timeout (no answer in time: the message may have been sent).
@@ -2436,7 +2640,19 @@ Sends an SMS through Twilio's Programmable Messaging REST API (POST /2010-04-01/
 - Effects: `twilio.send`
 - Connections: `twilio`
 - Add: `blokctl node add twilio/send-sms@1`
-- Version: 0.2.2 (connector twilio)
+- Version: 0.3.0 (connector twilio)
+
+## twilio/send-whatsapp@1
+
+Sends a WhatsApp message through Twilio: free text in the 24 hours after the person wrote, or an approved template. Twilio takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.
+
+- Input: `contentSid` string, `from` string (required), `mediaUrl` string, `text` string, `to` string (required), `variables` object
+- Output: `messageSid` string, `messageStatus` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `twilio.send`
+- Connections: `twilio`
+- Add: `blokctl node add twilio/send-whatsapp@1`
+- Version: 0.3.0 (connector twilio)
 
 ## twilio/verify-webhook@1
 
@@ -2448,7 +2664,7 @@ Checks that a webhook really comes from Twilio: X-Twilio-Signature must be the b
 - Effects: none
 - Connections: `twilio`
 - Add: `blokctl node add twilio/verify-webhook@1`
-- Version: 0.2.2 (connector twilio)
+- Version: 0.3.0 (connector twilio)
 
 ## twist/add-comment@1
 
@@ -4572,7 +4788,19 @@ Comments on an issue or a merge request. GitLab takes no idempotency key: a step
 - Effects: `gitlab.write`
 - Connections: `gitlab`
 - Add: `blokctl node add gitlab/add-comment@1`
-- Version: 0.1.3 (connector gitlab)
+- Version: 0.2.0 (connector gitlab)
+
+## gitlab/commit-files@1
+
+Creates, changes, moves or deletes files in one commit. GitLab takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_committed.
+
+- Input: `branch` string (required), `files` array (required), `message` string (required), `newBranchFrom` string, `project` string (required)
+- Output: `commitId` string, `status` string (required), `url` string
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `gitlab.write`
+- Connections: `gitlab`
+- Add: `blokctl node add gitlab/commit-files@1`
+- Version: 0.2.0 (connector gitlab)
 
 ## gitlab/create-issue@1
 
@@ -4584,7 +4812,79 @@ Opens an issue in a project. GitLab takes no idempotency key: a step that has st
 - Effects: `gitlab.write`
 - Connections: `gitlab`
 - Add: `blokctl node add gitlab/create-issue@1`
-- Version: 0.1.3 (connector gitlab)
+- Version: 0.2.0 (connector gitlab)
+
+## gitlab/create-merge-request@1
+
+Opens a merge request. GitLab refuses a second open one between the same branches: conflict.
+
+- Input: `assigneeIds` array, `description` string, `labels` array, `project` string (required), `removeSourceBranch` boolean, `reviewerIds` array, `sourceBranch` string (required), `squash` boolean, `targetBranch` string (required), `title` string (required)
+- Output: `iid` integer (required), `url` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `gitlab.write`
+- Connections: `gitlab`
+- Add: `blokctl node add gitlab/create-merge-request@1`
+- Version: 0.2.0 (connector gitlab)
+
+## gitlab/create-release@1
+
+Makes a release, with its tag when there is none. One that exists is a conflict.
+
+- Input: `description` string, `name` string, `project` string (required), `ref` string, `tag` string (required)
+- Output: `url` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `gitlab.write`
+- Connections: `gitlab`
+- Add: `blokctl node add gitlab/create-release@1`
+- Version: 0.2.0 (connector gitlab)
+
+## gitlab/get-file@1
+
+Reads a file of a repository, 5 MB at most.
+
+- Input: `path` string (required), `project` string (required), `ref` string
+- Output: `contentBase64` string (required), `lastCommitId` string (required), `size` integer (required), `text` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `gitlab`
+- Add: `blokctl node add gitlab/get-file@1`
+- Version: 0.2.0 (connector gitlab)
+
+## gitlab/get-issue@1
+
+Reads an issue.
+
+- Input: `iid` integer (required), `project` string (required)
+- Output: `assignees` array (required), `author` string (required), `createdAt` string (required), `description` string (required), `dueDate` ["string","null"] (required), `iid` integer (required), `labels` array (required), `state` string (required), `title` string (required), `updatedAt` string (required), `url` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `gitlab`
+- Add: `blokctl node add gitlab/get-issue@1`
+- Version: 0.2.0 (connector gitlab)
+
+## gitlab/list-issues@1
+
+Lists a project's issues by state, label, assignee or words, the last changed first.
+
+- Input: `assignee` string, `labels` array, `limit` integer, `page` integer, `project` string (required), `search` string, `state` string, `updatedAfter` string
+- Output: `issues` array (required), `nextPage` ["integer","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `gitlab`
+- Add: `blokctl node add gitlab/list-issues@1`
+- Version: 0.2.0 (connector gitlab)
+
+## gitlab/list-merge-requests@1
+
+Lists a project's merge requests, the last changed first.
+
+- Input: `author` string, `limit` integer, `page` integer, `project` string (required), `state` string, `targetBranch` string, `updatedAfter` string
+- Output: `mergeRequests` array (required), `nextPage` ["integer","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `gitlab`
+- Add: `blokctl node add gitlab/list-merge-requests@1`
+- Version: 0.2.0 (connector gitlab)
 
 ## gitlab/run-pipeline@1
 
@@ -4596,7 +4896,19 @@ Starts a pipeline on a branch or tag, with variables. GitLab takes no idempotenc
 - Effects: `gitlab.pipeline`
 - Connections: `gitlab`
 - Add: `blokctl node add gitlab/run-pipeline@1`
-- Version: 0.1.3 (connector gitlab)
+- Version: 0.2.0 (connector gitlab)
+
+## gitlab/update-issue@1
+
+Closes or opens an issue, or changes its text, labels, people or date. Only what is given changes.
+
+- Input: `addLabels` array, `assigneeIds` array, `description` string, `dueDate` string, `iid` integer (required), `project` string (required), `removeLabels` array, `state` string, `title` string
+- Output: `assignees` array (required), `author` string (required), `createdAt` string (required), `description` string (required), `dueDate` ["string","null"] (required), `iid` integer (required), `labels` array (required), `state` string (required), `title` string (required), `updatedAt` string (required), `url` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `gitlab.write`
+- Connections: `gitlab`
+- Add: `blokctl node add gitlab/update-issue@1`
+- Version: 0.2.0 (connector gitlab)
 
 ## gitlab/verify-webhook@1
 
@@ -4608,7 +4920,7 @@ Checks a GitLab webhook's X-Gitlab-Token against the connection's webhookSecret 
 - Effects: none
 - Connections: `gitlab`
 - Add: `blokctl node add gitlab/verify-webhook@1`
-- Version: 0.1.3 (connector gitlab)
+- Version: 0.2.0 (connector gitlab)
 
 ## jira/add-attachment@1
 
@@ -10838,6 +11150,30 @@ Answers a conversation: the customer gets the e-mail, unless it is a draft. Help
 - Add: `blokctl node add help-scout/reply@1`
 - Version: 0.1.0 (connector help-scout)
 
+## intercom/close-conversation@1
+
+Closes a conversation, opens it again, or gives it to a teammate or team.
+
+- Input: `action` string (required), `adminId` string (required), `assigneeId` string, `conversationId` string (required)
+- Output: `state` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `intercom.write`
+- Connections: `intercom`
+- Add: `blokctl node add intercom/close-conversation@1`
+- Version: 0.2.0 (connector intercom)
+
+## intercom/create-contact@1
+
+Creates a contact. Intercom refuses an email or external id a user already has: conflict.
+
+- Input: `customAttributes` object, `email` string, `externalId` string, `lead` boolean, `name` string, `phone` string
+- Output: `contactId` string (required), `createdAt` ["integer","null"] (required), `customAttributes` any (required), `email` ["string","null"] (required), `externalId` ["string","null"] (required), `lastSeenAt` ["integer","null"] (required), `name` ["string","null"] (required), `phone` ["string","null"] (required), `role` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `intercom.write`
+- Connections: `intercom`
+- Add: `blokctl node add intercom/create-contact@1`
+- Version: 0.2.0 (connector intercom)
+
 ## intercom/create-conversation@1
 
 Starts an Intercom conversation as a user or lead (POST /conversations): the message lands in the team inbox. The access token comes from the intercom connection (accessToken; optional apiVersion, default 2.11, and apiBase for the EU or AU region). Intercom takes no idempotency key on this call: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_created.
@@ -10848,7 +11184,79 @@ Starts an Intercom conversation as a user or lead (POST /conversations): the mes
 - Effects: `intercom.send`
 - Connections: `intercom`
 - Add: `blokctl node add intercom/create-conversation@1`
-- Version: 0.1.3 (connector intercom)
+- Version: 0.2.0 (connector intercom)
+
+## intercom/find-contacts@1
+
+Finds contacts by email, phone, your own id, or a query.
+
+- Input: `cursor` string, `email` string, `externalId` string, `limit` integer, `phone` string, `query` object
+- Output: `contacts` array (required), `cursor` ["string","null"] (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `intercom`
+- Add: `blokctl node add intercom/find-contacts@1`
+- Version: 0.2.0 (connector intercom)
+
+## intercom/reply-conversation@1
+
+Answers a conversation as a teammate, or leaves a note only the team sees. Intercom takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.
+
+- Input: `adminId` string (required), `attachmentUrls` array, `body` string (required), `conversationId` string (required), `note` boolean
+- Output: `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `intercom.send`
+- Connections: `intercom`
+- Add: `blokctl node add intercom/reply-conversation@1`
+- Version: 0.2.0 (connector intercom)
+
+## intercom/search-conversations@1
+
+Finds conversations by state, contact, who has them, or when they changed, the last changed first.
+
+- Input: `adminId` string, `contactId` string, `cursor` string, `limit` integer, `state` string, `updatedAfter` integer
+- Output: `conversations` array (required), `cursor` ["string","null"] (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `intercom`
+- Add: `blokctl node add intercom/search-conversations@1`
+- Version: 0.2.0 (connector intercom)
+
+## intercom/tag-contact@1
+
+Puts a tag on a contact, making the tag when it is new.
+
+- Input: `contactId` string (required), `tag` string (required)
+- Output: `tagId` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `intercom.write`
+- Connections: `intercom`
+- Add: `blokctl node add intercom/tag-contact@1`
+- Version: 0.2.0 (connector intercom)
+
+## intercom/update-contact@1
+
+Changes a contact. Only what is given changes.
+
+- Input: `contactId` string (required), `customAttributes` object, `email` string, `name` string, `ownerId` integer, `phone` string, `unsubscribed` boolean
+- Output: `contactId` string (required), `createdAt` ["integer","null"] (required), `customAttributes` any (required), `email` ["string","null"] (required), `externalId` ["string","null"] (required), `lastSeenAt` ["integer","null"] (required), `name` ["string","null"] (required), `phone` ["string","null"] (required), `role` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `intercom.write`
+- Connections: `intercom`
+- Add: `blokctl node add intercom/update-contact@1`
+- Version: 0.2.0 (connector intercom)
+
+## intercom/verify-webhook@1
+
+Checks the X-Hub-Signature of a webhook and answers its event, parsed.
+
+- Input: `body` string (required), `signature` string (required)
+- Output: `event` any (required), `topic` string (required)
+- Errors: `invalid_signature`, `invalid_input`
+- Effects: none
+- Connections: `intercom`
+- Add: `blokctl node add intercom/verify-webhook@1`
+- Version: 0.2.0 (connector intercom)
 
 ## servicenow/create-record@1
 

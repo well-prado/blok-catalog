@@ -1,0 +1,22 @@
+{
+  "node": "gitlab/create-release@1",
+  "connections": {
+    "gitlab": {
+      "token": "fake-token",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "project": "acme/app",
+        "tag": "v1",
+        "ref": "main"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}
