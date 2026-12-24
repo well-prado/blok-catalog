@@ -1,0 +1,70 @@
+{
+  "node": "zendesk/verify-webhook@1",
+  "connections": {
+    "zendesk": {
+      "subdomain": "acme",
+      "email": "fake-email",
+      "apiToken": "fake-apitoken",
+      "webhookSecret": "fake-hook-secret",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "a signed body: the event",
+      "now": "2026-02-02T02:40:05.000Z",
+      "input": {
+        "signature": "Ol9LVpwGswESELZti0X492nS5mjkMAR+EPE2uIsNXb4=",
+        "timestamp": "2026-02-02T02:40:00Z",
+        "body": "{\"id\":\"01H\",\"type\":\"zen:event-type:ticket.created\",\"detail\":{\"id\":\"12\"}}"
+      },
+      "expect": {
+        "output": {
+          "type": "zen:event-type:ticket.created",
+          "event": {
+            "id": "01H",
+            "type": "zen:event-type:ticket.created",
+            "detail": {
+              "id": "12"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a changed body: invalid_signature",
+      "input": {
+        "signature": "Ol9LVpwGswESELZti0X492nS5mjkMAR+EPE2uIsNXb4=",
+        "timestamp": "2026-02-02T02:40:00Z",
+        "body": "{\"id\":\"01H\",\"type\":\"zen:event-type:ticket.created\",\"detail\":{\"id\":\"12\"}} "
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "signed long ago: invalid_signature",
+      "now": "2026-06-01T00:00:00Z",
+      "input": {
+        "signature": "Ol9LVpwGswESELZti0X492nS5mjkMAR+EPE2uIsNXb4=",
+        "timestamp": "2026-02-02T02:40:00Z",
+        "body": "{\"id\":\"01H\",\"type\":\"zen:event-type:ticket.created\",\"detail\":{\"id\":\"12\"}}"
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "signed, but not JSON: invalid_input",
+      "now": "2026-02-02T02:40:05.000Z",
+      "input": {
+        "signature": "B/HhK8MqHR1B/IX/gHYcSu3KsPBpVZTPmARNEv+CyiY=",
+        "timestamp": "2026-02-02T02:40:00Z",
+        "body": "x"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

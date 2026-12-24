@@ -1,10 +1,22 @@
 {
   "name": "pipedrive",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "category": "crm",
-  "description": "Upsert people by e-mail and create deals in Pipedrive CRM through the API v2.",
-  "keywords": ["pipedrive", "crm", "sales", "lead", "person", "contact", "deal", "pipeline", "funnel"],
-  "nodes": ["pipedrive/create-deal@1", "pipedrive/upsert-person@1"],
+  "description": "Find, create and update people, organizations, deals, activities and notes in Pipedrive CRM through the API v2.",
+  "keywords": ["pipedrive", "crm", "sales", "lead", "person", "contact", "deal", "pipeline", "funnel", "organization", "activity", "note", "search"],
+  "nodes": [
+    "pipedrive/add-note@1",
+    "pipedrive/complete-activity@1",
+    "pipedrive/create-activity@1",
+    "pipedrive/create-deal@1",
+    "pipedrive/create-organization@1",
+    "pipedrive/get-deal@1",
+    "pipedrive/list-activities@1",
+    "pipedrive/list-deals@1",
+    "pipedrive/search@1",
+    "pipedrive/update-deal@1",
+    "pipedrive/upsert-person@1"
+  ],
   "connections": {
     "pipedrive": {
       "provider": "pipedrive",

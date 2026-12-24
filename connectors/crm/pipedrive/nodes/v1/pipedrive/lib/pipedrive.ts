@@ -27,13 +27,24 @@ export function connection(ctx: Ctx): Conn & { apiToken: string } {
 const said = (a: Answer) =>
   typeof a.body?.error === "string" && a.body.error ? a.body.error : `HTTP ${a.status}`;
 
+type Send = { query?: Record<string, string | number | boolean | undefined>; body?: unknown };
+
 // One call; answers Pipedrive's `data` on success, else throws one of `declared`.
-export async function call(
+export const call = async (ctx: Ctx, method: string, path: string, declared: readonly string[], opts: Send = {}) =>
+  (await answer(ctx, method, path, declared, opts))?.data ?? null;
+
+// A page of a list: its items and the cursor of the next page, null on the last.
+export async function list(ctx: Ctx, path: string, declared: readonly string[], query: Send["query"]) {
+  const body = await answer(ctx, "GET", path, declared, { query });
+  return { data: body?.data, cursor: (body?.additional_data?.next_cursor ?? null) as string | null };
+}
+
+async function answer(
   ctx: Ctx,
   method: string,
   path: string,
   declared: readonly string[],
-  opts: { query?: Record<string, string | number | boolean | undefined>; body?: unknown } = {},
+  opts: Send,
 ): Promise<any> {
   const conn = connection(ctx);
   const url = new URL(base(conn) + path);
@@ -43,7 +54,7 @@ export async function call(
     headers: { "x-api-token": conn.apiToken, accept: "application/json", ...(opts.body === undefined ? {} : { "content-type": "application/json" }) },
     body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
   });
-  if (a.status >= 200 && a.status < 300 && a.body?.success !== false) return a.body?.data ?? null;
+  if (a.status >= 200 && a.status < 300 && a.body?.success !== false) return a.body;
   refuse(a, said(a), declared);
 }
 

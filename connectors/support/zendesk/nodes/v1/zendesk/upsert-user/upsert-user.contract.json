@@ -1,0 +1,86 @@
+{
+  "id": "zendesk/upsert-user@1",
+  "description": "Creates a person, or updates the one with this email or external id.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "email": {
+        "type": "string"
+      },
+      "externalId": {
+        "type": "string",
+        "description": "Your own id for them."
+      },
+      "phone": {
+        "type": "string"
+      },
+      "organizationId": {
+        "type": "integer"
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "fields": {
+        "type": "object",
+        "description": "Custom user fields by key."
+      }
+    },
+    "required": [
+      "name"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "userId": {
+        "type": "integer"
+      },
+      "email": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "userId",
+      "email"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "zendesk.write"
+  ],
+  "connections": {
+    "zendesk": {
+      "provider": "zendesk"
+    }
+  },
+  "uses": {
+    "modules": [
+      "zendesk/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "id": "stripe/create-subscription@1",
+  "description": "Subscribes a customer to one or more prices.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "customer": {
+        "type": "string",
+        "minLength": 1
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "price": {
+              "type": "string",
+              "minLength": 1
+            },
+            "quantity": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Default 1."
+            }
+          },
+          "required": [
+            "price"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1
+      },
+      "trialDays": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "paymentMethod": {
+        "type": "string",
+        "description": "Default: the customer's own."
+      },
+      "paymentBehavior": {
+        "type": "string",
+        "enum": [
+          "allow_incomplete",
+          "default_incomplete",
+          "error_if_incomplete"
+        ],
+        "description": "What to do when the first payment does not go through."
+      },
+      "sendInvoiceDays": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Emails an invoice due in these days instead of charging a card."
+      },
+      "metadata": {
+        "type": "object",
+        "description": "Up to 50 keys, text values."
+      }
+    },
+    "required": [
+      "customer",
+      "items"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "subscriptionId": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "description": "trialing, active, past_due, unpaid, canceled, incomplete, incomplete_expired or paused."
+      },
+      "customer": {
+        "type": "string"
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "price": {
+              "type": "string"
+            },
+            "quantity": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "id",
+            "price",
+            "quantity"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "currentPeriodEnd": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "Unix seconds."
+      },
+      "cancelAtPeriodEnd": {
+        "type": "boolean"
+      },
+      "trialEnd": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "subscriptionId",
+      "status",
+      "customer",
+      "items",
+      "currentPeriodEnd",
+      "cancelAtPeriodEnd",
+      "trialEnd"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "stripe.subscription"
+  ],
+  "connections": {
+    "stripe": {
+      "provider": "stripe"
+    }
+  },
+  "uses": {
+    "modules": [
+      "stripe/lib@1"
+    ]
+  }
+}

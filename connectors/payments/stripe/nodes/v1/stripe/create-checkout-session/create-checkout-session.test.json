@@ -1,0 +1,39 @@
+{
+  "node": "stripe/create-checkout-session@1",
+  "connections": {
+    "stripe": {
+      "secretKey": "fake-secretkey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing to pay for: invalid_input",
+      "input": {
+        "mode": "payment",
+        "successUrl": "https://example.com"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "mode": "payment",
+        "items": [
+          {
+            "name": "Course",
+            "amount": 9900,
+            "currency": "BRL"
+          }
+        ],
+        "successUrl": "https://example.com/ok",
+        "clientReferenceId": "order-42"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "node": "pipedrive/add-note@1",
+  "connections": {
+    "pipedrive": {
+      "apiToken": "fake-apitoken",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "on nothing: invalid_input",
+      "input": {
+        "content": "Hi"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "content": "Wants a demo",
+        "dealId": 7,
+        "pinned": true
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

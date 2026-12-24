@@ -1,0 +1,118 @@
+{
+  "id": "zendesk/get-ticket@1",
+  "description": "Reads a ticket.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "ticketId": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "ticketId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "ticketId": {
+        "type": "integer"
+      },
+      "subject": {
+        "type": "string"
+      },
+      "description": {
+        "type": "string",
+        "description": "The first comment."
+      },
+      "status": {
+        "type": "string",
+        "description": "new, open, pending, hold, solved or closed."
+      },
+      "priority": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "type": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "requesterId": {
+        "type": "integer"
+      },
+      "assigneeId": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "groupId": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "createdAt": {
+        "type": "string"
+      },
+      "updatedAt": {
+        "type": "string"
+      },
+      "url": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "ticketId",
+      "subject",
+      "description",
+      "status",
+      "priority",
+      "type",
+      "requesterId",
+      "assigneeId",
+      "groupId",
+      "tags",
+      "createdAt",
+      "updatedAt",
+      "url"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "zendesk": {
+      "provider": "zendesk"
+    }
+  },
+  "uses": {
+    "modules": [
+      "zendesk/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "node": "linear/get-issue@1",
+  "connections": {
+    "linear": {
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "not an issue id: invalid_input",
+      "input": {
+        "issueId": "the first one"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "issueId": "ENG-12"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

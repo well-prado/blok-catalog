@@ -3146,6 +3146,42 @@ Writes the same values on records by id. Repeating it writes them again.
 - Add: `blokctl node add odoo/update-records@1`
 - Version: 0.1.3 (connector odoo)
 
+## pipedrive/add-note@1
+
+Writes a note on a deal, a person, an organization or a lead. Pipedrive takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `content` string (required), `dealId` integer, `leadId` string, `orgId` integer, `personId` integer, `pinned` boolean
+- Output: `noteId` integer, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `timeout`, `rate_limited`, `upstream_unavailable`
+- Effects: `pipedrive.write`
+- Connections: `pipedrive`
+- Add: `blokctl node add pipedrive/add-note@1`
+- Version: 0.3.0 (connector pipedrive)
+
+## pipedrive/complete-activity@1
+
+Marks an activity done, or not done again.
+
+- Input: `activityId` integer (required), `done` boolean, `note` string
+- Output: `activityId` integer (required), `dealId` ["integer","null"] (required), `done` boolean (required), `dueDate` ["string","null"] (required), `dueTime` ["string","null"] (required), `note` ["string","null"] (required), `orgId` ["integer","null"] (required), `ownerId` integer (required), `personId` ["integer","null"] (required), `subject` string (required), `type` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `timeout`, `rate_limited`, `upstream_unavailable`
+- Effects: `pipedrive.write`
+- Connections: `pipedrive`
+- Add: `blokctl node add pipedrive/complete-activity@1`
+- Version: 0.3.0 (connector pipedrive)
+
+## pipedrive/create-activity@1
+
+Schedules a call, meeting, task or email with a person or about a deal. Pipedrive takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `dealId` integer, `done` boolean, `dueDate` string, `dueTime` string, `duration` string, `note` string, `orgId` integer, `ownerId` integer, `personId` integer, `subject` string (required), `type` string
+- Output: `activityId` integer, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `timeout`, `rate_limited`, `upstream_unavailable`
+- Effects: `pipedrive.write`
+- Connections: `pipedrive`
+- Add: `blokctl node add pipedrive/create-activity@1`
+- Version: 0.3.0 (connector pipedrive)
+
 ## pipedrive/create-deal@1
 
 Creates a Pipedrive deal (POST /api/v2/deals), optionally linked to a person and an organization and placed in a pipeline stage. The API token comes from the pipedrive connection (field apiToken; companyDomain or apiBase optional). Pipedrive takes no idempotency key: a step that has started before (a crash or timeout after it began) creates nothing and answers status maybe_created.
@@ -3156,7 +3192,79 @@ Creates a Pipedrive deal (POST /api/v2/deals), optionally linked to a person and
 - Effects: `pipedrive.write`
 - Connections: `pipedrive`
 - Add: `blokctl node add pipedrive/create-deal@1`
-- Version: 0.2.0 (connector pipedrive)
+- Version: 0.3.0 (connector pipedrive)
+
+## pipedrive/create-organization@1
+
+Adds a company. Pipedrive takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `address` string, `fields` object, `name` string (required), `ownerId` integer, `website` string
+- Output: `orgId` integer, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `timeout`, `rate_limited`, `upstream_unavailable`
+- Effects: `pipedrive.write`
+- Connections: `pipedrive`
+- Add: `blokctl node add pipedrive/create-organization@1`
+- Version: 0.3.0 (connector pipedrive)
+
+## pipedrive/get-deal@1
+
+Reads a deal.
+
+- Input: `dealId` integer (required)
+- Output: `addTime` string (required), `currency` string (required), `customFields` any (required), `dealId` integer (required), `orgId` ["integer","null"] (required), `ownerId` integer (required), `personId` ["integer","null"] (required), `pipelineId` integer (required), `stageId` integer (required), `status` string (required), `title` string (required), `updateTime` ["string","null"] (required), `value` number (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `timeout`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `pipedrive`
+- Add: `blokctl node add pipedrive/get-deal@1`
+- Version: 0.3.0 (connector pipedrive)
+
+## pipedrive/list-activities@1
+
+Lists activities, the first due first.
+
+- Input: `cursor` string, `dealId` integer, `done` boolean, `limit` integer, `orgId` integer, `ownerId` integer, `personId` integer, `updatedSince` string
+- Output: `activities` array (required), `cursor` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `timeout`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `pipedrive`
+- Add: `blokctl node add pipedrive/list-activities@1`
+- Version: 0.3.0 (connector pipedrive)
+
+## pipedrive/list-deals@1
+
+Lists deals by status, stage, person or when they last changed.
+
+- Input: `cursor` string, `limit` integer, `orgId` integer, `ownerId` integer, `personId` integer, `pipelineId` integer, `stageId` integer, `status` array, `updatedSince` string
+- Output: `cursor` ["string","null"] (required), `deals` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `timeout`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `pipedrive`
+- Add: `blokctl node add pipedrive/list-deals@1`
+- Version: 0.3.0 (connector pipedrive)
+
+## pipedrive/search@1
+
+Finds deals, people, organizations, products or leads by any of their text.
+
+- Input: `cursor` string, `exact` boolean, `fields` array, `limit` integer, `term` string (required), `types` array
+- Output: `cursor` ["string","null"] (required), `items` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `timeout`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `pipedrive`
+- Add: `blokctl node add pipedrive/search@1`
+- Version: 0.3.0 (connector pipedrive)
+
+## pipedrive/update-deal@1
+
+Moves a deal to another stage, wins or loses it, or changes its fields. Only what is given changes.
+
+- Input: `currency` string, `dealId` integer (required), `expectedCloseDate` string, `fields` object, `lostReason` string, `orgId` integer, `ownerId` integer, `personId` integer, `stageId` integer, `status` string, `title` string, `value` number
+- Output: `addTime` string (required), `currency` string (required), `customFields` any (required), `dealId` integer (required), `orgId` ["integer","null"] (required), `ownerId` integer (required), `personId` ["integer","null"] (required), `pipelineId` integer (required), `stageId` integer (required), `status` string (required), `title` string (required), `updateTime` ["string","null"] (required), `value` number (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `timeout`, `rate_limited`, `upstream_unavailable`
+- Effects: `pipedrive.write`
+- Connections: `pipedrive`
+- Add: `blokctl node add pipedrive/update-deal@1`
+- Version: 0.3.0 (connector pipedrive)
 
 ## pipedrive/upsert-person@1
 
@@ -3168,7 +3276,7 @@ Finds a Pipedrive person by exact e-mail (GET /api/v2/persons/search) and update
 - Effects: `pipedrive.write`
 - Connections: `pipedrive`
 - Add: `blokctl node add pipedrive/upsert-person@1`
-- Version: 0.2.0 (connector pipedrive)
+- Version: 0.3.0 (connector pipedrive)
 
 ## rdstation/conversion@1
 
@@ -3194,6 +3302,54 @@ Creates or updates an RD Station Marketing contact by e-mail (PATCH /platform/co
 - Add: `blokctl node add rdstation/upsert-contact@1`
 - Version: 0.1.3 (connector rdstation)
 
+## salesforce/create-record@1
+
+Creates a record of any object. With an external id, salesforce/upsert@1 never creates two. Salesforce takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `fields` object (required), `sobject` string (required)
+- Output: `id` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `timeout`, `rate_limited`, `upstream_unavailable`
+- Effects: `salesforce.write`
+- Connections: `salesforce`
+- Add: `blokctl node add salesforce/create-record@1`
+- Version: 0.2.0 (connector salesforce)
+
+## salesforce/delete-record@1
+
+Sends a record to the recycle bin.
+
+- Input: `recordId` string (required), `sobject` string (required)
+- Output: `deleted` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `timeout`, `rate_limited`, `upstream_unavailable`
+- Effects: `salesforce.delete`
+- Connections: `salesforce`
+- Add: `blokctl node add salesforce/delete-record@1`
+- Version: 0.2.0 (connector salesforce)
+
+## salesforce/describe-object@1
+
+Lists an object's fields: their names, types, and which are needed to create one.
+
+- Input: `sobject` string (required)
+- Output: `fields` array (required), `label` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `timeout`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `salesforce`
+- Add: `blokctl node add salesforce/describe-object@1`
+- Version: 0.2.0 (connector salesforce)
+
+## salesforce/get-record@1
+
+Reads a record of any object, all its fields or only some.
+
+- Input: `fields` array, `recordId` string (required), `sobject` string (required)
+- Output: `id` string (required), `record` any (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `timeout`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `salesforce`
+- Add: `blokctl node add salesforce/get-record@1`
+- Version: 0.2.0 (connector salesforce)
+
 ## salesforce/query@1
 
 Runs a SOQL query in Salesforce (GET /services/data/vXX.X/query?q=, or queryAll with all: true) and answers one page of records (up to 2,000); pass the answer's nextRecordsUrl back, without soql, for the next page. The token comes from the salesforce connection (fields instanceUrl and accessToken; apiVersion and apiBase optional). Reads only.
@@ -3204,7 +3360,31 @@ Runs a SOQL query in Salesforce (GET /services/data/vXX.X/query?q=, or queryAll 
 - Effects: `salesforce.read`
 - Connections: `salesforce`
 - Add: `blokctl node add salesforce/query@1`
-- Version: 0.1.2 (connector salesforce)
+- Version: 0.2.0 (connector salesforce)
+
+## salesforce/search@1
+
+Finds words in every searchable field of the objects given.
+
+- Input: `limit` integer, `sobjects` array (required), `text` string (required)
+- Output: `records` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `timeout`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `salesforce`
+- Add: `blokctl node add salesforce/search@1`
+- Version: 0.2.0 (connector salesforce)
+
+## salesforce/update-record@1
+
+Changes fields of a record. Only what is given changes.
+
+- Input: `fields` object (required), `recordId` string (required), `sobject` string (required)
+- Output: `id` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `timeout`, `rate_limited`, `upstream_unavailable`
+- Effects: `salesforce.write`
+- Connections: `salesforce`
+- Add: `blokctl node add salesforce/update-record@1`
+- Version: 0.2.0 (connector salesforce)
 
 ## salesforce/upsert@1
 
@@ -3216,7 +3396,7 @@ Creates or updates one Salesforce record by an external id field (PATCH /service
 - Effects: `salesforce.write`
 - Connections: `salesforce`
 - Add: `blokctl node add salesforce/upsert@1`
-- Version: 0.1.2 (connector salesforce)
+- Version: 0.2.0 (connector salesforce)
 
 ## zoho-crm/query@1
 
@@ -4538,6 +4718,18 @@ Checks the X-Hub-Signature of a webhook Jira sends (HMAC-SHA256 of the raw body 
 - Add: `blokctl node add jira/verify-webhook@1`
 - Version: 0.2.0 (connector jira)
 
+## linear/add-comment@1
+
+Comments on an issue, or answers a comment. Linear takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `body` string (required), `issueId` string (required), `replyTo` string
+- Output: `commentId` string, `status` string (required), `url` string
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `linear.write`
+- Connections: `linear`
+- Add: `blokctl node add linear/add-comment@1`
+- Version: 0.2.0 (connector linear)
+
 ## linear/create-issue@1
 
 Creates an issue in a Linear team through the GraphQL API (mutation issueCreate): title, markdown description, priority, state, assignee, labels, project, parent and due date. The key comes from the linear connection (apiKey, a personal API key, or accessToken from OAuth). GraphQL errors, which Linear answers with HTTP 200 or 400, map to the common codes by extensions.code. The node sends no idempotency key: a step that has started before (a crash or timeout after it began) creates nothing and answers status maybe_created.
@@ -4548,7 +4740,67 @@ Creates an issue in a Linear team through the GraphQL API (mutation issueCreate)
 - Effects: `linear.write`
 - Connections: `linear`
 - Add: `blokctl node add linear/create-issue@1`
-- Version: 0.1.3 (connector linear)
+- Version: 0.2.0 (connector linear)
+
+## linear/get-issue@1
+
+Reads an issue by its id or its key.
+
+- Input: `issueId` string (required)
+- Output: `assignee` ["string","null"] (required), `createdAt` string (required), `description` string (required), `dueDate` ["string","null"] (required), `id` string (required), `identifier` string (required), `labels` array (required), `priority` integer (required), `project` ["string","null"] (required), `state` string (required), `stateType` string (required), `team` string (required), `title` string (required), `updatedAt` string (required), `url` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `linear`
+- Add: `blokctl node add linear/get-issue@1`
+- Version: 0.2.0 (connector linear)
+
+## linear/list-issues@1
+
+Lists issues by team, state, assignee, label, words or when they changed, the last changed first.
+
+- Input: `assigneeEmail` string, `cursor` string, `label` string, `limit` integer, `stateTypes` array, `team` string, `text` string, `updatedAfter` string
+- Output: `cursor` ["string","null"] (required), `issues` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `linear`
+- Add: `blokctl node add linear/list-issues@1`
+- Version: 0.2.0 (connector linear)
+
+## linear/list-teams@1
+
+Lists the teams with their states: the ids other nodes take.
+
+- Input: none
+- Output: `teams` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `linear`
+- Add: `blokctl node add linear/list-teams@1`
+- Version: 0.2.0 (connector linear)
+
+## linear/update-issue@1
+
+Moves an issue to another state, gives it to someone, or changes its text. Only what is given changes.
+
+- Input: `addLabelIds` array, `assigneeId` string, `description` string, `dueDate` string, `issueId` string (required), `priority` integer, `projectId` string, `removeLabelIds` array, `stateId` string, `title` string
+- Output: `assignee` ["string","null"] (required), `createdAt` string (required), `description` string (required), `dueDate` ["string","null"] (required), `id` string (required), `identifier` string (required), `labels` array (required), `priority` integer (required), `project` ["string","null"] (required), `state` string (required), `stateType` string (required), `team` string (required), `title` string (required), `updatedAt` string (required), `url` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `linear.write`
+- Connections: `linear`
+- Add: `blokctl node add linear/update-issue@1`
+- Version: 0.2.0 (connector linear)
+
+## linear/verify-webhook@1
+
+Checks the Linear-Signature of a webhook (5 minutes at most) and answers its event, parsed.
+
+- Input: `body` string (required), `signature` string (required)
+- Output: `action` string (required), `event` any (required), `type` string (required)
+- Errors: `invalid_signature`, `invalid_input`
+- Effects: none
+- Connections: `linear`
+- Add: `blokctl node add linear/verify-webhook@1`
+- Version: 0.2.0 (connector linear)
 
 ## netlify/list-deploys@1
 
@@ -7166,6 +7418,30 @@ Checks that a webhook came from PayPal: asks PayPal (POST /v1/notifications/veri
 - Add: `blokctl node add paypal/verify-webhook@1`
 - Version: 0.1.1 (connector paypal)
 
+## stripe/cancel-subscription@1
+
+Ends a subscription, now or when the paid period does, or takes back an end that has not come.
+
+- Input: `invoiceNow` boolean, `refundUnused` boolean, `subscriptionId` string (required), `when` string (required)
+- Output: `cancelAtPeriodEnd` boolean (required), `currentPeriodEnd` ["integer","null"] (required), `customer` string (required), `items` array (required), `status` string (required), `subscriptionId` string (required), `trialEnd` ["integer","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `stripe.subscription`
+- Connections: `stripe`
+- Add: `blokctl node add stripe/cancel-subscription@1`
+- Version: 0.3.0 (connector stripe)
+
+## stripe/create-checkout-session@1
+
+Makes a page hosted by Stripe where a customer pays once, subscribes, or saves a card.
+
+- Input: `allowPromotionCodes` boolean, `cancelUrl` string, `clientReferenceId` string, `currency` string, `customer` string, `customerEmail` string, `expiresAt` integer, `items` array, `metadata` object, `mode` string (required), `successUrl` string (required), `trialDays` integer
+- Output: `expiresAt` integer (required), `sessionId` string (required), `url` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `stripe.checkout`
+- Connections: `stripe`
+- Add: `blokctl node add stripe/create-checkout-session@1`
+- Version: 0.3.0 (connector stripe)
+
 ## stripe/create-customer@1
 
 Creates a Stripe customer (POST /v1/customers). The secret key comes from the stripe connection (field secretKey; optional apiBase). ctx.stepKey goes as the Idempotency-Key header, so a retried or replayed step answers the customer the first start created and Stripe keeps one. Errors are the common codes; rate_limited, upstream_unavailable and timeout (Stripe may have acted) are retryable, since the same key replays the first answer.
@@ -7176,7 +7452,19 @@ Creates a Stripe customer (POST /v1/customers). The secret key comes from the st
 - Effects: `stripe.customer`
 - Connections: `stripe`
 - Add: `blokctl node add stripe/create-customer@1`
-- Version: 0.2.0 (connector stripe)
+- Version: 0.3.0 (connector stripe)
+
+## stripe/create-invoice@1
+
+Bills a customer: makes an invoice with its lines and makes it final. Stripe charges the customer's card, or emails the invoice when daysUntilDue is given.
+
+- Input: `customer` string (required), `daysUntilDue` integer, `description` string, `items` array (required), `metadata` object
+- Output: `amountDue` integer (required), `currency` string (required), `invoiceId` string (required), `number` ["string","null"] (required), `pdf` ["string","null"] (required), `status` string (required), `url` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `stripe.invoice`
+- Connections: `stripe`
+- Add: `blokctl node add stripe/create-invoice@1`
+- Version: 0.3.0 (connector stripe)
 
 ## stripe/create-payment-intent@1
 
@@ -7188,7 +7476,91 @@ Creates a Stripe PaymentIntent (POST /v1/payment_intents): amount in the currenc
 - Effects: `stripe.payment_intent`
 - Connections: `stripe`
 - Add: `blokctl node add stripe/create-payment-intent@1`
-- Version: 0.2.0 (connector stripe)
+- Version: 0.3.0 (connector stripe)
+
+## stripe/create-portal-session@1
+
+Makes a link where a customer sees their invoices, changes card or cancels, hosted by Stripe.
+
+- Input: `customer` string (required), `returnUrl` string (required)
+- Output: `url` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `stripe.portal`
+- Connections: `stripe`
+- Add: `blokctl node add stripe/create-portal-session@1`
+- Version: 0.3.0 (connector stripe)
+
+## stripe/create-subscription@1
+
+Subscribes a customer to one or more prices.
+
+- Input: `customer` string (required), `items` array (required), `metadata` object, `paymentBehavior` string, `paymentMethod` string, `sendInvoiceDays` integer, `trialDays` integer
+- Output: `cancelAtPeriodEnd` boolean (required), `currentPeriodEnd` ["integer","null"] (required), `customer` string (required), `items` array (required), `status` string (required), `subscriptionId` string (required), `trialEnd` ["integer","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `stripe.subscription`
+- Connections: `stripe`
+- Add: `blokctl node add stripe/create-subscription@1`
+- Version: 0.3.0 (connector stripe)
+
+## stripe/find-customers@1
+
+Lists customers, the newest first, or the ones with an email.
+
+- Input: `cursor` string, `email` string, `limit` integer
+- Output: `customers` array (required), `nextCursor` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `stripe`
+- Add: `blokctl node add stripe/find-customers@1`
+- Version: 0.3.0 (connector stripe)
+
+## stripe/get-payment@1
+
+Reads a payment (a PaymentIntent) and where it stands.
+
+- Input: `paymentIntentId` string (required)
+- Output: `amount` integer (required), `amountReceived` integer (required), `created` integer (required), `currency` string (required), `customer` ["string","null"] (required), `description` ["string","null"] (required), `metadata` any (required), `paymentIntentId` string (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `stripe`
+- Add: `blokctl node add stripe/get-payment@1`
+- Version: 0.3.0 (connector stripe)
+
+## stripe/get-subscription@1
+
+Reads a subscription: its status, what it is for, and when the paid period ends.
+
+- Input: `subscriptionId` string (required)
+- Output: `cancelAtPeriodEnd` boolean (required), `currentPeriodEnd` ["integer","null"] (required), `customer` string (required), `items` array (required), `status` string (required), `subscriptionId` string (required), `trialEnd` ["integer","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `stripe`
+- Add: `blokctl node add stripe/get-subscription@1`
+- Version: 0.3.0 (connector stripe)
+
+## stripe/list-invoices@1
+
+Lists invoices, the newest first, of a customer or with a status.
+
+- Input: `cursor` string, `customer` string, `limit` integer, `status` string, `subscription` string
+- Output: `invoices` array (required), `nextCursor` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `stripe`
+- Add: `blokctl node add stripe/list-invoices@1`
+- Version: 0.3.0 (connector stripe)
+
+## stripe/list-payments@1
+
+Lists payments, the newest first, of a customer or in a stretch of time.
+
+- Input: `createdFrom` integer, `createdUntil` integer, `cursor` string, `customer` string, `limit` integer
+- Output: `nextCursor` ["string","null"] (required), `payments` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: none
+- Connections: `stripe`
+- Add: `blokctl node add stripe/list-payments@1`
+- Version: 0.3.0 (connector stripe)
 
 ## stripe/refund@1
 
@@ -7200,7 +7572,7 @@ Refunds a Stripe payment (POST /v1/refunds) by PaymentIntent or charge (or id, a
 - Effects: `stripe.refund`
 - Connections: `stripe`
 - Add: `blokctl node add stripe/refund@1`
-- Version: 0.2.0 (connector stripe)
+- Version: 0.3.0 (connector stripe)
 
 ## stripe/verify-webhook@1
 
@@ -7212,7 +7584,7 @@ Checks a Stripe webhook's Stripe-Signature header against the stripe connection'
 - Effects: none
 - Connections: `stripe`
 - Add: `blokctl node add stripe/verify-webhook@1`
-- Version: 0.2.0 (connector stripe)
+- Version: 0.3.0 (connector stripe)
 
 ## airtable/create-records@1
 
@@ -10572,4 +10944,76 @@ Opens a Zendesk Support ticket (POST /api/v2/tickets.json) with its first commen
 - Effects: `zendesk.write`
 - Connections: `zendesk`
 - Add: `blokctl node add zendesk/create-ticket@1`
-- Version: 0.1.2 (connector zendesk)
+- Version: 0.2.0 (connector zendesk)
+
+## zendesk/get-ticket@1
+
+Reads a ticket.
+
+- Input: `ticketId` integer (required)
+- Output: `assigneeId` ["integer","null"] (required), `createdAt` string (required), `description` string (required), `groupId` ["integer","null"] (required), `priority` ["string","null"] (required), `requesterId` integer (required), `status` string (required), `subject` string (required), `tags` array (required), `ticketId` integer (required), `type` ["string","null"] (required), `updatedAt` string (required), `url` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `zendesk`
+- Add: `blokctl node add zendesk/get-ticket@1`
+- Version: 0.2.0 (connector zendesk)
+
+## zendesk/list-comments@1
+
+Reads a ticket's conversation, the oldest first.
+
+- Input: `cursor` string, `limit` integer, `ticketId` integer (required)
+- Output: `comments` array (required), `cursor` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `zendesk`
+- Add: `blokctl node add zendesk/list-comments@1`
+- Version: 0.2.0 (connector zendesk)
+
+## zendesk/search-tickets@1
+
+Finds tickets by words, status, tag, who asked or dates, the last changed first.
+
+- Input: `limit` integer, `page` integer, `query` string (required)
+- Output: `nextPage` ["integer","null"] (required), `tickets` array (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `zendesk`
+- Add: `blokctl node add zendesk/search-tickets@1`
+- Version: 0.2.0 (connector zendesk)
+
+## zendesk/update-ticket@1
+
+Answers a ticket, notes something only agents see, or changes its status, owner, priority or tags. Zendesk takes no idempotency key here: a step with a comment that has started before writes nothing and answers status maybe_updated.
+
+- Input: `addTags` array, `assigneeId` integer, `authorId` integer, `comment` string, `commentHtml` string, `customFields` array, `groupId` integer, `internal` boolean, `priority` string, `status` string, `ticketId` integer (required)
+- Output: `status` string (required), `ticket` ["object","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `zendesk.write`
+- Connections: `zendesk`
+- Add: `blokctl node add zendesk/update-ticket@1`
+- Version: 0.2.0 (connector zendesk)
+
+## zendesk/upsert-user@1
+
+Creates a person, or updates the one with this email or external id.
+
+- Input: `email` string, `externalId` string, `fields` object, `name` string (required), `organizationId` integer, `phone` string, `tags` array
+- Output: `email` ["string","null"] (required), `userId` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `zendesk.write`
+- Connections: `zendesk`
+- Add: `blokctl node add zendesk/upsert-user@1`
+- Version: 0.2.0 (connector zendesk)
+
+## zendesk/verify-webhook@1
+
+Checks the X-Zendesk-Webhook-Signature of a webhook (5 minutes at most) and answers its event, parsed.
+
+- Input: `body` string (required), `signature` string (required), `timestamp` string (required)
+- Output: `event` any (required), `type` string (required)
+- Errors: `invalid_signature`, `invalid_input`
+- Effects: none
+- Connections: `zendesk`
+- Add: `blokctl node add zendesk/verify-webhook@1`
+- Version: 0.2.0 (connector zendesk)

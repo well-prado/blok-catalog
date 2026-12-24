@@ -1,0 +1,157 @@
+{
+  "id": "pipedrive/list-activities@1",
+  "description": "Lists activities, the first due first.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "done": {
+        "type": "boolean"
+      },
+      "dealId": {
+        "type": "integer"
+      },
+      "personId": {
+        "type": "integer"
+      },
+      "orgId": {
+        "type": "integer"
+      },
+      "ownerId": {
+        "type": "integer"
+      },
+      "updatedSince": {
+        "type": "string",
+        "description": "ISO 8601."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 500,
+        "description": "How many to return."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "cursor of the page before."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "activities": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "activityId": {
+              "type": "integer"
+            },
+            "subject": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string"
+            },
+            "done": {
+              "type": "boolean"
+            },
+            "dueDate": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "dueTime": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "dealId": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "personId": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "orgId": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "ownerId": {
+              "type": "integer"
+            },
+            "note": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "HTML."
+            }
+          },
+          "required": [
+            "activityId",
+            "subject",
+            "type",
+            "done",
+            "dueDate",
+            "dueTime",
+            "dealId",
+            "personId",
+            "orgId",
+            "ownerId",
+            "note"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "cursor": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Null on the last page."
+      }
+    },
+    "required": [
+      "activities",
+      "cursor"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "pipedrive": {
+      "provider": "pipedrive"
+    }
+  },
+  "uses": {
+    "modules": [
+      "pipedrive/lib@1"
+    ]
+  }
+}

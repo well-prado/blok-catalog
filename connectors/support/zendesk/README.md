@@ -5,6 +5,12 @@ Opens Zendesk Support tickets through the Support API.
 | Node | What it does | Errors | Effects |
 |---|---|---|---|
 | `zendesk/create-ticket@1` | `POST /api/v2/tickets.json`: `{subject, body \| htmlBody, requester?: {email, name?}, priority?, type?, tags?, externalId?}` → `{status: "created", ticketId, ticketStatus, url, replayed}` | `invalid_input` (no comment, a bad requester, 422 RecordInvalid), `unauthorized` (401), `forbidden` (403), `not_found` (404: no such account), `conflict` (the step key reused with another ticket), `rate_limited` (429, with Retry-After), `upstream_unavailable` (5xx, no answer, a dropped connection), `timeout` | `zendesk.write` |
+| `zendesk/get-ticket@1` | Reads a ticket. `{ticketId}` → `{ticketId, subject, description, status, priority, type, requesterId, assigneeId, groupId, tags, createdAt, updatedAt, url}` | the common codes | none |
+| `zendesk/search-tickets@1` | Finds tickets by words, status, tag, who asked or dates, the last changed first. `{query, page?, limit?}` → `{tickets, total, nextPage}` | the common codes | none |
+| `zendesk/update-ticket@1` | Answers a ticket, notes something only agents see, or changes its status, owner, priority or tags. `{ticketId, comment?, commentHtml?, internal?, authorId?, status?, priority?, assigneeId?, groupId?, addTags?, customFields?}` → `{status, ticket}` | the common codes | `zendesk.write` |
+| `zendesk/list-comments@1` | Reads a ticket's conversation, the oldest first. `{ticketId, limit?, cursor?}` → `{comments, cursor}` | the common codes | none |
+| `zendesk/upsert-user@1` | Creates a person, or updates the one with this email or external id. `{name, email?, externalId?, phone?, organizationId?, tags?, fields?}` → `{userId, email}` | the common codes | `zendesk.write` |
+| `zendesk/verify-webhook@1` | Checks the X-Zendesk-Webhook-Signature of a webhook (5 minutes at most) and answers its event, parsed. `{signature, timestamp, body}` → `{type, event}` | the common codes | none |
 
 ## Connection
 
@@ -71,7 +77,39 @@ One step per node, as the `examples/` workflows use them:
 ]
 ```
 
+## More steps
+
+`webhookSecret` (optional) is the connection field with the webhook's signing secret, needed by `verify-webhook`.
+
+```json
+{ "name": "getTicket", "node": "zendesk/get-ticket@1", "inputs": { "ticketId": 12 }, "connect": { "zendesk": "zendesk" } }
+```
+
+```json
+{ "name": "searchTickets", "node": "zendesk/search-tickets@1", "inputs": { "query": "status<solved tags:vip" }, "connect": { "zendesk": "zendesk" } }
+```
+
+```json
+{ "name": "updateTicket", "node": "zendesk/update-ticket@1", "inputs": { "ticketId": 12, "comment": "Fixed", "status": "solved" }, "connect": { "zendesk": "zendesk" } }
+```
+
+```json
+{ "name": "listComments", "node": "zendesk/list-comments@1", "inputs": { "ticketId": 12 }, "connect": { "zendesk": "zendesk" } }
+```
+
+```json
+{ "name": "upsertUser", "node": "zendesk/upsert-user@1", "inputs": { "name": "Ana", "email": "ana@example.com" }, "connect": { "zendesk": "zendesk" } }
+```
+
+```json
+{ "name": "verifyWebhook", "node": "zendesk/verify-webhook@1", "inputs": { "signature": "${request.headers.x-zendesk-webhook-signature}", "timestamp": "${request.headers.x-zendesk-webhook-signature-timestamp}", "body": "${request.rawBody}" }, "connect": { "zendesk": "zendesk" } }
+```
+
 ## Changelog
+
+### 0.2.0 - 2026-12-24
+
+- `zendesk/get-ticket@1`, `zendesk/search-tickets@1`, `zendesk/update-ticket@1`, `zendesk/list-comments@1`, `zendesk/upsert-user@1` and `zendesk/verify-webhook@1` (new connection field `webhookSecret`).
 
 ### 0.1.0 - 2026-12-20
 
