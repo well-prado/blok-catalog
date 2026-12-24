@@ -1,0 +1,74 @@
+{
+  "id": "airtable/get-record@1",
+  "description": "Reads one record.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "baseId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "appXXXXXXXXXXXXXX."
+      },
+      "table": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The table's name or id."
+      },
+      "recordId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "baseId",
+      "table",
+      "recordId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "createdTime": {
+        "type": "string"
+      },
+      "fields": {
+        "description": "Name to value; empty fields are left out."
+      }
+    },
+    "required": [
+      "id",
+      "createdTime",
+      "fields"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "airtable": {
+      "provider": "airtable"
+    }
+  },
+  "uses": {
+    "modules": [
+      "airtable/lib@1"
+    ]
+  }
+}

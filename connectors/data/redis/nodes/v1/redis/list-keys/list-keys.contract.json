@@ -1,0 +1,65 @@
+{
+  "id": "redis/list-keys@1",
+  "description": "Lists the keys that match a pattern (SCAN, which does not stop the server as KEYS would), at most limit of them, in no order.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "pattern": {
+        "type": "string",
+        "minLength": 1,
+        "description": "profile:*, or * for all."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10000,
+        "description": "Default 100."
+      }
+    },
+    "required": [
+      "pattern"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "keys": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "truncated": {
+        "type": "boolean",
+        "description": "True: there are more."
+      }
+    },
+    "required": [
+      "keys",
+      "truncated"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "conflict",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "redis": {
+      "provider": "redis"
+    }
+  },
+  "uses": {
+    "modules": [
+      "redis/lib@1"
+    ]
+  }
+}

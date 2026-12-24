@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "FreshworksCrmUpsertContact",
+  "description": "Creates a contact, or changes the one that has the same e-mail, for a signed-in caller. Ejected as workflows/v1/freshworks-crm-upsert-contact/freshworks-crm-upsert-contact.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/freshworks-crm/upsert-contact",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "freshworks-crm/upsert-contact@1",
+      "inputs": {
+        "email": "jane@example.com",
+        "firstName": "Jane",
+        "accountId": "3",
+        "customFields": {
+          "cf_plan": "pro"
+        }
+      },
+      "connect": {
+        "freshworks-crm": "freshworks-crm"
+      }
+    }
+  ]
+}

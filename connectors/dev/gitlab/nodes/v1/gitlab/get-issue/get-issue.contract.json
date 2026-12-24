@@ -1,0 +1,110 @@
+{
+  "id": "gitlab/get-issue@1",
+  "description": "Reads an issue.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "project": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Its id, or group/name."
+      },
+      "iid": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "project",
+      "iid"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "iid": {
+        "type": "integer",
+        "description": "Its number in the project."
+      },
+      "title": {
+        "type": "string"
+      },
+      "description": {
+        "type": "string"
+      },
+      "state": {
+        "type": "string",
+        "description": "opened or closed."
+      },
+      "labels": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "assignees": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "author": {
+        "type": "string"
+      },
+      "dueDate": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "url": {
+        "type": "string"
+      },
+      "createdAt": {
+        "type": "string"
+      },
+      "updatedAt": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "iid",
+      "title",
+      "description",
+      "state",
+      "labels",
+      "assignees",
+      "author",
+      "dueDate",
+      "url",
+      "createdAt",
+      "updatedAt"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "gitlab": {
+      "provider": "gitlab"
+    }
+  },
+  "uses": {
+    "modules": [
+      "gitlab/lib@1"
+    ]
+  }
+}

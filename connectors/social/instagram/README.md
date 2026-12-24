@@ -8,6 +8,11 @@ Publish images, reels, stories and carousels on an Instagram professional accoun
 | `instagram/get-media-status@1` | Says whether a container is ready to publish. `{containerId}` → `{mediaStatus, ready}` | none |
 | `instagram/publish-media@1` | Publishes a ready container. `{accountId, containerId}` → `{status, id?}` | `instagram.post` |
 | `instagram/list-media@1` | Lists the account's published media, newest first, a page at a time. `{accountId, limit?, cursor?}` → `{media, cursor}` | none |
+| `instagram/list-comments@1` | Lists the comments of a post or reel. `{mediaId, limit?, cursor?}` → `{comments, cursor}` | none |
+| `instagram/reply-comment@1` | Answers a comment, under it. `{commentId, text}` → `{status, commentId?}` | `instagram.write` |
+| `instagram/send-message@1` | Answers a direct message within 24 hours of it, or writes once to who left a comment. `{recipientId?, commentId?, text}` → `{status, messageId?}` | `instagram.send` |
+| `instagram/confirm-webhook@1` | Answers the request Meta makes to a webhook's address before it uses it: checks its verify token and gives the challenge back. `{query}` → `{$http}` | none |
+| `instagram/verify-webhook@1` | Checks the X-Hub-Signature-256 of a webhook and answers its events, one by one: messages and changes. `{signature, body}` → `{object, events}` | none |
 
 Errors are the catalog's common codes (STANDARD.md), the message in the Instagram API's words: `invalid_input` (400, 422),
 `unauthorized` (401), `forbidden` (403), `not_found` (404), `conflict` (409), `provider_rejected` (any other 4xx),
@@ -70,6 +75,40 @@ bun test             # from this folder, against the fake
 bun run fake         # the fake alone
 ```
 
+## More steps
+
+A webhook needs two routes at one address: `GET` runs `confirm-webhook` with `{"query": "${request.query}"}` and answers its output, and
+`POST` runs `verify-webhook`.
+
+`list-comments` and `reply-comment` need `instagram_manage_comments`, `send-message` needs `instagram_manage_messages` (with Instagram
+Login, the same names with `instagram_business_`).
+
+Connection fields added in this version:
+
+- `appSecret`: Optional. The Meta app's secret (secret), for verify-webhook.
+- `verifyToken`: Optional. The words you typed as the webhook's verify token (secret), for confirm-webhook.
+
+```json
+{ "name": "listComments", "node": "instagram/list-comments@1", "inputs": { "mediaId": "m1" }, "connect": { "instagram": "instagram" } }
+```
+
+```json
+{ "name": "replyComment", "node": "instagram/reply-comment@1", "inputs": { "commentId": "c1", "text": "Thanks!" }, "connect": { "instagram": "instagram" } }
+```
+
+```json
+{ "name": "sendMessage", "node": "instagram/send-message@1", "inputs": { "commentId": "c1", "text": "Hi" }, "connect": { "instagram": "instagram" } }
+```
+
+```json
+{ "name": "confirmWebhook", "node": "instagram/confirm-webhook@1", "inputs": { "query": "${request.query}" }, "connect": { "instagram": "instagram" } }
+```
+
+```json
+{ "name": "verifyWebhook", "node": "instagram/verify-webhook@1", "inputs": { "signature": "${request.headers.x-hub-signature-256}", "body": "${request.rawBody}" }, "connect": { "instagram": "instagram" } }
+```
+
 ## Changelog
 
+- 0.2.0: `instagram/list-comments@1`, `instagram/reply-comment@1`, `instagram/send-message@1`, `instagram/confirm-webhook@1` and `instagram/verify-webhook@1`.
 - 0.1.0: first release.

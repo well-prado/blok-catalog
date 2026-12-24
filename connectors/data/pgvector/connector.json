@@ -1,0 +1,32 @@
+{
+  "name": "pgvector",
+  "version": "0.1.0",
+  "category": "data",
+  "description": "Vector search in any Postgres with the pgvector extension (Supabase, Neon, RDS, your own): write, find the nearest and delete.",
+  "keywords": [
+    "pgvector",
+    "postgres",
+    "postgresql",
+    "vector",
+    "embeddings",
+    "semantic-search",
+    "rag",
+    "supabase",
+    "neon",
+    "similarity"
+  ],
+  "nodes": [
+    "pgvector/delete@1",
+    "pgvector/query@1",
+    "pgvector/upsert@1"
+  ],
+  "connections": {
+    "pgvector": {
+      "provider": "pgvector",
+      "fields": {
+        "url": "The database's URL, with its password (secret): postgres://user:password@host:5432/name?sslmode=require."
+      }
+    }
+  },
+  "dependencies": {}
+}

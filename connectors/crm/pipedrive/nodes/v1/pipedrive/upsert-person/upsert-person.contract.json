@@ -1,6 +1,6 @@
 {
   "id": "pipedrive/upsert-person@1",
-  "description": "Finds a Pipedrive person by exact e-mail (GET /api/v1/persons/search) and updates them, or creates one (POST /api/v1/persons). The API token comes from the pipedrive connection (field apiToken; companyDomain or apiBase optional). Searching first makes a retried step find the person its first start created instead of creating another (Pipedrive's search index can lag a few seconds behind a create).",
+  "description": "Finds a Pipedrive person by exact e-mail (GET /api/v2/persons/search) and updates them, or creates one (POST /api/v2/persons). The API token comes from the pipedrive connection (field apiToken; companyDomain or apiBase optional). Searching first makes a retried step find the person its first start created instead of creating another (Pipedrive's search index can lag a few seconds behind a create).",
   "input": {
     "type": "object",
     "properties": {
@@ -9,7 +9,7 @@
       "phone": { "type": "string", "minLength": 1, "description": "Set as the primary phone." },
       "orgId": { "type": "integer", "minimum": 1, "description": "The organization the person belongs to." },
       "ownerId": { "type": "integer", "minimum": 1, "description": "The Pipedrive user who owns the person." },
-      "fields": { "type": "object", "description": "Custom fields by their API key (the 40-character hash), sent as they are." }
+      "fields": { "type": "object", "description": "Custom fields by their API key (the 40-character hash), sent as custom_fields. A key of another shape goes as one of the person's own fields." }
     },
     "required": ["email"],
     "additionalProperties": false

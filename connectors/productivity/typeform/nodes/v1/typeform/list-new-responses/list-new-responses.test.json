@@ -1,0 +1,31 @@
+{
+  "node": "typeform/list-new-responses@1",
+  "connections": {
+    "typeform": {
+      "token": "fake-token",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "not a cursor: invalid_input",
+      "input": {
+        "formId": "F1",
+        "cursor": "yesterday"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "formId": "F1",
+        "cursor": "2026-12-01T09:00:00Z|r0"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "id": "mocean/check-code@1",
+  "description": "Checks the code a person typed. A wrong one is an answer, not an error; after three wrong ones, or once the code was used, it is a conflict or not_found.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "requestId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "code": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "requestId",
+      "code"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "valid": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "valid"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "mocean.verify"
+  ],
+  "connections": {
+    "mocean": {
+      "provider": "mocean"
+    }
+  },
+  "uses": {
+    "modules": [
+      "mocean/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "id": "stripe/list-payments@1",
+  "description": "Lists payments, the newest first, of a customer or in a stretch of time.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "customer": {
+        "type": "string"
+      },
+      "createdFrom": {
+        "type": "integer",
+        "description": "Unix seconds, that one included."
+      },
+      "createdUntil": {
+        "type": "integer",
+        "description": "Unix seconds, that one not included."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "How many to return."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "nextCursor of the page before."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "payments": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "paymentIntentId": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            },
+            "amount": {
+              "type": "integer"
+            },
+            "amountReceived": {
+              "type": "integer"
+            },
+            "currency": {
+              "type": "string"
+            },
+            "customer": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "description": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "metadata": {},
+            "created": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "paymentIntentId",
+            "status",
+            "amount",
+            "amountReceived",
+            "currency",
+            "customer",
+            "description",
+            "metadata",
+            "created"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "nextCursor": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "payments",
+      "nextCursor"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "stripe": {
+      "provider": "stripe"
+    }
+  },
+  "uses": {
+    "modules": [
+      "stripe/lib@1"
+    ]
+  }
+}

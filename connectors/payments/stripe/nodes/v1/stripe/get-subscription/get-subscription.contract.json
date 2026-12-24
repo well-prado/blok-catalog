@@ -1,0 +1,107 @@
+{
+  "id": "stripe/get-subscription@1",
+  "description": "Reads a subscription: its status, what it is for, and when the paid period ends.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "subscriptionId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "subscriptionId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "subscriptionId": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "description": "trialing, active, past_due, unpaid, canceled, incomplete, incomplete_expired or paused."
+      },
+      "customer": {
+        "type": "string"
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "price": {
+              "type": "string"
+            },
+            "quantity": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "id",
+            "price",
+            "quantity"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "currentPeriodEnd": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "Unix seconds."
+      },
+      "cancelAtPeriodEnd": {
+        "type": "boolean"
+      },
+      "trialEnd": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "subscriptionId",
+      "status",
+      "customer",
+      "items",
+      "currentPeriodEnd",
+      "cancelAtPeriodEnd",
+      "trialEnd"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "stripe": {
+      "provider": "stripe"
+    }
+  },
+  "uses": {
+    "modules": [
+      "stripe/lib@1"
+    ]
+  }
+}

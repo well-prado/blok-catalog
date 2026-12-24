@@ -1,0 +1,107 @@
+{
+  "id": "todoist/get-task@1",
+  "description": "Reads a task.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "taskId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "taskId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "content": {
+        "type": "string"
+      },
+      "description": {
+        "type": "string"
+      },
+      "projectId": {
+        "type": "string"
+      },
+      "sectionId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "labels": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "priority": {
+        "type": "integer",
+        "description": "1 normal to 4 urgent."
+      },
+      "dueDate": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "assigneeId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "done": {
+        "type": "boolean"
+      },
+      "url": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "content",
+      "description",
+      "projectId",
+      "sectionId",
+      "labels",
+      "priority",
+      "dueDate",
+      "assigneeId",
+      "done",
+      "url"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "todoist": {
+      "provider": "todoist"
+    }
+  },
+  "uses": {
+    "modules": [
+      "todoist/lib@1"
+    ]
+  }
+}

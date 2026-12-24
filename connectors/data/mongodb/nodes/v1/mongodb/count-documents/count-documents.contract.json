@@ -1,0 +1,53 @@
+{
+  "id": "mongodb/count-documents@1",
+  "description": "Counts the documents a filter matches in a MongoDB collection. The filter is MongoDB Extended JSON; without one, all of them.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "collection": {
+        "type": "string",
+        "minLength": 1
+      },
+      "filter": {
+        "type": "object",
+        "description": "A query filter in Extended JSON."
+      }
+    },
+    "required": [
+      "collection"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "count": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "count"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "mongodb": {
+      "provider": "mongodb"
+    }
+  },
+  "uses": {
+    "modules": [
+      "mongodb/lib@1"
+    ]
+  }
+}

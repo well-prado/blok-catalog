@@ -1,0 +1,68 @@
+{
+  "id": "resend/verify-webhook@1",
+  "description": "Checks the svix-signature of a webhook and answers its event: delivered, bounced, complained, opened, received.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "signature": {
+        "type": "string",
+        "description": "The svix-signature header."
+      },
+      "timestamp": {
+        "type": "string",
+        "description": "The svix-timestamp header."
+      },
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The svix-id header: the same when Resend sends an event again."
+      },
+      "body": {
+        "type": "string",
+        "description": "The request's raw body, byte for byte: ${request.rawBody}."
+      }
+    },
+    "required": [
+      "signature",
+      "timestamp",
+      "id",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "eventId": {
+        "type": "string",
+        "description": "Keep it to skip an event that comes twice."
+      },
+      "type": {
+        "type": "string",
+        "description": "email.delivered, email.bounced, email.complained, email.received, ..."
+      },
+      "data": {}
+    },
+    "required": [
+      "eventId",
+      "type",
+      "data"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_signature",
+    "invalid_input"
+  ],
+  "effects": [],
+  "connections": {
+    "resend": {
+      "provider": "resend"
+    }
+  },
+  "uses": {
+    "modules": [
+      "resend/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "id": "stripe/get-payment@1",
+  "description": "Reads a payment (a PaymentIntent) and where it stands.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "paymentIntentId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "paymentIntentId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "paymentIntentId": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string"
+      },
+      "amount": {
+        "type": "integer"
+      },
+      "amountReceived": {
+        "type": "integer"
+      },
+      "currency": {
+        "type": "string"
+      },
+      "customer": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "description": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "metadata": {},
+      "created": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "paymentIntentId",
+      "status",
+      "amount",
+      "amountReceived",
+      "currency",
+      "customer",
+      "description",
+      "metadata",
+      "created"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "stripe": {
+      "provider": "stripe"
+    }
+  },
+  "uses": {
+    "modules": [
+      "stripe/lib@1"
+    ]
+  }
+}

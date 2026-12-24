@@ -1,0 +1,54 @@
+{
+  "node": "linear/verify-webhook@1",
+  "connections": {
+    "linear": {
+      "apiKey": "fake-apikey",
+      "webhookSecret": "fake-hook-secret",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "a signed body: the event",
+      "now": "2026-02-02T02:40:05.000Z",
+      "input": {
+        "signature": "e340b15fd6789b952ff8ad3d50e03a987d546280b0f6afd5165b18e044c2b420",
+        "body": "{\"action\":\"create\",\"type\":\"Issue\",\"data\":{\"id\":\"u1\"},\"webhookTimestamp\":1770000000000}"
+      },
+      "expect": {
+        "output": {
+          "type": "Issue",
+          "action": "create",
+          "event": {
+            "action": "create",
+            "type": "Issue",
+            "data": {
+              "id": "u1"
+            },
+            "webhookTimestamp": 1770000000000
+          }
+        }
+      }
+    },
+    {
+      "name": "a changed body: invalid_signature",
+      "input": {
+        "signature": "e340b15fd6789b952ff8ad3d50e03a987d546280b0f6afd5165b18e044c2b420",
+        "body": "{\"action\":\"create\",\"type\":\"Issue\",\"data\":{\"id\":\"u1\"},\"webhookTimestamp\":1770000000000} "
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "signed, but not JSON: invalid_input",
+      "input": {
+        "signature": "7047047aec934d34b494a9a8de2722d9d7388f45c404b16eacb89d928721348f",
+        "body": "x"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "id": "discord/add-reaction@1",
+  "description": "Reacts to a message. Repeating it leaves one reaction.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "channelId": {
+        "type": "string",
+        "pattern": "^[0-9]+$"
+      },
+      "messageId": {
+        "type": "string",
+        "pattern": "^[0-9]+$"
+      },
+      "emoji": {
+        "type": "string",
+        "minLength": 1,
+        "description": "👍, or name:id for the server's own."
+      }
+    },
+    "required": [
+      "channelId",
+      "messageId",
+      "emoji"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "added": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "added"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "discord.write"
+  ],
+  "connections": {
+    "discord": {
+      "provider": "discord"
+    }
+  },
+  "uses": {
+    "modules": [
+      "discord/lib@1"
+    ]
+  }
+}

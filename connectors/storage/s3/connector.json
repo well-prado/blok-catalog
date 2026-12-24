@@ -1,10 +1,18 @@
 {
   "name": "s3",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "category": "storage",
-  "description": "Put, get, delete and presign objects in any S3-compatible store (AWS S3, Cloudflare R2, MinIO) with Bun's built-in S3 client.",
+  "description": "Put, get, list, copy, delete and presign objects in S3, Cloudflare R2 or MinIO with Bun's built-in S3 client.",
   "keywords": ["s3", "object storage", "storage", "bucket", "file", "upload", "download", "presigned url", "r2", "minio", "aws"],
-  "nodes": ["s3/delete-object@1", "s3/get-object@1", "s3/presign@1", "s3/put-object@1"],
+  "nodes": [
+    "s3/copy-object@1",
+    "s3/delete-object@1",
+    "s3/get-object@1",
+    "s3/list-objects@1",
+    "s3/presign@1",
+    "s3/put-object@1",
+    "s3/stat-object@1"
+  ],
   "connections": {
     "s3": {
       "provider": "s3",

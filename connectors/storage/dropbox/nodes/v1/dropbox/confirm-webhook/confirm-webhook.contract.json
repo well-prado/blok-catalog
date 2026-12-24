@@ -1,0 +1,74 @@
+{
+  "id": "dropbox/confirm-webhook@1",
+  "description": "Answers the request Dropbox makes to a webhook's address before it uses it, with the challenge it sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "challenge": {
+        "type": "string",
+        "pattern": "^[\\w-]{1,200}$",
+        "description": "${request.query.challenge}."
+      }
+    },
+    "required": [
+      "challenge"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "$http": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer"
+          },
+          "headers": {
+            "type": "object",
+            "properties": {
+              "content-type": {
+                "type": "string"
+              },
+              "x-content-type-options": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "content-type",
+              "x-content-type-options"
+            ],
+            "additionalProperties": false
+          },
+          "rawText": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "headers",
+          "rawText"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "$http"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input"
+  ],
+  "effects": [],
+  "connections": {
+    "dropbox": {
+      "provider": "dropbox"
+    }
+  },
+  "uses": {
+    "modules": [
+      "dropbox/lib@1"
+    ]
+  }
+}

@@ -7,6 +7,11 @@ Add, update, tag and look up Mailchimp audience members through the Marketing AP
 | `mailchimp/upsert-member@1` | Adds an address to an audience or updates its fields. An existing member keeps the subscription status it has unless status is given. `{listId, email, statusIfNew?, status?, mergeFields?, language?}` → `{id, memberStatus}` | `mailchimp.write` |
 | `mailchimp/tag-member@1` | Adds and removes a member's tags. Repeating it changes nothing. `{listId, email, add?, remove?}` → `{email}` | `mailchimp.write` |
 | `mailchimp/get-member@1` | Reads a member's status, fields and tags by address. `{listId, email}` → `{id, memberStatus, mergeFields, tags}` | none |
+| `mailchimp/remove-member@1` | Archives a person in an audience, keeping their history, or erases them for good. `{listId, email, forever?}` → `{deleted}` | `mailchimp.delete` |
+| `mailchimp/list-audiences@1` | Lists the audiences (lists), with how many people are in each. `{}` → `{audiences}` | none |
+| `mailchimp/create-campaign@1` | Writes an email campaign for an audience, ready to look at and to send. `{listId, subject, fromName, replyTo, html, previewText?, title?, segmentId?}` → `{status, campaignId?, archiveUrl?}` | `mailchimp.write` |
+| `mailchimp/send-campaign@1` | Sends a campaign now or at a time, or only a test to a few addresses. `{campaignId, at?, testTo?}` → `{status}` | `mailchimp.send` |
+| `mailchimp/get-report@1` | Reads how a sent campaign did: opens, clicks, bounces and people who left. `{campaignId}` → `{sent, opens, openRate, clicks, clickRate, unsubscribed, bounces, abuseReports, sentAt}` | none |
 
 Errors are the catalog's common codes (STANDARD.md), the message in Mailchimp's words: `invalid_input` (400, 422),
 `unauthorized` (401), `forbidden` (403), `not_found` (404), `conflict` (409), `provider_rejected` (any other 4xx),
@@ -53,6 +58,31 @@ bun test             # from this folder, against the fake
 bun run fake         # the fake alone
 ```
 
+## More steps
+
+Mailchimp does not sign its webhooks: put a long random word in the address you give it, and check it in the route.
+
+```json
+{ "name": "removeMember", "node": "mailchimp/remove-member@1", "inputs": { "listId": "l1", "email": "ana@example.com" }, "connect": { "mailchimp": "mailchimp" } }
+```
+
+```json
+{ "name": "listAudiences", "node": "mailchimp/list-audiences@1", "inputs": {}, "connect": { "mailchimp": "mailchimp" } }
+```
+
+```json
+{ "name": "createCampaign", "node": "mailchimp/create-campaign@1", "inputs": { "listId": "l1", "subject": "News", "fromName": "Blok", "replyTo": "hi@example.com", "html": "<p>Hi</p>" }, "connect": { "mailchimp": "mailchimp" } }
+```
+
+```json
+{ "name": "sendCampaign", "node": "mailchimp/send-campaign@1", "inputs": { "campaignId": "k1" }, "connect": { "mailchimp": "mailchimp" } }
+```
+
+```json
+{ "name": "getReport", "node": "mailchimp/get-report@1", "inputs": { "campaignId": "k1" }, "connect": { "mailchimp": "mailchimp" } }
+```
+
 ## Changelog
 
+- 0.2.0: `mailchimp/remove-member@1`, `mailchimp/list-audiences@1`, `mailchimp/create-campaign@1`, `mailchimp/send-campaign@1` and `mailchimp/get-report@1`.
 - 0.1.0: first release.

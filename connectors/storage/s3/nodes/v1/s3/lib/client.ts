@@ -3,7 +3,7 @@
 import { S3Client } from "bun";
 
 export type Conn = { accessKeyId?: string; secretAccessKey?: string; bucket?: string; region?: string; endpoint?: string; apiBase?: string };
-export type Ctx = { connections?: { s3?: Conn } };
+export type Ctx = { stepStarts?: number | null; connections?: { s3?: Conn } };
 
 const RETRYABLE = new Set(["rate_limited", "upstream_unavailable"]);
 export const fail = (code: string, message: string) => Object.assign(new Error(message), { code, retryable: RETRYABLE.has(code) });

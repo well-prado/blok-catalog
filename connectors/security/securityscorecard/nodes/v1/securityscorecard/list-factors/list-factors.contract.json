@@ -1,0 +1,115 @@
+{
+  "id": "securityscorecard/list-factors@1",
+  "description": "Lists what a company's score is made of (network, patches, e-mail and so on), with the kinds of problem in each.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "domain": {
+        "type": "string",
+        "minLength": 1
+      },
+      "severity": {
+        "type": "string",
+        "enum": [
+          "positive",
+          "info",
+          "low",
+          "medium",
+          "high"
+        ]
+      }
+    },
+    "required": [
+      "domain"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "factors": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "grade": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "score": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "issues": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "description": "For securityscorecard/list-issues@1."
+                  },
+                  "severity": {
+                    "type": "string"
+                  },
+                  "count": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "type",
+                  "severity",
+                  "count"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "name",
+            "grade",
+            "score",
+            "issues"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "factors"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "securityscorecard": {
+      "provider": "securityscorecard"
+    }
+  },
+  "uses": {
+    "modules": [
+      "securityscorecard/lib@1"
+    ]
+  }
+}

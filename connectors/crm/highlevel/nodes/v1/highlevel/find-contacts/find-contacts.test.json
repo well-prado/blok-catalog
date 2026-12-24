@@ -1,0 +1,21 @@
+{
+  "node": "highlevel/find-contacts@1",
+  "connections": {
+    "highlevel": {
+      "token": "fake-token",
+      "locationId": "fake-locationid",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "query": "ana"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

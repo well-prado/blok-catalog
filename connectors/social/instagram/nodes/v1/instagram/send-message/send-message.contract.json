@@ -1,0 +1,75 @@
+{
+  "id": "instagram/send-message@1",
+  "description": "Answers a direct message within 24 hours of it, or writes once to who left a comment. Instagram takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "recipientId": {
+        "type": "string",
+        "description": "The sender's id, from the webhook."
+      },
+      "commentId": {
+        "type": "string",
+        "description": "Instead: a private answer to this comment, within 7 days of it."
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1000
+      }
+    },
+    "required": [
+      "text"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      },
+      "messageId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "instagram.send"
+  ],
+  "connections": {
+    "instagram": {
+      "provider": "instagram"
+    }
+  },
+  "uses": {
+    "modules": [
+      "instagram/lib@1"
+    ]
+  }
+}

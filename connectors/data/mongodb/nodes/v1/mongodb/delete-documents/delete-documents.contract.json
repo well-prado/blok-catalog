@@ -1,0 +1,64 @@
+{
+  "id": "mongodb/delete-documents@1",
+  "description": "Deletes the documents a filter matches from a MongoDB collection, or only the first. An empty filter, which would empty the collection, fails with invalid_input unless everything is true. The filter is MongoDB Extended JSON.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "collection": {
+        "type": "string",
+        "minLength": 1
+      },
+      "filter": {
+        "type": "object",
+        "description": "A query filter in Extended JSON."
+      },
+      "onlyFirst": {
+        "type": "boolean"
+      },
+      "everything": {
+        "type": "boolean",
+        "description": "Lets an empty filter through."
+      }
+    },
+    "required": [
+      "collection",
+      "filter"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "deleted": {
+        "type": "integer",
+        "description": "How many. A step that started again counts only what was left."
+      }
+    },
+    "required": [
+      "deleted"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "mongodb.delete"
+  ],
+  "connections": {
+    "mongodb": {
+      "provider": "mongodb"
+    }
+  },
+  "uses": {
+    "modules": [
+      "mongodb/lib@1"
+    ]
+  }
+}

@@ -1,6 +1,6 @@
-// pipedrive/create-deal@1: creates a deal (POST /api/v1/deals). Pipedrive takes no idempotency key, so a step that has
+// pipedrive/create-deal@1: creates a deal (POST /api/v2/deals). Pipedrive takes no idempotency key, so a step that has
 // started before (ctx.stepStarts > 1: a crash or a timeout after it began) creates nothing and answers maybe_created.
-import { type Ctx, call, connection, defined, fail } from "../lib/pipedrive.ts";
+import { type Ctx, call, connection, defined, fail, ownAndCustom } from "../lib/pipedrive.ts";
 
 type Input = {
   title: string;
@@ -34,9 +34,9 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
     throw fail("invalid_input", "expectedCloseDate must be YYYY-MM-DD");
   if ((ctx.stepStarts ?? 1) > 1) return { status: "maybe_created", title: input.title };
 
-  const d = await call(ctx, "POST", "/api/v1/deals", ERRORS, {
+  const d = await call(ctx, "POST", "/api/v2/deals", ERRORS, {
     body: defined({
-      ...(input.fields ?? {}),
+      ...ownAndCustom(input.fields),
       title: input.title,
       value: input.value,
       currency: input.currency,
@@ -44,7 +44,7 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
       org_id: input.orgId,
       pipeline_id: input.pipelineId,
       stage_id: input.stageId,
-      user_id: input.ownerId,
+      owner_id: input.ownerId,
       status: input.status,
       expected_close_date: input.expectedCloseDate,
     }),

@@ -1,0 +1,176 @@
+{
+  "id": "whatsapp-cloud/send-interactive@1",
+  "description": "Sends a text with up to 3 buttons, or with a list of up to 10 choices. WhatsApp takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "to": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The person's number with country code, or their wa_id."
+      },
+      "body": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1024
+      },
+      "buttons": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20
+            }
+          },
+          "required": [
+            "id",
+            "title"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "maxItems": 3
+      },
+      "list": {
+        "type": "object",
+        "properties": {
+          "button": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20,
+            "description": "What opens the list."
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "maxLength": 24,
+                  "description": "Needed with more than one section."
+                },
+                "rows": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 24
+                      },
+                      "description": {
+                        "type": "string",
+                        "maxLength": 72
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "title"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 1,
+                  "maxItems": 10
+                }
+              },
+              "required": [
+                "rows"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 10
+          }
+        },
+        "required": [
+          "button",
+          "sections"
+        ],
+        "additionalProperties": false,
+        "description": "Instead of buttons."
+      },
+      "header": {
+        "type": "string",
+        "maxLength": 60
+      },
+      "footer": {
+        "type": "string",
+        "maxLength": 60
+      },
+      "replyTo": {
+        "type": "string",
+        "description": "The message being answered."
+      }
+    },
+    "required": [
+      "to",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      },
+      "messageId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "whatsapp-cloud.send"
+  ],
+  "connections": {
+    "whatsapp": {
+      "provider": "whatsapp-cloud"
+    }
+  },
+  "uses": {
+    "modules": [
+      "whatsapp-cloud/lib@1"
+    ]
+  }
+}

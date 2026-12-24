@@ -1,0 +1,23 @@
+{
+  "node": "slack/upload-file@1",
+  "connections": {
+    "slack": {
+      "botToken": "fake-bottoken",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "channel": "C1",
+        "filename": "a.txt",
+        "contentBase64": "aGk=",
+        "comment": "The report"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

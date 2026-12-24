@@ -1,0 +1,100 @@
+{
+  "id": "emelia/get-campaign-stats@1",
+  "description": "Reads how a campaign is doing.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "campaignId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "from": {
+        "type": "string",
+        "description": "YYYY-MM-DD."
+      },
+      "to": {
+        "type": "string",
+        "description": "YYYY-MM-DD."
+      }
+    },
+    "required": [
+      "campaignId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "contacts": {
+        "type": "integer"
+      },
+      "contacted": {
+        "type": "integer"
+      },
+      "sent": {
+        "type": "integer"
+      },
+      "opened": {
+        "type": "integer"
+      },
+      "clicked": {
+        "type": "integer"
+      },
+      "replied": {
+        "type": "integer"
+      },
+      "bounced": {
+        "type": "integer"
+      },
+      "unsubscribed": {
+        "type": "integer"
+      },
+      "invited": {
+        "type": "integer",
+        "description": "On LinkedIn."
+      },
+      "accepted": {
+        "type": "integer",
+        "description": "On LinkedIn."
+      }
+    },
+    "required": [
+      "contacts",
+      "contacted",
+      "sent",
+      "opened",
+      "clicked",
+      "replied",
+      "bounced",
+      "unsubscribed",
+      "invited",
+      "accepted"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "emelia": {
+      "provider": "emelia"
+    }
+  },
+  "uses": {
+    "modules": [
+      "emelia/lib@1"
+    ]
+  }
+}

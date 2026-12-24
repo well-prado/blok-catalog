@@ -1,0 +1,73 @@
+{
+  "id": "mailchimp/send-campaign@1",
+  "description": "Sends a campaign now or at a time, or only a test to a few addresses.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "campaignId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "at": {
+        "type": "string",
+        "description": "ISO 8601, on a quarter of an hour. Needs a paid plan."
+      },
+      "testTo": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "description": "Only sends a test to these."
+      }
+    },
+    "required": [
+      "campaignId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "scheduled",
+          "test_sent"
+        ]
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "mailchimp.send"
+  ],
+  "connections": {
+    "mailchimp": {
+      "provider": "mailchimp"
+    }
+  },
+  "uses": {
+    "modules": [
+      "mailchimp/lib@1"
+    ]
+  }
+}

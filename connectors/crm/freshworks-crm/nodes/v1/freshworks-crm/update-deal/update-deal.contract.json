@@ -1,0 +1,129 @@
+{
+  "id": "freshworks-crm/update-deal@1",
+  "description": "Changes a deal: its stage, amount, date or fields. What you leave out stays.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "dealId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "name": {
+        "type": "string"
+      },
+      "amount": {
+        "type": "number"
+      },
+      "accountId": {
+        "type": "string"
+      },
+      "stageId": {
+        "type": "string",
+        "description": "A deal_stage_id of the pipeline."
+      },
+      "expectedClose": {
+        "type": "string",
+        "description": "YYYY-MM-DD."
+      },
+      "customFields": {
+        "type": "object",
+        "description": "By their cf_ names."
+      }
+    },
+    "required": [
+      "dealId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "deal": {
+        "type": "object",
+        "properties": {
+          "dealId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "amount": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "expectedClose": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "closedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "probability": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "updatedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "customFields": {
+            "description": "Their cf_ names and values."
+          }
+        },
+        "required": [
+          "dealId",
+          "name",
+          "amount",
+          "expectedClose",
+          "closedAt",
+          "probability",
+          "updatedAt",
+          "customFields"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "deal"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "freshworks.write"
+  ],
+  "connections": {
+    "freshworks-crm": {
+      "provider": "freshworks-crm"
+    }
+  },
+  "uses": {
+    "modules": [
+      "freshworks-crm/lib@1"
+    ]
+  }
+}

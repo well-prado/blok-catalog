@@ -1,0 +1,42 @@
+{
+  "node": "supabase/update@1",
+  "connections": {
+    "supabase": {
+      "url": "http://127.0.0.1:9",
+      "serviceKey": "fake-servicekey"
+    }
+  },
+  "cases": [
+    {
+      "name": "a filter with no column: invalid_input",
+      "input": {
+        "table": "leads",
+        "filters": [
+          "=eq.7"
+        ],
+        "values": {
+          "a": 1
+        }
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "table": "leads",
+        "filters": [
+          "id=eq.7",
+          "stage=neq.won"
+        ],
+        "values": {
+          "stage": "won"
+        }
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

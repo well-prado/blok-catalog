@@ -1,0 +1,83 @@
+{
+  "id": "emelia/find-email@1",
+  "description": "Starts a search for somebody's work e-mail: a credit, given back when nothing is found. Emelia takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "First and last."
+      },
+      "company": {
+        "type": "string",
+        "minLength": 1
+      },
+      "country": {
+        "type": "string",
+        "minLength": 1,
+        "description": "France, Brazil."
+      },
+      "website": {
+        "type": "string",
+        "description": "acme.com."
+      }
+    },
+    "required": [
+      "name",
+      "company",
+      "country"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "started",
+          "maybe_started"
+        ]
+      },
+      "jobId": {
+        "type": "string",
+        "description": "For emelia/get-email@1."
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "emelia.credits"
+  ],
+  "connections": {
+    "emelia": {
+      "provider": "emelia"
+    }
+  },
+  "uses": {
+    "modules": [
+      "emelia/lib@1"
+    ]
+  }
+}

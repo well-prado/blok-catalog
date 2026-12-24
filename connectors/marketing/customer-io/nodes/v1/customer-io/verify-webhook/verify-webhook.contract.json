@@ -1,0 +1,62 @@
+{
+  "id": "customer-io/verify-webhook@1",
+  "description": "Checks the X-CIO-Signature of a reporting webhook and answers what happened to a message.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "signature": {
+        "type": "string",
+        "description": "The X-CIO-Signature header."
+      },
+      "timestamp": {
+        "type": "string",
+        "description": "The X-CIO-Timestamp header."
+      },
+      "body": {
+        "type": "string",
+        "description": "The request's raw body, byte for byte: ${request.rawBody}."
+      }
+    },
+    "required": [
+      "signature",
+      "timestamp",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "objectType": {
+        "type": "string",
+        "description": "email, push, sms, customer, ..."
+      },
+      "metric": {
+        "type": "string",
+        "description": "sent, opened, clicked, bounced, ..."
+      },
+      "event": {}
+    },
+    "required": [
+      "objectType",
+      "metric",
+      "event"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_signature",
+    "invalid_input"
+  ],
+  "effects": [],
+  "connections": {
+    "customer-io": {
+      "provider": "customer-io"
+    }
+  },
+  "uses": {
+    "modules": [
+      "customer-io/lib@1"
+    ]
+  }
+}

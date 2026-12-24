@@ -1,0 +1,37 @@
+{
+  "name": "securityscorecard",
+  "version": "0.1.0",
+  "category": "security",
+  "description": "Read a company's security grade, what lowers it and how it changed, and keep portfolios of suppliers.",
+  "keywords": [
+    "securityscorecard",
+    "security",
+    "vendor-risk",
+    "suppliers",
+    "grade",
+    "compliance",
+    "third-party-risk"
+  ],
+  "nodes": [
+    "securityscorecard/add-to-portfolio@1",
+    "securityscorecard/create-portfolio@1",
+    "securityscorecard/get-company@1",
+    "securityscorecard/list-events@1",
+    "securityscorecard/list-factors@1",
+    "securityscorecard/list-issues@1",
+    "securityscorecard/list-portfolio-companies@1",
+    "securityscorecard/list-portfolios@1",
+    "securityscorecard/list-scores@1",
+    "securityscorecard/remove-from-portfolio@1"
+  ],
+  "connections": {
+    "securityscorecard": {
+      "provider": "securityscorecard",
+      "fields": {
+        "apiKey": "An API token (secret): My Settings > API.",
+        "apiBase": "Optional. Default https://api.securityscorecard.io; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

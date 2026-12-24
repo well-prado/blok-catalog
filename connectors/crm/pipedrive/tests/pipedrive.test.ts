@@ -7,6 +7,7 @@ import dealContract from "../nodes/v1/pipedrive/create-deal/create-deal.contract
 import createDeal from "../nodes/v1/pipedrive/create-deal/create-deal";
 
 const fake = startFakePipedrive();
+const CUSTOM = "dcf558aac1ae4e8c4f849ba5e668430d8df9be12"; // a custom field's key
 afterAll(() => fake.stop());
 beforeEach(() => {
   fake.reset();
@@ -38,20 +39,21 @@ function fitsContract(out: object, contract: { output: { properties: object; req
 
 describe("pipedrive/upsert-person@1", () => {
   test("no person with that e-mail: searches exactly, then creates one", async () => {
-    const out = await upsertPerson({ email: "Ana@Example.com", name: "Ana", phone: "+5511999990000", orgId: 7, fields: { abc123: "lead" } }, ctx());
+    const out = await upsertPerson({ email: "Ana@Example.com", name: "Ana", phone: "+5511999990000", orgId: 7, fields: { [CUSTOM]: "lead", job_title: "CTO" } }, ctx());
     expect(out).toEqual({ status: "created", personId: 1, name: "Ana" });
     fitsContract(out, personContract);
     expect(fake.requests).toHaveLength(2);
     const [search, create] = fake.requests;
-    expect(search).toMatchObject({ method: "GET", path: "/api/v1/persons/search" });
-    expect(Object.fromEntries(search!.query)).toEqual({ term: "ana@example.com", fields: "email", exact_match: "true", limit: "1", api_token: FAKE_TOKEN });
-    expect(create).toMatchObject({ method: "POST", path: "/api/v1/persons" });
+    expect(search).toMatchObject({ method: "GET", path: "/api/v2/persons/search" });
+    expect(Object.fromEntries(search!.query)).toEqual({ term: "ana@example.com", fields: "email", exact_match: "true", limit: "1" });
+    expect(create).toMatchObject({ method: "POST", path: "/api/v2/persons" });
     expect(create!.body).toEqual({
       name: "Ana",
-      abc123: "lead",
-      phone: [{ value: "+5511999990000", primary: true }],
+      job_title: "CTO",
+      custom_fields: { [CUSTOM]: "lead" },
+      phones: [{ value: "+5511999990000", primary: true }],
       org_id: 7,
-      email: [{ value: "ana@example.com", primary: true, label: "work" }],
+      emails: [{ value: "ana@example.com", primary: true, label: "work" }],
     });
   });
 
@@ -59,7 +61,7 @@ describe("pipedrive/upsert-person@1", () => {
     fake.seed({ name: "Ana", emails: ["ana@example.com"], phones: [], org_id: null, owner_id: null });
     const out = await upsertPerson({ email: "ana@example.com", name: "Ana Souza", ownerId: 3 }, ctx());
     expect(out).toEqual({ status: "updated", personId: 1, name: "Ana Souza" });
-    expect(fake.requests[1]).toMatchObject({ method: "PUT", path: "/api/v1/persons/1", body: { name: "Ana Souza", owner_id: 3 } });
+    expect(fake.requests[1]).toMatchObject({ method: "PATCH", path: "/api/v2/persons/1", body: { name: "Ana Souza", owner_id: 3 } });
     expect(fake.persons).toHaveLength(1);
   });
 
@@ -104,35 +106,35 @@ describe("pipedrive/upsert-person@1", () => {
       expect(e.message).not.toContain("wrong-token-123");
     });
     test("403: forbidden", async () => {
-      fake.script({ path: "/api/v1/persons/search", status: 403, body: { success: false, error: "You do not have permissions", errorCode: 403 } });
+      fake.script({ path: "/api/v2/persons/search", status: 403, body: { success: false, error: "You do not have permissions", errorCode: 403 } });
       expect((await failure(upsertPerson({ email: "a@b.co" }, ctx()), personContract)).code).toBe("forbidden");
     });
     test("402: quota_exceeded", async () => {
-      fake.script({ path: "/api/v1/persons/search", status: 402, body: { success: false, error: "Payment required", errorCode: 402 } });
+      fake.script({ path: "/api/v2/persons/search", status: 402, body: { success: false, error: "Payment required", errorCode: 402 } });
       expect((await failure(upsertPerson({ email: "a@b.co" }, ctx()), personContract)).code).toBe("quota_exceeded");
     });
     test("a create Pipedrive refuses: invalid_input, in Pipedrive's words", async () => {
-      fake.script({ method: "POST", path: "/api/v1/persons", status: 400, body: { success: false, error: "Owner not found", errorCode: 400 } });
+      fake.script({ method: "POST", path: "/api/v2/persons", status: 400, body: { success: false, error: "Owner not found", errorCode: 400 } });
       const e = await failure(upsertPerson({ email: "a@b.co", ownerId: 99 }, ctx()), personContract);
       expect(e.code).toBe("invalid_input");
       expect(e.message).toContain("Owner not found");
     });
     test("a 410 (an unexpected 4xx): provider_rejected", async () => {
-      fake.script({ path: "/api/v1/persons/search", status: 410, body: { success: false, error: "Gone", errorCode: 410 } });
+      fake.script({ path: "/api/v2/persons/search", status: 410, body: { success: false, error: "Gone", errorCode: 410 } });
       expect((await failure(upsertPerson({ email: "a@b.co" }, ctx()), personContract)).code).toBe("provider_rejected");
     });
     test("429: rate_limited, with Retry-After", async () => {
-      fake.script({ path: "/api/v1/persons/search", status: 429, body: { success: false, error: "Request over limit", errorCode: 429 } });
+      fake.script({ path: "/api/v2/persons/search", status: 429, body: { success: false, error: "Request over limit", errorCode: 429 } });
       const e = await failure(upsertPerson({ email: "a@b.co" }, ctx()), personContract);
       expect(e.code).toBe("rate_limited");
       expect(e.message).toContain("retry after");
     });
     test("a 5xx: upstream_unavailable", async () => {
-      fake.script({ path: "/api/v1/persons/search", status: 503 });
+      fake.script({ path: "/api/v2/persons/search", status: 503 });
       expect((await failure(upsertPerson({ email: "a@b.co" }, ctx()), personContract)).code).toBe("upstream_unavailable");
     });
     test("a dropped connection: upstream_unavailable", async () => {
-      fake.script({ method: "POST", path: "/api/v1/persons", drop: true });
+      fake.script({ method: "POST", path: "/api/v2/persons", drop: true });
       expect((await failure(upsertPerson({ email: "a@b.co" }, ctx()), personContract)).code).toBe("upstream_unavailable");
     });
     test("nothing listening: upstream_unavailable", async () => {
@@ -145,13 +147,13 @@ describe("pipedrive/upsert-person@1", () => {
 describe("pipedrive/create-deal@1", () => {
   test("creates the deal once, with Pipedrive's field names, and answers its id", async () => {
     fake.seed({ name: "Ana", emails: ["ana@example.com"], phones: [], org_id: null, owner_id: null });
-    const out = await createDeal({ title: "Website", value: 5000, currency: "BRL", personId: 1, stageId: 2, ownerId: 9, expectedCloseDate: "2027-01-31", fields: { f1: "x" } }, ctx());
+    const out = await createDeal({ title: "Website", value: 5000, currency: "BRL", personId: 1, stageId: 2, ownerId: 9, expectedCloseDate: "2027-01-31", fields: { [CUSTOM]: "x" } }, ctx());
     expect(out).toEqual({ status: "created", title: "Website", dealId: 102, pipelineId: 1, stageId: 2, addTime: FAKE_ADD_TIME });
     fitsContract(out, dealContract);
     expect(fake.requests).toHaveLength(1);
-    expect(fake.requests[0]).toMatchObject({ method: "POST", path: "/api/v1/deals" });
-    expect(fake.requests[0]!.query.get("api_token")).toBe(FAKE_TOKEN);
-    expect(fake.requests[0]!.body).toEqual({ f1: "x", title: "Website", value: 5000, currency: "BRL", person_id: 1, stage_id: 2, user_id: 9, expected_close_date: "2027-01-31" });
+    expect(fake.requests[0]).toMatchObject({ method: "POST", path: "/api/v2/deals" });
+    expect(fake.requests[0]!.headers.get("x-api-token")).toBe(FAKE_TOKEN);
+    expect(fake.requests[0]!.body).toEqual({ custom_fields: { [CUSTOM]: "x" }, title: "Website", value: 5000, currency: "BRL", person_id: 1, stage_id: 2, owner_id: 9, expected_close_date: "2027-01-31" });
   });
 
   test("a step that started before creates nothing and answers maybe_created", async () => {
@@ -180,25 +182,25 @@ describe("pipedrive/create-deal@1", () => {
       expect((await failure(createDeal({ title: "W" }, ctx({ connections: { pipedrive: { apiToken: "nope-123", apiBase: fake.url } } })), dealContract)).code).toBe("unauthorized");
     });
     test("403: forbidden", async () => {
-      fake.script({ path: "/api/v1/deals", status: 403, body: { success: false, error: "Forbidden", errorCode: 403 } });
+      fake.script({ path: "/api/v2/deals", status: 403, body: { success: false, error: "Forbidden", errorCode: 403 } });
       expect((await failure(createDeal({ title: "W" }, ctx()), dealContract)).code).toBe("forbidden");
     });
     test("402: quota_exceeded", async () => {
-      fake.script({ path: "/api/v1/deals", status: 402, body: { success: false, error: "Payment required", errorCode: 402 } });
+      fake.script({ path: "/api/v2/deals", status: 402, body: { success: false, error: "Payment required", errorCode: 402 } });
       expect((await failure(createDeal({ title: "W" }, ctx()), dealContract)).code).toBe("quota_exceeded");
     });
     test("an unexpected 4xx: provider_rejected", async () => {
-      fake.script({ path: "/api/v1/deals", status: 410, body: { success: false, error: "Gone", errorCode: 410 } });
+      fake.script({ path: "/api/v2/deals", status: 410, body: { success: false, error: "Gone", errorCode: 410 } });
       expect((await failure(createDeal({ title: "W" }, ctx()), dealContract)).code).toBe("provider_rejected");
     });
     test("429: rate_limited, with Retry-After", async () => {
-      fake.script({ path: "/api/v1/deals", status: 429, body: { success: false, error: "Rate limit", errorCode: 429 } });
+      fake.script({ path: "/api/v2/deals", status: 429, body: { success: false, error: "Rate limit", errorCode: 429 } });
       expect((await failure(createDeal({ title: "W" }, ctx()), dealContract)).code).toBe("rate_limited");
     });
     test("a 5xx or a dropped connection: upstream_unavailable", async () => {
-      fake.script({ path: "/api/v1/deals", status: 500 });
+      fake.script({ path: "/api/v2/deals", status: 500 });
       expect((await failure(createDeal({ title: "W" }, ctx()), dealContract)).code).toBe("upstream_unavailable");
-      fake.script({ path: "/api/v1/deals", drop: true });
+      fake.script({ path: "/api/v2/deals", drop: true });
       expect((await failure(createDeal({ title: "W" }, ctx()), dealContract)).code).toBe("upstream_unavailable");
     });
   });

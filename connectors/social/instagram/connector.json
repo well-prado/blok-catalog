@@ -1,28 +1,26 @@
 {
   "name": "instagram",
-  "version": "0.1.3",
+  "version": "0.2.0",
   "category": "social",
-  "description": "Publish images, reels, stories and carousels on an Instagram professional account and read its media, through Meta's Instagram API.",
-  "keywords": [
-    "instagram",
-    "social",
-    "post",
-    "reels",
-    "stories",
-    "carousel",
-    "meta",
-    "media"
-  ],
+  "description": "Publish images, reels, stories and carousels on an Instagram professional account, read its media, answer comments and direct messages, and take its webhooks, through Meta's Instagram API.",
+  "keywords": ["instagram", "social", "post", "reels", "stories", "carousel", "meta", "media", "comments", "direct message", "webhook"],
   "nodes": [
+    "instagram/confirm-webhook@1",
     "instagram/create-media@1",
     "instagram/get-media-status@1",
+    "instagram/list-comments@1",
     "instagram/list-media@1",
-    "instagram/publish-media@1"
+    "instagram/publish-media@1",
+    "instagram/reply-comment@1",
+    "instagram/send-message@1",
+    "instagram/verify-webhook@1"
   ],
   "connections": {
     "instagram": {
       "provider": "instagram",
       "fields": {
+        "appSecret": "Optional. The Meta app's secret (secret), for verify-webhook.",
+        "verifyToken": "Optional. The words you typed as the webhook's verify token (secret), for confirm-webhook.",
         "accessToken": "An access token with instagram_content_publish (Facebook Login) or instagram_business_content_publish (Instagram Login) (secret).",
         "apiBase": "Optional. Default https://graph.facebook.com/v27.0; with Instagram Login, https://graph.instagram.com/v27.0. The tests point it at the fake."
       }

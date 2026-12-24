@@ -1,0 +1,113 @@
+{
+  "id": "pipedrive/get-deal@1",
+  "description": "Reads a deal.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "dealId": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "dealId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "dealId": {
+        "type": "integer"
+      },
+      "title": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "description": "open, won, lost or deleted."
+      },
+      "value": {
+        "type": "number"
+      },
+      "currency": {
+        "type": "string"
+      },
+      "personId": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "orgId": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "pipelineId": {
+        "type": "integer"
+      },
+      "stageId": {
+        "type": "integer"
+      },
+      "ownerId": {
+        "type": "integer"
+      },
+      "addTime": {
+        "type": "string"
+      },
+      "updateTime": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "customFields": {
+        "description": "By their 40-character key."
+      }
+    },
+    "required": [
+      "dealId",
+      "title",
+      "status",
+      "value",
+      "currency",
+      "personId",
+      "orgId",
+      "pipelineId",
+      "stageId",
+      "ownerId",
+      "addTime",
+      "updateTime",
+      "customFields"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "pipedrive": {
+      "provider": "pipedrive"
+    }
+  },
+  "uses": {
+    "modules": [
+      "pipedrive/lib@1"
+    ]
+  }
+}

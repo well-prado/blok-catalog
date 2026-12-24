@@ -1,0 +1,69 @@
+{
+  "id": "google-sheets/add-tab@1",
+  "description": "Adds a tab, with a header row when given. A name already there is conflict.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "spreadsheetId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "sheet": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The tab's name."
+      },
+      "columns": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Row 1."
+      }
+    },
+    "required": [
+      "spreadsheetId",
+      "sheet"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "sheetId": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "sheetId"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "google-sheets.write"
+  ],
+  "connections": {
+    "sheets": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "google-sheets/lib@1"
+    ]
+  }
+}

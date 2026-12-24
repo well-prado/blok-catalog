@@ -1,0 +1,73 @@
+{
+  "id": "supabase/invoke-function@1",
+  "description": "Calls an Edge Function with a JSON body. Supabase takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_called.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "function": {
+        "type": "string",
+        "minLength": 1
+      },
+      "body": {
+        "type": "object"
+      },
+      "repeatable": {
+        "type": "boolean",
+        "description": "True when running it twice does no harm: a retry then calls it again."
+      }
+    },
+    "required": [
+      "function"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "called",
+          "maybe_called"
+        ]
+      },
+      "result": {
+        "description": "Its JSON answer, or its text."
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "supabase.write"
+  ],
+  "connections": {
+    "supabase": {
+      "provider": "supabase"
+    }
+  },
+  "uses": {
+    "modules": [
+      "supabase/lib@1"
+    ]
+  }
+}

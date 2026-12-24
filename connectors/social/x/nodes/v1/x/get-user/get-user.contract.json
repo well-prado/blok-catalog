@@ -1,0 +1,87 @@
+{
+  "id": "x/get-user@1",
+  "description": "Reads a person's profile by username, or the one of whoever gave the token.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "username": {
+        "type": "string",
+        "pattern": "^\\w{1,15}$",
+        "description": "Without @. Left out: the token's own user."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "username": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "description": {
+        "type": "string"
+      },
+      "followers": {
+        "type": "integer"
+      },
+      "following": {
+        "type": "integer"
+      },
+      "posts": {
+        "type": "integer"
+      },
+      "verified": {
+        "type": "boolean"
+      },
+      "createdAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "id",
+      "username",
+      "name",
+      "description",
+      "followers",
+      "following",
+      "posts",
+      "verified",
+      "createdAt"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "x": {
+      "provider": "x"
+    }
+  },
+  "uses": {
+    "modules": [
+      "x/lib@1"
+    ]
+  }
+}

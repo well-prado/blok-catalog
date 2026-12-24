@@ -1,0 +1,61 @@
+{
+  "id": "google-drive/trash-file@1",
+  "description": "Moves a file or folder to the trash, or back. Drive empties the trash after 30 days.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "fileId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "restore": {
+        "type": "boolean",
+        "description": "Takes it out of the trash."
+      }
+    },
+    "required": [
+      "fileId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "trashed": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "trashed"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "google-drive.write"
+  ],
+  "connections": {
+    "drive": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "google-drive/lib@1"
+    ]
+  }
+}

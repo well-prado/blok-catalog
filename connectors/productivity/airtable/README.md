@@ -1,12 +1,16 @@
 # airtable
 
-Lists, creates and upserts records in Airtable tables through the Airtable Web API.
+Lists, reads, creates, upserts and deletes records in Airtable tables, and reads their bases and fields, through the Airtable Web API.
 
 | Node | What it does | Effects |
 |---|---|---|
 | `airtable/list-records@1` | `GET /v0/{baseId}/{table}`: `{baseId, table, filterByFormula?, view?, pageSize?, offset?}` → `{records: [{id, createdTime, fields}], offset}` (`offset` null on the last page) | none |
 | `airtable/create-records@1` | `POST /v0/{baseId}/{table}`, 1 to 10 records: `{baseId, table, records: [{fields}], typecast?}` → `{status: "created", records}` | `airtable.write` |
 | `airtable/update-records@1` | `PATCH /v0/{baseId}/{table}`, 1 to 10 records, by `id` or upserted on `fieldsToMergeOn` (`performUpsert`): → `{records, createdRecords, updatedRecords}` | `airtable.write` |
+| `airtable/get-record@1` | Reads one record. `{baseId, table, recordId}` → `{id, createdTime, fields}` | none |
+| `airtable/delete-records@1` | Deletes up to 10 records. When one is not there, Airtable deletes none and says so. `{baseId, table, recordIds}` → `{deletedIds}` | `airtable.delete` |
+| `airtable/list-bases@1` | Lists the bases the token can see. `{offset?}` → `{bases, offset}` | none |
+| `airtable/get-schema@1` | Lists a base's tables, with their fields and views. `{baseId}` → `{tables}` | none |
 
 Errors, the same on every node, are the catalog's common codes (STANDARD.md), the message in Airtable's words:
 `invalid_input` (400, 422: an unknown field, a bad formula, a missing id, two records matching the merge fields),
@@ -67,8 +71,29 @@ bun test             # from this folder, against the fake
 bun run fake         # the fake alone: prints its URL, token, base and table
 ```
 
+## More steps
+
+`list-bases` and `get-schema` need the scope `schema.bases:read` on the token.
+
+```json
+{ "name": "getRecord", "node": "airtable/get-record@1", "inputs": { "baseId": "app1", "table": "Leads", "recordId": "rec1" }, "connect": { "airtable": "airtable" } }
+```
+
+```json
+{ "name": "deleteRecords", "node": "airtable/delete-records@1", "inputs": { "baseId": "app1", "table": "Leads", "recordIds": [ "rec1", "rec2" ] }, "connect": { "airtable": "airtable" } }
+```
+
+```json
+{ "name": "listBases", "node": "airtable/list-bases@1", "inputs": {}, "connect": { "airtable": "airtable" } }
+```
+
+```json
+{ "name": "getSchema", "node": "airtable/get-schema@1", "inputs": { "baseId": "app1" }, "connect": { "airtable": "airtable" } }
+```
+
 ## Changelog
 
+- 0.3.0: `airtable/get-record@1`, `airtable/delete-records@1`, `airtable/list-bases@1` and `airtable/get-schema@1`.
 - 0.2.0: catalog standard v1. Common error codes: `airtable_refused` is now `invalid_input`, `forbidden`,
   `conflict` or `provider_rejected` by HTTP status; `airtable_unauthorized`, `airtable_not_found`,
   `airtable_rate_limited` and `airtable_unreachable` are `unauthorized`, `not_found`, `rate_limited` and

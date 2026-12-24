@@ -1,0 +1,77 @@
+{
+  "id": "google-sheets/copy-tab@1",
+  "description": "Copies a tab inside the same spreadsheet, for example a month's template. Google Sheets takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "spreadsheetId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "sheet": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The tab's name."
+      },
+      "newName": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "spreadsheetId",
+      "sheet",
+      "newName"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "maybe_created"
+        ]
+      },
+      "sheetId": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "google-sheets.write"
+  ],
+  "connections": {
+    "sheets": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "google-sheets/lib@1"
+    ]
+  }
+}

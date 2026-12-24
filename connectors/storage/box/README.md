@@ -9,6 +9,7 @@ Upload, download, list and search files in Box, and share them by link.
 | `box/list-folder@1` | Lists what a folder holds, a page at a time. `{folderId, limit?, marker?}` → `{items, next}` | none |
 | `box/search@1` | Searches files and folders by name and content. `{query, extensions?, folderId?, limit?, offset?}` → `{items, total}` | none |
 | `box/share-file@1` | Gives a file a shared link, or answers the one it has with the new access. `{id, access}` → `{url, downloadUrl}` | `box.share` |
+| `box/verify-webhook@1` | Checks a webhook's Box signatures and answers its event, parsed. One of the two signatures is enough, so a key can be changed without losing events. `{signature, timestamp, secondary?, body}` → `{trigger, source, event}` | none |
 
 Errors are the catalog's common codes (STANDARD.md), the message in Box's words: `invalid_input` (400, 422),
 `unauthorized` (401), `forbidden` (403), `not_found` (404), `conflict` (409), `provider_rejected` (any other 4xx),
@@ -66,6 +67,17 @@ bun test             # from this folder, against the fake
 bun run fake         # the fake alone
 ```
 
+## More steps
+
+Connection fields added in this version:
+
+- `webhookSecret`: Optional. A webhook signature key of the app, primary or secondary (secret), for verify-webhook.
+
+```json
+{ "name": "verifyWebhook", "node": "box/verify-webhook@1", "inputs": { "signature": "${request.headers.box-signature-primary}", "timestamp": "${request.headers.box-delivery-timestamp}", "secondary": "${request.headers.box-signature-secondary}", "body": "${request.rawBody}" }, "connect": { "box": "box" } }
+```
+
 ## Changelog
 
+- 0.2.0: `box/verify-webhook@1`.
 - 0.1.0: first release.

@@ -1,10 +1,19 @@
 # jira
 
-Creates Jira Cloud issues through the REST API v3.
+Creates, finds, reads, changes, moves and comments on Jira Cloud issues through the REST API v3, and checks the webhooks
+Jira sends.
 
 | Node | What it does | Errors | Effects |
 |---|---|---|---|
 | `jira/create-issue@1` | `POST /rest/api/3/issue`: `{projectKey, summary, issueType? (Task), description?, labels?, priority?, assigneeAccountId?, parentKey?}` → `{status: "created", id, key, url}` or `{status: "maybe_created"}` | `invalid_input` (a bad key, empty summary, a 400 with Jira's field errors), `unauthorized` (401), `forbidden` (403), `not_found` (404), `rate_limited` (429, with Retry-After), `upstream_unavailable` (5xx, no answer, a dropped connection), `timeout` | `jira.write` |
+| `jira/search-issues@1` | Finds issues with JQL, one page at a time. `{jql, fields?, limit?, pageToken?}` → `{issues, nextPageToken}` | the common codes | none |
+| `jira/get-issue@1` | Reads an issue. `{issueKey, fields?}` → `{issue}` | the common codes | none |
+| `jira/update-issue@1` | Changes an issue's fields. Only what is given changes; the status moves with transition-issue. `{issueKey, summary?, description?, priority?, labels?, assigneeAccountId?, dueDate?, fields?}` → `{updated}` | the common codes | `jira.write` |
+| `jira/transition-issue@1` | Moves an issue to another status, by the status's or the transition's name. An issue already there stays, with no error. `{issueKey, to}` → `{moved, status}` | the common codes | `jira.write` |
+| `jira/add-comment@1` | Comments on an issue, in plain text. `{issueKey, body}` → `{status, commentId?}` | the common codes | `jira.write` |
+| `jira/add-attachment@1` | Attaches a file, 10 MB at most, to an issue. `{issueKey, filename, contentBase64}` → `{status, attachmentId?}` | the common codes | `jira.write` |
+| `jira/find-users@1` | Finds people by name or email, for their accountId. `{query, limit?}` → `{users}` | the common codes | none |
+| `jira/verify-webhook@1` | Checks the X-Hub-Signature of a webhook Jira sends (HMAC-SHA256 of the raw body under the webhook's secret) and answers the event, parsed. `{signature, body}` → `{type, issueKey, event}` | the common codes | none |
 
 `description` is plain text; the node sends it as Atlassian Document Format (API v3 takes nothing else): a paragraph
 per block separated by a blank line, a hard break per line inside a block.
@@ -16,6 +25,7 @@ per block separated by a blank line, a hard break per line inside a block.
 - `site`: `acme` for `https://acme.atlassian.net`.
 - `email` and `apiToken`: the account's email and an API token (id.atlassian.com > Security > API tokens), sent as
   Basic `email:apiToken`. Never in an error message.
+- `webhookSecret` (optional): the secret of a Jira webhook. Needed by `verify-webhook`.
 - `apiBase` (optional): the fake in tests. Default `https://{site}.atlassian.net`.
 
 ```bash
@@ -70,7 +80,49 @@ One step per node, as the `examples/` workflows use them:
 ]
 ```
 
+## More steps
+
+`search-issues` takes JQL and needs a bound in it (`project = ENG`), as Jira refuses to list a whole site. Texts go in and
+come out as plain text; the nodes write and read Atlassian Document Format. `transition-issue` takes the name of the
+status or of the transition, as people see them on the board.
+
+```json
+{ "name": "searchIssues", "node": "jira/search-issues@1", "inputs": { "jql": "project = ENG", "limit": 10 }, "connect": { "jira": "jira" } }
+```
+
+```json
+{ "name": "getIssue", "node": "jira/get-issue@1", "inputs": { "issueKey": "ENG-7" }, "connect": { "jira": "jira" } }
+```
+
+```json
+{ "name": "updateIssue", "node": "jira/update-issue@1", "inputs": { "issueKey": "ENG-7", "summary": "New", "assigneeAccountId": null, "fields": { "customfield_1": 3 } }, "connect": { "jira": "jira" } }
+```
+
+```json
+{ "name": "transitionIssue", "node": "jira/transition-issue@1", "inputs": { "issueKey": "ENG-7", "to": "done" }, "connect": { "jira": "jira" } }
+```
+
+```json
+{ "name": "addComment", "node": "jira/add-comment@1", "inputs": { "issueKey": "ENG-7", "body": "Fixed\n\nThanks" }, "connect": { "jira": "jira" } }
+```
+
+```json
+{ "name": "addAttachment", "node": "jira/add-attachment@1", "inputs": { "issueKey": "ENG-7", "filename": "a.txt", "contentBase64": "aGk=" }, "connect": { "jira": "jira" } }
+```
+
+```json
+{ "name": "findUsers", "node": "jira/find-users@1", "inputs": { "query": "ada" }, "connect": { "jira": "jira" } }
+```
+
+```json
+{ "name": "verifyWebhook", "node": "jira/verify-webhook@1", "inputs": { "signature": "${request.headers.x-hub-signature}", "body": "${request.rawBody}" }, "connect": { "jira": "jira" } }
+```
+
 ## Changelog
+
+### 0.2.0 - 2026-12-24
+
+- `jira/search-issues@1`, `jira/get-issue@1`, `jira/update-issue@1`, `jira/transition-issue@1`, `jira/add-comment@1`, `jira/add-attachment@1`, `jira/find-users@1` and `jira/verify-webhook@1` (new connection field `webhookSecret`).
 
 ### 0.1.0 - 2026-12-20
 

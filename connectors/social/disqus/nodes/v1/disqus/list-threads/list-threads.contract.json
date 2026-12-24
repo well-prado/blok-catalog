@@ -1,0 +1,129 @@
+{
+  "id": "disqus/list-threads@1",
+  "description": "Lists a site's pages that have comments, the newest first.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "forum": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The site's short name."
+      },
+      "url": {
+        "type": "string",
+        "description": "Only this page."
+      },
+      "since": {
+        "type": "string",
+        "description": "ISO 8601."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "nextCursor of the page before."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "How many to return."
+      }
+    },
+    "required": [
+      "forum"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "threads": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "threadId": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "url": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "identifiers": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Yours."
+            },
+            "posts": {
+              "type": "integer"
+            },
+            "likes": {
+              "type": "integer"
+            },
+            "closed": {
+              "type": "boolean"
+            },
+            "createdAt": {
+              "type": "string",
+              "description": "UTC."
+            }
+          },
+          "required": [
+            "threadId",
+            "title",
+            "url",
+            "identifiers",
+            "posts",
+            "likes",
+            "closed",
+            "createdAt"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "nextCursor": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Null on the last page."
+      }
+    },
+    "required": [
+      "threads",
+      "nextCursor"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "disqus": {
+      "provider": "disqus"
+    }
+  },
+  "uses": {
+    "modules": [
+      "disqus/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "node": "pgvector/upsert@1",
+  "connections": {
+    "pgvector": {
+      "url": "postgres://u:p@127.0.0.1:9/x"
+    }
+  },
+  "cases": [
+    {
+      "name": "no database: upstream_unavailable",
+      "input": {
+        "collection": "docs",
+        "items": [
+          {
+            "id": "a",
+            "vector": [
+              1
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

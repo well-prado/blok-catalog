@@ -1,0 +1,31 @@
+{
+  "node": "jira/find-users@1",
+  "connections": {
+    "jira": {
+      "site": "acme",
+      "email": "ada@example.com",
+      "apiToken": "fake-apitoken",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "a blank query: invalid_input",
+      "input": {
+        "query": " "
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "query": "ada"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

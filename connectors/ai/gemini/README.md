@@ -4,8 +4,8 @@ Generates text or JSON-schema structured output, and embeds text, with Google's 
 
 | Node | What it does | Implements | Effects |
 |---|---|---|---|
-| `gemini/generate@1` | `models/{model}:generateContent`: `{model, prompt \| messages \| contents, systemInstruction? \| system?, maxTokens?, temperature?, jsonSchema? \| schema?}` → `{text, json?, finishReason, stopReason, usage: {inputTokens, outputTokens, input, output}}` | `llm/chat@1` | `network` |
-| `gemini/embed@1` | `models/{model}:embedContent` for `{model, text}`, `:batchEmbedContents` for `{model, inputs: [texts]}`, `dimensions?` → `{vector, vectors, usage: {inputTokens, input}}` | `llm/embed@1` | `network` |
+| `gemini/generate@1` | `models/{model}:generateContent`: `{model, prompt \| messages \| contents, systemInstruction? \| system?, maxTokens?, temperature?, jsonSchema? \| schema?, tools?, toolChoice?}` → `{text, json?, toolCalls?, message, finishReason, stopReason, usage: {inputTokens, outputTokens, input, output}}` | `llm/chat@1` | `network.read` |
+| `gemini/embed@1` | `models/{model}:embedContent` for `{model, text}`, `:batchEmbedContents` for `{model, inputs: [texts]}`, `dimensions?` → `{vector, vectors, usage: {inputTokens, input}}` | `llm/embed@1` | `network.read` |
 
 ```json
 {
@@ -65,9 +65,13 @@ key.
 
 - `gemini/generate@1` implements `llm/chat@1`: `messages`, `system`, `temperature`, `schema` (the same as
   `jsonSchema`) and `stopReason` (the same as `finishReason`) were added for it, and `usage` also answers `input` and
-  `output`. It does not take the interface's `tools` yet.
+  `output`.
 - `gemini/embed@1` implements `llm/embed@1`: it takes `inputs` (a list, one batch call) beside `text`, and
   `dimensions`; it answers `vectors` beside `vector`, and `usage` always (0 when Gemini does not report it).
+
+Tool use: give `tools` (`{name, description?, inputSchema}`) and, when `stopReason` is `tool_use`, run what `toolCalls` asks for,
+append `message` and one `{role: "tool", toolCallId, content}` per call, and ask again. `message` keeps Gemini's thought
+signatures, which Gemini 3 and later refuse to miss: append it as it came.
 
 ## Connection
 
@@ -106,6 +110,7 @@ bun run fake         # the fake alone: prints its URL and key
 
 ## Changelog
 
+- 0.3.0: `gemini/generate@1` takes `tools` and `toolChoice`, and answers `toolCalls` and `message`.
 - 0.2.0: the catalog standard v1. Errors are the common codes (`gemini_refused` became `invalid_input`,
   `unauthorized`, `forbidden`, `not_found`, `conflict` or, for a blocked prompt, `provider_rejected`;
   `gemini_rate_limited` became `rate_limited`; `gemini_overloaded` and `gemini_unreachable` became

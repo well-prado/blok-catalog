@@ -1,0 +1,9 @@
+{
+  "name": "@blok-catalog/pgvector",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun test",
+    "fake": "bun fake/server.ts"
+  }
+}

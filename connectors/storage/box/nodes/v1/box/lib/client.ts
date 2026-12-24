@@ -1,6 +1,6 @@
 // The box nodes' one call to Box: the credential from the step's `box` connection, a timeout, and its refusals
 // mapped to the catalog's common codes (STANDARD.md). No message carries a secret.
-export type Conn = { accessToken?: string; apiBase?: string };
+export type Conn = { webhookSecret?: string; accessToken?: string; apiBase?: string };
 export type Ctx = { stepKey?: string | null; stepStarts?: number | null; connections?: { box?: Conn } };
 export type Send = {
   query?: Record<string, unknown>; // undefined values are left out

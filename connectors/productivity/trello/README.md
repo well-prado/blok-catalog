@@ -8,6 +8,13 @@ Create, change, list and comment on Trello cards through the Trello REST API.
 | `trello/update-card@1` | Changes a card, moves it to another list, or archives it. Repeating it writes the same values again. `{cardId, name?, description?, listId?, due?, archived?}` → `{id, listId, archived, url}` | `trello.write` |
 | `trello/list-cards@1` | Lists the open cards of a board or of one list. `{boardId?, listId?}` → `{cards}` | none |
 | `trello/add-comment@1` | Comments on a card. `{cardId, text}` → `{status, id?}` | `trello.write` |
+| `trello/get-card@1` | Reads a card. `{cardId}` → `{id, name, description, listId, boardId, due, dueComplete, closed, labels, memberIds, url, lastActivity}` | none |
+| `trello/delete-card@1` | Erases a card for good. To archive it, use trello/update-card@1. `{cardId}` → `{deleted}` | `trello.delete` |
+| `trello/add-checklist@1` | Adds a checklist to a card, with its items. `{cardId, name, items}` → `{status, checklistId?}` | `trello.write` |
+| `trello/attach-link@1` | Attaches a link, or a public file by its address, to a card. `{cardId, url, name?, cover?}` → `{status, attachmentId?}` | `trello.write` |
+| `trello/list-boards@1` | Lists the open boards of whoever gave the token. `{}` → `{boards}` | none |
+| `trello/list-lists@1` | Lists a board's lists, left to right. `{boardId}` → `{lists}` | none |
+| `trello/verify-webhook@1` | Checks the X-Trello-Webhook of a webhook and answers its event, parsed. `{signature, callbackUrl, body}` → `{type, event}` | none |
 
 Errors are the catalog's common codes (STANDARD.md), the message in Trello's words: `invalid_input` (400, 422),
 `unauthorized` (401), `forbidden` (403), `not_found` (404), `conflict` (409), `provider_rejected` (any other 4xx),
@@ -64,6 +71,43 @@ bun test             # from this folder, against the fake
 bun run fake         # the fake alone
 ```
 
+## More steps
+
+Before Trello keeps a webhook it asks for its address with HEAD: the route must answer 200 to that too.
+
+Connection fields added in this version:
+
+- `appSecret`: Optional. The Power-Up's API secret (secret), for verify-webhook.
+
+```json
+{ "name": "getCard", "node": "trello/get-card@1", "inputs": { "cardId": "c1" }, "connect": { "trello": "trello" } }
+```
+
+```json
+{ "name": "deleteCard", "node": "trello/delete-card@1", "inputs": { "cardId": "c1" }, "connect": { "trello": "trello" } }
+```
+
+```json
+{ "name": "addChecklist", "node": "trello/add-checklist@1", "inputs": { "cardId": "c1", "name": "Launch", "items": [ "Test", "Tell" ] }, "connect": { "trello": "trello" } }
+```
+
+```json
+{ "name": "attachLink", "node": "trello/attach-link@1", "inputs": { "cardId": "c1", "url": "https://example.com" }, "connect": { "trello": "trello" } }
+```
+
+```json
+{ "name": "listBoards", "node": "trello/list-boards@1", "inputs": {}, "connect": { "trello": "trello" } }
+```
+
+```json
+{ "name": "listLists", "node": "trello/list-lists@1", "inputs": { "boardId": "b1" }, "connect": { "trello": "trello" } }
+```
+
+```json
+{ "name": "verifyWebhook", "node": "trello/verify-webhook@1", "inputs": { "signature": "${request.headers.x-trello-webhook}", "callbackUrl": "https://example.com/trello", "body": "${request.rawBody}" }, "connect": { "trello": "trello" } }
+```
+
 ## Changelog
 
+- 0.2.0: `trello/get-card@1`, `trello/delete-card@1`, `trello/add-checklist@1`, `trello/attach-link@1`, `trello/list-boards@1`, `trello/list-lists@1` and `trello/verify-webhook@1`.
 - 0.1.0: first release.

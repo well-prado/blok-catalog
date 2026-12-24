@@ -1,0 +1,66 @@
+{
+  "id": "supabase/storage-signed-url@1",
+  "description": "Makes a link that opens a private file for a while.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "bucket": {
+        "type": "string",
+        "minLength": 1
+      },
+      "path": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The file's path in the bucket."
+      },
+      "expiresIn": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Seconds."
+      }
+    },
+    "required": [
+      "bucket",
+      "path",
+      "expiresIn"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "url"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "supabase": {
+      "provider": "supabase"
+    }
+  },
+  "uses": {
+    "modules": [
+      "supabase/lib@1"
+    ]
+  }
+}

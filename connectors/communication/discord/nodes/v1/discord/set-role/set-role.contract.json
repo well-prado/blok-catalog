@@ -1,0 +1,77 @@
+{
+  "id": "discord/set-role@1",
+  "description": "Gives a member a role, or takes it away. Repeating it changes nothing.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "guildId": {
+        "type": "string",
+        "pattern": "^[0-9]+$",
+        "description": "The server's id."
+      },
+      "userId": {
+        "type": "string",
+        "pattern": "^[0-9]+$"
+      },
+      "roleId": {
+        "type": "string",
+        "pattern": "^[0-9]+$"
+      },
+      "has": {
+        "type": "boolean",
+        "description": "True gives it, false takes it away."
+      },
+      "reason": {
+        "type": "string",
+        "maxLength": 512,
+        "description": "For the server's audit log."
+      }
+    },
+    "required": [
+      "guildId",
+      "userId",
+      "roleId",
+      "has"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "has": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "has"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "discord.write"
+  ],
+  "connections": {
+    "discord": {
+      "provider": "discord"
+    }
+  },
+  "uses": {
+    "modules": [
+      "discord/lib@1"
+    ]
+  }
+}

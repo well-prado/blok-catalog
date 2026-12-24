@@ -1,0 +1,64 @@
+{
+  "id": "gotowebinar/remove-registrant@1",
+  "description": "Takes somebody off a webinar's list.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "webinarKey": {
+        "type": "string",
+        "minLength": 1
+      },
+      "registrantKey": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "webinarKey",
+      "registrantKey"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "removed"
+        ]
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "gotowebinar.write"
+  ],
+  "connections": {
+    "gotowebinar": {
+      "provider": "gotowebinar"
+    }
+  },
+  "uses": {
+    "modules": [
+      "gotowebinar/lib@1"
+    ]
+  }
+}

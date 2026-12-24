@@ -1,0 +1,125 @@
+{
+  "id": "intercom/update-contact@1",
+  "description": "Changes a contact. Only what is given changes.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "contactId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "email": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "phone": {
+        "type": "string"
+      },
+      "ownerId": {
+        "type": "integer"
+      },
+      "unsubscribed": {
+        "type": "boolean",
+        "description": "From emails."
+      },
+      "customAttributes": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "contactId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "contactId": {
+        "type": "string"
+      },
+      "externalId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "email": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "name": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "phone": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "role": {
+        "type": "string",
+        "description": "user or lead."
+      },
+      "customAttributes": {},
+      "createdAt": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "Unix seconds."
+      },
+      "lastSeenAt": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "contactId",
+      "externalId",
+      "email",
+      "name",
+      "phone",
+      "role",
+      "customAttributes",
+      "createdAt",
+      "lastSeenAt"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "intercom.write"
+  ],
+  "connections": {
+    "intercom": {
+      "provider": "intercom"
+    }
+  },
+  "uses": {
+    "modules": [
+      "intercom/lib@1"
+    ]
+  }
+}

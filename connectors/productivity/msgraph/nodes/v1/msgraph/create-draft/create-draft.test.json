@@ -1,0 +1,34 @@
+{
+  "node": "msgraph/create-draft@1",
+  "connections": {
+    "msgraph": {
+      "accessToken": "fake-accesstoken",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nobody to write to: invalid_input",
+      "input": {
+        "text": "Hi"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "to": [
+          "ana@example.com"
+        ],
+        "subject": "Offer",
+        "text": "<p>Hi</p>",
+        "html": true
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

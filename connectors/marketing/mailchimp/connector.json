@@ -1,19 +1,16 @@
 {
   "name": "mailchimp",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "category": "marketing",
-  "description": "Add, update, tag and look up Mailchimp audience members through the Marketing API.",
-  "keywords": [
-    "mailchimp",
-    "newsletter",
-    "email-marketing",
-    "audience",
-    "list",
-    "subscriber",
-    "tags"
-  ],
+  "description": "Add, update, tag, look up and remove Mailchimp audience members, list audiences, and create, send and measure campaigns, through the Marketing API.",
+  "keywords": ["mailchimp", "newsletter", "email-marketing", "audience", "list", "subscriber", "tags", "campaign", "report"],
   "nodes": [
+    "mailchimp/create-campaign@1",
     "mailchimp/get-member@1",
+    "mailchimp/get-report@1",
+    "mailchimp/list-audiences@1",
+    "mailchimp/remove-member@1",
+    "mailchimp/send-campaign@1",
     "mailchimp/tag-member@1",
     "mailchimp/upsert-member@1"
   ],

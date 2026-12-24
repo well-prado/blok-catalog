@@ -15,6 +15,7 @@ const ctx = (name: string, file: any, c: any) => ({
   stepKey: `run_1:${name}`,
   attempt: 1,
   stepStarts: 1,
+  ...(c.now ?? file.now ? { now: Date.parse(c.now ?? file.now) } : {}),
   connections: { ...(file.connections ?? {}), ...(c.connections ?? {}) },
 });
 const needsHost = (file: any, c: any) => Boolean(file.setup?.length || c.setup?.length || c.expect?.sql?.length);

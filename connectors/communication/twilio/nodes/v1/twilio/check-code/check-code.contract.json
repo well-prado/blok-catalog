@@ -1,0 +1,74 @@
+{
+  "id": "twilio/check-code@1",
+  "description": "Checks the code a person typed against the one twilio/send-code@1 sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "serviceSid": {
+        "type": "string",
+        "description": "Your Verify service: VA..."
+      },
+      "to": {
+        "type": "string",
+        "minLength": 1
+      },
+      "code": {
+        "type": "string",
+        "pattern": "^\\d{4,10}$"
+      }
+    },
+    "required": [
+      "serviceSid",
+      "to",
+      "code"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "approved": {
+        "type": "boolean"
+      },
+      "reason": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "wrong_code, or expired: used already, too old, or tried too often."
+      }
+    },
+    "required": [
+      "approved",
+      "reason"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "twilio.verify"
+  ],
+  "connections": {
+    "twilio": {
+      "provider": "twilio"
+    }
+  },
+  "uses": {
+    "modules": [
+      "twilio/lib@1"
+    ]
+  }
+}

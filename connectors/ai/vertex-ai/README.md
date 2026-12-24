@@ -4,7 +4,7 @@ Ask Gemini models and make embeddings on Google Cloud's Vertex AI, in your own p
 
 | Node | What it does | Effects |
 |---|---|---|
-| `vertex-ai/generate@1` | Asks a Gemini model on Vertex AI for the next message, in text or in JSON that fits a schema. `{model, system?, messages, maxTokens?, temperature?, schema?}` → `{text, json?, stopReason, model?, usage}` | none |
+| `vertex-ai/generate@1` | Asks a Gemini model on Vertex AI for the next message, in text or in JSON that fits a schema. `{model, system?, messages, maxTokens?, temperature?, schema?, tools?, toolChoice?}` → `{text, json?, toolCalls?, message, stopReason, model?, usage}` | none |
 | `vertex-ai/embed@1` | Turns texts into embedding vectors. `{model, inputs, dimensions?, taskType?}` → `{vectors, usage}` | none |
 
 Errors are the catalog's common codes (STANDARD.md), the message in Vertex AI's words: `invalid_input` (400, 422),
@@ -27,10 +27,14 @@ blokctl connection add vertex-ai --name vertex --field accessToken=<accessToken>
 
 ## The llm/chat@1 shape
 
-`chat` takes and answers what every `llm/chat@1` node does, so a workflow moves between providers by changing the node
+`generate` takes and answers what every `llm/chat@1` node does, so a workflow moves between providers by changing the node
 id and the model: messages `{role, content}`, an assistant turn with `toolCalls`, a `{role: "tool", toolCallId, content}`
 per call; `schema` for a JSON answer (`json`); `stopReason` `end_turn`, `tool_use`, `max_tokens` or `refusal`. Append the
 answer's `message` to go on. A call changes nothing outside itself: a retry only spends tokens again.
+
+Tool use: give `tools` (`{name, description?, inputSchema}`) and, when `stopReason` is `tool_use`, run what `toolCalls` asks for,
+append `message` and one `{role: "tool", toolCallId, content}` per call, and ask again. `message` keeps Gemini's thought
+signatures, which Gemini 3 and later refuse to miss: append it as it came.
 
 ## Steps
 
@@ -59,4 +63,5 @@ bun run fake         # the fake alone
 
 ## Changelog
 
+- 0.2.0: `vertex-ai/generate@1` takes `tools` and `toolChoice`, and answers `toolCalls` and `message`.
 - 0.1.0: first release.

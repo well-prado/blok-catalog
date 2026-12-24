@@ -1,7 +1,7 @@
 // The facebook-pages nodes' one call to the Facebook Graph API: the credential from the step's `facebook-pages`
 // connection, a timeout, and its refusals mapped to the catalog's common codes (STANDARD.md). No message carries a
 // secret.
-export type Conn = { accessToken?: string; apiBase?: string };
+export type Conn = { verifyToken?: string; appSecret?: string; accessToken?: string; apiBase?: string };
 export type Ctx = { stepKey?: string | null; stepStarts?: number | null; connections?: { "facebook-pages"?: Conn } };
 export type Send = {
   query?: Record<string, unknown>; // undefined values are left out

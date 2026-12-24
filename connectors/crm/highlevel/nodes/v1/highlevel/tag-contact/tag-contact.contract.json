@@ -1,0 +1,71 @@
+{
+  "id": "highlevel/tag-contact@1",
+  "description": "Puts tags on a contact, or takes them off. The other tags stay.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "contactId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1
+      },
+      "remove": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "contactId",
+      "tags"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "What the contact has now."
+      }
+    },
+    "required": [
+      "tags"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "highlevel.write"
+  ],
+  "connections": {
+    "highlevel": {
+      "provider": "highlevel"
+    }
+  },
+  "uses": {
+    "modules": [
+      "highlevel/lib@1"
+    ]
+  }
+}

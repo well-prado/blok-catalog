@@ -1,0 +1,57 @@
+{
+  "id": "webflow/verify-webhook@1",
+  "description": "Checks the x-webflow-signature of a webhook and answers its event: a sent form, a published site, an order.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "signature": {
+        "type": "string",
+        "description": "The x-webflow-signature header."
+      },
+      "timestamp": {
+        "type": "string",
+        "description": "The x-webflow-timestamp header."
+      },
+      "body": {
+        "type": "string",
+        "description": "The request's raw body, byte for byte: ${request.rawBody}."
+      }
+    },
+    "required": [
+      "signature",
+      "timestamp",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string",
+        "description": "form_submission, site_publish, ecomm_new_order, ..."
+      },
+      "payload": {}
+    },
+    "required": [
+      "type",
+      "payload"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_signature",
+    "invalid_input"
+  ],
+  "effects": [],
+  "connections": {
+    "webflow": {
+      "provider": "webflow"
+    }
+  },
+  "uses": {
+    "modules": [
+      "webflow/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "id": "intercom/create-contact@1",
+  "description": "Creates a contact. Intercom refuses an email or external id a user already has: conflict.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "email": {
+        "type": "string"
+      },
+      "externalId": {
+        "type": "string",
+        "description": "Your own id for them."
+      },
+      "name": {
+        "type": "string"
+      },
+      "phone": {
+        "type": "string"
+      },
+      "lead": {
+        "type": "boolean",
+        "description": "A lead instead of a user."
+      },
+      "customAttributes": {
+        "type": "object"
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "contactId": {
+        "type": "string"
+      },
+      "externalId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "email": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "name": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "phone": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "role": {
+        "type": "string",
+        "description": "user or lead."
+      },
+      "customAttributes": {},
+      "createdAt": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "Unix seconds."
+      },
+      "lastSeenAt": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "contactId",
+      "externalId",
+      "email",
+      "name",
+      "phone",
+      "role",
+      "customAttributes",
+      "createdAt",
+      "lastSeenAt"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "intercom.write"
+  ],
+  "connections": {
+    "intercom": {
+      "provider": "intercom"
+    }
+  },
+  "uses": {
+    "modules": [
+      "intercom/lib@1"
+    ]
+  }
+}

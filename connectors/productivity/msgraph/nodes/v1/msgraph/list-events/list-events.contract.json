@@ -1,0 +1,194 @@
+{
+  "id": "msgraph/list-events@1",
+  "description": "Lists what is in a calendar between two moments, each repeat of a series on its own.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "user": {
+        "type": "string",
+        "description": "Whose. Left out: the signed-in user's."
+      },
+      "from": {
+        "type": "string",
+        "description": "ISO 8601."
+      },
+      "until": {
+        "type": "string",
+        "description": "ISO 8601."
+      },
+      "timeZone": {
+        "type": "string",
+        "description": "Of the times answered. Default UTC."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "How many to return."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "The previous answer's cursor."
+      }
+    },
+    "required": [
+      "from",
+      "until"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "events": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "subject": {
+              "type": "string"
+            },
+            "start": {
+              "type": "object",
+              "properties": {
+                "dateTime": {
+                  "type": "string",
+                  "description": "2027-01-10T10:00:00, in timeZone."
+                },
+                "timeZone": {
+                  "type": "string",
+                  "description": "America/Sao_Paulo, UTC, ..."
+                }
+              },
+              "required": [
+                "dateTime",
+                "timeZone"
+              ],
+              "additionalProperties": false
+            },
+            "end": {
+              "type": "object",
+              "properties": {
+                "dateTime": {
+                  "type": "string",
+                  "description": "2027-01-10T10:00:00, in timeZone."
+                },
+                "timeZone": {
+                  "type": "string",
+                  "description": "America/Sao_Paulo, UTC, ..."
+                }
+              },
+              "required": [
+                "dateTime",
+                "timeZone"
+              ],
+              "additionalProperties": false
+            },
+            "allDay": {
+              "type": "boolean"
+            },
+            "location": {
+              "type": "string"
+            },
+            "organizer": {
+              "type": "string"
+            },
+            "attendees": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string"
+                  },
+                  "response": {
+                    "type": "string",
+                    "description": "accepted, declined, tentativelyAccepted, none or notResponded."
+                  }
+                },
+                "required": [
+                  "email",
+                  "response"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "cancelled": {
+              "type": "boolean"
+            },
+            "url": {
+              "type": "string"
+            },
+            "meetingUrl": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "preview": {
+              "type": "string",
+              "description": "The start of its text."
+            }
+          },
+          "required": [
+            "id",
+            "subject",
+            "start",
+            "end",
+            "allDay",
+            "location",
+            "organizer",
+            "attendees",
+            "cancelled",
+            "url",
+            "meetingUrl",
+            "preview"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "cursor": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Null on the last page."
+      }
+    },
+    "required": [
+      "events",
+      "cursor"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "msgraph": {
+      "provider": "microsoft"
+    }
+  },
+  "uses": {
+    "modules": [
+      "msgraph/lib@1"
+    ]
+  }
+}

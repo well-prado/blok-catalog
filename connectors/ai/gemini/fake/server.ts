@@ -31,7 +31,16 @@ function generate(body: any, model: string) {
   const { contents, generationConfig: config = {}, systemInstruction } = body;
   if (!Array.isArray(contents) || !contents.length)
     return error(400, "INVALID_ARGUMENT", "* GenerateContentRequest.contents: contents is not specified");
-  const whole =
+  // What Gemini 3 checks: the first call of each model turn comes back signed, and each answer names a call made before.
+  const missing = contents.findIndex((c: any) => c.role === "model" && c.parts.some((p: any) => p.functionCall) && !c.parts.find((p: any) => p.functionCall).thoughtSignature);
+  if (missing >= 0) return error(400, "INVALID_ARGUMENT", `Function call in the ${missing + 1}. content block is missing a thought_signature.`);
+  const answers = contents.at(-1).parts.filter((p: any) => p.functionResponse).map((p: any) => p.functionResponse);
+  const mode = body.toolConfig?.functionCallingConfig?.mode;
+  if (body.tools?.length && mode !== "NONE" && !answers.length) {
+    const calls = body.tools[0].functionDeclarations.map((f: any, k: number) => ({ functionCall: { id: `fc_${k}`, name: f.name, args: sample(f.parametersJsonSchema) }, ...(k ? {} : { thoughtSignature: "c2ln" }) }));
+    return Response.json({ candidates: [{ content: { role: "model", parts: calls }, finishReason: "STOP", index: 0 }], usageMetadata: { promptTokenCount: 9, candidatesTokenCount: 5 }, modelVersion: model });
+  }
+  const whole = answers.length ? `tools said: ${JSON.stringify(answers.map((a: any) => a.response))}` :
     config.responseMimeType === "application/json" && config.responseJsonSchema
       ? JSON.stringify(sample(config.responseJsonSchema), null, 1)
       : `echo: ${words(textOf(contents.at(-1))).join(" ")}`;

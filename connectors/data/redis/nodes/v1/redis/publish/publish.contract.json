@@ -1,0 +1,63 @@
+{
+  "id": "redis/publish@1",
+  "description": "Publishes a message on a Redis channel (PUBLISH) and answers how many subscribers got it. Redis keeps nothing for who is not listening, and takes no idempotency key: a step that has started before publishes nothing and answers status maybe_published.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "channel": {
+        "type": "string",
+        "minLength": 1
+      },
+      "message": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "channel",
+      "message"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "published",
+          "maybe_published"
+        ]
+      },
+      "receivers": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "conflict",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "redis.publish"
+  ],
+  "connections": {
+    "redis": {
+      "provider": "redis"
+    }
+  },
+  "uses": {
+    "modules": [
+      "redis/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "name": "vero",
+  "version": "0.1.0",
+  "category": "marketing",
+  "description": "Keep your users in Vero, track what they do and stop or restart their messages.",
+  "keywords": [
+    "vero",
+    "email-marketing",
+    "events",
+    "tracking",
+    "customer-engagement",
+    "journeys",
+    "unsubscribe"
+  ],
+  "nodes": [
+    "vero/delete-user@1",
+    "vero/edit-tags@1",
+    "vero/resubscribe-user@1",
+    "vero/track-event@1",
+    "vero/unsubscribe-user@1",
+    "vero/upsert-user@1"
+  ],
+  "connections": {
+    "vero": {
+      "provider": "vero",
+      "fields": {
+        "apiKey": "The Tracking API Key, called Auth Token in Vero 1.0 (secret): Settings > Project > API Keys.",
+        "apiBase": "Optional. Default https://api.getvero.com/api/v2; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

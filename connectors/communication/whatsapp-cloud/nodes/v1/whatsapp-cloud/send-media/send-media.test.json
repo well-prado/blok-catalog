@@ -1,0 +1,35 @@
+{
+  "node": "whatsapp-cloud/send-media@1",
+  "connections": {
+    "whatsapp": {
+      "accessToken": "fake-accesstoken",
+      "phoneNumberId": "fake-phonenumberid",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "no media: invalid_input",
+      "input": {
+        "to": "5511999990000",
+        "type": "image"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "to": "5511999990000",
+        "type": "document",
+        "url": "https://example.com/a.pdf",
+        "filename": "a.pdf",
+        "caption": "The bill"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

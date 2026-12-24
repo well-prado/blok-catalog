@@ -1,6 +1,6 @@
 // The xero nodes' one call to Xero: the credential from the step's `xero` connection, a timeout, and its refusals
 // mapped to the catalog's common codes (STANDARD.md). No message carries a secret.
-export type Conn = { accessToken?: string; tenantId?: string; apiBase?: string };
+export type Conn = { webhookSecret?: string; accessToken?: string; tenantId?: string; apiBase?: string };
 export type Ctx = { stepKey?: string | null; stepStarts?: number | null; connections?: { xero?: Conn } };
 export type Send = {
   query?: Record<string, unknown>; // undefined values are left out

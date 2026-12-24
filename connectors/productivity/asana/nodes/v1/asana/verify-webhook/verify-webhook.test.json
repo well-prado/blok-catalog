@@ -1,0 +1,52 @@
+{
+  "node": "asana/verify-webhook@1",
+  "connections": {
+    "asana": {
+      "token": "fake-token",
+      "webhookSecret": "fake-hook-secret",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "a signed body: the event",
+      "input": {
+        "signature": "8938709ca0aeaf1b902ce385365125ef41235c21eae3b6be2cd7d96a0759e6f8",
+        "body": "{\"events\":[{\"action\":\"changed\",\"resource\":{\"gid\":\"1\",\"resource_type\":\"task\"}}]}"
+      },
+      "expect": {
+        "output": {
+          "events": [
+            {
+              "action": "changed",
+              "resource": {
+                "gid": "1",
+                "resource_type": "task"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a changed body: invalid_signature",
+      "input": {
+        "signature": "8938709ca0aeaf1b902ce385365125ef41235c21eae3b6be2cd7d96a0759e6f8",
+        "body": "{\"events\":[{\"action\":\"changed\",\"resource\":{\"gid\":\"1\",\"resource_type\":\"task\"}}]} "
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "signed, but not JSON: invalid_input",
+      "input": {
+        "signature": "7047047aec934d34b494a9a8de2722d9d7388f45c404b16eacb89d928721348f",
+        "body": "x"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

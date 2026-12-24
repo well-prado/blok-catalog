@@ -1,0 +1,72 @@
+{
+  "node": "resend/verify-webhook@1",
+  "connections": {
+    "resend": {
+      "apiKey": "fake-apikey",
+      "webhookSecret": "whsec_ZmFrZS1ob29r",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "a signed body: the event",
+      "now": "2026-02-02T02:40:05.000Z",
+      "input": {
+        "signature": "v1,hf81kkQ9jitQT24Pvze67qLEesbg8lvh1eWeEnizxsw=",
+        "timestamp": "1770000000",
+        "id": "msg_1",
+        "body": "{\"type\":\"email.bounced\",\"created_at\":\"2026-12-24T00:00:00Z\",\"data\":{\"email_id\":\"e1\",\"to\":[\"ana@example.com\"]}}"
+      },
+      "expect": {
+        "output": {
+          "eventId": "msg_1",
+          "type": "email.bounced",
+          "data": {
+            "email_id": "e1",
+            "to": [
+              "ana@example.com"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "a changed body: invalid_signature",
+      "input": {
+        "signature": "v1,hf81kkQ9jitQT24Pvze67qLEesbg8lvh1eWeEnizxsw=",
+        "timestamp": "1770000000",
+        "id": "msg_1",
+        "body": "{\"type\":\"email.bounced\",\"created_at\":\"2026-12-24T00:00:00Z\",\"data\":{\"email_id\":\"e1\",\"to\":[\"ana@example.com\"]}} "
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "signed long ago: invalid_signature",
+      "now": "2026-06-01T00:00:00Z",
+      "input": {
+        "signature": "v1,hf81kkQ9jitQT24Pvze67qLEesbg8lvh1eWeEnizxsw=",
+        "timestamp": "1770000000",
+        "id": "msg_1",
+        "body": "{\"type\":\"email.bounced\",\"created_at\":\"2026-12-24T00:00:00Z\",\"data\":{\"email_id\":\"e1\",\"to\":[\"ana@example.com\"]}}"
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "signed, but not JSON: invalid_input",
+      "now": "2026-02-02T02:40:05.000Z",
+      "input": {
+        "signature": "v1,DAot0DnxZj0ZyXcLkASRvFZbx57w78uV0neJeVkDXtk=",
+        "timestamp": "1770000000",
+        "id": "msg_1",
+        "body": "x"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

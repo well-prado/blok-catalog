@@ -1,0 +1,120 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "AiTriage",
+  "description": "An example of the four steps at work: reads a message to support and says which team it is for, how the person feels, the order it is about and a one-line summary, all four asked at once.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/ai/triage",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 30,
+        "per": "1m",
+        "by": "subject"
+      },
+      "body": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "errors": {
+        "invalid_input": 422,
+        "no_answer": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 502,
+        "conflict": 502,
+        "quota_exceeded": 502,
+        "rate_limited": 503,
+        "upstream_unavailable": 503,
+        "timeout": 504
+      }
+    }
+  },
+  "steps": [
+    {
+      "parallel": [
+        {
+          "name": "team",
+          "node": "workflows/ai/classify@1",
+          "inputs": {
+            "text": "${request.body.message}",
+            "labels": [
+              "billing",
+              "technical",
+              "sales",
+              "other"
+            ],
+            "about": "billing: charges, refunds and invoices. technical: something does not work. sales: plans and prices before buying."
+          }
+        },
+        {
+          "name": "mood",
+          "node": "workflows/ai/sentiment@1",
+          "inputs": {
+            "text": "${request.body.message}"
+          }
+        },
+        {
+          "name": "order",
+          "node": "workflows/ai/extract@1",
+          "inputs": {
+            "text": "${request.body.message}",
+            "about": "An order number looks like A-1234.",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "orderNumber": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "amountCents": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "orderNumber",
+                "amountCents"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "name": "short",
+          "node": "workflows/ai/summarize@1",
+          "inputs": {
+            "text": "${request.body.message}",
+            "words": 20,
+            "about": "For the person who will answer it."
+          }
+        }
+      ]
+    }
+  ],
+  "result": {
+    "team": "${team.label}",
+    "why": "${team.reason}",
+    "mood": "${mood}",
+    "order": "${order.data}",
+    "summary": "${short.summary}"
+  }
+}

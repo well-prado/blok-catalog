@@ -1,0 +1,134 @@
+{
+  "id": "unleashed/list-stock@1",
+  "description": "Lists the stock on hand of the products, now or on a date.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "warehouseCode": {
+        "type": "string"
+      },
+      "productIds": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "date": {
+        "type": "string",
+        "description": "YYYY-MM-DD."
+      },
+      "modifiedSince": {
+        "type": "string",
+        "description": "YYYY-MM-DDTHH:MM:SS, UTC."
+      },
+      "page": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "From 1."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000,
+        "description": "How many to return."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "stock": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "productId": {
+              "type": "string"
+            },
+            "productCode": {
+              "type": "string"
+            },
+            "product": {
+              "type": "string"
+            },
+            "warehouseCode": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "onHand": {
+              "type": "number"
+            },
+            "allocated": {
+              "type": "number"
+            },
+            "available": {
+              "type": "number"
+            },
+            "onPurchase": {
+              "type": "number"
+            },
+            "averageCost": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "productId",
+            "productCode",
+            "product",
+            "warehouseCode",
+            "onHand",
+            "allocated",
+            "available",
+            "onPurchase",
+            "averageCost"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "total": {
+        "type": "integer"
+      },
+      "pages": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "stock",
+      "total",
+      "pages"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "unleashed": {
+      "provider": "unleashed"
+    }
+  },
+  "uses": {
+    "modules": [
+      "unleashed/lib@1"
+    ]
+  }
+}

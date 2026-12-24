@@ -1,0 +1,112 @@
+{
+  "id": "trello/get-card@1",
+  "description": "Reads a card.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "cardId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Its id, or the code in its link."
+      }
+    },
+    "required": [
+      "cardId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "description": {
+        "type": "string"
+      },
+      "listId": {
+        "type": "string"
+      },
+      "boardId": {
+        "type": "string"
+      },
+      "due": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "dueComplete": {
+        "type": "boolean"
+      },
+      "closed": {
+        "type": "boolean",
+        "description": "Archived."
+      },
+      "labels": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "memberIds": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "url": {
+        "type": "string"
+      },
+      "lastActivity": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "id",
+      "name",
+      "description",
+      "listId",
+      "boardId",
+      "due",
+      "dueComplete",
+      "closed",
+      "labels",
+      "memberIds",
+      "url",
+      "lastActivity"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "trello": {
+      "provider": "trello"
+    }
+  },
+  "uses": {
+    "modules": [
+      "trello/lib@1"
+    ]
+  }
+}

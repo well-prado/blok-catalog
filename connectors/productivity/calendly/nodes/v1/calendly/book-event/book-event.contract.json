@@ -1,0 +1,99 @@
+{
+  "id": "calendly/book-event@1",
+  "description": "Books a time for somebody, as if they had done it themselves. Calendly takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_booked.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "eventTypeUri": {
+        "type": "string",
+        "minLength": 1
+      },
+      "startsAt": {
+        "type": "string",
+        "description": "ISO 8601, UTC, a time from calendly/list-free-times@1."
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "email": {
+        "type": "string",
+        "minLength": 1
+      },
+      "timezone": {
+        "type": "string",
+        "description": "America/Sao_Paulo, ..."
+      },
+      "location": {
+        "type": "object",
+        "description": "When the event type offers more than one: {kind, location}."
+      }
+    },
+    "required": [
+      "eventTypeUri",
+      "startsAt",
+      "name",
+      "email",
+      "timezone"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "booked",
+          "maybe_booked"
+        ]
+      },
+      "eventUri": {
+        "type": "string"
+      },
+      "inviteeUri": {
+        "type": "string"
+      },
+      "cancelUrl": {
+        "type": "string"
+      },
+      "rescheduleUrl": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "calendly.write"
+  ],
+  "connections": {
+    "calendly": {
+      "provider": "calendly"
+    }
+  },
+  "uses": {
+    "modules": [
+      "calendly/lib@1"
+    ]
+  }
+}

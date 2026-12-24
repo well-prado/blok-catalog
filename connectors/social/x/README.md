@@ -7,6 +7,11 @@ Publish, delete and search posts on X (Twitter) through the X API v2.
 | `x/create-post@1` | Publishes a post, a reply or a quote as the token's user. `{text, replyTo?, quote?, mediaIds?}` → `{status, id?, url?}` | `x.post` |
 | `x/delete-post@1` | Deletes one of the user's posts. `{postId}` → `{deleted}` | `x.post` |
 | `x/search-posts@1` | Searches the posts of the last 7 days, newest first, a page at a time. `{query, limit?, sinceId?, cursor?}` → `{posts, cursor}` | none |
+| `x/get-user@1` | Reads a person's profile by username, or the one of whoever gave the token. `{username?}` → `{id, username, name, description, followers, following, posts, verified, createdAt}` | none |
+| `x/list-user-posts@1` | Lists a person's posts, the newest first. `{userId, sinceId?, withReplies?, withReposts?, limit?, cursor?}` → `{posts, newestId, cursor}` | none |
+| `x/like-post@1` | Likes a post, or takes the like back. `{postId, undo?}` → `{liked}` | `x.write` |
+| `x/repost@1` | Reposts a post, or takes the repost back. `{postId, undo?}` → `{reposted}` | `x.write` |
+| `x/send-message@1` | Sends a person a direct message. `{userId, text}` → `{status, conversationId?, eventId?}` | `x.send` |
 
 Errors are the catalog's common codes (STANDARD.md), the message in X's words: `invalid_input` (400, 422),
 `unauthorized` (401), `forbidden` (403), `not_found` (404), `conflict` (409), `provider_rejected` (any other 4xx),
@@ -58,6 +63,31 @@ bun test             # from this folder, against the fake
 bun run fake         # the fake alone
 ```
 
+## More steps
+
+Scopes: `like.write` for `like-post`, `dm.write` for `send-message`, `tweet.write` for `repost`. X charges per call.
+
+```json
+{ "name": "getUser", "node": "x/get-user@1", "inputs": { "username": "ada" }, "connect": { "x": "x" } }
+```
+
+```json
+{ "name": "listUserPosts", "node": "x/list-user-posts@1", "inputs": { "userId": "7", "sinceId": "99" }, "connect": { "x": "x" } }
+```
+
+```json
+{ "name": "likePost", "node": "x/like-post@1", "inputs": { "postId": "100" }, "connect": { "x": "x" } }
+```
+
+```json
+{ "name": "repost", "node": "x/repost@1", "inputs": { "postId": "100" }, "connect": { "x": "x" } }
+```
+
+```json
+{ "name": "sendMessage", "node": "x/send-message@1", "inputs": { "userId": "8", "text": "Hi" }, "connect": { "x": "x" } }
+```
+
 ## Changelog
 
+- 0.2.0: `x/get-user@1`, `x/list-user-posts@1`, `x/like-post@1`, `x/repost@1` and `x/send-message@1`.
 - 0.1.0: first release.

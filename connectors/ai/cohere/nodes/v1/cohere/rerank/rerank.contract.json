@@ -41,6 +41,6 @@
   },
   "errors": ["invalid_input", "unauthorized", "forbidden", "not_found", "quota_exceeded", "rate_limited", "upstream_unavailable", "timeout"],
   "retryable": ["rate_limited", "upstream_unavailable", "timeout"],
-  "effects": ["network"],
+  "effects": ["network.read"],
   "connections": { "cohere": { "provider": "cohere" } }
 }

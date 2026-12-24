@@ -1,13 +1,16 @@
 {
   "name": "google-calendar",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "category": "productivity",
-  "description": "Create, list, change and delete Google Calendar events (with an optional Google Meet link) and ask when calendars are busy, through the Calendar API v3, with an OAuth access token the app obtains.",
-  "keywords": ["google", "calendar", "google-calendar", "agenda", "event", "meeting", "meet", "schedule", "freebusy", "availability"],
+  "description": "Create, read, list, watch, change and delete Google Calendar events (with an optional Google Meet link) and ask when calendars are busy, through the Calendar API v3, with an OAuth access token the app obtains.",
+  "keywords": ["google", "calendar", "google-calendar", "agenda", "event", "meeting", "meet", "schedule", "freebusy", "availability", "sync", "changes"],
   "nodes": [
     "google-calendar/create-event@1",
     "google-calendar/delete-event@1",
     "google-calendar/freebusy@1",
+    "google-calendar/get-event@1",
+    "google-calendar/list-calendars@1",
+    "google-calendar/list-changed-events@1",
     "google-calendar/list-events@1",
     "google-calendar/update-event@1"
   ],

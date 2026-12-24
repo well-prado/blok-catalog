@@ -1,0 +1,24 @@
+{
+  "node": "aws-iam/create-user@1",
+  "connections": {
+    "aws-iam": {
+      "accessKeyId": "fake-accesskeyid",
+      "secretAccessKey": "fake-secretaccesskey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "userName": "ada",
+        "tags": {
+          "team": "sales"
+        }
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "id": "slack/verify-webhook@1",
+  "description": "Checks that a request comes from Slack (X-Slack-Signature over the raw body, 5 minutes at most) and answers the event, slash command or button click, parsed.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "signature": {
+        "type": "string",
+        "description": "The X-Slack-Signature header."
+      },
+      "timestamp": {
+        "type": "string",
+        "description": "The X-Slack-Request-Timestamp header."
+      },
+      "body": {
+        "type": "string",
+        "description": "The request's raw body, byte for byte: ${request.rawBody}."
+      }
+    },
+    "required": [
+      "signature",
+      "timestamp",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string",
+        "description": "The inner event's type (app_mention, message, ...), slash_command, or the interaction's (block_actions, view_submission, ...)."
+      },
+      "event": {
+        "description": "The whole request, parsed."
+      },
+      "challenge": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Not null while Slack confirms the address: answer it."
+      }
+    },
+    "required": [
+      "type",
+      "event",
+      "challenge"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_signature",
+    "invalid_input"
+  ],
+  "effects": [],
+  "connections": {
+    "slack": {
+      "provider": "slack"
+    }
+  },
+  "uses": {
+    "modules": [
+      "slack/lib@1"
+    ]
+  }
+}

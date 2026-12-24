@@ -1,0 +1,104 @@
+{
+  "id": "gitlab/create-merge-request@1",
+  "description": "Opens a merge request. GitLab refuses a second open one between the same branches: conflict.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "project": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Its id, or group/name."
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1
+      },
+      "sourceBranch": {
+        "type": "string",
+        "minLength": 1
+      },
+      "targetBranch": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": {
+        "type": "string",
+        "description": "Markdown."
+      },
+      "labels": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "assigneeIds": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        }
+      },
+      "reviewerIds": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        }
+      },
+      "removeSourceBranch": {
+        "type": "boolean"
+      },
+      "squash": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "project",
+      "title",
+      "sourceBranch",
+      "targetBranch"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "iid": {
+        "type": "integer"
+      },
+      "url": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "iid",
+      "url"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "gitlab.write"
+  ],
+  "connections": {
+    "gitlab": {
+      "provider": "gitlab"
+    }
+  },
+  "uses": {
+    "modules": [
+      "gitlab/lib@1"
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 // The trello nodes' one call to Trello: the credential from the step's `trello` connection, a timeout, and its
 // refusals mapped to the catalog's common codes (STANDARD.md). No message carries a secret.
-export type Conn = { key?: string; token?: string; apiBase?: string };
+export type Conn = { appSecret?: string; key?: string; token?: string; apiBase?: string };
 export type Ctx = { stepKey?: string | null; stepStarts?: number | null; connections?: { trello?: Conn } };
 export type Send = {
   query?: Record<string, unknown>; // undefined values are left out

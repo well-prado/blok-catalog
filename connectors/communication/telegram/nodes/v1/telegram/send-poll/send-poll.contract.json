@@ -1,0 +1,106 @@
+{
+  "id": "telegram/send-poll@1",
+  "description": "Sends a poll, or a quiz with one right answer. The votes come by webhook. Telegram takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "chatId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Numeric chat id, or @channelusername."
+      },
+      "question": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+      },
+      "options": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "minItems": 1,
+        "maxItems": 12
+      },
+      "anonymous": {
+        "type": "boolean",
+        "description": "Default true. Votes of an anonymous poll do not say who."
+      },
+      "multiple": {
+        "type": "boolean",
+        "description": "More than one answer allowed."
+      },
+      "correctOption": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Makes it a quiz: the right answer's position, from 0."
+      },
+      "openSeconds": {
+        "type": "integer",
+        "minimum": 5,
+        "maximum": 2628000,
+        "description": "Closes by itself after this long."
+      }
+    },
+    "required": [
+      "chatId",
+      "question",
+      "options"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      },
+      "messageId": {
+        "type": "integer"
+      },
+      "pollId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "telegram.send"
+  ],
+  "connections": {
+    "telegram": {
+      "provider": "telegram"
+    }
+  },
+  "uses": {
+    "modules": [
+      "telegram/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "node": "calendly/cancel-event@1",
+  "connections": {
+    "calendly": {
+      "token": "fake-token",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "not an address: invalid_input",
+      "input": {
+        "eventUri": "x?y"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "eventUri": "https://api.calendly.com/scheduled_events/e1",
+        "reason": "Sick"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "id": "jira/add-attachment@1",
+  "description": "Attaches a file, 10 MB at most, to an issue. Jira takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "issueKey": {
+        "type": "string",
+        "minLength": 1,
+        "description": "ENG-7, or the issue's id."
+      },
+      "filename": {
+        "type": "string",
+        "minLength": 1
+      },
+      "contentBase64": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 13981016
+      }
+    },
+    "required": [
+      "issueKey",
+      "filename",
+      "contentBase64"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "maybe_created"
+        ]
+      },
+      "attachmentId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "jira.write"
+  ],
+  "connections": {
+    "jira": {
+      "provider": "jira"
+    }
+  },
+  "uses": {
+    "modules": [
+      "jira/lib@1"
+    ]
+  }
+}

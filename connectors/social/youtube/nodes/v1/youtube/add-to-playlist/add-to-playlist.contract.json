@@ -1,0 +1,66 @@
+{
+  "id": "youtube/add-to-playlist@1",
+  "description": "Adds a video to a playlist, once: one already in it stays where it is.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "playlistId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "videoId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "playlistId",
+      "videoId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "itemId": {
+        "type": "string"
+      },
+      "added": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "itemId",
+      "added"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "youtube.write"
+  ],
+  "connections": {
+    "google": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "youtube/lib@1"
+    ]
+  }
+}

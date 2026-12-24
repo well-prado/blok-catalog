@@ -1,0 +1,184 @@
+{
+  "id": "linear/list-issues@1",
+  "description": "Lists issues by team, state, assignee, label, words or when they changed, the last changed first.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "team": {
+        "type": "string",
+        "description": "Its key: ENG."
+      },
+      "stateTypes": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "triage",
+            "backlog",
+            "unstarted",
+            "started",
+            "completed",
+            "canceled",
+            "duplicate"
+          ]
+        }
+      },
+      "assigneeEmail": {
+        "type": "string"
+      },
+      "label": {
+        "type": "string"
+      },
+      "text": {
+        "type": "string",
+        "description": "In the title or description."
+      },
+      "updatedAfter": {
+        "type": "string",
+        "description": "ISO 8601."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "How many to return."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "cursor of the page before."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "issues": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "identifier": {
+              "type": "string",
+              "description": "ENG-12."
+            },
+            "title": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string",
+              "description": "Markdown."
+            },
+            "url": {
+              "type": "string"
+            },
+            "state": {
+              "type": "string"
+            },
+            "stateType": {
+              "type": "string",
+              "description": "triage, backlog, unstarted, started, completed, canceled or duplicate."
+            },
+            "priority": {
+              "type": "integer",
+              "description": "0 none, 1 urgent to 4 low."
+            },
+            "assignee": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "team": {
+              "type": "string",
+              "description": "Its key."
+            },
+            "project": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "labels": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "dueDate": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "createdAt": {
+              "type": "string"
+            },
+            "updatedAt": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "identifier",
+            "title",
+            "description",
+            "url",
+            "state",
+            "stateType",
+            "priority",
+            "assignee",
+            "team",
+            "project",
+            "labels",
+            "dueDate",
+            "createdAt",
+            "updatedAt"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "cursor": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Null on the last page."
+      }
+    },
+    "required": [
+      "issues",
+      "cursor"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "linear": {
+      "provider": "linear"
+    }
+  },
+  "uses": {
+    "modules": [
+      "linear/lib@1"
+    ]
+  }
+}

@@ -21,12 +21,12 @@ async function failure(p: Promise<unknown>) {
   return e as Error & { code: string };
 }
 
-test("sends the prompt with gpt-image-2 and answers one png and the tokens", async () => {
+test("sends the prompt with gpt-image-2.6-sunburst and answers one png and the tokens", async () => {
   const out = await execute({ prompt: PROMPT }, ctx());
   expect(out).toEqual({ images: [{ contentBase64: fakeImage(0, PROMPT), contentType: "image/png" }], usage: { inputTokens: 10, outputTokens: 272, totalTokens: 282 } });
   expect(Object.keys(out).sort()).toEqual(Object.keys(contract.output.properties).sort());
   const req = fake.requests[0]!;
-  expect(req).toMatchObject({ method: "POST", path: "/v1/images/generations", body: { model: "gpt-image-2", prompt: PROMPT, n: 1 } });
+  expect(req).toMatchObject({ method: "POST", path: "/v1/images/generations", body: { model: "gpt-image-2.6-sunburst", prompt: PROMPT, n: 1 } });
   expect(req.body).not.toHaveProperty("response_format");
   expect(req.headers.get("authorization")).toBe(`Bearer ${FAKE_KEY}`);
 });

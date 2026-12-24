@@ -1,0 +1,32 @@
+{
+  "node": "discord/edit-message@1",
+  "connections": {
+    "discord": {
+      "botToken": "fake-bottoken",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing to change: invalid_input",
+      "input": {
+        "channelId": "10",
+        "messageId": "11"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "channelId": "10",
+        "messageId": "11",
+        "content": "Done"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

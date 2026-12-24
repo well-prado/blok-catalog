@@ -1,0 +1,90 @@
+{
+  "id": "google-docs/replace-text@1",
+  "description": "Replaces texts all over a document. Repeating it finds nothing left to replace.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "replacements": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "find": {
+              "type": "string",
+              "minLength": 1
+            },
+            "replaceWith": {
+              "type": "string"
+            },
+            "matchCase": {
+              "type": "boolean",
+              "description": "Default true."
+            }
+          },
+          "required": [
+            "find",
+            "replaceWith"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1
+      }
+    },
+    "required": [
+      "documentId",
+      "replacements"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "replaced": {
+        "type": "integer"
+      },
+      "counts": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        },
+        "description": "One for each replacement, in order."
+      }
+    },
+    "required": [
+      "replaced",
+      "counts"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "google-docs.write"
+  ],
+  "connections": {
+    "google": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "google-docs/lib@1"
+    ]
+  }
+}

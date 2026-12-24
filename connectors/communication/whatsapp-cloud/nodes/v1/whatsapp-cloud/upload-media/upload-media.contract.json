@@ -1,0 +1,67 @@
+{
+  "id": "whatsapp-cloud/upload-media@1",
+  "description": "Uploads a file, 10 MB at most, and answers the id send-media takes. WhatsApp keeps it 30 days.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "contentBase64": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 13981016
+      },
+      "mimeType": {
+        "type": "string",
+        "minLength": 1,
+        "description": "image/png, audio/ogg, application/pdf, ..."
+      },
+      "filename": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "contentBase64",
+      "mimeType"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "mediaId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "mediaId"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "whatsapp-cloud.write"
+  ],
+  "connections": {
+    "whatsapp": {
+      "provider": "whatsapp-cloud"
+    }
+  },
+  "uses": {
+    "modules": [
+      "whatsapp-cloud/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "InstagramConfirm",
+  "description": "Meta's GET on the webhook's address before it sends anything there: gives the challenge back when the verify token is the connection's.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "GET",
+      "path": "/webhooks/instagram",
+      "rateLimit": {
+        "limit": 30,
+        "per": "1m"
+      },
+      "errors": {
+        "forbidden": 403,
+        "invalid_input": 400
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "confirmed",
+      "node": "instagram/confirm-webhook@1",
+      "inputs": {
+        "query": "${request.query}"
+      },
+      "connect": {
+        "instagram": "instagram"
+      }
+    }
+  ],
+  "result": "${confirmed}"
+}

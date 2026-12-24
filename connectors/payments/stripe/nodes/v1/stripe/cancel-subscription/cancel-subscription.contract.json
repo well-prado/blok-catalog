@@ -1,0 +1,127 @@
+{
+  "id": "stripe/cancel-subscription@1",
+  "description": "Ends a subscription, now or when the paid period does, or takes back an end that has not come.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "subscriptionId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "when": {
+        "type": "string",
+        "enum": [
+          "now",
+          "period_end",
+          "never"
+        ],
+        "description": "never keeps one that was to end with its period."
+      },
+      "refundUnused": {
+        "type": "boolean",
+        "description": "Now: credits the time not used."
+      },
+      "invoiceNow": {
+        "type": "boolean",
+        "description": "Now: bills what is pending."
+      }
+    },
+    "required": [
+      "subscriptionId",
+      "when"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "subscriptionId": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "description": "trialing, active, past_due, unpaid, canceled, incomplete, incomplete_expired or paused."
+      },
+      "customer": {
+        "type": "string"
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "price": {
+              "type": "string"
+            },
+            "quantity": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "id",
+            "price",
+            "quantity"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "currentPeriodEnd": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "Unix seconds."
+      },
+      "cancelAtPeriodEnd": {
+        "type": "boolean"
+      },
+      "trialEnd": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "subscriptionId",
+      "status",
+      "customer",
+      "items",
+      "currentPeriodEnd",
+      "cancelAtPeriodEnd",
+      "trialEnd"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "stripe.subscription"
+  ],
+  "connections": {
+    "stripe": {
+      "provider": "stripe"
+    }
+  },
+  "uses": {
+    "modules": [
+      "stripe/lib@1"
+    ]
+  }
+}

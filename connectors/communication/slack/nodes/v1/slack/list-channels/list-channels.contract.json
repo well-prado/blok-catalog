@@ -1,0 +1,123 @@
+{
+  "id": "slack/list-channels@1",
+  "description": "Lists the workspace's channels, one page at a time.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "types": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "public_channel",
+            "private_channel",
+            "mpim",
+            "im"
+          ]
+        },
+        "description": "Default public_channel."
+      },
+      "includeArchived": {
+        "type": "boolean"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 999,
+        "description": "Default 200."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "nextCursor of the page before."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "channels": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "isPrivate": {
+              "type": "boolean"
+            },
+            "isArchived": {
+              "type": "boolean"
+            },
+            "isMember": {
+              "type": "boolean",
+              "description": "The bot is in it."
+            },
+            "topic": {
+              "type": "string"
+            },
+            "members": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "isPrivate",
+            "isArchived",
+            "isMember",
+            "topic",
+            "members"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "nextCursor": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "channels",
+      "nextCursor"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "slack": {
+      "provider": "slack"
+    }
+  },
+  "uses": {
+    "modules": [
+      "slack/lib@1"
+    ]
+  }
+}

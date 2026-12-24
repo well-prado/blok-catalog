@@ -25,7 +25,7 @@ describe("vertex-ai/generate@1", () => {
 
   test("POST /v1/projects/fake-vertex-ai-project/locations/us-central1/publishers/google/models/gemini-3-flash:generateContent: what it sends and what it answers", async () => {
     const out = await generate(input as any, ctx());
-    expect(out).toEqual({ text: "echo: hi", stopReason: "end_turn", model: "gemini-3-flash", usage: { input: 4, output: 5 } } as any);
+    expect(out).toEqual({ text: "echo: hi", stopReason: "end_turn", model: "gemini-3-flash", message: { role: "assistant", content: [{ text: "hmm", thought: true }, { text: "echo: hi" }] }, usage: { input: 4, output: 5 } } as any);
     fits(out, generateContract.output);
     const req = fake.requests.at(-1)!;
     expect(req.method).toBe("POST");
@@ -114,5 +114,50 @@ describe.each(NODES)("failures of %p", (run, input, contract, path) => {
     expect(e).toBeInstanceOf(Error);
     expect(e.code).toBeUndefined();
     expect(fake.requests).toHaveLength(0);
+  });
+});
+
+describe("vertex-ai/generate@1 with tools", () => {
+  const WEATHER = { name: "get_weather", description: "Weather for a city", inputSchema: { type: "object", properties: { city: { type: "string" } }, required: ["city"] } };
+
+  test("tools: two calls come back as toolCalls; message, with its signature, and the answers continue the turn", async () => {
+    const other = { name: "get_time", inputSchema: { type: "object", properties: {} } };
+    const first = await generate({ model: "gemini-3-flash", messages: [{ role: "user", content: "weather?" }], tools: [WEATHER, other] } as any, ctx());
+    expect(first).toMatchObject({ text: "", stopReason: "tool_use", toolCalls: [{ id: "fc_0", name: "get_weather", input: { city: "text" } }, { id: "fc_1", name: "get_time" }] });
+    expect(fake.requests[0]!.body.tools).toEqual([{ functionDeclarations: [{ name: "get_weather", description: "Weather for a city", parametersJsonSchema: WEATHER.inputSchema }, { name: "get_time", parametersJsonSchema: other.inputSchema }] }]);
+    expect(fake.requests[0]!.body.toolConfig).toBeUndefined();
+
+    const answers = [{ role: "tool", toolCallId: "fc_0", content: { tempC: 21 } }, { role: "tool", toolCallId: "fc_1", content: "no clock", isError: true }];
+    const second = await generate({ model: "gemini-3-flash", messages: [{ role: "user", content: "weather?" }, first.message, ...answers], tools: [WEATHER] } as any, ctx());
+    expect(second.text).toBe('tools said: [{"output":{"tempC":21}},{"error":"no clock"}]');
+    expect(second.toolCalls).toBeUndefined();
+    const { contents } = fake.requests[1]!.body;
+    expect(contents[1]).toEqual({ role: "model", parts: first.message.content });
+    expect(contents[2]).toEqual({ role: "user", parts: [{ functionResponse: { id: "fc_0", name: "get_weather", response: { output: { tempC: 21 } } } }, { functionResponse: { id: "fc_1", name: "get_time", response: { error: "no clock" } } }] });
+  });
+
+  test("the portable form: a call another model made goes with Google's word for no signature", async () => {
+    const messages = [{ role: "user", content: "x" }, { role: "assistant", content: "Looking.", toolCalls: [{ id: "a", name: "get_weather", input: { city: "X" } }] }, { role: "tool", toolCallId: "a", content: "sun" }];
+    await generate({ model: "gemini-3-flash", messages } as any, ctx());
+    expect(fake.requests[0]!.body.contents[1]).toEqual({
+      role: "model", parts: [{ text: "Looking." }, { functionCall: { id: "a", name: "get_weather", args: { city: "X" } }, thoughtSignature: "skip_thought_signature_validator" }],
+    });
+  });
+
+  test("a call Gemini gave no id: its answer still finds its tool", async () => {
+    fake.script({ path: "/v1/projects/fake-vertex-ai-project/locations/us-central1/publishers/google/models/gemini-3-flash:generateContent", body: { candidates: [{ content: { role: "model", parts: [{ functionCall: { name: "get_weather", args: {} } }] }, finishReason: "STOP" }] } });
+    const first = await generate({ model: "gemini-3-flash", messages: [{ role: "user", content: "x" }], tools: [WEATHER] } as any, ctx());
+    await generate({ model: "gemini-3-flash", messages: [{ role: "tool", toolCallId: first.toolCalls![0]!.id, content: "sun" }] } as any, ctx());
+    expect(fake.requests[1]!.body.contents[0].parts).toEqual([{ functionResponse: { name: "get_weather", response: { output: "sun" } } }]);
+  });
+
+  test("toolChoice and strict: the API's modes; an answer to a call nobody made: invalid_input", async () => {
+    const tools = [WEATHER];
+    await generate({ model: "gemini-3-flash", messages: [{ role: "user", content: "x" }], tools, toolChoice: { name: "get_weather" } } as any, ctx());
+    await generate({ model: "gemini-3-flash", messages: [{ role: "user", content: "x" }], tools, toolChoice: "none" } as any, ctx());
+    await generate({ model: "gemini-3-flash", messages: [{ role: "user", content: "x" }], tools: [{ ...WEATHER, strict: true }] } as any, ctx());
+    expect(fake.requests.map((r) => r.body.toolConfig.functionCallingConfig)).toEqual([{ mode: "ANY", allowedFunctionNames: ["get_weather"] }, { mode: "NONE" }, { mode: "VALIDATED" }]);
+    const e: any = await generate({ model: "gemini-3-flash", messages: [{ role: "tool", toolCallId: "zz", content: "x" }] } as any, ctx()).catch((e) => e);
+    expect(e.code).toBe("invalid_input");
   });
 });

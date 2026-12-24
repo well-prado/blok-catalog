@@ -1,4 +1,4 @@
-// A fake S3 (path-style PutObject, GetObject, DeleteObject) on the shared fake-http kit, for this connector's tests.
+// A fake S3 (path-style PutObject, GetObject, HeadObject, ListObjectsV2, DeleteObject) on the shared fake-http kit, for this connector's tests.
 // Run alone: bun fake/server.ts   (prints the endpoint, bucket and keys to bind as the s3 connection)
 // It answers like S3 does: errors are XML <Error><Code>…</Code><Message>…</Message></Error>. It reads the access key id
 // from the SigV4 Authorization header but checks no signature: tests/minio.test.ts proves signing on a real store.
@@ -15,6 +15,17 @@ const xml = (status: number, code: string, message: string) =>
     `<?xml version="1.0" encoding="UTF-8"?><Error><Code>${code}</Code><Message>${message}</Message><RequestId>fake</RequestId></Error>`,
     { status, headers: { "content-type": "application/xml" } },
   );
+
+export const MODIFIED = new Date("2026-01-02T03:04:05Z"); // every object's
+
+// ListObjectsV2: keys in order, after start-after, no more than max-keys.
+function list(objects: Map<string, { body: string }>, query: URLSearchParams) {
+  const [prefix, after, max] = [query.get("prefix") ?? "", query.get("start-after") ?? "", Number(query.get("max-keys") ?? 1000)];
+  const keys = [...objects.keys()].filter((k) => k.startsWith(prefix) && k > after).sort();
+  const rows = keys.slice(0, max).map((k) => `<Contents><Key>${k}</Key><LastModified>${MODIFIED.toISOString()}</LastModified><ETag>&quot;abc&quot;</ETag><Size>${Buffer.byteLength(objects.get(k)!.body)}</Size></Contents>`);
+  const body = `<ListBucketResult><Name>${FAKE_BUCKET}</Name><Prefix>${prefix}</Prefix><KeyCount>${rows.length}</KeyCount><MaxKeys>${max}</MaxKeys><IsTruncated>${keys.length > max}</IsTruncated>${rows.join("")}</ListBucketResult>`;
+  return new Response(`<?xml version="1.0" encoding="UTF-8"?>${body}`, { headers: { "content-type": "application/xml" } });
+}
 
 export function startFakeS3() {
   const objects = new Map<string, { body: string; type: string | null }>();
@@ -35,6 +46,11 @@ export function startFakeS3() {
       return new Response(null, { status: 204 });
     }
     const found = objects.get(key);
+    if (req.method === "HEAD") {
+      if (!found) return new Response(null, { status: 404 });
+      return new Response(found.body, { headers: { "content-type": found.type ?? "application/octet-stream", etag: '"abc"', "last-modified": MODIFIED.toUTCString() } });
+    }
+    if (req.method === "GET" && key === "") return list(objects, req.query);
     if (req.method !== "GET") return xml(405, "MethodNotAllowed", "The specified method is not allowed against this resource.");
     if (!found) return xml(404, "NoSuchKey", "The specified key does not exist.");
     return new Response(found.body, { headers: { "content-type": found.type ?? "application/octet-stream" } });

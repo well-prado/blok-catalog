@@ -1,0 +1,99 @@
+{
+  "id": "twilio/make-call@1",
+  "description": "Calls a phone and reads a text aloud, or follows the TwiML at a URL. Twilio takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_called.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "to": {
+        "type": "string",
+        "pattern": "^\\+\\d{8,15}$",
+        "description": "+5511999998888."
+      },
+      "from": {
+        "type": "string",
+        "description": "Your Twilio number."
+      },
+      "say": {
+        "type": "string",
+        "maxLength": 3000,
+        "description": "Read aloud."
+      },
+      "language": {
+        "type": "string",
+        "description": "pt-BR, en-US, ... Default pt-BR."
+      },
+      "voice": {
+        "type": "string",
+        "description": "Default the language's own."
+      },
+      "twimlUrl": {
+        "type": "string",
+        "description": "Instead of say."
+      },
+      "statusCallback": {
+        "type": "string",
+        "description": "Where Twilio tells how the call ended."
+      },
+      "record": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "to",
+      "from"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "called",
+          "maybe_called"
+        ]
+      },
+      "callSid": {
+        "type": "string"
+      },
+      "callStatus": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "twilio.call"
+  ],
+  "connections": {
+    "twilio": {
+      "provider": "twilio"
+    }
+  },
+  "uses": {
+    "modules": [
+      "twilio/lib@1"
+    ]
+  }
+}

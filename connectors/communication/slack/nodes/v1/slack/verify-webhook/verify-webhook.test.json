@@ -1,0 +1,58 @@
+{
+  "node": "slack/verify-webhook@1",
+  "connections": {
+    "slack": {
+      "botToken": "fake-bottoken",
+      "signingSecret": "fake-hook-secret",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "a signed body: the event",
+      "now": "2026-02-02T02:40:05.000Z",
+      "input": {
+        "signature": "v0=5db95c4c8094658962b99accadde588e5fb71dfdd3b78f5b026e47e1c6e6d322",
+        "timestamp": "1770000000",
+        "body": "{\"type\":\"event_callback\",\"event_id\":\"Ev1\",\"event\":{\"type\":\"app_mention\",\"text\":\"hi\"}}"
+      },
+      "expect": {
+        "output": {
+          "type": "app_mention",
+          "event": {
+            "type": "event_callback",
+            "event_id": "Ev1",
+            "event": {
+              "type": "app_mention",
+              "text": "hi"
+            }
+          },
+          "challenge": null
+        }
+      }
+    },
+    {
+      "name": "a changed body: invalid_signature",
+      "input": {
+        "signature": "v0=5db95c4c8094658962b99accadde588e5fb71dfdd3b78f5b026e47e1c6e6d322",
+        "timestamp": "1770000000",
+        "body": "{\"type\":\"event_callback\",\"event_id\":\"Ev1\",\"event\":{\"type\":\"app_mention\",\"text\":\"hi\"}} "
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "signed long ago: invalid_signature",
+      "now": "2026-06-01T00:00:00Z",
+      "input": {
+        "signature": "v0=5db95c4c8094658962b99accadde588e5fb71dfdd3b78f5b026e47e1c6e6d322",
+        "timestamp": "1770000000",
+        "body": "{\"type\":\"event_callback\",\"event_id\":\"Ev1\",\"event\":{\"type\":\"app_mention\",\"text\":\"hi\"}}"
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    }
+  ]
+}

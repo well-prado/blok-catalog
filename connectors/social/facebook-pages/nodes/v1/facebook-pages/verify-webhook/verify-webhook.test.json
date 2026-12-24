@@ -1,0 +1,68 @@
+{
+  "node": "facebook-pages/verify-webhook@1",
+  "connections": {
+    "facebook-pages": {
+      "accessToken": "fake-accesstoken",
+      "appSecret": "fake-hook-secret",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "a signed body: the event",
+      "input": {
+        "signature": "sha256=bf283d42c3473f1f970abdb492288bfad6c4d84bcd5c6570182c2f3faf8a2baf",
+        "body": "{\"object\":\"page\",\"entry\":[{\"id\":\"1\",\"time\":1770000000,\"changes\":[{\"field\":\"feed\",\"value\":{\"item\":\"comment\"}}]},{\"id\":\"1\",\"time\":1770000000000,\"messaging\":[{\"timestamp\":1770000000001,\"sender\":{\"id\":\"9\"},\"message\":{\"text\":\"Hi\"}}]}]}"
+      },
+      "expect": {
+        "output": {
+          "object": "page",
+          "events": [
+            {
+              "accountId": "1",
+              "at": 1770000000000,
+              "kind": "feed",
+              "value": {
+                "item": "comment"
+              }
+            },
+            {
+              "accountId": "1",
+              "at": 1770000000001,
+              "kind": "message",
+              "value": {
+                "timestamp": 1770000000001,
+                "sender": {
+                  "id": "9"
+                },
+                "message": {
+                  "text": "Hi"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a changed body: invalid_signature",
+      "input": {
+        "signature": "sha256=bf283d42c3473f1f970abdb492288bfad6c4d84bcd5c6570182c2f3faf8a2baf",
+        "body": "{\"object\":\"page\",\"entry\":[{\"id\":\"1\",\"time\":1770000000,\"changes\":[{\"field\":\"feed\",\"value\":{\"item\":\"comment\"}}]},{\"id\":\"1\",\"time\":1770000000000,\"messaging\":[{\"timestamp\":1770000000001,\"sender\":{\"id\":\"9\"},\"message\":{\"text\":\"Hi\"}}]}]} "
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "signed, but not JSON: invalid_input",
+      "input": {
+        "signature": "sha256=7047047aec934d34b494a9a8de2722d9d7388f45c404b16eacb89d928721348f",
+        "body": "x"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

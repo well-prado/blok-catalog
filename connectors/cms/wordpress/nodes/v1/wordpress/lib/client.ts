@@ -93,6 +93,8 @@ export async function call(ctx: Ctx, method: string, path: string, send: Send = 
     let said = String((data?.message) ?? `HTTP ${res.status}`).slice(0, 500);
     for (const secret of [conn.appPassword]) if (secret) said = said.replaceAll(secret, "***");
     if (code === "rate_limited" && res.headers.get("retry-after")) said += ` (retry after ${res.headers.get("retry-after")} s)`;
-    throw fail(code, code === "upstream_unavailable" ? `${said}${maybe}` : said);
+    const e = fail(code, code === "upstream_unavailable" ? `${said}${maybe}` : said);
+    // A category or tag that is there already: WordPress says which.
+    throw data?.code === "term_exists" ? Object.assign(e, { termId: data.data?.term_id }) : e;
   }
 }

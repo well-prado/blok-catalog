@@ -1,0 +1,75 @@
+{
+  "id": "disqus/moderate@1",
+  "description": "Approves comments, marks them as spam, removes them or brings them back.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "commentIds": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1,
+        "maxItems": 100
+      },
+      "action": {
+        "type": "string",
+        "enum": [
+          "approve",
+          "spam",
+          "remove",
+          "restore"
+        ]
+      }
+    },
+    "required": [
+      "commentIds",
+      "action"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "commentIds": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Those changed."
+      }
+    },
+    "required": [
+      "commentIds"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "disqus.write"
+  ],
+  "connections": {
+    "disqus": {
+      "provider": "disqus"
+    }
+  },
+  "uses": {
+    "modules": [
+      "disqus/lib@1"
+    ]
+  }
+}

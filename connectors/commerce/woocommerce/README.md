@@ -9,6 +9,13 @@ Read and update WooCommerce orders, create and change products, and check webhoo
 | `woocommerce/create-product@1` | Creates a simple product. With a sku, WooCommerce refuses a second one with the same sku. `{name, sku?, price?, description?, status?, stock?, imageUrls?, categoryIds?}` → `{status, id?, url?}` | `woocommerce.write` |
 | `woocommerce/update-product@1` | Changes a product's price, stock, name or status. Repeating it writes the same values again. `{productId, name?, price?, salePrice?, stock?, status?}` → `{id, url}` | `woocommerce.write` |
 | `woocommerce/verify-webhook@1` | Checks a WooCommerce webhook's X-WC-Webhook-Signature over the raw body and answers the parsed event. `{signature, body}` → `{event}` | none |
+| `woocommerce/get-order@1` | Reads an order: who bought, what, and where it goes. `{orderId}` → `{id, number, orderStatus, currency, total, createdAt, customerId, email, phone, paymentMethod, note, items, billing, shipping, payUrl}` | none |
+| `woocommerce/create-order@1` | Creates an order, paid already or to be paid at payUrl. `{items, customerId?, billing?, shipping?, paid?, paymentMethod?, coupons?, note?, metadata?}` → `{status, order}` | `woocommerce.write` |
+| `woocommerce/add-order-note@1` | Writes a note on an order, for the shop or emailed to the customer. `{orderId, note, toCustomer?}` → `{status, noteId?}` | `woocommerce.write` |
+| `woocommerce/list-products@1` | Finds products by name, SKU, category or stock, a page at a time. `{search?, sku?, categoryId?, stock?, status?, changedAfter?, page?, limit?}` → `{products, total, pages}` | none |
+| `woocommerce/delete-product@1` | Puts a product in the trash, or erases it for good. `{productId, forever?}` → `{deleted}` | `woocommerce.delete` |
+| `woocommerce/list-customers@1` | Finds the shop's customers by email or name, a page at a time. `{email?, search?, role?, page?, limit?}` → `{customers, total, pages}` | none |
+| `woocommerce/create-customer@1` | Creates a customer's account. WooCommerce refuses an email that has one. `{email, firstName?, lastName?, username?, billing?, shipping?}` → `{customerId}` | `woocommerce.write` |
 
 Errors are the catalog's common codes (STANDARD.md), the message in WooCommerce's words: `invalid_input` (400, 422),
 `unauthorized` (401), `forbidden` (403), `not_found` (404), `conflict` (409), `provider_rejected` (any other 4xx),
@@ -70,7 +77,38 @@ bun test             # from this folder, against the fake
 bun run fake         # the fake alone
 ```
 
+## More steps
+
+```json
+{ "name": "getOrder", "node": "woocommerce/get-order@1", "inputs": { "orderId": 9 }, "connect": { "woocommerce": "woocommerce" } }
+```
+
+```json
+{ "name": "createOrder", "node": "woocommerce/create-order@1", "inputs": { "items": [ { "productId": 3, "quantity": 2 } ], "billing": { "firstName": "Ana", "address1": "Rua A, 1", "email": "ana@example.com" }, "metadata": { "source": "whatsapp" } }, "connect": { "woocommerce": "woocommerce" } }
+```
+
+```json
+{ "name": "addOrderNote", "node": "woocommerce/add-order-note@1", "inputs": { "orderId": 9, "note": "Shipped", "toCustomer": true }, "connect": { "woocommerce": "woocommerce" } }
+```
+
+```json
+{ "name": "listProducts", "node": "woocommerce/list-products@1", "inputs": { "search": "mug" }, "connect": { "woocommerce": "woocommerce" } }
+```
+
+```json
+{ "name": "deleteProduct", "node": "woocommerce/delete-product@1", "inputs": { "productId": 3 }, "connect": { "woocommerce": "woocommerce" } }
+```
+
+```json
+{ "name": "listCustomers", "node": "woocommerce/list-customers@1", "inputs": { "email": "ana@example.com" }, "connect": { "woocommerce": "woocommerce" } }
+```
+
+```json
+{ "name": "createCustomer", "node": "woocommerce/create-customer@1", "inputs": { "email": "ana@example.com", "firstName": "Ana" }, "connect": { "woocommerce": "woocommerce" } }
+```
+
 ## Changelog
 
+- 0.2.0: `woocommerce/get-order@1`, `woocommerce/create-order@1`, `woocommerce/add-order-note@1`, `woocommerce/list-products@1`, `woocommerce/delete-product@1`, `woocommerce/list-customers@1` and `woocommerce/create-customer@1`.
 - 0.1.3: an order or a product that isn't there is `not_found`; an item without a sku answers null (CAT-58).
 - 0.1.0: first release.

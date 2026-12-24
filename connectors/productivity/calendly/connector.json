@@ -1,0 +1,35 @@
+{
+  "name": "calendly",
+  "version": "0.1.0",
+  "category": "productivity",
+  "description": "List Calendly events, invitees, event types and free times, book and cancel, make a link that books once, and check Calendly's webhooks.",
+  "keywords": [
+    "calendly",
+    "scheduling",
+    "calendar",
+    "booking",
+    "meetings",
+    "webhook"
+  ],
+  "nodes": [
+    "calendly/book-event@1",
+    "calendly/cancel-event@1",
+    "calendly/create-booking-link@1",
+    "calendly/list-event-types@1",
+    "calendly/list-events@1",
+    "calendly/list-free-times@1",
+    "calendly/list-invitees@1",
+    "calendly/verify-webhook@1"
+  ],
+  "connections": {
+    "calendly": {
+      "provider": "calendly",
+      "fields": {
+        "token": "A personal access token, or an OAuth access token (secret).",
+        "webhookSecret": "Optional. The signing_key given when the webhook was made (secret), for verify-webhook.",
+        "apiBase": "Optional. Default https://api.calendly.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

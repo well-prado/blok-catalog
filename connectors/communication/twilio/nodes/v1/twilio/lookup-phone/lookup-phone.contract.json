@@ -1,0 +1,98 @@
+{
+  "id": "twilio/lookup-phone@1",
+  "description": "Says whether a phone number is valid and its country, and, for a fee, its line type.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "phone": {
+        "type": "string",
+        "minLength": 1
+      },
+      "country": {
+        "type": "string",
+        "description": "BR, US: for a number with no +."
+      },
+      "lineType": {
+        "type": "boolean",
+        "description": "Costs per lookup: mobile, landline, voip, ... and the carrier."
+      }
+    },
+    "required": [
+      "phone"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "valid": {
+        "type": "boolean"
+      },
+      "phone": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "+E.164."
+      },
+      "national": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "country": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "lineType": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "carrier": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "valid",
+      "phone",
+      "national",
+      "country",
+      "lineType",
+      "carrier"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "twilio": {
+      "provider": "twilio"
+    }
+  },
+  "uses": {
+    "modules": [
+      "twilio/lib@1"
+    ]
+  }
+}

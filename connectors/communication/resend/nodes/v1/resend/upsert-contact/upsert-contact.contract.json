@@ -1,0 +1,81 @@
+{
+  "id": "resend/upsert-contact@1",
+  "description": "Creates a contact, or changes the one with this email. Only what is given changes.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "email": {
+        "type": "string",
+        "minLength": 1
+      },
+      "firstName": {
+        "type": "string"
+      },
+      "lastName": {
+        "type": "string"
+      },
+      "unsubscribed": {
+        "type": "boolean",
+        "description": "From every broadcast."
+      },
+      "properties": {
+        "type": "object",
+        "description": "Properties made in Resend before."
+      },
+      "segmentIds": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Only when the contact is new."
+      }
+    },
+    "required": [
+      "email"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "contactId": {
+        "type": "string"
+      },
+      "created": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "contactId",
+      "created"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "resend.write"
+  ],
+  "connections": {
+    "resend": {
+      "provider": "resend"
+    }
+  },
+  "uses": {
+    "modules": [
+      "resend/lib@1"
+    ]
+  }
+}

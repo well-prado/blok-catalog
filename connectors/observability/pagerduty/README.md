@@ -7,6 +7,7 @@ Open, acknowledge and resolve PagerDuty alerts through the Events API v2.
 | `pagerduty/trigger-alert@1` | Opens an alert, or adds to the open one with the same dedupKey. `{summary, source, severity, dedupKey?, component?, group?, class?, details?, links?, timestamp?}` → `{dedupKey, message}` | `pagerduty.alert` |
 | `pagerduty/acknowledge-alert@1` | Marks an alert as being looked at: PagerDuty stops escalating it. Repeating it changes nothing. `{dedupKey}` → `{dedupKey, message}` | `pagerduty.alert` |
 | `pagerduty/resolve-alert@1` | Closes an alert. Repeating it changes nothing. `{dedupKey}` → `{dedupKey, message}` | `pagerduty.alert` |
+| `pagerduty/verify-webhook@1` | Checks the X-PagerDuty-Signature of a V3 webhook and answers what happened to an incident. `{signature, body}` → `{type, at, data}` | none |
 
 Errors are the catalog's common codes (STANDARD.md), the message in PagerDuty's words: `invalid_input` (400, 422),
 `unauthorized` (401), `forbidden` (403), `not_found` (404), `conflict` (409), `provider_rejected` (any other 4xx),
@@ -56,6 +57,17 @@ bun test             # from this folder, against the fake
 bun run fake         # the fake alone
 ```
 
+## More steps
+
+Connection fields added in this version:
+
+- `webhookSecret`: Optional. The webhook subscription's secret (secret), for verify-webhook.
+
+```json
+{ "name": "verifyWebhook", "node": "pagerduty/verify-webhook@1", "inputs": { "signature": "${request.headers.x-pagerduty-signature}", "body": "${request.rawBody}" }, "connect": { "pagerduty": "pagerduty" } }
+```
+
 ## Changelog
 
+- 0.2.0: `pagerduty/verify-webhook@1`.
 - 0.1.0: first release.

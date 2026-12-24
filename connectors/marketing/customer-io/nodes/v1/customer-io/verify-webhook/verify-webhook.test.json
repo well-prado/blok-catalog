@@ -1,0 +1,70 @@
+{
+  "node": "customer-io/verify-webhook@1",
+  "connections": {
+    "customer-io": {
+      "webhookSecret": "fake-hook-secret",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "a signed body: the event",
+      "now": "2026-02-02T02:40:05.000Z",
+      "input": {
+        "signature": "3701206164be824739d916a10beeedeea1d3bdfec13e24f403447a1411bd0e16",
+        "timestamp": "1770000000",
+        "body": "{\"event_id\":\"e1\",\"object_type\":\"email\",\"metric\":\"clicked\",\"timestamp\":1770000000,\"data\":{\"recipient\":\"ana@example.com\"}}"
+      },
+      "expect": {
+        "output": {
+          "objectType": "email",
+          "metric": "clicked",
+          "event": {
+            "event_id": "e1",
+            "object_type": "email",
+            "metric": "clicked",
+            "timestamp": 1770000000,
+            "data": {
+              "recipient": "ana@example.com"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a changed body: invalid_signature",
+      "input": {
+        "signature": "3701206164be824739d916a10beeedeea1d3bdfec13e24f403447a1411bd0e16",
+        "timestamp": "1770000000",
+        "body": "{\"event_id\":\"e1\",\"object_type\":\"email\",\"metric\":\"clicked\",\"timestamp\":1770000000,\"data\":{\"recipient\":\"ana@example.com\"}} "
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "signed long ago: invalid_signature",
+      "now": "2026-06-01T00:00:00Z",
+      "input": {
+        "signature": "3701206164be824739d916a10beeedeea1d3bdfec13e24f403447a1411bd0e16",
+        "timestamp": "1770000000",
+        "body": "{\"event_id\":\"e1\",\"object_type\":\"email\",\"metric\":\"clicked\",\"timestamp\":1770000000,\"data\":{\"recipient\":\"ana@example.com\"}}"
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "signed, but not JSON: invalid_input",
+      "now": "2026-02-02T02:40:05.000Z",
+      "input": {
+        "signature": "f084527e5f17ca1bbc812e16ed33c4e10aca29a7d976f83625d62902c4d5dd97",
+        "timestamp": "1770000000",
+        "body": "x"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

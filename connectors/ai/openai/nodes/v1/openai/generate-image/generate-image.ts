@@ -22,7 +22,7 @@ const TYPES: Record<string, string> = { png: "image/png", jpeg: "image/jpeg", we
 const TOO_BIG = "the images are over 5 MB together: ask for fewer, smaller or compressed ones (format jpeg or webp)";
 
 function body(input: Input) {
-  const model = input.model ?? "gpt-image-2";
+  const model = input.model ?? "gpt-image-2.6-sunburst";
   return {
     model,
     prompt: input.prompt,
