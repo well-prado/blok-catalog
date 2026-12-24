@@ -1,0 +1,55 @@
+{
+  "id": "rabbitmq/listen@1",
+  "description": "The source of a stream trigger: consumes a RabbitMQ queue and acknowledges each message only once the app's database holds it, so a crash loses none. The workflow's request.body is the message: value, messageId, routingKey, headers. A message with a messageId runs once; one without may run twice after a crash. Needs BLOK 3.0.0-beta.27.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "queue": {
+        "type": "string",
+        "minLength": 1
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "text",
+          "json",
+          "base64"
+        ],
+        "description": "How a value comes: text (default), json (parsed; text when it is not JSON) or base64."
+      }
+    },
+    "required": [
+      "queue"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "stream.source"
+  ],
+  "connections": {
+    "rabbitmq": {
+      "provider": "rabbitmq"
+    }
+  },
+  "uses": {
+    "modules": [
+      "rabbitmq/lib@1"
+    ]
+  }
+}

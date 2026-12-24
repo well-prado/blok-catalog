@@ -56,6 +56,10 @@ never repeats a common meaning (`x_refused`, `x_unreachable`, `x_rate_limited`, 
 - A node over a connection it opens itself (a database, a broker) knows when nothing left: the connection never opened,
   or its transaction never committed. It raises a retryable code of its own there, `<connector>_not_sent` or
   `<connector>_not_applied`, listed in `"nothingDone"`, and keeps `upstream_unavailable` for a lost answer.
+- A node that listens to a broker, the `source` of a `stream` trigger (BLOK newer than beta.26), is `<connector>/listen@1`
+  with the one effect `stream.source`. It acknowledges a message only after `await ctx.deliver(..)` returned, gives each
+  message an `id` that comes from the broker when it has one, stops on a delivery that fails, and returns by itself after
+  5 minutes. Its tests show a message that was not stored coming again.
 - A `rate_limited` error says how long the service asked to wait, when it tells: `(retry after N s)` in the message for
   people, and the same wait as the error's `retryAfterMs` for BLOK, which then tries again only after it (BLOK newer
   than beta.25; an older one ignores the field and retries on its own backoff). The node's `fail` sets it; the gate is

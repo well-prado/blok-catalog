@@ -1,0 +1,35 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "RabbitmqListen",
+  "description": "Runs once for each RabbitMQ message and counts it: put your own steps in its place. Ejected as workflows/v1/rabbitmq-listen/rabbitmq-listen.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "stream": {
+      "name": "rabbitmq-orders",
+      "group": "app",
+      "maxAttempts": 10,
+      "source": {
+        "node": "rabbitmq/listen@1",
+        "inputs": {
+          "queue": "orders",
+          "format": "json"
+        },
+        "connect": {
+          "rabbitmq": "rabbitmq"
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "count",
+      "node": "counter/incr@1",
+      "inputs": {
+        "key": "rabbitmq:orders"
+      }
+    }
+  ],
+  "result": {
+    "seen": "${count.value}"
+  }
+}

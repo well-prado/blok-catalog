@@ -1,0 +1,66 @@
+{
+  "id": "kafka/listen@1",
+  "description": "The source of a stream trigger: follows a Kafka topic and stores each record in the app's database with the offset past it, in one transaction, so a crash neither skips nor repeats one. The workflow's request.body is the record: partition, offset, key, value, headers, timestamp. It joins no consumer group. Needs BLOK 3.0.0-beta.27.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "topic": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 249,
+        "pattern": "^[A-Za-z0-9._-]+$"
+      },
+      "from": {
+        "type": "string",
+        "enum": [
+          "earliest",
+          "latest"
+        ],
+        "description": "Where it starts the first time; default earliest."
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "text",
+          "json",
+          "base64"
+        ],
+        "description": "How a value comes: text (default), json (parsed; text when it is not JSON) or base64."
+      }
+    },
+    "required": [
+      "topic"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "stream.source"
+  ],
+  "connections": {
+    "kafka": {
+      "provider": "kafka"
+    }
+  },
+  "uses": {
+    "modules": [
+      "kafka/lib@1"
+    ]
+  }
+}

@@ -1,8 +1,8 @@
 {
   "name": "rabbitmq",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "category": "messaging",
-  "description": "Publish messages to RabbitMQ with the broker's confirm, and read what waits in a queue.",
+  "description": "Run a workflow for each message of a RabbitMQ queue, publish with the broker's confirm, and read what waits in a queue.",
   "keywords": [
     "rabbitmq",
     "amqp",
@@ -11,10 +11,13 @@
     "publish",
     "exchange",
     "cloudamqp",
-    "amazon mq"
+    "amazon mq",
+    "trigger",
+    "consumer"
   ],
   "nodes": [
     "rabbitmq/get-messages@1",
+    "rabbitmq/listen@1",
     "rabbitmq/publish@1"
   ],
   "connections": {
