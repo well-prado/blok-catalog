@@ -1,0 +1,38 @@
+{
+  "name": "mysql",
+  "version": "0.1.0",
+  "category": "data",
+  "description": "Query and change a MySQL or MariaDB database with mysql2: streamed reads, and writes in a transaction that can be made exactly-once.",
+  "keywords": [
+    "mysql",
+    "mariadb",
+    "sql",
+    "database",
+    "query",
+    "insert",
+    "update",
+    "aurora",
+    "planetscale"
+  ],
+  "nodes": [
+    "mysql/execute@1",
+    "mysql/query@1"
+  ],
+  "connections": {
+    "mysql": {
+      "provider": "mysql",
+      "fields": {
+        "host": "The server's host name.",
+        "port": "Optional. Default 3306.",
+        "user": "The user.",
+        "password": "The user's password (secret).",
+        "database": "The database the nodes work in.",
+        "tls": "Optional. verify (default), no-verify (TLS, any certificate) or off.",
+        "ca": "Optional. The PEM certificate authority of a server whose certificate is private (RDS, DigitalOcean, Aiven)."
+      }
+    }
+  },
+  "dependencies": {
+    "mysql2": "3.27.0"
+  }
+}

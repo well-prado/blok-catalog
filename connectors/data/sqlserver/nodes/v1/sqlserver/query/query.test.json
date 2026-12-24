@@ -1,0 +1,33 @@
+{
+  "node": "sqlserver/query@1",
+  "connections": {
+    "sqlserver": {
+      "host": "127.0.0.1",
+      "port": "9",
+      "user": "blok",
+      "password": "fake-pass",
+      "database": "app",
+      "tls": "off"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "sql": "select 1 as n"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    },
+    {
+      "name": "a commit: invalid_input",
+      "input": {
+        "sql": "delete from t; commit"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

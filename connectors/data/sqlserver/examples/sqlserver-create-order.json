@@ -1,0 +1,66 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "SqlserverCreateOrder",
+  "description": "Creates an order in a SQL Server database, exactly once, and answers its id. Ejected as workflows/v1/sqlserver-create-order/sqlserver-create-order.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/orders",
+      "status": 201,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 30,
+        "per": "1m",
+        "by": "subject"
+      },
+      "body": {
+        "type": "object",
+        "properties": {
+          "customerId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "customerId"
+        ],
+        "additionalProperties": false
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "timeout": 504,
+        "upstream_unavailable": 503,
+        "sqlserver_not_applied": 503
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "create",
+      "node": "sqlserver/execute@1",
+      "inputs": {
+        "sql": "INSERT INTO orders (customer_id) OUTPUT inserted.id VALUES (@customer)",
+        "params": {
+          "customer": "${request.body.customerId}"
+        },
+        "once": true
+      },
+      "connect": {
+        "sqlserver": "sqlserver"
+      }
+    }
+  ],
+  "result": {
+    "status": "${create.status}",
+    "rows": "${create.rows}"
+  }
+}

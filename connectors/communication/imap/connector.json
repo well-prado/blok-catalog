@@ -1,0 +1,40 @@
+{
+  "name": "imap",
+  "version": "0.1.0",
+  "category": "communication",
+  "description": "Read a mailbox over IMAP (Gmail, Microsoft 365, any mail server): list new messages, read one with its attachments, mark and move them.",
+  "keywords": [
+    "imap",
+    "email",
+    "inbox",
+    "mail",
+    "read email",
+    "attachments",
+    "gmail",
+    "outlook",
+    "mailbox"
+  ],
+  "nodes": [
+    "imap/get-message@1",
+    "imap/list-messages@1",
+    "imap/move-message@1",
+    "imap/set-flags@1"
+  ],
+  "connections": {
+    "imap": {
+      "provider": "imap",
+      "fields": {
+        "host": "The IMAP server's host name.",
+        "port": "Optional. Default 993 for tls, 143 otherwise.",
+        "user": "The login, usually the address.",
+        "password": "The password, or an app password (secret).",
+        "accessToken": "Optional. Instead of the password: an OAuth 2 access token (secret), as Gmail and Microsoft 365 ask.",
+        "security": "Optional. tls (default), starttls (refused when the server offers none) or none."
+      }
+    }
+  },
+  "dependencies": {
+    "imapflow": "2.15.2",
+    "mailparser": "3.15.9"
+  }
+}

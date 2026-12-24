@@ -1,0 +1,243 @@
+{
+  "id": "imap/get-message@1",
+  "description": "Reads one message of an IMAP mailbox, parsed: subject, people, text, html and attachments (their content too when asked, 5 MB in all). Does not mark it as seen. The html is the sender's: pass it through html/sanitize@1 before showing it.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "uid": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "The message's uid, from imap/list-messages@1."
+      },
+      "mailbox": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Default INBOX."
+      },
+      "uidValidity": {
+        "type": "string",
+        "pattern": "^[0-9]+$",
+        "description": "The uidValidity the uid came with: conflict when the server has renumbered the mailbox since."
+      },
+      "attachments": {
+        "type": "boolean",
+        "description": "Answer the attachments' content too; default only their names and sizes."
+      }
+    },
+    "required": [
+      "uid"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "uid": {
+        "type": "integer"
+      },
+      "uidValidity": {
+        "type": "string"
+      },
+      "messageId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "inReplyTo": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "references": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "subject": {
+        "type": "string"
+      },
+      "from": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "address": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "address"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "to": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "address": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "address"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "cc": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "address": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "address"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "replyTo": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "address": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "address"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "date": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "flags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "text": {
+        "type": "string"
+      },
+      "html": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "attachments": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "filename": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "contentType": {
+              "type": "string"
+            },
+            "size": {
+              "type": "integer"
+            },
+            "contentId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "How the html names an inline image (cid:)."
+            },
+            "contentBase64": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "filename",
+            "contentType",
+            "size",
+            "contentId"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "uid",
+      "uidValidity",
+      "messageId",
+      "inReplyTo",
+      "references",
+      "subject",
+      "from",
+      "to",
+      "cc",
+      "replyTo",
+      "date",
+      "flags",
+      "text",
+      "html",
+      "attachments"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "quota_exceeded",
+    "upstream_unavailable",
+    "imap_too_large"
+  ],
+  "retryable": [
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "imap": {
+      "provider": "imap"
+    }
+  },
+  "uses": {
+    "modules": [
+      "imap/lib@1"
+    ],
+    "packages": {
+      "mailparser": "3.15.9"
+    }
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "id": "imap/set-flags@1",
+  "description": "Marks a message of an IMAP mailbox as seen, flagged or answered, or takes the mark off. Doing it again changes nothing, so a replay is safe.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "uid": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "The message's uid, from imap/list-messages@1."
+      },
+      "mailbox": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Default INBOX."
+      },
+      "uidValidity": {
+        "type": "string",
+        "pattern": "^[0-9]+$",
+        "description": "The uidValidity the uid came with: conflict when the server has renumbered the mailbox since."
+      },
+      "seen": {
+        "type": "boolean"
+      },
+      "flagged": {
+        "type": "boolean"
+      },
+      "answered": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "uid"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "uid": {
+        "type": "integer"
+      },
+      "flags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "uid",
+      "flags"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "quota_exceeded",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "imap.write"
+  ],
+  "connections": {
+    "imap": {
+      "provider": "imap"
+    }
+  },
+  "uses": {
+    "modules": [
+      "imap/lib@1"
+    ]
+  }
+}

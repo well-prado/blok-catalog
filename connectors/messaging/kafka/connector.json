@@ -1,0 +1,37 @@
+{
+  "name": "kafka",
+  "version": "0.1.0",
+  "category": "messaging",
+  "description": "Write records to Apache Kafka and read them from an offset the app keeps, with no consumer group (Kafka, Redpanda, Confluent Cloud, Amazon MSK).",
+  "keywords": [
+    "kafka",
+    "redpanda",
+    "confluent",
+    "msk",
+    "event streaming",
+    "topic",
+    "producer",
+    "consumer",
+    "events"
+  ],
+  "nodes": [
+    "kafka/produce@1",
+    "kafka/read@1"
+  ],
+  "connections": {
+    "kafka": {
+      "provider": "kafka",
+      "fields": {
+        "brokers": "The brokers, host:port, separated by commas.",
+        "tls": "Optional. verify (default), no-verify (TLS, any certificate) or off.",
+        "ca": "Optional. The PEM certificate authority of a server whose certificate is private (RDS, DigitalOcean, Aiven).",
+        "user": "Optional. The SASL user, or Confluent Cloud's API key.",
+        "password": "The SASL password or API secret (secret).",
+        "mechanism": "Optional. PLAIN (default), SCRAM-SHA-256 or SCRAM-SHA-512."
+      }
+    }
+  },
+  "dependencies": {
+    "@platformatic/kafka": "2.24.0"
+  }
+}

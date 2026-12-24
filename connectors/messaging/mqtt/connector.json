@@ -1,0 +1,37 @@
+{
+  "name": "mqtt",
+  "version": "0.1.0",
+  "category": "messaging",
+  "description": "Publish to an MQTT broker (Mosquitto, HiveMQ, EMQX, AWS IoT) and read the retained state of devices.",
+  "keywords": [
+    "mqtt",
+    "iot",
+    "mosquitto",
+    "hivemq",
+    "emqx",
+    "device",
+    "sensor",
+    "publish",
+    "home assistant"
+  ],
+  "nodes": [
+    "mqtt/publish@1",
+    "mqtt/read-retained@1"
+  ],
+  "connections": {
+    "mqtt": {
+      "provider": "mqtt",
+      "fields": {
+        "url": "The broker's mqtt://, mqtts://, ws:// or wss:// URL.",
+        "user": "Optional. The user.",
+        "password": "Optional. The password (secret).",
+        "clientId": "Optional. Default a new one for each call; a broker lets one connection at a time use an id.",
+        "version": "Optional. 4 (MQTT 3.1.1, default) or 5.",
+        "ca": "Optional. The PEM certificate authority of a server whose certificate is private (RDS, DigitalOcean, Aiven)."
+      }
+    }
+  },
+  "dependencies": {
+    "mqtt": "5.18.1"
+  }
+}

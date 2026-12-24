@@ -1,0 +1,12 @@
+{
+  "name": "@blok-catalog/kafka",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun test",
+    "fake": "bun fake/server.ts"
+  },
+  "dependencies": {
+    "@platformatic/kafka": "2.24.0"
+  }
+}

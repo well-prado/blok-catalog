@@ -1,0 +1,125 @@
+{
+  "id": "kafka/produce@1",
+  "description": "Writes up to 1000 records to a Kafka topic and waits until every in-sync replica has them. Kafka takes no idempotency key from one process to the next: a step that has started before writes nothing and answers maybe_sent, unless atLeastOnce is on. Every record carries a blok-message-id header, the same on every start. kafka_not_sent (retryable) means no record left.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "topic": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 249,
+        "pattern": "^[A-Za-z0-9._-]+$"
+      },
+      "records": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string",
+              "description": "Records with the same key keep their order."
+            },
+            "value": {
+              "description": "Text as it is; null is a tombstone; anything else as JSON."
+            },
+            "headers": {
+              "type": "object",
+              "description": "Header values are text."
+            },
+            "partition": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Default: chosen by the key."
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "maxItems": 1000
+      },
+      "atLeastOnce": {
+        "type": "boolean",
+        "description": "Write again when the step starts again; the consumer drops repeats by blok-message-id."
+      }
+    },
+    "required": [
+      "topic",
+      "records"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      },
+      "count": {
+        "type": "integer"
+      },
+      "offsets": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "partition": {
+              "type": "integer"
+            },
+            "offset": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "partition",
+            "offset"
+          ],
+          "additionalProperties": false
+        },
+        "description": "The first offset written in each partition."
+      }
+    },
+    "required": [
+      "status",
+      "count",
+      "offsets"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "upstream_unavailable",
+    "kafka_not_sent"
+  ],
+  "retryable": [
+    "upstream_unavailable",
+    "kafka_not_sent"
+  ],
+  "nothingDone": [
+    "kafka_not_sent"
+  ],
+  "effects": [
+    "kafka.write"
+  ],
+  "connections": {
+    "kafka": {
+      "provider": "kafka"
+    }
+  },
+  "uses": {
+    "modules": [
+      "kafka/lib@1"
+    ]
+  }
+}

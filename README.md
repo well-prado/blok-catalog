@@ -38,6 +38,7 @@ nodes/<family>/<name>/                    one folder per single node, written by
   nodes/v<major>/<family>/<name>/        what `blokctl node add` ejects: contract, handler, <name>.test.json
 interfaces/<family>/<verb>@<major>.json  a family interface (email/send@1) that provider nodes implement
 kit/fake-http.ts                         the shared fake-server helper (free port, scripted answers, recorded requests)
+kit/docker.ts                            starts a real server in Docker for a service that is not HTTP (MySQL, Kafka, SFTP)
 kit/blok-app.ts                          a recipe's test app: blokctl init, add recipe, connections, check, dev
 scripts/index.ts                         generates index.json; scripts/checks.ts the rules; scripts/gate.ts runs it all
 index.json, NODES.md                     generated: never edit them by hand
@@ -114,7 +115,8 @@ A connector is in the catalog only when `bun run gate` passes with it:
 - **Closed contract.** Every object in `output` sets `"additionalProperties": false`; `errors` lists every business
   error code it throws; `effects` lists what it changes outside its output; its id is its folder
   (`<connector>/<node>@<major>` at `nodes/v<major>/<connector>/<node>/`).
-- **A fake.** `fake/` stands in for the service on `kit/fake-http.ts` and answers the way the real one is documented
+- **A fake.** `fake/` stands in for the service on `kit/fake-http.ts` (a service that is not HTTP runs for real in Docker,
+  on `kit/docker.ts`) and answers the way the real one is documented
   to, failures included. A test scripts what the fake cannot do by itself: a 429, a 5xx, a dropped connection.
 - **Red before green.** Each behaviour the contract promises has a test that failed before the code made it pass.
   The gate's own rules are held to it too: `scripts/checks.test.ts` breaks each rule and sees only it go red.

@@ -1,0 +1,97 @@
+{
+  "id": "mqtt/read-retained@1",
+  "description": "Reads the last retained message of every MQTT topic the filters match (+ one level, # the rest): a device's state, a sensor's last value.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "topics": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1,
+        "maxItems": 50,
+        "description": "Topic filters."
+      },
+      "quietMs": {
+        "type": "integer",
+        "minimum": 50,
+        "maximum": 10000,
+        "description": "Stop when no message has come for this long; default 500."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000,
+        "description": "Default 100."
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "text",
+          "json",
+          "base64"
+        ],
+        "description": "How a value comes: text (default), json (parsed; text when it is not JSON) or base64."
+      }
+    },
+    "required": [
+      "topics"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "messages": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "topic": {
+              "type": "string"
+            },
+            "value": {
+              "description": "The payload, as format says."
+            }
+          },
+          "required": [
+            "topic",
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "more": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "messages",
+      "more"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "quota_exceeded",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "mqtt": {
+      "provider": "mqtt"
+    }
+  },
+  "uses": {
+    "modules": [
+      "mqtt/lib@1"
+    ]
+  }
+}
