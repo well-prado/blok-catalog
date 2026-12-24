@@ -4,6 +4,8 @@ import { Producer, stringSerializers } from "@platformatic/kafka";
 import { PASSWORD, startKafka } from "../fake/server";
 import produceContract from "../nodes/v1/kafka/produce/produce.contract.json";
 import readContract from "../nodes/v1/kafka/read/read.contract.json";
+import listenContract from "../nodes/v1/kafka/listen/listen.contract.json";
+import listen from "../nodes/v1/kafka/listen/listen";
 import produce from "../nodes/v1/kafka/produce/produce";
 import read from "../nodes/v1/kafka/read/read";
 
@@ -119,4 +121,66 @@ describe("kafka/read@1", () => {
     expect(await code({ topic: "nope" })).toBe("not_found");
     expect(await code({}, { brokers: "127.0.0.1:9" })).toBe("upstream_unavailable");
   }, 20_000);
+});
+
+describe("kafka/listen@1", () => {
+  // A host's ctx.deliver: stores messages and cursor together; `lose` fails that call, as a crash before the store.
+  const host = () => {
+    const state = { got: [] as any[], cursor: null as any, lose: 0 };
+    let calls = 0;
+    const deliver = async (messages: any[], cursor: any) => {
+      if (messages.length && ++calls === state.lose) throw Object.assign(new Error("gone"), { code: "source_lost" });
+      state.got.push(...messages);
+      state.cursor = cursor;
+      return messages.length;
+    };
+    const run = (input: any) => listen(input, { ...ctx(), deliver, cursor: state.cursor, listenMs: 300 } as any);
+    return { state, run };
+  };
+  const send = (t: string, values: string[], key?: string) => produce({ topic: t, records: values.map((value) => ({ key: key ?? null, value })) } as any, ctx());
+
+  test("each record once, across calls and a failed store", async () => {
+    const t = await topic();
+    await send(t, Array.from({ length: 700 }, (_, i) => String(i)), "k");
+    const { state, run } = host();
+    state.lose = 2;
+    expect((await run({ topic: t }).catch((e: any) => e)).code).toBe("source_lost");
+    expect(state.got).toHaveLength(500);
+    await run({ topic: t });
+    await send(t, ["700"], "k");
+    await run({ topic: t });
+    expect(state.got.map((m) => m.value.value)).toEqual(Array.from({ length: 701 }, (_, i) => String(i)));
+    expect(new Set(state.got.map((m) => m.id)).size).toBe(701);
+    expect(state.got[0]).toMatchObject({ key: "k", orderBy: "0", value: { partition: 0, offset: "0" } });
+  }, 30_000);
+
+  test("latest keeps its place while nothing comes", async () => {
+    const t = await topic(2);
+    await send(t, ["old"]);
+    const { state, run } = host();
+    await run({ topic: t, from: "latest" });
+    expect(state.got).toEqual([]);
+    await send(t, ["new"]);
+    await run({ topic: t, from: "latest" });
+    expect(state.got.map((m) => m.value.value)).toEqual(["new"]);
+  }, 30_000);
+
+  test("offsets the topic deleted, and a topic made again, start at the oldest there is", async () => {
+    const t = await topic();
+    await send(t, ["a", "b"]);
+    const { state, run } = host();
+    await run({ topic: t });
+    await server.admin.deleteTopics({ topics: [t] });
+    await Bun.sleep(1_000);
+    await server.admin.createTopics({ topics: [t], partitions: 1, replicas: 1 });
+    await send(t, ["c"]);
+    await run({ topic: t });
+    expect(state.got.map((m) => m.value.value)).toEqual(["a", "b", "c"]);
+  }, 30_000);
+
+  test("no topic; nothing listening", async () => {
+    const run = (t: string, conn = {}) => failure(listen({ topic: t }, { ...ctx({}, conn), deliver: async () => 0, listenMs: 300 } as any), listenContract);
+    expect((await run("nope")).code).toBe("not_found");
+    expect((await run("x", { brokers: "127.0.0.1:9" })).code).toBe("upstream_unavailable");
+  }, 30_000);
 });

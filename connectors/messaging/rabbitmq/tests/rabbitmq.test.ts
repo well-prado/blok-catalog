@@ -4,6 +4,8 @@ import amqp, { type Channel } from "amqplib";
 import { PASSWORD, startRabbit } from "../fake/server";
 import getContract from "../nodes/v1/rabbitmq/get-messages/get-messages.contract.json";
 import publishContract from "../nodes/v1/rabbitmq/publish/publish.contract.json";
+import listenContract from "../nodes/v1/rabbitmq/listen/listen.contract.json";
+import listen from "../nodes/v1/rabbitmq/listen/listen";
 import getMessages from "../nodes/v1/rabbitmq/get-messages/get-messages";
 import publish from "../nodes/v1/rabbitmq/publish/publish";
 
@@ -104,6 +106,8 @@ describe("rabbitmq/get-messages@1", () => {
     for (const i of [1, 2, 3]) await publish({ queue: q, message: { i } }, ctx());
     const look = await getMessages({ queue: q, limit: 2, format: "json" }, ctx());
     expect(look).toMatchObject({ messages: [{ value: { i: 1 }, messageId: "run_1:send", routingKey: q, redelivered: false }, { value: { i: 2 } }], left: 1 });
+    // The broker puts them back just after it answered that the channel is closed.
+    for (let i = 0; i < 50 && (await count(q)) < 3; i++) await Bun.sleep(20);
     expect(await count(q)).toBe(3);
     const taken = await getMessages({ queue: q, limit: 2, remove: true }, ctx());
     expect(taken.messages.map((m) => [m.value, m.redelivered])).toEqual([['{"i":1}', true], ['{"i":2}', true]]);
@@ -118,5 +122,63 @@ describe("rabbitmq/get-messages@1", () => {
     expect((await getMessages({ queue: q, format: "base64" }, ctx())).messages[0]!.value).toBe("bm90IGpzb24=");
     expect((await failure(getMessages({ queue: "nope" }, ctx()), getContract)).code).toBe("not_found");
     expect((await failure(getMessages({ queue: q }, ctx({}, { url: "amqp://127.0.0.1:9" })), getContract)).code).toBe("upstream_unavailable");
+  });
+});
+
+describe("rabbitmq/listen@1", () => {
+  // A host's ctx.deliver: keeps what it stored; `lose` fails that call, as a crash before the store.
+  const host = (lose = 0, listenMs = 400) => {
+    const got: { id: string; value: any }[] = [];
+    let calls = 0;
+    const deliver = async (messages: any[]) => {
+      if (messages.length && ++calls === lose) throw Object.assign(new Error("gone"), { code: "source_lost" });
+      return got.push(...messages);
+    };
+    return { got, ctx: { ...ctx(), deliver, listenMs } };
+  };
+
+  test("stores in order, then acknowledges: the queue is empty after it", async () => {
+    const q = await queue();
+    for (let i = 0; i < 250; i++) admin.sendToQueue(q, Buffer.from(JSON.stringify({ i })), { messageId: `m${i}`, headers: { tenant: "a" } });
+    await Bun.sleep(100);
+    const { got, ctx } = host();
+    expect(await listen({ queue: q, format: "json" }, ctx)).toEqual({});
+    expect(got.map((m) => m.value.value.i)).toEqual(Array.from({ length: 250 }, (_, i) => i));
+    expect(got[0]).toMatchObject({ id: "m0", value: { messageId: "m0", routingKey: q, headers: { tenant: "a" }, redelivered: false } });
+    expect(await count(q)).toBe(0);
+  });
+
+  test("a message sent while it listens arrives at once", async () => {
+    const q = await queue();
+    const { got, ctx } = host();
+    const done = listen({ queue: q }, ctx);
+    await Bun.sleep(150);
+    admin.sendToQueue(q, Buffer.from("late"));
+    await done;
+    expect(got.map((m) => m.value.value)).toEqual(["late"]);
+    expect(got[0]!.id).toHaveLength(36); // no messageId: one of its own
+  });
+
+  test("what was not stored stays in the queue, with the same ids", async () => {
+    const q = await queue();
+    for (let i = 0; i < 150; i++) admin.sendToQueue(q, Buffer.from(String(i)), { messageId: `m${i}` });
+    await Bun.sleep(100);
+    const first = host(2);
+    const e: any = await listen({ queue: q }, first.ctx).catch((e) => e);
+    expect(e.code).toBe("source_lost");
+    const second = host();
+    await listen({ queue: q }, second.ctx);
+    expect([...first.got, ...second.got].map((m) => m.id)).toEqual(Array.from({ length: 150 }, (_, i) => `m${i}`));
+  });
+
+  test("no queue, a queue deleted while it listens, nothing listening", async () => {
+    const run = (q: string, conn = {}) => failure(listen({ queue: q }, { ...host(0, 5_000).ctx, ...ctx({}, conn) } as any), listenContract);
+    expect((await run("nope")).code).toBe("not_found");
+    const q = await queue();
+    const gone = run(q);
+    await Bun.sleep(150);
+    await admin.deleteQueue(q);
+    expect((await gone).code).toBe("not_found");
+    expect((await run("x", { url: "amqp://a:b@127.0.0.1:9" })).code).toBe("upstream_unavailable");
   });
 });

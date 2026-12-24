@@ -8126,6 +8126,18 @@ Searches tracks.
 - Add: `blokctl node add spotify/search-tracks@1`
 - Version: 0.1.1 (connector spotify)
 
+## kafka/listen@1
+
+The source of a stream trigger: follows a Kafka topic and stores each record in the app's database with the offset past it, in one transaction, so a crash neither skips nor repeats one. The workflow's request.body is the record: partition, offset, key, value, headers, timestamp. It joins no consumer group. Needs BLOK 3.0.0-beta.27.
+
+- Input: `format` string, `from` string, `topic` string (required)
+- Output: none
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `upstream_unavailable`
+- Effects: `stream.source`
+- Connections: `kafka`
+- Add: `blokctl node add kafka/listen@1`
+- Version: 0.2.0 (connector kafka)
+
 ## kafka/produce@1
 
 Writes up to 1000 records to a Kafka topic and waits until every in-sync replica has them. Kafka takes no idempotency key from one process to the next: a step that has started before writes nothing and answers maybe_sent, unless atLeastOnce is on. Every record carries a blok-message-id header, the same on every start. kafka_not_sent (retryable) means no record left.
@@ -8136,7 +8148,7 @@ Writes up to 1000 records to a Kafka topic and waits until every in-sync replica
 - Effects: `kafka.write`
 - Connections: `kafka`
 - Add: `blokctl node add kafka/produce@1`
-- Version: 0.1.0 (connector kafka)
+- Version: 0.2.0 (connector kafka)
 
 ## kafka/read@1
 
@@ -8148,7 +8160,19 @@ Reads records from a Kafka topic starting at the offsets it is given and answers
 - Effects: none
 - Connections: `kafka`
 - Add: `blokctl node add kafka/read@1`
-- Version: 0.1.0 (connector kafka)
+- Version: 0.2.0 (connector kafka)
+
+## mqtt/listen@1
+
+The source of a stream trigger: subscribes to MQTT topics (+ one level, # the rest) with QoS 1 and acknowledges each message only once the app's database holds it. The broker keeps the session while the app is down. The workflow's request.body is topic, value and qos. A message may run twice after a crash. Retained messages sent at the subscription are left out. Needs BLOK 3.0.0-beta.27.
+
+- Input: `clientId` string (required), `format` string, `topics` array (required)
+- Output: none
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `quota_exceeded`, `upstream_unavailable`
+- Effects: `stream.source`
+- Connections: `mqtt`
+- Add: `blokctl node add mqtt/listen@1`
+- Version: 0.2.0 (connector mqtt)
 
 ## mqtt/publish@1
 
@@ -8160,7 +8184,7 @@ Publishes one message to an MQTT topic, with QoS 1 by default. MQTT takes no ide
 - Effects: `mqtt.publish`
 - Connections: `mqtt`
 - Add: `blokctl node add mqtt/publish@1`
-- Version: 0.1.0 (connector mqtt)
+- Version: 0.2.0 (connector mqtt)
 
 ## mqtt/read-retained@1
 
@@ -8172,11 +8196,11 @@ Reads the last retained message of every MQTT topic the filters match (+ one lev
 - Effects: none
 - Connections: `mqtt`
 - Add: `blokctl node add mqtt/read-retained@1`
-- Version: 0.1.0 (connector mqtt)
+- Version: 0.2.0 (connector mqtt)
 
 ## rabbitmq/get-messages@1
 
-Reads up to limit messages waiting in a RabbitMQ queue. By default they stay in it (marked redelivered). With remove they leave the queue before the next step runs: a crash right after loses them, so for work that may not be lost let the consumer call the app over HTTP instead.
+Reads up to limit messages waiting in a RabbitMQ queue. By default they stay in it (marked redelivered). With remove they leave the queue before the next step runs: a crash right after loses them, so for work that may not be lost use rabbitmq/listen@1.
 
 - Input: `format` string, `limit` integer, `queue` string (required), `remove` boolean
 - Output: `left` integer (required), `messages` array (required)
@@ -8184,7 +8208,19 @@ Reads up to limit messages waiting in a RabbitMQ queue. By default they stay in 
 - Effects: `rabbitmq.consume`
 - Connections: `rabbitmq`
 - Add: `blokctl node add rabbitmq/get-messages@1`
-- Version: 0.1.0 (connector rabbitmq)
+- Version: 0.2.0 (connector rabbitmq)
+
+## rabbitmq/listen@1
+
+The source of a stream trigger: consumes a RabbitMQ queue and acknowledges each message only once the app's database holds it, so a crash loses none. The workflow's request.body is the message: value, messageId, routingKey, headers. A message with a messageId runs once; one without may run twice after a crash. Needs BLOK 3.0.0-beta.27.
+
+- Input: `format` string, `queue` string (required)
+- Output: none
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `upstream_unavailable`
+- Effects: `stream.source`
+- Connections: `rabbitmq`
+- Add: `blokctl node add rabbitmq/listen@1`
+- Version: 0.2.0 (connector rabbitmq)
 
 ## rabbitmq/publish@1
 
@@ -8196,7 +8232,7 @@ Publishes one persistent message to a RabbitMQ exchange, or straight to a queue,
 - Effects: `rabbitmq.publish`
 - Connections: `rabbitmq`
 - Add: `blokctl node add rabbitmq/publish@1`
-- Version: 0.1.0 (connector rabbitmq)
+- Version: 0.2.0 (connector rabbitmq)
 
 ## pagerduty/acknowledge-alert@1
 

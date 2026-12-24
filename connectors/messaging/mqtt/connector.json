@@ -1,8 +1,8 @@
 {
   "name": "mqtt",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "category": "messaging",
-  "description": "Publish to an MQTT broker (Mosquitto, HiveMQ, EMQX, AWS IoT) and read the retained state of devices.",
+  "description": "Run a workflow for each message of an MQTT broker (Mosquitto, HiveMQ, EMQX, AWS IoT), publish to it, and read the retained state of devices.",
   "keywords": [
     "mqtt",
     "iot",
@@ -12,9 +12,12 @@
     "device",
     "sensor",
     "publish",
-    "home assistant"
+    "home assistant",
+    "trigger",
+    "consumer"
   ],
   "nodes": [
+    "mqtt/listen@1",
     "mqtt/publish@1",
     "mqtt/read-retained@1"
   ],

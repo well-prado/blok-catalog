@@ -1,8 +1,8 @@
 // Shared by the rabbitmq nodes (ejected with them): one AMQP connection per URL for the worker's life, a channel per
 // call, and the broker's refusals mapped to the catalog's common codes, never carrying the URL.
-import amqp, { type ChannelModel, type GetMessage } from "amqplib";
+import amqp, { type ChannelModel, type ConsumeMessage, type GetMessage } from "amqplib";
 
-export type { GetMessage };
+export type { ConsumeMessage, GetMessage };
 
 export type Conn = { url?: string; ca?: string };
 export type Ctx = { stepKey?: string | null; stepStarts?: number | null; connections?: { rabbitmq?: Conn } };
@@ -49,3 +49,26 @@ export function failure(e: any, lost = "upstream_unavailable"): Error {
   if (e?.code === 406) return fail("invalid_input", said); // a message over max_message_size, a bad argument
   return fail(lost, `the connection to RabbitMQ was lost (${e?.code ?? said})`);
 }
+
+export type Format = "text" | "json" | "base64";
+export type Message = {
+  value: unknown; messageId: string | null; exchange: string; routingKey: string; contentType: string | null; headers: unknown;
+  redelivered: boolean; sentAt: string | null;
+};
+
+function valueOf(bytes: Buffer, format?: Format): unknown {
+  if (format === "base64") return bytes.toString("base64");
+  const text = bytes.toString("utf8");
+  if (format !== "json") return text;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return text; // one message that is not JSON does not hold the others
+  }
+}
+
+export const messageOf = ({ content, fields, properties: p }: ConsumeMessage | GetMessage, format?: Format): Message => ({
+  value: valueOf(content, format), messageId: p.messageId ?? null, exchange: fields.exchange, routingKey: fields.routingKey,
+  contentType: p.contentType ?? null, headers: p.headers ?? {}, redelivered: fields.redelivered,
+  sentAt: p.timestamp ? new Date(p.timestamp * 1000).toISOString() : null,
+});

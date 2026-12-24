@@ -1,6 +1,6 @@
 {
   "id": "rabbitmq/get-messages@1",
-  "description": "Reads up to limit messages waiting in a RabbitMQ queue. By default they stay in it (marked redelivered). With remove they leave the queue before the next step runs: a crash right after loses them, so for work that may not be lost let the consumer call the app over HTTP instead.",
+  "description": "Reads up to limit messages waiting in a RabbitMQ queue. By default they stay in it (marked redelivered). With remove they leave the queue before the next step runs: a crash right after loses them, so for work that may not be lost use rabbitmq/listen@1.",
   "input": {
     "type": "object",
     "properties": {

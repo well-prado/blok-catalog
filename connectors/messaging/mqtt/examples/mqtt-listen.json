@@ -1,0 +1,38 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "MqttListen",
+  "description": "Runs once for each MQTT message and counts it: put your own steps in its place. Ejected as workflows/v1/mqtt-listen/mqtt-listen.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "stream": {
+      "name": "readings",
+      "group": "app",
+      "maxAttempts": 10,
+      "source": {
+        "node": "mqtt/listen@1",
+        "inputs": {
+          "topics": [
+            "home/+/temperature"
+          ],
+          "clientId": "home-readings",
+          "format": "json"
+        },
+        "connect": {
+          "mqtt": "mqtt"
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "count",
+      "node": "counter/incr@1",
+      "inputs": {
+        "key": "${request.body.topic}"
+      }
+    }
+  ],
+  "result": {
+    "seen": "${count.value}"
+  }
+}

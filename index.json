@@ -68380,7 +68380,7 @@
       "dependencies": {
         "@platformatic/kafka": "2.24.0"
       },
-      "description": "Write records to Apache Kafka and read them from an offset the app keeps, with no consumer group (Kafka, Redpanda, Confluent Cloud, Amazon MSK).",
+      "description": "Run a workflow for each record of an Apache Kafka topic, write records, and read them from an offset the app keeps, with no consumer group (Kafka, Redpanda, Confluent Cloud, Amazon MSK).",
       "keywords": [
         "kafka",
         "redpanda",
@@ -68390,10 +68390,70 @@
         "topic",
         "producer",
         "consumer",
-        "events"
+        "events",
+        "trigger",
+        "consumer"
       ],
       "name": "kafka",
       "nodes": [
+        {
+          "connections": {
+            "kafka": {
+              "provider": "kafka"
+            }
+          },
+          "description": "The source of a stream trigger: follows a Kafka topic and stores each record in the app's database with the offset past it, in one transaction, so a crash neither skips nor repeats one. The workflow's request.body is the record: partition, offset, key, value, headers, timestamp. It joins no consumer group. Needs BLOK 3.0.0-beta.27.",
+          "effects": [
+            "stream.source"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "upstream_unavailable"
+          ],
+          "id": "kafka/listen@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "format": {
+                "description": "How a value comes: text (default), json (parsed; text when it is not JSON) or base64.",
+                "enum": [
+                  "text",
+                  "json",
+                  "base64"
+                ],
+                "type": "string"
+              },
+              "from": {
+                "description": "Where it starts the first time; default earliest.",
+                "enum": [
+                  "earliest",
+                  "latest"
+                ],
+                "type": "string"
+              },
+              "topic": {
+                "maxLength": 249,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9._-]+$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "topic"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object"
+          }
+        },
         {
           "connections": {
             "kafka": {
@@ -68683,7 +68743,7 @@
         }
       ],
       "path": "connectors/messaging/kafka",
-      "version": "0.1.0"
+      "version": "0.2.0"
     },
     {
       "category": "messaging",
@@ -68703,7 +68763,7 @@
       "dependencies": {
         "mqtt": "5.18.1"
       },
-      "description": "Publish to an MQTT broker (Mosquitto, HiveMQ, EMQX, AWS IoT) and read the retained state of devices.",
+      "description": "Run a workflow for each message of an MQTT broker (Mosquitto, HiveMQ, EMQX, AWS IoT), publish to it, and read the retained state of devices.",
       "keywords": [
         "mqtt",
         "iot",
@@ -68713,10 +68773,71 @@
         "device",
         "sensor",
         "publish",
-        "home assistant"
+        "home assistant",
+        "trigger",
+        "consumer"
       ],
       "name": "mqtt",
       "nodes": [
+        {
+          "connections": {
+            "mqtt": {
+              "provider": "mqtt"
+            }
+          },
+          "description": "The source of a stream trigger: subscribes to MQTT topics (+ one level, # the rest) with QoS 1 and acknowledges each message only once the app's database holds it. The broker keeps the session while the app is down. The workflow's request.body is topic, value and qos. A message may run twice after a crash. Retained messages sent at the subscription are left out. Needs BLOK 3.0.0-beta.27.",
+          "effects": [
+            "stream.source"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "quota_exceeded",
+            "upstream_unavailable"
+          ],
+          "id": "mqtt/listen@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "clientId": {
+                "description": "The name of the session at the broker: keep it, and give each stream its own. The broker lets one connection at a time use it.",
+                "maxLength": 65535,
+                "minLength": 1,
+                "type": "string"
+              },
+              "format": {
+                "description": "How a value comes: text (default), json (parsed; text when it is not JSON) or base64.",
+                "enum": [
+                  "text",
+                  "json",
+                  "base64"
+                ],
+                "type": "string"
+              },
+              "topics": {
+                "description": "Topic filters.",
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "topics",
+              "clientId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object"
+          }
+        },
         {
           "connections": {
             "mqtt": {
@@ -68884,7 +69005,7 @@
         }
       ],
       "path": "connectors/messaging/mqtt",
-      "version": "0.1.0"
+      "version": "0.2.0"
     },
     {
       "category": "messaging",
@@ -68900,7 +69021,7 @@
       "dependencies": {
         "amqplib": "2.4.4"
       },
-      "description": "Publish messages to RabbitMQ with the broker's confirm, and read what waits in a queue.",
+      "description": "Run a workflow for each message of a RabbitMQ queue, publish with the broker's confirm, and read what waits in a queue.",
       "keywords": [
         "rabbitmq",
         "amqp",
@@ -68909,7 +69030,9 @@
         "publish",
         "exchange",
         "cloudamqp",
-        "amazon mq"
+        "amazon mq",
+        "trigger",
+        "consumer"
       ],
       "name": "rabbitmq",
       "nodes": [
@@ -68919,7 +69042,7 @@
               "provider": "rabbitmq"
             }
           },
-          "description": "Reads up to limit messages waiting in a RabbitMQ queue. By default they stay in it (marked redelivered). With remove they leave the queue before the next step runs: a crash right after loses them, so for work that may not be lost let the consumer call the app over HTTP instead.",
+          "description": "Reads up to limit messages waiting in a RabbitMQ queue. By default they stay in it (marked redelivered). With remove they leave the queue before the next step runs: a crash right after loses them, so for work that may not be lost use rabbitmq/listen@1.",
           "effects": [
             "rabbitmq.consume"
           ],
@@ -69037,6 +69160,53 @@
               "provider": "rabbitmq"
             }
           },
+          "description": "The source of a stream trigger: consumes a RabbitMQ queue and acknowledges each message only once the app's database holds it, so a crash loses none. The workflow's request.body is the message: value, messageId, routingKey, headers. A message with a messageId runs once; one without may run twice after a crash. Needs BLOK 3.0.0-beta.27.",
+          "effects": [
+            "stream.source"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "upstream_unavailable"
+          ],
+          "id": "rabbitmq/listen@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "format": {
+                "description": "How a value comes: text (default), json (parsed; text when it is not JSON) or base64.",
+                "enum": [
+                  "text",
+                  "json",
+                  "base64"
+                ],
+                "type": "string"
+              },
+              "queue": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "queue"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "rabbitmq": {
+              "provider": "rabbitmq"
+            }
+          },
           "description": "Publishes one persistent message to a RabbitMQ exchange, or straight to a queue, and waits for the broker's confirm; a message no queue takes fails with not_found. RabbitMQ takes no idempotency key: a step that has started before publishes nothing and answers maybe_sent, unless atLeastOnce is on, which sends again with the same messageId. rabbitmq_not_sent (retryable) means the message never left.",
           "effects": [
             "rabbitmq.publish"
@@ -69132,7 +69302,7 @@
         }
       ],
       "path": "connectors/messaging/rabbitmq",
-      "version": "0.1.0"
+      "version": "0.2.0"
     },
     {
       "category": "observability",

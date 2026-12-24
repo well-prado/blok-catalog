@@ -1,0 +1,20 @@
+{
+  "node": "kafka/listen@1",
+  "connections": {
+    "kafka": {
+      "brokers": "127.0.0.1:9",
+      "tls": "off"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable, and nothing delivered",
+      "input": {
+        "topic": "orders"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

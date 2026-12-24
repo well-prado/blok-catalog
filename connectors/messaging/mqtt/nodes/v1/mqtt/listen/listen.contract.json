@@ -1,0 +1,67 @@
+{
+  "id": "mqtt/listen@1",
+  "description": "The source of a stream trigger: subscribes to MQTT topics (+ one level, # the rest) with QoS 1 and acknowledges each message only once the app's database holds it. The broker keeps the session while the app is down. The workflow's request.body is topic, value and qos. A message may run twice after a crash. Retained messages sent at the subscription are left out. Needs BLOK 3.0.0-beta.27.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "topics": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1,
+        "maxItems": 50,
+        "description": "Topic filters."
+      },
+      "clientId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 65535,
+        "description": "The name of the session at the broker: keep it, and give each stream its own. The broker lets one connection at a time use it."
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "text",
+          "json",
+          "base64"
+        ],
+        "description": "How a value comes: text (default), json (parsed; text when it is not JSON) or base64."
+      }
+    },
+    "required": [
+      "topics",
+      "clientId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "quota_exceeded",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "stream.source"
+  ],
+  "connections": {
+    "mqtt": {
+      "provider": "mqtt"
+    }
+  },
+  "uses": {
+    "modules": [
+      "mqtt/lib@1"
+    ]
+  }
+}
