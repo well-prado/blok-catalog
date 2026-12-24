@@ -35,6 +35,9 @@ const refusedCode = (status: number) =>
   : status >= 500 || status === 408 ? "upstream_unavailable"
   : "provider_rejected";
 
+// A wrong field or argument is a Python error behind an HTTP 500. Odoo rolled the call back, and a retry fails again.
+const PYTHON_ERROR = /^builtins\.(ValueError|KeyError|TypeError|AttributeError)$/;
+
 const pairs = (o: Record<string, unknown> = {}) =>
   new URLSearchParams(Object.entries(o).flatMap(([k, v]) => (v === undefined || v === null ? [] : [[k, String(v)]])));
 
@@ -85,7 +88,7 @@ export async function call(ctx: Ctx, method: string, path: string, send: Send = 
       continue;
     }
     const data = parse(bytes);
-    const code = res.ok ? null : refusedCode(res.status);
+    const code = res.ok ? null : PYTHON_ERROR.test(data?.name) ? "invalid_input" : refusedCode(res.status);
     if (!code) return { status: res.status, headers: res.headers, bytes, data };
     let said = String((data?.message) ?? `HTTP ${res.status}`).slice(0, 500);
     for (const secret of [conn.apiKey]) if (secret) said = said.replaceAll(secret, "***");

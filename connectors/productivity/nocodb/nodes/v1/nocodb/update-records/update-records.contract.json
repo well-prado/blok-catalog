@@ -23,7 +23,7 @@
             },
             "fields": {
               "type": "object",
-              "description": "Values by field title."
+              "description": "Values by field title. A name the table does not have is ignored without an error."
             }
           },
           "required": [

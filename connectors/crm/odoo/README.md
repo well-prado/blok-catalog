@@ -63,4 +63,5 @@ bun run fake         # the fake alone
 
 ## Changelog
 
+- 0.1.2: a wrong field or argument is `invalid_input`, not `upstream_unavailable` (CAT-57).
 - 0.1.0: first release.

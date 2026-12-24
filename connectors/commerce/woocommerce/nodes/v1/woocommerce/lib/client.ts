@@ -83,7 +83,8 @@ export async function call(ctx: Ctx, method: string, path: string, send: Send = 
       continue;
     }
     const data = parse(bytes);
-    const code = res.ok ? null : refusedCode(res.status);
+    // An order or a product that isn't there is a 400 with a code such as woocommerce_rest_shop_order_invalid_id.
+    const code = res.ok ? null : res.status === 400 && /^woocommerce_rest_\w+_invalid_id$/.test(data?.code) ? "not_found" : refusedCode(res.status);
     if (!code) return { status: res.status, headers: res.headers, bytes, data };
     let said = String((data?.message) ?? `HTTP ${res.status}`).slice(0, 500);
     for (const secret of [conn.consumerKey, conn.consumerSecret, conn.webhookSecret]) if (secret) said = said.replaceAll(secret, "***");

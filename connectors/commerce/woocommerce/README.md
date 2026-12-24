@@ -72,4 +72,5 @@ bun run fake         # the fake alone
 
 ## Changelog
 
+- 0.1.2: an order or a product that isn't there is `not_found`; an item without a sku answers null (CAT-58).
 - 0.1.0: first release.

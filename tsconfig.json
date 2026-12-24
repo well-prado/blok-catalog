@@ -10,5 +10,5 @@
     "skipLibCheck": true,
     "types": ["bun"]
   },
-  "include": ["kit", "scripts", "connectors", "nodes"]
+  "include": ["kit", "live", "scripts", "connectors", "nodes"]
 }

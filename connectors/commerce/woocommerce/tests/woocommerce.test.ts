@@ -104,6 +104,11 @@ const NODES: [(input: any, ctx: any) => Promise<unknown>, unknown, { id: string;
   [updateProduct, { productId: 794, price: "24.90" }, updateProductContract, "/wp-json/wc/v3/products/794"],
 ];
 
+test("a 400 for an order or a product that isn't there: not_found", async () => {
+  fake.script({ path: "/wp-json/wc/v3/orders/727", status: 400, body: { code: "woocommerce_rest_shop_order_invalid_id", message: "ID is invalid.", data: { status: 400 } } });
+  expect((await failure(updateOrder({ orderId: 727, status: "completed" }, ctx()), updateOrderContract, conn)).code).toBe("not_found");
+});
+
 describe.each(NODES)("failures of %p", (run, input, contract, path) => {
   test.each([
     [400, "invalid_input"],

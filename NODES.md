@@ -588,7 +588,7 @@ Creates a post or a page, as a draft unless status says otherwise. WordPress tak
 - Effects: `wordpress.write`
 - Connections: `wordpress`
 - Add: `blokctl node add wordpress/create-post@1`
-- Version: 0.1.1 (connector wordpress)
+- Version: 0.1.2 (connector wordpress)
 
 ## wordpress/list-posts@1
 
@@ -600,7 +600,7 @@ Lists posts or pages, newest first, a page at a time.
 - Effects: none
 - Connections: `wordpress`
 - Add: `blokctl node add wordpress/list-posts@1`
-- Version: 0.1.1 (connector wordpress)
+- Version: 0.1.2 (connector wordpress)
 
 ## wordpress/update-post@1
 
@@ -612,7 +612,7 @@ Changes a post or a page. Repeating it writes the same values again.
 - Effects: `wordpress.write`
 - Connections: `wordpress`
 - Add: `blokctl node add wordpress/update-post@1`
-- Version: 0.1.1 (connector wordpress)
+- Version: 0.1.2 (connector wordpress)
 
 ## wordpress/upload-media@1
 
@@ -624,7 +624,7 @@ Uploads a file to the media library. WordPress takes no idempotency key: a step 
 - Effects: `wordpress.write`
 - Connections: `wordpress`
 - Add: `blokctl node add wordpress/upload-media@1`
-- Version: 0.1.1 (connector wordpress)
+- Version: 0.1.2 (connector wordpress)
 
 ## shopify/graphql-mutation@1
 
@@ -696,7 +696,7 @@ Creates a simple product. With a sku, WooCommerce refuses a second one with the 
 - Effects: `woocommerce.write`
 - Connections: `woocommerce`
 - Add: `blokctl node add woocommerce/create-product@1`
-- Version: 0.1.1 (connector woocommerce)
+- Version: 0.1.2 (connector woocommerce)
 
 ## woocommerce/list-orders@1
 
@@ -708,7 +708,7 @@ Lists orders, newest first, a page at a time.
 - Effects: none
 - Connections: `woocommerce`
 - Add: `blokctl node add woocommerce/list-orders@1`
-- Version: 0.1.1 (connector woocommerce)
+- Version: 0.1.2 (connector woocommerce)
 
 ## woocommerce/update-order@1
 
@@ -720,7 +720,7 @@ Moves an order to another status, or writes its meta data. Repeating it writes t
 - Effects: `woocommerce.write`
 - Connections: `woocommerce`
 - Add: `blokctl node add woocommerce/update-order@1`
-- Version: 0.1.1 (connector woocommerce)
+- Version: 0.1.2 (connector woocommerce)
 
 ## woocommerce/update-product@1
 
@@ -732,7 +732,7 @@ Changes a product's price, stock, name or status. Repeating it writes the same v
 - Effects: `woocommerce.write`
 - Connections: `woocommerce`
 - Add: `blokctl node add woocommerce/update-product@1`
-- Version: 0.1.1 (connector woocommerce)
+- Version: 0.1.2 (connector woocommerce)
 
 ## woocommerce/verify-webhook@1
 
@@ -744,7 +744,7 @@ Checks a WooCommerce webhook's X-WC-Webhook-Signature over the raw body and answ
 - Effects: none
 - Connections: `woocommerce`
 - Add: `blokctl node add woocommerce/verify-webhook@1`
-- Version: 0.1.1 (connector woocommerce)
+- Version: 0.1.2 (connector woocommerce)
 
 ## apns/send@1
 
@@ -1428,7 +1428,7 @@ Creates records of a model. Odoo takes no idempotency key: a step that has start
 - Effects: `odoo.write`
 - Connections: `odoo`
 - Add: `blokctl node add odoo/create-records@1`
-- Version: 0.1.1 (connector odoo)
+- Version: 0.1.2 (connector odoo)
 
 ## odoo/search-records@1
 
@@ -1440,7 +1440,7 @@ Finds a model's records by an Odoo domain and reads their fields.
 - Effects: none
 - Connections: `odoo`
 - Add: `blokctl node add odoo/search-records@1`
-- Version: 0.1.1 (connector odoo)
+- Version: 0.1.2 (connector odoo)
 
 ## odoo/update-records@1
 
@@ -1452,7 +1452,7 @@ Writes the same values on records by id. Repeating it writes them again.
 - Effects: `odoo.write`
 - Connections: `odoo`
 - Add: `blokctl node add odoo/update-records@1`
-- Version: 0.1.1 (connector odoo)
+- Version: 0.1.2 (connector odoo)
 
 ## pipedrive/create-deal@1
 
@@ -3228,7 +3228,7 @@ Creates a row. Baserow takes no idempotency key: a step that has started before 
 - Effects: `baserow.write`
 - Connections: `baserow`
 - Add: `blokctl node add baserow/create-row@1`
-- Version: 0.1.1 (connector baserow)
+- Version: 0.1.2 (connector baserow)
 
 ## baserow/delete-row@1
 
@@ -3240,7 +3240,7 @@ Moves a row to the trash.
 - Effects: `baserow.write`
 - Connections: `baserow`
 - Add: `blokctl node add baserow/delete-row@1`
-- Version: 0.1.1 (connector baserow)
+- Version: 0.1.2 (connector baserow)
 
 ## baserow/list-rows@1
 
@@ -3252,7 +3252,7 @@ Lists a table's rows, a page at a time.
 - Effects: none
 - Connections: `baserow`
 - Add: `blokctl node add baserow/list-rows@1`
-- Version: 0.1.1 (connector baserow)
+- Version: 0.1.2 (connector baserow)
 
 ## baserow/update-row@1
 
@@ -3264,7 +3264,7 @@ Changes a row's fields. Repeating it writes the same values again.
 - Effects: `baserow.write`
 - Connections: `baserow`
 - Add: `blokctl node add baserow/update-row@1`
-- Version: 0.1.1 (connector baserow)
+- Version: 0.1.2 (connector baserow)
 
 ## calcom/list-bookings@1
 
@@ -3828,7 +3828,7 @@ Creates up to 10 records.
 - Effects: `nocodb.write`
 - Connections: `nocodb`
 - Add: `blokctl node add nocodb/create-records@1`
-- Version: 0.1.0 (connector nocodb)
+- Version: 0.1.1 (connector nocodb)
 
 ## nocodb/list-records@1
 
@@ -3840,7 +3840,7 @@ Lists a table's records, a page at a time.
 - Effects: none
 - Connections: `nocodb`
 - Add: `blokctl node add nocodb/list-records@1`
-- Version: 0.1.0 (connector nocodb)
+- Version: 0.1.1 (connector nocodb)
 
 ## nocodb/update-records@1
 
@@ -3852,7 +3852,7 @@ Changes up to 10 records by id. Repeating it writes the same values again.
 - Effects: `nocodb.write`
 - Connections: `nocodb`
 - Add: `blokctl node add nocodb/update-records@1`
-- Version: 0.1.0 (connector nocodb)
+- Version: 0.1.1 (connector nocodb)
 
 ## nocodb/upsert-records@1
 
@@ -3864,7 +3864,7 @@ Creates up to 10 records, or updates the ones whose merge fields match.
 - Effects: `nocodb.write`
 - Connections: `nocodb`
 - Add: `blokctl node add nocodb/upsert-records@1`
-- Version: 0.1.0 (connector nocodb)
+- Version: 0.1.1 (connector nocodb)
 
 ## notion/create-page@1
 

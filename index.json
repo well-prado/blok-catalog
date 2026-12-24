@@ -6039,7 +6039,7 @@
         }
       ],
       "path": "connectors/cms/wordpress",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "category": "commerce",
@@ -6919,7 +6919,7 @@
         }
       ],
       "path": "connectors/commerce/woocommerce",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "category": "communication",
@@ -12954,7 +12954,7 @@
         }
       ],
       "path": "connectors/crm/odoo",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "category": "crm",
@@ -31303,7 +31303,7 @@
             "additionalProperties": false,
             "properties": {
               "fields": {
-                "description": "Values by field name.",
+                "description": "Values by field name. A name the table does not have is ignored without an error.",
                 "type": "object"
               },
               "tableId": {
@@ -31491,7 +31491,7 @@
             "additionalProperties": false,
             "properties": {
               "fields": {
-                "description": "Values by field name.",
+                "description": "Values by field name. A name the table does not have is ignored without an error.",
                 "type": "object"
               },
               "rowId": {
@@ -31523,7 +31523,7 @@
         }
       ],
       "path": "connectors/productivity/baserow",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "category": "productivity",
@@ -36169,7 +36169,7 @@
               },
               "records": {
                 "items": {
-                  "description": "Values by field title.",
+                  "description": "Values by field title. A name the table does not have is ignored without an error.",
                   "type": "object"
                 },
                 "maxItems": 10,
@@ -36364,7 +36364,7 @@
                   "additionalProperties": false,
                   "properties": {
                     "fields": {
-                      "description": "Values by field title.",
+                      "description": "Values by field title. A name the table does not have is ignored without an error.",
                       "type": "object"
                     },
                     "id": {
@@ -36462,7 +36462,7 @@
               },
               "records": {
                 "items": {
-                  "description": "Values by field title.",
+                  "description": "Values by field title. A name the table does not have is ignored without an error.",
                   "type": "object"
                 },
                 "maxItems": 10,
@@ -36513,7 +36513,7 @@
         }
       ],
       "path": "connectors/productivity/nocodb",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "productivity",
