@@ -1,0 +1,85 @@
+{
+  "id": "mailerlite/upsert-subscriber@1",
+  "description": "Adds a subscriber, or updates the one with that address: what is left out stays as it was.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "email": {
+        "type": "string",
+        "minLength": 1
+      },
+      "fields": {
+        "type": "object",
+        "description": "By the field's key: {name, last_name, city, ...}."
+      },
+      "groups": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "Ids of the groups to add them to."
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "active",
+          "unsubscribed",
+          "unconfirmed"
+        ]
+      }
+    },
+    "required": [
+      "email"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "email": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "description": "active, unsubscribed, unconfirmed, bounced or junk."
+      }
+    },
+    "required": [
+      "id",
+      "email",
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "mailerlite.write"
+  ],
+  "connections": {
+    "mailerlite": {
+      "provider": "mailerlite"
+    }
+  },
+  "uses": {
+    "modules": [
+      "mailerlite/lib@1"
+    ]
+  }
+}

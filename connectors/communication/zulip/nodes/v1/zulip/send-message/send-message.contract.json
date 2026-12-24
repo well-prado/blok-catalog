@@ -1,0 +1,84 @@
+{
+  "id": "zulip/send-message@1",
+  "description": "Sends a message to a channel's topic, or to people. Zulip takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "content": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 10000,
+        "description": "Zulip's Markdown."
+      },
+      "channel": {
+        "type": "string",
+        "description": "The channel's name; give it with topic, or give users."
+      },
+      "topic": {
+        "type": "string",
+        "maxLength": 60
+      },
+      "users": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "The addresses of who gets a direct message."
+      }
+    },
+    "required": [
+      "content"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      },
+      "id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "zulip.send"
+  ],
+  "connections": {
+    "zulip": {
+      "provider": "zulip"
+    }
+  },
+  "uses": {
+    "modules": [
+      "zulip/lib@1"
+    ]
+  }
+}

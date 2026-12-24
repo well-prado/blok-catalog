@@ -1,0 +1,25 @@
+{
+  "node": "customer-io/track-event@1",
+  "connections": {
+    "customer-io": {
+      "siteId": "fake-siteid",
+      "trackKey": "fake-trackkey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "personId": "u1",
+        "name": "purchase",
+        "data": {
+          "total": 12.5
+        }
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "id": "spotify/recently-played@1",
+  "description": "Lists the tracks the account played last.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50,
+        "description": "How many to return."
+      },
+      "after": {
+        "type": "integer",
+        "description": "Unix milliseconds: only plays after it."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "plays": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "track": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "uri": {
+                  "type": "string",
+                  "description": "What add-to-playlist takes."
+                },
+                "name": {
+                  "type": "string"
+                },
+                "artists": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "album": {
+                  "type": "string"
+                },
+                "durationMs": {
+                  "type": "integer"
+                },
+                "url": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "uri",
+                "name",
+                "artists",
+                "album",
+                "durationMs",
+                "url"
+              ],
+              "additionalProperties": false
+            },
+            "playedAt": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "track",
+            "playedAt"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "plays"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "spotify": {
+      "provider": "spotify"
+    }
+  },
+  "uses": {
+    "modules": [
+      "spotify/lib@1"
+    ]
+  }
+}

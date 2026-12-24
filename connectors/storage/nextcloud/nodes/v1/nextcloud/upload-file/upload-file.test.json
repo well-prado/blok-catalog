@@ -1,0 +1,32 @@
+{
+  "node": "nextcloud/upload-file@1",
+  "connections": {
+    "nextcloud": {
+      "url": "http://127.0.0.1:9",
+      "username": "fake-username",
+      "password": "fake-password"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing to write: invalid_input",
+      "input": {
+        "path": "a.txt"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "path": "Reports/may 1.txt",
+        "text": "olá",
+        "contentType": "text/plain"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "node": "google-contacts/update-contact@1",
+  "connections": {
+    "google": {
+      "accessToken": "fake-accesstoken",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing to change: invalid_input",
+      "input": {
+        "contactId": "people/c1"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "contactId": "people/c1",
+        "phones": [
+          "+5511999990000"
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

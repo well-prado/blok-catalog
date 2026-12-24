@@ -1,0 +1,125 @@
+{
+  "id": "onfleet/create-task@1",
+  "description": "Creates a delivery or a pickup for the drivers. Onfleet takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "address": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The whole address in one line."
+      },
+      "recipientName": {
+        "type": "string"
+      },
+      "recipientPhone": {
+        "type": "string",
+        "description": "E.164. Onfleet sends its messages there."
+      },
+      "notes": {
+        "type": "string",
+        "maxLength": 10000,
+        "description": "For the driver."
+      },
+      "pickup": {
+        "type": "boolean",
+        "description": "Default a delivery."
+      },
+      "completeAfter": {
+        "type": "integer",
+        "description": "Unix milliseconds."
+      },
+      "completeBefore": {
+        "type": "integer",
+        "description": "Unix milliseconds."
+      },
+      "quantity": {
+        "type": "number",
+        "minimum": 0
+      }
+    },
+    "required": [
+      "address"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "maybe_created"
+        ]
+      },
+      "id": {
+        "type": "string"
+      },
+      "shortId": {
+        "type": "string"
+      },
+      "state": {
+        "type": "string",
+        "enum": [
+          "unassigned",
+          "assigned",
+          "active",
+          "completed",
+          "unknown"
+        ]
+      },
+      "trackingUrl": {
+        "type": "string",
+        "description": "What the recipient opens to follow it."
+      },
+      "workerId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "succeeded": {
+        "type": [
+          "boolean",
+          "null"
+        ],
+        "description": "Null until it is completed."
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "onfleet.write"
+  ],
+  "connections": {
+    "onfleet": {
+      "provider": "onfleet"
+    }
+  },
+  "uses": {
+    "modules": [
+      "onfleet/lib@1"
+    ]
+  }
+}

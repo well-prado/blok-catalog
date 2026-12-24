@@ -1,0 +1,61 @@
+{
+  "id": "bedrock/invoke-model@1",
+  "description": "Calls a model with its own request body: embeddings, images, or whatever Converse does not cover.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string",
+        "minLength": 1
+      },
+      "body": {
+        "type": "object",
+        "description": "The model's own request, as its page in the Bedrock guide shows it."
+      }
+    },
+    "required": [
+      "model",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "body": {
+        "description": "The model's own answer."
+      }
+    },
+    "required": [
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "bedrock": {
+      "provider": "bedrock"
+    }
+  },
+  "uses": {
+    "modules": [
+      "bedrock/lib@1"
+    ]
+  }
+}

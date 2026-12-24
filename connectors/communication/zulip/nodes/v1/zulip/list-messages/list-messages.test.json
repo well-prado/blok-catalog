@@ -1,0 +1,23 @@
+{
+  "node": "zulip/list-messages@1",
+  "connections": {
+    "zulip": {
+      "url": "http://127.0.0.1:9",
+      "email": "fake-email",
+      "apiKey": "fake-apikey"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "channel": "ops",
+        "topic": "deploys",
+        "limit": 1
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

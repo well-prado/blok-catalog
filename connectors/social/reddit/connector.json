@@ -1,0 +1,33 @@
+{
+  "name": "reddit",
+  "version": "0.1.0",
+  "category": "social",
+  "description": "Read and search Reddit posts and comments, publish posts and reply, through the Reddit Data API.",
+  "keywords": [
+    "reddit",
+    "subreddit",
+    "social",
+    "posts",
+    "comments",
+    "search",
+    "listening"
+  ],
+  "nodes": [
+    "reddit/comment@1",
+    "reddit/get-comments@1",
+    "reddit/list-posts@1",
+    "reddit/search-posts@1",
+    "reddit/submit-post@1"
+  ],
+  "connections": {
+    "reddit": {
+      "provider": "reddit",
+      "fields": {
+        "accessToken": "An OAuth 2.0 access token (secret) with the read scope, and submit to post or comment. It lasts an hour: the app mints it.",
+        "userAgent": "What your app calls itself, unique and with its version, e.g. web:com.example.app:v1.2 (by /u/name). Reddit limits generic ones.",
+        "apiBase": "Optional. Default https://oauth.reddit.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

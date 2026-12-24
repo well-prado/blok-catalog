@@ -1,0 +1,22 @@
+{
+  "node": "quickchart/create-chart-url@1",
+  "connections": {
+    "quickchart": {
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "chart": {
+          "type": "bar"
+        },
+        "width": 400
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

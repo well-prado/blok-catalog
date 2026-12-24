@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "NextcloudListFolder",
+  "description": "Lists what a folder holds, for a signed-in caller. Ejected as workflows/v1/nextcloud-list-folder/nextcloud-list-folder.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/nextcloud/list-folder",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "quota_exceeded": 503,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "nextcloud/list-folder@1",
+      "inputs": {
+        "path": "Reports"
+      },
+      "connect": {
+        "nextcloud": "nextcloud"
+      }
+    }
+  ]
+}

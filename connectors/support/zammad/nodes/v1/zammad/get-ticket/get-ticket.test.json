@@ -1,0 +1,20 @@
+{
+  "node": "zammad/get-ticket@1",
+  "connections": {
+    "zammad": {
+      "url": "http://127.0.0.1:9",
+      "token": "fake-token"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "ticketId": 5
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

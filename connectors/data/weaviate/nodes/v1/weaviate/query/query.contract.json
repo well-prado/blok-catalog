@@ -1,0 +1,105 @@
+{
+  "id": "weaviate/query@1",
+  "implements": "vector/query@1",
+  "description": "Finds the nearest vectors, only those whose metadata equals the filter.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "collection": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The class: Documents."
+      },
+      "vector": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 1
+      },
+      "topK": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000
+      },
+      "filter": {
+        "type": "object",
+        "description": "Texts, numbers and booleans, each equal to the property."
+      },
+      "fields": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "The properties to answer as metadata: Weaviate wants them named."
+      },
+      "tenant": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "collection",
+      "vector",
+      "topK"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "matches": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "score": {
+              "type": "number"
+            },
+            "metadata": {}
+          },
+          "required": [
+            "id",
+            "score",
+            "metadata"
+          ],
+          "additionalProperties": false
+        },
+        "description": "Best first."
+      }
+    },
+    "required": [
+      "matches"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "weaviate": {
+      "provider": "weaviate"
+    }
+  },
+  "uses": {
+    "modules": [
+      "weaviate/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "id": "box/list-folder@1",
+  "description": "Lists what a folder holds, a page at a time.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "folderId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "0 for the root."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000,
+        "description": "How many to return."
+      },
+      "marker": {
+        "type": "string",
+        "description": "The previous answer's next."
+      }
+    },
+    "required": [
+      "folderId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "folder": {
+              "type": "boolean"
+            },
+            "bytes": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "modifiedAt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "folder",
+            "bytes",
+            "modifiedAt"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "next": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Null on the last page."
+      }
+    },
+    "required": [
+      "items",
+      "next"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "box": {
+      "provider": "box"
+    }
+  },
+  "uses": {
+    "modules": [
+      "box/lib@1"
+    ]
+  }
+}

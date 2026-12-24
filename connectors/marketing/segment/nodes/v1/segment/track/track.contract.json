@@ -1,0 +1,71 @@
+{
+  "id": "segment/track@1",
+  "description": "Records that a user did something.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "event": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Order Completed"
+      },
+      "userId": {
+        "type": "string",
+        "description": "Give it, or anonymousId."
+      },
+      "anonymousId": {
+        "type": "string"
+      },
+      "properties": {
+        "type": "object"
+      },
+      "timestamp": {
+        "type": "string",
+        "description": "ISO 8601; default now."
+      }
+    },
+    "required": [
+      "event"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "accepted": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "accepted"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "segment.event"
+  ],
+  "connections": {
+    "segment": {
+      "provider": "segment"
+    }
+  },
+  "uses": {
+    "modules": [
+      "segment/lib@1"
+    ]
+  }
+}

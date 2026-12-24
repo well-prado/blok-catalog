@@ -1,0 +1,98 @@
+{
+  "id": "matrix/list-messages@1",
+  "description": "Reads a room's messages, newest first, a page at a time.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "room": {
+        "type": "string",
+        "minLength": 1,
+        "description": "!abc:example.org"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "How many to return."
+      },
+      "from": {
+        "type": "string",
+        "description": "The previous answer's next."
+      }
+    },
+    "required": [
+      "room"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "messages": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "sender": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            },
+            "sentAt": {
+              "type": "integer",
+              "description": "Unix milliseconds."
+            }
+          },
+          "required": [
+            "id",
+            "sender",
+            "text",
+            "sentAt"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "next": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Null when there is no more."
+      }
+    },
+    "required": [
+      "messages",
+      "next"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "matrix": {
+      "provider": "matrix"
+    }
+  },
+  "uses": {
+    "modules": [
+      "matrix/lib@1"
+    ]
+  }
+}

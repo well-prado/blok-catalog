@@ -1,0 +1,93 @@
+{
+  "id": "google-translate/translate@1",
+  "description": "Translates up to 128 texts at once.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "texts": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "maxItems": 128
+      },
+      "to": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The language to translate into: pt, en, es-419..."
+      },
+      "from": {
+        "type": "string",
+        "description": "Detected when absent."
+      },
+      "html": {
+        "type": "boolean",
+        "description": "The texts are HTML: tags stay as they are."
+      }
+    },
+    "required": [
+      "texts",
+      "to"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "translations": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "from": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The language Google detected."
+            }
+          },
+          "required": [
+            "text",
+            "from"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "translations"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "google": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "google-translate/lib@1"
+    ]
+  }
+}

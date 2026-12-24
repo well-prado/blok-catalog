@@ -1,0 +1,57 @@
+{
+  "id": "matrix/join-room@1",
+  "description": "Joins a room by id or alias; a room the account is in already answers the same.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "room": {
+        "type": "string",
+        "minLength": 1,
+        "description": "!abc:example.org or #name:example.org."
+      }
+    },
+    "required": [
+      "room"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "roomId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "roomId"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "matrix.join"
+  ],
+  "connections": {
+    "matrix": {
+      "provider": "matrix"
+    }
+  },
+  "uses": {
+    "modules": [
+      "matrix/lib@1"
+    ]
+  }
+}

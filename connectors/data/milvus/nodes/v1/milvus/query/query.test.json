@@ -1,0 +1,32 @@
+{
+  "node": "milvus/query@1",
+  "connections": {
+    "milvus": {
+      "url": "http://127.0.0.1:9",
+      "token": "fake-token"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "collection": "docs",
+        "vector": [
+          0.1,
+          0.2
+        ],
+        "topK": 1,
+        "filter": {
+          "lang": "pt",
+          "tag": [
+            "a",
+            "b"
+          ]
+        }
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

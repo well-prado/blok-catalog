@@ -1,0 +1,67 @@
+{
+  "id": "milvus/delete-vectors@1",
+  "description": "Deletes vectors by id; one that is not there is no error.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "collection": {
+        "type": "string",
+        "minLength": 1
+      },
+      "ids": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1,
+        "maxItems": 1000
+      }
+    },
+    "required": [
+      "collection",
+      "ids"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "deleted": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "deleted"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "milvus.write"
+  ],
+  "connections": {
+    "milvus": {
+      "provider": "milvus"
+    }
+  },
+  "uses": {
+    "modules": [
+      "milvus/lib@1"
+    ]
+  }
+}

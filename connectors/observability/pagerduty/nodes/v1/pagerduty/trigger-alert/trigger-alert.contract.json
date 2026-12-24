@@ -1,0 +1,121 @@
+{
+  "id": "pagerduty/trigger-alert@1",
+  "description": "Opens an alert, or adds to the open one with the same dedupKey.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "summary": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1024,
+        "description": "What is wrong."
+      },
+      "source": {
+        "type": "string",
+        "minLength": 1,
+        "description": "What it happened on: a host, an app."
+      },
+      "severity": {
+        "type": "string",
+        "enum": [
+          "critical",
+          "error",
+          "warning",
+          "info"
+        ]
+      },
+      "dedupKey": {
+        "type": "string",
+        "maxLength": 255,
+        "description": "The alert's own name. Default: the step's key."
+      },
+      "component": {
+        "type": "string"
+      },
+      "group": {
+        "type": "string"
+      },
+      "class": {
+        "type": "string",
+        "description": "The kind of event."
+      },
+      "details": {
+        "type": "object",
+        "description": "Whatever helps who answers."
+      },
+      "links": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "href": {
+              "type": "string",
+              "minLength": 1
+            },
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "href"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "timestamp": {
+        "type": "string",
+        "description": "ISO 8601."
+      }
+    },
+    "required": [
+      "summary",
+      "source",
+      "severity"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "dedupKey": {
+        "type": "string",
+        "description": "What acknowledge-alert and resolve-alert take."
+      },
+      "message": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "dedupKey",
+      "message"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "pagerduty.alert"
+  ],
+  "connections": {
+    "pagerduty": {
+      "provider": "pagerduty"
+    }
+  },
+  "uses": {
+    "modules": [
+      "pagerduty/lib@1"
+    ]
+  }
+}

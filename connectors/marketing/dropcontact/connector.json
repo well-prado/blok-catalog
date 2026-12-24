@@ -1,0 +1,29 @@
+{
+  "name": "dropcontact",
+  "version": "0.1.0",
+  "category": "marketing",
+  "description": "Find and verify professional e-mails and fill in people's and companies' data with Dropcontact.",
+  "keywords": [
+    "dropcontact",
+    "enrichment",
+    "email-finder",
+    "leads",
+    "b2b",
+    "gdpr",
+    "sales"
+  ],
+  "nodes": [
+    "dropcontact/enrich@1",
+    "dropcontact/get-enrichment@1"
+  ],
+  "connections": {
+    "dropcontact": {
+      "provider": "dropcontact",
+      "fields": {
+        "apiKey": "The API key (secret).",
+        "apiBase": "Optional. Default https://api.dropcontact.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,64 @@
+{
+  "id": "nextcloud/download-file@1",
+  "description": "Reads a file of at most 5 MB.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "path": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "path"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "contentBase64": {
+        "type": "string"
+      },
+      "contentType": {
+        "type": "string"
+      },
+      "bytes": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "contentBase64",
+      "contentType",
+      "bytes"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "nextcloud_too_large",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "nextcloud": {
+      "provider": "nextcloud"
+    }
+  },
+  "uses": {
+    "modules": [
+      "nextcloud/lib@1"
+    ]
+  }
+}

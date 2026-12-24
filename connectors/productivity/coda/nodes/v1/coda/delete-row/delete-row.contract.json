@@ -1,0 +1,67 @@
+{
+  "id": "coda/delete-row@1",
+  "description": "Deletes a row.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "docId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "table": {
+        "type": "string",
+        "minLength": 1
+      },
+      "rowId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "i-..."
+      }
+    },
+    "required": [
+      "docId",
+      "table",
+      "rowId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "requestId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "requestId"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "coda.write"
+  ],
+  "connections": {
+    "coda": {
+      "provider": "coda"
+    }
+  },
+  "uses": {
+    "modules": [
+      "coda/lib@1"
+    ]
+  }
+}

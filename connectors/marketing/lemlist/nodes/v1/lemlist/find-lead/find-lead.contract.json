@@ -1,0 +1,92 @@
+{
+  "id": "lemlist/find-lead@1",
+  "description": "Finds a person's leads by e-mail, one per campaign.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "email": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "email"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "leads": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "state": {
+              "type": "string"
+            },
+            "leadStatus": {
+              "type": "string"
+            },
+            "paused": {
+              "type": "boolean"
+            },
+            "campaignId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "campaignName": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "state",
+            "leadStatus",
+            "paused",
+            "campaignId",
+            "campaignName"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "leads"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "lemlist": {
+      "provider": "lemlist"
+    }
+  },
+  "uses": {
+    "modules": [
+      "lemlist/lib@1"
+    ]
+  }
+}

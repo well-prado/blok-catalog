@@ -1,0 +1,125 @@
+{
+  "id": "harvest/create-time-entry@1",
+  "description": "Writes down hours spent on a project's task. Harvest takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "projectId": {
+        "type": "integer"
+      },
+      "taskId": {
+        "type": "integer"
+      },
+      "date": {
+        "type": "string",
+        "minLength": 1,
+        "description": "YYYY-MM-DD."
+      },
+      "hours": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 24
+      },
+      "notes": {
+        "type": "string"
+      },
+      "userId": {
+        "type": "integer",
+        "description": "Default the token's owner."
+      }
+    },
+    "required": [
+      "projectId",
+      "taskId",
+      "date",
+      "hours"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "maybe_created"
+        ]
+      },
+      "entry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "date": {
+            "type": "string"
+          },
+          "hours": {
+            "type": "number"
+          },
+          "project": {
+            "type": "string"
+          },
+          "task": {
+            "type": "string"
+          },
+          "user": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "running": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "date",
+          "hours",
+          "project",
+          "task",
+          "user",
+          "notes",
+          "running"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "harvest.write"
+  ],
+  "connections": {
+    "harvest": {
+      "provider": "harvest"
+    }
+  },
+  "uses": {
+    "modules": [
+      "harvest/lib@1"
+    ]
+  }
+}

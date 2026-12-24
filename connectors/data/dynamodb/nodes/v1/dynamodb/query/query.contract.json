@@ -1,0 +1,116 @@
+{
+  "id": "dynamodb/query@1",
+  "description": "Reads the items of one partition key, in the sort key's order, a page at a time.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "table": {
+        "type": "string",
+        "minLength": 1
+      },
+      "index": {
+        "type": "string",
+        "description": "A secondary index's name."
+      },
+      "key": {
+        "type": "object",
+        "description": "The partition key: {pk: value}. One field."
+      },
+      "sort": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The sort key's name."
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "=",
+              "<",
+              "<=",
+              ">",
+              ">=",
+              "begins_with"
+            ]
+          },
+          "value": {
+            "description": "Text or number."
+          }
+        },
+        "required": [
+          "name",
+          "op",
+          "value"
+        ],
+        "additionalProperties": false,
+        "description": "Only the items whose sort key fits."
+      },
+      "descending": {
+        "type": "boolean"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000,
+        "description": "How many to return."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "The previous answer's cursor."
+      }
+    },
+    "required": [
+      "table",
+      "key"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "items": {
+        "type": "array",
+        "items": {}
+      },
+      "cursor": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Null on the last page."
+      }
+    },
+    "required": [
+      "items",
+      "cursor"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "dynamodb": {
+      "provider": "aws"
+    }
+  },
+  "uses": {
+    "modules": [
+      "dynamodb/lib@1"
+    ]
+  }
+}

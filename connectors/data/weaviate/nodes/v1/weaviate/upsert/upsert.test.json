@@ -1,0 +1,31 @@
+{
+  "node": "weaviate/upsert@1",
+  "connections": {
+    "weaviate": {
+      "url": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "collection": "Documents",
+        "items": [
+          {
+            "id": "11111111-1111-4111-8111-111111111111",
+            "vector": [
+              0.1,
+              0.2
+            ],
+            "metadata": {
+              "lang": "pt"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

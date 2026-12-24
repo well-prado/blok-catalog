@@ -1,0 +1,20 @@
+{
+  "node": "weaviate/delete-vector@1",
+  "connections": {
+    "weaviate": {
+      "url": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "collection": "Documents",
+        "id": "11111111-1111-4111-8111-111111111111"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "id": "customer-io/send-email@1",
+  "description": "Sends a transactional e-mail from a template made in Customer.io. Customer.io takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "templateId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The transactional message's id or its trigger name."
+      },
+      "to": {
+        "type": "string",
+        "minLength": 1
+      },
+      "personId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Your id for the person it is about."
+      },
+      "data": {
+        "type": "object",
+        "description": "What the template names."
+      }
+    },
+    "required": [
+      "templateId",
+      "to",
+      "personId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      },
+      "deliveryId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "email.send"
+  ],
+  "connections": {
+    "customer-io": {
+      "provider": "customer-io"
+    }
+  },
+  "uses": {
+    "modules": [
+      "customer-io/lib@1"
+    ]
+  }
+}

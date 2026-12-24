@@ -1,0 +1,32 @@
+{
+  "name": "mautic",
+  "version": "0.1.0",
+  "category": "marketing",
+  "description": "Create, update and find Mautic contacts and put them in segments, through the Mautic REST API.",
+  "keywords": [
+    "mautic",
+    "marketing-automation",
+    "contacts",
+    "segments",
+    "self-hosted",
+    "email",
+    "marketing"
+  ],
+  "nodes": [
+    "mautic/add-to-segment@1",
+    "mautic/create-contact@1",
+    "mautic/find-contacts@1",
+    "mautic/update-contact@1"
+  ],
+  "connections": {
+    "mautic": {
+      "provider": "mautic",
+      "fields": {
+        "url": "The Mautic site's address, e.g. https://mautic.example.com.",
+        "username": "A Mautic user with API access (HTTP Basic must be on in the API settings).",
+        "password": "Its password (secret)."
+      }
+    }
+  },
+  "dependencies": {}
+}

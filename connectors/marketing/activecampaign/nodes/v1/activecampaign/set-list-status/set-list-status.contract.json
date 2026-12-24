@@ -1,0 +1,65 @@
+{
+  "id": "activecampaign/set-list-status@1",
+  "description": "Subscribes a contact to a list, or unsubscribes it.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "contactId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "listId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "subscribed": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "contactId",
+      "listId",
+      "subscribed"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "updated": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "updated"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "activecampaign.write"
+  ],
+  "connections": {
+    "activecampaign": {
+      "provider": "activecampaign"
+    }
+  },
+  "uses": {
+    "modules": [
+      "activecampaign/lib@1"
+    ]
+  }
+}

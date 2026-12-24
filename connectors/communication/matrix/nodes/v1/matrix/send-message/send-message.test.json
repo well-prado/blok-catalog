@@ -1,0 +1,23 @@
+{
+  "node": "matrix/send-message@1",
+  "connections": {
+    "matrix": {
+      "url": "http://127.0.0.1:9",
+      "accessToken": "fake-accesstoken"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "channel": "!r1:example.org",
+        "text": "Deployed",
+        "html": "<b>Deployed</b>",
+        "threadId": "$e0"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

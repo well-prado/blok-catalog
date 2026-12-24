@@ -1,0 +1,27 @@
+{
+  "node": "activecampaign/upsert-contact@1",
+  "connections": {
+    "activecampaign": {
+      "url": "http://127.0.0.1:9",
+      "apiKey": "fake-apikey"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "email": "ada@example.com",
+        "firstName": "Ada",
+        "fields": [
+          {
+            "id": "1",
+            "value": "x"
+          }
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

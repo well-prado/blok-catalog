@@ -1,0 +1,96 @@
+{
+  "id": "clockify/list-projects@1",
+  "description": "Lists the workspace's projects.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "description": "Only names holding this."
+      },
+      "archived": {
+        "type": "boolean"
+      },
+      "page": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "From 1."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 200,
+        "description": "How many to return."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "projects": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "clientId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "billable": {
+              "type": "boolean"
+            },
+            "archived": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "clientId",
+            "billable",
+            "archived"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "projects"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "clockify": {
+      "provider": "clockify"
+    }
+  },
+  "uses": {
+    "modules": [
+      "clockify/lib@1"
+    ]
+  }
+}

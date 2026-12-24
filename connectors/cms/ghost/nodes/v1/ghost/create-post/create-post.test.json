@@ -1,0 +1,35 @@
+{
+  "node": "ghost/create-post@1",
+  "connections": {
+    "ghost": {
+      "url": "http://127.0.0.1:9",
+      "adminKey": "fake:00ff"
+    }
+  },
+  "cases": [
+    {
+      "name": "scheduled for when: invalid_input",
+      "input": {
+        "title": "x",
+        "html": "x",
+        "status": "scheduled"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "title": "Hello",
+        "html": "<p>Hi</p>",
+        "tags": [
+          "News"
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

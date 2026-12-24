@@ -1,0 +1,27 @@
+{
+  "node": "customer-io/send-email@1",
+  "connections": {
+    "customer-io": {
+      "siteId": "fake-siteid",
+      "trackKey": "fake-trackkey",
+      "appKey": "fake-app",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "templateId": "3",
+        "to": "ada@example.com",
+        "personId": "u1",
+        "data": {
+          "code": "1234"
+        }
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

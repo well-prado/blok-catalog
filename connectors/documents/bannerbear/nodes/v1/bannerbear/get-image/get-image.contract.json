@@ -1,0 +1,93 @@
+{
+  "id": "bannerbear/get-image@1",
+  "description": "Reads an image: where its files are once completed.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "completed",
+          "failed"
+        ]
+      },
+      "png": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "jpg": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "pdf": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "error": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Why it failed."
+      }
+    },
+    "required": [
+      "id",
+      "status",
+      "png",
+      "jpg",
+      "pdf",
+      "error"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "bannerbear": {
+      "provider": "bannerbear"
+    }
+  },
+  "uses": {
+    "modules": [
+      "bannerbear/lib@1"
+    ]
+  }
+}

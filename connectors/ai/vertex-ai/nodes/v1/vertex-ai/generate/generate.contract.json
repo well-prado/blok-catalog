@@ -1,0 +1,161 @@
+{
+  "id": "vertex-ai/generate@1",
+  "implements": "llm/chat@1",
+  "description": "Asks a Gemini model on Vertex AI for the next message, in text or in JSON that fits a schema.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The model's id; no default."
+      },
+      "system": {
+        "type": "string",
+        "description": "The system prompt."
+      },
+      "messages": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "properties": {
+            "role": {
+              "type": "string",
+              "enum": [
+                "system",
+                "user",
+                "assistant",
+                "tool"
+              ]
+            },
+            "content": {
+              "description": "A string, or the API's list of content parts."
+            },
+            "toolCalls": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "input": {}
+                },
+                "required": [
+                  "id",
+                  "name"
+                ]
+              },
+              "description": "On an assistant message: the tool calls it made (a previous answer's toolCalls)."
+            },
+            "toolCallId": {
+              "type": "string",
+              "description": "On a tool message: the id of the call it answers."
+            },
+            "isError": {
+              "type": "boolean",
+              "description": "On a tool message: the tool failed."
+            }
+          },
+          "required": [
+            "role"
+          ]
+        },
+        "description": "The conversation. Portable form: {role, content}; an assistant turn with toolCalls; a {role: tool, toolCallId, content} answer per call."
+      },
+      "maxTokens": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "The most tokens the reply may use."
+      },
+      "temperature": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 2
+      },
+      "schema": {
+        "type": "object",
+        "description": "A JSON Schema the reply must fit; the parsed reply comes back as json."
+      }
+    },
+    "required": [
+      "model",
+      "messages"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "description": "The reply's text."
+      },
+      "json": {
+        "description": "The reply parsed, when schema was given and the reply is whole JSON."
+      },
+      "stopReason": {
+        "type": "string",
+        "description": "end_turn, tool_use, max_tokens (cut), stop_sequence, refusal, or the provider's own word."
+      },
+      "model": {
+        "type": "string",
+        "description": "The model that answered."
+      },
+      "usage": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "integer",
+            "description": "Input tokens, cached ones included."
+          },
+          "output": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "input",
+          "output"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "text",
+      "stopReason",
+      "usage"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "vertex": {
+      "provider": "vertex-ai"
+    }
+  },
+  "uses": {
+    "modules": [
+      "vertex-ai/lib@1"
+    ]
+  }
+}

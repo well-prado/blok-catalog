@@ -1,0 +1,20 @@
+{
+  "node": "uptimerobot/pause-monitor@1",
+  "connections": {
+    "uptimerobot": {
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "id": "1"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

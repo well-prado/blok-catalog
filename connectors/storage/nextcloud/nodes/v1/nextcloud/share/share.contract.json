@@ -1,0 +1,97 @@
+{
+  "id": "nextcloud/share@1",
+  "description": "Shares a file or a folder: a public link, a user, a group or an e-mail. Nextcloud takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "path": {
+        "type": "string",
+        "minLength": 1
+      },
+      "with": {
+        "type": "string",
+        "enum": [
+          "link",
+          "user",
+          "group",
+          "email"
+        ],
+        "description": "Default link."
+      },
+      "recipient": {
+        "type": "string",
+        "description": "The user, the group or the address; not for a link."
+      },
+      "canEdit": {
+        "type": "boolean",
+        "description": "Default false: read only."
+      },
+      "password": {
+        "type": "string",
+        "description": "For a link."
+      },
+      "expiresOn": {
+        "type": "string",
+        "description": "YYYY-MM-DD."
+      }
+    },
+    "required": [
+      "path"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "maybe_created"
+        ]
+      },
+      "id": {
+        "type": "string"
+      },
+      "url": {
+        "type": "string",
+        "description": "The public link."
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "nextcloud.share"
+  ],
+  "connections": {
+    "nextcloud": {
+      "provider": "nextcloud"
+    }
+  },
+  "uses": {
+    "modules": [
+      "nextcloud/lib@1"
+    ]
+  }
+}

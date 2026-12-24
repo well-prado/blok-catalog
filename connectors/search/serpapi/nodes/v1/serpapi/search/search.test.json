@@ -1,0 +1,23 @@
+{
+  "node": "serpapi/search@1",
+  "connections": {
+    "serpapi": {
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "engine": "google_news",
+        "params": {
+          "q": "blok"
+        }
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

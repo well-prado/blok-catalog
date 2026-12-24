@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "DynamodbPutItem",
+  "description": "Writes an item, over the one with the same key, for a signed-in caller. Ejected as workflows/v1/dynamodb-put-item/dynamodb-put-item.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/dynamodb/put-item",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "dynamodb/put-item@1",
+      "inputs": {
+        "table": "orders",
+        "item": {
+          "pk": "a",
+          "total": 12.5,
+          "tags": [
+            "x"
+          ],
+          "paid": true,
+          "note": null
+        }
+      },
+      "connect": {
+        "dynamodb": "dynamodb"
+      }
+    }
+  ]
+}

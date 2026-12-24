@@ -1,0 +1,106 @@
+{
+  "id": "ghost/list-posts@1",
+  "description": "Lists posts, the newest first, a page at a time.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "filter": {
+        "type": "string",
+        "description": "Ghost's filter: status:published+tag:news."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "How many to return."
+      },
+      "page": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "From 1."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "posts": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "slug": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string",
+              "description": "draft, published, scheduled or sent."
+            },
+            "url": {
+              "type": "string"
+            },
+            "publishedAt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "title",
+            "slug",
+            "status",
+            "url",
+            "publishedAt"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "total": {
+        "type": "integer"
+      },
+      "more": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "posts",
+      "total",
+      "more"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "ghost": {
+      "provider": "ghost"
+    }
+  },
+  "uses": {
+    "modules": [
+      "ghost/lib@1"
+    ]
+  }
+}

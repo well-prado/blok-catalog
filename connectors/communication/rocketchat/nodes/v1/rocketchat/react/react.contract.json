@@ -1,0 +1,62 @@
+{
+  "id": "rocketchat/react@1",
+  "description": "Adds a reaction to a message; repeating it changes nothing.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "messageId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "emoji": {
+        "type": "string",
+        "minLength": 1,
+        "description": ":thumbsup:"
+      }
+    },
+    "required": [
+      "messageId",
+      "emoji"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "reacted": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "reacted"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "rocketchat.react"
+  ],
+  "connections": {
+    "rocketchat": {
+      "provider": "rocketchat"
+    }
+  },
+  "uses": {
+    "modules": [
+      "rocketchat/lib@1"
+    ]
+  }
+}

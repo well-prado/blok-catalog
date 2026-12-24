@@ -1,0 +1,32 @@
+{
+  "node": "nextcloud/share@1",
+  "connections": {
+    "nextcloud": {
+      "url": "http://127.0.0.1:9",
+      "username": "fake-username",
+      "password": "fake-password"
+    }
+  },
+  "cases": [
+    {
+      "name": "a user without its name: invalid_input",
+      "input": {
+        "path": "a.txt",
+        "with": "user"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "path": "Reports",
+        "expiresOn": "2027-01-31"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

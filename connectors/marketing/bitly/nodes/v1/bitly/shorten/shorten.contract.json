@@ -1,0 +1,69 @@
+{
+  "id": "bitly/shorten@1",
+  "description": "Shortens a link; the same link again answers the same short one.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "minLength": 1
+      },
+      "domain": {
+        "type": "string",
+        "description": "Your branded domain; default bit.ly."
+      },
+      "groupId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "url"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "What count-clicks takes: bit.ly/abc."
+      },
+      "url": {
+        "type": "string",
+        "description": "The short link."
+      }
+    },
+    "required": [
+      "id",
+      "url"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "bitly.write"
+  ],
+  "connections": {
+    "bitly": {
+      "provider": "bitly"
+    }
+  },
+  "uses": {
+    "modules": [
+      "bitly/lib@1"
+    ]
+  }
+}

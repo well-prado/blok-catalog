@@ -1,0 +1,131 @@
+{
+  "id": "hacker-news/search-stories@1",
+  "description": "Searches stories, by relevance or the newest first.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "Empty for everything."
+      },
+      "newest": {
+        "type": "boolean",
+        "description": "By date instead of relevance."
+      },
+      "minPoints": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "since": {
+        "type": "integer",
+        "description": "Unix seconds: only stories after it."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "How many to return."
+      },
+      "page": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "From 0."
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "stories": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "url": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Null for a post without a link."
+            },
+            "text": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "HTML."
+            },
+            "author": {
+              "type": "string"
+            },
+            "points": {
+              "type": "integer"
+            },
+            "comments": {
+              "type": "integer"
+            },
+            "createdAt": {
+              "type": "integer",
+              "description": "Unix seconds."
+            }
+          },
+          "required": [
+            "id",
+            "title",
+            "url",
+            "text",
+            "author",
+            "points",
+            "comments",
+            "createdAt"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "pages": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "stories",
+      "pages"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "hacker-news": {
+      "provider": "hacker-news",
+      "optional": true
+    }
+  },
+  "uses": {
+    "modules": [
+      "hacker-news/lib@1"
+    ]
+  }
+}

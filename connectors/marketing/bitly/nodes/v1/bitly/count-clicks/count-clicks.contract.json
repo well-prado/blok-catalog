@@ -1,0 +1,60 @@
+{
+  "id": "bitly/count-clicks@1",
+  "description": "Counts a short link's clicks in the last days.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "bit.ly/abc."
+      },
+      "days": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Default every day it has."
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "clicks": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "clicks"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "bitly": {
+      "provider": "bitly"
+    }
+  },
+  "uses": {
+    "modules": [
+      "bitly/lib@1"
+    ]
+  }
+}

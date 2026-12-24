@@ -1,0 +1,74 @@
+{
+  "id": "mindee/get-extraction@1",
+  "description": "Reads what a queued document gave: its fields once processed.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "jobId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "jobId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "processing",
+          "processed",
+          "failed"
+        ]
+      },
+      "fields": {
+        "description": "The model's fields by name, as Mindee answers them: {value}, {items} or {fields}."
+      },
+      "text": {
+        "type": "string",
+        "description": "The document's text, when it was asked for."
+      },
+      "pages": {
+        "type": "integer"
+      },
+      "error": {
+        "type": "string",
+        "description": "Why it failed."
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "mindee": {
+      "provider": "mindee"
+    }
+  },
+  "uses": {
+    "modules": [
+      "mindee/lib@1"
+    ]
+  }
+}

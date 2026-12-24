@@ -1,0 +1,77 @@
+{
+  "id": "apitemplate/create-image@1",
+  "description": "Makes an image from a template, with its layers changed.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "templateId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "overrides": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "description": "{name, text, src, ...}: the layer's name and what changes in it."
+        }
+      }
+    },
+    "required": [
+      "templateId",
+      "overrides"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "The JPEG."
+      },
+      "pngUrl": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "ref": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "url",
+      "pngUrl",
+      "ref"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "apitemplate.render"
+  ],
+  "connections": {
+    "apitemplate": {
+      "provider": "apitemplate"
+    }
+  },
+  "uses": {
+    "modules": [
+      "apitemplate/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "id": "harvest/list-time-entries@1",
+  "description": "Lists time entries, the newest first, a page at a time.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "from": {
+        "type": "string",
+        "description": "YYYY-MM-DD."
+      },
+      "to": {
+        "type": "string",
+        "description": "YYYY-MM-DD."
+      },
+      "projectId": {
+        "type": "integer"
+      },
+      "userId": {
+        "type": "integer"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 2000,
+        "description": "How many to return."
+      },
+      "page": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "From 1."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "entries": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer"
+            },
+            "date": {
+              "type": "string"
+            },
+            "hours": {
+              "type": "number"
+            },
+            "project": {
+              "type": "string"
+            },
+            "task": {
+              "type": "string"
+            },
+            "user": {
+              "type": "string"
+            },
+            "notes": {
+              "type": "string"
+            },
+            "running": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "id",
+            "date",
+            "hours",
+            "project",
+            "task",
+            "user",
+            "notes",
+            "running"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "total": {
+        "type": "integer"
+      },
+      "more": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "entries",
+      "total",
+      "more"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "harvest": {
+      "provider": "harvest"
+    }
+  },
+  "uses": {
+    "modules": [
+      "harvest/lib@1"
+    ]
+  }
+}

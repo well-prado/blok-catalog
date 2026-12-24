@@ -1,0 +1,82 @@
+{
+  "id": "spotify/add-to-playlist@1",
+  "description": "Adds tracks or episodes to a playlist. Spotify takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_added.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "playlistId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uris": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "description": "spotify:track:..."
+        },
+        "minItems": 1,
+        "maxItems": 100
+      },
+      "position": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "From 0; at the end when absent."
+      }
+    },
+    "required": [
+      "playlistId",
+      "uris"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "added",
+          "maybe_added"
+        ]
+      },
+      "snapshotId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "spotify.write"
+  ],
+  "connections": {
+    "spotify": {
+      "provider": "spotify"
+    }
+  },
+  "uses": {
+    "modules": [
+      "spotify/lib@1"
+    ]
+  }
+}

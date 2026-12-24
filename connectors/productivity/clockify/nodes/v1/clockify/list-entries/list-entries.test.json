@@ -1,0 +1,22 @@
+{
+  "node": "clockify/list-entries@1",
+  "connections": {
+    "clockify": {
+      "apiKey": "fake-apikey",
+      "workspaceId": "fake-workspaceid",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "userId": "u1",
+        "from": "2026-12-01T00:00:00Z"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

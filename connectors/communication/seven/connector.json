@@ -1,0 +1,29 @@
+{
+  "name": "seven",
+  "version": "0.1.0",
+  "category": "communication",
+  "description": "Send SMS with seven (formerly sms77), as sms/send@1.",
+  "keywords": [
+    "seven",
+    "sms77",
+    "sms",
+    "text-message",
+    "germany",
+    "europe",
+    "notification"
+  ],
+  "nodes": [
+    "seven/get-balance@1",
+    "seven/send-sms@1"
+  ],
+  "connections": {
+    "seven": {
+      "provider": "seven",
+      "fields": {
+        "apiKey": "The API key (secret).",
+        "apiBase": "Optional. Default https://gateway.seven.io/api; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

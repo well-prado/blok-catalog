@@ -1,0 +1,73 @@
+{
+  "id": "strapi/update-document@1",
+  "description": "Changes some fields of a document.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The plural API id: articles."
+      },
+      "documentId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "data": {
+        "type": "object",
+        "description": "Only the fields to change."
+      },
+      "draft": {
+        "type": "boolean"
+      },
+      "locale": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "type",
+      "documentId",
+      "data"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "document": {
+        "description": "The document as Strapi answers it: documentId and its fields."
+      }
+    },
+    "required": [
+      "document"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "strapi.write"
+  ],
+  "connections": {
+    "strapi": {
+      "provider": "strapi"
+    }
+  },
+  "uses": {
+    "modules": [
+      "strapi/lib@1"
+    ]
+  }
+}

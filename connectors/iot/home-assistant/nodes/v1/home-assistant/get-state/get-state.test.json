@@ -1,0 +1,20 @@
+{
+  "node": "home-assistant/get-state@1",
+  "connections": {
+    "home-assistant": {
+      "url": "http://127.0.0.1:9",
+      "token": "fake-token"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "entityId": "light.kitchen"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

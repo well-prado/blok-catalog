@@ -1,0 +1,29 @@
+{
+  "name": "nasa",
+  "version": "0.1.0",
+  "category": "data",
+  "description": "Read NASA's astronomy picture of the day and the asteroids that pass near the Earth.",
+  "keywords": [
+    "nasa",
+    "space",
+    "astronomy",
+    "apod",
+    "asteroids",
+    "science",
+    "open-data"
+  ],
+  "nodes": [
+    "nasa/near-earth-objects@1",
+    "nasa/picture-of-the-day@1"
+  ],
+  "connections": {
+    "nasa": {
+      "provider": "nasa",
+      "fields": {
+        "apiKey": "A free key from api.nasa.gov (secret). DEMO_KEY works for a few calls a day.",
+        "apiBase": "Optional. Default https://api.nasa.gov; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}
