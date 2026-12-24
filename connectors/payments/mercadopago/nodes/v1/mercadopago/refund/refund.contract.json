@@ -1,7 +1,7 @@
 {
   "id": "mercadopago/refund@1",
   "implements": "payment/refund@1",
-  "description": "Refunds a Mercado Pago payment (POST /v1/payments/{id}/refunds): all of what is left, or amountCents of it. ctx.stepKey goes as the X-Idempotency-Key header, so a retried or replayed step answers the refund the first start made and never refunds twice.",
+  "description": "Refunds a Mercado Pago payment (POST /v1/payments/{id}/refunds): all of what is left, or amountCents of it. ctx.stepKey goes as the X-Idempotency-Key header, so a retried or replayed step answers the refund the first start made and never refunds twice. A new workflow uses mercadopago/refund@2: here an amount that did not arrive (a misspelled template) refunds everything.",
   "input": {
     "type": "object",
     "properties": {

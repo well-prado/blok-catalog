@@ -10740,7 +10740,7 @@ Creates an Asaas charge (POST /v3/payments) by Pix, boleto or card token; value 
 - Effects: `asaas.charge`
 - Connections: `asaas`
 - Add: `blokctl node add asaas/create-charge@1`
-- Version: 0.3.0 (connector asaas)
+- Version: 0.4.0 (connector asaas)
 
 ## asaas/create-customer@1
 
@@ -10752,7 +10752,7 @@ Creates an Asaas customer (POST /v3/customers). The API key comes from the asaas
 - Effects: `asaas.customer`
 - Connections: `asaas`
 - Add: `blokctl node add asaas/create-customer@1`
-- Version: 0.3.0 (connector asaas)
+- Version: 0.4.0 (connector asaas)
 
 ## asaas/get-charge@1
 
@@ -10764,7 +10764,7 @@ Reads an Asaas charge by its id (chargeId, or id as payment/get@1 names it; GET 
 - Effects: none
 - Connections: `asaas`
 - Add: `blokctl node add asaas/get-charge@1`
-- Version: 0.3.0 (connector asaas)
+- Version: 0.4.0 (connector asaas)
 
 ## asaas/get-pix-qrcode@1
 
@@ -10776,11 +10776,11 @@ Reads the Pix copia e cola and QR code of an Asaas charge (GET /v3/payments/{id}
 - Effects: none
 - Connections: `asaas`
 - Add: `blokctl node add asaas/get-pix-qrcode@1`
-- Version: 0.3.0 (connector asaas)
+- Version: 0.4.0 (connector asaas)
 
 ## asaas/refund-charge@1
 
-Refunds a paid Asaas charge (POST /v3/payments/{id}/refund), all of what is left or value reais (or amountCents); answers the charge after it; implements payment/refund@1. Asaas takes no idempotency key: the refund's description is ctx.stepKey when none is given, and a step that has started before never sends again: it reads the charge and answers it when a refund carrying that description is there (Asaas keeps it on Pix refunds), else fails with timeout. A charge that cannot be refunded is provider_rejected. Errors are the common codes: rate_limited and upstream_unavailable (429, a 5xx, a request that never left) are retryable; timeout (no answer: it may have acted) is not, since Asaas takes no idempotency key.
+Refunds a paid Asaas charge (POST /v3/payments/{id}/refund), all of what is left or value reais (or amountCents); answers the charge after it; implements payment/refund@1. Asaas takes no idempotency key: the refund's description is ctx.stepKey when none is given, and a step that has started before never sends again: it reads the charge and answers it when a refund carrying that description is there (Asaas keeps it on Pix refunds), else fails with timeout. A charge that cannot be refunded is provider_rejected. Errors are the common codes: rate_limited and upstream_unavailable (429, a 5xx, a request that never left) are retryable; timeout (no answer: it may have acted) is not, since Asaas takes no idempotency key. A new workflow uses asaas/refund-charge@2: here an amount that did not arrive (a misspelled template) refunds everything.
 
 - Input: `amountCents` integer, `chargeId` string, `description` string, `id` string, `value` number
 - Output: `bankSlipUrl` ["string","null"] (required), `billingType` string (required), `chargeId` string (required), `customer` string (required), `deleted` boolean (required), `description` ["string","null"] (required), `dueDate` string (required), `externalReference` ["string","null"] (required), `id` string (required), `invoiceUrl` ["string","null"] (required), `netValue` ["number","null"] (required), `paid` boolean (required), `provider` string (required), `refundedValue` number (required), `status` string (required), `value` number (required)
@@ -10788,7 +10788,7 @@ Refunds a paid Asaas charge (POST /v3/payments/{id}/refund), all of what is left
 - Effects: `asaas.refund`
 - Connections: `asaas`
 - Add: `blokctl node add asaas/refund-charge@1`
-- Version: 0.3.0 (connector asaas)
+- Version: 0.4.0 (connector asaas)
 
 ## asaas/verify-webhook@1
 
@@ -10800,7 +10800,19 @@ Compares an Asaas webhook's asaas-access-token header, in constant time, with th
 - Effects: none
 - Connections: `asaas`
 - Add: `blokctl node add asaas/verify-webhook@1`
-- Version: 0.3.0 (connector asaas)
+- Version: 0.4.0 (connector asaas)
+
+## asaas/refund-charge@2
+
+Refunds a paid Asaas charge (POST /v3/payments/{id}/refund): amountCents of it, or all that is left with full: true. One of them must come: a value that did not arrive is refused, never read as everything. Asaas takes no idempotency key: the refund's description is ctx.stepKey when none is given, and a step that has started before never sends again: it reads the charge and answers it when a refund carrying that description is there (Asaas keeps it on Pix refunds), else fails with timeout. A charge that cannot be refunded is provider_rejected.
+
+- Input: `amountCents` integer, `description` string, `full` boolean, `id` string (required)
+- Output: `bankSlipUrl` ["string","null"] (required), `billingType` string (required), `chargeId` string (required), `customer` string (required), `deleted` boolean (required), `description` ["string","null"] (required), `dueDate` string (required), `externalReference` ["string","null"] (required), `id` string (required), `invoiceUrl` ["string","null"] (required), `netValue` ["number","null"] (required), `paid` boolean (required), `provider` string (required), `refundedValue` number (required), `status` string (required), `value` number (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `asaas.refund`
+- Connections: `asaas`
+- Add: `blokctl node add asaas/refund-charge@2`
+- Version: 0.4.0 (connector asaas)
 
 ## chargebee/cancel-subscription@1
 
@@ -10884,7 +10896,7 @@ Creates an immediate Pix charge with Efí (PUT /v2/cob/:txid, valor.original con
 - Effects: `efi.charge`
 - Connections: `efi`
 - Add: `blokctl node add efi/pix-create-charge@1`
-- Version: 0.1.1 (connector efi)
+- Version: 0.2.0 (connector efi)
 
 ## efi/pix-get@1
 
@@ -10896,11 +10908,11 @@ Reads an immediate Pix charge from Efí by its txid (GET /v2/cob/:txid) and answ
 - Effects: none
 - Connections: `efi`
 - Add: `blokctl node add efi/pix-get@1`
-- Version: 0.1.1 (connector efi)
+- Version: 0.2.0 (connector efi)
 
 ## efi/pix-refund@1
 
-Refunds a received Pix with Efí (a devolução: PUT /v2/pix/:e2eId/devolucao/:id), all that is left or amountCents; give the charge's txid (id) or the Pix's endToEndId. The devolução id is derived from ctx.stepKey: the Pix is read first and a devolução already carrying that id is answered without sending, and a PUT that finds the id taken reads it back, so a retry never refunds twice. An amount above what is left is invalid_input before sending; a refund Efí does not carry out (NAO_REALIZADO) is provider_rejected.
+Refunds a received Pix with Efí (a devolução: PUT /v2/pix/:e2eId/devolucao/:id), all that is left or amountCents; give the charge's txid (id) or the Pix's endToEndId. The devolução id is derived from ctx.stepKey: the Pix is read first and a devolução already carrying that id is answered without sending, and a PUT that finds the id taken reads it back, so a retry never refunds twice. An amount above what is left is invalid_input before sending; a refund Efí does not carry out (NAO_REALIZADO) is provider_rejected. A new workflow uses efi/pix-refund@2: here an amount that did not arrive (a misspelled template) refunds everything.
 
 - Input: `amountCents` integer, `endToEndId` string, `id` string
 - Output: `amountCents` integer (required), `endToEndId` string (required), `id` ["string","null"] (required), `provider` string (required), `refund` object (required), `refundedCents` integer (required), `status` string (required)
@@ -10908,7 +10920,7 @@ Refunds a received Pix with Efí (a devolução: PUT /v2/pix/:e2eId/devolucao/:i
 - Effects: `efi.refund`
 - Connections: `efi`
 - Add: `blokctl node add efi/pix-refund@1`
-- Version: 0.1.1 (connector efi)
+- Version: 0.2.0 (connector efi)
 
 ## efi/verify-webhook@1
 
@@ -10920,7 +10932,19 @@ Verifies an Efí Pix webhook call: the hmac registered with the webhook URL (the
 - Effects: none
 - Connections: `efi`
 - Add: `blokctl node add efi/verify-webhook@1`
-- Version: 0.1.1 (connector efi)
+- Version: 0.2.0 (connector efi)
+
+## efi/pix-refund@2
+
+Refunds a received Pix with Efí (a devolução: PUT /v2/pix/:e2eId/devolucao/:id): amountCents of it, or all that is left with full: true; give the charge's txid (id) or the Pix's endToEndId. An amount must come one way or the other: a value that did not arrive is refused, never read as everything. The devolução id is derived from ctx.stepKey: the Pix is read first and a devolução already carrying that id is answered without sending, and a PUT that finds the id taken reads it back, so a retry never refunds twice. An amount above what is left is invalid_input before sending; a refund Efí does not carry out (NAO_REALIZADO) is provider_rejected.
+
+- Input: `amountCents` integer, `endToEndId` string, `full` boolean, `id` string
+- Output: `amountCents` integer (required), `endToEndId` string (required), `id` ["string","null"] (required), `provider` string (required), `refund` object (required), `refundedCents` integer (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `efi.refund`
+- Connections: `efi`
+- Add: `blokctl node add efi/pix-refund@2`
+- Version: 0.2.0 (connector efi)
 
 ## mercadopago/create-payment@1
 
@@ -10932,7 +10956,7 @@ Creates a Mercado Pago payment (POST /v1/payments): Pix (answers the copia e col
 - Effects: `payment.charge`
 - Connections: `mercadopago`
 - Add: `blokctl node add mercadopago/create-payment@1`
-- Version: 0.1.0 (connector mercadopago)
+- Version: 0.2.0 (connector mercadopago)
 
 ## mercadopago/create-preference@1
 
@@ -10944,7 +10968,7 @@ Creates a Checkout Pro preference (POST /checkout/preferences): items with unit 
 - Effects: `payment.checkout`
 - Connections: `mercadopago`
 - Add: `blokctl node add mercadopago/create-preference@1`
-- Version: 0.1.0 (connector mercadopago)
+- Version: 0.2.0 (connector mercadopago)
 
 ## mercadopago/get-payment@1
 
@@ -10956,11 +10980,11 @@ Reads a Mercado Pago payment (GET /v1/payments/{id}): its status as Mercado Pago
 - Effects: none
 - Connections: `mercadopago`
 - Add: `blokctl node add mercadopago/get-payment@1`
-- Version: 0.1.0 (connector mercadopago)
+- Version: 0.2.0 (connector mercadopago)
 
 ## mercadopago/refund@1
 
-Refunds a Mercado Pago payment (POST /v1/payments/{id}/refunds): all of what is left, or amountCents of it. ctx.stepKey goes as the X-Idempotency-Key header, so a retried or replayed step answers the refund the first start made and never refunds twice.
+Refunds a Mercado Pago payment (POST /v1/payments/{id}/refunds): all of what is left, or amountCents of it. ctx.stepKey goes as the X-Idempotency-Key header, so a retried or replayed step answers the refund the first start made and never refunds twice. A new workflow uses mercadopago/refund@2: here an amount that did not arrive (a misspelled template) refunds everything.
 
 - Input: `amountCents` integer, `id` string (required)
 - Output: `amountCents` ["integer","null"] (required), `dateCreated` ["string","null"] (required), `id` string (required), `paymentId` string (required), `provider` string (required), `status` string (required)
@@ -10968,7 +10992,7 @@ Refunds a Mercado Pago payment (POST /v1/payments/{id}/refunds): all of what is 
 - Effects: `payment.refund`
 - Connections: `mercadopago`
 - Add: `blokctl node add mercadopago/refund@1`
-- Version: 0.1.0 (connector mercadopago)
+- Version: 0.2.0 (connector mercadopago)
 
 ## mercadopago/verify-webhook@1
 
@@ -10980,7 +11004,19 @@ Checks a Mercado Pago webhook: the x-signature header (ts=...,v1=...) must be th
 - Effects: none
 - Connections: `mercadopago`
 - Add: `blokctl node add mercadopago/verify-webhook@1`
-- Version: 0.1.0 (connector mercadopago)
+- Version: 0.2.0 (connector mercadopago)
+
+## mercadopago/refund@2
+
+Refunds a Mercado Pago payment (POST /v1/payments/{id}/refunds): amountCents of it, or all that is left with full: true. One of them must come: a value that did not arrive is refused, never read as everything. ctx.stepKey goes as the X-Idempotency-Key header, so a retried or replayed step answers the refund the first start made and never refunds twice.
+
+- Input: `amountCents` integer, `full` boolean, `id` string (required)
+- Output: `amountCents` ["integer","null"] (required), `dateCreated` ["string","null"] (required), `id` string (required), `paymentId` string (required), `provider` string (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `payment.refund`
+- Connections: `mercadopago`
+- Add: `blokctl node add mercadopago/refund@2`
+- Version: 0.2.0 (connector mercadopago)
 
 ## paddle/cancel-subscription@1
 
@@ -11040,7 +11076,7 @@ Creates a Pagar.me order (POST /core/v5/orders) with one charge by Pix, boleto o
 - Effects: `pagarme.charge`
 - Connections: `pagarme`
 - Add: `blokctl node add pagarme/create-order@1`
-- Version: 0.1.1 (connector pagarme)
+- Version: 0.2.0 (connector pagarme)
 
 ## pagarme/get-charge@1
 
@@ -11052,11 +11088,11 @@ Reads a Pagar.me charge (GET /core/v5/charges/{id}) and answers it in the paymen
 - Effects: none
 - Connections: `pagarme`
 - Add: `blokctl node add pagarme/get-charge@1`
-- Version: 0.1.1 (connector pagarme)
+- Version: 0.2.0 (connector pagarme)
 
 ## pagarme/refund@1
 
-Refunds (estorno) a paid Pagar.me charge, or cancels an unpaid one: DELETE /core/v5/charges/{id}, all that is left or amountCents. ctx.stepKey is sent as Idempotency-Key. The charge is read first: an amount above what is left is invalid_input before anything is sent, and a step that has started before whose charge is already fully canceled answers it without sending again. Answers the charge after it.
+Refunds (estorno) a paid Pagar.me charge, or cancels an unpaid one: DELETE /core/v5/charges/{id}, all that is left or amountCents. ctx.stepKey is sent as Idempotency-Key. The charge is read first: an amount above what is left is invalid_input before anything is sent, and a step that has started before whose charge is already fully canceled answers it without sending again. Answers the charge after it. A new workflow uses pagarme/refund@2: here an amount that did not arrive (a misspelled template) refunds everything.
 
 - Input: `amountCents` integer, `id` string (required)
 - Output: `amountCents` integer (required), `boleto` ["object","null"] (required), `card` ["object","null"] (required), `code` ["string","null"] (required), `currency` string (required), `id` string (required), `method` string (required), `orderId` ["string","null"] (required), `paidCents` integer (required), `pix` ["object","null"] (required), `provider` string (required), `providerStatus` string (required), `refundedCents` integer (required), `requestedCents` integer (required), `status` string (required)
@@ -11064,7 +11100,7 @@ Refunds (estorno) a paid Pagar.me charge, or cancels an unpaid one: DELETE /core
 - Effects: `pagarme.refund`
 - Connections: `pagarme`
 - Add: `blokctl node add pagarme/refund@1`
-- Version: 0.1.1 (connector pagarme)
+- Version: 0.2.0 (connector pagarme)
 
 ## pagarme/verify-webhook@1
 
@@ -11076,7 +11112,19 @@ Verifies a Pagar.me v5 webhook, which carries no signature: headers.authorizatio
 - Effects: none
 - Connections: `pagarme`
 - Add: `blokctl node add pagarme/verify-webhook@1`
-- Version: 0.1.1 (connector pagarme)
+- Version: 0.2.0 (connector pagarme)
+
+## pagarme/refund@2
+
+Refunds (estorno) a paid Pagar.me charge, or cancels an unpaid one (DELETE /core/v5/charges/{id}): amountCents of it, or all that is left with full: true. One of them must come: a value that did not arrive is refused, never read as everything. ctx.stepKey is sent as Idempotency-Key. The charge is read first: an amount above what is left is invalid_input before anything is sent, and a step that has started before whose charge is already fully canceled answers it without sending again. Answers the charge after it.
+
+- Input: `amountCents` integer, `full` boolean, `id` string (required)
+- Output: `amountCents` integer (required), `boleto` ["object","null"] (required), `card` ["object","null"] (required), `code` ["string","null"] (required), `currency` string (required), `id` string (required), `method` string (required), `orderId` ["string","null"] (required), `paidCents` integer (required), `pix` ["object","null"] (required), `provider` string (required), `providerStatus` string (required), `refundedCents` integer (required), `requestedCents` integer (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `pagarme.refund`
+- Connections: `pagarme`
+- Add: `blokctl node add pagarme/refund@2`
+- Version: 0.2.0 (connector pagarme)
 
 ## paypal/capture-order@1
 
@@ -11088,7 +11136,7 @@ Captures the payment of a PayPal order the buyer approved (Orders v2, POST /v2/c
 - Effects: `paypal.capture`
 - Connections: `paypal`
 - Add: `blokctl node add paypal/capture-order@1`
-- Version: 0.1.1 (connector paypal)
+- Version: 0.2.0 (connector paypal)
 
 ## paypal/create-order@1
 
@@ -11100,11 +11148,11 @@ Creates a PayPal checkout order (Orders v2, POST /v2/checkout/orders) with inten
 - Effects: `paypal.order`
 - Connections: `paypal`
 - Add: `blokctl node add paypal/create-order@1`
-- Version: 0.1.1 (connector paypal)
+- Version: 0.2.0 (connector paypal)
 
 ## paypal/refund@1
 
-Refunds a captured PayPal payment (Payments v2, POST /v2/payments/captures/{id}/refund): id is the capture id paypal/capture-order@1 answered. Without amountCents it refunds what is left; with it (and currency, the capture's) a part, minor units turned into PayPal's decimal string exactly. ctx.stepKey goes as PayPal-Request-Id, so a retried or replayed step answers the first refund and never refunds twice.
+Refunds a captured PayPal payment (Payments v2, POST /v2/payments/captures/{id}/refund): id is the capture id paypal/capture-order@1 answered. Without amountCents it refunds what is left; with it (and currency, the capture's) a part, minor units turned into PayPal's decimal string exactly. ctx.stepKey goes as PayPal-Request-Id, so a retried or replayed step answers the first refund and never refunds twice. A new workflow uses paypal/refund@2: here an amount that did not arrive (a misspelled template) refunds everything.
 
 - Input: `amountCents` integer, `currency` string, `id` string (required), `invoiceId` string, `noteToPayer` string
 - Output: `amountCents` ["integer","null"] (required), `captureId` string (required), `currency` ["string","null"] (required), `id` string (required), `provider` string (required), `status` string (required)
@@ -11112,7 +11160,7 @@ Refunds a captured PayPal payment (Payments v2, POST /v2/payments/captures/{id}/
 - Effects: `paypal.refund`
 - Connections: `paypal`
 - Add: `blokctl node add paypal/refund@1`
-- Version: 0.1.1 (connector paypal)
+- Version: 0.2.0 (connector paypal)
 
 ## paypal/verify-webhook@1
 
@@ -11124,7 +11172,19 @@ Checks that a webhook came from PayPal: asks PayPal (POST /v1/notifications/veri
 - Effects: none
 - Connections: `paypal`
 - Add: `blokctl node add paypal/verify-webhook@1`
-- Version: 0.1.1 (connector paypal)
+- Version: 0.2.0 (connector paypal)
+
+## paypal/refund@2
+
+Refunds a captured PayPal payment (Payments v2, POST /v2/payments/captures/{id}/refund): id is the capture id paypal/capture-order@1 answered. amountCents with the capture's currency refunds a part, full: true all that is left. One of them must come: a value that did not arrive is refused, never read as everything. ctx.stepKey goes as PayPal-Request-Id, so a retried or replayed step answers the first refund and never refunds twice.
+
+- Input: `amountCents` integer, `currency` string, `full` boolean, `id` string (required), `invoiceId` string, `noteToPayer` string
+- Output: `amountCents` ["integer","null"] (required), `captureId` string (required), `currency` ["string","null"] (required), `id` string (required), `provider` string (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `paypal.refund`
+- Connections: `paypal`
+- Add: `blokctl node add paypal/refund@2`
+- Version: 0.2.0 (connector paypal)
 
 ## stripe/cancel-subscription@1
 
@@ -11136,7 +11196,7 @@ Ends a subscription, now or when the paid period does, or takes back an end that
 - Effects: `stripe.subscription`
 - Connections: `stripe`
 - Add: `blokctl node add stripe/cancel-subscription@1`
-- Version: 0.3.0 (connector stripe)
+- Version: 0.4.0 (connector stripe)
 
 ## stripe/create-checkout-session@1
 
@@ -11148,7 +11208,7 @@ Makes a page hosted by Stripe where a customer pays once, subscribes, or saves a
 - Effects: `stripe.checkout`
 - Connections: `stripe`
 - Add: `blokctl node add stripe/create-checkout-session@1`
-- Version: 0.3.0 (connector stripe)
+- Version: 0.4.0 (connector stripe)
 
 ## stripe/create-customer@1
 
@@ -11160,7 +11220,7 @@ Creates a Stripe customer (POST /v1/customers). The secret key comes from the st
 - Effects: `stripe.customer`
 - Connections: `stripe`
 - Add: `blokctl node add stripe/create-customer@1`
-- Version: 0.3.0 (connector stripe)
+- Version: 0.4.0 (connector stripe)
 
 ## stripe/create-invoice@1
 
@@ -11172,7 +11232,7 @@ Bills a customer: makes an invoice with its lines and makes it final. Stripe cha
 - Effects: `stripe.invoice`
 - Connections: `stripe`
 - Add: `blokctl node add stripe/create-invoice@1`
-- Version: 0.3.0 (connector stripe)
+- Version: 0.4.0 (connector stripe)
 
 ## stripe/create-payment-intent@1
 
@@ -11184,7 +11244,7 @@ Creates a Stripe PaymentIntent (POST /v1/payment_intents): amount in the currenc
 - Effects: `stripe.payment_intent`
 - Connections: `stripe`
 - Add: `blokctl node add stripe/create-payment-intent@1`
-- Version: 0.3.0 (connector stripe)
+- Version: 0.4.0 (connector stripe)
 
 ## stripe/create-portal-session@1
 
@@ -11196,7 +11256,7 @@ Makes a link where a customer sees their invoices, changes card or cancels, host
 - Effects: `stripe.portal`
 - Connections: `stripe`
 - Add: `blokctl node add stripe/create-portal-session@1`
-- Version: 0.3.0 (connector stripe)
+- Version: 0.4.0 (connector stripe)
 
 ## stripe/create-subscription@1
 
@@ -11208,7 +11268,7 @@ Subscribes a customer to one or more prices.
 - Effects: `stripe.subscription`
 - Connections: `stripe`
 - Add: `blokctl node add stripe/create-subscription@1`
-- Version: 0.3.0 (connector stripe)
+- Version: 0.4.0 (connector stripe)
 
 ## stripe/find-customers@1
 
@@ -11220,7 +11280,7 @@ Lists customers, the newest first, or the ones with an email.
 - Effects: none
 - Connections: `stripe`
 - Add: `blokctl node add stripe/find-customers@1`
-- Version: 0.3.0 (connector stripe)
+- Version: 0.4.0 (connector stripe)
 
 ## stripe/get-payment@1
 
@@ -11232,7 +11292,7 @@ Reads a payment (a PaymentIntent) and where it stands.
 - Effects: none
 - Connections: `stripe`
 - Add: `blokctl node add stripe/get-payment@1`
-- Version: 0.3.0 (connector stripe)
+- Version: 0.4.0 (connector stripe)
 
 ## stripe/get-subscription@1
 
@@ -11244,7 +11304,7 @@ Reads a subscription: its status, what it is for, and when the paid period ends.
 - Effects: none
 - Connections: `stripe`
 - Add: `blokctl node add stripe/get-subscription@1`
-- Version: 0.3.0 (connector stripe)
+- Version: 0.4.0 (connector stripe)
 
 ## stripe/list-invoices@1
 
@@ -11256,7 +11316,7 @@ Lists invoices, the newest first, of a customer or with a status.
 - Effects: none
 - Connections: `stripe`
 - Add: `blokctl node add stripe/list-invoices@1`
-- Version: 0.3.0 (connector stripe)
+- Version: 0.4.0 (connector stripe)
 
 ## stripe/list-payments@1
 
@@ -11268,11 +11328,11 @@ Lists payments, the newest first, of a customer or in a stretch of time.
 - Effects: none
 - Connections: `stripe`
 - Add: `blokctl node add stripe/list-payments@1`
-- Version: 0.3.0 (connector stripe)
+- Version: 0.4.0 (connector stripe)
 
 ## stripe/refund@1
 
-Refunds a Stripe payment (POST /v1/refunds) by PaymentIntent or charge (or id, a pi_... or ch_...); implements payment/refund@1. amount (or amountCents) in minor units, the whole rest when absent. ctx.stepKey goes as the Idempotency-Key header, so a retried or replayed step answers the same refund and never refunds twice. Errors are the common codes; rate_limited, upstream_unavailable and timeout (Stripe may have acted) are retryable, since the same key replays the first answer.
+Refunds a Stripe payment (POST /v1/refunds) by PaymentIntent or charge (or id, a pi_... or ch_...); implements payment/refund@1. amount (or amountCents) in minor units, the whole rest when absent. ctx.stepKey goes as the Idempotency-Key header, so a retried or replayed step answers the same refund and never refunds twice. Errors are the common codes; rate_limited, upstream_unavailable and timeout (Stripe may have acted) are retryable, since the same key replays the first answer. A new workflow uses stripe/refund@2: here an amount that did not arrive (a misspelled template) refunds everything.
 
 - Input: `amount` integer, `amountCents` integer, `charge` string, `id` string, `metadata` object, `paymentIntent` string, `reason` string
 - Output: `amount` integer (required), `charge` ["string","null"] (required), `currency` string (required), `id` string (required), `paymentIntent` ["string","null"] (required), `provider` string (required), `refundId` string (required), `status` string (required)
@@ -11280,7 +11340,7 @@ Refunds a Stripe payment (POST /v1/refunds) by PaymentIntent or charge (or id, a
 - Effects: `stripe.refund`
 - Connections: `stripe`
 - Add: `blokctl node add stripe/refund@1`
-- Version: 0.3.0 (connector stripe)
+- Version: 0.4.0 (connector stripe)
 
 ## stripe/verify-webhook@1
 
@@ -11292,7 +11352,19 @@ Checks a Stripe webhook's Stripe-Signature header against the stripe connection'
 - Effects: none
 - Connections: `stripe`
 - Add: `blokctl node add stripe/verify-webhook@1`
-- Version: 0.3.0 (connector stripe)
+- Version: 0.4.0 (connector stripe)
+
+## stripe/refund@2
+
+Refunds a Stripe payment (POST /v1/refunds), by its PaymentIntent (pi_...) or charge (ch_...): amountCents of it, or all that is left with full: true. One of them must come: a value that did not arrive is refused, never read as everything. ctx.stepKey goes as the Idempotency-Key header, so a retried or replayed step answers the same refund and never refunds twice.
+
+- Input: `amountCents` integer, `full` boolean, `id` string (required), `metadata` object, `reason` string
+- Output: `amount` integer (required), `charge` ["string","null"] (required), `currency` string (required), `id` string (required), `paymentIntent` ["string","null"] (required), `provider` string (required), `refundId` string (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `stripe.refund`
+- Connections: `stripe`
+- Add: `blokctl node add stripe/refund@2`
+- Version: 0.4.0 (connector stripe)
 
 ## airtable/create-records@1
 

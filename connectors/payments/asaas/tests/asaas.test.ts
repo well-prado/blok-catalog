@@ -11,6 +11,8 @@ import pixContract from "../nodes/v1/asaas/get-pix-qrcode/get-pix-qrcode.contrac
 import getPixQrCode from "../nodes/v1/asaas/get-pix-qrcode/get-pix-qrcode";
 import refundContract from "../nodes/v1/asaas/refund-charge/refund-charge.contract.json";
 import refundCharge from "../nodes/v1/asaas/refund-charge/refund-charge";
+import wholeContract from "../nodes/v2/asaas/refund-charge/refund-charge.contract.json";
+import refundV2 from "../nodes/v2/asaas/refund-charge/refund-charge";
 import webhookContract from "../nodes/v1/asaas/verify-webhook/verify-webhook.contract.json";
 import verifyWebhook from "../nodes/v1/asaas/verify-webhook/verify-webhook";
 
@@ -346,5 +348,32 @@ describe("asaas/verify-webhook@1", () => {
   test("no webhookToken in the connection: unauthorized", async () => {
     const e = await failure(verifyWebhook({ token: WEBHOOK_TOKEN }, ctx({ connections: { asaas: { apiKey: FAKE_KEY } } })), webhookContract);
     expect(e.code).toBe("unauthorized");
+  });
+});
+
+describe("asaas/refund-charge@2", () => {
+  async function paidOne() {
+    const c = await createCharge(pix(await customer()), ctx({ stepKey: "run_0:charge" }));
+    await fake.pay(c.chargeId);
+    fake.requests.length = 0;
+    return { id: c.chargeId };
+  }
+
+  test("no amount and no full, as a misspelled template leaves it: refused, nothing sent", async () => {
+    const one = await paidOne();
+    fake.requests.length = 0;
+    for (const amount of [{}, { amountCents: 1050, full: true }, { full: false }, { amountCents: null, full: true }, { amountCents: "" }, { amountCents: 0 }])
+      expect((await failure(refundV2({ ...one, ...amount } as any, ctx()), wholeContract)).code).toBe("invalid_input");
+    expect(fake.requests).toHaveLength(0);
+  });
+
+  test("full: true refunds all that is left", async () => {
+    const out = await refundV2({ ...(await paidOne()), full: true }, ctx({ stepKey: "run_9:refund" }));
+    expect(out).toMatchObject({ status: "REFUNDED", refundedValue: 49.9 });
+    fitsContract(out, wholeContract);
+  });
+
+  test("amountCents refunds that much", async () => {
+    expect(await refundV2({ ...(await paidOne()), amountCents: 1050 }, ctx({ stepKey: "run_9:refund" }))).toMatchObject({ status: "RECEIVED", refundedValue: 10.5 });
   });
 });

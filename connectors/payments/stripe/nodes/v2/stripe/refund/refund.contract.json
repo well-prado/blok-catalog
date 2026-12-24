@@ -1,0 +1,136 @@
+{
+  "id": "stripe/refund@2",
+  "description": "Refunds a Stripe payment (POST /v1/refunds), by its PaymentIntent (pi_...) or charge (ch_...): amountCents of it, or all that is left with full: true. One of them must come: a value that did not arrive is refused, never read as everything. ctx.stepKey goes as the Idempotency-Key header, so a retried or replayed step answers the same refund and never refunds twice.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^(pi|ch|py)_",
+        "description": "A PaymentIntent (pi_...) or a charge (ch_...)."
+      },
+      "amountCents": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Minor units (1000 with usd is $10.00)."
+      },
+      "full": {
+        "type": "boolean",
+        "enum": [
+          true
+        ],
+        "description": "true refunds all that is left. Give this or amountCents: neither, or both, is refused."
+      },
+      "reason": {
+        "type": "string",
+        "enum": [
+          "duplicate",
+          "fraudulent",
+          "requested_by_customer"
+        ]
+      },
+      "metadata": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "maxProperties": 50
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "oneOf": [
+      {
+        "required": [
+          "amountCents"
+        ]
+      },
+      {
+        "required": [
+          "full"
+        ]
+      }
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "The refund's id (re_...), as payment/refund@1 names it."
+      },
+      "refundId": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string"
+      },
+      "provider": {
+        "type": "string",
+        "enum": [
+          "stripe"
+        ]
+      },
+      "amount": {
+        "type": "integer"
+      },
+      "currency": {
+        "type": "string"
+      },
+      "paymentIntent": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "charge": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "id",
+      "refundId",
+      "status",
+      "provider",
+      "amount",
+      "currency",
+      "paymentIntent",
+      "charge"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "stripe.refund"
+  ],
+  "connections": {
+    "stripe": {
+      "provider": "stripe"
+    }
+  },
+  "uses": {
+    "modules": [
+      "stripe/lib@1"
+    ]
+  }
+}

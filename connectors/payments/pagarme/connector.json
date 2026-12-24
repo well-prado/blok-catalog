@@ -1,10 +1,10 @@
 {
   "name": "pagarme",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "category": "payments",
   "description": "Charge in Brazil with Pagar.me (Core API v5), behind the payment/* interfaces: an order with one Pix, boleto or card-token charge, read it, refund or cancel it, and verify its webhooks (Basic auth credentials plus a fresh read of the charge). Amounts in cents; ctx.stepKey is the Idempotency-Key and the order code, so a replayed step never charges twice.",
   "keywords": ["pagarme", "pagar.me", "stone", "payment", "payments", "pix", "boleto", "card", "charge", "refund", "estorno", "brazil", "cobranca", "webhook"],
-  "nodes": ["pagarme/create-order@1", "pagarme/get-charge@1", "pagarme/refund@1", "pagarme/verify-webhook@1"],
+  "nodes": ["pagarme/create-order@1", "pagarme/get-charge@1", "pagarme/refund@1", "pagarme/refund@2", "pagarme/verify-webhook@1"],
   "connections": {
     "pagarme": {
       "provider": "pagarme",

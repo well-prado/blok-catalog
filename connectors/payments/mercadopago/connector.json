@@ -1,10 +1,10 @@
 {
   "name": "mercadopago",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "category": "payments",
   "description": "Take payments in Brazil with Mercado Pago: Pix, boleto and tokenized card payments, refunds, Checkout Pro preferences and webhook signature checks, each write keyed by the step so a retry never charges twice.",
   "keywords": ["mercadopago", "mercado pago", "payment", "payments", "pix", "boleto", "card", "checkout", "checkout pro", "refund", "webhook", "brazil", "brl"],
-  "nodes": ["mercadopago/create-payment@1", "mercadopago/create-preference@1", "mercadopago/get-payment@1", "mercadopago/refund@1", "mercadopago/verify-webhook@1"],
+  "nodes": ["mercadopago/create-payment@1", "mercadopago/create-preference@1", "mercadopago/get-payment@1", "mercadopago/refund@1", "mercadopago/refund@2", "mercadopago/verify-webhook@1"],
   "connections": {
     "mercadopago": {
       "provider": "mercadopago",

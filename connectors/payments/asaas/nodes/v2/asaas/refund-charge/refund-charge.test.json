@@ -1,0 +1,52 @@
+{
+  "node": "asaas/refund-charge@2",
+  "connections": {
+    "asaas": {
+      "apiKey": "$aact_fake",
+      "webhookToken": "fake-webhook-tok",
+      "apiBase": "http://127.0.0.1:9/v3"
+    }
+  },
+  "cases": [
+    {
+      "name": "neither an amount nor full: refused, nothing sent",
+      "input": {
+        "id": "pay_000000000001"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "an amount and full: refused, nothing sent",
+      "input": {
+        "id": "pay_000000000001",
+        "amountCents": 1000,
+        "full": true
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening, a part: upstream_unavailable",
+      "input": {
+        "id": "pay_000000000001",
+        "amountCents": 1000
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    },
+    {
+      "name": "nothing listening, all of it: upstream_unavailable",
+      "input": {
+        "id": "pay_000000000001",
+        "full": true
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

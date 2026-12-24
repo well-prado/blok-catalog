@@ -89487,7 +89487,7 @@
               "provider": "asaas"
             }
           },
-          "description": "Refunds a paid Asaas charge (POST /v3/payments/{id}/refund), all of what is left or value reais (or amountCents); answers the charge after it; implements payment/refund@1. Asaas takes no idempotency key: the refund's description is ctx.stepKey when none is given, and a step that has started before never sends again: it reads the charge and answers it when a refund carrying that description is there (Asaas keeps it on Pix refunds), else fails with timeout. A charge that cannot be refunded is provider_rejected. Errors are the common codes: rate_limited and upstream_unavailable (429, a 5xx, a request that never left) are retryable; timeout (no answer: it may have acted) is not, since Asaas takes no idempotency key.",
+          "description": "Refunds a paid Asaas charge (POST /v3/payments/{id}/refund), all of what is left or value reais (or amountCents); answers the charge after it; implements payment/refund@1. Asaas takes no idempotency key: the refund's description is ctx.stepKey when none is given, and a step that has started before never sends again: it reads the charge and answers it when a refund carrying that description is there (Asaas keeps it on Pix refunds), else fails with timeout. A charge that cannot be refunded is provider_rejected. Errors are the common codes: rate_limited and upstream_unavailable (429, a 5xx, a request that never left) are retryable; timeout (no answer: it may have acted) is not, since Asaas takes no idempotency key. A new workflow uses asaas/refund-charge@2: here an amount that did not arrive (a misspelled template) refunds everything.",
           "effects": [
             "asaas.refund"
           ],
@@ -89711,10 +89711,170 @@
             ],
             "type": "object"
           }
+        },
+        {
+          "connections": {
+            "asaas": {
+              "provider": "asaas"
+            }
+          },
+          "description": "Refunds a paid Asaas charge (POST /v3/payments/{id}/refund): amountCents of it, or all that is left with full: true. One of them must come: a value that did not arrive is refused, never read as everything. Asaas takes no idempotency key: the refund's description is ctx.stepKey when none is given, and a step that has started before never sends again: it reads the charge and answers it when a refund carrying that description is there (Asaas keeps it on Pix refunds), else fails with timeout. A charge that cannot be refunded is provider_rejected.",
+          "effects": [
+            "asaas.refund"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "asaas/refund-charge@2",
+          "input": {
+            "additionalProperties": false,
+            "oneOf": [
+              {
+                "required": [
+                  "amountCents"
+                ]
+              },
+              {
+                "required": [
+                  "full"
+                ]
+              }
+            ],
+            "properties": {
+              "amountCents": {
+                "description": "Minor units (4990 is R$ 49,90).",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "description": {
+                "description": "ctx.stepKey when absent.",
+                "type": "string"
+              },
+              "full": {
+                "description": "true refunds all that is left. Give this or amountCents: neither, or both, is refused.",
+                "enum": [
+                  true
+                ],
+                "type": "boolean"
+              },
+              "id": {
+                "description": "The charge's id (pay_...).",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "bankSlipUrl": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "billingType": {
+                "type": "string"
+              },
+              "chargeId": {
+                "type": "string"
+              },
+              "customer": {
+                "type": "string"
+              },
+              "deleted": {
+                "type": "boolean"
+              },
+              "description": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "dueDate": {
+                "type": "string"
+              },
+              "externalReference": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "id": {
+                "description": "The charge's id (pay_...), as the payment/* interfaces name it.",
+                "type": "string"
+              },
+              "invoiceUrl": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "netValue": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "paid": {
+                "description": "Confirmed or received (read from its dates).",
+                "type": "boolean"
+              },
+              "provider": {
+                "enum": [
+                  "asaas"
+                ],
+                "type": "string"
+              },
+              "refundedValue": {
+                "description": "Reais refunded so far (its refunds not CANCELLED).",
+                "type": "number"
+              },
+              "status": {
+                "description": "Asaas status: PENDING, CONFIRMED, RECEIVED, OVERDUE, REFUNDED, REFUND_REQUESTED, ...",
+                "type": "string"
+              },
+              "value": {
+                "description": "Reais, decimal (49.9 is R$ 49,90).",
+                "type": "number"
+              }
+            },
+            "required": [
+              "id",
+              "chargeId",
+              "provider",
+              "customer",
+              "billingType",
+              "status",
+              "value",
+              "netValue",
+              "dueDate",
+              "externalReference",
+              "description",
+              "invoiceUrl",
+              "bankSlipUrl",
+              "paid",
+              "deleted",
+              "refundedValue"
+            ],
+            "type": "object"
+          }
         }
       ],
       "path": "connectors/payments/asaas",
-      "version": "0.3.0"
+      "version": "0.4.0"
     },
     {
       "category": "payments",
@@ -90858,7 +91018,7 @@
               "provider": "efi"
             }
           },
-          "description": "Refunds a received Pix with Efí (a devolução: PUT /v2/pix/:e2eId/devolucao/:id), all that is left or amountCents; give the charge's txid (id) or the Pix's endToEndId. The devolução id is derived from ctx.stepKey: the Pix is read first and a devolução already carrying that id is answered without sending, and a PUT that finds the id taken reads it back, so a retry never refunds twice. An amount above what is left is invalid_input before sending; a refund Efí does not carry out (NAO_REALIZADO) is provider_rejected.",
+          "description": "Refunds a received Pix with Efí (a devolução: PUT /v2/pix/:e2eId/devolucao/:id), all that is left or amountCents; give the charge's txid (id) or the Pix's endToEndId. The devolução id is derived from ctx.stepKey: the Pix is read first and a devolução already carrying that id is answered without sending, and a PUT that finds the id taken reads it back, so a retry never refunds twice. An amount above what is left is invalid_input before sending; a refund Efí does not carry out (NAO_REALIZADO) is provider_rejected. A new workflow uses efi/pix-refund@2: here an amount that did not arrive (a misspelled template) refunds everything.",
           "effects": [
             "efi.refund"
           ],
@@ -91155,10 +91315,177 @@
             ],
             "type": "object"
           }
+        },
+        {
+          "connections": {
+            "efi": {
+              "provider": "efi"
+            }
+          },
+          "description": "Refunds a received Pix with Efí (a devolução: PUT /v2/pix/:e2eId/devolucao/:id): amountCents of it, or all that is left with full: true; give the charge's txid (id) or the Pix's endToEndId. An amount must come one way or the other: a value that did not arrive is refused, never read as everything. The devolução id is derived from ctx.stepKey: the Pix is read first and a devolução already carrying that id is answered without sending, and a PUT that finds the id taken reads it back, so a retry never refunds twice. An amount above what is left is invalid_input before sending; a refund Efí does not carry out (NAO_REALIZADO) is provider_rejected.",
+          "effects": [
+            "efi.refund"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "efi/pix-refund@2",
+          "input": {
+            "additionalProperties": false,
+            "anyOf": [
+              {
+                "required": [
+                  "id"
+                ]
+              },
+              {
+                "required": [
+                  "endToEndId"
+                ]
+              }
+            ],
+            "oneOf": [
+              {
+                "required": [
+                  "amountCents"
+                ]
+              },
+              {
+                "required": [
+                  "full"
+                ]
+              }
+            ],
+            "properties": {
+              "amountCents": {
+                "description": "Minor units (4990 is R$ 49,90).",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "endToEndId": {
+                "description": "The Pix to refund.",
+                "pattern": "^[a-zA-Z0-9]{1,35}$",
+                "type": "string"
+              },
+              "full": {
+                "description": "true refunds all that is left. Give this or amountCents: neither, or both, is refused.",
+                "enum": [
+                  true
+                ],
+                "type": "boolean"
+              },
+              "id": {
+                "description": "The charge's txid: its first Pix is refunded.",
+                "pattern": "^[a-zA-Z0-9]{26,35}$",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "amountCents": {
+                "description": "What the Pix paid, in cents.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "endToEndId": {
+                "description": "The Pix refunded.",
+                "type": "string"
+              },
+              "id": {
+                "description": "The charge's txid (null for a Pix received without one).",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "provider": {
+                "description": "The payment/* family's provider name.",
+                "enum": [
+                  "efi"
+                ],
+                "type": "string"
+              },
+              "refund": {
+                "additionalProperties": false,
+                "properties": {
+                  "amountCents": {
+                    "description": "This refund, in cents.",
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "id": {
+                    "description": "The devolução id (derived from ctx.stepKey).",
+                    "type": "string"
+                  },
+                  "providerStatus": {
+                    "description": "EM_PROCESSAMENTO, DEVOLVIDO or NAO_REALIZADO.",
+                    "type": "string"
+                  },
+                  "rtrId": {
+                    "description": "The return's id in the Pix system.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "status": {
+                    "enum": [
+                      "processing",
+                      "refunded",
+                      "failed"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "rtrId",
+                  "amountCents",
+                  "status",
+                  "providerStatus"
+                ],
+                "type": "object"
+              },
+              "refundedCents": {
+                "description": "Refunded or being refunded in all, this refund included, in cents.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "status": {
+                "enum": [
+                  "paid",
+                  "partially_refunded",
+                  "refunded"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "endToEndId",
+              "status",
+              "provider",
+              "amountCents",
+              "refundedCents",
+              "refund"
+            ],
+            "type": "object"
+          }
         }
       ],
       "path": "connectors/payments/efi",
-      "version": "0.1.1"
+      "version": "0.2.0"
     },
     {
       "category": "payments",
@@ -91787,7 +92114,7 @@
               "provider": "mercadopago"
             }
           },
-          "description": "Refunds a Mercado Pago payment (POST /v1/payments/{id}/refunds): all of what is left, or amountCents of it. ctx.stepKey goes as the X-Idempotency-Key header, so a retried or replayed step answers the refund the first start made and never refunds twice.",
+          "description": "Refunds a Mercado Pago payment (POST /v1/payments/{id}/refunds): all of what is left, or amountCents of it. ctx.stepKey goes as the X-Idempotency-Key header, so a retried or replayed step answers the refund the first start made and never refunds twice. A new workflow uses mercadopago/refund@2: here an amount that did not arrive (a misspelled template) refunds everything.",
           "effects": [
             "payment.refund"
           ],
@@ -91964,10 +92291,113 @@
             ],
             "type": "object"
           }
+        },
+        {
+          "connections": {
+            "mercadopago": {
+              "provider": "mercadopago"
+            }
+          },
+          "description": "Refunds a Mercado Pago payment (POST /v1/payments/{id}/refunds): amountCents of it, or all that is left with full: true. One of them must come: a value that did not arrive is refused, never read as everything. ctx.stepKey goes as the X-Idempotency-Key header, so a retried or replayed step answers the refund the first start made and never refunds twice.",
+          "effects": [
+            "payment.refund"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "mercadopago/refund@2",
+          "input": {
+            "additionalProperties": false,
+            "oneOf": [
+              {
+                "required": [
+                  "amountCents"
+                ]
+              },
+              {
+                "required": [
+                  "full"
+                ]
+              }
+            ],
+            "properties": {
+              "amountCents": {
+                "description": "Minor units (4990 is R$ 49,90).",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "full": {
+                "description": "true refunds all that is left. Give this or amountCents: neither, or both, is refused.",
+                "enum": [
+                  true
+                ],
+                "type": "boolean"
+              },
+              "id": {
+                "description": "The payment id.",
+                "pattern": "^[0-9]+$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "amountCents": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "dateCreated": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "id": {
+                "description": "The refund id.",
+                "type": "string"
+              },
+              "paymentId": {
+                "type": "string"
+              },
+              "provider": {
+                "enum": [
+                  "mercadopago"
+                ],
+                "type": "string"
+              },
+              "status": {
+                "description": "The refund's status as Mercado Pago says it (approved, in_process, rejected, cancelled).",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "status",
+              "provider",
+              "paymentId",
+              "amountCents",
+              "dateCreated"
+            ],
+            "type": "object"
+          }
         }
       ],
       "path": "connectors/payments/mercadopago",
-      "version": "0.1.0"
+      "version": "0.2.0"
     },
     {
       "category": "payments",
@@ -93181,7 +93611,7 @@
               "provider": "pagarme"
             }
           },
-          "description": "Refunds (estorno) a paid Pagar.me charge, or cancels an unpaid one: DELETE /core/v5/charges/{id}, all that is left or amountCents. ctx.stepKey is sent as Idempotency-Key. The charge is read first: an amount above what is left is invalid_input before anything is sent, and a step that has started before whose charge is already fully canceled answers it without sending again. Answers the charge after it.",
+          "description": "Refunds (estorno) a paid Pagar.me charge, or cancels an unpaid one: DELETE /core/v5/charges/{id}, all that is left or amountCents. ctx.stepKey is sent as Idempotency-Key. The charge is read first: an amount above what is left is invalid_input before anything is sent, and a step that has started before whose charge is already fully canceled answers it without sending again. Answers the charge after it. A new workflow uses pagarme/refund@2: here an amount that did not arrive (a misspelled template) refunds everything.",
           "effects": [
             "pagarme.refund"
           ],
@@ -93584,10 +94014,276 @@
             ],
             "type": "object"
           }
+        },
+        {
+          "connections": {
+            "pagarme": {
+              "provider": "pagarme"
+            }
+          },
+          "description": "Refunds (estorno) a paid Pagar.me charge, or cancels an unpaid one (DELETE /core/v5/charges/{id}): amountCents of it, or all that is left with full: true. One of them must come: a value that did not arrive is refused, never read as everything. ctx.stepKey is sent as Idempotency-Key. The charge is read first: an amount above what is left is invalid_input before anything is sent, and a step that has started before whose charge is already fully canceled answers it without sending again. Answers the charge after it.",
+          "effects": [
+            "pagarme.refund"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "pagarme/refund@2",
+          "input": {
+            "additionalProperties": false,
+            "oneOf": [
+              {
+                "required": [
+                  "amountCents"
+                ]
+              },
+              {
+                "required": [
+                  "full"
+                ]
+              }
+            ],
+            "properties": {
+              "amountCents": {
+                "description": "Minor units (4990 is R$ 49,90).",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "full": {
+                "description": "true refunds all that is left. Give this or amountCents: neither, or both, is refused.",
+                "enum": [
+                  true
+                ],
+                "type": "boolean"
+              },
+              "id": {
+                "description": "The charge id (ch_...).",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "amountCents": {
+                "description": "The charge amount, in cents.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "boleto": {
+                "additionalProperties": false,
+                "properties": {
+                  "dueAt": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "line": {
+                    "description": "The digitable line.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "pdf": {
+                    "description": "The boleto PDF.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "url": {
+                    "description": "The boleto page.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "line",
+                  "url",
+                  "pdf",
+                  "dueAt"
+                ],
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "card": {
+                "additionalProperties": false,
+                "properties": {
+                  "acquirerMessage": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "brand": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "lastFour": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "brand",
+                  "lastFour",
+                  "acquirerMessage"
+                ],
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "code": {
+                "description": "The order code: yours, else derived from ctx.stepKey.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "currency": {
+                "type": "string"
+              },
+              "id": {
+                "description": "The Pagar.me charge id (ch_...): give it to get-charge and refund.",
+                "type": "string"
+              },
+              "method": {
+                "enum": [
+                  "pix",
+                  "boleto",
+                  "card"
+                ],
+                "type": "string"
+              },
+              "orderId": {
+                "description": "The order it belongs to (or_...).",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "paidCents": {
+                "description": "Paid so far, in cents.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "pix": {
+                "additionalProperties": false,
+                "properties": {
+                  "copyPaste": {
+                    "description": "The Pix copia e cola (EMV) code.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "expiresAt": {
+                    "description": "ISO 8601.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "qrCode": {
+                    "description": "A URL of the QR code image.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "copyPaste",
+                  "qrCode",
+                  "expiresAt"
+                ],
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "provider": {
+                "description": "The payment/* family's provider name.",
+                "enum": [
+                  "pagarme"
+                ],
+                "type": "string"
+              },
+              "providerStatus": {
+                "description": "Pagar.me's charge status: pending, paid, canceled, processing, failed, overpaid, underpaid, chargedback.",
+                "type": "string"
+              },
+              "refundedCents": {
+                "description": "Canceled or refunded so far (canceled_amount), in cents.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "requestedCents": {
+                "description": "What this step asked to refund (all that was left with full).",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "status": {
+                "description": "The payment/* family status; Pagar.me's own is providerStatus.",
+                "enum": [
+                  "pending",
+                  "processing",
+                  "paid",
+                  "partially_refunded",
+                  "refunded",
+                  "canceled",
+                  "failed",
+                  "chargeback"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "orderId",
+              "code",
+              "status",
+              "provider",
+              "providerStatus",
+              "method",
+              "amountCents",
+              "paidCents",
+              "refundedCents",
+              "currency",
+              "pix",
+              "boleto",
+              "card",
+              "requestedCents"
+            ],
+            "type": "object"
+          }
         }
       ],
       "path": "connectors/payments/pagarme",
-      "version": "0.1.1"
+      "version": "0.2.0"
     },
     {
       "category": "payments",
@@ -93821,7 +94517,7 @@
               "provider": "paypal"
             }
           },
-          "description": "Refunds a captured PayPal payment (Payments v2, POST /v2/payments/captures/{id}/refund): id is the capture id paypal/capture-order@1 answered. Without amountCents it refunds what is left; with it (and currency, the capture's) a part, minor units turned into PayPal's decimal string exactly. ctx.stepKey goes as PayPal-Request-Id, so a retried or replayed step answers the first refund and never refunds twice.",
+          "description": "Refunds a captured PayPal payment (Payments v2, POST /v2/payments/captures/{id}/refund): id is the capture id paypal/capture-order@1 answered. Without amountCents it refunds what is left; with it (and currency, the capture's) a part, minor units turned into PayPal's decimal string exactly. ctx.stepKey goes as PayPal-Request-Id, so a retried or replayed step answers the first refund and never refunds twice. A new workflow uses paypal/refund@2: here an amount that did not arrive (a misspelled template) refunds everything.",
           "effects": [
             "paypal.refund"
           ],
@@ -94006,10 +94702,133 @@
             ],
             "type": "object"
           }
+        },
+        {
+          "connections": {
+            "paypal": {
+              "provider": "paypal"
+            }
+          },
+          "description": "Refunds a captured PayPal payment (Payments v2, POST /v2/payments/captures/{id}/refund): id is the capture id paypal/capture-order@1 answered. amountCents with the capture's currency refunds a part, full: true all that is left. One of them must come: a value that did not arrive is refused, never read as everything. ctx.stepKey goes as PayPal-Request-Id, so a retried or replayed step answers the first refund and never refunds twice.",
+          "effects": [
+            "paypal.refund"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "paypal/refund@2",
+          "input": {
+            "additionalProperties": false,
+            "oneOf": [
+              {
+                "required": [
+                  "amountCents",
+                  "currency"
+                ]
+              },
+              {
+                "required": [
+                  "full"
+                ]
+              }
+            ],
+            "properties": {
+              "amountCents": {
+                "description": "Minor units (1000 with usd is $10.00).",
+                "maximum": 99999999999,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "currency": {
+                "description": "Required with amountCents: the capture's currency.",
+                "pattern": "^[A-Za-z]{3}$",
+                "type": "string"
+              },
+              "full": {
+                "description": "true refunds all that is left. Give this or amountCents: neither, or both, is refused.",
+                "enum": [
+                  true
+                ],
+                "type": "boolean"
+              },
+              "id": {
+                "description": "The capture id.",
+                "maxLength": 64,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9-]+$",
+                "type": "string"
+              },
+              "invoiceId": {
+                "maxLength": 127,
+                "minLength": 1,
+                "type": "string"
+              },
+              "noteToPayer": {
+                "maxLength": 255,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "amountCents": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "captureId": {
+                "type": "string"
+              },
+              "currency": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "id": {
+                "description": "The refund id.",
+                "type": "string"
+              },
+              "provider": {
+                "enum": [
+                  "paypal"
+                ],
+                "type": "string"
+              },
+              "status": {
+                "description": "COMPLETED, PENDING, FAILED or CANCELLED (PayPal's).",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "status",
+              "provider",
+              "captureId",
+              "amountCents",
+              "currency"
+            ],
+            "type": "object"
+          }
         }
       ],
       "path": "connectors/payments/paypal",
-      "version": "0.1.1"
+      "version": "0.2.0"
     },
     {
       "category": "payments",
@@ -95325,7 +96144,7 @@
               "provider": "stripe"
             }
           },
-          "description": "Refunds a Stripe payment (POST /v1/refunds) by PaymentIntent or charge (or id, a pi_... or ch_...); implements payment/refund@1. amount (or amountCents) in minor units, the whole rest when absent. ctx.stepKey goes as the Idempotency-Key header, so a retried or replayed step answers the same refund and never refunds twice. Errors are the common codes; rate_limited, upstream_unavailable and timeout (Stripe may have acted) are retryable, since the same key replays the first answer.",
+          "description": "Refunds a Stripe payment (POST /v1/refunds) by PaymentIntent or charge (or id, a pi_... or ch_...); implements payment/refund@1. amount (or amountCents) in minor units, the whole rest when absent. ctx.stepKey goes as the Idempotency-Key header, so a retried or replayed step answers the same refund and never refunds twice. Errors are the common codes; rate_limited, upstream_unavailable and timeout (Stripe may have acted) are retryable, since the same key replays the first answer. A new workflow uses stripe/refund@2: here an amount that did not arrive (a misspelled template) refunds everything.",
           "effects": [
             "stripe.refund"
           ],
@@ -95583,10 +96402,136 @@
             ],
             "type": "object"
           }
+        },
+        {
+          "connections": {
+            "stripe": {
+              "provider": "stripe"
+            }
+          },
+          "description": "Refunds a Stripe payment (POST /v1/refunds), by its PaymentIntent (pi_...) or charge (ch_...): amountCents of it, or all that is left with full: true. One of them must come: a value that did not arrive is refused, never read as everything. ctx.stepKey goes as the Idempotency-Key header, so a retried or replayed step answers the same refund and never refunds twice.",
+          "effects": [
+            "stripe.refund"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "stripe/refund@2",
+          "input": {
+            "additionalProperties": false,
+            "oneOf": [
+              {
+                "required": [
+                  "amountCents"
+                ]
+              },
+              {
+                "required": [
+                  "full"
+                ]
+              }
+            ],
+            "properties": {
+              "amountCents": {
+                "description": "Minor units (1000 with usd is $10.00).",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "full": {
+                "description": "true refunds all that is left. Give this or amountCents: neither, or both, is refused.",
+                "enum": [
+                  true
+                ],
+                "type": "boolean"
+              },
+              "id": {
+                "description": "A PaymentIntent (pi_...) or a charge (ch_...).",
+                "pattern": "^(pi|ch|py)_",
+                "type": "string"
+              },
+              "metadata": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "maxProperties": 50,
+                "type": "object"
+              },
+              "reason": {
+                "enum": [
+                  "duplicate",
+                  "fraudulent",
+                  "requested_by_customer"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "amount": {
+                "type": "integer"
+              },
+              "charge": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "currency": {
+                "type": "string"
+              },
+              "id": {
+                "description": "The refund's id (re_...), as payment/refund@1 names it.",
+                "type": "string"
+              },
+              "paymentIntent": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "provider": {
+                "enum": [
+                  "stripe"
+                ],
+                "type": "string"
+              },
+              "refundId": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "refundId",
+              "status",
+              "provider",
+              "amount",
+              "currency",
+              "paymentIntent",
+              "charge"
+            ],
+            "type": "object"
+          }
         }
       ],
       "path": "connectors/payments/stripe",
-      "version": "0.3.0"
+      "version": "0.4.0"
     },
     {
       "category": "productivity",

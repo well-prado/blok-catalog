@@ -9,6 +9,7 @@ workflows. **Amounts are integer cents in and out** (`4990` is R$ 49,90), as Pag
 | `pagarme/create-order@1` | `payment/charge@1` | `POST /orders`: one item, one charge by `pix`, `boleto` or `card` (a `cardToken`) → the charge | `pagarme.charge` |
 | `pagarme/get-charge@1` | `payment/get@1` | `GET /charges/{id}` → the charge | none |
 | `pagarme/refund@1` | `payment/refund@1` | `DELETE /charges/{id}`, all that is left or `amountCents` → the charge after it | `pagarme.refund` |
+| `pagarme/refund@2` | none | The same refund, with `amountCents` or `full: true`: one must come. **Use this one.** | `pagarme.refund` |
 | `pagarme/verify-webhook@1` | `payment/verify-webhook@1` | Basic auth credentials + a fresh read of the charge or order the event names | none |
 
 The charge is `{id, orderId, code, status, provider ("pagarme"), providerStatus, method, amountCents, paidCents, refundedCents, currency, pix,
@@ -122,6 +123,14 @@ bun test             # from this folder, against the fake
 bun run fake         # the fake alone: prints its URL and key, to bind as apiBase and secretKey
 ```
 
+## Refunding a part, or everything
+
+An amount that never arrived refunds nothing. In `pagarme/refund@1` it is optional and leaving it out refunds everything, so a
+misspelled template (`${request.body.amuont}`) gives the whole sale back with no error. `pagarme/refund@2` takes `amountCents`,
+or `"full": true` for all that is left; with neither, or with both, it is `invalid_input` and nothing is sent.
+`pagarme/refund@1` keeps working as it was. `pagarme/refund@2` names no family interface: `payment/refund@1` has no `full`.
+
 ## Changelog
 
+- 0.2.0 (CAT-87): `pagarme/refund@2` refuses a refund with no amount unless the step says `"full": true`. `pagarme/refund@1` is unchanged.
 - 0.1.0 (2026-12-20): first version, with `pagarme/create-order@1`, `pagarme/get-charge@1`, `pagarme/refund@1`, `pagarme/verify-webhook@1` (Plane CAT-11).
