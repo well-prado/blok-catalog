@@ -151,6 +151,8 @@ clerk, auth0, customer-io, supabase) run on test accounts, with no Docker. [Stri
 the accounts and writes their keys to a `.env` outside this repository: `stripe projects add resend/email`, then
 `bun --env-file=<that .env> live/live.ts resend`. Use free plans and test accounts only. Auth0 also needs its application
 authorized for the Management API by hand (Applications > APIs), with read, create and update on users.
+A person makes the accounts of groq (`GROQ_API_KEY`) and telegram: a bot from @BotFather (`TELEGRAM_BOT_TOKEN`) and the id
+of a chat where someone pressed Start on it (`TELEGRAM_CHAT_ID`, in `getUpdates`). The run deletes what it sends there.
 
 ## The n8n rule
 
