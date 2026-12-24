@@ -1,0 +1,29 @@
+{
+  "node": "nats/publish-to-stream@1",
+  "connections": {
+    "nats": {
+      "url": "nats://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "subject": "a.b",
+        "message": "x"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    },
+    {
+      "name": "no message: invalid_input",
+      "input": {
+        "subject": "a"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

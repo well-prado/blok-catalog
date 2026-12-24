@@ -1,0 +1,82 @@
+{
+  "id": "gitea/create-release@1",
+  "description": "Publishes a release, and its tag when it does not exist; a tag that has one is conflict.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "repo": {
+        "type": "string",
+        "pattern": "^[^/\\s]+/[^/\\s]+$",
+        "description": "owner/name."
+      },
+      "tag": {
+        "type": "string",
+        "minLength": 1
+      },
+      "name": {
+        "type": "string"
+      },
+      "body": {
+        "type": "string"
+      },
+      "ref": {
+        "type": "string",
+        "description": "What the new tag points to; default the main branch."
+      },
+      "draft": {
+        "type": "boolean"
+      },
+      "prerelease": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "repo",
+      "tag"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer"
+      },
+      "url": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "url"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "gitea.write"
+  ],
+  "connections": {
+    "gitea": {
+      "provider": "gitea"
+    }
+  },
+  "uses": {
+    "modules": [
+      "gitea/lib@1"
+    ]
+  }
+}

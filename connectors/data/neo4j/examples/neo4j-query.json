@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "Neo4jQuery",
+  "description": "Runs a Cypher statement that only reads; one that writes is refused, for a signed-in caller. Ejected as workflows/v1/neo4j-query/neo4j-query.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/neo4j/query",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "neo4j/query@1",
+      "inputs": {
+        "statement": "MATCH (p:Person) RETURN p.name AS name, p",
+        "params": {
+          "x": 1
+        }
+      },
+      "connect": {
+        "neo4j": "neo4j"
+      }
+    }
+  ]
+}

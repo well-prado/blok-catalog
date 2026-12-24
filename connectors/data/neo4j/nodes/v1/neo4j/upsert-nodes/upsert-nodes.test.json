@@ -1,0 +1,43 @@
+{
+  "node": "neo4j/upsert-nodes@1",
+  "connections": {
+    "neo4j": {
+      "url": "http://127.0.0.1:9",
+      "username": "fake-username",
+      "password": "fake-password"
+    }
+  },
+  "cases": [
+    {
+      "name": "an item without its key: invalid_input",
+      "input": {
+        "label": "Person",
+        "key": "email",
+        "items": [
+          {
+            "name": "Ana"
+          }
+        ]
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "label": "Person",
+        "key": "email",
+        "items": [
+          {
+            "email": "ana@example.com",
+            "name": "Ana"
+          }
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

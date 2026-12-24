@@ -1,0 +1,31 @@
+{
+  "node": "chatwoot/assign-conversation@1",
+  "connections": {
+    "chatwoot": {
+      "url": "http://127.0.0.1:9",
+      "accessToken": "fake-accesstoken",
+      "accountId": "fake-accountid"
+    }
+  },
+  "cases": [
+    {
+      "name": "neither an agent nor a team: invalid_input",
+      "input": {
+        "conversationId": 7
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "conversationId": 7,
+        "assigneeId": 2
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

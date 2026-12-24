@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "GiteaCreateIssue",
+  "description": "Opens an issue, for a signed-in caller. Ejected as workflows/v1/gitea-create-issue/gitea-create-issue.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/gitea/create-issue",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "gitea/create-issue@1",
+      "inputs": {
+        "repo": "live/loja",
+        "title": "Bug",
+        "labels": [
+          "bug"
+        ],
+        "dueDate": "2026-02-01"
+      },
+      "connect": {
+        "gitea": "gitea"
+      }
+    }
+  ]
+}

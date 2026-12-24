@@ -1,0 +1,64 @@
+{
+  "id": "chatwoot/assign-conversation@1",
+  "description": "Gives a conversation to an agent or a team.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "conversationId": {
+        "type": "integer",
+        "description": "The conversation's number."
+      },
+      "assigneeId": {
+        "type": "integer",
+        "description": "An agent's id; 0 takes it from who has it."
+      },
+      "teamId": {
+        "type": "integer",
+        "description": "Give this or assigneeId."
+      }
+    },
+    "required": [
+      "conversationId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "assigned": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "assigned"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "chatwoot.write"
+  ],
+  "connections": {
+    "chatwoot": {
+      "provider": "chatwoot"
+    }
+  },
+  "uses": {
+    "modules": [
+      "chatwoot/lib@1"
+    ]
+  }
+}

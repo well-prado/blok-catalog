@@ -1,0 +1,22 @@
+{
+  "node": "chatwoot/set-status@1",
+  "connections": {
+    "chatwoot": {
+      "url": "http://127.0.0.1:9",
+      "accessToken": "fake-accesstoken",
+      "accountId": "fake-accountid"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "conversationId": 7,
+        "status": "resolved"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

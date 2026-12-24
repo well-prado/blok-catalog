@@ -1,0 +1,66 @@
+{
+  "id": "influxdb/query-sql@1",
+  "description": "Runs a SQL SELECT, on InfluxDB 3.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "database": {
+        "type": "string",
+        "minLength": 1
+      },
+      "sql": {
+        "type": "string",
+        "minLength": 1,
+        "description": "SELECT * FROM cpu WHERE host = $host"
+      },
+      "params": {
+        "type": "object",
+        "description": "The query's $parameters."
+      }
+    },
+    "required": [
+      "database",
+      "sql"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "rows": {
+        "type": "array",
+        "items": {},
+        "description": "Times come in UTC, with no Z."
+      }
+    },
+    "required": [
+      "rows"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "influxdb": {
+      "provider": "influxdb"
+    }
+  },
+  "uses": {
+    "modules": [
+      "influxdb/lib@1"
+    ]
+  }
+}

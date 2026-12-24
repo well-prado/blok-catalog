@@ -1,0 +1,71 @@
+{
+  "id": "directus/create-item@1",
+  "description": "Creates an item. Directus takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "collection": {
+        "type": "string",
+        "minLength": 1,
+        "description": "e.g. articles"
+      },
+      "data": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "collection",
+      "data"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "maybe_created"
+        ]
+      },
+      "item": {
+        "description": "Null when the token may not read it."
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "directus.write"
+  ],
+  "connections": {
+    "directus": {
+      "provider": "directus"
+    }
+  },
+  "uses": {
+    "modules": [
+      "directus/lib@1"
+    ]
+  }
+}

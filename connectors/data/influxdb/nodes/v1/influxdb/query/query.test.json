@@ -1,0 +1,24 @@
+{
+  "node": "influxdb/query@1",
+  "connections": {
+    "influxdb": {
+      "url": "http://127.0.0.1:9",
+      "token": "fake-token"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "bucket": "metrics",
+        "q": "SELECT mean(value) FROM cpu WHERE host = $h GROUP BY host",
+        "params": {
+          "h": "a"
+        }
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

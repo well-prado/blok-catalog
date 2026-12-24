@@ -1,0 +1,23 @@
+{
+  "node": "directus/upload-file@1",
+  "connections": {
+    "directus": {
+      "url": "http://127.0.0.1:9",
+      "token": "fake-token"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "filename": "a.txt",
+        "contentBase64": "b2k=",
+        "contentType": "text/plain",
+        "title": "A"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

@@ -1274,6 +1274,78 @@ Reads one entry by id from Contentful's Content Delivery API with the entries an
 - Add: `blokctl node add contentful/get-entry@1`
 - Version: 0.1.1 (connector contentful)
 
+## directus/create-item@1
+
+Creates an item. Directus takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `collection` string (required), `data` object (required)
+- Output: `item` any, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `directus.write`
+- Connections: `directus`
+- Add: `blokctl node add directus/create-item@1`
+- Version: 0.1.0 (connector directus)
+
+## directus/delete-item@1
+
+Deletes an item; one that is not there is no error.
+
+- Input: `collection` string (required), `id` string (required)
+- Output: `deleted` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `directus.write`
+- Connections: `directus`
+- Add: `blokctl node add directus/delete-item@1`
+- Version: 0.1.0 (connector directus)
+
+## directus/get-item@1
+
+Reads one item.
+
+- Input: `collection` string (required), `fields` array, `id` string (required)
+- Output: `item` any (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `directus`
+- Add: `blokctl node add directus/get-item@1`
+- Version: 0.1.0 (connector directus)
+
+## directus/list-items@1
+
+Lists the items of a collection, filtered and sorted.
+
+- Input: `collection` string (required), `fields` array, `filter` object, `limit` integer, `page` integer, `search` string, `sort` array
+- Output: `items` array (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `directus`
+- Add: `blokctl node add directus/list-items@1`
+- Version: 0.1.0 (connector directus)
+
+## directus/update-item@1
+
+Changes the fields given of one item.
+
+- Input: `collection` string (required), `data` object (required), `id` string (required)
+- Output: `item` any (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `directus.write`
+- Connections: `directus`
+- Add: `blokctl node add directus/update-item@1`
+- Version: 0.1.0 (connector directus)
+
+## directus/upload-file@1
+
+Uploads a file to the project's library. Directus takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `contentBase64` string (required), `contentType` string (required), `filename` string (required), `folder` string, `title` string
+- Output: `fileId` string, `size` integer, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `directus.write`
+- Connections: `directus`
+- Add: `blokctl node add directus/upload-file@1`
+- Version: 0.1.0 (connector directus)
+
 ## ghost/create-member@1
 
 Adds a member to the newsletter; an address that is there is invalid_input, in Ghost's words. Ghost takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
@@ -2929,6 +3001,54 @@ Posts a message into a Microsoft Teams channel through its webhook URL: a Teams 
 - Connections: `msteams`
 - Add: `blokctl node add msteams/webhook-send@1`
 - Version: 0.1.2 (connector msteams)
+
+## ntfy/delete-message@1
+
+Removes a notification from the phones that got it, or cancels one that is scheduled.
+
+- Input: `sequenceId` string (required), `topic` string (required)
+- Output: `deleted` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `ntfy.send`
+- Connections: `ntfy`
+- Add: `blokctl node add ntfy/delete-message@1`
+- Version: 0.1.0 (connector ntfy)
+
+## ntfy/list-messages@1
+
+Reads the messages a topic still keeps (12 hours on ntfy.sh), oldest first.
+
+- Input: `scheduled` boolean, `since` string, `topic` string (required)
+- Output: `messages` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `ntfy`
+- Add: `blokctl node add ntfy/list-messages@1`
+- Version: 0.1.0 (connector ntfy)
+
+## ntfy/publish-file@1
+
+Sends a notification with a file you hold, 15 MB at most on ntfy.sh. ntfy takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.
+
+- Input: `contentBase64` string (required), `filename` string (required), `message` string, `priority` integer, `sequenceId` string, `tags` array, `title` string, `topic` string (required)
+- Output: `fileUrl` ["string","null"], `id` string, `sequenceId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `ntfy.send`
+- Connections: `ntfy`
+- Add: `blokctl node add ntfy/publish-file@1`
+- Version: 0.1.0 (connector ntfy)
+
+## ntfy/publish-message@1
+
+Sends a notification to whoever follows a topic, now or later. ntfy takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.
+
+- Input: `buttons` array, `fileUrl` string, `markdown` boolean, `message` string (required), `openUrl` string, `priority` integer, `sendAt` string, `sequenceId` string, `tags` array, `title` string, `topic` string (required)
+- Output: `id` string, `sequenceId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `ntfy.send`
+- Connections: `ntfy`
+- Add: `blokctl node add ntfy/publish-message@1`
+- Version: 0.1.0 (connector ntfy)
 
 ## onesignal/send@1
 
@@ -5054,6 +5174,66 @@ Runs one reading statement (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN) on ClickHouse
 - Add: `blokctl node add clickhouse/query@1`
 - Version: 0.1.0 (connector clickhouse)
 
+## couchdb/delete-document@1
+
+Deletes a document; one that is not there is no error.
+
+- Input: `database` string (required), `id` string (required), `rev` string
+- Output: `deleted` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `couchdb.write`
+- Connections: `couchdb`
+- Add: `blokctl node add couchdb/delete-document@1`
+- Version: 0.1.0 (connector couchdb)
+
+## couchdb/find-documents@1
+
+Finds documents with a Mango selector.
+
+- Input: `cursor` string, `database` string (required), `fields` array, `limit` integer, `selector` object (required), `sort` array
+- Output: `cursor` ["string","null"] (required), `documents` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `couchdb`
+- Add: `blokctl node add couchdb/find-documents@1`
+- Version: 0.1.0 (connector couchdb)
+
+## couchdb/get-document@1
+
+Reads a document.
+
+- Input: `database` string (required), `id` string (required)
+- Output: `document` any (required), `rev` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `couchdb`
+- Add: `blokctl node add couchdb/get-document@1`
+- Version: 0.1.0 (connector couchdb)
+
+## couchdb/list-changes@1
+
+Lists what changed in a database since a point; keep `since` for the next time.
+
+- Input: `database` string (required), `limit` integer, `since` string, `withDocuments` boolean
+- Output: `changes` array (required), `pending` integer (required), `since` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `couchdb`
+- Add: `blokctl node add couchdb/list-changes@1`
+- Version: 0.1.0 (connector couchdb)
+
+## couchdb/save-document@1
+
+Creates a document, or changes the one whose rev you give; any other is conflict. A repeated step finds what it wrote.
+
+- Input: `database` string (required), `document` object (required), `id` string (required), `overwrite` boolean, `rev` string
+- Output: `rev` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `couchdb.write`
+- Connections: `couchdb`
+- Add: `blokctl node add couchdb/save-document@1`
+- Version: 0.1.0 (connector couchdb)
+
 ## cratedb/execute@1
 
 Runs one INSERT, UPDATE or DELETE, once or for many rows. CrateDB takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_done.
@@ -5234,6 +5414,54 @@ Adds records, or updates the ones whose key columns are equal; repeating it chan
 - Add: `blokctl node add grist/upsert-records@1`
 - Version: 0.1.0 (connector grist)
 
+## influxdb/query-flux@1
+
+Runs a Flux query, on InfluxDB 2 and Cloud.
+
+- Input: `flux` string (required)
+- Output: `rows` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `influxdb`
+- Add: `blokctl node add influxdb/query-flux@1`
+- Version: 0.1.0 (connector influxdb)
+
+## influxdb/query-sql@1
+
+Runs a SQL SELECT, on InfluxDB 3.
+
+- Input: `database` string (required), `params` object, `sql` string (required)
+- Output: `rows` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `influxdb`
+- Add: `blokctl node add influxdb/query-sql@1`
+- Version: 0.1.0 (connector influxdb)
+
+## influxdb/query@1
+
+Runs an InfluxQL SELECT, on InfluxDB 2, 3 and Cloud.
+
+- Input: `bucket` string (required), `params` object, `q` string (required)
+- Output: `rows` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `influxdb`
+- Add: `blokctl node add influxdb/query@1`
+- Version: 0.1.0 (connector influxdb)
+
+## influxdb/write-points@1
+
+Writes up to 5,000 points. Repeating it leaves the same points.
+
+- Input: `bucket` string (required), `integers` array, `points` array (required)
+- Output: `written` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `influxdb.write`
+- Connections: `influxdb`
+- Add: `blokctl node add influxdb/write-points@1`
+- Version: 0.1.0 (connector influxdb)
+
 ## milvus/delete-vectors@1
 
 Deletes vectors by id; one that is not there is no error.
@@ -5389,6 +5617,54 @@ Reads the astronomy picture of a day, with its explanation.
 - Connections: `nasa`
 - Add: `blokctl node add nasa/picture-of-the-day@1`
 - Version: 0.1.1 (connector nasa)
+
+## neo4j/query@1
+
+Runs a Cypher statement that only reads; one that writes is refused.
+
+- Input: `params` object, `statement` string (required)
+- Output: `rows` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `neo4j`
+- Add: `blokctl node add neo4j/query@1`
+- Version: 0.1.0 (connector neo4j)
+
+## neo4j/upsert-nodes@1
+
+Creates or updates up to 1,000 nodes of a label, found by one property. Repeating it writes the same.
+
+- Input: `items` array (required), `key` string (required), `label` string (required)
+- Output: `count` integer (required), `created` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `neo4j.write`
+- Connections: `neo4j`
+- Add: `blokctl node add neo4j/upsert-nodes@1`
+- Version: 0.1.0 (connector neo4j)
+
+## neo4j/upsert-relationships@1
+
+Creates or updates up to 1,000 relationships between nodes that exist. Repeating it writes the same.
+
+- Input: `from` object (required), `items` array (required), `to` object (required), `type` string (required)
+- Output: `count` integer (required), `created` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `neo4j.write`
+- Connections: `neo4j`
+- Add: `blokctl node add neo4j/upsert-relationships@1`
+- Version: 0.1.0 (connector neo4j)
+
+## neo4j/write@1
+
+Runs a Cypher statement that writes, in one transaction. A step that has started before (a crash or a lost answer) does nothing and answers status maybe_done, unless atLeastOnce is on.
+
+- Input: `atLeastOnce` boolean, `params` object, `statement` string (required)
+- Output: `changes` object, `rows` array, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `neo4j.write`
+- Connections: `neo4j`
+- Add: `blokctl node add neo4j/write@1`
+- Version: 0.1.0 (connector neo4j)
 
 ## openweather/current@1
 
@@ -6001,6 +6277,150 @@ Starts a project's pipeline on a branch or a tag. CircleCI takes no idempotency 
 - Connections: `circleci`
 - Add: `blokctl node add circleci/run-pipeline@1`
 - Version: 0.1.0 (connector circleci)
+
+## gitea/add-comment@1
+
+Comments on an issue or a pull request. Gitea takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `body` string (required), `number` integer (required), `repo` string (required)
+- Output: `id` integer, `status` string (required), `url` string
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `gitea.write`
+- Connections: `gitea`
+- Add: `blokctl node add gitea/add-comment@1`
+- Version: 0.1.0 (connector gitea)
+
+## gitea/commit-files@1
+
+Writes and deletes files in one commit. Gitea takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_committed.
+
+- Input: `branch` string, `files` array (required), `message` string (required), `newBranch` string, `repo` string (required)
+- Output: `commit` string, `status` string (required), `url` string
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `gitea.write`
+- Connections: `gitea`
+- Add: `blokctl node add gitea/commit-files@1`
+- Version: 0.1.0 (connector gitea)
+
+## gitea/create-issue@1
+
+Opens an issue. Gitea takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `assignees` array, `body` string, `dueDate` string, `labels` array, `repo` string (required), `title` string (required)
+- Output: `number` integer, `status` string (required), `url` string
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `gitea.write`
+- Connections: `gitea`
+- Add: `blokctl node add gitea/create-issue@1`
+- Version: 0.1.0 (connector gitea)
+
+## gitea/create-pull-request@1
+
+Opens a pull request; one that is open for the same branches is conflict.
+
+- Input: `assignees` array, `body` string, `labels` array, `repo` string (required), `reviewers` array, `sourceBranch` string (required), `targetBranch` string (required), `title` string (required)
+- Output: `number` integer (required), `url` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `gitea.write`
+- Connections: `gitea`
+- Add: `blokctl node add gitea/create-pull-request@1`
+- Version: 0.1.0 (connector gitea)
+
+## gitea/create-release@1
+
+Publishes a release, and its tag when it does not exist; a tag that has one is conflict.
+
+- Input: `body` string, `draft` boolean, `name` string, `prerelease` boolean, `ref` string, `repo` string (required), `tag` string (required)
+- Output: `id` integer (required), `url` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `gitea.write`
+- Connections: `gitea`
+- Add: `blokctl node add gitea/create-release@1`
+- Version: 0.1.0 (connector gitea)
+
+## gitea/get-file@1
+
+Reads a file of a repository.
+
+- Input: `path` string (required), `ref` string, `repo` string (required)
+- Output: `contentBase64` string (required), `sha` string (required), `size` integer (required), `text` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `gitea`
+- Add: `blokctl node add gitea/get-file@1`
+- Version: 0.1.0 (connector gitea)
+
+## gitea/get-issue@1
+
+Reads an issue, or a pull request's text and state.
+
+- Input: `number` integer (required), `repo` string (required)
+- Output: `assignees` array (required), `author` string (required), `body` string (required), `createdAt` string (required), `dueDate` ["string","null"] (required), `labels` array (required), `number` integer (required), `state` string (required), `title` string (required), `updatedAt` string (required), `url` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `gitea`
+- Add: `blokctl node add gitea/get-issue@1`
+- Version: 0.1.0 (connector gitea)
+
+## gitea/list-issues@1
+
+Lists a repository's issues, the newest first.
+
+- Input: `labels` array, `limit` integer, `page` integer, `query` string, `repo` string (required), `state` string, `updatedAfter` string
+- Output: `issues` array (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `gitea`
+- Add: `blokctl node add gitea/list-issues@1`
+- Version: 0.1.0 (connector gitea)
+
+## gitea/list-pull-requests@1
+
+Lists a repository's pull requests.
+
+- Input: `limit` integer, `page` integer, `repo` string (required), `sort` string, `state` string
+- Output: `pullRequests` array (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `gitea`
+- Add: `blokctl node add gitea/list-pull-requests@1`
+- Version: 0.1.0 (connector gitea)
+
+## gitea/run-workflow@1
+
+Starts a Gitea Actions workflow that has the workflow_dispatch trigger. Gitea takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.
+
+- Input: `inputs` object, `ref` string (required), `repo` string (required), `workflow` string (required)
+- Output: `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `gitea.write`
+- Connections: `gitea`
+- Add: `blokctl node add gitea/run-workflow@1`
+- Version: 0.1.0 (connector gitea)
+
+## gitea/update-issue@1
+
+Changes an issue: its text, state, people or labels.
+
+- Input: `assignees` array, `body` string, `labels` array, `number` integer (required), `repo` string (required), `state` string, `title` string
+- Output: `assignees` array (required), `author` string (required), `body` string (required), `createdAt` string (required), `dueDate` ["string","null"] (required), `labels` array (required), `number` integer (required), `state` string (required), `title` string (required), `updatedAt` string (required), `url` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `gitea.write`
+- Connections: `gitea`
+- Add: `blokctl node add gitea/update-issue@1`
+- Version: 0.1.0 (connector gitea)
+
+## gitea/verify-webhook@1
+
+Checks a Gitea or Forgejo webhook's signature and answers its event.
+
+- Input: `body` string (required), `event` string (required), `signature` string (required)
+- Output: `action` ["string","null"] (required), `data` any (required), `event` string (required), `number` ["integer","null"] (required), `ref` ["string","null"] (required), `repo` ["string","null"] (required), `sender` ["string","null"] (required)
+- Errors: `invalid_signature`, `invalid_input`
+- Effects: none
+- Connections: `gitea`
+- Add: `blokctl node add gitea/verify-webhook@1`
+- Version: 0.1.0 (connector gitea)
 
 ## github/add-comment@1
 
@@ -9146,6 +9566,102 @@ Reads the last retained message of every MQTT topic the filters match (+ one lev
 - Add: `blokctl node add mqtt/read-retained@1`
 - Version: 0.2.0 (connector mqtt)
 
+## nats/delete-key@1
+
+Deletes one key of a NATS key-value bucket. A key that is not there is no error.
+
+- Input: `bucket` string (required), `key` string (required), `purge` boolean
+- Output: `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `upstream_unavailable`
+- Effects: `nats.write`
+- Connections: `nats`
+- Add: `blokctl node add nats/delete-key@1`
+- Version: 0.1.0 (connector nats)
+
+## nats/get-key@1
+
+Reads one key of a NATS key-value bucket, with its revision for a later nats/set-key@1 with ifRevision.
+
+- Input: `bucket` string (required), `format` string, `key` string (required)
+- Output: `found` boolean (required), `revision` ["integer","null"] (required), `updatedAt` ["string","null"] (required), `value` any (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `upstream_unavailable`
+- Effects: `network.read`
+- Connections: `nats`
+- Add: `blokctl node add nats/get-key@1`
+- Version: 0.1.0 (connector nats)
+
+## nats/list-keys@1
+
+Lists the keys of a NATS key-value bucket, all or those a filter matches (* one part, > the rest), in name order.
+
+- Input: `bucket` string (required), `filter` string, `limit` integer
+- Output: `keys` array (required), `more` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `upstream_unavailable`
+- Effects: `network.read`
+- Connections: `nats`
+- Add: `blokctl node add nats/list-keys@1`
+- Version: 0.1.0 (connector nats)
+
+## nats/listen@1
+
+The source of a stream trigger: consumes a JetStream stream with a durable consumer, created when it is missing, and acknowledges each message only once the app's database holds it. The server keeps the place while the app is down. A message runs once: its sequence is its id. The workflow's request.body is subject, value, headers, sequence and publishedAt. Needs BLOK 3.0.0-beta.27.
+
+- Input: `consumer` string (required), `format` string, `from` string, `stream` string (required), `subjects` array
+- Output: none
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `upstream_unavailable`
+- Effects: `stream.source`
+- Connections: `nats`
+- Add: `blokctl node add nats/listen@1`
+- Version: 0.1.0 (connector nats)
+
+## nats/publish-to-stream@1
+
+Stores one message in the JetStream stream that takes the subject, and waits until the server has it. The message id is the step's own, so a step that starts again within the stream's duplicate window (2 minutes by default) stores nothing twice. not_found: no stream takes the subject.
+
+- Input: `contentBase64` string, `headers` object, `id` string, `message` any, `stream` string, `subject` string (required)
+- Output: `duplicate` boolean (required), `sequence` integer (required), `stream` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `quota_exceeded`, `upstream_unavailable`
+- Effects: `nats.publish`
+- Connections: `nats`
+- Add: `blokctl node add nats/publish-to-stream@1`
+- Version: 0.1.0 (connector nats)
+
+## nats/publish@1
+
+Publishes one message on a NATS subject to whoever listens now; nobody listening is no error. Core NATS keeps nothing: use nats/publish-to-stream@1 for a message that must not be lost. A step that has started before publishes nothing and answers maybe_sent, unless atLeastOnce is on. nats_not_sent (retryable) means the message never left.
+
+- Input: `atLeastOnce` boolean, `contentBase64` string, `headers` object, `message` any, `subject` string (required)
+- Output: `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `upstream_unavailable`, `nats_not_sent`
+- Effects: `nats.publish`
+- Connections: `nats`
+- Add: `blokctl node add nats/publish@1`
+- Version: 0.1.0 (connector nats)
+
+## nats/request@1
+
+Asks a NATS service: sends a message and waits for the first reply. nats_not_sent (retryable) means nobody listens on the subject. A step that has started before sends nothing and answers maybe_sent, unless atLeastOnce is on: turn it on when asking twice does no harm. A service that answers with an error (Nats-Service-Error) is provider_rejected.
+
+- Input: `atLeastOnce` boolean, `contentBase64` string, `headers` object, `message` any, `replyFormat` string, `subject` string (required), `waitMs` integer
+- Output: `headers` any (required), `reply` any (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `provider_rejected`, `timeout`, `upstream_unavailable`, `nats_not_sent`
+- Effects: `nats.publish`
+- Connections: `nats`
+- Add: `blokctl node add nats/request@1`
+- Version: 0.1.0 (connector nats)
+
+## nats/set-key@1
+
+Writes one key of a NATS key-value bucket. With ifRevision it writes only when the key is still at that revision (0: only when it does not exist), else conflict. A step that starts again after its write was stored answers that write.
+
+- Input: `bucket` string (required), `contentBase64` string, `ifRevision` integer, `key` string (required), `value` any
+- Output: `revision` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `quota_exceeded`, `upstream_unavailable`
+- Effects: `nats.write`
+- Connections: `nats`
+- Add: `blokctl node add nats/set-key@1`
+- Version: 0.1.0 (connector nats)
+
 ## rabbitmq/get-messages@1
 
 Reads up to limit messages waiting in a RabbitMQ queue. By default they stay in it (marked redelivered). With remove they leave the queue before the next step runs: a crash right after loses them, so for work that may not be lost use rabbitmq/listen@1.
@@ -9181,6 +9697,54 @@ Publishes one persistent message to a RabbitMQ exchange, or straight to a queue,
 - Connections: `rabbitmq`
 - Add: `blokctl node add rabbitmq/publish@1`
 - Version: 0.2.0 (connector rabbitmq)
+
+## loki/list-label-values@1
+
+Lists the values a label has, e.g. every app that logs.
+
+- Input: `from` string, `label` string (required), `query` string, `to` string
+- Output: `values` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `loki`
+- Add: `blokctl node add loki/list-label-values@1`
+- Version: 0.1.0 (connector loki)
+
+## loki/push-logs@1
+
+Writes up to 1,000 log lines. Repeating it adds nothing.
+
+- Input: `labels` object (required), `lines` array (required)
+- Output: `written` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `loki.write`
+- Connections: `loki`
+- Add: `blokctl node add loki/push-logs@1`
+- Version: 0.1.0 (connector loki)
+
+## loki/query-logs@1
+
+Searches log lines with LogQL.
+
+- Input: `from` string, `limit` integer, `order` string, `query` string (required), `to` string
+- Output: `lines` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `loki`
+- Add: `blokctl node add loki/query-logs@1`
+- Version: 0.1.0 (connector loki)
+
+## loki/query-metric@1
+
+Counts or measures logs with a LogQL metric query, at one moment.
+
+- Input: `at` string, `query` string (required)
+- Output: `values` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `loki`
+- Add: `blokctl node add loki/query-metric@1`
+- Version: 0.1.0 (connector loki)
 
 ## pagerduty/acknowledge-alert@1
 
@@ -14809,6 +15373,138 @@ Writes one file on an SFTP server, up to 5 MB, replacing the one that is there; 
 - Connections: `sftp`
 - Add: `blokctl node add sftp/put-file@1`
 - Version: 0.1.0 (connector sftp)
+
+## chatwoot/assign-conversation@1
+
+Gives a conversation to an agent or a team.
+
+- Input: `assigneeId` integer, `conversationId` integer (required), `teamId` integer
+- Output: `assigned` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `chatwoot.write`
+- Connections: `chatwoot`
+- Add: `blokctl node add chatwoot/assign-conversation@1`
+- Version: 0.1.0 (connector chatwoot)
+
+## chatwoot/create-contact@1
+
+Creates a contact. Chatwoot takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `customAttributes` object, `email` string, `identifier` string, `inboxId` integer, `name` string, `phone` string
+- Output: `contact` object, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `chatwoot.write`
+- Connections: `chatwoot`
+- Add: `blokctl node add chatwoot/create-contact@1`
+- Version: 0.1.0 (connector chatwoot)
+
+## chatwoot/create-conversation@1
+
+Opens a conversation with a contact in an inbox. Chatwoot takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `assigneeId` integer, `contactId` integer (required), `customAttributes` object, `inboxId` integer (required), `message` string, `status` string
+- Output: `conversationId` integer, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `chatwoot.write`, `chatwoot.send`
+- Connections: `chatwoot`
+- Add: `blokctl node add chatwoot/create-conversation@1`
+- Version: 0.1.0 (connector chatwoot)
+
+## chatwoot/find-contacts@1
+
+Finds contacts by name, e-mail, phone or identifier.
+
+- Input: `page` integer, `query` string (required)
+- Output: `contacts` array (required), `more` boolean (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `chatwoot`
+- Add: `blokctl node add chatwoot/find-contacts@1`
+- Version: 0.1.0 (connector chatwoot)
+
+## chatwoot/list-conversations@1
+
+Lists conversations, 25 a page, the ones with the newest activity first.
+
+- Input: `assignee` string, `inboxId` integer, `labels` array, `page` integer, `query` string, `status` string
+- Output: `conversations` array (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `chatwoot`
+- Add: `blokctl node add chatwoot/list-conversations@1`
+- Version: 0.1.0 (connector chatwoot)
+
+## chatwoot/list-messages@1
+
+Reads the last 20 messages of a conversation, or those before one, oldest first.
+
+- Input: `before` integer, `conversationId` integer (required)
+- Output: `messages` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `chatwoot`
+- Add: `blokctl node add chatwoot/list-messages@1`
+- Version: 0.1.0 (connector chatwoot)
+
+## chatwoot/send-message@1
+
+Answers in a conversation, or leaves a note for the team. Chatwoot takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.
+
+- Input: `conversationId` integer (required), `kind` string, `private` boolean, `text` string (required)
+- Output: `messageId` integer, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `chatwoot.send`
+- Connections: `chatwoot`
+- Add: `blokctl node add chatwoot/send-message@1`
+- Version: 0.1.0 (connector chatwoot)
+
+## chatwoot/set-labels@1
+
+Sets a conversation's labels; the ones it had and are not in the list go.
+
+- Input: `conversationId` integer (required), `labels` array (required)
+- Output: `labels` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `chatwoot.write`
+- Connections: `chatwoot`
+- Add: `blokctl node add chatwoot/set-labels@1`
+- Version: 0.1.0 (connector chatwoot)
+
+## chatwoot/set-status@1
+
+Opens, resolves, snoozes or sets aside a conversation.
+
+- Input: `conversationId` integer (required), `snoozedUntil` string, `status` string (required)
+- Output: `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `chatwoot.write`
+- Connections: `chatwoot`
+- Add: `blokctl node add chatwoot/set-status@1`
+- Version: 0.1.0 (connector chatwoot)
+
+## chatwoot/update-contact@1
+
+Changes the fields given of a contact.
+
+- Input: `contactId` integer (required), `customAttributes` object, `email` string, `identifier` string, `name` string, `phone` string
+- Output: `contact` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `chatwoot.write`
+- Connections: `chatwoot`
+- Add: `blokctl node add chatwoot/update-contact@1`
+- Version: 0.1.0 (connector chatwoot)
+
+## chatwoot/verify-webhook@1
+
+Checks a Chatwoot webhook's signature and answers its event.
+
+- Input: `body` string (required), `signature` string (required), `timestamp` string (required)
+- Output: `conversationId` ["integer","null"] (required), `data` any (required), `event` string (required), `kind` ["string","null"] (required), `messageId` ["integer","null"] (required), `private` boolean (required), `senderName` ["string","null"] (required), `text` ["string","null"] (required)
+- Errors: `invalid_signature`, `invalid_input`
+- Effects: none
+- Connections: `chatwoot`
+- Add: `blokctl node add chatwoot/verify-webhook@1`
+- Version: 0.1.0 (connector chatwoot)
 
 ## crisp/send-message@1
 
