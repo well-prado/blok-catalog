@@ -1,6 +1,6 @@
 {
   "name": "salesforce",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "crm",
   "description": "Upsert Salesforce records by external id and run SOQL queries through the REST API.",
   "keywords": ["salesforce", "crm", "sobject", "soql", "lead", "contact", "account", "opportunity", "upsert", "query"],

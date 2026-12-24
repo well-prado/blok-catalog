@@ -1,6 +1,6 @@
 {
   "name": "cohere",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "ai",
   "description": "Rerank search results with Cohere Rerank (API v2): the documents most relevant to a query, best first.",
   "keywords": ["cohere", "rerank", "reranker", "relevance", "rag", "search", "ai"],

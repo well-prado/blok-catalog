@@ -1,6 +1,6 @@
 {
   "name": "quickbooks",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "finance",
   "description": "Create QuickBooks Online customers and invoices, e-mail an invoice and query any entity through the Accounting API.",
   "keywords": [

@@ -1,6 +1,6 @@
 {
   "name": "shippo",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "shipping",
   "description": "Multi-carrier shipping rates and label purchase on Shippo (USPS, UPS, FedEx, DHL and more), money in integer cents.",
   "keywords": ["shippo", "shipping", "label", "rates", "freight", "usps", "ups", "fedex", "dhl", "tracking", "frete"],

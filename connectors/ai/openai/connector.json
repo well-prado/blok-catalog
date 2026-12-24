@@ -1,6 +1,6 @@
 {
   "name": "openai",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "category": "ai",
   "description": "Chat completions (with JSON-schema structured output), embeddings, speech to text, text to speech, image generation and moderation on OpenAI, or on any OpenAI-compatible provider through apiBase.",
   "keywords": ["openai", "gpt", "llm", "ai", "chat", "completion", "embeddings", "vectors", "structured output", "json schema", "openai-compatible", "transcribe", "transcription", "speech-to-text", "stt", "whisper", "text-to-speech", "tts", "voice", "audio", "image generation", "gpt-image", "moderation", "content safety"],

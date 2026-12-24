@@ -78,6 +78,7 @@ describe("errors", () => {
     const e = await failure(execute({ chatId: "42", text: "hi" }, ctx()));
     expect(e.code).toBe("rate_limited");
     expect(e.message).toContain("retry after 7");
+    expect((e as { retryAfterMs?: number }).retryAfterMs).toBe(7000); // BLOK waits it before the next try (BLOK-262)
   });
 
   test("an unknown chat: not_found, in Telegram's words", async () => {

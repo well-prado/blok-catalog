@@ -1,6 +1,6 @@
 {
   "name": "todoist",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "productivity",
   "description": "Create, complete and list Todoist tasks through the Todoist API v1.",
   "keywords": [

@@ -1,6 +1,6 @@
 {
   "name": "oidc",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "identity",
   "description": "Sign users in with any OpenID Connect provider (Google, Microsoft, Apple or your own issuer): the login URL with PKCE, the code exchange with the id_token checked against the issuer's keys, and token refresh.",
   "keywords": ["oidc", "openid", "oauth", "login", "sign-in", "sso", "google", "microsoft", "entra", "azure-ad", "apple", "identity", "pkce", "jwt"],
