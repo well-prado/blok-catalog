@@ -1,6 +1,7 @@
-// Hosted services, on test accounts that Stripe Projects created (`stripe projects add <service>`). Their keys come from
-// the environment, under the names `stripe projects env --pull` writes: bun --env-file=<its .env> live/live.ts resend.
-// A service whose keys are missing is skipped when no name is given. Free plans only, so each run makes few calls.
+// Hosted services, on test accounts: Stripe Projects created most of them (`stripe projects add <service>`), a person groq's and
+// telegram's. Their keys come from the environment, under the names `stripe projects env --pull` writes:
+// bun --env-file=<its .env> live/live.ts resend. A service whose keys are missing is skipped when no name is given.
+// Free plans only, so each run makes few calls.
 import type { Fields, Kit, Service } from "./live";
 import { PNG, same } from "./values";
 
@@ -72,6 +73,76 @@ export const ACCOUNTS: Record<string, Service> = {
       await call("a free model", "openrouter/chat@1", ask);
       await call("no such model", "openrouter/chat@1", { ...ask, model: "nope/nope" }, { fails: "invalid_input" });
       await call("a wrong key", "openrouter/chat@1", ask, { fails: "unauthorized", on: "bad" });
+    },
+  },
+
+  groq: {
+    connector: "groq", needs: ["GROQ_API_KEY"],
+    up: async () => ({ connection: { apiKey: env("GROQ_API_KEY") }, bad: { apiKey: WRONG } }),
+    async cases(call) {
+      const model = "openai/gpt-oss-20b";
+      const ask = { model, maxTokens: 800, temperature: 0 };
+      const tools = [{ name: "get_weather", description: "Weather of a city", inputSchema: { type: "object", properties: { city: { type: "string" } }, required: ["city"] } }];
+      const hi = await call("a reply", "groq/chat@1", { ...ask, system: "Answer in one word.", messages: [{ role: "user", content: "Say hi." }] });
+      same("the reply", [hi?.stopReason, hi?.text.length > 0, hi?.usage.output > 0], ["end_turn", true, true]);
+      const person = await call("a schema", "groq/chat@1", {
+        ...ask, messages: [{ role: "user", content: "Ada is 36 years old." }],
+        schema: { type: "object", properties: { name: { type: "string" }, age: { type: "integer" } }, required: ["name", "age"], additionalProperties: false },
+      });
+      same("the reply's fields", [person?.json?.name, person?.json?.age], ["Ada", 36]);
+      const messages = [{ role: "user", content: "What is the weather in Lisbon? Use the tool." }];
+      const asked = await call("a tool call", "groq/chat@1", { ...ask, messages, tools, toolChoice: "required" });
+      same("the tool call", [asked?.stopReason, asked?.toolCalls?.[0]?.name, asked?.toolCalls?.[0]?.input?.city], ["tool_use", "get_weather", "Lisbon"]);
+      const told = await call("the tool's answer", "groq/chat@1", { ...ask, tools, messages: [...messages, asked.message, { role: "tool", toolCallId: asked.toolCalls[0].id, content: { tempC: 21 } }] });
+      same("the answer uses it", told?.text.includes("21"), true);
+      const cut = await call("cut by maxTokens", "groq/chat@1", { model, maxTokens: 5, messages: [{ role: "user", content: "Count to 100" }] });
+      same("the stop reason", cut?.stopReason, "max_tokens");
+      await call("no such model", "groq/chat@1", { ...ask, model: "nope", messages }, { fails: "not_found" });
+      await call("a wrong key", "groq/chat@1", { ...ask, messages }, { fails: "unauthorized", on: "bad" });
+    },
+  },
+
+  // A bot from @BotFather, and the chat of a person who pressed Start on it: a bot cannot write first.
+  telegram: {
+    connector: "telegram", needs: ["TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID"],
+    up: async () => ({ connection: { token: env("TELEGRAM_BOT_TOKEN"), webhookSecret: "live-secret" }, bad: { token: "1:wrong" } }),
+    async cases(call, kit) {
+      const chatId = env("TELEGRAM_CHAT_ID");
+      await call("a wrong token", "telegram/send-message@1", { chatId, text: "x" }, { fails: "unauthorized", on: "bad" });
+      await call("no such chat", "telegram/send-message@1", { chatId: "1", text: "x" }, { fails: "not_found" });
+      await call("no such file", "telegram/get-file@1", { fileId: "nope" }, { fails: "invalid_input" });
+      await call("an old tap", "telegram/answer-callback@1", { callbackQueryId: "1" }, { fails: "invalid_input" });
+      await call("a webhook", "telegram/set-webhook@1", { url: "https://example.com/telegram", secretToken: "live-secret", allowedUpdates: ["message"] });
+      await call("a webhook without https", "telegram/set-webhook@1", { url: "http://example.com/telegram" }, { fails: "invalid_input" });
+      await call("the webhook off", "telegram/set-webhook@1", { url: "" });
+
+      await call("typing", "telegram/send-chat-action@1", { chatId });
+      const sent = await call("a message with buttons", "telegram/send-message@1", {
+        chatId, text: "<b>Olá</b> from the connector tests", parseMode: "HTML", disableNotification: true, buttons: [[{ text: "Site", url: "https://example.com" }, { text: "OK", data: "ok" }]],
+      });
+      const messageId = sent.messageId;
+      await call("broken HTML", "telegram/send-message@1", { chatId, text: "<b>x", parseMode: "HTML" }, { fails: "invalid_input" });
+      const reply = await call("a reply", "telegram/send-message@1", { chatId, text: "A reply", replyToMessageId: messageId, disableNotification: true });
+      const edit = { chatId, messageId, text: "Edited" };
+      same("the edit", (await call("an edit", "telegram/edit-message@1", edit))?.changed, true);
+      same("the same edit", (await call("the same edit", "telegram/edit-message@1", edit))?.changed, false);
+      await call("a pin", "telegram/pin-message@1", { chatId, messageId, silent: true });
+      await call("the pin off", "telegram/pin-message@1", { chatId, messageId, pinned: false });
+      const photo = await call("a photo by URL", "telegram/send-media@1", { chatId, type: "photo", media: "https://www.python.org/static/community_logos/python-logo.png", caption: "By URL" });
+      const file = await call("a document by its bytes", "telegram/send-media@1", { chatId, type: "document", contentBase64: Buffer.from("olá").toString("base64"), filename: "ola.txt", caption: "By bytes" });
+      const place = await call("a place", "telegram/send-location@1", { chatId, latitude: 38.72, longitude: -9.14 });
+      const poll = await call("a quiz", "telegram/send-poll@1", { chatId, question: "2 + 2?", options: ["3", "4"], correctOption: 1 });
+      same("the person", (await call("the chat's person", "telegram/get-chat-member@1", { chatId, userId: Number(chatId) }))?.isMember, true);
+
+      // No node answers a sent file's id (a real bot reads it in the update), so one is sent by hand.
+      const { result } = await kit.json("POST", `https://api.telegram.org/bot${env("TELEGRAM_BOT_TOKEN")}/sendPhoto`, {}, { chat_id: chatId, photo: "https://www.python.org/static/community_logos/python-logo.png", disable_notification: true });
+      const got = await call("a file back", "telegram/get-file@1", { fileId: result.photo.at(-1).file_id });
+      same("the file's size", got?.size, result.photo.at(-1).file_size);
+
+      const pinNotice = photo.messageId - 1; // the chat's own "pinned a message"
+      for (const id of [messageId, reply.messageId, pinNotice, photo.messageId, file.messageId, place.messageId, poll.messageId, result.message_id])
+        same("the delete", (await call(`deleting ${id}`, "telegram/delete-message@1", { chatId, messageId: id }))?.deleted, true);
+      same("the second delete", (await call("deleting it again", "telegram/delete-message@1", { chatId, messageId }))?.deleted, false);
     },
   },
 
