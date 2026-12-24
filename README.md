@@ -97,6 +97,13 @@ prints its setup steps. `blokctl catalog search` finds recipes with the connecto
 | `contact-form` | Public contact form with captcha and rate limit, e-mailed to the team from a queue |
 | `ai-agent` | An AI agent with memory and tools: each turn a durable job, a tool is a workflow |
 | `ai-steps` | Four AI steps any workflow calls: classify, extract, summarize, sentiment |
+| `telegram-assistant` | An AI assistant on Telegram: text and voice messages, with memory, a job per message |
+| `whatsapp-assistant` | The same on WhatsApp's Cloud API, behind Meta's signed webhook |
+| `gmail-triage` | New Gmail messages labeled by AI, with a draft for the ones that expect an answer; never sends |
+| `news-digest` | RSS and Atom feeds read every hour, one e-mail a day with what matters in them |
+| `article-writer` | A blog article and its cover written by AI, left in WordPress as a draft |
+| `ai-video` | A video made by a model on fal, posted to TikTok, Instagram, YouTube and others through Blotato |
+| `receipt-reader` | Photos of receipts read by AI, kept in cents and added to a Google Sheet |
 | `typeform-to-slack` | New answers of a form posted to Slack, read on a schedule with a cursor |
 | `instagram-comment-to-dm` | Comment the keyword on a post, get the link in a direct message |
 | `csv-report` | CSV export built in a queue, stored in S3, with an expiring download link |

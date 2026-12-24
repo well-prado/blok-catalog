@@ -1,0 +1,30 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "ReceiptReaderList",
+  "description": "The caller's receipts, newest first, 200 at most.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "GET",
+      "path": "/receipts",
+      "auth": {
+        "mode": "required"
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "mine",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "receipt-reader/mine",
+        "params": {
+          "owner": "${auth.subject}"
+        }
+      }
+    }
+  ],
+  "result": {
+    "receipts": "${mine.rows}"
+  }
+}

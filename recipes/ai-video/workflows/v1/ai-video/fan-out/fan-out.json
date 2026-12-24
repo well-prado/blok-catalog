@@ -1,0 +1,39 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "AiVideoFanOut",
+  "description": "A video that is ready: queues one post per account it goes to.",
+  "version": "1.0.0",
+  "trigger": {
+    "queue": {
+      "name": "ai-video-ready",
+      "concurrency": 2
+    }
+  },
+  "steps": [
+    {
+      "name": "posts",
+      "node": "json/parse@1",
+      "inputs": {
+        "text": "${request.body.posts}"
+      }
+    },
+    {
+      "name": "queued",
+      "node": "queue/enqueue@1",
+      "inputs": {
+        "queue": "ai-video-publish",
+        "id": "post:${request.body.id}:${item.accountId}",
+        "payload": {
+          "video": "${request.body.id}",
+          "url": "${request.body.url}",
+          "caption": "${request.body.caption}",
+          "post": "${item}"
+        }
+      },
+      "each": "${posts.value}"
+    }
+  ],
+  "result": {
+    "id": "${request.body.id}"
+  }
+}

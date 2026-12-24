@@ -133140,6 +133140,107 @@
     {
       "blocks": [],
       "connectors": [
+        "fal",
+        "blotato"
+      ],
+      "description": "Makes a video with AI and posts it to your networks: a prompt goes to a model on fal (Veo, Seedance, Kling, any other), and when the video is ready it is published on each TikTok, Instagram, YouTube or other account you named, through Blotato.",
+      "files": [
+        "migrations/ai_video.sql",
+        "queries/ai-video/add.sql",
+        "queries/ai-video/fail.sql",
+        "queries/ai-video/finish.sql",
+        "queries/ai-video/give-up.sql",
+        "queries/ai-video/one.sql",
+        "queries/ai-video/posted.sql",
+        "queries/ai-video/posts.sql",
+        "workflows/v1/ai-video/ask/ask.json",
+        "workflows/v1/ai-video/fan-out/fan-out.json",
+        "workflows/v1/ai-video/publish/publish.json",
+        "workflows/v1/ai-video/ready/ready.json",
+        "workflows/v1/ai-video/start/start.json",
+        "workflows/v1/ai-video/status/status.json"
+      ],
+      "keywords": [
+        "video",
+        "ai",
+        "ia",
+        "fal",
+        "veo",
+        "seedance",
+        "kling",
+        "blotato",
+        "tiktok",
+        "instagram",
+        "youtube",
+        "reels",
+        "shorts",
+        "social",
+        "publish"
+      ],
+      "name": "ai-video",
+      "path": "recipes/ai-video",
+      "setup": [
+        "blokctl connection add fal --name fal --field apiKey=<key>",
+        "blokctl connection add blotato --name blotato --field apiKey=<key>",
+        "Set BLOK_PUBLIC_APP_URL to the app's public https address (fal posts the result to it) and BLOK_PUBLIC_VIDEO_MODEL to a text-to-video model of fal.ai/models",
+        "The ids of your accounts come from Blotato: Settings, or a step with blotato/list-accounts@1",
+        "It works from queues: run blokctl serve --workers (or blokctl dev --workers)"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "blocks": [],
+      "connectors": [
+        "openai",
+        "wordpress",
+        "resend"
+      ],
+      "description": "Articles for your WordPress blog, written with AI and published by a person: you give a subject, a job writes the article and draws its cover, leaves it in WordPress as a draft and e-mails you the link to read, change and publish it.",
+      "files": [
+        "migrations/article_writer.sql",
+        "queries/article-writer/ask.sql",
+        "queries/article-writer/cover.sql",
+        "queries/article-writer/done.sql",
+        "queries/article-writer/failed.sql",
+        "queries/article-writer/keep-cover.sql",
+        "queries/article-writer/one.sql",
+        "templates/article-writer-ready.html",
+        "templates/article-writer.txt",
+        "workflows/v1/article-writer/ask/ask.json",
+        "workflows/v1/article-writer/status/status.json",
+        "workflows/v1/article-writer/tell/tell.json",
+        "workflows/v1/article-writer/write/write.json"
+      ],
+      "keywords": [
+        "blog",
+        "wordpress",
+        "seo",
+        "article",
+        "artigo",
+        "content",
+        "conteudo",
+        "writer",
+        "ai",
+        "ia",
+        "openai",
+        "image",
+        "draft"
+      ],
+      "name": "article-writer",
+      "path": "recipes/article-writer",
+      "setup": [
+        "blokctl connection add wordpress --name wordpress --field siteUrl=https://<your site> --field user=<user> --field appPassword=<application password>",
+        "blokctl connection add openai --name openai --field apiKey=<sk-...>",
+        "blokctl connection add resend --name resend --field apiKey=<re_...>",
+        "Set BLOK_PUBLIC_AI_MODEL, BLOK_PUBLIC_WORDPRESS_URL (the site's address, for the link in the e-mail), BLOK_PUBLIC_MAIL_FROM (a sender of a domain verified in Resend) and BLOK_PUBLIC_MAIL_TO",
+        "Say how your blog writes in templates/article-writer.txt",
+        "It writes from a queue: run blokctl serve --workers (or blokctl dev --workers)"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "blocks": [],
+      "connectors": [
         "google-calendar",
         "resend"
       ],
@@ -133833,6 +133934,51 @@
         "blokctl connection add qdrant --name qdrant --field apiBase=https://<cluster>.cloud.qdrant.io:6333 --field apiKey=<key>",
         "blokctl connection add anthropic --name anthropic --field apiKey=<sk-ant-...>",
         "Create a Qdrant collection with 1536-dimension cosine vectors (text-embedding-3-small) and a keyword index on owner, and set BLOK_PUBLIC_RAG_COLLECTION to its name"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "blocks": [],
+      "connectors": [
+        "openai",
+        "google-sheets"
+      ],
+      "description": "Reads photos of receipts and invoices with AI: a signed-in user sends a picture, the model reads who, when, how much and what for, the amount is kept in cents, and a line goes to a Google Sheet. The same picture twice counts once.",
+      "files": [
+        "migrations/receipt_reader.sql",
+        "queries/receipt-reader/keep.sql",
+        "queries/receipt-reader/mine.sql",
+        "queries/receipt-reader/row.sql",
+        "queries/receipt-reader/seen.sql",
+        "templates/receipt-reader.txt",
+        "workflows/v1/receipt-reader/list/list.json",
+        "workflows/v1/receipt-reader/read/read.json",
+        "workflows/v1/receipt-reader/to-sheet/to-sheet.json"
+      ],
+      "keywords": [
+        "receipt",
+        "invoice",
+        "recibo",
+        "nota",
+        "expense",
+        "despesa",
+        "ocr",
+        "vision",
+        "ai",
+        "ia",
+        "openai",
+        "google sheets",
+        "planilha",
+        "finance"
+      ],
+      "name": "receipt-reader",
+      "path": "recipes/receipt-reader",
+      "setup": [
+        "blokctl connection add openai --name openai --field apiKey=<sk-...>",
+        "blokctl connection add google --name sheets --field accessToken=<OAuth token with the spreadsheets scope>",
+        "Set BLOK_PUBLIC_AI_MODEL to a model that sees images, BLOK_PUBLIC_RECEIPTS_SHEET to the spreadsheet's id and BLOK_PUBLIC_RECEIPTS_RANGE to its tab and columns (Receipts!A:G)",
+        "The columns are: date, merchant, tax id, category, total, currency, who sent it",
+        "Lines go to the sheet from a queue: run blokctl serve --workers (or blokctl dev --workers)"
       ],
       "version": "1.0.0"
     },

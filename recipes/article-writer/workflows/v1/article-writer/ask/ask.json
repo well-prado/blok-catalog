@@ -1,0 +1,97 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "ArticleWriterAsk",
+  "description": "Asks for an article on a subject, with notes on what it has to say; a job writes it.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/articles",
+      "status": 202,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 5,
+        "per": "1m",
+        "by": "subject"
+      },
+      "idempotency": {
+        "required": false
+      },
+      "body": {
+        "type": "object",
+        "properties": {
+          "subject": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 300
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 10000,
+            "description": "What it has to say, words to use, who it is for. May be empty."
+          }
+        },
+        "required": [
+          "subject",
+          "notes"
+        ],
+        "additionalProperties": false
+      },
+      "errors": {
+        "random_unavailable": 500
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "id",
+      "node": "id/uuid@1",
+      "inputs": {
+        "version": 7
+      }
+    },
+    {
+      "name": "now",
+      "node": "time/now@1",
+      "inputs": {}
+    },
+    {
+      "transaction": "keep",
+      "steps": [
+        {
+          "name": "asked",
+          "node": "db/write@1",
+          "inputs": {
+            "query": "article-writer/ask",
+            "params": {
+              "id": "${id.id}",
+              "owner": "${auth.subject}",
+              "subject": "${request.body.subject}",
+              "notes": "${request.body.notes}",
+              "now": "${now.iso}"
+            }
+          }
+        },
+        {
+          "name": "queued",
+          "node": "queue/enqueue@1",
+          "inputs": {
+            "queue": "article-writer",
+            "id": "article:${id.id}",
+            "payload": {
+              "id": "${id.id}",
+              "subject": "${request.body.subject}",
+              "notes": "${request.body.notes}"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "result": {
+    "id": "${id.id}",
+    "status": "writing"
+  }
+}

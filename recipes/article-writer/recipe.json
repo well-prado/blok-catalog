@@ -1,0 +1,34 @@
+{
+  "name": "article-writer",
+  "version": "1.0.0",
+  "description": "Articles for your WordPress blog, written with AI and published by a person: you give a subject, a job writes the article and draws its cover, leaves it in WordPress as a draft and e-mails you the link to read, change and publish it.",
+  "keywords": [
+    "blog",
+    "wordpress",
+    "seo",
+    "article",
+    "artigo",
+    "content",
+    "conteudo",
+    "writer",
+    "ai",
+    "ia",
+    "openai",
+    "image",
+    "draft"
+  ],
+  "connectors": [
+    "openai",
+    "wordpress",
+    "resend"
+  ],
+  "blocks": [],
+  "setup": [
+    "blokctl connection add wordpress --name wordpress --field siteUrl=https://<your site> --field user=<user> --field appPassword=<application password>",
+    "blokctl connection add openai --name openai --field apiKey=<sk-...>",
+    "blokctl connection add resend --name resend --field apiKey=<re_...>",
+    "Set BLOK_PUBLIC_AI_MODEL, BLOK_PUBLIC_WORDPRESS_URL (the site's address, for the link in the e-mail), BLOK_PUBLIC_MAIL_FROM (a sender of a domain verified in Resend) and BLOK_PUBLIC_MAIL_TO",
+    "Say how your blog writes in templates/article-writer.txt",
+    "It writes from a queue: run blokctl serve --workers (or blokctl dev --workers)"
+  ]
+}
