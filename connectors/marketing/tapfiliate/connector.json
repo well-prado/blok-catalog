@@ -1,0 +1,29 @@
+{
+  "name": "tapfiliate",
+  "version": "0.1.0",
+  "category": "marketing",
+  "description": "Credit affiliates for sales and sign-ups in Tapfiliate, and find affiliates.",
+  "keywords": [
+    "tapfiliate",
+    "affiliate",
+    "referral",
+    "conversions",
+    "commissions",
+    "partners"
+  ],
+  "nodes": [
+    "tapfiliate/create-customer@1",
+    "tapfiliate/find-affiliates@1",
+    "tapfiliate/track-conversion@1"
+  ],
+  "connections": {
+    "tapfiliate": {
+      "provider": "tapfiliate",
+      "fields": {
+        "apiKey": "The API key (secret): account settings.",
+        "apiBase": "Optional. Default https://api.tapfiliate.com/1.6; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

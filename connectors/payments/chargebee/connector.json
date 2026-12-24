@@ -1,0 +1,34 @@
+{
+  "name": "chargebee",
+  "version": "0.1.0",
+  "category": "payments",
+  "description": "Create Chargebee customers and subscriptions, open a checkout, and read subscriptions and invoices.",
+  "keywords": [
+    "chargebee",
+    "billing",
+    "subscriptions",
+    "recurring",
+    "saas",
+    "invoices",
+    "checkout"
+  ],
+  "nodes": [
+    "chargebee/cancel-subscription@1",
+    "chargebee/create-checkout@1",
+    "chargebee/create-customer@1",
+    "chargebee/create-subscription@1",
+    "chargebee/list-invoices@1",
+    "chargebee/list-subscriptions@1"
+  ],
+  "connections": {
+    "chargebee": {
+      "provider": "chargebee",
+      "fields": {
+        "site": "The site's name: acme, or acme-test for the test site.",
+        "apiKey": "A full-access API key (secret).",
+        "apiBase": "Optional. Default https://<site>.chargebee.com/api/v2; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

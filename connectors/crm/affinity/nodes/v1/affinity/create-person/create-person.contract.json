@@ -1,0 +1,122 @@
+{
+  "id": "affinity/create-person@1",
+  "description": "Adds a person; an e-mail somebody already has is invalid_input. Affinity takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "firstName": {
+        "type": "string",
+        "minLength": 1
+      },
+      "lastName": {
+        "type": "string",
+        "minLength": 1
+      },
+      "emails": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "organizationIds": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        }
+      }
+    },
+    "required": [
+      "firstName",
+      "lastName"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "maybe_created"
+        ]
+      },
+      "person": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lastName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The main one."
+          },
+          "emails": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "firstName",
+          "lastName",
+          "email",
+          "emails"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "affinity.write"
+  ],
+  "connections": {
+    "affinity": {
+      "provider": "affinity"
+    }
+  },
+  "uses": {
+    "modules": [
+      "affinity/lib@1"
+    ]
+  }
+}

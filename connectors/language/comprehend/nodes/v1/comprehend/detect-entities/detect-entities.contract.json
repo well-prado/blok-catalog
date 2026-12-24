@@ -1,0 +1,95 @@
+{
+  "id": "comprehend/detect-entities@1",
+  "description": "Finds the people, places, organizations, dates and amounts a text names.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "At most 100 KB."
+      },
+      "language": {
+        "type": "string",
+        "enum": [
+          "en",
+          "es",
+          "fr",
+          "de",
+          "it",
+          "pt",
+          "ar",
+          "hi",
+          "ja",
+          "ko",
+          "zh",
+          "zh-TW"
+        ]
+      }
+    },
+    "required": [
+      "text",
+      "language"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "entities": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "description": "PERSON, LOCATION, ORGANIZATION, DATE, QUANTITY, ..."
+            },
+            "text": {
+              "type": "string"
+            },
+            "score": {
+              "type": "number",
+              "description": "0 to 1."
+            }
+          },
+          "required": [
+            "type",
+            "text",
+            "score"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "entities"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "comprehend": {
+      "provider": "aws"
+    }
+  },
+  "uses": {
+    "modules": [
+      "comprehend/lib@1"
+    ]
+  }
+}

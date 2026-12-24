@@ -1,0 +1,109 @@
+{
+  "id": "msgraph/update-todo@1",
+  "description": "Finishes a task, or changes its title or notes.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "user": {
+        "type": "string",
+        "description": "Whose. Left out: the signed-in user's."
+      },
+      "listId": {
+        "type": "string",
+        "description": "Default tasks: the list everybody has."
+      },
+      "id": {
+        "type": "string",
+        "minLength": 1
+      },
+      "completed": {
+        "type": "boolean"
+      },
+      "title": {
+        "type": "string"
+      },
+      "notes": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "todo": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "description": "notStarted, inProgress, completed, waitingOnOthers or deferred."
+          },
+          "important": {
+            "type": "boolean"
+          },
+          "dueAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "In UTC, without a zone."
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "notes",
+          "status",
+          "important",
+          "dueAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "todo"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "msgraph.write"
+  ],
+  "connections": {
+    "msgraph": {
+      "provider": "microsoft"
+    }
+  },
+  "uses": {
+    "modules": [
+      "msgraph/lib@1"
+    ]
+  }
+}

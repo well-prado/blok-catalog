@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "PlivoSendSms",
+  "description": "Sends an SMS, for a signed-in caller. Ejected as workflows/v1/plivo-send-sms/plivo-send-sms.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/plivo/send-sms",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "quota_exceeded": 503,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "plivo/send-sms@1",
+      "inputs": {
+        "to": "+5511999990000",
+        "from": "+14155550100",
+        "text": "Your code is 1234"
+      },
+      "connect": {
+        "plivo": "plivo"
+      }
+    }
+  ]
+}

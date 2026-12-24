@@ -1,0 +1,151 @@
+{
+  "id": "brandfetch/get-brand@1",
+  "description": "Reads a brand by its domain.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "domain": {
+        "type": "string",
+        "minLength": 1,
+        "description": "acme.com."
+      }
+    },
+    "required": [
+      "domain"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "domain": {
+        "type": "string"
+      },
+      "description": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "logos": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "description": "logo, symbol, icon or other."
+            },
+            "theme": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "light or dark: the background it is not for."
+            },
+            "url": {
+              "type": "string"
+            },
+            "format": {
+              "type": "string",
+              "description": "svg, png, ..."
+            }
+          },
+          "required": [
+            "type",
+            "theme",
+            "url",
+            "format"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "colors": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "hex": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "hex",
+            "type"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "fonts": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "links": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "url"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "name",
+      "domain",
+      "description",
+      "logos",
+      "colors",
+      "fonts",
+      "links"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "brandfetch": {
+      "provider": "brandfetch"
+    }
+  },
+  "uses": {
+    "modules": [
+      "brandfetch/lib@1"
+    ]
+  }
+}

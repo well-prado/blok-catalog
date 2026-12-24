@@ -1,0 +1,28 @@
+{
+  "node": "msg91/send-sms@1",
+  "connections": {
+    "msg91": {
+      "authKey": "fake-authkey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "templateId": "t1",
+        "recipients": [
+          {
+            "to": "919999999999",
+            "variables": {
+              "VAR1": "Ada"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

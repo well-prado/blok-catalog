@@ -1,0 +1,94 @@
+{
+  "id": "signl4/send-alert@1",
+  "description": "Alerts the people on duty. SIGNL4 takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "minLength": 1
+      },
+      "message": {
+        "type": "string"
+      },
+      "externalId": {
+        "type": "string",
+        "description": "Your id for the problem: resolve-alert closes it by this."
+      },
+      "service": {
+        "type": "string",
+        "description": "The category."
+      },
+      "scenario": {
+        "type": "string",
+        "enum": [
+          "single_ack",
+          "multi_ack",
+          "emergency"
+        ],
+        "description": "Who must confirm: one person, everybody on duty, or the whole team."
+      },
+      "location": {
+        "type": "string",
+        "description": "latitude, longitude."
+      },
+      "details": {
+        "type": "object",
+        "description": "More fields to show."
+      }
+    },
+    "required": [
+      "title"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      },
+      "eventId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "signl4.alert"
+  ],
+  "connections": {
+    "signl4": {
+      "provider": "signl4"
+    }
+  },
+  "uses": {
+    "modules": [
+      "signl4/lib@1"
+    ]
+  }
+}

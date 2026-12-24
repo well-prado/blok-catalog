@@ -1,0 +1,66 @@
+{
+  "id": "cratedb/query@1",
+  "description": "Runs a SELECT and answers its rows by column.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "sql": {
+        "type": "string",
+        "minLength": 1,
+        "description": "One SELECT, with ? or $1 for each value."
+      },
+      "args": {
+        "type": "array",
+        "items": {}
+      },
+      "schema": {
+        "type": "string",
+        "description": "Default doc."
+      }
+    },
+    "required": [
+      "sql"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "rows": {
+        "type": "array",
+        "items": {
+          "description": "By column."
+        }
+      }
+    },
+    "required": [
+      "rows"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "cratedb": {
+      "provider": "cratedb"
+    }
+  },
+  "uses": {
+    "modules": [
+      "cratedb/lib@1"
+    ]
+  }
+}

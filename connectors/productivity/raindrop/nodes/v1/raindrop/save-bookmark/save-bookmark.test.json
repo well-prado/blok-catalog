@@ -1,0 +1,24 @@
+{
+  "node": "raindrop/save-bookmark@1",
+  "connections": {
+    "raindrop": {
+      "accessToken": "fake-accesstoken",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "url": "https://example.com",
+        "tags": [
+          "docs"
+        ],
+        "collectionId": 3
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "id": "magento/update-product@1",
+  "description": "Changes a product's price, name or whether it is on sale.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "sku": {
+        "type": "string",
+        "minLength": 1
+      },
+      "price": {
+        "type": "number",
+        "minimum": 0
+      },
+      "name": {
+        "type": "string"
+      },
+      "enabled": {
+        "type": "boolean"
+      },
+      "attributes": {
+        "type": "object",
+        "description": "Custom ones, by code."
+      }
+    },
+    "required": [
+      "sku"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "sku": {
+        "type": "string"
+      },
+      "price": {
+        "type": [
+          "number",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "sku",
+      "price"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "magento.write"
+  ],
+  "connections": {
+    "magento": {
+      "provider": "magento"
+    }
+  },
+  "uses": {
+    "modules": [
+      "magento/lib@1"
+    ]
+  }
+}

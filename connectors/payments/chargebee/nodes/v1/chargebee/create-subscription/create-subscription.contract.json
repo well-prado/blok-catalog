@@ -1,0 +1,173 @@
+{
+  "id": "chargebee/create-subscription@1",
+  "description": "Subscribes a customer to item prices; it may charge them right away. A retry answers the same subscription.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "customerId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "priceId": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The item price's id."
+            },
+            "quantity": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "priceId"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "description": "The plan first, then addons."
+      },
+      "id": {
+        "type": "string",
+        "maxLength": 50,
+        "description": "Yours."
+      },
+      "trialEnd": {
+        "type": "integer",
+        "description": "Unix seconds; 0 for no trial."
+      },
+      "coupons": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "autoCollection": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "customerId",
+      "items"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "subscription": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "customerId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "description": "future, in_trial, active, non_renewing, paused, cancelled or transferred."
+          },
+          "currency": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "priceId": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "priceId",
+                "quantity"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextBillingAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Unix seconds."
+          },
+          "currentTermEnd": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Unix seconds."
+          },
+          "cancelledAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Unix seconds."
+          }
+        },
+        "required": [
+          "id",
+          "customerId",
+          "status",
+          "currency",
+          "items",
+          "nextBillingAt",
+          "currentTermEnd",
+          "cancelledAt"
+        ],
+        "additionalProperties": false
+      },
+      "invoiceId": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The first invoice, when there is one."
+      }
+    },
+    "required": [
+      "subscription",
+      "invoiceId"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "payment"
+  ],
+  "connections": {
+    "chargebee": {
+      "provider": "chargebee"
+    }
+  },
+  "uses": {
+    "modules": [
+      "chargebee/lib@1"
+    ]
+  }
+}

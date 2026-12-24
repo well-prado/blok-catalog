@@ -1,0 +1,154 @@
+{
+  "id": "magento/list-orders@1",
+  "description": "Lists orders, the newest first, by status or date, a page at a time.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "description": "pending, processing, complete, ..."
+      },
+      "since": {
+        "type": "string",
+        "description": "Changed at or after it: UTC, YYYY-MM-DD HH:MM:SS."
+      },
+      "email": {
+        "type": "string"
+      },
+      "number": {
+        "type": "string",
+        "description": "The order number the customer sees."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "How many to return."
+      },
+      "page": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "From 1."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "orders": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "number": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            },
+            "state": {
+              "type": "string"
+            },
+            "email": {
+              "type": "string"
+            },
+            "customer": {
+              "type": "string"
+            },
+            "total": {
+              "type": "number"
+            },
+            "currency": {
+              "type": "string"
+            },
+            "createdAt": {
+              "type": "string",
+              "description": "UTC, YYYY-MM-DD HH:MM:SS."
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "itemId": {
+                    "type": "string"
+                  },
+                  "sku": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "quantity": {
+                    "type": "number"
+                  },
+                  "price": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "itemId",
+                  "sku",
+                  "name",
+                  "quantity",
+                  "price"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "id",
+            "number",
+            "status",
+            "state",
+            "email",
+            "customer",
+            "total",
+            "currency",
+            "createdAt",
+            "items"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "total": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "orders",
+      "total"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "magento": {
+      "provider": "magento"
+    }
+  },
+  "uses": {
+    "modules": [
+      "magento/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "id": "storyblok/list-stories@1",
+  "description": "Lists stories, by folder or words, a page at a time.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "startsWith": {
+        "type": "string",
+        "description": "Only under it: blog/."
+      },
+      "search": {
+        "type": "string"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "How many to return."
+      },
+      "page": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "From 1."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "stories": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "slug": {
+              "type": "string",
+              "description": "With its folders: blog/hello."
+            },
+            "published": {
+              "type": "boolean"
+            },
+            "updatedAt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "slug",
+            "published",
+            "updatedAt"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "total": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "stories",
+      "total"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "storyblok": {
+      "provider": "storyblok"
+    }
+  },
+  "uses": {
+    "modules": [
+      "storyblok/lib@1"
+    ]
+  }
+}

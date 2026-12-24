@@ -15,7 +15,7 @@ export type Scripted = {
   path: string; // "/*/sendMessage": "*" matches one whole segment
   status?: number; // default 200
   headers?: Record<string, string>;
-  body?: unknown; // sent as JSON; none when absent
+  body?: unknown; // sent as JSON (a string as it is, with a text/ content-type); none when absent
   drop?: boolean; // break the connection: the client loses the answer (Bun's fetch may resend a GET once)
   times?: number; // how many matching requests it answers; default 1
 };
@@ -71,6 +71,7 @@ export function startFakeHttp(handle: (req: Recorded) => Response | Promise<Resp
       s.used++;
       if (s.drop) return dropped();
       const init = { status: s.status ?? 200, headers: s.headers };
+      if (typeof s.body === "string" && init.headers?.["content-type"]?.startsWith("text/")) return new Response(s.body, init);
       return s.body === undefined ? new Response(null, init) : Response.json(s.body, init);
     },
   });

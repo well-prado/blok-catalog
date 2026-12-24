@@ -1,0 +1,157 @@
+{
+  "id": "marketstack/price-history@1",
+  "description": "Reads the closed days of a stock, the newest first, a page at a time.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "symbol": {
+        "type": "string",
+        "minLength": 1
+      },
+      "from": {
+        "type": "string",
+        "description": "YYYY-MM-DD."
+      },
+      "to": {
+        "type": "string",
+        "description": "YYYY-MM-DD."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000,
+        "description": "How many to return."
+      },
+      "offset": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "How many to skip."
+      }
+    },
+    "required": [
+      "symbol"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "prices": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "symbol": {
+              "type": "string"
+            },
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "exchange": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "date": {
+              "type": "string"
+            },
+            "currency": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "open": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "high": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "low": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "close": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "volume": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "adjustedClose": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "symbol",
+            "name",
+            "exchange",
+            "date",
+            "currency",
+            "open",
+            "high",
+            "low",
+            "close",
+            "volume",
+            "adjustedClose"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "total": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "prices",
+      "total"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "marketstack": {
+      "provider": "marketstack"
+    }
+  },
+  "uses": {
+    "modules": [
+      "marketstack/lib@1"
+    ]
+  }
+}

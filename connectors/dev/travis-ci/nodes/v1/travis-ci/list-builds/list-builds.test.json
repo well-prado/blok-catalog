@@ -1,0 +1,21 @@
+{
+  "node": "travis-ci/list-builds@1",
+  "connections": {
+    "travis-ci": {
+      "token": "fake-token",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "repo": "acme/api",
+        "branch": "main"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

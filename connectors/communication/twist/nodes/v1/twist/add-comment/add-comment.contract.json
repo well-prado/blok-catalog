@@ -1,0 +1,86 @@
+{
+  "id": "twist/add-comment@1",
+  "description": "Answers a thread, and closes or reopens it when asked. Twist takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "threadId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "content": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Markdown."
+      },
+      "recipients": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        },
+        "description": "User ids to notify."
+      },
+      "action": {
+        "type": "string",
+        "enum": [
+          "close",
+          "reopen"
+        ]
+      }
+    },
+    "required": [
+      "threadId",
+      "content"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      },
+      "id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "twist.write"
+  ],
+  "connections": {
+    "twist": {
+      "provider": "twist"
+    }
+  },
+  "uses": {
+    "modules": [
+      "twist/lib@1"
+    ]
+  }
+}

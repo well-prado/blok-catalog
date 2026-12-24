@@ -1,0 +1,102 @@
+{
+  "id": "chargebee/create-checkout@1",
+  "description": "Opens a hosted page where a new customer subscribes and pays.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "priceId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "quantity": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "priceId"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1
+      },
+      "customerId": {
+        "type": "string"
+      },
+      "email": {
+        "type": "string"
+      },
+      "redirectUrl": {
+        "type": "string",
+        "description": "Where to go after paying."
+      },
+      "cancelUrl": {
+        "type": "string"
+      },
+      "passThrough": {
+        "type": "string",
+        "description": "Yours: Chargebee gives it back."
+      }
+    },
+    "required": [
+      "items"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "url": {
+        "type": "string"
+      },
+      "expiresAt": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "Unix seconds."
+      }
+    },
+    "required": [
+      "id",
+      "url",
+      "expiresAt"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "chargebee.write"
+  ],
+  "connections": {
+    "chargebee": {
+      "provider": "chargebee"
+    }
+  },
+  "uses": {
+    "modules": [
+      "chargebee/lib@1"
+    ]
+  }
+}

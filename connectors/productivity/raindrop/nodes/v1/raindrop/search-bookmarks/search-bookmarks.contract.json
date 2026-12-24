@@ -1,0 +1,126 @@
+{
+  "id": "raindrop/search-bookmarks@1",
+  "description": "Lists or searches bookmarks, a page at a time.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "collectionId": {
+        "type": "integer",
+        "description": "0 is every one (default), -1 Unsorted, -99 Trash."
+      },
+      "search": {
+        "type": "string",
+        "description": "Raindrop's search: words, #tag, type:article, ..."
+      },
+      "sort": {
+        "type": "string",
+        "enum": [
+          "-created",
+          "created",
+          "score",
+          "title",
+          "-title",
+          "domain",
+          "-domain"
+        ]
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50,
+        "description": "How many to return."
+      },
+      "page": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "From 0."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "bookmarks": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "excerpt": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "type": {
+              "type": "string",
+              "description": "link, article, image, video, document or audio."
+            },
+            "collectionId": {
+              "type": "string"
+            },
+            "createdAt": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "url",
+            "title",
+            "excerpt",
+            "note",
+            "tags",
+            "type",
+            "collectionId",
+            "createdAt"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "bookmarks"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "raindrop": {
+      "provider": "raindrop"
+    }
+  },
+  "uses": {
+    "modules": [
+      "raindrop/lib@1"
+    ]
+  }
+}

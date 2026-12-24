@@ -1,0 +1,30 @@
+{
+  "name": "circleci",
+  "version": "0.1.0",
+  "category": "dev",
+  "description": "Start CircleCI pipelines, follow their workflows, and rerun the ones that failed.",
+  "keywords": [
+    "circleci",
+    "ci",
+    "cd",
+    "pipeline",
+    "deploy",
+    "build",
+    "tests"
+  ],
+  "nodes": [
+    "circleci/get-pipeline@1",
+    "circleci/rerun-workflow@1",
+    "circleci/run-pipeline@1"
+  ],
+  "connections": {
+    "circleci": {
+      "provider": "circleci",
+      "fields": {
+        "token": "A personal API token (secret); project tokens do not work on API v2.",
+        "apiBase": "Optional. Default https://circleci.com/api/v2; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

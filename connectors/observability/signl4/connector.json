@@ -1,0 +1,28 @@
+{
+  "name": "signl4",
+  "version": "0.1.0",
+  "category": "observability",
+  "description": "Alert the people on duty with SIGNL4, and close the alert when the problem is over.",
+  "keywords": [
+    "signl4",
+    "on-call",
+    "alert",
+    "incident",
+    "duty",
+    "notification"
+  ],
+  "nodes": [
+    "signl4/resolve-alert@1",
+    "signl4/send-alert@1"
+  ],
+  "connections": {
+    "signl4": {
+      "provider": "signl4",
+      "fields": {
+        "teamSecret": "The team's secret (secret): the last part of its webhook address.",
+        "apiBase": "Optional. Default https://connect.signl4.com/webhook; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

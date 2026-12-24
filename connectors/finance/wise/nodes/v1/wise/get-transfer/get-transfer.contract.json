@@ -1,0 +1,85 @@
+{
+  "id": "wise/get-transfer@1",
+  "description": "Reads where a transfer is.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "description": "incoming_payment_waiting, processing, funds_converted, outgoing_payment_sent, ..."
+      },
+      "sourceCurrency": {
+        "type": "string"
+      },
+      "sourceAmount": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "targetCurrency": {
+        "type": "string"
+      },
+      "targetAmount": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "rate": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "id",
+      "status",
+      "sourceCurrency",
+      "sourceAmount",
+      "targetCurrency",
+      "targetAmount",
+      "rate"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "wise": {
+      "provider": "wise"
+    }
+  },
+  "uses": {
+    "modules": [
+      "wise/lib@1"
+    ]
+  }
+}

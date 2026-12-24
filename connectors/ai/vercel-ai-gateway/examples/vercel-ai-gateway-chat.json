@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "VercelAiGatewayChat",
+  "description": "Asks a model for the next message; its id starts with the provider: anthropic/..., openai/.., for a signed-in caller. Ejected as workflows/v1/vercel-ai-gateway-chat/vercel-ai-gateway-chat.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/vercel-ai-gateway/chat",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "quota_exceeded": 503,
+        "timeout": 504,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "vercel-ai-gateway/chat@1",
+      "inputs": {
+        "model": "m1",
+        "system": "be brief",
+        "messages": [
+          {
+            "role": "user",
+            "content": "hi"
+          }
+        ],
+        "maxTokens": 50
+      },
+      "connect": {
+        "vercel-ai-gateway": "vercel-ai-gateway"
+      }
+    }
+  ]
+}

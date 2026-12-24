@@ -1,0 +1,22 @@
+{
+  "node": "transcribe/get-transcription@1",
+  "connections": {
+    "transcribe": {
+      "region": "us-east-1",
+      "accessKeyId": "fake-accesskeyid",
+      "secretAccessKey": "fake-secretaccesskey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "name": "call-1"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

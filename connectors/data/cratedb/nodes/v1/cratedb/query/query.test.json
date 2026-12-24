@@ -1,0 +1,33 @@
+{
+  "node": "cratedb/query@1",
+  "connections": {
+    "cratedb": {
+      "url": "http://127.0.0.1:9",
+      "user": "fake-user",
+      "password": "fake-password"
+    }
+  },
+  "cases": [
+    {
+      "name": "a DELETE: invalid_input",
+      "input": {
+        "sql": "delete from t"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "sql": "select id, name from t where id > ?",
+        "args": [
+          1
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

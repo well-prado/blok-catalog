@@ -1,0 +1,32 @@
+{
+  "node": "seatable/query@1",
+  "connections": {
+    "seatable": {
+      "url": "http://127.0.0.1:9",
+      "apiToken": "fake-apitoken"
+    }
+  },
+  "cases": [
+    {
+      "name": "a DELETE: invalid_input",
+      "input": {
+        "sql": "delete from Contacts"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "sql": "select Name from Contacts where Age > ?",
+        "params": [
+          30
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

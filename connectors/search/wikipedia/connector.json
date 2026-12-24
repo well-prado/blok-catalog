@@ -1,0 +1,30 @@
+{
+  "name": "wikipedia",
+  "version": "0.1.0",
+  "category": "search",
+  "description": "Search Wikipedia and read its articles as plain text, in any language; no account.",
+  "keywords": [
+    "wikipedia",
+    "wiki",
+    "encyclopedia",
+    "search",
+    "knowledge",
+    "agent-tool",
+    "mediawiki"
+  ],
+  "nodes": [
+    "wikipedia/get-article@1",
+    "wikipedia/search-articles@1"
+  ],
+  "connections": {
+    "wikipedia": {
+      "provider": "wikipedia",
+      "fields": {
+        "contact": "Your site or an address: Wikimedia asks for one in the User-Agent of every request and slows down those without it.",
+        "accessToken": "Optional. A Wikimedia personal API token (secret), for more requests an hour.",
+        "apiBase": "Optional. Default the Wikipedia of the asked language; another MediaWiki's address works too."
+      }
+    }
+  },
+  "dependencies": {}
+}

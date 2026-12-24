@@ -1,0 +1,30 @@
+{
+  "node": "chargebee/create-subscription@1",
+  "connections": {
+    "chargebee": {
+      "site": "fake-site",
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "customerId": "c1",
+        "items": [
+          {
+            "priceId": "pro-monthly",
+            "quantity": 1
+          }
+        ],
+        "coupons": [
+          "WELCOME"
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

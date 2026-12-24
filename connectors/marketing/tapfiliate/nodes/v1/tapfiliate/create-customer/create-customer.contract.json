@@ -1,0 +1,80 @@
+{
+  "id": "tapfiliate/create-customer@1",
+  "description": "Records who an affiliate brought, so that later sales credit them; no commission yet.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "customerId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Yours, once per account."
+      },
+      "referralCode": {
+        "type": "string",
+        "description": "The ref=... the visitor came with."
+      },
+      "clickId": {
+        "type": "string"
+      },
+      "coupon": {
+        "type": "string"
+      },
+      "trackingId": {
+        "type": "string"
+      },
+      "trial": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "customerId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "affiliateId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "id",
+      "affiliateId"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "tapfiliate.write"
+  ],
+  "connections": {
+    "tapfiliate": {
+      "provider": "tapfiliate"
+    }
+  },
+  "uses": {
+    "modules": [
+      "tapfiliate/lib@1"
+    ]
+  }
+}

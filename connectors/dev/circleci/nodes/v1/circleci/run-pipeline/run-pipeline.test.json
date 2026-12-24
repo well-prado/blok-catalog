@@ -1,0 +1,35 @@
+{
+  "node": "circleci/run-pipeline@1",
+  "connections": {
+    "circleci": {
+      "token": "fake-token",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "a branch and a tag: invalid_input",
+      "input": {
+        "project": "gh/a/b",
+        "branch": "x",
+        "tag": "y"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "project": "gh/acme/api",
+        "branch": "main",
+        "parameters": {
+          "deploy": true
+        }
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

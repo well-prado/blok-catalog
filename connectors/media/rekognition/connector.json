@@ -1,0 +1,35 @@
+{
+  "name": "rekognition",
+  "version": "0.1.0",
+  "category": "media",
+  "description": "Say what a picture shows, whether it is fit to publish, and whether two pictures show the same face, with Amazon Rekognition.",
+  "keywords": [
+    "rekognition",
+    "aws",
+    "amazon",
+    "image",
+    "vision",
+    "moderation",
+    "labels",
+    "faces",
+    "sigv4"
+  ],
+  "nodes": [
+    "rekognition/compare-faces@1",
+    "rekognition/detect-labels@1",
+    "rekognition/moderate-image@1"
+  ],
+  "connections": {
+    "rekognition": {
+      "provider": "aws",
+      "fields": {
+        "region": "The AWS region, e.g. us-east-1 or sa-east-1.",
+        "accessKeyId": "An IAM access key id allowed rekognition:DetectLabels, DetectModerationLabels and CompareFaces.",
+        "secretAccessKey": "Its secret access key (secret).",
+        "sessionToken": "Optional. The session token of temporary credentials (secret).",
+        "apiBase": "Optional. Default https://rekognition.<region>.amazonaws.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

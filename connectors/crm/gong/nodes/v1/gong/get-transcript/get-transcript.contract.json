@@ -1,0 +1,86 @@
+{
+  "id": "gong/get-transcript@1",
+  "description": "Reads what was said in a call, one turn after the other.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "callId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "callId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "turns": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "speakerId": {
+              "type": "string"
+            },
+            "topic": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "startMs": {
+              "type": "integer"
+            },
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "speakerId",
+            "topic",
+            "startMs",
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "text": {
+        "type": "string",
+        "description": "Every turn, one below the other."
+      }
+    },
+    "required": [
+      "turns",
+      "text"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "gong": {
+      "provider": "gong"
+    }
+  },
+  "uses": {
+    "modules": [
+      "gong/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,148 @@
+{
+  "id": "chargebee/list-subscriptions@1",
+  "description": "Lists subscriptions, by customer or status, a page at a time.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "customerId": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "future",
+          "in_trial",
+          "active",
+          "non_renewing",
+          "paused",
+          "cancelled"
+        ]
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "How many to return."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "The previous answer's cursor."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "subscriptions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "customerId": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string",
+              "description": "future, in_trial, active, non_renewing, paused, cancelled or transferred."
+            },
+            "currency": {
+              "type": "string"
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "priceId": {
+                    "type": "string"
+                  },
+                  "quantity": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "priceId",
+                  "quantity"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "nextBillingAt": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "description": "Unix seconds."
+            },
+            "currentTermEnd": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "description": "Unix seconds."
+            },
+            "cancelledAt": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "description": "Unix seconds."
+            }
+          },
+          "required": [
+            "id",
+            "customerId",
+            "status",
+            "currency",
+            "items",
+            "nextBillingAt",
+            "currentTermEnd",
+            "cancelledAt"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "cursor": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Null on the last page."
+      }
+    },
+    "required": [
+      "subscriptions",
+      "cursor"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "chargebee": {
+      "provider": "chargebee"
+    }
+  },
+  "uses": {
+    "modules": [
+      "chargebee/lib@1"
+    ]
+  }
+}

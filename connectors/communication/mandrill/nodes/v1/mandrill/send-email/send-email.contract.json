@@ -1,0 +1,144 @@
+{
+  "id": "mandrill/send-email@1",
+  "implements": "email/send@1",
+  "description": "Sends one e-mail. Mailchimp Transactional takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "to": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1,
+        "maxItems": 50,
+        "description": "a@example.com or \"Name <a@example.com>\"."
+      },
+      "from": {
+        "type": "string",
+        "minLength": 1,
+        "description": "In a domain you have verified."
+      },
+      "subject": {
+        "type": "string",
+        "minLength": 1
+      },
+      "html": {
+        "type": "string"
+      },
+      "text": {
+        "type": "string",
+        "description": "Give html, text or both."
+      },
+      "replyTo": {
+        "type": "string"
+      },
+      "cc": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "bcc": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "attachments": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "filename": {
+              "type": "string",
+              "minLength": 1
+            },
+            "contentBase64": {
+              "type": "string"
+            },
+            "contentType": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "filename",
+            "contentBase64"
+          ],
+          "additionalProperties": false
+        },
+        "maxItems": 10
+      },
+      "tags": {
+        "type": "object",
+        "description": "Sent as the message's metadata."
+      }
+    },
+    "required": [
+      "to",
+      "from",
+      "subject"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      },
+      "id": {
+        "type": "string",
+        "description": "The first recipient's; empty when status is maybe_sent."
+      },
+      "provider": {
+        "type": "string",
+        "enum": [
+          "mandrill"
+        ]
+      }
+    },
+    "required": [
+      "status",
+      "id",
+      "provider"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "email.send"
+  ],
+  "connections": {
+    "mandrill": {
+      "provider": "mandrill"
+    }
+  },
+  "uses": {
+    "modules": [
+      "mandrill/lib@1"
+    ]
+  }
+}

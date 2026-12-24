@@ -1,0 +1,79 @@
+{
+  "id": "iterable/send-email@1",
+  "description": "Sends a triggered campaign to one person. Iterable takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "campaignId": {
+        "type": "integer"
+      },
+      "email": {
+        "type": "string",
+        "minLength": 1
+      },
+      "fields": {
+        "type": "object",
+        "description": "What the template fills in."
+      },
+      "sendAt": {
+        "type": "string",
+        "description": "UTC, YYYY-MM-DD HH:MM:SS; default now."
+      },
+      "onlyOnce": {
+        "type": "boolean",
+        "description": "Refuse a campaign this person already got."
+      }
+    },
+    "required": [
+      "campaignId",
+      "email"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "email.send"
+  ],
+  "connections": {
+    "iterable": {
+      "provider": "iterable"
+    }
+  },
+  "uses": {
+    "modules": [
+      "iterable/lib@1"
+    ]
+  }
+}

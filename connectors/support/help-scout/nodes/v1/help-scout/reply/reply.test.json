@@ -1,0 +1,34 @@
+{
+  "node": "help-scout/reply@1",
+  "connections": {
+    "helpscout": {
+      "appId": "fake-appid",
+      "appSecret": "fake-appsecret",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "to nobody: invalid_input",
+      "input": {
+        "conversationId": "1",
+        "text": "x"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "conversationId": "123",
+        "text": "Fixed",
+        "customerId": 9,
+        "status": "closed"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

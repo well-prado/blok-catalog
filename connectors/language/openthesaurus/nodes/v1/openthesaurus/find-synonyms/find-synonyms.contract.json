@@ -1,0 +1,71 @@
+{
+  "id": "openthesaurus/find-synonyms@1",
+  "description": "Finds the groups of synonyms a German word is in.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "word": {
+        "type": "string",
+        "minLength": 1
+      },
+      "similar": {
+        "type": "boolean",
+        "description": "Also up to five words spelled alike."
+      }
+    },
+    "required": [
+      "word"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "groups": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "similar": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "groups",
+      "similar"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "openthesaurus": {
+      "provider": "openthesaurus"
+    }
+  },
+  "uses": {
+    "modules": [
+      "openthesaurus/lib@1"
+    ]
+  }
+}

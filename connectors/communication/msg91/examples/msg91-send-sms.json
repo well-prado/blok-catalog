@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "Msg91SendSms",
+  "description": "Sends an approved SMS template to one or many numbers, for a signed-in caller. Ejected as workflows/v1/msg91-send-sms/msg91-send-sms.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/msg91/send-sms",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "msg91/send-sms@1",
+      "inputs": {
+        "templateId": "t1",
+        "recipients": [
+          {
+            "to": "919999999999",
+            "variables": {
+              "VAR1": "Ada"
+            }
+          }
+        ]
+      },
+      "connect": {
+        "msg91": "msg91"
+      }
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "id": "iterable/track-event@1",
+  "description": "Records something a user did.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "event": {
+        "type": "string",
+        "minLength": 1
+      },
+      "email": {
+        "type": "string",
+        "description": "Give email or userId."
+      },
+      "userId": {
+        "type": "string"
+      },
+      "fields": {
+        "type": "object",
+        "description": "The event's."
+      },
+      "eventId": {
+        "type": "string",
+        "description": "Two events with one id are one; default the step's key."
+      },
+      "at": {
+        "type": "integer",
+        "description": "Unix seconds; default now."
+      }
+    },
+    "required": [
+      "event"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "tracked": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "tracked"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "iterable.track"
+  ],
+  "connections": {
+    "iterable": {
+      "provider": "iterable"
+    }
+  },
+  "uses": {
+    "modules": [
+      "iterable/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "uplead",
+  "version": "0.1.0",
+  "category": "marketing",
+  "description": "Look up companies and the people who work in them with UpLead.",
+  "keywords": [
+    "uplead",
+    "enrichment",
+    "b2b",
+    "leads",
+    "company",
+    "contacts",
+    "sales"
+  ],
+  "nodes": [
+    "uplead/find-company@1",
+    "uplead/find-person@1"
+  ],
+  "connections": {
+    "uplead": {
+      "provider": "uplead",
+      "fields": {
+        "apiKey": "The API key (secret).",
+        "apiBase": "Optional. Default https://api.uplead.com/v2; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

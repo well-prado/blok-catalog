@@ -1,0 +1,93 @@
+{
+  "id": "messagebird/send-sms@1",
+  "description": "Sends an SMS. MessageBird takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "to": {
+        "type": "string",
+        "minLength": 1,
+        "description": "E.164."
+      },
+      "from": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 17,
+        "description": "A number, or up to 11 letters and digits."
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1377
+      },
+      "reference": {
+        "type": "string",
+        "description": "Yours: it comes back in the status."
+      },
+      "statusUrl": {
+        "type": "string",
+        "description": "MessageBird calls it with the delivery; needs reference."
+      },
+      "sendAt": {
+        "type": "string",
+        "description": "ISO 8601, to send it later."
+      }
+    },
+    "required": [
+      "to",
+      "from",
+      "text"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      },
+      "id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "messagebird.sms"
+  ],
+  "connections": {
+    "messagebird": {
+      "provider": "messagebird"
+    }
+  },
+  "uses": {
+    "modules": [
+      "messagebird/lib@1"
+    ]
+  }
+}

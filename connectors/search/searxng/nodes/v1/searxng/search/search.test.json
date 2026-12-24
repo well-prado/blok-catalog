@@ -1,0 +1,20 @@
+{
+  "node": "searxng/search@1",
+  "connections": {
+    "searxng": {
+      "url": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "query": "blok",
+        "timeRange": "month"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

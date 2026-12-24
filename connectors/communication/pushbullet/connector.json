@@ -1,0 +1,29 @@
+{
+  "name": "pushbullet",
+  "version": "0.1.0",
+  "category": "communication",
+  "description": "Send notes and links to your phone and browser with Pushbullet.",
+  "keywords": [
+    "pushbullet",
+    "push",
+    "notification",
+    "phone",
+    "note",
+    "link",
+    "alert"
+  ],
+  "nodes": [
+    "pushbullet/list-devices@1",
+    "pushbullet/send-push@1"
+  ],
+  "connections": {
+    "pushbullet": {
+      "provider": "pushbullet",
+      "fields": {
+        "accessToken": "An access token (secret): Settings, Account.",
+        "apiBase": "Optional. Default https://api.pushbullet.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

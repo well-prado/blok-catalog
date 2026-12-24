@@ -1,0 +1,130 @@
+{
+  "id": "searxng/search@1",
+  "description": "Searches and answers the results of every engine the server uses.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1
+      },
+      "categories": {
+        "type": "string",
+        "description": "Comma-separated: general, news, images, it, science, ..."
+      },
+      "engines": {
+        "type": "string",
+        "description": "Comma-separated."
+      },
+      "language": {
+        "type": "string",
+        "description": "pt-BR, en, ..."
+      },
+      "timeRange": {
+        "type": "string",
+        "enum": [
+          "day",
+          "month",
+          "year"
+        ]
+      },
+      "safeSearch": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 2,
+        "description": "0 off, 1 moderate, 2 strict."
+      },
+      "page": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "From 1."
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "results": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            },
+            "content": {
+              "type": "string"
+            },
+            "engine": {
+              "type": "string"
+            },
+            "publishedAt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "title",
+            "url",
+            "content",
+            "engine",
+            "publishedAt"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "suggestions": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "answers": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "results",
+      "suggestions",
+      "answers"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "searxng": {
+      "provider": "searxng"
+    }
+  },
+  "uses": {
+    "modules": [
+      "searxng/lib@1"
+    ]
+  }
+}

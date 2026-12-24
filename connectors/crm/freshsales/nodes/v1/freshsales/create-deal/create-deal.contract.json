@@ -1,0 +1,92 @@
+{
+  "id": "freshsales/create-deal@1",
+  "description": "Opens a deal. Freshsales takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "amount": {
+        "type": "number"
+      },
+      "contactIds": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        }
+      },
+      "accountId": {
+        "type": "integer"
+      },
+      "stageId": {
+        "type": "integer"
+      },
+      "ownerId": {
+        "type": "integer"
+      },
+      "expectedClose": {
+        "type": "string",
+        "description": "YYYY-MM-DD."
+      },
+      "customFields": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "name",
+      "amount"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "maybe_created"
+        ]
+      },
+      "id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "freshsales.write"
+  ],
+  "connections": {
+    "freshsales": {
+      "provider": "freshsales"
+    }
+  },
+  "uses": {
+    "modules": [
+      "freshsales/lib@1"
+    ]
+  }
+}

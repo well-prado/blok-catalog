@@ -1,0 +1,88 @@
+{
+  "id": "sendy/subscribe@1",
+  "description": "Adds somebody to a list, or updates them; who is already subscribed is fine.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "listId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The list's encrypted id."
+      },
+      "email": {
+        "type": "string",
+        "minLength": 1
+      },
+      "name": {
+        "type": "string"
+      },
+      "country": {
+        "type": "string",
+        "description": "Two letters."
+      },
+      "ip": {
+        "type": "string"
+      },
+      "consent": {
+        "type": "boolean",
+        "description": "They agreed under the GDPR."
+      },
+      "skipConfirmation": {
+        "type": "boolean",
+        "description": "Do not ask to confirm on a double opt-in list."
+      },
+      "fields": {
+        "type": "object",
+        "description": "The list's custom fields, by tag."
+      }
+    },
+    "required": [
+      "listId",
+      "email"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "subscribed",
+          "already_subscribed"
+        ]
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "sendy.write"
+  ],
+  "connections": {
+    "sendy": {
+      "provider": "sendy"
+    }
+  },
+  "uses": {
+    "modules": [
+      "sendy/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "id": "plivo/send-sms@1",
+  "description": "Sends an SMS. Plivo takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "to": {
+        "type": "string",
+        "minLength": 1,
+        "description": "E.164."
+      },
+      "from": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Your Plivo number, a short code or a sender name."
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1600
+      },
+      "statusUrl": {
+        "type": "string",
+        "description": "Plivo calls it with the delivery."
+      }
+    },
+    "required": [
+      "to",
+      "from",
+      "text"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      },
+      "id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "plivo.sms"
+  ],
+  "connections": {
+    "plivo": {
+      "provider": "plivo"
+    }
+  },
+  "uses": {
+    "modules": [
+      "plivo/lib@1"
+    ]
+  }
+}

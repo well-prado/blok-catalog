@@ -1,0 +1,31 @@
+{
+  "name": "affinity",
+  "version": "0.1.0",
+  "category": "crm",
+  "description": "Find and add people in Affinity, write notes about them and put them in lists.",
+  "keywords": [
+    "affinity",
+    "crm",
+    "venture-capital",
+    "deals",
+    "relationships",
+    "notes",
+    "lists"
+  ],
+  "nodes": [
+    "affinity/add-to-list@1",
+    "affinity/create-note@1",
+    "affinity/create-person@1",
+    "affinity/search-people@1"
+  ],
+  "connections": {
+    "affinity": {
+      "provider": "affinity",
+      "fields": {
+        "apiKey": "An API key (secret): Settings, Manage Apps.",
+        "apiBase": "Optional. Default https://api.affinity.co; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

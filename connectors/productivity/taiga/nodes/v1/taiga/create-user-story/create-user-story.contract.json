@@ -1,0 +1,146 @@
+{
+  "id": "taiga/create-user-story@1",
+  "description": "Adds a user story to a project. Taiga takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "projectId": {
+        "type": "integer"
+      },
+      "subject": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": {
+        "type": "string",
+        "description": "Markdown."
+      },
+      "statusId": {
+        "type": "integer",
+        "description": "Default the project's first."
+      },
+      "assignedTo": {
+        "type": "integer",
+        "description": "A user's id."
+      },
+      "milestoneId": {
+        "type": "integer",
+        "description": "The sprint."
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "projectId",
+      "subject"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "maybe_created"
+        ]
+      },
+      "story": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "ref": {
+            "type": "integer",
+            "description": "The number people see: #12."
+          },
+          "subject": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "statusId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "closed": {
+            "type": "boolean"
+          },
+          "assignedTo": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "ref",
+          "subject",
+          "projectId",
+          "statusId",
+          "status",
+          "closed",
+          "assignedTo",
+          "tags"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "taiga.write"
+  ],
+  "connections": {
+    "taiga": {
+      "provider": "taiga"
+    }
+  },
+  "uses": {
+    "modules": [
+      "taiga/lib@1"
+    ]
+  }
+}

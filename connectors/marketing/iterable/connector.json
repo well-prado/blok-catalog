@@ -1,0 +1,30 @@
+{
+  "name": "iterable",
+  "version": "0.1.0",
+  "category": "marketing",
+  "description": "Keep Iterable's users up to date, track their events and send them campaigns.",
+  "keywords": [
+    "iterable",
+    "marketing",
+    "email",
+    "lifecycle",
+    "events",
+    "users",
+    "campaign"
+  ],
+  "nodes": [
+    "iterable/send-email@1",
+    "iterable/track-event@1",
+    "iterable/upsert-user@1"
+  ],
+  "connections": {
+    "iterable": {
+      "provider": "iterable",
+      "fields": {
+        "apiKey": "A server-side API key (secret).",
+        "apiBase": "Optional. Default https://api.iterable.com; the European data center is https://api.eu.iterable.com."
+      }
+    }
+  },
+  "dependencies": {}
+}

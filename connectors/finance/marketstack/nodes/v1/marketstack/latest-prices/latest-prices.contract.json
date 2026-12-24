@@ -1,0 +1,140 @@
+{
+  "id": "marketstack/latest-prices@1",
+  "description": "Reads the last closed day of up to 100 stocks.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "symbols": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "description": "AAPL; with its exchange when it is not in the US: PETR4.BVMF."
+        },
+        "minItems": 1,
+        "maxItems": 100
+      }
+    },
+    "required": [
+      "symbols"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "prices": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "symbol": {
+              "type": "string"
+            },
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "exchange": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "date": {
+              "type": "string"
+            },
+            "currency": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "open": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "high": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "low": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "close": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "volume": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "adjustedClose": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "symbol",
+            "name",
+            "exchange",
+            "date",
+            "currency",
+            "open",
+            "high",
+            "low",
+            "close",
+            "volume",
+            "adjustedClose"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "prices"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "marketstack": {
+      "provider": "marketstack"
+    }
+  },
+  "uses": {
+    "modules": [
+      "marketstack/lib@1"
+    ]
+  }
+}

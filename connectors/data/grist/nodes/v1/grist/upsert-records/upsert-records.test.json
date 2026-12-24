@@ -1,0 +1,31 @@
+{
+  "node": "grist/upsert-records@1",
+  "connections": {
+    "grist": {
+      "url": "http://127.0.0.1:9",
+      "apiKey": "fake-apikey"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "docId": "d1",
+        "table": "Pets",
+        "records": [
+          {
+            "key": {
+              "name": "Tom"
+            },
+            "fields": {
+              "age": 4
+            }
+          }
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "node": "msgraph/add-to-group@1",
+  "connections": {
+    "msgraph": {
+      "accessToken": "fake-accesstoken",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "groupId": "g1",
+        "userId": "u1"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

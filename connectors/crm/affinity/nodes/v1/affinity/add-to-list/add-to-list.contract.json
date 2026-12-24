@@ -1,0 +1,71 @@
+{
+  "id": "affinity/add-to-list@1",
+  "description": "Puts a person or an organization in a list. Affinity takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "listId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "entityId": {
+        "type": "integer",
+        "description": "The person's or the organization's id."
+      }
+    },
+    "required": [
+      "listId",
+      "entityId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "maybe_created"
+        ]
+      },
+      "entryId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "affinity.write"
+  ],
+  "connections": {
+    "affinity": {
+      "provider": "affinity"
+    }
+  },
+  "uses": {
+    "modules": [
+      "affinity/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "rundeck",
+  "version": "0.1.0",
+  "category": "dev",
+  "description": "Run Rundeck jobs with their options and see how they ended.",
+  "keywords": [
+    "rundeck",
+    "pagerduty",
+    "runbook",
+    "automation",
+    "jobs",
+    "ops",
+    "self-hosted"
+  ],
+  "nodes": [
+    "rundeck/get-execution@1",
+    "rundeck/run-job@1"
+  ],
+  "connections": {
+    "rundeck": {
+      "provider": "rundeck",
+      "fields": {
+        "url": "Your Rundeck's address: https://rundeck.example.com.",
+        "token": "A user API token (secret)."
+      }
+    }
+  },
+  "dependencies": {}
+}

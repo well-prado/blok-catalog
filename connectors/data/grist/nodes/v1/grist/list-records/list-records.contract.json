@@ -1,0 +1,90 @@
+{
+  "id": "grist/list-records@1",
+  "description": "Lists a table's records.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "docId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "From the document's settings."
+      },
+      "table": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The table's id: Table1."
+      },
+      "filter": {
+        "type": "object",
+        "description": "Allowed values by column: {pet: [\"cat\", \"dog\"]}."
+      },
+      "sort": {
+        "type": "string",
+        "description": "Columns, comma-separated; -name is descending."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Default 100."
+      }
+    },
+    "required": [
+      "docId",
+      "table"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "records": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer"
+            },
+            "fields": {
+              "description": "By column id."
+            }
+          },
+          "required": [
+            "id",
+            "fields"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "records"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "grist": {
+      "provider": "grist"
+    }
+  },
+  "uses": {
+    "modules": [
+      "grist/lib@1"
+    ]
+  }
+}

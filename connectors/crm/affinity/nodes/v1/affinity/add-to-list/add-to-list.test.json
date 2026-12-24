@@ -1,0 +1,21 @@
+{
+  "node": "affinity/add-to-list@1",
+  "connections": {
+    "affinity": {
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "listId": "450",
+        "entityId": 38706
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

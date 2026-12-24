@@ -1,0 +1,78 @@
+{
+  "id": "pushbullet/send-push@1",
+  "description": "Sends a note, or a link when there is a url. A retry with the same step sends it once.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "body": {
+        "type": "string",
+        "minLength": 1
+      },
+      "title": {
+        "type": "string"
+      },
+      "url": {
+        "type": "string"
+      },
+      "email": {
+        "type": "string",
+        "description": "Somebody else's address."
+      },
+      "deviceId": {
+        "type": "string",
+        "description": "One device; default all of yours."
+      },
+      "channelTag": {
+        "type": "string",
+        "description": "Everybody who follows your channel."
+      },
+      "guid": {
+        "type": "string",
+        "description": "Two pushes with one guid are one; default the step's key."
+      }
+    },
+    "required": [
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "pushbullet.send"
+  ],
+  "connections": {
+    "pushbullet": {
+      "provider": "pushbullet"
+    }
+  },
+  "uses": {
+    "modules": [
+      "pushbullet/lib@1"
+    ]
+  }
+}
