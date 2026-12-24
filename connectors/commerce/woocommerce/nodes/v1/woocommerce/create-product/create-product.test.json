@@ -1,0 +1,24 @@
+{
+  "node": "woocommerce/create-product@1",
+  "connections": {
+    "woocommerce": {
+      "siteUrl": "http://127.0.0.1:9",
+      "consumerKey": "fake-consumerkey",
+      "consumerSecret": "fake-consumersecret"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "name": "Mug",
+        "sku": "MUG",
+        "price": "19.90",
+        "stock": 5
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

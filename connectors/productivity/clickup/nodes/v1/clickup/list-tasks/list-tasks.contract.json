@@ -1,0 +1,102 @@
+{
+  "id": "clickup/list-tasks@1",
+  "description": "Lists a list's tasks, 100 a page.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "listId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "page": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "From 0."
+      },
+      "includeClosed": {
+        "type": "boolean"
+      },
+      "updatedAfter": {
+        "type": "integer",
+        "description": "Unix milliseconds: only tasks updated after it."
+      }
+    },
+    "required": [
+      "listId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "tasks": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "taskStatus": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            },
+            "dueDate": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Unix milliseconds, as text."
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "taskStatus",
+            "url",
+            "dueDate"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "lastPage": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "tasks",
+      "lastPage"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "clickup": {
+      "provider": "clickup"
+    }
+  },
+  "uses": {
+    "modules": [
+      "clickup/lib@1"
+    ]
+  }
+}

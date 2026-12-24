@@ -1,0 +1,83 @@
+{
+  "id": "woocommerce/update-product@1",
+  "description": "Changes a product's price, stock, name or status. Repeating it writes the same values again.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "productId": {
+        "type": "integer"
+      },
+      "name": {
+        "type": "string"
+      },
+      "price": {
+        "type": "string",
+        "pattern": "^\\d+(\\.\\d+)?$",
+        "description": "Decimal text."
+      },
+      "salePrice": {
+        "type": "string",
+        "description": "Decimal text, or empty to end the sale."
+      },
+      "stock": {
+        "type": "integer"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "draft",
+          "pending",
+          "private",
+          "publish"
+        ]
+      }
+    },
+    "required": [
+      "productId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer"
+      },
+      "url": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "url"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "woocommerce.write"
+  ],
+  "connections": {
+    "woocommerce": {
+      "provider": "woocommerce"
+    }
+  },
+  "uses": {
+    "modules": [
+      "woocommerce/lib@1"
+    ]
+  }
+}

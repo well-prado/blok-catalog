@@ -161,7 +161,7 @@ describe.skipIf(!hasBlokctl)("login-with-code", () => {
     for (let i = 0; i < 3; i++) expect((await post("/auth/code", { email: "spam@example.com" })).status).toBe(202);
     expect(await post("/auth/code", { email: "spam@example.com" })).toMatchObject({ status: 429, body: { error: "too_many_requests" } });
     expect((await post("/auth/code", { email: "not-an-email" })).status).toBe(400);
-    expect((await post("/auth/code/verify", { email: "spam@example.com", code: "12ab56" })).status).toBe(400);
+    expect((await post("/auth/code/verify", { email: "spam@example.com", code: "12ab56" })).status).toBe(422);
   }, 30_000);
 
   test("while Resend is down the code is sent once Resend is back, once", async () => {

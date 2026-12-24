@@ -1,0 +1,84 @@
+{
+  "id": "x/create-post@1",
+  "description": "Publishes a post, a reply or a quote as the token's user. X takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_posted.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The post's text."
+      },
+      "replyTo": {
+        "type": "string",
+        "description": "The id of the post it answers."
+      },
+      "quote": {
+        "type": "string",
+        "description": "The id of the post it quotes."
+      },
+      "mediaIds": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 4,
+        "description": "Ids of media already uploaded."
+      }
+    },
+    "required": [
+      "text"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "posted",
+          "maybe_posted"
+        ]
+      },
+      "id": {
+        "type": "string"
+      },
+      "url": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "x.post"
+  ],
+  "connections": {
+    "x": {
+      "provider": "x"
+    }
+  },
+  "uses": {
+    "modules": [
+      "x/lib@1"
+    ]
+  }
+}

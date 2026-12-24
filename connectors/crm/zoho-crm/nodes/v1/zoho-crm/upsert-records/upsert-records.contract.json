@@ -1,0 +1,122 @@
+{
+  "id": "zoho-crm/upsert-records@1",
+  "description": "Inserts or updates up to 100 records of a module, matched by its unique fields (Email for Leads and Contacts) or duplicateCheckFields. Each record answers for itself.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "module": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_]+$",
+        "description": "The module's API name: Leads, Contacts, Deals, Accounts, ..."
+      },
+      "records": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "description": "Values by field API name."
+        },
+        "minItems": 1,
+        "maxItems": 100
+      },
+      "duplicateCheckFields": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "triggers": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "approval",
+            "workflow",
+            "blueprint"
+          ]
+        },
+        "description": "Default: all of them run."
+      }
+    },
+    "required": [
+      "module",
+      "records"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "results": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "ok": {
+              "type": "boolean"
+            },
+            "id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "action": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "insert or update."
+            },
+            "code": {
+              "type": "string",
+              "description": "SUCCESS, INVALID_DATA, MANDATORY_NOT_FOUND, ..."
+            },
+            "message": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "ok",
+            "id",
+            "action",
+            "code",
+            "message"
+          ],
+          "additionalProperties": false
+        },
+        "description": "In the order the records were given."
+      }
+    },
+    "required": [
+      "results"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "zoho.write"
+  ],
+  "connections": {
+    "zoho": {
+      "provider": "zoho"
+    }
+  },
+  "uses": {
+    "modules": [
+      "zoho-crm/lib@1"
+    ]
+  }
+}

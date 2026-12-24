@@ -1,0 +1,28 @@
+{
+  "node": "google-sheets/create-spreadsheet@1",
+  "connections": {
+    "sheets": {
+      "accessToken": "fake-accesstoken",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "title": "CRM",
+        "tabs": [
+          {
+            "title": "Leads",
+            "columns": [
+              "email"
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

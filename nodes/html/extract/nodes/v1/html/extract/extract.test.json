@@ -1,0 +1,92 @@
+{
+  "node": "html/extract@1",
+  "cases": [
+    {
+      "name": "one record per element, with text and an attribute",
+      "input": {
+        "html": "<html><head><title>Loja</title></head><body><ul><li class=\"p\"><a href=\"/a\">Caneca</a> <b>R$ 10</b></li><li class=\"p\"><a href=\"/b\">Copo &amp; prato</a> <b>R$ 20</b></li></ul></body></html>",
+        "each": "li.p",
+        "fields": {
+          "name": {
+            "selector": "a"
+          },
+          "url": {
+            "selector": "a",
+            "attribute": "href"
+          },
+          "price": {
+            "selector": "b"
+          }
+        }
+      },
+      "expect": {
+        "output": {
+          "records": [
+            {
+              "name": "Caneca",
+              "url": "/a",
+              "price": "R$ 10"
+            },
+            {
+              "name": "Copo & prato",
+              "url": "/b",
+              "price": "R$ 20"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "the whole page: a list, inner HTML and what is not there",
+      "input": {
+        "html": "<html><head><title>Loja</title></head><body><ul><li class=\"p\"><a href=\"/a\">Caneca</a> <b>R$ 10</b></li><li class=\"p\"><a href=\"/b\">Copo &amp; prato</a> <b>R$ 20</b></li></ul></body></html>",
+        "fields": {
+          "title": {
+            "selector": "title"
+          },
+          "links": {
+            "selector": "a",
+            "attribute": "href",
+            "all": true
+          },
+          "first": {
+            "selector": "li",
+            "html": true
+          },
+          "none": {
+            "selector": "h1"
+          }
+        }
+      },
+      "expect": {
+        "output": {
+          "records": [
+            {
+              "title": "Loja",
+              "links": [
+                "/a",
+                "/b"
+              ],
+              "first": "<a href=\"/a\">Caneca</a> <b>R$ 10</b>",
+              "none": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a broken selector",
+      "input": {
+        "html": "<html><head><title>Loja</title></head><body><ul><li class=\"p\"><a href=\"/a\">Caneca</a> <b>R$ 10</b></li><li class=\"p\"><a href=\"/b\">Copo &amp; prato</a> <b>R$ 20</b></li></ul></body></html>",
+        "fields": {
+          "x": {
+            "selector": "li["
+          }
+        }
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

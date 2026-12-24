@@ -1,0 +1,31 @@
+{
+  "name": "nocodb",
+  "version": "0.1.0",
+  "category": "productivity",
+  "description": "List, create, update and upsert records of a NocoDB table through the Data API v3, in the cloud or self-hosted.",
+  "keywords": [
+    "nocodb",
+    "no-code",
+    "table",
+    "records",
+    "database",
+    "spreadsheet",
+    "self-hosted"
+  ],
+  "nodes": [
+    "nocodb/create-records@1",
+    "nocodb/list-records@1",
+    "nocodb/update-records@1",
+    "nocodb/upsert-records@1"
+  ],
+  "connections": {
+    "nocodb": {
+      "provider": "nocodb",
+      "fields": {
+        "token": "An API token (secret).",
+        "apiBase": "Optional. Your NocoDB's URL; default https://app.nocodb.com."
+      }
+    }
+  },
+  "dependencies": {}
+}

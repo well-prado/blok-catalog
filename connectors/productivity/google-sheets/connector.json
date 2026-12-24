@@ -1,10 +1,19 @@
 {
   "name": "google-sheets",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "category": "productivity",
-  "description": "Read, append and update rows in Google Sheets through the Sheets API v4, with an OAuth access token the app obtains.",
-  "keywords": ["google", "sheets", "spreadsheet", "google-sheets", "rows", "table", "csv", "append", "gsheets"],
-  "nodes": ["google-sheets/append-rows@1", "google-sheets/read-rows@1", "google-sheets/update-range@1"],
+  "description": "Read, find, append, update and upsert rows in Google Sheets, and make spreadsheets, through the Sheets API v4, with an OAuth access token the app obtains.",
+  "keywords": ["google", "sheets", "spreadsheet", "google-sheets", "rows", "table", "csv", "append", "gsheets", "upsert", "lookup", "find"],
+  "nodes": [
+    "google-sheets/append-rows@1",
+    "google-sheets/clear-range@1",
+    "google-sheets/create-spreadsheet@1",
+    "google-sheets/find-rows@1",
+    "google-sheets/list-tabs@1",
+    "google-sheets/read-rows@1",
+    "google-sheets/update-range@1",
+    "google-sheets/upsert-row@1"
+  ],
   "connections": {
     "sheets": {
       "provider": "google",

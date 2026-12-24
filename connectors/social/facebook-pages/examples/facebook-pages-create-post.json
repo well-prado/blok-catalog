@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "FacebookPagesCreatePost",
+  "description": "Publishes a text post on the Page, with a link if given, now or at a scheduled time, for a signed-in caller. Ejected as workflows/v1/facebook-pages-create-post/facebook-pages-create-post.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/facebook-pages/create-post",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "facebook-pages/create-post@1",
+      "inputs": {
+        "pageId": "1010",
+        "message": "BLOK 3 is out",
+        "link": "https://example.com"
+      },
+      "connect": {
+        "facebook-pages": "facebook-pages"
+      }
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "id": "msgraph/get-message@1",
+  "description": "Reads a message with its body and, up to 5 MB in all, its attached files.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "user": {
+        "type": "string",
+        "description": "The mailbox. Left out: the signed-in user's."
+      },
+      "messageId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "asText": {
+        "type": "boolean",
+        "description": "The body as plain text instead of HTML."
+      },
+      "withFiles": {
+        "type": "boolean",
+        "description": "Bring the attached files' contents."
+      }
+    },
+    "required": [
+      "messageId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "subject": {
+        "type": "string"
+      },
+      "from": {
+        "type": "string"
+      },
+      "to": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "cc": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "receivedAt": {
+        "type": "string"
+      },
+      "body": {
+        "type": "string"
+      },
+      "bodyType": {
+        "type": "string",
+        "enum": [
+          "html",
+          "text"
+        ]
+      },
+      "attachments": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "filename": {
+              "type": "string"
+            },
+            "contentType": {
+              "type": "string"
+            },
+            "size": {
+              "type": "integer"
+            },
+            "contentBase64": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "filename",
+            "contentType",
+            "size"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "id",
+      "subject",
+      "from",
+      "to",
+      "cc",
+      "receivedAt",
+      "body",
+      "bodyType",
+      "attachments"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "msgraph": {
+      "provider": "microsoft"
+    }
+  },
+  "uses": {
+    "modules": [
+      "msgraph/lib@1"
+    ]
+  }
+}

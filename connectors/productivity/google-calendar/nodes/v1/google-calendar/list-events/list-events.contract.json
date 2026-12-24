@@ -1,0 +1,159 @@
+{
+  "id": "google-calendar/list-events@1",
+  "description": "Lists a calendar's events in a period, by start, repeated ones one by one.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "calendarId": {
+        "type": "string",
+        "description": "Default the account's main one."
+      },
+      "from": {
+        "type": "string",
+        "description": "RFC 3339, with an offset."
+      },
+      "to": {
+        "type": "string",
+        "description": "RFC 3339, with an offset."
+      },
+      "query": {
+        "type": "string",
+        "description": "Words in the event."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 2500,
+        "description": "How many to return."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "The previous answer's cursor."
+      }
+    },
+    "required": [
+      "from"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "events": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            },
+            "summary": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "location": {
+              "type": "string"
+            },
+            "start": {
+              "type": "string",
+              "description": "A date-time, or a date on an all-day event."
+            },
+            "end": {
+              "type": "string"
+            },
+            "allDay": {
+              "type": "boolean"
+            },
+            "attendees": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string"
+                  },
+                  "response": {
+                    "type": "string",
+                    "description": "accepted, declined, tentative or needsAction."
+                  }
+                },
+                "required": [
+                  "email",
+                  "response"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "url": {
+              "type": "string"
+            },
+            "meetUrl": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "status",
+            "summary",
+            "description",
+            "location",
+            "start",
+            "end",
+            "allDay",
+            "attendees",
+            "url",
+            "meetUrl"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "cursor": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Null on the last page."
+      }
+    },
+    "required": [
+      "events",
+      "cursor"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "calendar": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "google-calendar/lib@1"
+    ]
+  }
+}

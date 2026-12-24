@@ -1,0 +1,145 @@
+{
+  "id": "shopify/list-orders@1",
+  "description": "Lists orders, newest first, with a Shopify search query, a page at a time.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "Shopify search syntax, e.g. \"financial_status:paid created_at:>2026-12-01\"."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "How many to return."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "The previous answer's cursor."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "orders": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string",
+              "description": "#1001."
+            },
+            "createdAt": {
+              "type": "string"
+            },
+            "email": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "financialStatus": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "fulfillmentStatus": {
+              "type": "string"
+            },
+            "total": {
+              "type": "string",
+              "description": "The amount as decimal text."
+            },
+            "currency": {
+              "type": "string"
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "quantity": {
+                    "type": "integer"
+                  },
+                  "sku": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "title",
+                  "quantity",
+                  "sku"
+                ],
+                "additionalProperties": false
+              },
+              "description": "Up to 50 lines."
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "createdAt",
+            "email",
+            "financialStatus",
+            "fulfillmentStatus",
+            "total",
+            "currency",
+            "items"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "cursor": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Null on the last page."
+      }
+    },
+    "required": [
+      "orders",
+      "cursor"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "shopify": {
+      "provider": "shopify"
+    }
+  },
+  "uses": {
+    "modules": [
+      "shopify/lib@1"
+    ]
+  }
+}

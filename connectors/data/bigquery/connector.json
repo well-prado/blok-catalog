@@ -1,0 +1,30 @@
+{
+  "name": "bigquery",
+  "version": "0.1.0",
+  "category": "data",
+  "description": "Run parameterized SQL on Google BigQuery and stream rows into a table through the BigQuery API v2.",
+  "keywords": [
+    "bigquery",
+    "google",
+    "sql",
+    "warehouse",
+    "analytics",
+    "query",
+    "data"
+  ],
+  "nodes": [
+    "bigquery/insert-rows@1",
+    "bigquery/query@1"
+  ],
+  "connections": {
+    "google": {
+      "provider": "google",
+      "fields": {
+        "accessToken": "A Google OAuth 2.0 access token with the bigquery scope (secret). The app mints and refreshes it.",
+        "projectId": "The Google Cloud project that runs (and pays for) the queries.",
+        "apiBase": "Optional. Default https://bigquery.googleapis.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

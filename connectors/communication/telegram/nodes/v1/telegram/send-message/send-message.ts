@@ -1,12 +1,15 @@
 // telegram/send-message@1: sends a text message with a Telegram bot (Bot API sendMessage).
 // The token comes only from the step's `telegram` connection. Telegram takes no idempotency key, so a step that has
 // started before (ctx.stepStarts > 1: a crash or timeout after it began) sends nothing and answers maybe_sent.
+import { type Buttons, fail, replyMarkup } from "../lib/client.ts";
 
 type Input = {
   chatId: string;
   text: string;
   parseMode?: "HTML" | "MarkdownV2" | "Markdown";
   disableNotification?: boolean;
+  buttons?: Buttons;
+  replyToMessageId?: number;
 };
 type Ctx = {
   stepStarts?: number | null;
@@ -15,8 +18,6 @@ type Ctx = {
 type Output = { status: "sent" | "maybe_sent"; chatId: string; messageId?: number; date?: number };
 
 const TIMEOUT_MS = 10_000;
-
-const fail = (code: string, message: string) => Object.assign(new Error(message), { code });
 
 // Telegram's answer to the STANDARD.md common codes: its error_code is the HTTP status.
 function refusal(status: number, said: string, retryAfter: unknown) {
@@ -32,6 +33,7 @@ function refusal(status: number, said: string, retryAfter: unknown) {
 export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
   const conn = ctx.connections?.telegram;
   if (!conn?.token) throw new Error("the telegram connection has no token field");
+  const reply_markup = replyMarkup(input.buttons);
   if (!input.text?.trim()) throw fail("invalid_input", "text is empty");
   if ((ctx.stepStarts ?? 1) > 1) return { status: "maybe_sent", chatId: input.chatId };
 
@@ -47,6 +49,8 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
         text: input.text,
         parse_mode: input.parseMode,
         disable_notification: input.disableNotification,
+        reply_markup,
+        reply_parameters: input.replyToMessageId && { message_id: input.replyToMessageId },
       }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });

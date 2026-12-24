@@ -1,0 +1,37 @@
+{
+  "node": "mailchimp/tag-member@1",
+  "connections": {
+    "mailchimp": {
+      "apiKey": "fake-apikey-us21",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "no tags: invalid_input",
+      "input": {
+        "listId": "a1",
+        "email": "ada@example.com"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "listId": "a1",
+        "email": "ada@example.com",
+        "add": [
+          "vip"
+        ],
+        "remove": [
+          "cold"
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

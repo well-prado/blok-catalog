@@ -1,0 +1,27 @@
+{
+  "node": "quickbooks/create-invoice@1",
+  "connections": {
+    "quickbooks": {
+      "accessToken": "fake-accesstoken",
+      "realmId": "fake-realmid",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "customerId": "67",
+        "lines": [
+          {
+            "itemId": "1",
+            "amountCents": 1990
+          }
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

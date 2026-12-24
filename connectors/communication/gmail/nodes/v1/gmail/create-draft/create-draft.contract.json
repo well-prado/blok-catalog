@@ -1,0 +1,112 @@
+{
+  "id": "gmail/create-draft@1",
+  "description": "Writes a draft for a person to check and send. Gmail takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "to": {
+        "type": "string",
+        "minLength": 1,
+        "description": "One address, or several separated by commas."
+      },
+      "subject": {
+        "type": "string"
+      },
+      "text": {
+        "type": "string",
+        "description": "Give text, html or both."
+      },
+      "html": {
+        "type": "string"
+      },
+      "cc": {
+        "type": "string"
+      },
+      "bcc": {
+        "type": "string"
+      },
+      "attachments": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "filename": {
+              "type": "string",
+              "minLength": 1
+            },
+            "contentBase64": {
+              "type": "string",
+              "maxLength": 6990508,
+              "description": "5 MB at most."
+            },
+            "contentType": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "filename",
+            "contentBase64"
+          ],
+          "additionalProperties": false
+        },
+        "maxItems": 20
+      }
+    },
+    "required": [
+      "to",
+      "subject"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "maybe_created"
+        ]
+      },
+      "draftId": {
+        "type": "string"
+      },
+      "messageId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "gmail.draft"
+  ],
+  "connections": {
+    "gmail": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "gmail/lib@1"
+    ]
+  }
+}

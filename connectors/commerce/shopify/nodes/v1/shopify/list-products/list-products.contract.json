@@ -1,0 +1,130 @@
+{
+  "id": "shopify/list-products@1",
+  "description": "Lists products with their variants, with a Shopify search query, a page at a time.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "Shopify search syntax, e.g. \"status:active tag:sale\"."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "How many to return."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "The previous answer's cursor."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "products": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "handle": {
+              "type": "string"
+            },
+            "productStatus": {
+              "type": "string",
+              "description": "ACTIVE, DRAFT, ARCHIVED or UNLISTED."
+            },
+            "inventory": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "variants": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "sku": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "price": {
+                    "type": "string",
+                    "description": "Decimal text, in the shop's currency."
+                  }
+                },
+                "required": [
+                  "id",
+                  "sku",
+                  "price"
+                ],
+                "additionalProperties": false
+              },
+              "description": "Up to 50."
+            }
+          },
+          "required": [
+            "id",
+            "title",
+            "handle",
+            "productStatus",
+            "inventory",
+            "variants"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "cursor": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Null on the last page."
+      }
+    },
+    "required": [
+      "products",
+      "cursor"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "shopify": {
+      "provider": "shopify"
+    }
+  },
+  "uses": {
+    "modules": [
+      "shopify/lib@1"
+    ]
+  }
+}

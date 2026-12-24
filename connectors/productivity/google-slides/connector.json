@@ -1,0 +1,29 @@
+{
+  "name": "google-slides",
+  "version": "0.1.0",
+  "category": "productivity",
+  "description": "Read a Google Slides presentation's text and fill a template's {{fields}} and images through the Slides API v1.",
+  "keywords": [
+    "google",
+    "slides",
+    "google-slides",
+    "presentation",
+    "template",
+    "deck",
+    "documents"
+  ],
+  "nodes": [
+    "google-slides/fill-template@1",
+    "google-slides/read-presentation@1"
+  ],
+  "connections": {
+    "google": {
+      "provider": "google",
+      "fields": {
+        "accessToken": "A Google OAuth 2.0 access token with the presentations scope (secret). The app mints and refreshes it.",
+        "apiBase": "Optional. Default https://slides.googleapis.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

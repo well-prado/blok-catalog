@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "XeroUpsertContact",
+  "description": "Creates a contact, or updates the one with the same name, number or id, for a signed-in caller. Ejected as workflows/v1/xero-upsert-contact/xero-upsert-contact.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/xero/upsert-contact",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "xero/upsert-contact@1",
+      "inputs": {
+        "name": "Ada",
+        "email": "ada@example.com"
+      },
+      "connect": {
+        "xero": "xero"
+      }
+    }
+  ]
+}

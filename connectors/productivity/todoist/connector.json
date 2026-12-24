@@ -1,0 +1,28 @@
+{
+  "name": "todoist",
+  "version": "0.1.0",
+  "category": "productivity",
+  "description": "Create, complete and list Todoist tasks through the Todoist API v1.",
+  "keywords": [
+    "todoist",
+    "tasks",
+    "to-do",
+    "reminder",
+    "productivity"
+  ],
+  "nodes": [
+    "todoist/close-task@1",
+    "todoist/create-task@1",
+    "todoist/list-tasks@1"
+  ],
+  "connections": {
+    "todoist": {
+      "provider": "todoist",
+      "fields": {
+        "token": "A personal API token or an OAuth access token (secret).",
+        "apiBase": "Optional. Default https://api.todoist.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

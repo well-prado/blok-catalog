@@ -1,0 +1,49 @@
+{
+  "id": "woocommerce/verify-webhook@1",
+  "description": "Checks a WooCommerce webhook's X-WC-Webhook-Signature over the raw body and answers the parsed event.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "signature": {
+        "type": "string",
+        "description": "The X-WC-Webhook-Signature header."
+      },
+      "body": {
+        "type": "string",
+        "description": "The request's raw body, byte for byte."
+      }
+    },
+    "required": [
+      "signature",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "event": {
+        "description": "The event, parsed."
+      }
+    },
+    "required": [
+      "event"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_signature",
+    "invalid_input"
+  ],
+  "effects": [],
+  "connections": {
+    "woocommerce": {
+      "provider": "woocommerce"
+    }
+  },
+  "uses": {
+    "modules": [
+      "woocommerce/lib@1"
+    ]
+  }
+}

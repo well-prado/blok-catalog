@@ -1,0 +1,64 @@
+{
+  "id": "baserow/update-row@1",
+  "description": "Changes a row's fields. Repeating it writes the same values again.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "tableId": {
+        "type": "integer"
+      },
+      "rowId": {
+        "type": "integer"
+      },
+      "fields": {
+        "type": "object",
+        "description": "Values by field name."
+      }
+    },
+    "required": [
+      "tableId",
+      "rowId",
+      "fields"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "row": {
+        "description": "The row: its id, order and values by field name, as Baserow returns them."
+      }
+    },
+    "required": [
+      "row"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "baserow.write"
+  ],
+  "connections": {
+    "baserow": {
+      "provider": "baserow"
+    }
+  },
+  "uses": {
+    "modules": [
+      "baserow/lib@1"
+    ]
+  }
+}

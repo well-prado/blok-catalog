@@ -1,0 +1,66 @@
+{
+  "id": "quickbooks/query@1",
+  "description": "Reads any entity with QuickBooks' query language, up to 1000 rows.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "pattern": "^\\s*[sS][eE][lL][eE][cC][tT]\\s",
+        "description": "e.g. select * from Invoice where Balance > '0' maxresults 100"
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "entity": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The entity's name; null when nothing matches."
+      },
+      "rows": {
+        "type": "array",
+        "items": {
+          "description": "The entity, as QuickBooks returns it."
+        }
+      }
+    },
+    "required": [
+      "entity",
+      "rows"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "quickbooks": {
+      "provider": "quickbooks"
+    }
+  },
+  "uses": {
+    "modules": [
+      "quickbooks/lib@1"
+    ]
+  }
+}

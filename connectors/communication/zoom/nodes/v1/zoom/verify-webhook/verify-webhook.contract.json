@@ -1,0 +1,80 @@
+{
+  "id": "zoom/verify-webhook@1",
+  "description": "Checks a Zoom webhook's x-zm-signature over the raw body, refuses one older than 5 minutes, and makes the reply Zoom's URL validation asks for.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "signature": {
+        "type": "string",
+        "description": "The x-zm-signature header."
+      },
+      "timestamp": {
+        "type": "string",
+        "description": "The x-zm-request-timestamp header."
+      },
+      "body": {
+        "type": "string",
+        "description": "The request's raw body, byte for byte."
+      }
+    },
+    "required": [
+      "signature",
+      "timestamp",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string",
+        "description": "The event's name, e.g. meeting.started."
+      },
+      "event": {
+        "description": "The event, parsed."
+      },
+      "validation": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "plainToken": {
+            "type": "string"
+          },
+          "encryptedToken": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "plainToken",
+          "encryptedToken"
+        ],
+        "additionalProperties": false,
+        "description": "Answer the request with it when the event is endpoint.url_validation; null otherwise."
+      }
+    },
+    "required": [
+      "type",
+      "event",
+      "validation"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_signature",
+    "invalid_input"
+  ],
+  "effects": [],
+  "connections": {
+    "zoom": {
+      "provider": "zoom"
+    }
+  },
+  "uses": {
+    "modules": [
+      "zoom/lib@1"
+    ]
+  }
+}

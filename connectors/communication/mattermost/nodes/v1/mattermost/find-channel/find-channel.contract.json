@@ -1,0 +1,65 @@
+{
+  "id": "mattermost/find-channel@1",
+  "description": "Finds a channel's id by its team's and its own name.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "team": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The team's name, as in its URL."
+      },
+      "channel": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The channel's name, as in its URL."
+      }
+    },
+    "required": [
+      "team",
+      "channel"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "displayName": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "displayName"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "mattermost": {
+      "provider": "mattermost"
+    }
+  },
+  "uses": {
+    "modules": [
+      "mattermost/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "id": "quickbooks/create-customer@1",
+  "description": "Creates a customer. The display name is unique among customers, vendors and employees.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "displayName": {
+        "type": "string",
+        "minLength": 1
+      },
+      "email": {
+        "type": "string"
+      },
+      "phone": {
+        "type": "string"
+      },
+      "companyName": {
+        "type": "string"
+      },
+      "notes": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "displayName"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "displayName": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "displayName"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "quickbooks.write"
+  ],
+  "connections": {
+    "quickbooks": {
+      "provider": "quickbooks"
+    }
+  },
+  "uses": {
+    "modules": [
+      "quickbooks/lib@1"
+    ]
+  }
+}

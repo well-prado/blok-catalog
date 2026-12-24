@@ -1,0 +1,32 @@
+{
+  "name": "facebook-pages",
+  "version": "0.1.0",
+  "category": "social",
+  "description": "Publish posts and photos on a Facebook Page, list its posts and answer comments through the Graph API.",
+  "keywords": [
+    "facebook",
+    "page",
+    "social",
+    "post",
+    "photo",
+    "comments",
+    "meta",
+    "graph-api"
+  ],
+  "nodes": [
+    "facebook-pages/create-photo-post@1",
+    "facebook-pages/create-post@1",
+    "facebook-pages/list-posts@1",
+    "facebook-pages/reply-comment@1"
+  ],
+  "connections": {
+    "facebook-pages": {
+      "provider": "facebook-pages",
+      "fields": {
+        "accessToken": "A Page access token with pages_manage_posts, pages_read_engagement and pages_manage_engagement (secret).",
+        "apiBase": "Optional. Default https://graph.facebook.com/v27.0; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

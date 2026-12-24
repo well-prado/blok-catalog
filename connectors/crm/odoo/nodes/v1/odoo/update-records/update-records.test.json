@@ -1,0 +1,26 @@
+{
+  "node": "odoo/update-records@1",
+  "connections": {
+    "odoo": {
+      "url": "http://127.0.0.1:9",
+      "apiKey": "fake-apikey"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "model": "crm.lead",
+        "ids": [
+          25
+        ],
+        "values": {
+          "priority": "2"
+        }
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

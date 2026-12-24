@@ -1,0 +1,119 @@
+{
+  "id": "msgraph/list-messages@1",
+  "description": "Lists a mailbox folder's messages, newest first, a page at a time.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "user": {
+        "type": "string",
+        "description": "The mailbox. Left out: the signed-in user's."
+      },
+      "folder": {
+        "type": "string",
+        "description": "inbox (default), sentitems, archive, or a folder's id."
+      },
+      "search": {
+        "type": "string",
+        "description": "Words to look for, best matches first."
+      },
+      "unreadOnly": {
+        "type": "boolean",
+        "description": "Not with search."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "How many to return."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "The previous answer's cursor."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "messages": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "subject": {
+              "type": "string"
+            },
+            "from": {
+              "type": "string"
+            },
+            "receivedAt": {
+              "type": "string"
+            },
+            "preview": {
+              "type": "string"
+            },
+            "read": {
+              "type": "boolean"
+            },
+            "hasAttachments": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "id",
+            "subject",
+            "from",
+            "receivedAt",
+            "preview",
+            "read",
+            "hasAttachments"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "cursor": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Null on the last page."
+      }
+    },
+    "required": [
+      "messages",
+      "cursor"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "msgraph": {
+      "provider": "microsoft"
+    }
+  },
+  "uses": {
+    "modules": [
+      "msgraph/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "node": "wordpress/upload-media@1",
+  "connections": {
+    "wordpress": {
+      "siteUrl": "http://127.0.0.1:9",
+      "user": "fake-user",
+      "appPassword": "fake-apppassword"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "fileName": "ação.png",
+        "contentType": "image/png",
+        "contentBase64": "aGVsbG8=",
+        "altText": "Hi"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

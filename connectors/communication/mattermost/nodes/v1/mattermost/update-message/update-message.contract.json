@@ -1,0 +1,61 @@
+{
+  "id": "mattermost/update-message@1",
+  "description": "Rewrites a message. Repeating it writes the same text again.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "messageId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "messageId",
+      "text"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "mattermost.send"
+  ],
+  "connections": {
+    "mattermost": {
+      "provider": "mattermost"
+    }
+  },
+  "uses": {
+    "modules": [
+      "mattermost/lib@1"
+    ]
+  }
+}

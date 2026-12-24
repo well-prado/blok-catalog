@@ -1,0 +1,86 @@
+{
+  "id": "odoo/search-records@1",
+  "description": "Finds a model's records by an Odoo domain and reads their fields.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string",
+        "pattern": "^[a-z0-9_.]+$"
+      },
+      "domain": {
+        "type": "array",
+        "items": {
+          "description": "[field, operator, value], or \"|\", \"&\", \"!\"."
+        },
+        "description": "e.g. [[\"email\", \"=\", \"ada@example.com\"]]; default all."
+      },
+      "fields": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000,
+        "description": "How many to return."
+      },
+      "offset": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "order": {
+        "type": "string",
+        "description": "e.g. \"create_date desc\"."
+      }
+    },
+    "required": [
+      "model",
+      "fields"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "records": {
+        "type": "array",
+        "items": {
+          "description": "The asked fields and the id, as Odoo returns them."
+        }
+      }
+    },
+    "required": [
+      "records"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "odoo": {
+      "provider": "odoo"
+    }
+  },
+  "uses": {
+    "modules": [
+      "odoo/lib@1"
+    ]
+  }
+}

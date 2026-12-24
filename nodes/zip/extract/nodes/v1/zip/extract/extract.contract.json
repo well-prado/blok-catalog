@@ -1,0 +1,74 @@
+{
+  "id": "zip/extract@1",
+  "description": "Opens a ZIP archive and answers its files, each as base64, or as text too when text is true. At most 1,000 files and 20 MB unpacked, whatever the archive says of itself; names that climb out of the folder are refused.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "contentBase64": {
+        "type": "string",
+        "maxLength": 6990508,
+        "description": "The archive, 5 MB at most."
+      },
+      "only": {
+        "type": "string",
+        "description": "Only files whose name ends so, e.g. .csv."
+      },
+      "text": {
+        "type": "boolean",
+        "description": "Answer each file's text (UTF-8) as text."
+      }
+    },
+    "required": [
+      "contentBase64"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "files": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "With its folders, e.g. docs/a.txt."
+            },
+            "size": {
+              "type": "integer"
+            },
+            "contentBase64": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string",
+              "description": "With text."
+            }
+          },
+          "required": [
+            "name",
+            "size",
+            "contentBase64"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "files"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "too_large"
+  ],
+  "effects": [],
+  "reuse": {
+    "checked": [
+      "zip/create@1"
+    ],
+    "why": "The built-in zip/create@1 makes archives; none opens one."
+  }
+}

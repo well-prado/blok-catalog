@@ -1,0 +1,30 @@
+{
+  "node": "telegram/set-webhook@1",
+  "connections": {
+    "telegram": {
+      "token": "fake-token",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "a plain http address: invalid_input",
+      "input": {
+        "url": "http://example.com"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "url": "https://app.example.com/telegram",
+        "secretToken": "s3cret"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

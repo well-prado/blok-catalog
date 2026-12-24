@@ -1,0 +1,21 @@
+{
+  "node": "x/create-post@1",
+  "connections": {
+    "x": {
+      "accessToken": "fake-accesstoken",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "text": "BLOK 3 is out",
+        "replyTo": "1346"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

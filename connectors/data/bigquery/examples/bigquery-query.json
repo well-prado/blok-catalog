@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "BigqueryQuery",
+  "description": "Runs one GoogleSQL statement with named parameters (@name) and answers its rows, up to 10,000, for a signed-in caller. Ejected as workflows/v1/bigquery-query/bigquery-query.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/bigquery/query",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "quota_exceeded": 503,
+        "timeout": 504,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "bigquery/query@1",
+      "inputs": {
+        "sql": "select name, n from t where name = @name",
+        "params": {
+          "name": "Ada",
+          "ids": [
+            1,
+            2
+          ]
+        }
+      },
+      "connect": {
+        "google": "google"
+      }
+    }
+  ]
+}

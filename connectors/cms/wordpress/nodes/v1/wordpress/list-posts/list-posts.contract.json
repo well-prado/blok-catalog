@@ -1,0 +1,124 @@
+{
+  "id": "wordpress/list-posts@1",
+  "description": "Lists posts or pages, newest first, a page at a time.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string",
+        "enum": [
+          "posts",
+          "pages"
+        ],
+        "description": "Default posts."
+      },
+      "search": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "description": "Default publish."
+      },
+      "after": {
+        "type": "string",
+        "description": "ISO 8601: only posts published after it."
+      },
+      "page": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "From 1."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "How many to return."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "posts": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer"
+            },
+            "title": {
+              "type": "string",
+              "description": "As HTML."
+            },
+            "excerpt": {
+              "type": "string",
+              "description": "As HTML."
+            },
+            "slug": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            },
+            "postStatus": {
+              "type": "string"
+            },
+            "publishedAt": {
+              "type": "string",
+              "description": "GMT."
+            }
+          },
+          "required": [
+            "id",
+            "title",
+            "excerpt",
+            "slug",
+            "url",
+            "postStatus",
+            "publishedAt"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "total": {
+        "type": "integer"
+      },
+      "pages": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "posts",
+      "total",
+      "pages"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "wordpress": {
+      "provider": "wordpress"
+    }
+  },
+  "uses": {
+    "modules": [
+      "wordpress/lib@1"
+    ]
+  }
+}

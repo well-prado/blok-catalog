@@ -1,0 +1,71 @@
+{
+  "id": "hunter/verify-email@1",
+  "description": "Checks whether an address takes mail. A check still running answers done false: ask again.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "email": {
+        "type": "string",
+        "format": "email"
+      }
+    },
+    "required": [
+      "email"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "done": {
+        "type": "boolean"
+      },
+      "verification": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "valid, invalid, accept_all, webmail, disposable or unknown."
+      },
+      "score": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "0 to 100."
+      }
+    },
+    "required": [
+      "done",
+      "verification",
+      "score"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "hunter": {
+      "provider": "hunter"
+    }
+  },
+  "uses": {
+    "modules": [
+      "hunter/lib@1"
+    ]
+  }
+}

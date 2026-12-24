@@ -1,0 +1,104 @@
+{
+  "id": "msgraph/list-items@1",
+  "description": "Lists a SharePoint list's items with their columns, a page at a time.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "siteId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "listId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The list's id or its title."
+      },
+      "filter": {
+        "type": "string",
+        "description": "OData on indexed columns, e.g. fields/Status eq 'Open'."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 200,
+        "description": "How many to return."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "The previous answer's cursor."
+      }
+    },
+    "required": [
+      "siteId",
+      "listId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            },
+            "fields": {
+              "description": "Values by column's internal name."
+            }
+          },
+          "required": [
+            "id",
+            "url",
+            "fields"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "cursor": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Null on the last page."
+      }
+    },
+    "required": [
+      "items",
+      "cursor"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "msgraph": {
+      "provider": "microsoft"
+    }
+  },
+  "uses": {
+    "modules": [
+      "msgraph/lib@1"
+    ]
+  }
+}

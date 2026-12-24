@@ -1,0 +1,28 @@
+{
+  "connections": {},
+  "dependencies": {
+    "cheerio": "1.2.0"
+  },
+  "description": "Takes values out of HTML by CSS selector: an element's text, one of its attributes or its inner HTML, the first match or all of them. With each, one record per element it matches, fields looked up inside it. Give html, e.g. an http/request@1 answer's text.",
+  "effects": [],
+  "errors": [
+    "invalid_input"
+  ],
+  "files": [
+    "extract.contract.json",
+    "extract.test.json",
+    "extract.ts"
+  ],
+  "id": "html/extract@1",
+  "keywords": [
+    "css",
+    "extract",
+    "html",
+    "parse",
+    "scrape",
+    "selector",
+    "web"
+  ],
+  "name": "html/extract",
+  "version": "1.0.0"
+}

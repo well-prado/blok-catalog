@@ -1,0 +1,26 @@
+{
+  "connections": {},
+  "dependencies": {
+    "fast-xml-parser": "5.12.1"
+  },
+  "description": "Builds an XML document from JSON, the way xml/parse@1 answers it: @name for attributes, #text for text beside them, a list for an element that repeats. Text is escaped.",
+  "effects": [],
+  "errors": [
+    "invalid_input"
+  ],
+  "files": [
+    "build.contract.json",
+    "build.test.json",
+    "build.ts"
+  ],
+  "id": "xml/build@1",
+  "keywords": [
+    "build",
+    "convert",
+    "json",
+    "soap",
+    "xml"
+  ],
+  "name": "xml/build",
+  "version": "1.0.0"
+}

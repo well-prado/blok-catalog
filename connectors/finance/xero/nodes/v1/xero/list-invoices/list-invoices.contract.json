@@ -1,0 +1,113 @@
+{
+  "id": "xero/list-invoices@1",
+  "description": "Lists invoices, 100 a page.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "statuses": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "DRAFT",
+            "SUBMITTED",
+            "AUTHORISED",
+            "PAID",
+            "VOIDED"
+          ]
+        }
+      },
+      "contactId": {
+        "type": "string"
+      },
+      "page": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "From 1."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "invoices": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "number": {
+              "type": "string"
+            },
+            "invoiceStatus": {
+              "type": "string"
+            },
+            "contactName": {
+              "type": "string"
+            },
+            "currency": {
+              "type": "string"
+            },
+            "totalCents": {
+              "type": "integer"
+            },
+            "dueCents": {
+              "type": "integer",
+              "description": "Still to be paid."
+            },
+            "dueDate": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "YYYY-MM-DD."
+            }
+          },
+          "required": [
+            "id",
+            "number",
+            "invoiceStatus",
+            "contactName",
+            "currency",
+            "totalCents",
+            "dueCents",
+            "dueDate"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "invoices"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "xero": {
+      "provider": "xero"
+    }
+  },
+  "uses": {
+    "modules": [
+      "xero/lib@1"
+    ]
+  }
+}

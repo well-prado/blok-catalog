@@ -75,6 +75,33 @@
         "type": "string",
         "pattern": "^[^\\r\\n]+$",
         "description": "The From header: the account's address or one of its send-as aliases (Gmail rewrites any other). Absent: the account's address."
+      },
+      "attachments": {
+        "type": "array",
+        "maxItems": 20,
+        "items": {
+          "type": "object",
+          "properties": {
+            "filename": {
+              "type": "string",
+              "minLength": 1
+            },
+            "contentBase64": {
+              "type": "string",
+              "description": "The file, 5 MB at most.",
+              "maxLength": 6990508
+            },
+            "contentType": {
+              "type": "string",
+              "description": "Default application/octet-stream."
+            }
+          },
+          "required": [
+            "filename",
+            "contentBase64"
+          ],
+          "additionalProperties": false
+        }
       }
     },
     "required": [

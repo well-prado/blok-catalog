@@ -1,10 +1,18 @@
 {
   "name": "telegram",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "category": "communication",
-  "description": "Send messages with a Telegram bot through the Bot API.",
-  "keywords": ["telegram", "bot", "chat", "message", "notification", "messaging", "alert"],
-  "nodes": ["telegram/send-message@1"],
+  "description": "Send messages, files and buttons with a Telegram bot, answer button taps, edit and delete messages, download files and set the webhook, through the Bot API.",
+  "keywords": ["telegram", "bot", "chat", "message", "notification", "messaging", "alert", "photo", "document", "buttons", "webhook", "file"],
+  "nodes": [
+    "telegram/answer-callback@1",
+    "telegram/delete-message@1",
+    "telegram/edit-message@1",
+    "telegram/get-file@1",
+    "telegram/send-media@1",
+    "telegram/send-message@1",
+    "telegram/set-webhook@1"
+  ],
   "connections": {
     "telegram": {
       "provider": "telegram",

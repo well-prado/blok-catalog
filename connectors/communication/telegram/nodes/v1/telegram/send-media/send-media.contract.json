@@ -1,0 +1,128 @@
+{
+  "id": "telegram/send-media@1",
+  "description": "Sends a photo, document, audio, video or voice message, by public URL, Telegram file id or its bytes. Telegram takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "chatId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Numeric chat id, or @channelusername."
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "photo",
+          "document",
+          "audio",
+          "video",
+          "voice"
+        ]
+      },
+      "media": {
+        "type": "string",
+        "description": "A public URL or a Telegram file_id."
+      },
+      "contentBase64": {
+        "type": "string",
+        "maxLength": 6990508,
+        "description": "The file itself instead, 5 MB at most."
+      },
+      "filename": {
+        "type": "string",
+        "description": "With contentBase64."
+      },
+      "caption": {
+        "type": "string",
+        "maxLength": 1024
+      },
+      "parseMode": {
+        "type": "string",
+        "enum": [
+          "HTML",
+          "MarkdownV2"
+        ]
+      },
+      "buttons": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1
+              },
+              "url": {
+                "type": "string",
+                "description": "Opens this address."
+              },
+              "data": {
+                "type": "string",
+                "maxLength": 64,
+                "description": "Sent back to the bot as callback data."
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "description": "Rows of inline buttons, each with url or data."
+      }
+    },
+    "required": [
+      "chatId",
+      "type"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      },
+      "messageId": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "telegram.send"
+  ],
+  "connections": {
+    "telegram": {
+      "provider": "telegram"
+    }
+  },
+  "uses": {
+    "modules": [
+      "telegram/lib@1"
+    ]
+  }
+}

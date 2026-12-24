@@ -1,0 +1,32 @@
+{
+  "name": "wordpress",
+  "version": "0.1.0",
+  "category": "cms",
+  "description": "Create, update and list WordPress posts and pages, and upload media, through the WordPress REST API.",
+  "keywords": [
+    "wordpress",
+    "cms",
+    "blog",
+    "post",
+    "page",
+    "media",
+    "publish"
+  ],
+  "nodes": [
+    "wordpress/create-post@1",
+    "wordpress/list-posts@1",
+    "wordpress/update-post@1",
+    "wordpress/upload-media@1"
+  ],
+  "connections": {
+    "wordpress": {
+      "provider": "wordpress",
+      "fields": {
+        "siteUrl": "The site's URL, https only (the password travels as Basic auth).",
+        "user": "A user who may publish.",
+        "appPassword": "An application password of that user (secret)."
+      }
+    }
+  },
+  "dependencies": {}
+}

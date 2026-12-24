@@ -1,0 +1,75 @@
+# woocommerce
+
+Read and update WooCommerce orders, create and change products, and check webhooks through the WooCommerce REST API v3.
+
+| Node | What it does | Effects |
+|---|---|---|
+| `woocommerce/list-orders@1` | Lists orders, newest first, a page at a time. `{status?, after?, search?, page?, limit?}` → `{orders, total, pages}` | none |
+| `woocommerce/update-order@1` | Moves an order to another status, or writes its meta data. Repeating it writes the same values again. `{orderId, status?, meta?}` → `{id, orderStatus}` | `woocommerce.write` |
+| `woocommerce/create-product@1` | Creates a simple product. With a sku, WooCommerce refuses a second one with the same sku. `{name, sku?, price?, description?, status?, stock?, imageUrls?, categoryIds?}` → `{status, id?, url?}` | `woocommerce.write` |
+| `woocommerce/update-product@1` | Changes a product's price, stock, name or status. Repeating it writes the same values again. `{productId, name?, price?, salePrice?, stock?, status?}` → `{id, url}` | `woocommerce.write` |
+| `woocommerce/verify-webhook@1` | Checks a WooCommerce webhook's X-WC-Webhook-Signature over the raw body and answers the parsed event. `{signature, body}` → `{event}` | none |
+
+Errors are the catalog's common codes (STANDARD.md), the message in WooCommerce's words: `invalid_input` (400, 422),
+`unauthorized` (401), `forbidden` (403), `not_found` (404), `conflict` (409), `provider_rejected` (any other 4xx),
+`rate_limited` (429) and `upstream_unavailable` (no answer, a dropped connection, a 5xx). A 429 that asks for 5 seconds
+or less is waited for once inside the node.
+
+## Connection
+
+`woocommerce`, provider `woocommerce`:
+
+- `siteUrl`: The store's URL, https only (the key travels as Basic auth).
+- `consumerKey`: A REST API consumer key, ck_... (secret).
+- `consumerSecret`: Its consumer secret, cs_... (secret).
+- `webhookSecret`: The webhook's secret, for verify-webhook (secret).
+
+```bash
+blokctl connection add woocommerce --name woocommerce --field siteUrl=<siteUrl> --field consumerKey=<consumerKey> --field consumerSecret=<consumerSecret>
+```
+
+## Writing twice
+
+WooCommerce takes no idempotency key. So `create-product` acts only when `ctx.stepStarts` is 1; a step that has
+started before answers `{"status": "maybe_created"}` and sends nothing, and `upstream_unavailable` says the write may have happened.
+
+## Steps
+
+```json
+{ "name": "listOrders", "node": "woocommerce/list-orders@1", "inputs": { "status": "processing" }, "connect": { "woocommerce": "woocommerce" } }
+```
+
+```json
+{ "name": "updateOrder", "node": "woocommerce/update-order@1", "inputs": { "orderId": 727, "status": "completed" }, "connect": { "woocommerce": "woocommerce" } }
+```
+
+```json
+{ "name": "createProduct", "node": "woocommerce/create-product@1", "inputs": { "name": "Mug", "sku": "MUG", "price": "19.90", "stock": 5 }, "connect": { "woocommerce": "woocommerce" } }
+```
+
+```json
+{ "name": "updateProduct", "node": "woocommerce/update-product@1", "inputs": { "productId": 794, "price": "24.90" }, "connect": { "woocommerce": "woocommerce" } }
+```
+
+```json
+{ "name": "verifyWebhook", "node": "woocommerce/verify-webhook@1", "inputs": { "signature": "${request.headers.x-wc-webhook-signature}", "body": "${request.rawBody}" }, "connect": { "woocommerce": "woocommerce" } }
+```
+
+## Use it
+
+`examples/woocommerce-list-orders.json` is ejected as `workflows/v1/woocommerce-list-orders/woocommerce-list-orders.json`: `POST /woocommerce/list-orders` for a
+signed-in caller, with every error code given a status.
+
+## Fake and tests
+
+`fake/server.ts` answers the calls above the way [the public documentation](https://woocommerce.github.io/woocommerce-rest-api-docs/) shows them; a test scripts each refusal, a 5xx
+and a dropped connection. No test reaches the real service.
+
+```bash
+bun test             # from this folder, against the fake
+bun run fake         # the fake alone
+```
+
+## Changelog
+
+- 0.1.0: first release.

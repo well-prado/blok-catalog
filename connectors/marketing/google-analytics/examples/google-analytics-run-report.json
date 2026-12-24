@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "GoogleAnalyticsRunReport",
+  "description": "Runs a report over a period, for a signed-in caller. Ejected as workflows/v1/google-analytics-run-report/google-analytics-run-report.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/google-analytics/run-report",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "quota_exceeded": 503,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "google-analytics/run-report@1",
+      "inputs": {
+        "propertyId": "123",
+        "metrics": [
+          "activeUsers"
+        ],
+        "dimensions": [
+          "country"
+        ],
+        "from": "7daysAgo",
+        "to": "yesterday",
+        "orderBy": "activeUsers"
+      },
+      "connect": {
+        "google": "google"
+      }
+    }
+  ]
+}

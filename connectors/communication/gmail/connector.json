@@ -1,15 +1,24 @@
 {
   "name": "gmail",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "category": "communication",
-  "description": "Send email and search messages in a Gmail account through the Gmail API, with an OAuth access token the app obtains.",
-  "keywords": ["gmail", "google", "email", "mail", "send", "inbox", "smtp", "message", "notification"],
-  "nodes": ["gmail/list-messages@1", "gmail/send@1"],
+  "description": "Send, answer, read, draft and label email in a Gmail account through the Gmail API, with an OAuth access token the app obtains.",
+  "keywords": ["gmail", "google", "email", "mail", "send", "inbox", "smtp", "message", "notification", "reply", "draft", "label", "attachment"],
+  "nodes": [
+    "gmail/create-draft@1",
+    "gmail/get-attachment@1",
+    "gmail/get-message@1",
+    "gmail/list-labels@1",
+    "gmail/list-messages@1",
+    "gmail/modify-labels@1",
+    "gmail/reply@1",
+    "gmail/send@1"
+  ],
   "connections": {
     "gmail": {
       "provider": "google",
       "fields": {
-        "accessToken": "A Google OAuth 2.0 access token with gmail.send (to send) and gmail.readonly (to list with a query) (secret). The app mints and refreshes it.",
+        "accessToken": "A Google OAuth 2.0 access token with gmail.send (to send) gmail.readonly (to read), gmail.modify (to label) and gmail.compose (to draft) (secret). The app mints and refreshes it.",
         "apiBase": "Optional. Default https://gmail.googleapis.com."
       }
     }

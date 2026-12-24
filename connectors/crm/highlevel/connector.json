@@ -1,0 +1,33 @@
+{
+  "name": "highlevel",
+  "version": "0.1.0",
+  "category": "crm",
+  "description": "Upsert HighLevel (GoHighLevel) contacts and opportunities and send messages through the HighLevel API v4.",
+  "keywords": [
+    "highlevel",
+    "gohighlevel",
+    "ghl",
+    "leadconnector",
+    "crm",
+    "contact",
+    "opportunity",
+    "sms",
+    "whatsapp"
+  ],
+  "nodes": [
+    "highlevel/send-message@1",
+    "highlevel/upsert-contact@1",
+    "highlevel/upsert-opportunity@1"
+  ],
+  "connections": {
+    "highlevel": {
+      "provider": "highlevel",
+      "fields": {
+        "token": "A sub-account OAuth access token or a Private Integration Token (secret).",
+        "locationId": "The sub-account's (location's) id.",
+        "apiBase": "Optional. Default https://services.leadconnectorhq.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

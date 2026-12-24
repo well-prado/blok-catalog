@@ -1,0 +1,67 @@
+{
+  "id": "shopify/graphql-mutation@1",
+  "description": "Runs any Admin GraphQL mutation (create a draft order, set inventory, tag a customer). The mutation's userErrors come back as provider_rejected. Shopify takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_done.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "mutation": {
+        "type": "string",
+        "pattern": "^\\s*mutation\\b",
+        "description": "The GraphQL mutation; select its userErrors { field message }."
+      },
+      "variables": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "mutation"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "done",
+          "maybe_done"
+        ]
+      },
+      "data": {
+        "description": "The answer's data, as Shopify returns it."
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "shopify.write"
+  ],
+  "connections": {
+    "shopify": {
+      "provider": "shopify"
+    }
+  },
+  "uses": {
+    "modules": [
+      "shopify/lib@1"
+    ]
+  }
+}

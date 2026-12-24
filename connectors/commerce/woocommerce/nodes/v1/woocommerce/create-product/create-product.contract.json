@@ -1,0 +1,104 @@
+{
+  "id": "woocommerce/create-product@1",
+  "description": "Creates a simple product. With a sku, WooCommerce refuses a second one with the same sku. WooCommerce takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "sku": {
+        "type": "string"
+      },
+      "price": {
+        "type": "string",
+        "pattern": "^\\d+(\\.\\d+)?$",
+        "description": "Decimal text, e.g. \"19.90\"."
+      },
+      "description": {
+        "type": "string",
+        "description": "HTML."
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "draft",
+          "pending",
+          "private",
+          "publish"
+        ],
+        "description": "Default publish."
+      },
+      "stock": {
+        "type": "integer",
+        "description": "Turns stock management on."
+      },
+      "imageUrls": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "categoryIds": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        }
+      }
+    },
+    "required": [
+      "name"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "maybe_created"
+        ]
+      },
+      "id": {
+        "type": "integer"
+      },
+      "url": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "woocommerce.write"
+  ],
+  "connections": {
+    "woocommerce": {
+      "provider": "woocommerce"
+    }
+  },
+  "uses": {
+    "modules": [
+      "woocommerce/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "id": "xero/create-invoice@1",
+  "description": "Creates a sales invoice (or a bill to pay), as a draft unless authorise is true.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "contactId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "lines": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "description": {
+              "type": "string",
+              "minLength": 1
+            },
+            "quantity": {
+              "type": "number"
+            },
+            "unitCents": {
+              "type": "integer",
+              "description": "The unit price, in cents."
+            },
+            "accountCode": {
+              "type": "string",
+              "description": "e.g. 200 (sales)."
+            },
+            "itemCode": {
+              "type": "string"
+            },
+            "taxType": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "description",
+            "quantity",
+            "unitCents"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1
+      },
+      "kind": {
+        "type": "string",
+        "enum": [
+          "ACCREC",
+          "ACCPAY"
+        ],
+        "description": "Default ACCREC, a sales invoice; ACCPAY is a bill."
+      },
+      "dueDate": {
+        "type": "string",
+        "description": "YYYY-MM-DD; needed to authorise."
+      },
+      "reference": {
+        "type": "string"
+      },
+      "currency": {
+        "type": "string",
+        "description": "e.g. USD."
+      },
+      "authorise": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "contactId",
+      "lines"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "number": {
+        "type": "string"
+      },
+      "invoiceStatus": {
+        "type": "string"
+      },
+      "totalCents": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "id",
+      "number",
+      "invoiceStatus",
+      "totalCents"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "xero.write"
+  ],
+  "connections": {
+    "xero": {
+      "provider": "xero"
+    }
+  },
+  "uses": {
+    "modules": [
+      "xero/lib@1"
+    ]
+  }
+}

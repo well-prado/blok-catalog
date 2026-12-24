@@ -1,0 +1,29 @@
+{
+  "name": "x",
+  "version": "0.1.0",
+  "category": "social",
+  "description": "Publish, delete and search posts on X (Twitter) through the X API v2.",
+  "keywords": [
+    "x",
+    "twitter",
+    "tweet",
+    "post",
+    "social",
+    "search"
+  ],
+  "nodes": [
+    "x/create-post@1",
+    "x/delete-post@1",
+    "x/search-posts@1"
+  ],
+  "connections": {
+    "x": {
+      "provider": "x",
+      "fields": {
+        "accessToken": "An OAuth 2.0 user access token with tweet.write, tweet.read and users.read (secret). Search also takes an app-only bearer token.",
+        "apiBase": "Optional. Default https://api.x.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

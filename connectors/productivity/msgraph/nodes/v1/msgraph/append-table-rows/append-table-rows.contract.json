@@ -1,0 +1,95 @@
+{
+  "id": "msgraph/append-table-rows@1",
+  "description": "Adds rows at the end of a table in an Excel file. Microsoft Graph takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_appended.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "user": {
+        "type": "string",
+        "description": "Whose OneDrive: an address or id. Left out: the signed-in user's."
+      },
+      "siteId": {
+        "type": "string",
+        "description": "A SharePoint site: its default library."
+      },
+      "driveId": {
+        "type": "string",
+        "description": "A drive by id, instead of user or siteId."
+      },
+      "path": {
+        "type": "string",
+        "pattern": "[^/]",
+        "description": "From the drive's root, e.g. /reports/2026.xlsx."
+      },
+      "table": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The table's name (Table Design in Excel)."
+      },
+      "rows": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": {}
+        },
+        "minItems": 1,
+        "maxItems": 1000,
+        "description": "One list of cells per row, as wide as the table."
+      }
+    },
+    "required": [
+      "path",
+      "table",
+      "rows"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "appended",
+          "maybe_appended"
+        ]
+      },
+      "added": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "msgraph.files"
+  ],
+  "connections": {
+    "msgraph": {
+      "provider": "microsoft"
+    }
+  },
+  "uses": {
+    "modules": [
+      "msgraph/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "LinkedinCreatePost",
+  "description": "Publishes a text post, with an article link if given, as a person or a company page, for a signed-in caller. Ejected as workflows/v1/linkedin-create-post/linkedin-create-post.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/linkedin/create-post",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "linkedin/create-post@1",
+      "inputs": {
+        "author": "urn:li:organization:5515715",
+        "text": "BLOK 3 (beta) is out #blok"
+      },
+      "connect": {
+        "linkedin": "linkedin"
+      }
+    }
+  ]
+}

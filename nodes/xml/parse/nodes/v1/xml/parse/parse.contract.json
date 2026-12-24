@@ -1,0 +1,57 @@
+{
+  "id": "xml/parse@1",
+  "description": "Turns XML into JSON. Text stays text (no number is guessed), attributes come as @name, an element's text beside attributes as #text, and an element that repeats as a list; list names the elements that are always lists, even with one or none beside them. Entities a document declares for itself are refused.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "xml": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 10000000
+      },
+      "list": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Elements that are always a list, e.g. item."
+      },
+      "keepPrefix": {
+        "type": "boolean",
+        "description": "Keep namespace prefixes (soap:Body). Default false: Body."
+      }
+    },
+    "required": [
+      "xml"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "value": {
+        "description": "The document as JSON, its root element's name at the top."
+      }
+    },
+    "required": [
+      "value"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input"
+  ],
+  "effects": [],
+  "uses": {
+    "packages": {
+      "fast-xml-parser": "5.12.1"
+    }
+  },
+  "reuse": {
+    "checked": [
+      "json/parse@1",
+      "html/extract@1"
+    ],
+    "why": "No built-in or catalog node reads XML."
+  }
+}

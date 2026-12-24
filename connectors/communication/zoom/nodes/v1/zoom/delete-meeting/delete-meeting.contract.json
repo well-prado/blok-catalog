@@ -1,0 +1,60 @@
+{
+  "id": "zoom/delete-meeting@1",
+  "description": "Cancels a meeting, telling the registrants if asked.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "meetingId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "notify": {
+        "type": "boolean",
+        "description": "E-mail the registrants."
+      }
+    },
+    "required": [
+      "meetingId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "zoom.meeting"
+  ],
+  "connections": {
+    "zoom": {
+      "provider": "zoom"
+    }
+  },
+  "uses": {
+    "modules": [
+      "zoom/lib@1"
+    ]
+  }
+}

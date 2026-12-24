@@ -1,0 +1,30 @@
+{
+  "name": "groq",
+  "version": "0.1.0",
+  "category": "ai",
+  "description": "Chat with open models on Groq's fast inference (Llama, gpt-oss, Qwen, ...), as llm/chat@1 with tools and structured output.",
+  "keywords": [
+    "groq",
+    "llm",
+    "ai",
+    "chat",
+    "llama",
+    "gpt-oss",
+    "fast",
+    "tools",
+    "structured-output"
+  ],
+  "nodes": [
+    "groq/chat@1"
+  ],
+  "connections": {
+    "groq": {
+      "provider": "groq",
+      "fields": {
+        "apiKey": "The Groq API key (secret).",
+        "apiBase": "Optional. Default https://api.groq.com/openai/v1; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

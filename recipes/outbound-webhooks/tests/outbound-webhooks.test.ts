@@ -130,6 +130,6 @@ describe.skipIf(!hasBlokctl)("outbound-webhooks", () => {
 
   test("emitting needs the admin role; subscribing needs a sign-in and a URL", async () => {
     expect((await fetch(`${app.url}/webhooks/events`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" })).status).toBe(401);
-    expect((await call("POST", "/webhooks/endpoints", "ana", { url: "not a url", events: ["*"] })).status).toBe(400);
+    expect((await call("POST", "/webhooks/endpoints", "ana", { url: "not a url", events: ["*"] })).status).toBe(422);
   });
 });

@@ -1,0 +1,31 @@
+{
+  "node": "instagram/create-media@1",
+  "connections": {
+    "instagram": {
+      "accessToken": "fake-accesstoken",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "no media: invalid_input",
+      "input": {
+        "accountId": "9001"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "accountId": "9001",
+        "imageUrl": "https://example.com/a.jpg",
+        "caption": "Hi"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

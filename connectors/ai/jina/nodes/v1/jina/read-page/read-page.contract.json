@@ -1,0 +1,92 @@
+{
+  "id": "jina/read-page@1",
+  "description": "Reads a public web page or PDF as Markdown.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "pattern": "^https?://.+",
+        "maxLength": 2048,
+        "description": "An http or https URL."
+      },
+      "selector": {
+        "type": "string",
+        "description": "A CSS selector: only what is in it."
+      },
+      "waitFor": {
+        "type": "string",
+        "description": "A CSS selector to wait for, on pages built in JavaScript."
+      },
+      "maxTokens": {
+        "type": "integer",
+        "minimum": 500,
+        "description": "Cut the answer to this many tokens."
+      },
+      "fresh": {
+        "type": "boolean",
+        "description": "Skip the cache, an hour old at most."
+      }
+    },
+    "required": [
+      "url"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "description": {
+        "type": "string"
+      },
+      "content": {
+        "type": "string",
+        "description": "Markdown."
+      },
+      "tokens": {
+        "type": "integer",
+        "description": "Tokens charged."
+      }
+    },
+    "required": [
+      "url",
+      "title",
+      "description",
+      "content",
+      "tokens"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "jina": {
+      "provider": "jina"
+    }
+  },
+  "uses": {
+    "modules": [
+      "jina/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "node": "mattermost/post-message@1",
+  "connections": {
+    "mattermost": {
+      "serverUrl": "http://127.0.0.1:9",
+      "token": "fake-token"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "channelId": "ch1",
+        "text": "Deploy **done**",
+        "threadId": "p0"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

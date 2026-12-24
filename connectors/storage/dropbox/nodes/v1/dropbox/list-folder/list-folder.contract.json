@@ -1,0 +1,121 @@
+{
+  "id": "dropbox/list-folder@1",
+  "description": "Lists a folder's files and folders, a page at a time.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "path": {
+        "type": "string",
+        "pattern": "^(/.*)?$",
+        "description": "Default the root."
+      },
+      "recursive": {
+        "type": "boolean"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 2000,
+        "description": "How many to return."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "The previous answer's cursor."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "entries": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "file",
+                "folder",
+                "deleted"
+              ]
+            },
+            "id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "name": {
+              "type": "string"
+            },
+            "path": {
+              "type": "string"
+            },
+            "size": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "modifiedAt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "id",
+            "name",
+            "path",
+            "size",
+            "modifiedAt"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "cursor": {
+        "type": "string",
+        "description": "For the next page, or to ask later what changed."
+      },
+      "more": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "entries",
+      "cursor",
+      "more"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "dropbox": {
+      "provider": "dropbox"
+    }
+  },
+  "uses": {
+    "modules": [
+      "dropbox/lib@1"
+    ]
+  }
+}

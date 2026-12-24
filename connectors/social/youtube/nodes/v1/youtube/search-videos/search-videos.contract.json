@@ -1,0 +1,126 @@
+{
+  "id": "youtube/search-videos@1",
+  "description": "Searches public videos by words or lists a channel's, a page at a time. A search costs 100 units of the daily quota (10,000 by default).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string"
+      },
+      "channelId": {
+        "type": "string"
+      },
+      "order": {
+        "type": "string",
+        "enum": [
+          "relevance",
+          "date",
+          "viewCount",
+          "rating"
+        ],
+        "description": "Default relevance."
+      },
+      "publishedAfter": {
+        "type": "string",
+        "description": "ISO 8601."
+      },
+      "region": {
+        "type": "string",
+        "description": "A country code, e.g. BR."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50,
+        "description": "How many to return."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "The previous answer's cursor."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "videos": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "channelId": {
+              "type": "string"
+            },
+            "channelTitle": {
+              "type": "string"
+            },
+            "publishedAt": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "title",
+            "description",
+            "channelId",
+            "channelTitle",
+            "publishedAt",
+            "url"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "cursor": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Null on the last page."
+      }
+    },
+    "required": [
+      "videos",
+      "cursor"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "google": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "youtube/lib@1"
+    ]
+  }
+}

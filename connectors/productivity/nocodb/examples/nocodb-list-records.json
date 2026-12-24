@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "NocodbListRecords",
+  "description": "Lists a table's records, a page at a time, for a signed-in caller. Ejected as workflows/v1/nocodb-list-records/nocodb-list-records.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/nocodb/list-records",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "nocodb/list-records@1",
+      "inputs": {
+        "baseId": "b1",
+        "tableId": "t1",
+        "where": "(Name,eq,Ada)"
+      },
+      "connect": {
+        "nocodb": "nocodb"
+      }
+    }
+  ]
+}

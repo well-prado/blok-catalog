@@ -151,6 +151,6 @@ describe.skipIf(!hasBlokctl)("error-to-ticket", () => {
   test("reporting needs a signed-in caller and the error's fields", async () => {
     const anonymous = await fetch(`${app.url}/errors`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: "x", service: "s", type: "t", message: "m" }) });
     expect(anonymous.status).toBe(401);
-    expect((await report({ id: "req-50" })).status).toBe(400);
+    expect((await report({ id: "req-50" })).status).toBe(422);
   });
 });

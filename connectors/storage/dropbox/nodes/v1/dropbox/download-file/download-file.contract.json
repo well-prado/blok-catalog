@@ -1,0 +1,64 @@
+{
+  "id": "dropbox/download-file@1",
+  "description": "Downloads a file of up to 5 MB.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "path": {
+        "type": "string",
+        "pattern": "^(/|id:).+",
+        "description": "e.g. /reports/2026.pdf, from the app's root."
+      }
+    },
+    "required": [
+      "path"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string"
+      },
+      "size": {
+        "type": "integer"
+      },
+      "contentBase64": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "name",
+      "size",
+      "contentBase64"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "dropbox": {
+      "provider": "dropbox"
+    }
+  },
+  "uses": {
+    "modules": [
+      "dropbox/lib@1"
+    ]
+  }
+}

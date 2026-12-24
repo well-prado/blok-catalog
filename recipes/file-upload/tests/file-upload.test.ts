@@ -100,8 +100,8 @@ describe.skipIf(!hasBlokctl)("file-upload", () => {
   });
 
   test("a size over 10 MB or a malformed content type is refused before anything is signed", async () => {
-    expect((await start("limits", { size: 10_485_761 })).status).toBe(400);
-    expect((await start("limits", { contentType: "text/plain\r\nx-evil: 1" })).status).toBe(400);
+    expect((await start("limits", { size: 10_485_761 })).status).toBe(422);
+    expect((await start("limits", { contentType: "text/plain\r\nx-evil: 1" })).status).toBe(422);
   });
 
   test("while the bucket is down the confirm is retried in the background until the upload is ready", async () => {

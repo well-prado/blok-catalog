@@ -1,0 +1,30 @@
+{
+  "name": "mailchimp",
+  "version": "0.1.0",
+  "category": "marketing",
+  "description": "Add, update, tag and look up Mailchimp audience members through the Marketing API.",
+  "keywords": [
+    "mailchimp",
+    "newsletter",
+    "email-marketing",
+    "audience",
+    "list",
+    "subscriber",
+    "tags"
+  ],
+  "nodes": [
+    "mailchimp/get-member@1",
+    "mailchimp/tag-member@1",
+    "mailchimp/upsert-member@1"
+  ],
+  "connections": {
+    "mailchimp": {
+      "provider": "mailchimp",
+      "fields": {
+        "apiKey": "A Marketing API key; its suffix (-us21) names the data center (secret).",
+        "apiBase": "Optional. Default https://<dc>.api.mailchimp.com, from the key's suffix; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

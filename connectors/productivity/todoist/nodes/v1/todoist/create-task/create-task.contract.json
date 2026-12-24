@@ -1,0 +1,100 @@
+{
+  "id": "todoist/create-task@1",
+  "description": "Creates a task; dueString takes a date in words (\"tomorrow at 12:00\"). Todoist takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "content": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The task's text."
+      },
+      "description": {
+        "type": "string"
+      },
+      "projectId": {
+        "type": "string"
+      },
+      "sectionId": {
+        "type": "string"
+      },
+      "parentId": {
+        "type": "string"
+      },
+      "labels": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "priority": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 4,
+        "description": "1 (normal) to 4 (urgent)."
+      },
+      "dueString": {
+        "type": "string",
+        "description": "The due date in words."
+      },
+      "dueLang": {
+        "type": "string",
+        "description": "The language of dueString, e.g. pt."
+      },
+      "dueDate": {
+        "type": "string",
+        "description": "YYYY-MM-DD."
+      }
+    },
+    "required": [
+      "content"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "maybe_created"
+        ]
+      },
+      "id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "todoist.write"
+  ],
+  "connections": {
+    "todoist": {
+      "provider": "todoist"
+    }
+  },
+  "uses": {
+    "modules": [
+      "todoist/lib@1"
+    ]
+  }
+}

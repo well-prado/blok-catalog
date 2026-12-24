@@ -1,0 +1,198 @@
+{
+  "id": "google-calendar/update-event@1",
+  "description": "Changes the fields given of an event; the others stay.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "calendarId": {
+        "type": "string",
+        "description": "Default the account's main one."
+      },
+      "eventId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "summary": {
+        "type": "string"
+      },
+      "description": {
+        "type": "string"
+      },
+      "location": {
+        "type": "string"
+      },
+      "start": {
+        "type": "object",
+        "properties": {
+          "dateTime": {
+            "type": "string",
+            "description": "RFC 3339."
+          },
+          "date": {
+            "type": "string",
+            "description": "YYYY-MM-DD, for an all-day event."
+          },
+          "timeZone": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "end": {
+        "type": "object",
+        "properties": {
+          "dateTime": {
+            "type": "string",
+            "description": "RFC 3339."
+          },
+          "date": {
+            "type": "string",
+            "description": "YYYY-MM-DD, for an all-day event."
+          },
+          "timeZone": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "attendees": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "email": {
+              "type": "string",
+              "minLength": 1
+            },
+            "displayName": {
+              "type": "string"
+            },
+            "optional": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "email"
+          ],
+          "additionalProperties": false
+        },
+        "description": "Takes the place of the whole list."
+      },
+      "sendUpdates": {
+        "type": "string",
+        "enum": [
+          "all",
+          "externalOnly",
+          "none"
+        ],
+        "description": "Who Google emails about it. Default none."
+      }
+    },
+    "required": [
+      "eventId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "description": {
+        "type": "string"
+      },
+      "location": {
+        "type": "string"
+      },
+      "start": {
+        "type": "string",
+        "description": "A date-time, or a date on an all-day event."
+      },
+      "end": {
+        "type": "string"
+      },
+      "allDay": {
+        "type": "boolean"
+      },
+      "attendees": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "email": {
+              "type": "string"
+            },
+            "response": {
+              "type": "string",
+              "description": "accepted, declined, tentative or needsAction."
+            }
+          },
+          "required": [
+            "email",
+            "response"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "url": {
+        "type": "string"
+      },
+      "meetUrl": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "id",
+      "status",
+      "summary",
+      "description",
+      "location",
+      "start",
+      "end",
+      "allDay",
+      "attendees",
+      "url",
+      "meetUrl"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "google-calendar.write"
+  ],
+  "connections": {
+    "calendar": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "google-calendar/lib@1"
+    ]
+  }
+}

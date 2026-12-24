@@ -1,0 +1,35 @@
+{
+  "name": "woocommerce",
+  "version": "0.1.0",
+  "category": "commerce",
+  "description": "Read and update WooCommerce orders, create and change products, and check webhooks through the WooCommerce REST API v3.",
+  "keywords": [
+    "woocommerce",
+    "wordpress",
+    "ecommerce",
+    "store",
+    "orders",
+    "products",
+    "webhook",
+    "commerce"
+  ],
+  "nodes": [
+    "woocommerce/create-product@1",
+    "woocommerce/list-orders@1",
+    "woocommerce/update-order@1",
+    "woocommerce/update-product@1",
+    "woocommerce/verify-webhook@1"
+  ],
+  "connections": {
+    "woocommerce": {
+      "provider": "woocommerce",
+      "fields": {
+        "siteUrl": "The store's URL, https only (the key travels as Basic auth).",
+        "consumerKey": "A REST API consumer key, ck_... (secret).",
+        "consumerSecret": "Its consumer secret, cs_... (secret).",
+        "webhookSecret": "The webhook's secret, for verify-webhook (secret)."
+      }
+    }
+  },
+  "dependencies": {}
+}

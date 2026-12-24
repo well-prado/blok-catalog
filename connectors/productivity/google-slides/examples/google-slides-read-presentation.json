@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "GoogleSlidesReadPresentation",
+  "description": "Reads a presentation's title and the text of each slide, for a signed-in caller. Ejected as workflows/v1/google-slides-read-presentation/google-slides-read-presentation.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/google-slides/read-presentation",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "quota_exceeded": 503,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "google-slides/read-presentation@1",
+      "inputs": {
+        "presentationId": "p1"
+      },
+      "connect": {
+        "google": "google"
+      }
+    }
+  ]
+}

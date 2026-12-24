@@ -1,0 +1,32 @@
+{
+  "name": "zoom",
+  "version": "0.1.0",
+  "category": "communication",
+  "description": "Create, delete and list Zoom meetings, and check Zoom webhooks, through the Zoom API v2.",
+  "keywords": [
+    "zoom",
+    "meeting",
+    "video",
+    "call",
+    "webinar",
+    "webhook",
+    "schedule"
+  ],
+  "nodes": [
+    "zoom/create-meeting@1",
+    "zoom/delete-meeting@1",
+    "zoom/list-meetings@1",
+    "zoom/verify-webhook@1"
+  ],
+  "connections": {
+    "zoom": {
+      "provider": "zoom",
+      "fields": {
+        "accessToken": "An OAuth or Server-to-Server OAuth access token with the meeting scopes (secret). It lasts an hour: the app refreshes it.",
+        "webhookSecret": "The app's webhook secret token, for verify-webhook (secret).",
+        "apiBase": "Optional. Default https://api.zoom.us; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

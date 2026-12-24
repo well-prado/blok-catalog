@@ -1,0 +1,31 @@
+{
+  "name": "odoo",
+  "version": "0.1.0",
+  "category": "crm",
+  "description": "Create, update and search records of any Odoo model through the JSON-2 API of Odoo 19 and later.",
+  "keywords": [
+    "odoo",
+    "erp",
+    "crm",
+    "partner",
+    "invoice",
+    "sale-order",
+    "model"
+  ],
+  "nodes": [
+    "odoo/create-records@1",
+    "odoo/search-records@1",
+    "odoo/update-records@1"
+  ],
+  "connections": {
+    "odoo": {
+      "provider": "odoo",
+      "fields": {
+        "url": "Your Odoo's URL (Odoo 19 or later).",
+        "apiKey": "An API key of the user the calls act as (secret).",
+        "database": "The database's name, when the server holds more than one."
+      }
+    }
+  },
+  "dependencies": {}
+}

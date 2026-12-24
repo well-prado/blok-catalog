@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "GoogleTasksCreateTask",
+  "description": "Creates a task in a list, for a signed-in caller. Ejected as workflows/v1/google-tasks-create-task/google-tasks-create-task.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/google-tasks/create-task",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "quota_exceeded": 503,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "google-tasks/create-task@1",
+      "inputs": {
+        "title": "Buy milk",
+        "listId": "l1",
+        "dueOn": "2027-01-10"
+      },
+      "connect": {
+        "google": "google"
+      }
+    }
+  ]
+}

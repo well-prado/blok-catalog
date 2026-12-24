@@ -1,0 +1,30 @@
+{
+  "name": "openweather",
+  "version": "0.1.0",
+  "category": "data",
+  "description": "Current weather and the 5-day forecast of a place, and the coordinates of a city, through the OpenWeather API.",
+  "keywords": [
+    "openweather",
+    "openweathermap",
+    "weather",
+    "forecast",
+    "temperature",
+    "rain",
+    "clima"
+  ],
+  "nodes": [
+    "openweather/current@1",
+    "openweather/find-city@1",
+    "openweather/forecast@1"
+  ],
+  "connections": {
+    "openweather": {
+      "provider": "openweather",
+      "fields": {
+        "apiKey": "The API key (secret). OpenWeather takes it in the query string; it never appears in an error.",
+        "apiBase": "Optional. Default https://api.openweathermap.org; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,76 @@
+{
+  "id": "monday/create-item@1",
+  "description": "Creates an item on a board (create_item), idempotent for 30 minutes on the step's key.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "boardId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "groupId": {
+        "type": "string"
+      },
+      "columnValues": {
+        "type": "object",
+        "description": "Values by column id, as monday.com's column formats."
+      },
+      "createLabels": {
+        "type": "boolean",
+        "description": "Create missing status or dropdown labels."
+      }
+    },
+    "required": [
+      "boardId",
+      "name"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "url": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "url"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "monday.write"
+  ],
+  "connections": {
+    "monday": {
+      "provider": "monday"
+    }
+  },
+  "uses": {
+    "modules": [
+      "monday/lib@1"
+    ]
+  }
+}

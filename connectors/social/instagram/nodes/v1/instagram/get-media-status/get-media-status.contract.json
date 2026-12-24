@@ -1,0 +1,59 @@
+{
+  "id": "instagram/get-media-status@1",
+  "description": "Says whether a container is ready to publish.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "containerId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "containerId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "mediaStatus": {
+        "type": "string",
+        "description": "FINISHED (ready), IN_PROGRESS, PUBLISHED, ERROR or EXPIRED."
+      },
+      "ready": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "mediaStatus",
+      "ready"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "instagram": {
+      "provider": "instagram"
+    }
+  },
+  "uses": {
+    "modules": [
+      "instagram/lib@1"
+    ]
+  }
+}

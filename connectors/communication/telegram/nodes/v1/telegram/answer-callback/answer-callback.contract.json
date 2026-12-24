@@ -1,0 +1,68 @@
+{
+  "id": "telegram/answer-callback@1",
+  "description": "Answers a tap on a button, so the app stops its spinner; with text, as a notice or an alert.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "callbackQueryId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "callback_query.id of the update."
+      },
+      "text": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "alert": {
+        "type": "boolean",
+        "description": "An alert to close instead of a notice."
+      },
+      "url": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "callbackQueryId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "answered": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "answered"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "telegram.send"
+  ],
+  "connections": {
+    "telegram": {
+      "provider": "telegram"
+    }
+  },
+  "uses": {
+    "modules": [
+      "telegram/lib@1"
+    ]
+  }
+}

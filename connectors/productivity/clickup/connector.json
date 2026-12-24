@@ -1,0 +1,30 @@
+{
+  "name": "clickup",
+  "version": "0.1.0",
+  "category": "productivity",
+  "description": "Create, update, list and comment on ClickUp tasks through the ClickUp API v2.",
+  "keywords": [
+    "clickup",
+    "tasks",
+    "project-management",
+    "list",
+    "comment",
+    "productivity"
+  ],
+  "nodes": [
+    "clickup/add-comment@1",
+    "clickup/create-task@1",
+    "clickup/list-tasks@1",
+    "clickup/update-task@1"
+  ],
+  "connections": {
+    "clickup": {
+      "provider": "clickup",
+      "fields": {
+        "token": "A personal API token (pk_...) or an OAuth access token (secret), sent as the Authorization header.",
+        "apiBase": "Optional. Default https://api.clickup.com/api/v2; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

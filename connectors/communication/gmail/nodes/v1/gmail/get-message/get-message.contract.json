@@ -1,0 +1,135 @@
+{
+  "id": "gmail/get-message@1",
+  "description": "Reads a message: its addresses, subject, text, HTML and what is attached.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "messageId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Gmail's message id."
+      }
+    },
+    "required": [
+      "messageId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "threadId": {
+        "type": "string"
+      },
+      "from": {
+        "type": "string"
+      },
+      "to": {
+        "type": "string"
+      },
+      "cc": {
+        "type": "string"
+      },
+      "subject": {
+        "type": "string"
+      },
+      "date": {
+        "type": "string",
+        "description": "As the sender wrote it."
+      },
+      "receivedAt": {
+        "type": "string",
+        "description": "ISO 8601."
+      },
+      "text": {
+        "type": "string"
+      },
+      "html": {
+        "type": "string"
+      },
+      "snippet": {
+        "type": "string"
+      },
+      "labelIds": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "attachments": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "Takes get-attachment."
+            },
+            "filename": {
+              "type": "string"
+            },
+            "contentType": {
+              "type": "string"
+            },
+            "size": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "id",
+            "filename",
+            "contentType",
+            "size"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "id",
+      "threadId",
+      "from",
+      "to",
+      "cc",
+      "subject",
+      "date",
+      "receivedAt",
+      "text",
+      "html",
+      "snippet",
+      "labelIds",
+      "attachments"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "gmail": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "gmail/lib@1"
+    ]
+  }
+}

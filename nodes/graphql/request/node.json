@@ -1,0 +1,40 @@
+{
+  "connections": {
+    "graphql": {
+      "fields": {},
+      "provider": "graphql"
+    }
+  },
+  "dependencies": {},
+  "description": "Sends one GraphQL query or mutation and answers its data. GraphQL answers a failure with HTTP 200, so an errors list in the answer fails the step, in the service's words. A mutation is sent once: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_done.",
+  "effects": [
+    "graphql.request"
+  ],
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "files": [
+    "request.contract.json",
+    "request.test.json",
+    "request.test.ts",
+    "request.ts"
+  ],
+  "id": "graphql/request@1",
+  "keywords": [
+    "api",
+    "graphql",
+    "http",
+    "mutation",
+    "query",
+    "request"
+  ],
+  "name": "graphql/request",
+  "version": "1.0.0"
+}

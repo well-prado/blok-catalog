@@ -1,0 +1,20 @@
+{
+  "node": "graphql/request@1",
+  "connections": {
+    "graphql": {
+      "url": "http://127.0.0.1:9/graphql",
+      "token": "fake-token"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening",
+      "input": {
+        "query": "{ me { id } }"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

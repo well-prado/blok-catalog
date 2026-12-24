@@ -1,0 +1,92 @@
+{
+  "id": "google-sheets/find-rows@1",
+  "description": "Finds the rows of a tab whose columns hold the given values. Row 1 names the columns; no values gives every row.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "spreadsheetId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "sheet": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The tab's name."
+      },
+      "where": {
+        "type": "object",
+        "description": "Values by column name, compared as text; all must match."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10000,
+        "description": "How many to return."
+      }
+    },
+    "required": [
+      "spreadsheetId",
+      "sheet"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "rows": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "row": {
+              "type": "integer",
+              "description": "Its number in the sheet."
+            },
+            "values": {
+              "description": "Text by column name."
+            }
+          },
+          "required": [
+            "row",
+            "values"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "found": {
+        "type": "integer",
+        "description": "Rows that match, returned or not."
+      }
+    },
+    "required": [
+      "rows",
+      "found"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "sheets": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "google-sheets/lib@1"
+    ]
+  }
+}

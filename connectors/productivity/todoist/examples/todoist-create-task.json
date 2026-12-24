@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "TodoistCreateTask",
+  "description": "Creates a task; dueString takes a date in words (\"tomorrow at 12:00\"), for a signed-in caller. Ejected as workflows/v1/todoist-create-task/todoist-create-task.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/todoist/create-task",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "todoist/create-task@1",
+      "inputs": {
+        "content": "Buy milk",
+        "labels": [
+          "home"
+        ],
+        "dueString": "amanhã",
+        "dueLang": "pt"
+      },
+      "connect": {
+        "todoist": "todoist"
+      }
+    }
+  ]
+}

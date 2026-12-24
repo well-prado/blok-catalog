@@ -1,0 +1,32 @@
+{
+  "name": "gitlab",
+  "version": "0.1.0",
+  "category": "dev",
+  "description": "Create GitLab issues and comments, start pipelines and check webhooks, on gitlab.com or your own GitLab.",
+  "keywords": [
+    "gitlab",
+    "issues",
+    "git",
+    "pipeline",
+    "ci",
+    "webhook",
+    "dev"
+  ],
+  "nodes": [
+    "gitlab/add-comment@1",
+    "gitlab/create-issue@1",
+    "gitlab/run-pipeline@1",
+    "gitlab/verify-webhook@1"
+  ],
+  "connections": {
+    "gitlab": {
+      "provider": "gitlab",
+      "fields": {
+        "token": "A personal, group or project access token with the api scope (secret).",
+        "webhookSecret": "The webhook's secret token, for verify-webhook (secret).",
+        "apiBase": "Optional. Default https://gitlab.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

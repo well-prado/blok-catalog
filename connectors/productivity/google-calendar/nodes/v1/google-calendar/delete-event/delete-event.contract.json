@@ -1,0 +1,72 @@
+{
+  "id": "google-calendar/delete-event@1",
+  "description": "Deletes an event.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "calendarId": {
+        "type": "string",
+        "description": "Default the account's main one."
+      },
+      "eventId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "sendUpdates": {
+        "type": "string",
+        "enum": [
+          "all",
+          "externalOnly",
+          "none"
+        ],
+        "description": "Who Google emails about it. Default none."
+      }
+    },
+    "required": [
+      "eventId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "deleted": {
+        "type": "boolean",
+        "description": "False when it was already deleted."
+      }
+    },
+    "required": [
+      "deleted"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "google-calendar.write"
+  ],
+  "connections": {
+    "calendar": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "google-calendar/lib@1"
+    ]
+  }
+}

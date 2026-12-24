@@ -1,0 +1,37 @@
+{
+  "node": "highlevel/upsert-contact@1",
+  "connections": {
+    "highlevel": {
+      "token": "fake-token",
+      "locationId": "fake-locationid",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "neither email nor phone: invalid_input",
+      "input": {
+        "firstName": "Ada"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "email": "ada@example.com",
+        "firstName": "Ada",
+        "customFields": [
+          {
+            "id": "f1",
+            "value": "gold"
+          }
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

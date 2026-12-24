@@ -1,0 +1,50 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "HighlevelUpsertContact",
+  "description": "Creates a contact, or updates the one with the same email or phone (by the location's duplicate setting), for a signed-in caller. Ejected as workflows/v1/highlevel-upsert-contact/highlevel-upsert-contact.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/highlevel/upsert-contact",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "highlevel/upsert-contact@1",
+      "inputs": {
+        "email": "ada@example.com",
+        "firstName": "Ada",
+        "customFields": [
+          {
+            "id": "f1",
+            "value": "gold"
+          }
+        ]
+      },
+      "connect": {
+        "highlevel": "highlevel"
+      }
+    }
+  ]
+}

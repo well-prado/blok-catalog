@@ -1,0 +1,29 @@
+{
+  "name": "xero",
+  "version": "0.1.0",
+  "category": "finance",
+  "description": "Create Xero invoices, upsert contacts and list invoices through the Accounting API.",
+  "keywords": [
+    "xero",
+    "accounting",
+    "invoice",
+    "contact",
+    "finance"
+  ],
+  "nodes": [
+    "xero/create-invoice@1",
+    "xero/list-invoices@1",
+    "xero/upsert-contact@1"
+  ],
+  "connections": {
+    "xero": {
+      "provider": "xero",
+      "fields": {
+        "accessToken": "An OAuth 2.0 access token with accounting.transactions and accounting.contacts (secret). It lasts 30 minutes: the app refreshes it.",
+        "tenantId": "The organisation's tenant id.",
+        "apiBase": "Optional. Default https://api.xero.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

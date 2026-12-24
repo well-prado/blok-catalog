@@ -1,0 +1,67 @@
+{
+  "id": "woocommerce/update-order@1",
+  "description": "Moves an order to another status, or writes its meta data. Repeating it writes the same values again.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "orderId": {
+        "type": "integer"
+      },
+      "status": {
+        "type": "string",
+        "description": "completed, processing, cancelled, ..."
+      },
+      "meta": {
+        "type": "object",
+        "description": "Meta data by key."
+      }
+    },
+    "required": [
+      "orderId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer"
+      },
+      "orderStatus": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "orderStatus"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "woocommerce.write"
+  ],
+  "connections": {
+    "woocommerce": {
+      "provider": "woocommerce"
+    }
+  },
+  "uses": {
+    "modules": [
+      "woocommerce/lib@1"
+    ]
+  }
+}

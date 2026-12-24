@@ -1,0 +1,28 @@
+{
+  "name": "deepseek",
+  "version": "0.1.0",
+  "category": "ai",
+  "description": "Chat with DeepSeek's models, as llm/chat@1 with tools and JSON answers.",
+  "keywords": [
+    "deepseek",
+    "llm",
+    "ai",
+    "chat",
+    "reasoning",
+    "tools",
+    "json"
+  ],
+  "nodes": [
+    "deepseek/chat@1"
+  ],
+  "connections": {
+    "deepseek": {
+      "provider": "deepseek",
+      "fields": {
+        "apiKey": "The DeepSeek API key (secret).",
+        "apiBase": "Optional. Default https://api.deepseek.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

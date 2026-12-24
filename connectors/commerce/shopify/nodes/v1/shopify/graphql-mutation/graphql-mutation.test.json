@@ -1,0 +1,24 @@
+{
+  "node": "shopify/graphql-mutation@1",
+  "connections": {
+    "shopify": {
+      "shop": "blok-test.myshopify.com",
+      "accessToken": "fake-accesstoken",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "mutation": "mutation ($id: ID!) { tagsAdd(id: $id, tags: [\"vip\"]) { node { id } userErrors { field message } } }",
+        "variables": {
+          "id": "gid://shopify/Order/1"
+        }
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

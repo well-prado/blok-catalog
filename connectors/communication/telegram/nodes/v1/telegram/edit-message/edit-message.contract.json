@@ -1,0 +1,108 @@
+{
+  "id": "telegram/edit-message@1",
+  "description": "Changes the text and buttons of a message the bot sent. Repeating it leaves the message as it is.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "chatId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Numeric chat id, or @channelusername."
+      },
+      "messageId": {
+        "type": "integer"
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096
+      },
+      "parseMode": {
+        "type": "string",
+        "enum": [
+          "HTML",
+          "MarkdownV2"
+        ]
+      },
+      "buttons": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1
+              },
+              "url": {
+                "type": "string",
+                "description": "Opens this address."
+              },
+              "data": {
+                "type": "string",
+                "maxLength": 64,
+                "description": "Sent back to the bot as callback data."
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "description": "Rows of inline buttons, each with url or data."
+      }
+    },
+    "required": [
+      "chatId",
+      "messageId",
+      "text"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "messageId": {
+        "type": "integer"
+      },
+      "changed": {
+        "type": "boolean",
+        "description": "False when it already read so."
+      }
+    },
+    "required": [
+      "messageId",
+      "changed"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "telegram.send"
+  ],
+  "connections": {
+    "telegram": {
+      "provider": "telegram"
+    }
+  },
+  "uses": {
+    "modules": [
+      "telegram/lib@1"
+    ]
+  }
+}

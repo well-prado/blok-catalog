@@ -1,0 +1,106 @@
+{
+  "id": "google-analytics/run-report@1",
+  "description": "Runs a report over a period.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "propertyId": {
+        "type": "string",
+        "pattern": "^\\d+$",
+        "description": "The GA4 property's number."
+      },
+      "metrics": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "maxItems": 10,
+        "description": "e.g. activeUsers, sessions, totalRevenue."
+      },
+      "dimensions": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 9,
+        "description": "e.g. date, country, sessionSource."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10000,
+        "description": "How many to return."
+      },
+      "from": {
+        "type": "string",
+        "description": "YYYY-MM-DD, NdaysAgo, yesterday or today."
+      },
+      "to": {
+        "type": "string",
+        "description": "YYYY-MM-DD, NdaysAgo, yesterday or today."
+      },
+      "orderBy": {
+        "type": "string",
+        "description": "A metric's name, highest first."
+      },
+      "offset": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "required": [
+      "propertyId",
+      "metrics",
+      "from",
+      "to"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "rows": {
+        "type": "array",
+        "items": {
+          "description": "Values by dimension and metric name: dimensions as text, metrics as numbers."
+        }
+      },
+      "total": {
+        "type": "integer",
+        "description": "Rows in all."
+      }
+    },
+    "required": [
+      "rows",
+      "total"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "google": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "google-analytics/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "id": "odoo/update-records@1",
+  "description": "Writes the same values on records by id. Repeating it writes them again.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string",
+        "pattern": "^[a-z0-9_.]+$"
+      },
+      "ids": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        },
+        "minItems": 1
+      },
+      "values": {
+        "type": "object",
+        "description": "Values by field name."
+      }
+    },
+    "required": [
+      "model",
+      "ids",
+      "values"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "ids": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        }
+      }
+    },
+    "required": [
+      "ids"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "odoo.write"
+  ],
+  "connections": {
+    "odoo": {
+      "provider": "odoo"
+    }
+  },
+  "uses": {
+    "modules": [
+      "odoo/lib@1"
+    ]
+  }
+}

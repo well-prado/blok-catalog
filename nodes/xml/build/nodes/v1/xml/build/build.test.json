@@ -1,0 +1,71 @@
+{
+  "node": "xml/build@1",
+  "cases": [
+    {
+      "name": "attributes, lists and escaped text",
+      "input": {
+        "value": {
+          "nota": {
+            "@id": "7",
+            "cliente": "Ana & <Cia>",
+            "item": [
+              {
+                "nome": "Caneca"
+              },
+              {
+                "nome": "Copo"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "output": {
+          "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><nota id=\"7\"><cliente>Ana &amp; &lt;Cia&gt;</cliente><item><nome>Caneca</nome></item><item><nome>Copo</nome></item></nota>"
+        }
+      }
+    },
+    {
+      "name": "no declaration",
+      "input": {
+        "value": {
+          "a": {
+            "#text": "x",
+            "@k": "1"
+          }
+        },
+        "declaration": false
+      },
+      "expect": {
+        "output": {
+          "xml": "<a k=\"1\">x</a>"
+        }
+      }
+    },
+    {
+      "name": "a name that is not one (it could add markup)",
+      "input": {
+        "value": {
+          "a": {
+            "b><c": "1"
+          }
+        }
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "two roots",
+      "input": {
+        "value": {
+          "a": "1",
+          "b": "2"
+        }
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

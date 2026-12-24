@@ -1,0 +1,85 @@
+{
+  "id": "html/extract@1",
+  "description": "Takes values out of HTML by CSS selector: an element's text, one of its attributes or its inner HTML, the first match or all of them. With each, one record per element it matches, fields looked up inside it. Give html, e.g. an http/request@1 answer's text.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "html": {
+        "type": "string",
+        "maxLength": 5000000
+      },
+      "each": {
+        "type": "string",
+        "minLength": 1,
+        "description": "One record per element this CSS selector matches; fields are looked up inside it."
+      },
+      "fields": {
+        "type": "object",
+        "minProperties": 1,
+        "description": "What to take, by name.",
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "selector": {
+              "type": "string",
+              "description": "A CSS selector; empty for the record's own element."
+            },
+            "attribute": {
+              "type": "string",
+              "description": "Take this attribute, e.g. href."
+            },
+            "html": {
+              "type": "boolean",
+              "description": "Take the inner HTML instead of the text."
+            },
+            "all": {
+              "type": "boolean",
+              "description": "A list with every match, not the first one."
+            }
+          },
+          "required": [
+            "selector"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "html",
+      "fields"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "records": {
+        "type": "array",
+        "items": {
+          "description": "Values by field name: text, a list with all, or null when nothing matches."
+        },
+        "description": "One record, or one per element with each."
+      }
+    },
+    "required": [
+      "records"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input"
+  ],
+  "effects": [],
+  "uses": {
+    "packages": {
+      "cheerio": "1.2.0"
+    }
+  },
+  "reuse": {
+    "checked": [
+      "html/to-text@1",
+      "web/fetch-readable@1"
+    ],
+    "why": "The built-in html/to-text@1 and web/fetch-readable@1 answer a page's whole text; none picks values by CSS selector."
+  }
+}

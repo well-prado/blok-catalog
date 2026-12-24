@@ -1,0 +1,74 @@
+{
+  "id": "mailchimp/get-member@1",
+  "description": "Reads a member's status, fields and tags by address.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "listId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "email": {
+        "type": "string",
+        "format": "email"
+      }
+    },
+    "required": [
+      "listId",
+      "email"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "memberStatus": {
+        "type": "string"
+      },
+      "mergeFields": {
+        "description": "The member's merge fields."
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "id",
+      "memberStatus",
+      "mergeFields",
+      "tags"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "mailchimp": {
+      "provider": "mailchimp"
+    }
+  },
+  "uses": {
+    "modules": [
+      "mailchimp/lib@1"
+    ]
+  }
+}

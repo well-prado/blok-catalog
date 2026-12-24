@@ -1,0 +1,74 @@
+{
+  "id": "google-slides/fill-template@1",
+  "description": "Replaces {{name}} fields all over a presentation with text, and shapes holding {{name}} with images. Repeating it finds nothing left to replace.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "presentationId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "values": {
+        "type": "object",
+        "description": "Text by field name, without the braces."
+      },
+      "images": {
+        "type": "object",
+        "description": "Public image URLs by field name: each replaces the shape that holds the field."
+      }
+    },
+    "required": [
+      "presentationId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "replaced": {
+        "type": "integer",
+        "description": "Occurrences changed."
+      },
+      "missing": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Fields the presentation does not have (any more)."
+      }
+    },
+    "required": [
+      "replaced",
+      "missing"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "google-slides.write"
+  ],
+  "connections": {
+    "google": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "google-slides/lib@1"
+    ]
+  }
+}

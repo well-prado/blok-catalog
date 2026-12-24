@@ -1,0 +1,26 @@
+{
+  "node": "google-sheets/upsert-row@1",
+  "connections": {
+    "sheets": {
+      "accessToken": "fake-accesstoken",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "spreadsheetId": "s1",
+        "sheet": "Leads",
+        "key": "email",
+        "values": {
+          "email": "bob@example.com",
+          "plan": "pro"
+        }
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

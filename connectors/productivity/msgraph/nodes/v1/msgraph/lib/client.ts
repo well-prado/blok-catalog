@@ -39,12 +39,13 @@ export function conn(ctx: GraphCtx): GraphConn & { appOnly: boolean } {
 async function call(url: string, init: RequestInit, what: string, maybe: string) {
   try {
     const res = await fetch(url, { ...init, signal: AbortSignal.timeout(limits.timeoutMs) });
-    const text = await res.text();
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    const text = new TextDecoder().decode(bytes);
     let body: any = null;
     try {
       body = text ? JSON.parse(text) : null;
     } catch {}
-    return { res, body };
+    return { res, body, bytes };
   } catch (e: any) {
     if (e?.name === "TimeoutError") throw fail("timeout", `${what} did not answer in ${limits.timeoutMs / 1000} s${maybe}`);
     if (NEVER_LEFT.has(e?.code)) throw fail("upstream_unavailable", `${what} could not be reached (${e.code}); nothing was sent`);
@@ -93,13 +94,13 @@ export async function graph(
   ctx: GraphCtx,
   method: string,
   path: string,
-  send: { body?: unknown; headers?: Record<string, string>; maybe?: string } = {},
-): Promise<{ status: number; body: any; headers: Headers }> {
+  send: { body?: unknown; bytes?: Uint8Array<ArrayBuffer>; headers?: Record<string, string>; maybe?: string } = {},
+): Promise<{ status: number; body: any; bytes: Uint8Array; headers: Headers }> {
   const c = conn(ctx);
   const token = await bearer(c);
   const base = (c.apiBase ?? "https://graph.microsoft.com").replace(/\/+$/, "");
   const maybe = send.maybe ?? "";
-  const { res, body } = await call(
+  const { res, body, bytes } = await call(
     `${base}${path}`,
     {
       method,
@@ -109,12 +110,12 @@ export async function graph(
         ...(send.body === undefined ? {} : { "content-type": "application/json" }),
         ...send.headers,
       },
-      body: send.body === undefined ? undefined : JSON.stringify(send.body),
+      body: send.bytes ?? (send.body === undefined ? undefined : JSON.stringify(send.body)),
     },
     "Microsoft Graph",
     maybe,
   );
-  if (res.ok) return { status: res.status, body, headers: res.headers };
+  if (res.ok) return { status: res.status, body, bytes, headers: res.headers };
   if (res.status === 401 && !c.accessToken) minted.clear(); // a minted token Graph no longer takes: mint anew next time
 
   const code = String(body?.error?.code ?? "");
@@ -135,4 +136,33 @@ export function mailbox(ctx: GraphCtx, user: string | undefined): string {
   if (user) return `/v1.0/users/${encodeURIComponent(user)}`;
   if (conn(ctx).appOnly) throw fail("invalid_input", "user is required with client credentials: an app token has no /me");
   return "/v1.0/me";
+}
+
+const seg = (s: string) => encodeURIComponent(s);
+
+// Whose files: a drive by id, a SharePoint site's default library, or a user's OneDrive (/me with a delegated token).
+export type Where = { user?: string; siteId?: string; driveId?: string };
+export function drive(ctx: GraphCtx, where: Where): string {
+  if (where.driveId) return `/v1.0/drives/${seg(where.driveId)}`;
+  if (where.siteId) return `/v1.0/sites/${seg(where.siteId)}/drive`;
+  return `${mailbox(ctx, where.user)}/drive`;
+}
+
+// A file or folder by its path from the drive's root; what follows it (/content, /children) goes in `then`.
+export function item(ctx: GraphCtx, where: Where, path: string, then = ""): string {
+  const clean = path.split("/").filter(Boolean).map(seg).join("/");
+  return clean ? `${drive(ctx, where)}/root:/${clean}:${then}` : `${drive(ctx, where)}/root${then}`;
+}
+
+// The next page of a list, as the path Graph gave: only one of Graph's own is taken back.
+export const nextPage = (body: any): string | null => {
+  const link = body?.["@odata.nextLink"];
+  if (!link) return null;
+  const url = new URL(link);
+  return url.pathname + url.search;
+};
+export function pageOr(cursor: string | undefined, first: string): string {
+  if (cursor === undefined) return first;
+  if (!cursor.startsWith("/v1.0/")) throw fail("invalid_input", "cursor is not one this node answered");
+  return cursor;
 }

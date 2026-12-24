@@ -1,0 +1,94 @@
+{
+  "id": "bigquery/query@1",
+  "description": "Runs one GoogleSQL statement with named parameters (@name) and answers its rows, up to 10,000.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "sql": {
+        "type": "string",
+        "minLength": 1,
+        "description": "GoogleSQL with @name parameters; never build values into the text."
+      },
+      "params": {
+        "type": "object",
+        "description": "Values by parameter name: text, number, boolean, or a list of one of them."
+      },
+      "maxRows": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10000,
+        "description": "How many to return."
+      },
+      "location": {
+        "type": "string",
+        "description": "e.g. US, southamerica-east1."
+      },
+      "maxBytesBilled": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Refuse a query that would read more than this."
+      }
+    },
+    "required": [
+      "sql"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "rows": {
+        "type": "array",
+        "items": {
+          "description": "Values by column name: numbers and booleans typed, INT64 beyond 2^53 and NUMERIC as text."
+        }
+      },
+      "totalRows": {
+        "type": "integer"
+      },
+      "affectedRows": {
+        "type": "integer",
+        "description": "Of an INSERT, UPDATE, DELETE or MERGE."
+      },
+      "bytesProcessed": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "rows",
+      "totalRows",
+      "affectedRows",
+      "bytesProcessed"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "bigquery.query"
+  ],
+  "connections": {
+    "google": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "bigquery/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "connections": {},
+  "dependencies": {
+    "fast-xml-parser": "5.12.1"
+  },
+  "description": "Turns XML into JSON. Text stays text (no number is guessed), attributes come as @name, an element's text beside attributes as #text, and an element that repeats as a list; list names the elements that are always lists, even with one or none beside them. Entities a document declares for itself are refused.",
+  "effects": [],
+  "errors": [
+    "invalid_input"
+  ],
+  "files": [
+    "parse.contract.json",
+    "parse.test.json",
+    "parse.ts"
+  ],
+  "id": "xml/parse@1",
+  "keywords": [
+    "convert",
+    "json",
+    "nfe",
+    "parse",
+    "soap",
+    "xml"
+  ],
+  "name": "xml/parse",
+  "version": "1.0.0"
+}

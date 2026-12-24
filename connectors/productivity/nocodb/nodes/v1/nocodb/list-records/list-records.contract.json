@@ -1,0 +1,123 @@
+{
+  "id": "nocodb/list-records@1",
+  "description": "Lists a table's records, a page at a time.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "baseId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "tableId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "where": {
+        "type": "string",
+        "description": "NocoDB's filter, e.g. (Name,eq,Ada)."
+      },
+      "fields": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "sort": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "field": {
+              "type": "string"
+            },
+            "direction": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          "required": [
+            "field"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "page": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "From 1."
+      },
+      "pageSize": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000,
+        "description": "How many to return."
+      }
+    },
+    "required": [
+      "baseId",
+      "tableId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "records": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "fields": {
+              "description": "Values by field title."
+            }
+          },
+          "required": [
+            "id",
+            "fields"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "more": {
+        "type": "boolean",
+        "description": "There is a next page."
+      }
+    },
+    "required": [
+      "records",
+      "more"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "nocodb": {
+      "provider": "nocodb"
+    }
+  },
+  "uses": {
+    "modules": [
+      "nocodb/lib@1"
+    ]
+  }
+}

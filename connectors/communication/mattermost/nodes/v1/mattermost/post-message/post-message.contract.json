@@ -1,0 +1,80 @@
+{
+  "id": "mattermost/post-message@1",
+  "description": "Posts a Markdown message to a channel, or as a reply in a thread. Mattermost takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "channelId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Markdown."
+      },
+      "threadId": {
+        "type": "string",
+        "description": "The id of the thread's first post."
+      },
+      "attachments": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        },
+        "description": "Message attachments (Slack-style)."
+      }
+    },
+    "required": [
+      "channelId",
+      "text"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      },
+      "id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "mattermost.send"
+  ],
+  "connections": {
+    "mattermost": {
+      "provider": "mattermost"
+    }
+  },
+  "uses": {
+    "modules": [
+      "mattermost/lib@1"
+    ]
+  }
+}

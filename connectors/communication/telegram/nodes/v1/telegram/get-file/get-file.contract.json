@@ -1,0 +1,63 @@
+{
+  "id": "telegram/get-file@1",
+  "description": "Downloads a file someone sent the bot, up to 5 MB.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "fileId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The file_id in the update."
+      }
+    },
+    "required": [
+      "fileId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "filename": {
+        "type": "string"
+      },
+      "size": {
+        "type": "integer"
+      },
+      "contentBase64": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "filename",
+      "size",
+      "contentBase64"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "telegram": {
+      "provider": "telegram"
+    }
+  },
+  "uses": {
+    "modules": [
+      "telegram/lib@1"
+    ]
+  }
+}

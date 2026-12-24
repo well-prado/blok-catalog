@@ -1,0 +1,76 @@
+{
+  "id": "facebook-pages/create-post@1",
+  "description": "Publishes a text post on the Page, with a link if given, now or at a scheduled time. the Facebook Graph API takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_posted.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "pageId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "message": {
+        "type": "string",
+        "minLength": 1
+      },
+      "link": {
+        "type": "string",
+        "description": "A URL to show as a preview."
+      },
+      "publishAt": {
+        "type": "integer",
+        "description": "Unix seconds, 10 minutes to 30 days ahead: schedules the post."
+      }
+    },
+    "required": [
+      "pageId",
+      "message"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "posted",
+          "maybe_posted"
+        ]
+      },
+      "id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "facebook.post"
+  ],
+  "connections": {
+    "facebook-pages": {
+      "provider": "facebook-pages"
+    }
+  },
+  "uses": {
+    "modules": [
+      "facebook-pages/lib@1"
+    ]
+  }
+}

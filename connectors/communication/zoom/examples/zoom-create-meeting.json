@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "ZoomCreateMeeting",
+  "description": "Schedules a meeting and answers its join link, for a signed-in caller. Ejected as workflows/v1/zoom-create-meeting/zoom-create-meeting.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/zoom/create-meeting",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "zoom/create-meeting@1",
+      "inputs": {
+        "topic": "Demo",
+        "startsAt": "2027-01-10T14:00:00",
+        "timeZone": "America/Sao_Paulo",
+        "minutes": 30
+      },
+      "connect": {
+        "zoom": "zoom"
+      }
+    }
+  ]
+}

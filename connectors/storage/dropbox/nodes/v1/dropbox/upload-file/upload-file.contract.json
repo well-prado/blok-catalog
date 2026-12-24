@@ -1,0 +1,84 @@
+{
+  "id": "dropbox/upload-file@1",
+  "description": "Uploads a file of up to 5 MB. Overwriting (the default) makes a repeated upload write the same file again.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "path": {
+        "type": "string",
+        "pattern": "^(/|id:).+",
+        "description": "e.g. /reports/2026.pdf, from the app's root."
+      },
+      "contentBase64": {
+        "type": "string",
+        "maxLength": 6990508,
+        "description": "The file, 5 MB at most."
+      },
+      "mode": {
+        "type": "string",
+        "enum": [
+          "overwrite",
+          "add"
+        ],
+        "description": "Default overwrite; add refuses a different file already there."
+      }
+    },
+    "required": [
+      "path",
+      "contentBase64"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "path": {
+        "type": "string"
+      },
+      "size": {
+        "type": "integer"
+      },
+      "rev": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "path",
+      "size",
+      "rev"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "dropbox.write"
+  ],
+  "connections": {
+    "dropbox": {
+      "provider": "dropbox"
+    }
+  },
+  "uses": {
+    "modules": [
+      "dropbox/lib@1"
+    ]
+  }
+}
