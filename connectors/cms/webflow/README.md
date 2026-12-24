@@ -8,6 +8,7 @@ Create, change, publish and list the items of a Webflow CMS collection through t
 | `webflow/update-item@1` | Changes some of an item's fields. Repeating it writes the same values again. `{collectionId, itemId, fields?, live?, draft?, archived?}` → `{id, fields, draft, archived, publishedAt, updatedAt}` | `webflow.write` |
 | `webflow/list-items@1` | Lists a collection's items. `{collectionId, slug?, name?, limit?, offset?}` → `{items, total}` | none |
 | `webflow/publish-items@1` | Puts staged items on the live site. `{collectionId, itemIds}` → `{published, problems}` | `webflow.publish` |
+| `webflow/verify-webhook@1` | Checks the x-webflow-signature of a webhook and answers its event: a sent form, a published site, an order. `{signature, timestamp, body}` → `{type, payload}` | none |
 
 Errors are the catalog's common codes (STANDARD.md), the message in Webflow's words: `invalid_input` (400, 422),
 `unauthorized` (401), `forbidden` (403), `not_found` (404), `conflict` (409), `provider_rejected` (any other 4xx),
@@ -64,6 +65,17 @@ bun test             # from this folder, against the fake
 bun run fake         # the fake alone
 ```
 
+## More steps
+
+Connection fields added in this version:
+
+- `webhookSecret`: Optional. The webhook's secretKey, or the client secret of the app that made it (secret), for verify-webhook.
+
+```json
+{ "name": "verifyWebhook", "node": "webflow/verify-webhook@1", "inputs": { "signature": "${request.headers.x-webflow-signature}", "timestamp": "${request.headers.x-webflow-timestamp}", "body": "${request.rawBody}" }, "connect": { "webflow": "webflow" } }
+```
+
 ## Changelog
 
+- 0.2.0: `webflow/verify-webhook@1`.
 - 0.1.0: first release.

@@ -1,0 +1,134 @@
+{
+  "id": "sentry/get-issue@1",
+  "description": "Reads an issue, with the error and stack of its latest event.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "issueId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A number, or WEB-1."
+      }
+    },
+    "required": [
+      "issueId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "shortId": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "culprit": {
+        "type": "string"
+      },
+      "level": {
+        "type": "string"
+      },
+      "issueStatus": {
+        "type": "string",
+        "description": "unresolved, resolved or ignored."
+      },
+      "events": {
+        "type": "integer"
+      },
+      "users": {
+        "type": "integer"
+      },
+      "firstSeen": {
+        "type": "string"
+      },
+      "lastSeen": {
+        "type": "string"
+      },
+      "project": {
+        "type": "string"
+      },
+      "url": {
+        "type": "string"
+      },
+      "latest": {
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "stack": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "file:line function, the last call first."
+            },
+            "description": "At most 20."
+          },
+          "tags": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "eventId",
+          "at",
+          "message",
+          "stack",
+          "tags"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "id",
+      "shortId",
+      "title",
+      "culprit",
+      "level",
+      "issueStatus",
+      "events",
+      "users",
+      "firstSeen",
+      "lastSeen",
+      "project",
+      "url",
+      "latest"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "sentry": {
+      "provider": "sentry"
+    }
+  },
+  "uses": {
+    "modules": [
+      "sentry/lib@1"
+    ]
+  }
+}

@@ -1,26 +1,20 @@
 {
   "name": "customer-io",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "category": "marketing",
-  "description": "Keep Customer.io's people up to date, track what they do and send transactional e-mail.",
-  "keywords": [
-    "customer-io",
-    "customer.io",
-    "email-marketing",
-    "events",
-    "segmentation",
-    "transactional",
-    "automation"
-  ],
+  "description": "Keep Customer.io's people up to date, track what they do, send transactional e-mail, and check Customer.io's reporting webhooks.",
+  "keywords": ["customer-io", "customer.io", "email-marketing", "events", "segmentation", "transactional", "automation", "webhook"],
   "nodes": [
     "customer-io/identify@1",
     "customer-io/send-email@1",
-    "customer-io/track-event@1"
+    "customer-io/track-event@1",
+    "customer-io/verify-webhook@1"
   ],
   "connections": {
     "customer-io": {
       "provider": "customer-io",
       "fields": {
+        "webhookSecret": "Optional. The reporting webhook's signing key (secret), for verify-webhook.",
         "siteId": "The workspace's Site ID.",
         "trackKey": "The Track API key (secret).",
         "appKey": "The App API key (secret); send-email needs it.",

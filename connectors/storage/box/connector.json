@@ -1,27 +1,22 @@
 {
   "name": "box",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "category": "storage",
-  "description": "Upload, download, list and search files in Box, and share them by link.",
-  "keywords": [
-    "box",
-    "files",
-    "storage",
-    "documents",
-    "share",
-    "upload"
-  ],
+  "description": "Upload, download, list and search files in Box, share them by link, and check Box's webhooks.",
+  "keywords": ["box", "files", "storage", "documents", "share", "upload", "webhook"],
   "nodes": [
     "box/download-file@1",
     "box/list-folder@1",
     "box/search@1",
     "box/share-file@1",
-    "box/upload-file@1"
+    "box/upload-file@1",
+    "box/verify-webhook@1"
   ],
   "connections": {
     "box": {
       "provider": "box",
       "fields": {
+        "webhookSecret": "Optional. A webhook signature key of the app, primary or secondary (secret), for verify-webhook.",
         "accessToken": "An OAuth 2.0 access token (secret). It lasts an hour: the app refreshes it, or mints it with client credentials.",
         "apiBase": "Optional. Default https://api.box.com; the tests point it at the fake."
       }

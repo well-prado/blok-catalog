@@ -15,6 +15,7 @@ webhooks through Meta's WhatsApp Business Cloud API (Graph API), over plain `fet
 | `whatsapp-cloud/send-location@1` | Sends a point on the map, with a name and an address. `{to, latitude, longitude, name?, address?}` → `{status, messageId?}` | `whatsapp-cloud.send` |
 | `whatsapp-cloud/upload-media@1` | Uploads a file, 10 MB at most, and answers the id send-media takes. WhatsApp keeps it 30 days. `{contentBase64, mimeType, filename?}` → `{mediaId}` | `whatsapp-cloud.write` |
 | `whatsapp-cloud/get-media@1` | Downloads a file somebody sent, 10 MB at most, by the id in the webhook. `{mediaId}` → `{contentBase64, mimeType, size}` | none |
+| `whatsapp-cloud/confirm-webhook@1` | Answers the request Meta makes to a webhook's address before it uses it: checks its verify token and gives the challenge back. `{query}` → `{$http}` | none |
 
 The three nodes that call the Cloud API answer the catalog's common error codes (`STANDARD.md`), picked by Graph's
 HTTP status and error code (`nodes/v1/whatsapp-cloud/lib/graph.ts`), in Meta's words:
@@ -155,8 +156,22 @@ a button or a list row comes in the webhook with the `id` given here.
 { "name": "getMedia", "node": "whatsapp-cloud/get-media@1", "inputs": { "mediaId": "m1" }, "connect": { "whatsapp": "whatsapp" } }
 ```
 
+## More steps
+
+A webhook needs two routes at one address: `GET` runs `confirm-webhook` with `{"query": "${request.query}"}` and answers its output, and
+`POST` runs `verify-webhook`.
+
+Connection fields added in this version:
+
+- `verifyToken`: Optional. The words you typed as the webhook's verify token (secret), for confirm-webhook.
+
+```json
+{ "name": "confirmWebhook", "node": "whatsapp-cloud/confirm-webhook@1", "inputs": { "query": "${request.query}" }, "connect": { "whatsapp": "whatsapp" } }
+```
+
 ## Changelog
 
+- 0.4.0: `whatsapp-cloud/confirm-webhook@1`: the GET Meta makes before it uses a webhook's address.
 - 0.3.0: `whatsapp-cloud/send-media@1`, `whatsapp-cloud/send-interactive@1`, `whatsapp-cloud/send-reaction@1`, `whatsapp-cloud/send-location@1`, `whatsapp-cloud/upload-media@1` and `whatsapp-cloud/get-media@1`.
 - 0.2.0: catalog standard v1. Errors are the common codes: `whatsapp_refused` became `invalid_input`/`unauthorized`/
   `forbidden`/`not_found`/`conflict`/`provider_rejected` by Graph's status and code, `whatsapp_rate_limited` became

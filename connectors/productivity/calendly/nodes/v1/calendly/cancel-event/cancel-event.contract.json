@@ -1,0 +1,64 @@
+{
+  "id": "calendly/cancel-event@1",
+  "description": "Cancels an event and tells who booked it. One already cancelled is refused.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "eventUri": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Its address, or its id."
+      },
+      "reason": {
+        "type": "string",
+        "description": "They read it."
+      }
+    },
+    "required": [
+      "eventUri"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "canceled"
+        ]
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "calendly.write"
+  ],
+  "connections": {
+    "calendly": {
+      "provider": "calendly"
+    }
+  },
+  "uses": {
+    "modules": [
+      "calendly/lib@1"
+    ]
+  }
+}

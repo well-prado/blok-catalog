@@ -251,6 +251,8 @@ export function interfacePath(id: string) {
 // raise rate_limited, or a second start looks at the service before it acts.
 const NOT_NOTHING_DONE: Record<string, string> = {
   "google-docs/create-document@1": "the text is a second call: the document already exists",
+  "mailchimp/create-campaign@1": "the text is a second call: the campaign already exists",
+  "trello/add-checklist@1": "its items are later calls: the checklist already exists",
   "melhorenvio/buy-label@1": "the checkout is a second call: the label is already in the cart",
   "nfeio/issue-nfse@1": "a second start looks the invoice up by its external id first",
   "focusnfe/issue-nfe@1": "a second start reads the note by its ref first and sends it when there is none",

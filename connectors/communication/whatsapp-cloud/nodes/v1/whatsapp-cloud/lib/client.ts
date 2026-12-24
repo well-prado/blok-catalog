@@ -2,7 +2,7 @@
 // and its refusals mapped to the catalog's common codes (STANDARD.md). No message carries a secret.
 import { refusal } from "./graph.ts";
 
-export type Conn = { accessToken?: string; phoneNumberId?: string; apiBase?: string };
+export type Conn = { verifyToken?: string; accessToken?: string; phoneNumberId?: string; apiBase?: string };
 export type Ctx = { stepKey?: string | null; stepStarts?: number | null; connections?: { whatsapp?: Conn } };
 export type Send = {
   query?: Record<string, unknown>; // undefined values are left out

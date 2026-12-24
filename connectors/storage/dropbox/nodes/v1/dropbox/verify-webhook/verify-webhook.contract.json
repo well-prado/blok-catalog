@@ -1,0 +1,53 @@
+{
+  "id": "dropbox/verify-webhook@1",
+  "description": "Checks the X-Dropbox-Signature of a webhook and answers whose files changed.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "signature": {
+        "type": "string",
+        "description": "The X-Dropbox-Signature header."
+      },
+      "body": {
+        "type": "string",
+        "description": "The request's raw body, byte for byte: ${request.rawBody}."
+      }
+    },
+    "required": [
+      "signature",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "accounts": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "description": "dbid:..."
+        }
+      }
+    },
+    "required": [
+      "accounts"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_signature",
+    "invalid_input"
+  ],
+  "effects": [],
+  "connections": {
+    "dropbox": {
+      "provider": "dropbox"
+    }
+  },
+  "uses": {
+    "modules": [
+      "dropbox/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "id": "sentry/list-issues@1",
+  "description": "Lists issues by Sentry's own search, the last seen first.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "is:unresolved level:error, ... Default is:unresolved."
+      },
+      "projectId": {
+        "type": "string",
+        "description": "A number."
+      },
+      "period": {
+        "type": "string",
+        "description": "24h, 14d, ... Default 14d."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "How many to return."
+      },
+      "cursor": {
+        "type": "string"
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "issues": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "shortId": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "culprit": {
+              "type": "string"
+            },
+            "level": {
+              "type": "string"
+            },
+            "issueStatus": {
+              "type": "string",
+              "description": "unresolved, resolved or ignored."
+            },
+            "events": {
+              "type": "integer"
+            },
+            "users": {
+              "type": "integer"
+            },
+            "firstSeen": {
+              "type": "string"
+            },
+            "lastSeen": {
+              "type": "string"
+            },
+            "project": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "shortId",
+            "title",
+            "culprit",
+            "level",
+            "issueStatus",
+            "events",
+            "users",
+            "firstSeen",
+            "lastSeen",
+            "project",
+            "url"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "cursor": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "issues",
+      "cursor"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "sentry": {
+      "provider": "sentry"
+    }
+  },
+  "uses": {
+    "modules": [
+      "sentry/lib@1"
+    ]
+  }
+}

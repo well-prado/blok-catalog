@@ -10155,20 +10155,22 @@
         "webflow": {
           "fields": {
             "apiBase": "Optional. Default https://api.webflow.com/v2; the tests point it at the fake.",
-            "token": "A site token or an OAuth access token with cms:read and cms:write (secret)."
+            "token": "A site token or an OAuth access token with cms:read and cms:write (secret).",
+            "webhookSecret": "Optional. The webhook's secretKey, or the client secret of the app that made it (secret), for verify-webhook."
           },
           "provider": "webflow"
         }
       },
       "dependencies": {},
-      "description": "Create, change, publish and list the items of a Webflow CMS collection through the Data API v2.",
+      "description": "Create, change, publish and list the items of a Webflow CMS collection through the Data API v2, and check Webflow's webhooks (a sent form, a new order).",
       "keywords": [
         "webflow",
         "cms",
         "collection",
         "items",
         "website",
-        "publish"
+        "publish",
+        "webhook"
       ],
       "name": "webflow",
       "nodes": [
@@ -10495,10 +10497,62 @@
             ],
             "type": "object"
           }
+        },
+        {
+          "connections": {
+            "webflow": {
+              "provider": "webflow"
+            }
+          },
+          "description": "Checks the x-webflow-signature of a webhook and answers its event: a sent form, a published site, an order.",
+          "effects": [],
+          "errors": [
+            "invalid_signature",
+            "invalid_input"
+          ],
+          "id": "webflow/verify-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "body": {
+                "description": "The request's raw body, byte for byte: ${request.rawBody}.",
+                "type": "string"
+              },
+              "signature": {
+                "description": "The x-webflow-signature header.",
+                "type": "string"
+              },
+              "timestamp": {
+                "description": "The x-webflow-timestamp header.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "signature",
+              "timestamp",
+              "body"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "payload": {},
+              "type": {
+                "description": "form_submission, site_publish, ecomm_new_order, ...",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "payload"
+            ],
+            "type": "object"
+          }
         }
       ],
       "path": "connectors/cms/webflow",
-      "version": "0.1.1"
+      "version": "0.2.0"
     },
     {
       "category": "cms",
@@ -19678,23 +19732,201 @@
         "resend": {
           "fields": {
             "apiBase": "Optional. Another base URL for the API; default https://api.resend.com. The tests point it at the fake.",
-            "apiKey": "A Resend API key with sending access (secret)."
+            "apiKey": "A Resend API key with sending access (secret).",
+            "webhookSecret": "Optional. The webhook's signing secret, whsec_... (secret), for verify-webhook."
           },
           "provider": "resend"
         }
       },
       "dependencies": {},
-      "description": "Send transactional email through the Resend API, with the step's key as Resend's idempotency key.",
+      "description": "Send transactional email through the Resend API, with the step's key as Resend's idempotency key, see what became of it, keep contacts, and check Resend's webhooks.",
       "keywords": [
         "resend",
         "email",
         "mail",
         "transactional email",
         "send email",
-        "notification"
+        "notification",
+        "contacts",
+        "webhook"
       ],
       "name": "resend",
       "nodes": [
+        {
+          "connections": {
+            "resend": {
+              "provider": "resend"
+            }
+          },
+          "description": "Cancels an email that was scheduled and has not gone out.",
+          "effects": [
+            "resend.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "resend/cancel-email@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "emailId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "emailId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "cancelled"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "resend": {
+              "provider": "resend"
+            }
+          },
+          "description": "Says what became of an email: delivered, opened, bounced.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "resend/get-email@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "emailId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "emailId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "createdAt": {
+                "type": "string"
+              },
+              "emailId": {
+                "type": "string"
+              },
+              "from": {
+                "type": "string"
+              },
+              "lastEvent": {
+                "description": "sent, delivered, opened, clicked, bounced, scheduled, ...",
+                "type": "string"
+              },
+              "scheduledAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "subject": {
+                "type": "string"
+              },
+              "to": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "emailId",
+              "lastEvent",
+              "subject",
+              "from",
+              "to",
+              "createdAt",
+              "scheduledAt"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "resend": {
+              "provider": "resend"
+            }
+          },
+          "description": "Removes a contact.",
+          "effects": [
+            "resend.delete"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "resend/remove-contact@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "email": {
+                "description": "Or the contact's id.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "email"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "deleted": {
+                "description": "False when it was already gone.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "deleted"
+            ],
+            "type": "object"
+          }
+        },
         {
           "connections": {
             "resend": {
@@ -19799,10 +20031,145 @@
             ],
             "type": "object"
           }
+        },
+        {
+          "connections": {
+            "resend": {
+              "provider": "resend"
+            }
+          },
+          "description": "Creates a contact, or changes the one with this email. Only what is given changes.",
+          "effects": [
+            "resend.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "resend/upsert-contact@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "email": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "firstName": {
+                "type": "string"
+              },
+              "lastName": {
+                "type": "string"
+              },
+              "properties": {
+                "description": "Properties made in Resend before.",
+                "type": "object"
+              },
+              "segmentIds": {
+                "description": "Only when the contact is new.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "unsubscribed": {
+                "description": "From every broadcast.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "email"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "contactId": {
+                "type": "string"
+              },
+              "created": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "contactId",
+              "created"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "resend": {
+              "provider": "resend"
+            }
+          },
+          "description": "Checks the svix-signature of a webhook and answers its event: delivered, bounced, complained, opened, received.",
+          "effects": [],
+          "errors": [
+            "invalid_signature",
+            "invalid_input"
+          ],
+          "id": "resend/verify-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "body": {
+                "description": "The request's raw body, byte for byte: ${request.rawBody}.",
+                "type": "string"
+              },
+              "id": {
+                "description": "The svix-id header: the same when Resend sends an event again.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "signature": {
+                "description": "The svix-signature header.",
+                "type": "string"
+              },
+              "timestamp": {
+                "description": "The svix-timestamp header.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "signature",
+              "timestamp",
+              "id",
+              "body"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "data": {},
+              "eventId": {
+                "description": "Keep it to skip an event that comes twice.",
+                "type": "string"
+              },
+              "type": {
+                "description": "email.delivered, email.bounced, email.complained, email.received, ...",
+                "type": "string"
+              }
+            },
+            "required": [
+              "eventId",
+              "type",
+              "data"
+            ],
+            "type": "object"
+          }
         }
       ],
       "path": "connectors/communication/resend",
-      "version": "0.2.1"
+      "version": "0.3.0"
     },
     {
       "category": "communication",
@@ -24275,7 +24642,8 @@
             "accessToken": "A system user access token with whatsapp_business_messaging (secret). Needed to send and mark read.",
             "apiBase": "Optional. The Graph API base with its version; default https://graph.facebook.com/v27.0.",
             "appSecret": "The Meta app's secret (App settings > Basic) (secret). Needed only by verify-webhook.",
-            "phoneNumberId": "The business phone number's id (WhatsApp Manager > API Setup), not the number itself. Needed to send and mark read."
+            "phoneNumberId": "The business phone number's id (WhatsApp Manager > API Setup), not the number itself. Needed to send and mark read.",
+            "verifyToken": "Optional. The words you typed as the webhook's verify token (secret), for confirm-webhook."
           },
           "provider": "whatsapp-cloud"
         }
@@ -24304,6 +24672,75 @@
       ],
       "name": "whatsapp-cloud",
       "nodes": [
+        {
+          "connections": {
+            "whatsapp": {
+              "provider": "whatsapp-cloud"
+            }
+          },
+          "description": "Answers the request Meta makes to a webhook's address before it uses it: checks its verify token and gives the challenge back.",
+          "effects": [],
+          "errors": [
+            "forbidden",
+            "invalid_input"
+          ],
+          "id": "whatsapp-cloud/confirm-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "query": {
+                "description": "The whole query: ${request.query}.",
+                "type": "object"
+              }
+            },
+            "required": [
+              "query"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "$http": {
+                "additionalProperties": false,
+                "properties": {
+                  "headers": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "content-type": {
+                        "type": "string"
+                      },
+                      "x-content-type-options": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "content-type",
+                      "x-content-type-options"
+                    ],
+                    "type": "object"
+                  },
+                  "rawText": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "status",
+                  "headers",
+                  "rawText"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "$http"
+            ],
+            "type": "object"
+          }
+        },
         {
           "connections": {
             "whatsapp": {
@@ -25066,7 +25503,7 @@
         }
       ],
       "path": "connectors/communication/whatsapp-cloud",
-      "version": "0.3.0"
+      "version": "0.4.0"
     },
     {
       "category": "communication",
@@ -48164,20 +48601,22 @@
           "fields": {
             "accessToken": "An OAuth 2.0 access token with com.intuit.quickbooks.accounting (secret). It lasts an hour: the app refreshes it.",
             "apiBase": "Optional. Default https://quickbooks.api.intuit.com; the sandbox is https://sandbox-quickbooks.api.intuit.com.",
-            "realmId": "The company's id."
+            "realmId": "The company's id.",
+            "webhookSecret": "Optional. The app's webhook verifier token (secret), for verify-webhook."
           },
           "provider": "quickbooks"
         }
       },
       "dependencies": {},
-      "description": "Create QuickBooks Online customers and invoices, e-mail an invoice and query any entity through the Accounting API.",
+      "description": "Create QuickBooks Online customers and invoices, e-mail an invoice, query any entity through the Accounting API, and check QuickBooks' webhooks.",
       "keywords": [
         "quickbooks",
         "intuit",
         "accounting",
         "invoice",
         "customer",
-        "finance"
+        "finance",
+        "webhook"
       ],
       "name": "quickbooks",
       "nodes": [
@@ -48404,10 +48843,85 @@
             ],
             "type": "object"
           }
+        },
+        {
+          "connections": {
+            "quickbooks": {
+              "provider": "quickbooks"
+            }
+          },
+          "description": "Checks the intuit-signature of a webhook and answers what changed. Reads both of Intuit's formats: the old one and CloudEvents.",
+          "effects": [],
+          "errors": [
+            "invalid_signature",
+            "invalid_input"
+          ],
+          "id": "quickbooks/verify-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "body": {
+                "description": "The request's raw body, byte for byte: ${request.rawBody}.",
+                "type": "string"
+              },
+              "signature": {
+                "description": "The intuit-signature header.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "signature",
+              "body"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "changes": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "action": {
+                      "description": "create, update, delete, merge, void or email.",
+                      "type": "string"
+                    },
+                    "at": {
+                      "type": "string"
+                    },
+                    "entity": {
+                      "description": "customer, invoice, payment, ... in lower case.",
+                      "type": "string"
+                    },
+                    "entityId": {
+                      "type": "string"
+                    },
+                    "realmId": {
+                      "description": "The company.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "entity",
+                    "entityId",
+                    "action",
+                    "realmId",
+                    "at"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "changes"
+            ],
+            "type": "object"
+          }
         }
       ],
       "path": "connectors/finance/quickbooks",
-      "version": "0.1.2"
+      "version": "0.2.0"
     },
     {
       "category": "finance",
@@ -48862,19 +49376,21 @@
           "fields": {
             "accessToken": "An OAuth 2.0 access token with accounting.transactions and accounting.contacts (secret). It lasts 30 minutes: the app refreshes it.",
             "apiBase": "Optional. Default https://api.xero.com; the tests point it at the fake.",
-            "tenantId": "The organisation's tenant id."
+            "tenantId": "The organisation's tenant id.",
+            "webhookSecret": "Optional. The webhook's signing key (secret), for verify-webhook."
           },
           "provider": "xero"
         }
       },
       "dependencies": {},
-      "description": "Create Xero invoices, upsert contacts and list invoices through the Accounting API.",
+      "description": "Create Xero invoices, upsert contacts, list invoices through the Accounting API, and check Xero's webhooks.",
       "keywords": [
         "xero",
         "accounting",
         "invoice",
         "contact",
-        "finance"
+        "finance",
+        "webhook"
       ],
       "name": "xero",
       "nodes": [
@@ -49165,10 +49681,89 @@
             ],
             "type": "object"
           }
+        },
+        {
+          "connections": {
+            "xero": {
+              "provider": "xero"
+            }
+          },
+          "description": "Checks the x-xero-signature of a webhook and answers its events.",
+          "effects": [],
+          "errors": [
+            "invalid_signature",
+            "invalid_input"
+          ],
+          "id": "xero/verify-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "body": {
+                "description": "The request's raw body, byte for byte: ${request.rawBody}.",
+                "type": "string"
+              },
+              "signature": {
+                "description": "The x-xero-signature header.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "signature",
+              "body"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "events": {
+                "description": "Empty while Xero tests the address.",
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "at": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "description": "INVOICE, CONTACT, ...",
+                      "type": "string"
+                    },
+                    "resourceId": {
+                      "type": "string"
+                    },
+                    "resourceUrl": {
+                      "type": "string"
+                    },
+                    "tenantId": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "description": "CREATE or UPDATE.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "category",
+                    "type",
+                    "resourceId",
+                    "resourceUrl",
+                    "tenantId",
+                    "at"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "events"
+            ],
+            "type": "object"
+          }
         }
       ],
       "path": "connectors/finance/xero",
-      "version": "0.1.2"
+      "version": "0.2.0"
     },
     {
       "category": "fiscal",
@@ -54632,13 +55227,14 @@
             "appKey": "The App API key (secret); send-email needs it.",
             "region": "Optional. eu for an account in Europe; default us.",
             "siteId": "The workspace's Site ID.",
-            "trackKey": "The Track API key (secret)."
+            "trackKey": "The Track API key (secret).",
+            "webhookSecret": "Optional. The reporting webhook's signing key (secret), for verify-webhook."
           },
           "provider": "customer-io"
         }
       },
       "dependencies": {},
-      "description": "Keep Customer.io's people up to date, track what they do and send transactional e-mail.",
+      "description": "Keep Customer.io's people up to date, track what they do, send transactional e-mail, and check Customer.io's reporting webhooks.",
       "keywords": [
         "customer-io",
         "customer.io",
@@ -54646,7 +55242,8 @@
         "events",
         "segmentation",
         "transactional",
-        "automation"
+        "automation",
+        "webhook"
       ],
       "name": "customer-io",
       "nodes": [
@@ -54835,10 +55432,67 @@
             ],
             "type": "object"
           }
+        },
+        {
+          "connections": {
+            "customer-io": {
+              "provider": "customer-io"
+            }
+          },
+          "description": "Checks the X-CIO-Signature of a reporting webhook and answers what happened to a message.",
+          "effects": [],
+          "errors": [
+            "invalid_signature",
+            "invalid_input"
+          ],
+          "id": "customer-io/verify-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "body": {
+                "description": "The request's raw body, byte for byte: ${request.rawBody}.",
+                "type": "string"
+              },
+              "signature": {
+                "description": "The X-CIO-Signature header.",
+                "type": "string"
+              },
+              "timestamp": {
+                "description": "The X-CIO-Timestamp header.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "signature",
+              "timestamp",
+              "body"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "event": {},
+              "metric": {
+                "description": "sent, opened, clicked, bounced, ...",
+                "type": "string"
+              },
+              "objectType": {
+                "description": "email, push, sms, customer, ...",
+                "type": "string"
+              }
+            },
+            "required": [
+              "objectType",
+              "metric",
+              "event"
+            ],
+            "type": "object"
+          }
         }
       ],
       "path": "connectors/marketing/customer-io",
-      "version": "0.1.1"
+      "version": "0.2.0"
     },
     {
       "category": "marketing",
@@ -62844,13 +63498,14 @@
         "pagerduty": {
           "fields": {
             "apiBase": "Optional. Default https://events.pagerduty.com; the tests point it at the fake.",
-            "routingKey": "The service's integration key for Events API v2 (secret)."
+            "routingKey": "The service's integration key for Events API v2 (secret).",
+            "webhookSecret": "Optional. The webhook subscription's secret (secret), for verify-webhook."
           },
           "provider": "pagerduty"
         }
       },
       "dependencies": {},
-      "description": "Open, acknowledge and resolve PagerDuty alerts through the Events API v2.",
+      "description": "Open, acknowledge and resolve PagerDuty alerts through the Events API v2, and check PagerDuty's webhooks.",
       "keywords": [
         "pagerduty",
         "alert",
@@ -62858,7 +63513,8 @@
         "on-call",
         "oncall",
         "monitoring",
-        "events"
+        "events",
+        "webhook"
       ],
       "name": "pagerduty",
       "nodes": [
@@ -63079,10 +63735,61 @@
             ],
             "type": "object"
           }
+        },
+        {
+          "connections": {
+            "pagerduty": {
+              "provider": "pagerduty"
+            }
+          },
+          "description": "Checks the X-PagerDuty-Signature of a V3 webhook and answers what happened to an incident.",
+          "effects": [],
+          "errors": [
+            "invalid_signature",
+            "invalid_input"
+          ],
+          "id": "pagerduty/verify-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "body": {
+                "description": "The request's raw body, byte for byte: ${request.rawBody}.",
+                "type": "string"
+              },
+              "signature": {
+                "description": "The X-PagerDuty-Signature header.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "signature",
+              "body"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "at": {
+                "type": "string"
+              },
+              "data": {},
+              "type": {
+                "description": "incident.triggered, incident.acknowledged, incident.resolved, ...",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "at",
+              "data"
+            ],
+            "type": "object"
+          }
         }
       ],
       "path": "connectors/observability/pagerduty",
-      "version": "0.1.1"
+      "version": "0.2.0"
     },
     {
       "category": "observability",
@@ -63348,13 +64055,16 @@
         "sentry": {
           "fields": {
             "apiBase": "Optional. Where envelopes go instead of the DSN's host (a relay, or the fake in tests).",
-            "dsn": "The project's DSN, https://<public key>@<host>/<project id> (Settings > Client Keys). Its public key goes only in the X-Sentry-Auth header."
+            "authToken": "Optional. An organization or internal integration token with event:read and event:write (secret); capture does not need it.",
+            "dsn": "The project's DSN, https://<public key>@<host>/<project id> (Settings > Client Keys). Its public key goes only in the X-Sentry-Auth header.",
+            "organization": "With authToken: the organization's slug.",
+            "webhookSecret": "Optional. The integration's client secret (secret), for verify-webhook."
           },
           "provider": "sentry"
         }
       },
       "dependencies": {},
-      "description": "Report errors to Sentry through the envelope API, with the BLOK run's context (implements error/capture@1).",
+      "description": "Report errors to Sentry through the envelope API, with the BLOK run's context (implements error/capture@1), list, read and resolve issues, and check Sentry's webhooks.",
       "keywords": [
         "sentry",
         "error",
@@ -63363,7 +64073,9 @@
         "monitoring",
         "observability",
         "alert",
-        "bug"
+        "bug",
+        "issues",
+        "webhook"
       ],
       "name": "sentry",
       "nodes": [
@@ -63477,10 +64189,373 @@
             ],
             "type": "object"
           }
+        },
+        {
+          "connections": {
+            "sentry": {
+              "provider": "sentry"
+            }
+          },
+          "description": "Reads an issue, with the error and stack of its latest event.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "sentry/get-issue@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "issueId": {
+                "description": "A number, or WEB-1.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "issueId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "culprit": {
+                "type": "string"
+              },
+              "events": {
+                "type": "integer"
+              },
+              "firstSeen": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "issueStatus": {
+                "description": "unresolved, resolved or ignored.",
+                "type": "string"
+              },
+              "lastSeen": {
+                "type": "string"
+              },
+              "latest": {
+                "additionalProperties": false,
+                "properties": {
+                  "at": {
+                    "type": "string"
+                  },
+                  "eventId": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  },
+                  "stack": {
+                    "description": "At most 20.",
+                    "items": {
+                      "description": "file:line function, the last call first.",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "tags": {
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "eventId",
+                  "at",
+                  "message",
+                  "stack",
+                  "tags"
+                ],
+                "type": "object"
+              },
+              "level": {
+                "type": "string"
+              },
+              "project": {
+                "type": "string"
+              },
+              "shortId": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "users": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "id",
+              "shortId",
+              "title",
+              "culprit",
+              "level",
+              "issueStatus",
+              "events",
+              "users",
+              "firstSeen",
+              "lastSeen",
+              "project",
+              "url",
+              "latest"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "sentry": {
+              "provider": "sentry"
+            }
+          },
+          "description": "Lists issues by Sentry's own search, the last seen first.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "sentry/list-issues@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "cursor": {
+                "type": "string"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "period": {
+                "description": "24h, 14d, ... Default 14d.",
+                "type": "string"
+              },
+              "projectId": {
+                "description": "A number.",
+                "type": "string"
+              },
+              "query": {
+                "description": "is:unresolved level:error, ... Default is:unresolved.",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "cursor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "issues": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "culprit": {
+                      "type": "string"
+                    },
+                    "events": {
+                      "type": "integer"
+                    },
+                    "firstSeen": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "issueStatus": {
+                      "description": "unresolved, resolved or ignored.",
+                      "type": "string"
+                    },
+                    "lastSeen": {
+                      "type": "string"
+                    },
+                    "level": {
+                      "type": "string"
+                    },
+                    "project": {
+                      "type": "string"
+                    },
+                    "shortId": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    },
+                    "users": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "shortId",
+                    "title",
+                    "culprit",
+                    "level",
+                    "issueStatus",
+                    "events",
+                    "users",
+                    "firstSeen",
+                    "lastSeen",
+                    "project",
+                    "url"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "issues",
+              "cursor"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "sentry": {
+              "provider": "sentry"
+            }
+          },
+          "description": "Resolves an issue, opens it again, archives it, or gives it to somebody.",
+          "effects": [
+            "sentry.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "sentry/update-issue@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "assignedTo": {
+                "description": "An email, team:<slug>, or empty for nobody.",
+                "type": "string"
+              },
+              "issueId": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "resolved",
+                  "resolvedInNextRelease",
+                  "unresolved",
+                  "ignored"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "issueId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "issueStatus": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "issueStatus"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "sentry": {
+              "provider": "sentry"
+            }
+          },
+          "description": "Checks the Sentry-Hook-Signature of an integration's webhook and answers its event: a new issue, a triggered alert.",
+          "effects": [],
+          "errors": [
+            "invalid_signature",
+            "invalid_input"
+          ],
+          "id": "sentry/verify-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "body": {
+                "description": "The request's raw body, byte for byte: ${request.rawBody}.",
+                "type": "string"
+              },
+              "resource": {
+                "description": "The Sentry-Hook-Resource header: issue, event_alert, metric_alert, ...",
+                "type": "string"
+              },
+              "signature": {
+                "description": "The Sentry-Hook-Signature header.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "signature",
+              "body"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "description": "created, resolved, assigned, triggered, ...",
+                "type": "string"
+              },
+              "data": {},
+              "resource": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "resource",
+              "action",
+              "data"
+            ],
+            "type": "object"
+          }
         }
       ],
       "path": "connectors/observability/sentry",
-      "version": "0.1.2"
+      "version": "0.2.0"
     },
     {
       "category": "observability",
@@ -73428,6 +74503,708 @@
       ],
       "path": "connectors/productivity/calcom",
       "version": "0.1.2"
+    },
+    {
+      "category": "productivity",
+      "connections": {
+        "calendly": {
+          "fields": {
+            "apiBase": "Optional. Default https://api.calendly.com; the tests point it at the fake.",
+            "token": "A personal access token, or an OAuth access token (secret).",
+            "webhookSecret": "Optional. The signing_key given when the webhook was made (secret), for verify-webhook."
+          },
+          "provider": "calendly"
+        }
+      },
+      "dependencies": {},
+      "description": "List Calendly events, invitees, event types and free times, book and cancel, make a link that books once, and check Calendly's webhooks.",
+      "keywords": [
+        "calendly",
+        "scheduling",
+        "calendar",
+        "booking",
+        "meetings",
+        "webhook"
+      ],
+      "name": "calendly",
+      "nodes": [
+        {
+          "connections": {
+            "calendly": {
+              "provider": "calendly"
+            }
+          },
+          "description": "Books a time for somebody, as if they had done it themselves. Calendly takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_booked.",
+          "effects": [
+            "calendly.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "calendly/book-event@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "email": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "eventTypeUri": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "location": {
+                "description": "When the event type offers more than one: {kind, location}.",
+                "type": "object"
+              },
+              "name": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "startsAt": {
+                "description": "ISO 8601, UTC, a time from calendly/list-free-times@1.",
+                "type": "string"
+              },
+              "timezone": {
+                "description": "America/Sao_Paulo, ...",
+                "type": "string"
+              }
+            },
+            "required": [
+              "eventTypeUri",
+              "startsAt",
+              "name",
+              "email",
+              "timezone"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "cancelUrl": {
+                "type": "string"
+              },
+              "eventUri": {
+                "type": "string"
+              },
+              "inviteeUri": {
+                "type": "string"
+              },
+              "rescheduleUrl": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "booked",
+                  "maybe_booked"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "calendly": {
+              "provider": "calendly"
+            }
+          },
+          "description": "Cancels an event and tells who booked it. One already cancelled is refused.",
+          "effects": [
+            "calendly.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "calendly/cancel-event@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "eventUri": {
+                "description": "Its address, or its id.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "reason": {
+                "description": "They read it.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "eventUri"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "canceled"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "calendly": {
+              "provider": "calendly"
+            }
+          },
+          "description": "Makes a link that books an event type once.",
+          "effects": [
+            "calendly.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "calendly/create-booking-link@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "eventTypeUri": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "eventTypeUri"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "url"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "calendly": {
+              "provider": "calendly"
+            }
+          },
+          "description": "Lists the kinds of meeting that can be booked.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "calendly/list-event-types@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "everyone": {
+                "description": "Everybody's in the organization, for its admins. Default only the token's user.",
+                "type": "boolean"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "pageToken": {
+                "description": "pageToken of the page before.",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "eventTypes": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "active": {
+                      "type": "boolean"
+                    },
+                    "eventTypeUri": {
+                      "type": "string"
+                    },
+                    "minutes": {
+                      "type": "number"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "description": "The page where it is booked.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "eventTypeUri",
+                    "name",
+                    "minutes",
+                    "url",
+                    "active"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "pageToken": {
+                "description": "Null on the last page.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "eventTypes",
+              "pageToken"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "calendly": {
+              "provider": "calendly"
+            }
+          },
+          "description": "Lists booked events by time, person or state.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "calendly/list-events@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "everyone": {
+                "description": "Everybody's in the organization, for its admins. Default only the token's user.",
+                "type": "boolean"
+              },
+              "from": {
+                "description": "ISO 8601.",
+                "type": "string"
+              },
+              "inviteeEmail": {
+                "type": "string"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "pageToken": {
+                "description": "pageToken of the page before.",
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "active",
+                  "canceled"
+                ],
+                "type": "string"
+              },
+              "to": {
+                "description": "ISO 8601.",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "events": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "cancelReason": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "endsAt": {
+                      "type": "string"
+                    },
+                    "eventStatus": {
+                      "description": "active or canceled.",
+                      "type": "string"
+                    },
+                    "eventTypeUri": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "eventUri": {
+                      "type": "string"
+                    },
+                    "hosts": {
+                      "items": {
+                        "description": "Their email.",
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "invitees": {
+                      "type": "integer"
+                    },
+                    "location": {
+                      "description": "A link, a phone or a place.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "startsAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "eventUri",
+                    "name",
+                    "eventStatus",
+                    "startsAt",
+                    "endsAt",
+                    "location",
+                    "hosts",
+                    "invitees",
+                    "eventTypeUri",
+                    "cancelReason"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "pageToken": {
+                "description": "Null on the last page.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "events",
+              "pageToken"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "calendly": {
+              "provider": "calendly"
+            }
+          },
+          "description": "Lists the times an event type can be booked, within 31 days.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "calendly/list-free-times@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "eventTypeUri": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "from": {
+                "description": "ISO 8601, not in the past.",
+                "type": "string"
+              },
+              "to": {
+                "description": "ISO 8601.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "eventTypeUri",
+              "from",
+              "to"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "times": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "places": {
+                      "type": "integer"
+                    },
+                    "startsAt": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "description": "Books this time.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "startsAt",
+                    "url",
+                    "places"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "times"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "calendly": {
+              "provider": "calendly"
+            }
+          },
+          "description": "Lists who booked an event, with their answers.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "calendly/list-invitees@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "eventUri": {
+                "description": "Its address, or its id.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "pageToken": {
+                "description": "pageToken of the page before.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "eventUri"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "invitees": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "answers": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "answer": {
+                            "type": "string"
+                          },
+                          "question": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "question",
+                          "answer"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "cancelUrl": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "inviteeStatus": {
+                      "description": "active or canceled.",
+                      "type": "string"
+                    },
+                    "inviteeUri": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "noShow": {
+                      "type": "boolean"
+                    },
+                    "rescheduleUrl": {
+                      "type": "string"
+                    },
+                    "timezone": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "inviteeUri",
+                    "name",
+                    "email",
+                    "inviteeStatus",
+                    "timezone",
+                    "answers",
+                    "cancelUrl",
+                    "rescheduleUrl",
+                    "noShow"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "pageToken": {
+                "description": "Null on the last page.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "invitees",
+              "pageToken"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "calendly": {
+              "provider": "calendly"
+            }
+          },
+          "description": "Checks the Calendly-Webhook-Signature of a webhook and answers its event: somebody booked, or cancelled.",
+          "effects": [],
+          "errors": [
+            "invalid_signature",
+            "invalid_input"
+          ],
+          "id": "calendly/verify-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "body": {
+                "description": "The request's raw body, byte for byte: ${request.rawBody}.",
+                "type": "string"
+              },
+              "signature": {
+                "description": "The Calendly-Webhook-Signature header.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "signature",
+              "body"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "at": {
+                "type": "string"
+              },
+              "payload": {},
+              "type": {
+                "description": "invitee.created, invitee.canceled, routing_form_submission.created, ...",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "at",
+              "payload"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/productivity/calendly",
+      "version": "0.1.0"
     },
     {
       "category": "productivity",
@@ -86796,6 +88573,475 @@
       "version": "0.2.0"
     },
     {
+      "category": "productivity",
+      "connections": {
+        "typeform": {
+          "fields": {
+            "apiBase": "Optional. Default https://api.typeform.com; an account with its data in Europe uses https://api.eu.typeform.com.",
+            "token": "A personal access token with forms:read and responses:read (secret).",
+            "webhookSecret": "Optional. The words typed as the webhook's secret (secret), for verify-webhook."
+          },
+          "provider": "typeform"
+        }
+      },
+      "dependencies": {},
+      "description": "List Typeform forms and read their responses, all or only the new ones, and check Typeform's webhooks.",
+      "keywords": [
+        "typeform",
+        "forms",
+        "survey",
+        "responses",
+        "webhook",
+        "leads"
+      ],
+      "name": "typeform",
+      "nodes": [
+        {
+          "connections": {
+            "typeform": {
+              "provider": "typeform"
+            }
+          },
+          "description": "Lists the forms.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "typeform/list-forms@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 200,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "page": {
+                "description": "From 1.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "search": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "forms": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "formId": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "formId",
+                    "title",
+                    "updatedAt",
+                    "url"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "pages": {
+                "type": "integer"
+              },
+              "total": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "forms",
+              "total",
+              "pages"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "typeform": {
+              "provider": "typeform"
+            }
+          },
+          "description": "Lists the responses sent since the run before, the oldest first, for a workflow that runs on a schedule. The first run answers nothing and the cursor to keep.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "typeform/list-new-responses@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "cursor": {
+                "description": "cursor of the run before.",
+                "type": "string"
+              },
+              "formId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "formId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "cursor": {
+                "type": "string"
+              },
+              "more": {
+                "description": "True: there are more, run again.",
+                "type": "boolean"
+              },
+              "responses": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "answers": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "fieldId": {
+                            "type": "string"
+                          },
+                          "ref": {
+                            "description": "The question's name for programs.",
+                            "type": "string"
+                          },
+                          "type": {
+                            "description": "text, email, number, boolean, choice, choices, date, file_url, phone_number, url, payment, ...",
+                            "type": "string"
+                          },
+                          "value": {
+                            "description": "A choice's label; a list of labels for choices."
+                          }
+                        },
+                        "required": [
+                          "fieldId",
+                          "ref",
+                          "type",
+                          "value"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "hidden": {
+                      "description": "The hidden fields."
+                    },
+                    "responseId": {
+                      "type": "string"
+                    },
+                    "score": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "submittedAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "responseId",
+                    "submittedAt",
+                    "answers",
+                    "hidden",
+                    "score"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "responses",
+              "cursor",
+              "more"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "typeform": {
+              "provider": "typeform"
+            }
+          },
+          "description": "Lists a form's finished responses, the newest first.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "typeform/list-responses@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "before": {
+                "description": "before of the page before.",
+                "type": "string"
+              },
+              "formId": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 1000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "query": {
+                "description": "Words in an answer.",
+                "type": "string"
+              },
+              "since": {
+                "description": "ISO 8601.",
+                "type": "string"
+              },
+              "until": {
+                "description": "ISO 8601.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "formId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "before": {
+                "description": "Null on the last page.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "responses": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "answers": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "fieldId": {
+                            "type": "string"
+                          },
+                          "ref": {
+                            "description": "The question's name for programs.",
+                            "type": "string"
+                          },
+                          "type": {
+                            "description": "text, email, number, boolean, choice, choices, date, file_url, phone_number, url, payment, ...",
+                            "type": "string"
+                          },
+                          "value": {
+                            "description": "A choice's label; a list of labels for choices."
+                          }
+                        },
+                        "required": [
+                          "fieldId",
+                          "ref",
+                          "type",
+                          "value"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "hidden": {
+                      "description": "The hidden fields."
+                    },
+                    "responseId": {
+                      "type": "string"
+                    },
+                    "score": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "submittedAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "responseId",
+                    "submittedAt",
+                    "answers",
+                    "hidden",
+                    "score"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "total": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "responses",
+              "total",
+              "before"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "typeform": {
+              "provider": "typeform"
+            }
+          },
+          "description": "Checks the Typeform-Signature of a webhook and answers the response in it.",
+          "effects": [],
+          "errors": [
+            "invalid_signature",
+            "invalid_input"
+          ],
+          "id": "typeform/verify-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "body": {
+                "description": "The request's raw body, byte for byte: ${request.rawBody}.",
+                "type": "string"
+              },
+              "signature": {
+                "description": "The Typeform-Signature header.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "signature",
+              "body"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "eventId": {
+                "type": "string"
+              },
+              "formId": {
+                "type": "string"
+              },
+              "response": {
+                "additionalProperties": false,
+                "properties": {
+                  "answers": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "fieldId": {
+                          "type": "string"
+                        },
+                        "ref": {
+                          "description": "The question's name for programs.",
+                          "type": "string"
+                        },
+                        "type": {
+                          "description": "text, email, number, boolean, choice, choices, date, file_url, phone_number, url, payment, ...",
+                          "type": "string"
+                        },
+                        "value": {
+                          "description": "A choice's label; a list of labels for choices."
+                        }
+                      },
+                      "required": [
+                        "fieldId",
+                        "ref",
+                        "type",
+                        "value"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "hidden": {
+                    "description": "The hidden fields."
+                  },
+                  "responseId": {
+                    "type": "string"
+                  },
+                  "score": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "submittedAt": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "responseId",
+                  "submittedAt",
+                  "answers",
+                  "hidden",
+                  "score"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "eventId",
+              "formId",
+              "response"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/productivity/typeform",
+      "version": "0.1.0"
+    },
+    {
       "category": "search",
       "connections": {
         "algolia": {
@@ -92020,13 +94266,15 @@
         "facebook-pages": {
           "fields": {
             "accessToken": "A Page access token with pages_manage_posts, pages_read_engagement and pages_manage_engagement (secret).",
-            "apiBase": "Optional. Default https://graph.facebook.com/v27.0; the tests point it at the fake."
+            "apiBase": "Optional. Default https://graph.facebook.com/v27.0; the tests point it at the fake.",
+            "appSecret": "Optional. The Meta app's secret (secret), for verify-webhook.",
+            "verifyToken": "Optional. The words you typed as the webhook's verify token (secret), for confirm-webhook."
           },
           "provider": "facebook-pages"
         }
       },
       "dependencies": {},
-      "description": "Publish posts and photos on a Facebook Page, list its posts and answer comments through the Graph API.",
+      "description": "Publish posts and photos on a Facebook Page, list and delete posts, read and answer comments, answer Messenger, and take the Page's webhooks, through the Graph API.",
       "keywords": [
         "facebook",
         "page",
@@ -92035,10 +94283,81 @@
         "photo",
         "comments",
         "meta",
-        "graph-api"
+        "graph-api",
+        "messenger",
+        "webhook"
       ],
       "name": "facebook-pages",
       "nodes": [
+        {
+          "connections": {
+            "facebook-pages": {
+              "provider": "facebook-pages"
+            }
+          },
+          "description": "Answers the request Meta makes to a webhook's address before it uses it: checks its verify token and gives the challenge back.",
+          "effects": [],
+          "errors": [
+            "forbidden",
+            "invalid_input"
+          ],
+          "id": "facebook-pages/confirm-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "query": {
+                "description": "The whole query: ${request.query}.",
+                "type": "object"
+              }
+            },
+            "required": [
+              "query"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "$http": {
+                "additionalProperties": false,
+                "properties": {
+                  "headers": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "content-type": {
+                        "type": "string"
+                      },
+                      "x-content-type-options": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "content-type",
+                      "x-content-type-options"
+                    ],
+                    "type": "object"
+                  },
+                  "rawText": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "status",
+                  "headers",
+                  "rawText"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "$http"
+            ],
+            "type": "object"
+          }
+        },
         {
           "connections": {
             "facebook-pages": {
@@ -92168,6 +94487,154 @@
             },
             "required": [
               "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "facebook-pages": {
+              "provider": "facebook-pages"
+            }
+          },
+          "description": "Deletes a post, or a comment.",
+          "effects": [
+            "facebook.delete"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "facebook-pages/delete-post@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "postId": {
+                "description": "Or a comment's id.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "postId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "deleted": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "deleted"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "facebook-pages": {
+              "provider": "facebook-pages"
+            }
+          },
+          "description": "Lists a post's comments, the newest first.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "facebook-pages/list-comments@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "cursor": {
+                "type": "string"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "postId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "postId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "comments": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "author": {
+                      "description": "Null when they keep it private.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "authorId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "replies": {
+                      "type": "integer"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "text",
+                    "author",
+                    "authorId",
+                    "createdAt",
+                    "replies"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "cursor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "comments",
+              "cursor"
             ],
             "type": "object"
           }
@@ -92321,10 +94788,153 @@
             ],
             "type": "object"
           }
+        },
+        {
+          "connections": {
+            "facebook-pages": {
+              "provider": "facebook-pages"
+            }
+          },
+          "description": "Answers a person on Messenger, within 24 hours of what they wrote. Facebook takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+          "effects": [
+            "facebook.send"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "facebook-pages/send-message@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "quickReplies": {
+                "description": "Buttons under the text.",
+                "items": {
+                  "maxLength": 20,
+                  "type": "string"
+                },
+                "maxItems": 13,
+                "type": "array"
+              },
+              "recipientId": {
+                "description": "The sender's id, from the webhook.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "text": {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "recipientId",
+              "text"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "messageId": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "sent",
+                  "maybe_sent"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "facebook-pages": {
+              "provider": "facebook-pages"
+            }
+          },
+          "description": "Checks the X-Hub-Signature-256 of a webhook and answers its events, one by one: messages and changes.",
+          "effects": [],
+          "errors": [
+            "invalid_signature",
+            "invalid_input"
+          ],
+          "id": "facebook-pages/verify-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "body": {
+                "description": "The request's raw body, byte for byte: ${request.rawBody}.",
+                "type": "string"
+              },
+              "signature": {
+                "description": "The X-Hub-Signature-256 header.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "signature",
+              "body"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "events": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "accountId": {
+                      "description": "The Page or account it happened to.",
+                      "type": "string"
+                    },
+                    "at": {
+                      "description": "Unix milliseconds.",
+                      "type": "integer"
+                    },
+                    "kind": {
+                      "description": "message, or the changed field: feed, comments, leadgen, ...",
+                      "type": "string"
+                    },
+                    "value": {}
+                  },
+                  "required": [
+                    "accountId",
+                    "at",
+                    "kind",
+                    "value"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "object": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "object",
+              "events"
+            ],
+            "type": "object"
+          }
         }
       ],
       "path": "connectors/social/facebook-pages",
-      "version": "0.1.3"
+      "version": "0.2.0"
     },
     {
       "category": "social",
@@ -92659,13 +95269,15 @@
         "instagram": {
           "fields": {
             "accessToken": "An access token with instagram_content_publish (Facebook Login) or instagram_business_content_publish (Instagram Login) (secret).",
-            "apiBase": "Optional. Default https://graph.facebook.com/v27.0; with Instagram Login, https://graph.instagram.com/v27.0. The tests point it at the fake."
+            "apiBase": "Optional. Default https://graph.facebook.com/v27.0; with Instagram Login, https://graph.instagram.com/v27.0. The tests point it at the fake.",
+            "appSecret": "Optional. The Meta app's secret (secret), for verify-webhook.",
+            "verifyToken": "Optional. The words you typed as the webhook's verify token (secret), for confirm-webhook."
           },
           "provider": "instagram"
         }
       },
       "dependencies": {},
-      "description": "Publish images, reels, stories and carousels on an Instagram professional account and read its media, through Meta's Instagram API.",
+      "description": "Publish images, reels, stories and carousels on an Instagram professional account, read its media, answer comments and direct messages, and take its webhooks, through Meta's Instagram API.",
       "keywords": [
         "instagram",
         "social",
@@ -92674,10 +95286,82 @@
         "stories",
         "carousel",
         "meta",
-        "media"
+        "media",
+        "comments",
+        "direct message",
+        "webhook"
       ],
       "name": "instagram",
       "nodes": [
+        {
+          "connections": {
+            "instagram": {
+              "provider": "instagram"
+            }
+          },
+          "description": "Answers the request Meta makes to a webhook's address before it uses it: checks its verify token and gives the challenge back.",
+          "effects": [],
+          "errors": [
+            "forbidden",
+            "invalid_input"
+          ],
+          "id": "instagram/confirm-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "query": {
+                "description": "The whole query: ${request.query}.",
+                "type": "object"
+              }
+            },
+            "required": [
+              "query"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "$http": {
+                "additionalProperties": false,
+                "properties": {
+                  "headers": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "content-type": {
+                        "type": "string"
+                      },
+                      "x-content-type-options": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "content-type",
+                      "x-content-type-options"
+                    ],
+                    "type": "object"
+                  },
+                  "rawText": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "status",
+                  "headers",
+                  "rawText"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "$http"
+            ],
+            "type": "object"
+          }
+        },
         {
           "connections": {
             "instagram": {
@@ -92810,6 +95494,95 @@
             "required": [
               "mediaStatus",
               "ready"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "instagram": {
+              "provider": "instagram"
+            }
+          },
+          "description": "Lists the comments of a post or reel.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "instagram/list-comments@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "cursor": {
+                "type": "string"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 50,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "mediaId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "mediaId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "comments": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "likes": {
+                      "type": "integer"
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "username": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "text",
+                    "username",
+                    "createdAt",
+                    "likes"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "cursor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "comments",
+              "cursor"
             ],
             "type": "object"
           }
@@ -92974,10 +95747,205 @@
             ],
             "type": "object"
           }
+        },
+        {
+          "connections": {
+            "instagram": {
+              "provider": "instagram"
+            }
+          },
+          "description": "Answers a comment, under it. Instagram takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+          "effects": [
+            "instagram.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "instagram/reply-comment@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "commentId": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "text": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "commentId",
+              "text"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "commentId": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "created",
+                  "maybe_created"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "instagram": {
+              "provider": "instagram"
+            }
+          },
+          "description": "Answers a direct message within 24 hours of it, or writes once to who left a comment. Instagram takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+          "effects": [
+            "instagram.send"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "instagram/send-message@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "commentId": {
+                "description": "Instead: a private answer to this comment, within 7 days of it.",
+                "type": "string"
+              },
+              "recipientId": {
+                "description": "The sender's id, from the webhook.",
+                "type": "string"
+              },
+              "text": {
+                "maxLength": 1000,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "messageId": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "sent",
+                  "maybe_sent"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "instagram": {
+              "provider": "instagram"
+            }
+          },
+          "description": "Checks the X-Hub-Signature-256 of a webhook and answers its events, one by one: messages and changes.",
+          "effects": [],
+          "errors": [
+            "invalid_signature",
+            "invalid_input"
+          ],
+          "id": "instagram/verify-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "body": {
+                "description": "The request's raw body, byte for byte: ${request.rawBody}.",
+                "type": "string"
+              },
+              "signature": {
+                "description": "The X-Hub-Signature-256 header.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "signature",
+              "body"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "events": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "accountId": {
+                      "description": "The Page or account it happened to.",
+                      "type": "string"
+                    },
+                    "at": {
+                      "description": "Unix milliseconds.",
+                      "type": "integer"
+                    },
+                    "kind": {
+                      "description": "message, or the changed field: feed, comments, leadgen, ...",
+                      "type": "string"
+                    },
+                    "value": {}
+                  },
+                  "required": [
+                    "accountId",
+                    "at",
+                    "kind",
+                    "value"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "object": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "object",
+              "events"
+            ],
+            "type": "object"
+          }
         }
       ],
       "path": "connectors/social/instagram",
-      "version": "0.1.3"
+      "version": "0.2.0"
     },
     {
       "category": "social",
@@ -95864,20 +98832,22 @@
         "box": {
           "fields": {
             "accessToken": "An OAuth 2.0 access token (secret). It lasts an hour: the app refreshes it, or mints it with client credentials.",
-            "apiBase": "Optional. Default https://api.box.com; the tests point it at the fake."
+            "apiBase": "Optional. Default https://api.box.com; the tests point it at the fake.",
+            "webhookSecret": "Optional. A webhook signature key of the app, primary or secondary (secret), for verify-webhook."
           },
           "provider": "box"
         }
       },
       "dependencies": {},
-      "description": "Upload, download, list and search files in Box, and share them by link.",
+      "description": "Upload, download, list and search files in Box, share them by link, and check Box's webhooks.",
       "keywords": [
         "box",
         "files",
         "storage",
         "documents",
         "share",
-        "upload"
+        "upload",
+        "webhook"
       ],
       "name": "box",
       "nodes": [
@@ -96285,10 +99255,70 @@
             ],
             "type": "object"
           }
+        },
+        {
+          "connections": {
+            "box": {
+              "provider": "box"
+            }
+          },
+          "description": "Checks a webhook's Box signatures and answers its event, parsed. One of the two signatures is enough, so a key can be changed without losing events.",
+          "effects": [],
+          "errors": [
+            "invalid_signature",
+            "invalid_input"
+          ],
+          "id": "box/verify-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "body": {
+                "description": "The request's raw body, byte for byte: ${request.rawBody}.",
+                "type": "string"
+              },
+              "secondary": {
+                "description": "The BOX-SIGNATURE-SECONDARY header.",
+                "type": "string"
+              },
+              "signature": {
+                "description": "The BOX-SIGNATURE-PRIMARY header.",
+                "type": "string"
+              },
+              "timestamp": {
+                "description": "The BOX-DELIVERY-TIMESTAMP header.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "signature",
+              "timestamp",
+              "body"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "event": {},
+              "source": {
+                "description": "The file, folder, ..."
+              },
+              "trigger": {
+                "description": "FILE.UPLOADED, FOLDER.CREATED, COMMENT.CREATED, ...",
+                "type": "string"
+              }
+            },
+            "required": [
+              "trigger",
+              "source",
+              "event"
+            ],
+            "type": "object"
+          }
         }
       ],
       "path": "connectors/storage/box",
-      "version": "0.1.1"
+      "version": "0.2.0"
     },
     {
       "category": "storage",
@@ -96296,13 +99326,14 @@
         "dropbox": {
           "fields": {
             "accessToken": "An OAuth 2.0 access token with files.content.write, files.content.read and sharing.write (secret). It lasts four hours: the app refreshes it.",
-            "apiBase": "Optional. Default https://api.dropboxapi.com, and https://content.dropboxapi.com for a file's bytes; the tests point it at the fake."
+            "apiBase": "Optional. Default https://api.dropboxapi.com, and https://content.dropboxapi.com for a file's bytes; the tests point it at the fake.",
+            "appSecret": "Optional. The app's secret (secret), for verify-webhook."
           },
           "provider": "dropbox"
         }
       },
       "dependencies": {},
-      "description": "Upload, download, list, delete and share Dropbox files through the Dropbox API v2.",
+      "description": "Upload, download, list, delete and share Dropbox files through the Dropbox API v2, follow what changes in a folder, and take Dropbox's webhooks.",
       "keywords": [
         "dropbox",
         "files",
@@ -96310,10 +99341,80 @@
         "upload",
         "download",
         "shared-link",
-        "folder"
+        "folder",
+        "webhook"
       ],
       "name": "dropbox",
       "nodes": [
+        {
+          "connections": {
+            "dropbox": {
+              "provider": "dropbox"
+            }
+          },
+          "description": "Answers the request Dropbox makes to a webhook's address before it uses it, with the challenge it sent.",
+          "effects": [],
+          "errors": [
+            "invalid_input"
+          ],
+          "id": "dropbox/confirm-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "challenge": {
+                "description": "${request.query.challenge}.",
+                "pattern": "^[\\w-]{1,200}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "challenge"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "$http": {
+                "additionalProperties": false,
+                "properties": {
+                  "headers": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "content-type": {
+                        "type": "string"
+                      },
+                      "x-content-type-options": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "content-type",
+                      "x-content-type-options"
+                    ],
+                    "type": "object"
+                  },
+                  "rawText": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "status",
+                  "headers",
+                  "rawText"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "$http"
+            ],
+            "type": "object"
+          }
+        },
         {
           "connections": {
             "dropbox": {
@@ -96414,6 +99515,102 @@
               "name",
               "size",
               "contentBase64"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "dropbox": {
+              "provider": "dropbox"
+            }
+          },
+          "description": "Lists what changed in a folder since a cursor, for a workflow that runs on a schedule or by a webhook. The first run answers nothing and the cursor to keep.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "dropbox/list-changes@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "cursor": {
+                "description": "cursor of the run before.",
+                "type": "string"
+              },
+              "path": {
+                "description": "On the first run: /reports. Default everything.",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "changes": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "kind": {
+                      "enum": [
+                        "file",
+                        "folder",
+                        "deleted"
+                      ],
+                      "type": "string"
+                    },
+                    "modifiedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "path": {
+                      "type": "string"
+                    },
+                    "size": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "path",
+                    "name",
+                    "id",
+                    "size",
+                    "modifiedAt"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "cursor": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "changes",
+              "cursor"
             ],
             "type": "object"
           }
@@ -96653,10 +99850,58 @@
             ],
             "type": "object"
           }
+        },
+        {
+          "connections": {
+            "dropbox": {
+              "provider": "dropbox"
+            }
+          },
+          "description": "Checks the X-Dropbox-Signature of a webhook and answers whose files changed.",
+          "effects": [],
+          "errors": [
+            "invalid_signature",
+            "invalid_input"
+          ],
+          "id": "dropbox/verify-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "body": {
+                "description": "The request's raw body, byte for byte: ${request.rawBody}.",
+                "type": "string"
+              },
+              "signature": {
+                "description": "The X-Dropbox-Signature header.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "signature",
+              "body"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "accounts": {
+                "items": {
+                  "description": "dbid:...",
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "accounts"
+            ],
+            "type": "object"
+          }
         }
       ],
       "path": "connectors/storage/dropbox",
-      "version": "0.1.2"
+      "version": "0.2.0"
     },
     {
       "category": "storage",

@@ -1,0 +1,56 @@
+{
+  "id": "calendly/verify-webhook@1",
+  "description": "Checks the Calendly-Webhook-Signature of a webhook and answers its event: somebody booked, or cancelled.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "signature": {
+        "type": "string",
+        "description": "The Calendly-Webhook-Signature header."
+      },
+      "body": {
+        "type": "string",
+        "description": "The request's raw body, byte for byte: ${request.rawBody}."
+      }
+    },
+    "required": [
+      "signature",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string",
+        "description": "invitee.created, invitee.canceled, routing_form_submission.created, ..."
+      },
+      "at": {
+        "type": "string"
+      },
+      "payload": {}
+    },
+    "required": [
+      "type",
+      "at",
+      "payload"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_signature",
+    "invalid_input"
+  ],
+  "effects": [],
+  "connections": {
+    "calendly": {
+      "provider": "calendly"
+    }
+  },
+  "uses": {
+    "modules": [
+      "calendly/lib@1"
+    ]
+  }
+}

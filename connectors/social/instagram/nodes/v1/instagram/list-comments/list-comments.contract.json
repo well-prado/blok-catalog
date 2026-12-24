@@ -1,0 +1,98 @@
+{
+  "id": "instagram/list-comments@1",
+  "description": "Lists the comments of a post or reel.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "mediaId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50,
+        "description": "How many to return."
+      },
+      "cursor": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "mediaId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "comments": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            },
+            "username": {
+              "type": "string"
+            },
+            "createdAt": {
+              "type": "string"
+            },
+            "likes": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "id",
+            "text",
+            "username",
+            "createdAt",
+            "likes"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "cursor": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "comments",
+      "cursor"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "instagram": {
+      "provider": "instagram"
+    }
+  },
+  "uses": {
+    "modules": [
+      "instagram/lib@1"
+    ]
+  }
+}

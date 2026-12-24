@@ -972,7 +972,7 @@ Creates an item, staged for the site's next publish or live at once. Webflow tak
 - Effects: `webflow.write`
 - Connections: `webflow`
 - Add: `blokctl node add webflow/create-item@1`
-- Version: 0.1.1 (connector webflow)
+- Version: 0.2.0 (connector webflow)
 
 ## webflow/list-items@1
 
@@ -984,7 +984,7 @@ Lists a collection's items.
 - Effects: none
 - Connections: `webflow`
 - Add: `blokctl node add webflow/list-items@1`
-- Version: 0.1.1 (connector webflow)
+- Version: 0.2.0 (connector webflow)
 
 ## webflow/publish-items@1
 
@@ -996,7 +996,7 @@ Puts staged items on the live site.
 - Effects: `webflow.publish`
 - Connections: `webflow`
 - Add: `blokctl node add webflow/publish-items@1`
-- Version: 0.1.1 (connector webflow)
+- Version: 0.2.0 (connector webflow)
 
 ## webflow/update-item@1
 
@@ -1008,7 +1008,19 @@ Changes some of an item's fields. Repeating it writes the same values again.
 - Effects: `webflow.write`
 - Connections: `webflow`
 - Add: `blokctl node add webflow/update-item@1`
-- Version: 0.1.1 (connector webflow)
+- Version: 0.2.0 (connector webflow)
+
+## webflow/verify-webhook@1
+
+Checks the x-webflow-signature of a webhook and answers its event: a sent form, a published site, an order.
+
+- Input: `body` string (required), `signature` string (required), `timestamp` string (required)
+- Output: `payload` any (required), `type` string (required)
+- Errors: `invalid_signature`, `invalid_input`
+- Effects: none
+- Connections: `webflow`
+- Add: `blokctl node add webflow/verify-webhook@1`
+- Version: 0.2.0 (connector webflow)
 
 ## wordpress/create-post@1
 
@@ -2126,6 +2138,42 @@ Sends a notification. An emergency one repeats until someone acknowledges it. Pu
 - Add: `blokctl node add pushover/send-message@1`
 - Version: 0.1.1 (connector pushover)
 
+## resend/cancel-email@1
+
+Cancels an email that was scheduled and has not gone out.
+
+- Input: `emailId` string (required)
+- Output: `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `resend.write`
+- Connections: `resend`
+- Add: `blokctl node add resend/cancel-email@1`
+- Version: 0.3.0 (connector resend)
+
+## resend/get-email@1
+
+Says what became of an email: delivered, opened, bounced.
+
+- Input: `emailId` string (required)
+- Output: `createdAt` string (required), `emailId` string (required), `from` string (required), `lastEvent` string (required), `scheduledAt` ["string","null"] (required), `subject` string (required), `to` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `resend`
+- Add: `blokctl node add resend/get-email@1`
+- Version: 0.3.0 (connector resend)
+
+## resend/remove-contact@1
+
+Removes a contact.
+
+- Input: `email` string (required)
+- Output: `deleted` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `resend.delete`
+- Connections: `resend`
+- Add: `blokctl node add resend/remove-contact@1`
+- Version: 0.3.0 (connector resend)
+
 ## resend/send-email@1
 
 Sends an email through the Resend API (POST /emails). The API key comes from the resend connection (field apiKey; optional apiBase). The step's key travels as Resend's Idempotency-Key, so a replayed step gets the first send's id and no second email (Resend keeps keys 24 hours); that is why timeout is retryable here. Errors: invalid_input (400/422, a bad field), unauthorized (missing or invalid API key), forbidden (a restricted key, an unverified sender domain), conflict (the same step key with another email), quota_exceeded (the daily or monthly quota), rate_limited (429), upstream_unavailable (5xx, connection refused), timeout (no answer in time).
@@ -2136,7 +2184,31 @@ Sends an email through the Resend API (POST /emails). The API key comes from the
 - Effects: `resend.send`
 - Connections: `resend`
 - Add: `blokctl node add resend/send-email@1`
-- Version: 0.2.1 (connector resend)
+- Version: 0.3.0 (connector resend)
+
+## resend/upsert-contact@1
+
+Creates a contact, or changes the one with this email. Only what is given changes.
+
+- Input: `email` string (required), `firstName` string, `lastName` string, `properties` object, `segmentIds` array, `unsubscribed` boolean
+- Output: `contactId` string (required), `created` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `resend.write`
+- Connections: `resend`
+- Add: `blokctl node add resend/upsert-contact@1`
+- Version: 0.3.0 (connector resend)
+
+## resend/verify-webhook@1
+
+Checks the svix-signature of a webhook and answers its event: delivered, bounced, complained, opened, received.
+
+- Input: `body` string (required), `id` string (required), `signature` string (required), `timestamp` string (required)
+- Output: `data` any (required), `eventId` string (required), `type` string (required)
+- Errors: `invalid_signature`, `invalid_input`
+- Effects: none
+- Connections: `resend`
+- Add: `blokctl node add resend/verify-webhook@1`
+- Version: 0.3.0 (connector resend)
 
 ## rocketchat/list-channels@1
 
@@ -2726,6 +2798,18 @@ Sends a notification to browser push subscriptions with the Web Push protocol: t
 - Add: `blokctl node add webpush/send@1`
 - Version: 0.1.2 (connector webpush)
 
+## whatsapp-cloud/confirm-webhook@1
+
+Answers the request Meta makes to a webhook's address before it uses it: checks its verify token and gives the challenge back.
+
+- Input: `query` object (required)
+- Output: `$http` object (required)
+- Errors: `forbidden`, `invalid_input`
+- Effects: none
+- Connections: `whatsapp`
+- Add: `blokctl node add whatsapp-cloud/confirm-webhook@1`
+- Version: 0.4.0 (connector whatsapp-cloud)
+
 ## whatsapp-cloud/get-media@1
 
 Downloads a file somebody sent, 10 MB at most, by the id in the webhook.
@@ -2736,7 +2820,7 @@ Downloads a file somebody sent, 10 MB at most, by the id in the webhook.
 - Effects: none
 - Connections: `whatsapp`
 - Add: `blokctl node add whatsapp-cloud/get-media@1`
-- Version: 0.3.0 (connector whatsapp-cloud)
+- Version: 0.4.0 (connector whatsapp-cloud)
 
 ## whatsapp-cloud/mark-read@1
 
@@ -2748,7 +2832,7 @@ Marks an incoming WhatsApp message (and the ones before it) as read, so the send
 - Effects: `whatsapp.read`
 - Connections: `whatsapp`
 - Add: `blokctl node add whatsapp-cloud/mark-read@1`
-- Version: 0.3.0 (connector whatsapp-cloud)
+- Version: 0.4.0 (connector whatsapp-cloud)
 
 ## whatsapp-cloud/send-interactive@1
 
@@ -2760,7 +2844,7 @@ Sends a text with up to 3 buttons, or with a list of up to 10 choices. WhatsApp 
 - Effects: `whatsapp-cloud.send`
 - Connections: `whatsapp`
 - Add: `blokctl node add whatsapp-cloud/send-interactive@1`
-- Version: 0.3.0 (connector whatsapp-cloud)
+- Version: 0.4.0 (connector whatsapp-cloud)
 
 ## whatsapp-cloud/send-location@1
 
@@ -2772,7 +2856,7 @@ Sends a point on the map, with a name and an address. WhatsApp takes no idempote
 - Effects: `whatsapp-cloud.send`
 - Connections: `whatsapp`
 - Add: `blokctl node add whatsapp-cloud/send-location@1`
-- Version: 0.3.0 (connector whatsapp-cloud)
+- Version: 0.4.0 (connector whatsapp-cloud)
 
 ## whatsapp-cloud/send-media@1
 
@@ -2784,7 +2868,7 @@ Sends an image, video, audio, document or sticker, by public URL or by the id of
 - Effects: `whatsapp-cloud.send`
 - Connections: `whatsapp`
 - Add: `blokctl node add whatsapp-cloud/send-media@1`
-- Version: 0.3.0 (connector whatsapp-cloud)
+- Version: 0.4.0 (connector whatsapp-cloud)
 
 ## whatsapp-cloud/send-reaction@1
 
@@ -2796,7 +2880,7 @@ Reacts to a message with an emoji. An empty one takes the reaction off.
 - Effects: `whatsapp-cloud.send`
 - Connections: `whatsapp`
 - Add: `blokctl node add whatsapp-cloud/send-reaction@1`
-- Version: 0.3.0 (connector whatsapp-cloud)
+- Version: 0.4.0 (connector whatsapp-cloud)
 
 ## whatsapp-cloud/send-template@1
 
@@ -2808,7 +2892,7 @@ Sends an approved WhatsApp message template through the WhatsApp Business Cloud 
 - Effects: `whatsapp.send`
 - Connections: `whatsapp`
 - Add: `blokctl node add whatsapp-cloud/send-template@1`
-- Version: 0.3.0 (connector whatsapp-cloud)
+- Version: 0.4.0 (connector whatsapp-cloud)
 
 ## whatsapp-cloud/send-text@1
 
@@ -2820,7 +2904,7 @@ Sends a WhatsApp text message through the WhatsApp Business Cloud API (POST /<ph
 - Effects: `whatsapp.send`
 - Connections: `whatsapp`
 - Add: `blokctl node add whatsapp-cloud/send-text@1`
-- Version: 0.3.0 (connector whatsapp-cloud)
+- Version: 0.4.0 (connector whatsapp-cloud)
 
 ## whatsapp-cloud/upload-media@1
 
@@ -2832,7 +2916,7 @@ Uploads a file, 10 MB at most, and answers the id send-media takes. WhatsApp kee
 - Effects: `whatsapp-cloud.write`
 - Connections: `whatsapp`
 - Add: `blokctl node add whatsapp-cloud/upload-media@1`
-- Version: 0.3.0 (connector whatsapp-cloud)
+- Version: 0.4.0 (connector whatsapp-cloud)
 
 ## whatsapp-cloud/verify-webhook@1
 
@@ -2844,7 +2928,7 @@ Checks that a webhook really comes from Meta: the X-Hub-Signature-256 header mus
 - Effects: none
 - Connections: `whatsapp`
 - Add: `blokctl node add whatsapp-cloud/verify-webhook@1`
-- Version: 0.3.0 (connector whatsapp-cloud)
+- Version: 0.4.0 (connector whatsapp-cloud)
 
 ## zenvia/send-sms@1
 
@@ -5652,7 +5736,7 @@ Creates a customer. The display name is unique among customers, vendors and empl
 - Effects: `quickbooks.write`
 - Connections: `quickbooks`
 - Add: `blokctl node add quickbooks/create-customer@1`
-- Version: 0.1.2 (connector quickbooks)
+- Version: 0.2.0 (connector quickbooks)
 
 ## quickbooks/create-invoice@1
 
@@ -5664,7 +5748,7 @@ Creates an invoice for a customer.
 - Effects: `quickbooks.write`
 - Connections: `quickbooks`
 - Add: `blokctl node add quickbooks/create-invoice@1`
-- Version: 0.1.2 (connector quickbooks)
+- Version: 0.2.0 (connector quickbooks)
 
 ## quickbooks/query@1
 
@@ -5676,7 +5760,19 @@ Reads any entity with QuickBooks' query language, up to 1000 rows.
 - Effects: none
 - Connections: `quickbooks`
 - Add: `blokctl node add quickbooks/query@1`
-- Version: 0.1.2 (connector quickbooks)
+- Version: 0.2.0 (connector quickbooks)
+
+## quickbooks/verify-webhook@1
+
+Checks the intuit-signature of a webhook and answers what changed. Reads both of Intuit's formats: the old one and CloudEvents.
+
+- Input: `body` string (required), `signature` string (required)
+- Output: `changes` array (required)
+- Errors: `invalid_signature`, `invalid_input`
+- Effects: none
+- Connections: `quickbooks`
+- Add: `blokctl node add quickbooks/verify-webhook@1`
+- Version: 0.2.0 (connector quickbooks)
 
 ## wise/create-quote@1
 
@@ -5748,7 +5844,7 @@ Creates a sales invoice (or a bill to pay), as a draft unless authorise is true.
 - Effects: `xero.write`
 - Connections: `xero`
 - Add: `blokctl node add xero/create-invoice@1`
-- Version: 0.1.2 (connector xero)
+- Version: 0.2.0 (connector xero)
 
 ## xero/list-invoices@1
 
@@ -5760,7 +5856,7 @@ Lists invoices, 100 a page.
 - Effects: none
 - Connections: `xero`
 - Add: `blokctl node add xero/list-invoices@1`
-- Version: 0.1.2 (connector xero)
+- Version: 0.2.0 (connector xero)
 
 ## xero/upsert-contact@1
 
@@ -5772,7 +5868,19 @@ Creates a contact, or updates the one with the same name, number or id.
 - Effects: `xero.write`
 - Connections: `xero`
 - Add: `blokctl node add xero/upsert-contact@1`
-- Version: 0.1.2 (connector xero)
+- Version: 0.2.0 (connector xero)
+
+## xero/verify-webhook@1
+
+Checks the x-xero-signature of a webhook and answers its events.
+
+- Input: `body` string (required), `signature` string (required)
+- Output: `events` array (required)
+- Errors: `invalid_signature`, `invalid_input`
+- Effects: none
+- Connections: `xero`
+- Add: `blokctl node add xero/verify-webhook@1`
+- Version: 0.2.0 (connector xero)
 
 ## focusnfe/cancel@1
 
@@ -6348,7 +6456,7 @@ Adds a person, or updates the one with that id: attributes left out stay as they
 - Effects: `customer_io.write`
 - Connections: `customer-io`
 - Add: `blokctl node add customer-io/identify@1`
-- Version: 0.1.1 (connector customer-io)
+- Version: 0.2.0 (connector customer-io)
 
 ## customer-io/send-email@1
 
@@ -6360,7 +6468,7 @@ Sends a transactional e-mail from a template made in Customer.io. Customer.io ta
 - Effects: `email.send`
 - Connections: `customer-io`
 - Add: `blokctl node add customer-io/send-email@1`
-- Version: 0.1.1 (connector customer-io)
+- Version: 0.2.0 (connector customer-io)
 
 ## customer-io/track-event@1
 
@@ -6372,7 +6480,19 @@ Records that a person did something; campaigns can start from it. Customer.io ta
 - Effects: `customer_io.event`
 - Connections: `customer-io`
 - Add: `blokctl node add customer-io/track-event@1`
-- Version: 0.1.1 (connector customer-io)
+- Version: 0.2.0 (connector customer-io)
+
+## customer-io/verify-webhook@1
+
+Checks the X-CIO-Signature of a reporting webhook and answers what happened to a message.
+
+- Input: `body` string (required), `signature` string (required), `timestamp` string (required)
+- Output: `event` any (required), `metric` string (required), `objectType` string (required)
+- Errors: `invalid_signature`, `invalid_input`
+- Effects: none
+- Connections: `customer-io`
+- Add: `blokctl node add customer-io/verify-webhook@1`
+- Version: 0.2.0 (connector customer-io)
 
 ## dropcontact/enrich@1
 
@@ -7320,7 +7440,7 @@ Marks an alert as being looked at: PagerDuty stops escalating it. Repeating it c
 - Effects: `pagerduty.alert`
 - Connections: `pagerduty`
 - Add: `blokctl node add pagerduty/acknowledge-alert@1`
-- Version: 0.1.1 (connector pagerduty)
+- Version: 0.2.0 (connector pagerduty)
 
 ## pagerduty/resolve-alert@1
 
@@ -7332,7 +7452,7 @@ Closes an alert. Repeating it changes nothing.
 - Effects: `pagerduty.alert`
 - Connections: `pagerduty`
 - Add: `blokctl node add pagerduty/resolve-alert@1`
-- Version: 0.1.1 (connector pagerduty)
+- Version: 0.2.0 (connector pagerduty)
 
 ## pagerduty/trigger-alert@1
 
@@ -7344,7 +7464,19 @@ Opens an alert, or adds to the open one with the same dedupKey.
 - Effects: `pagerduty.alert`
 - Connections: `pagerduty`
 - Add: `blokctl node add pagerduty/trigger-alert@1`
-- Version: 0.1.1 (connector pagerduty)
+- Version: 0.2.0 (connector pagerduty)
+
+## pagerduty/verify-webhook@1
+
+Checks the X-PagerDuty-Signature of a V3 webhook and answers what happened to an incident.
+
+- Input: `body` string (required), `signature` string (required)
+- Output: `at` string (required), `data` any (required), `type` string (required)
+- Errors: `invalid_signature`, `invalid_input`
+- Effects: none
+- Connections: `pagerduty`
+- Add: `blokctl node add pagerduty/verify-webhook@1`
+- Version: 0.2.0 (connector pagerduty)
 
 ## posthog/capture@1
 
@@ -7392,7 +7524,55 @@ Reports an error to Sentry as one event through the envelope endpoint (POST {api
 - Effects: `sentry.event`
 - Connections: `sentry`
 - Add: `blokctl node add sentry/capture@1`
-- Version: 0.1.2 (connector sentry)
+- Version: 0.2.0 (connector sentry)
+
+## sentry/get-issue@1
+
+Reads an issue, with the error and stack of its latest event.
+
+- Input: `issueId` string (required)
+- Output: `culprit` string (required), `events` integer (required), `firstSeen` string (required), `id` string (required), `issueStatus` string (required), `lastSeen` string (required), `latest` object (required), `level` string (required), `project` string (required), `shortId` string (required), `title` string (required), `url` string (required), `users` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `sentry`
+- Add: `blokctl node add sentry/get-issue@1`
+- Version: 0.2.0 (connector sentry)
+
+## sentry/list-issues@1
+
+Lists issues by Sentry's own search, the last seen first.
+
+- Input: `cursor` string, `limit` integer, `period` string, `projectId` string, `query` string
+- Output: `cursor` ["string","null"] (required), `issues` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `sentry`
+- Add: `blokctl node add sentry/list-issues@1`
+- Version: 0.2.0 (connector sentry)
+
+## sentry/update-issue@1
+
+Resolves an issue, opens it again, archives it, or gives it to somebody.
+
+- Input: `assignedTo` string, `issueId` string (required), `status` string
+- Output: `issueStatus` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `sentry.write`
+- Connections: `sentry`
+- Add: `blokctl node add sentry/update-issue@1`
+- Version: 0.2.0 (connector sentry)
+
+## sentry/verify-webhook@1
+
+Checks the Sentry-Hook-Signature of an integration's webhook and answers its event: a new issue, a triggered alert.
+
+- Input: `body` string (required), `resource` string, `signature` string (required)
+- Output: `action` string (required), `data` any (required), `resource` string (required)
+- Errors: `invalid_signature`, `invalid_input`
+- Effects: none
+- Connections: `sentry`
+- Add: `blokctl node add sentry/verify-webhook@1`
+- Version: 0.2.0 (connector sentry)
 
 ## signl4/resolve-alert@1
 
@@ -8401,6 +8581,102 @@ Checks that a Cal.com webhook really comes from Cal.com: the X-Cal-Signature-256
 - Connections: `calcom`
 - Add: `blokctl node add calcom/verify-webhook@1`
 - Version: 0.1.2 (connector calcom)
+
+## calendly/book-event@1
+
+Books a time for somebody, as if they had done it themselves. Calendly takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_booked.
+
+- Input: `email` string (required), `eventTypeUri` string (required), `location` object, `name` string (required), `startsAt` string (required), `timezone` string (required)
+- Output: `cancelUrl` string, `eventUri` string, `inviteeUri` string, `rescheduleUrl` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `calendly.write`
+- Connections: `calendly`
+- Add: `blokctl node add calendly/book-event@1`
+- Version: 0.1.0 (connector calendly)
+
+## calendly/cancel-event@1
+
+Cancels an event and tells who booked it. One already cancelled is refused.
+
+- Input: `eventUri` string (required), `reason` string
+- Output: `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `calendly.write`
+- Connections: `calendly`
+- Add: `blokctl node add calendly/cancel-event@1`
+- Version: 0.1.0 (connector calendly)
+
+## calendly/create-booking-link@1
+
+Makes a link that books an event type once.
+
+- Input: `eventTypeUri` string (required)
+- Output: `url` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `calendly.write`
+- Connections: `calendly`
+- Add: `blokctl node add calendly/create-booking-link@1`
+- Version: 0.1.0 (connector calendly)
+
+## calendly/list-event-types@1
+
+Lists the kinds of meeting that can be booked.
+
+- Input: `everyone` boolean, `limit` integer, `pageToken` string
+- Output: `eventTypes` array (required), `pageToken` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `calendly`
+- Add: `blokctl node add calendly/list-event-types@1`
+- Version: 0.1.0 (connector calendly)
+
+## calendly/list-events@1
+
+Lists booked events by time, person or state.
+
+- Input: `everyone` boolean, `from` string, `inviteeEmail` string, `limit` integer, `pageToken` string, `status` string, `to` string
+- Output: `events` array (required), `pageToken` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `calendly`
+- Add: `blokctl node add calendly/list-events@1`
+- Version: 0.1.0 (connector calendly)
+
+## calendly/list-free-times@1
+
+Lists the times an event type can be booked, within 31 days.
+
+- Input: `eventTypeUri` string (required), `from` string (required), `to` string (required)
+- Output: `times` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `calendly`
+- Add: `blokctl node add calendly/list-free-times@1`
+- Version: 0.1.0 (connector calendly)
+
+## calendly/list-invitees@1
+
+Lists who booked an event, with their answers.
+
+- Input: `eventUri` string (required), `limit` integer, `pageToken` string
+- Output: `invitees` array (required), `pageToken` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `calendly`
+- Add: `blokctl node add calendly/list-invitees@1`
+- Version: 0.1.0 (connector calendly)
+
+## calendly/verify-webhook@1
+
+Checks the Calendly-Webhook-Signature of a webhook and answers its event: somebody booked, or cancelled.
+
+- Input: `body` string (required), `signature` string (required)
+- Output: `at` string (required), `payload` any (required), `type` string (required)
+- Errors: `invalid_signature`, `invalid_input`
+- Effects: none
+- Connections: `calendly`
+- Add: `blokctl node add calendly/verify-webhook@1`
+- Version: 0.1.0 (connector calendly)
 
 ## clickup/add-comment@1
 
@@ -10178,6 +10454,54 @@ Checks the X-Trello-Webhook of a webhook and answers its event, parsed.
 - Add: `blokctl node add trello/verify-webhook@1`
 - Version: 0.2.0 (connector trello)
 
+## typeform/list-forms@1
+
+Lists the forms.
+
+- Input: `limit` integer, `page` integer, `search` string
+- Output: `forms` array (required), `pages` integer (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `typeform`
+- Add: `blokctl node add typeform/list-forms@1`
+- Version: 0.1.0 (connector typeform)
+
+## typeform/list-new-responses@1
+
+Lists the responses sent since the run before, the oldest first, for a workflow that runs on a schedule. The first run answers nothing and the cursor to keep.
+
+- Input: `cursor` string, `formId` string (required)
+- Output: `cursor` string (required), `more` boolean (required), `responses` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `typeform`
+- Add: `blokctl node add typeform/list-new-responses@1`
+- Version: 0.1.0 (connector typeform)
+
+## typeform/list-responses@1
+
+Lists a form's finished responses, the newest first.
+
+- Input: `before` string, `formId` string (required), `limit` integer, `query` string, `since` string, `until` string
+- Output: `before` ["string","null"] (required), `responses` array (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `typeform`
+- Add: `blokctl node add typeform/list-responses@1`
+- Version: 0.1.0 (connector typeform)
+
+## typeform/verify-webhook@1
+
+Checks the Typeform-Signature of a webhook and answers the response in it.
+
+- Input: `body` string (required), `signature` string (required)
+- Output: `eventId` string (required), `formId` string (required), `response` object (required)
+- Errors: `invalid_signature`, `invalid_input`
+- Effects: none
+- Connections: `typeform`
+- Add: `blokctl node add typeform/verify-webhook@1`
+- Version: 0.1.0 (connector typeform)
+
 ## algolia/delete@1
 
 Deletes records from an Algolia index by objectID with one batch of deleteObject (POST /1/indexes/{index}/batch). Asynchronous: the node answers the task id. An id that is not there is no error, so a repeated delete is safe. The app id and key come from the algolia connection (fields appId and apiKey; apiBase optional).
@@ -10742,6 +11066,18 @@ Searches topics and posts.
 - Add: `blokctl node add discourse/search@1`
 - Version: 0.1.1 (connector discourse)
 
+## facebook-pages/confirm-webhook@1
+
+Answers the request Meta makes to a webhook's address before it uses it: checks its verify token and gives the challenge back.
+
+- Input: `query` object (required)
+- Output: `$http` object (required)
+- Errors: `forbidden`, `invalid_input`
+- Effects: none
+- Connections: `facebook-pages`
+- Add: `blokctl node add facebook-pages/confirm-webhook@1`
+- Version: 0.2.0 (connector facebook-pages)
+
 ## facebook-pages/create-photo-post@1
 
 Publishes a photo from a public URL on the Page. the Facebook Graph API takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_posted.
@@ -10752,7 +11088,7 @@ Publishes a photo from a public URL on the Page. the Facebook Graph API takes no
 - Effects: `facebook.post`
 - Connections: `facebook-pages`
 - Add: `blokctl node add facebook-pages/create-photo-post@1`
-- Version: 0.1.3 (connector facebook-pages)
+- Version: 0.2.0 (connector facebook-pages)
 
 ## facebook-pages/create-post@1
 
@@ -10764,7 +11100,31 @@ Publishes a text post on the Page, with a link if given, now or at a scheduled t
 - Effects: `facebook.post`
 - Connections: `facebook-pages`
 - Add: `blokctl node add facebook-pages/create-post@1`
-- Version: 0.1.3 (connector facebook-pages)
+- Version: 0.2.0 (connector facebook-pages)
+
+## facebook-pages/delete-post@1
+
+Deletes a post, or a comment.
+
+- Input: `postId` string (required)
+- Output: `deleted` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `facebook.delete`
+- Connections: `facebook-pages`
+- Add: `blokctl node add facebook-pages/delete-post@1`
+- Version: 0.2.0 (connector facebook-pages)
+
+## facebook-pages/list-comments@1
+
+Lists a post's comments, the newest first.
+
+- Input: `cursor` string, `limit` integer, `postId` string (required)
+- Output: `comments` array (required), `cursor` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `facebook-pages`
+- Add: `blokctl node add facebook-pages/list-comments@1`
+- Version: 0.2.0 (connector facebook-pages)
 
 ## facebook-pages/list-posts@1
 
@@ -10776,7 +11136,7 @@ Lists the Page's posts, newest first, a page at a time.
 - Effects: none
 - Connections: `facebook-pages`
 - Add: `blokctl node add facebook-pages/list-posts@1`
-- Version: 0.1.3 (connector facebook-pages)
+- Version: 0.2.0 (connector facebook-pages)
 
 ## facebook-pages/reply-comment@1
 
@@ -10788,7 +11148,31 @@ Answers a comment, or comments on a post, as the Page. the Facebook Graph API ta
 - Effects: `facebook.post`
 - Connections: `facebook-pages`
 - Add: `blokctl node add facebook-pages/reply-comment@1`
-- Version: 0.1.3 (connector facebook-pages)
+- Version: 0.2.0 (connector facebook-pages)
+
+## facebook-pages/send-message@1
+
+Answers a person on Messenger, within 24 hours of what they wrote. Facebook takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.
+
+- Input: `quickReplies` array, `recipientId` string (required), `text` string (required)
+- Output: `messageId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `facebook.send`
+- Connections: `facebook-pages`
+- Add: `blokctl node add facebook-pages/send-message@1`
+- Version: 0.2.0 (connector facebook-pages)
+
+## facebook-pages/verify-webhook@1
+
+Checks the X-Hub-Signature-256 of a webhook and answers its events, one by one: messages and changes.
+
+- Input: `body` string (required), `signature` string (required)
+- Output: `events` array (required), `object` string (required)
+- Errors: `invalid_signature`, `invalid_input`
+- Effects: none
+- Connections: `facebook-pages`
+- Add: `blokctl node add facebook-pages/verify-webhook@1`
+- Version: 0.2.0 (connector facebook-pages)
 
 ## hacker-news/front-page@1
 
@@ -10826,6 +11210,18 @@ Searches stories, by relevance or the newest first.
 - Add: `blokctl node add hacker-news/search-stories@1`
 - Version: 0.1.1 (connector hacker-news)
 
+## instagram/confirm-webhook@1
+
+Answers the request Meta makes to a webhook's address before it uses it: checks its verify token and gives the challenge back.
+
+- Input: `query` object (required)
+- Output: `$http` object (required)
+- Errors: `forbidden`, `invalid_input`
+- Effects: none
+- Connections: `instagram`
+- Add: `blokctl node add instagram/confirm-webhook@1`
+- Version: 0.2.0 (connector instagram)
+
 ## instagram/create-media@1
 
 Prepares an image, a reel, a story or a carousel from public URLs, and answers the container publish-media takes. Nothing shows until it is published.
@@ -10836,7 +11232,7 @@ Prepares an image, a reel, a story or a carousel from public URLs, and answers t
 - Effects: `instagram.media`
 - Connections: `instagram`
 - Add: `blokctl node add instagram/create-media@1`
-- Version: 0.1.3 (connector instagram)
+- Version: 0.2.0 (connector instagram)
 
 ## instagram/get-media-status@1
 
@@ -10848,7 +11244,19 @@ Says whether a container is ready to publish.
 - Effects: none
 - Connections: `instagram`
 - Add: `blokctl node add instagram/get-media-status@1`
-- Version: 0.1.3 (connector instagram)
+- Version: 0.2.0 (connector instagram)
+
+## instagram/list-comments@1
+
+Lists the comments of a post or reel.
+
+- Input: `cursor` string, `limit` integer, `mediaId` string (required)
+- Output: `comments` array (required), `cursor` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `instagram`
+- Add: `blokctl node add instagram/list-comments@1`
+- Version: 0.2.0 (connector instagram)
 
 ## instagram/list-media@1
 
@@ -10860,7 +11268,7 @@ Lists the account's published media, newest first, a page at a time.
 - Effects: none
 - Connections: `instagram`
 - Add: `blokctl node add instagram/list-media@1`
-- Version: 0.1.3 (connector instagram)
+- Version: 0.2.0 (connector instagram)
 
 ## instagram/publish-media@1
 
@@ -10872,7 +11280,43 @@ Publishes a ready container. the Instagram API takes no idempotency key: a step 
 - Effects: `instagram.post`
 - Connections: `instagram`
 - Add: `blokctl node add instagram/publish-media@1`
-- Version: 0.1.3 (connector instagram)
+- Version: 0.2.0 (connector instagram)
+
+## instagram/reply-comment@1
+
+Answers a comment, under it. Instagram takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `commentId` string (required), `text` string (required)
+- Output: `commentId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `instagram.write`
+- Connections: `instagram`
+- Add: `blokctl node add instagram/reply-comment@1`
+- Version: 0.2.0 (connector instagram)
+
+## instagram/send-message@1
+
+Answers a direct message within 24 hours of it, or writes once to who left a comment. Instagram takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.
+
+- Input: `commentId` string, `recipientId` string, `text` string (required)
+- Output: `messageId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `instagram.send`
+- Connections: `instagram`
+- Add: `blokctl node add instagram/send-message@1`
+- Version: 0.2.0 (connector instagram)
+
+## instagram/verify-webhook@1
+
+Checks the X-Hub-Signature-256 of a webhook and answers its events, one by one: messages and changes.
+
+- Input: `body` string (required), `signature` string (required)
+- Output: `events` array (required), `object` string (required)
+- Errors: `invalid_signature`, `invalid_input`
+- Effects: none
+- Connections: `instagram`
+- Add: `blokctl node add instagram/verify-webhook@1`
+- Version: 0.2.0 (connector instagram)
 
 ## linkedin/create-post@1
 
@@ -11268,7 +11712,7 @@ Reads a file of at most 5 MB.
 - Effects: none
 - Connections: `box`
 - Add: `blokctl node add box/download-file@1`
-- Version: 0.1.1 (connector box)
+- Version: 0.2.0 (connector box)
 
 ## box/list-folder@1
 
@@ -11280,7 +11724,7 @@ Lists what a folder holds, a page at a time.
 - Effects: none
 - Connections: `box`
 - Add: `blokctl node add box/list-folder@1`
-- Version: 0.1.1 (connector box)
+- Version: 0.2.0 (connector box)
 
 ## box/search@1
 
@@ -11292,7 +11736,7 @@ Searches files and folders by name and content.
 - Effects: none
 - Connections: `box`
 - Add: `blokctl node add box/search@1`
-- Version: 0.1.1 (connector box)
+- Version: 0.2.0 (connector box)
 
 ## box/share-file@1
 
@@ -11304,7 +11748,7 @@ Gives a file a shared link, or answers the one it has with the new access.
 - Effects: `box.share`
 - Connections: `box`
 - Add: `blokctl node add box/share-file@1`
-- Version: 0.1.1 (connector box)
+- Version: 0.2.0 (connector box)
 
 ## box/upload-file@1
 
@@ -11316,7 +11760,31 @@ Uploads a new file of at most 5 MB to a folder.
 - Effects: `box.write`
 - Connections: `box`
 - Add: `blokctl node add box/upload-file@1`
-- Version: 0.1.1 (connector box)
+- Version: 0.2.0 (connector box)
+
+## box/verify-webhook@1
+
+Checks a webhook's Box signatures and answers its event, parsed. One of the two signatures is enough, so a key can be changed without losing events.
+
+- Input: `body` string (required), `secondary` string, `signature` string (required), `timestamp` string (required)
+- Output: `event` any (required), `source` any (required), `trigger` string (required)
+- Errors: `invalid_signature`, `invalid_input`
+- Effects: none
+- Connections: `box`
+- Add: `blokctl node add box/verify-webhook@1`
+- Version: 0.2.0 (connector box)
+
+## dropbox/confirm-webhook@1
+
+Answers the request Dropbox makes to a webhook's address before it uses it, with the challenge it sent.
+
+- Input: `challenge` string (required)
+- Output: `$http` object (required)
+- Errors: `invalid_input`
+- Effects: none
+- Connections: `dropbox`
+- Add: `blokctl node add dropbox/confirm-webhook@1`
+- Version: 0.2.0 (connector dropbox)
 
 ## dropbox/delete-file@1
 
@@ -11328,7 +11796,7 @@ Moves a file or a folder to Dropbox's trash.
 - Effects: `dropbox.write`
 - Connections: `dropbox`
 - Add: `blokctl node add dropbox/delete-file@1`
-- Version: 0.1.2 (connector dropbox)
+- Version: 0.2.0 (connector dropbox)
 
 ## dropbox/download-file@1
 
@@ -11340,7 +11808,19 @@ Downloads a file of up to 5 MB.
 - Effects: none
 - Connections: `dropbox`
 - Add: `blokctl node add dropbox/download-file@1`
-- Version: 0.1.2 (connector dropbox)
+- Version: 0.2.0 (connector dropbox)
+
+## dropbox/list-changes@1
+
+Lists what changed in a folder since a cursor, for a workflow that runs on a schedule or by a webhook. The first run answers nothing and the cursor to keep.
+
+- Input: `cursor` string, `path` string
+- Output: `changes` array (required), `cursor` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `dropbox`
+- Add: `blokctl node add dropbox/list-changes@1`
+- Version: 0.2.0 (connector dropbox)
 
 ## dropbox/list-folder@1
 
@@ -11352,7 +11832,7 @@ Lists a folder's files and folders, a page at a time.
 - Effects: none
 - Connections: `dropbox`
 - Add: `blokctl node add dropbox/list-folder@1`
-- Version: 0.1.2 (connector dropbox)
+- Version: 0.2.0 (connector dropbox)
 
 ## dropbox/share-link@1
 
@@ -11364,7 +11844,7 @@ Makes a public link to a file or a folder, or answers the one it already has.
 - Effects: `dropbox.share`
 - Connections: `dropbox`
 - Add: `blokctl node add dropbox/share-link@1`
-- Version: 0.1.2 (connector dropbox)
+- Version: 0.2.0 (connector dropbox)
 
 ## dropbox/upload-file@1
 
@@ -11376,7 +11856,19 @@ Uploads a file of up to 5 MB. Overwriting (the default) makes a repeated upload 
 - Effects: `dropbox.write`
 - Connections: `dropbox`
 - Add: `blokctl node add dropbox/upload-file@1`
-- Version: 0.1.2 (connector dropbox)
+- Version: 0.2.0 (connector dropbox)
+
+## dropbox/verify-webhook@1
+
+Checks the X-Dropbox-Signature of a webhook and answers whose files changed.
+
+- Input: `body` string (required), `signature` string (required)
+- Output: `accounts` array (required)
+- Errors: `invalid_signature`, `invalid_input`
+- Effects: none
+- Connections: `dropbox`
+- Add: `blokctl node add dropbox/verify-webhook@1`
+- Version: 0.2.0 (connector dropbox)
 
 ## gcs/delete@1
 

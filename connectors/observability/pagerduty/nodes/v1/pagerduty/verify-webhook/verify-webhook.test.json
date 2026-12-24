@@ -1,0 +1,48 @@
+{
+  "node": "pagerduty/verify-webhook@1",
+  "connections": {
+    "pagerduty": {
+      "webhookSecret": "fake-hook-secret",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "a signed body: the event",
+      "input": {
+        "signature": "v1=50ac880f1ace6869637f60d69b2843d3b5b34adc9cd7ddbaf5e7025e488db75b",
+        "body": "{\"event\":{\"id\":\"e1\",\"event_type\":\"incident.triggered\",\"resource_type\":\"incident\",\"occurred_at\":\"2026-12-24T00:00:00Z\",\"data\":{\"id\":\"Q1\",\"title\":\"Down\"}}}"
+      },
+      "expect": {
+        "output": {
+          "type": "incident.triggered",
+          "at": "2026-12-24T00:00:00Z",
+          "data": {
+            "id": "Q1",
+            "title": "Down"
+          }
+        }
+      }
+    },
+    {
+      "name": "a changed body: invalid_signature",
+      "input": {
+        "signature": "v1=50ac880f1ace6869637f60d69b2843d3b5b34adc9cd7ddbaf5e7025e488db75b",
+        "body": "{\"event\":{\"id\":\"e1\",\"event_type\":\"incident.triggered\",\"resource_type\":\"incident\",\"occurred_at\":\"2026-12-24T00:00:00Z\",\"data\":{\"id\":\"Q1\",\"title\":\"Down\"}}} "
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "signed, but not JSON: invalid_input",
+      "input": {
+        "signature": "v1=7047047aec934d34b494a9a8de2722d9d7388f45c404b16eacb89d928721348f",
+        "body": "x"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

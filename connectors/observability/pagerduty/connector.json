@@ -1,26 +1,20 @@
 {
   "name": "pagerduty",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "category": "observability",
-  "description": "Open, acknowledge and resolve PagerDuty alerts through the Events API v2.",
-  "keywords": [
-    "pagerduty",
-    "alert",
-    "incident",
-    "on-call",
-    "oncall",
-    "monitoring",
-    "events"
-  ],
+  "description": "Open, acknowledge and resolve PagerDuty alerts through the Events API v2, and check PagerDuty's webhooks.",
+  "keywords": ["pagerduty", "alert", "incident", "on-call", "oncall", "monitoring", "events", "webhook"],
   "nodes": [
     "pagerduty/acknowledge-alert@1",
     "pagerduty/resolve-alert@1",
-    "pagerduty/trigger-alert@1"
+    "pagerduty/trigger-alert@1",
+    "pagerduty/verify-webhook@1"
   ],
   "connections": {
     "pagerduty": {
       "provider": "pagerduty",
       "fields": {
+        "webhookSecret": "Optional. The webhook subscription's secret (secret), for verify-webhook.",
         "routingKey": "The service's integration key for Events API v2 (secret).",
         "apiBase": "Optional. Default https://events.pagerduty.com; the tests point it at the fake."
       }

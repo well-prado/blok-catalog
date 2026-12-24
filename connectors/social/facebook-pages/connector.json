@@ -1,28 +1,26 @@
 {
   "name": "facebook-pages",
-  "version": "0.1.3",
+  "version": "0.2.0",
   "category": "social",
-  "description": "Publish posts and photos on a Facebook Page, list its posts and answer comments through the Graph API.",
-  "keywords": [
-    "facebook",
-    "page",
-    "social",
-    "post",
-    "photo",
-    "comments",
-    "meta",
-    "graph-api"
-  ],
+  "description": "Publish posts and photos on a Facebook Page, list and delete posts, read and answer comments, answer Messenger, and take the Page's webhooks, through the Graph API.",
+  "keywords": ["facebook", "page", "social", "post", "photo", "comments", "meta", "graph-api", "messenger", "webhook"],
   "nodes": [
+    "facebook-pages/confirm-webhook@1",
     "facebook-pages/create-photo-post@1",
     "facebook-pages/create-post@1",
+    "facebook-pages/delete-post@1",
+    "facebook-pages/list-comments@1",
     "facebook-pages/list-posts@1",
-    "facebook-pages/reply-comment@1"
+    "facebook-pages/reply-comment@1",
+    "facebook-pages/send-message@1",
+    "facebook-pages/verify-webhook@1"
   ],
   "connections": {
     "facebook-pages": {
       "provider": "facebook-pages",
       "fields": {
+        "appSecret": "Optional. The Meta app's secret (secret), for verify-webhook.",
+        "verifyToken": "Optional. The words you typed as the webhook's verify token (secret), for confirm-webhook.",
         "accessToken": "A Page access token with pages_manage_posts, pages_read_engagement and pages_manage_engagement (secret).",
         "apiBase": "Optional. Default https://graph.facebook.com/v27.0; the tests point it at the fake."
       }

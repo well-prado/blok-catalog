@@ -1,0 +1,78 @@
+{
+  "id": "instagram/verify-webhook@1",
+  "description": "Checks the X-Hub-Signature-256 of a webhook and answers its events, one by one: messages and changes.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "signature": {
+        "type": "string",
+        "description": "The X-Hub-Signature-256 header."
+      },
+      "body": {
+        "type": "string",
+        "description": "The request's raw body, byte for byte: ${request.rawBody}."
+      }
+    },
+    "required": [
+      "signature",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "object": {
+        "type": "string"
+      },
+      "events": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "accountId": {
+              "type": "string",
+              "description": "The Page or account it happened to."
+            },
+            "at": {
+              "type": "integer",
+              "description": "Unix milliseconds."
+            },
+            "kind": {
+              "type": "string",
+              "description": "message, or the changed field: feed, comments, leadgen, ..."
+            },
+            "value": {}
+          },
+          "required": [
+            "accountId",
+            "at",
+            "kind",
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "object",
+      "events"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_signature",
+    "invalid_input"
+  ],
+  "effects": [],
+  "connections": {
+    "instagram": {
+      "provider": "instagram"
+    }
+  },
+  "uses": {
+    "modules": [
+      "instagram/lib@1"
+    ]
+  }
+}
