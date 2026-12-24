@@ -1896,7 +1896,7 @@ Runs one writing statement (INSERT, UPDATE, DELETE, MERGE, COPY INTO, CALL, DDL)
 - Effects: `snowflake.write`
 - Connections: `snowflake`
 - Add: `blokctl node add snowflake/execute@1`
-- Version: 0.1.0 (connector snowflake)
+- Version: 0.1.1 (connector snowflake)
 
 ## snowflake/query@1
 
@@ -1908,7 +1908,7 @@ Runs one reading statement (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN, LIST) on the 
 - Effects: none
 - Connections: `snowflake`
 - Add: `blokctl node add snowflake/query@1`
-- Version: 0.1.0 (connector snowflake)
+- Version: 0.1.1 (connector snowflake)
 
 ## sqlserver/execute@1
 
