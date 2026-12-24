@@ -1,0 +1,21 @@
+{
+  "node": "serper/search-places@1",
+  "connections": {
+    "serper": {
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "query": "padaria em Campinas",
+        "country": "br"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

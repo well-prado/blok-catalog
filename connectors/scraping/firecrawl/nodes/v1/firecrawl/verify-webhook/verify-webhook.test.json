@@ -1,0 +1,67 @@
+{
+  "node": "firecrawl/verify-webhook@1",
+  "connections": {
+    "firecrawl": {
+      "apiKey": "fake-apikey",
+      "webhookSecret": "fake-hook-secret",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "a signed body: the event",
+      "input": {
+        "signature": "sha256=8a89728d9e8cf268033c836aa922cd8fbc19c6ac6caf107fa30e3a8a810bb96b",
+        "body": "{\"success\":true,\"type\":\"crawl.page\",\"id\":\"c1\",\"data\":[{\"markdown\":\"# Hi\",\"metadata\":{\"title\":\"Hi\",\"url\":\"https://example.com/\"}}]}"
+      },
+      "expect": {
+        "output": {
+          "type": "crawl.page",
+          "crawlId": "c1",
+          "pages": [
+            {
+              "url": "https://example.com/",
+              "title": "Hi",
+              "markdown": "# Hi"
+            }
+          ],
+          "error": null,
+          "event": {
+            "success": true,
+            "type": "crawl.page",
+            "id": "c1",
+            "data": [
+              {
+                "markdown": "# Hi",
+                "metadata": {
+                  "title": "Hi",
+                  "url": "https://example.com/"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "a changed body: invalid_signature",
+      "input": {
+        "signature": "sha256=8a89728d9e8cf268033c836aa922cd8fbc19c6ac6caf107fa30e3a8a810bb96b",
+        "body": "{\"success\":true,\"type\":\"crawl.page\",\"id\":\"c1\",\"data\":[{\"markdown\":\"# Hi\",\"metadata\":{\"title\":\"Hi\",\"url\":\"https://example.com/\"}}]} "
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "signed, but not JSON: invalid_input",
+      "input": {
+        "signature": "sha256=7047047aec934d34b494a9a8de2722d9d7388f45c404b16eacb89d928721348f",
+        "body": "x"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

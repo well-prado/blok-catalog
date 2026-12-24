@@ -1,0 +1,161 @@
+{
+  "id": "serper/search@1",
+  "description": "Searches Google and answers the results, the direct answer and the questions people ask.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1
+      },
+      "country": {
+        "type": "string",
+        "description": "Two letters: us, br."
+      },
+      "language": {
+        "type": "string",
+        "description": "Two letters: en, pt."
+      },
+      "location": {
+        "type": "string",
+        "description": "São Paulo, State of São Paulo, Brazil."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Default 10; more than 10 costs two credits."
+      },
+      "page": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "From 1."
+      },
+      "since": {
+        "type": "string",
+        "enum": [
+          "hour",
+          "day",
+          "week",
+          "month",
+          "year"
+        ]
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "results": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            },
+            "snippet": {
+              "type": "string"
+            },
+            "position": {
+              "type": "integer"
+            },
+            "date": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "title",
+            "url",
+            "snippet",
+            "position",
+            "date"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "answer": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Google's direct answer, when it gave one."
+      },
+      "questions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "question": {
+              "type": "string"
+            },
+            "answer": {
+              "type": "string"
+            },
+            "url": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "question",
+            "answer",
+            "url"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "related": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "results",
+      "answer",
+      "questions",
+      "related"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "serper": {
+      "provider": "serper"
+    }
+  },
+  "uses": {
+    "modules": [
+      "serper/lib@1"
+    ]
+  }
+}

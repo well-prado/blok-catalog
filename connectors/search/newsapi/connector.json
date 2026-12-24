@@ -1,0 +1,28 @@
+{
+  "name": "newsapi",
+  "version": "0.1.0",
+  "category": "search",
+  "description": "Search the articles of 150,000 news sites and blogs, and read each country's headlines.",
+  "keywords": [
+    "newsapi",
+    "news",
+    "headlines",
+    "articles",
+    "press",
+    "agent-tool"
+  ],
+  "nodes": [
+    "newsapi/list-headlines@1",
+    "newsapi/search-articles@1"
+  ],
+  "connections": {
+    "newsapi": {
+      "provider": "newsapi",
+      "fields": {
+        "apiKey": "An API key (secret). The free plan is for development only, with news 24 hours late.",
+        "apiBase": "Optional. Default https://newsapi.org/v2; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

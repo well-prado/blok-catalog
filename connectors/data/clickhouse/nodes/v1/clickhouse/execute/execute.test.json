@@ -1,0 +1,25 @@
+{
+  "node": "clickhouse/execute@1",
+  "connections": {
+    "clickhouse": {
+      "url": "http://127.0.0.1:9",
+      "user": "fake-user",
+      "password": "fake-password"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "sql": "DELETE FROM events WHERE day < {before:Date}",
+        "params": {
+          "before": "2026-01-01"
+        },
+        "repeatable": true
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

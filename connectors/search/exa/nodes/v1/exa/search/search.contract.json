@@ -1,0 +1,140 @@
+{
+  "id": "exa/search@1",
+  "description": "Finds pages about a question, and reads them if asked.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A sentence works better than words alone."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "How many to return."
+      },
+      "includeDomains": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "excludeDomains": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "publishedAfter": {
+        "type": "string",
+        "description": "2026-01-01T00:00:00Z"
+      },
+      "publishedBefore": {
+        "type": "string"
+      },
+      "text": {
+        "type": "boolean",
+        "description": "The page's text too."
+      },
+      "maxCharacters": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Of the text, for each page."
+      },
+      "highlights": {
+        "type": "boolean",
+        "description": "The passages that answer the query."
+      },
+      "summary": {
+        "type": "string",
+        "description": "A summary of each page about this question."
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "results": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            },
+            "publishedAt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "author": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "text": {
+              "type": "string"
+            },
+            "highlights": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "summary": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "title",
+            "url",
+            "publishedAt",
+            "author"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "results"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "exa": {
+      "provider": "exa"
+    }
+  },
+  "uses": {
+    "modules": [
+      "exa/lib@1"
+    ]
+  }
+}

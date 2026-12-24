@@ -1,0 +1,135 @@
+{
+  "id": "dataforseo/get-search-volume@1",
+  "description": "Tells how often keywords are searched a month, their competition and cost per click.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "keywords": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "minItems": 1,
+        "maxItems": 1000
+      },
+      "locationCode": {
+        "type": "integer",
+        "description": "2076 is Brazil. Left out: the whole world."
+      },
+      "languageCode": {
+        "type": "string",
+        "description": "pt, en."
+      }
+    },
+    "required": [
+      "keywords"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "keywords": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "keyword": {
+              "type": "string"
+            },
+            "monthlySearches": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "competition": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "LOW, MEDIUM or HIGH."
+            },
+            "cpc": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "US dollars."
+            },
+            "months": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "year": {
+                    "type": "integer"
+                  },
+                  "month": {
+                    "type": "integer"
+                  },
+                  "searches": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "year",
+                  "month",
+                  "searches"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "keyword",
+            "monthlySearches",
+            "competition",
+            "cpc",
+            "months"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "costUsd": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "keywords",
+      "costUsd"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "dataforseo": {
+      "provider": "dataforseo"
+    }
+  },
+  "uses": {
+    "modules": [
+      "dataforseo/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "name": "apify",
+  "version": "0.1.0",
+  "category": "scraping",
+  "description": "Run Apify Actors (scrapers for Google Maps, Instagram, Amazon and thousands of sites), follow them and read their results.",
+  "keywords": [
+    "apify",
+    "scraping",
+    "crawler",
+    "actor",
+    "google-maps",
+    "instagram",
+    "leads",
+    "dataset"
+  ],
+  "nodes": [
+    "apify/get-run@1",
+    "apify/list-items@1",
+    "apify/run-actor@1"
+  ],
+  "connections": {
+    "apify": {
+      "provider": "apify",
+      "fields": {
+        "token": "An API token (secret), from Settings, API & Integrations.",
+        "apiBase": "Optional. Default https://api.apify.com/v2; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

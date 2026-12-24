@@ -1,0 +1,96 @@
+{
+  "id": "brightdata/search@1",
+  "description": "Searches Google and answers the results as data.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1
+      },
+      "country": {
+        "type": "string",
+        "description": "Two letters: us, br."
+      },
+      "language": {
+        "type": "string",
+        "description": "Two letters: en, pt."
+      },
+      "start": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Results to skip: 10 for the second page."
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "results": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            },
+            "snippet": {
+              "type": "string"
+            },
+            "position": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "title",
+            "url",
+            "snippet",
+            "position"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "raw": {
+        "description": "Everything the page had: ads, questions, knowledge panel, ..."
+      }
+    },
+    "required": [
+      "results",
+      "raw"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "brightdata": {
+      "provider": "brightdata"
+    }
+  },
+  "uses": {
+    "modules": [
+      "brightdata/lib@1"
+    ]
+  }
+}

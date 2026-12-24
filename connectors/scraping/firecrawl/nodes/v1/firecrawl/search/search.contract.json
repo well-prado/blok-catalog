@@ -1,0 +1,106 @@
+{
+  "id": "firecrawl/search@1",
+  "description": "Searches the web and, if asked, reads each result's page.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "How many to return."
+      },
+      "read": {
+        "type": "boolean",
+        "description": "Each result's page as Markdown; costs one credit a page."
+      },
+      "country": {
+        "type": "string",
+        "description": "BR, US."
+      },
+      "location": {
+        "type": "string",
+        "description": "São Paulo, Brazil."
+      },
+      "since": {
+        "type": "string",
+        "enum": [
+          "hour",
+          "day",
+          "week",
+          "month",
+          "year"
+        ]
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "results": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            },
+            "snippet": {
+              "type": "string"
+            },
+            "markdown": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "title",
+            "url",
+            "snippet"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "results"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "firecrawl": {
+      "provider": "firecrawl"
+    }
+  },
+  "uses": {
+    "modules": [
+      "firecrawl/lib@1"
+    ]
+  }
+}

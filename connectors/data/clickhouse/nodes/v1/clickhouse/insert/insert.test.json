@@ -1,0 +1,27 @@
+{
+  "node": "clickhouse/insert@1",
+  "connections": {
+    "clickhouse": {
+      "url": "http://127.0.0.1:9",
+      "user": "fake-user",
+      "password": "fake-password"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "table": "events",
+        "rows": [
+          {
+            "page": "/",
+            "at": "2026-12-24T12:00:00Z"
+          }
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

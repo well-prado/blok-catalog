@@ -1,0 +1,47 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "BraveSearchSearchWeb",
+  "description": "Searches the web, for a signed-in caller. Ejected as workflows/v1/brave-search-search-web/brave-search-search-web.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/brave-search/search-web",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "quota_exceeded": 503,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "brave-search/search-web@1",
+      "inputs": {
+        "query": "blok",
+        "limit": 5,
+        "since": "week",
+        "country": "BR"
+      },
+      "connect": {
+        "brave-search": "brave-search"
+      }
+    }
+  ]
+}

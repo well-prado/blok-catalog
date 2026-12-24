@@ -1,0 +1,81 @@
+{
+  "id": "clickhouse/query@1",
+  "description": "Runs one reading statement (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN) on ClickHouse in readonly mode and answers its rows by column. 64-bit integers and decimals come as text, so none is rounded.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "sql": {
+        "type": "string",
+        "minLength": 1,
+        "description": "With {name:Type} for each value, such as {since:DateTime}. No FORMAT at the end."
+      },
+      "params": {
+        "type": "object",
+        "additionalProperties": {},
+        "description": "The value of each {name:Type} in the SQL: text, a number, true or false, null, a list or an object (a Map)."
+      },
+      "maxRows": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100000,
+        "description": "Default 1000. More rows than this are cut and truncated is true."
+      },
+      "timeoutSeconds": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 600,
+        "description": "The server stops the statement after this long. Default 30."
+      }
+    },
+    "required": [
+      "sql"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "rows": {
+        "type": "array",
+        "items": {
+          "description": "By column."
+        }
+      },
+      "truncated": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "rows",
+      "truncated"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "timeout",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "clickhouse": {
+      "provider": "clickhouse"
+    }
+  },
+  "uses": {
+    "modules": [
+      "clickhouse/lib@1"
+    ]
+  }
+}

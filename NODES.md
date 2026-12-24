@@ -4238,6 +4238,42 @@ Changes some fields of a thing.
 - Add: `blokctl node add bubble/update-thing@1`
 - Version: 0.1.0 (connector bubble)
 
+## clickhouse/execute@1
+
+Runs one statement that changes data or tables on ClickHouse (INSERT .. SELECT, DELETE, ALTER, CREATE, DROP). A step that has started before does nothing and answers status maybe_done, unless repeatable is true.
+
+- Input: `params` object, `repeatable` boolean, `sql` string (required), `timeoutSeconds` integer
+- Output: `status` string (required), `writtenRows` integer
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `timeout`, `upstream_unavailable`
+- Effects: `clickhouse.write`
+- Connections: `clickhouse`
+- Add: `blokctl node add clickhouse/execute@1`
+- Version: 0.1.0 (connector clickhouse)
+
+## clickhouse/insert@1
+
+Inserts up to 100,000 rows into a ClickHouse table in one INSERT. The step's key is its deduplication token: a repeated step inserts once in a table that keeps those tokens, and in any other sends nothing and answers status maybe_inserted.
+
+- Input: `rows` array (required), `table` string (required), `timeoutSeconds` integer
+- Output: `rows` integer (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `timeout`, `upstream_unavailable`
+- Effects: `clickhouse.write`
+- Connections: `clickhouse`
+- Add: `blokctl node add clickhouse/insert@1`
+- Version: 0.1.0 (connector clickhouse)
+
+## clickhouse/query@1
+
+Runs one reading statement (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN) on ClickHouse in readonly mode and answers its rows by column. 64-bit integers and decimals come as text, so none is rounded.
+
+- Input: `maxRows` integer, `params` object, `sql` string (required), `timeoutSeconds` integer
+- Output: `rows` array (required), `truncated` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `timeout`, `upstream_unavailable`
+- Effects: none
+- Connections: `clickhouse`
+- Add: `blokctl node add clickhouse/query@1`
+- Version: 0.1.0 (connector clickhouse)
+
 ## cratedb/execute@1
 
 Runs one INSERT, UPDATE or DELETE, once or for many rows. CrateDB takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_done.
@@ -11306,6 +11342,234 @@ Checks the Typeform-Signature of a webhook and answers the response in it.
 - Add: `blokctl node add typeform/verify-webhook@1`
 - Version: 0.1.0 (connector typeform)
 
+## apify/get-run@1
+
+Reads a run: whether it ended and how, and where its results are.
+
+- Input: `runId` string (required), `waitSeconds` integer
+- Output: `costUsd` ["number","null"] (required), `datasetId` string (required), `message` ["string","null"] (required), `runId` string (required), `state` string (required), `storeId` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `apify`
+- Add: `blokctl node add apify/get-run@1`
+- Version: 0.1.0 (connector apify)
+
+## apify/list-items@1
+
+Reads a dataset's rows: a run's results, a page at a time.
+
+- Input: `datasetId` string (required), `fields` array, `limit` integer, `offset` integer
+- Output: `items` array (required), `nextOffset` ["integer","null"] (required), `total` ["integer","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `apify`
+- Add: `blokctl node add apify/list-items@1`
+- Version: 0.1.0 (connector apify)
+
+## apify/run-actor@1
+
+Starts an Actor and waits for it up to 60 seconds; a longer run goes on, and get-run or a webhook tells when it ends. Apify takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.
+
+- Input: `actor` string (required), `build` string, `input` object, `maxCostUsd` number, `maxItems` integer, `memoryMb` integer, `timeoutSeconds` integer, `waitSeconds` integer, `webhookUrl` string
+- Output: `costUsd` ["number","null"], `datasetId` string, `message` ["string","null"], `runId` string, `state` string, `status` string (required), `storeId` string
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `apify.run`
+- Connections: `apify`
+- Add: `blokctl node add apify/run-actor@1`
+- Version: 0.1.0 (connector apify)
+
+## brightdata/fetch-page@1
+
+Opens a page through Web Unlocker, past captchas and blocks, and answers it as Markdown or HTML.
+
+- Input: `country` string, `format` string, `render` boolean, `url` string (required)
+- Output: `content` string (required), `status` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `brightdata`
+- Add: `blokctl node add brightdata/fetch-page@1`
+- Version: 0.1.0 (connector brightdata)
+
+## brightdata/get-collection@1
+
+Tells whether a collection is running, ready or failed.
+
+- Input: `collectionId` string (required)
+- Output: `error` ["string","null"] (required), `state` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `brightdata`
+- Add: `blokctl node add brightdata/get-collection@1`
+- Version: 0.1.0 (connector brightdata)
+
+## brightdata/list-records@1
+
+Reads the rows of a collection that is ready, in parts of 1000 or more.
+
+- Input: `collectionId` string (required), `part` integer, `partSize` integer
+- Output: `more` boolean (required), `records` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `brightdata`
+- Add: `blokctl node add brightdata/list-records@1`
+- Version: 0.1.0 (connector brightdata)
+
+## brightdata/search@1
+
+Searches Google and answers the results as data.
+
+- Input: `country` string, `language` string, `query` string (required), `start` integer
+- Output: `raw` any (required), `results` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `brightdata`
+- Add: `blokctl node add brightdata/search@1`
+- Version: 0.1.0 (connector brightdata)
+
+## brightdata/start-collection@1
+
+Starts a ready scraper on a list of inputs; get-collection tells when it is done. Bright Data takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.
+
+- Input: `datasetId` string (required), `discoverBy` string, `inputs` array (required), `limitPerInput` integer, `webhookUrl` string
+- Output: `collectionId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `brightdata.run`
+- Connections: `brightdata`
+- Add: `blokctl node add brightdata/start-collection@1`
+- Version: 0.1.0 (connector brightdata)
+
+## firecrawl/get-crawl@1
+
+Reads a crawl's state and its pages, a part at a time.
+
+- Input: `crawlId` string (required), `cursor` string
+- Output: `cursor` ["string","null"] (required), `done` integer (required), `pages` array (required), `state` string (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `firecrawl`
+- Add: `blokctl node add firecrawl/get-crawl@1`
+- Version: 0.1.0 (connector firecrawl)
+
+## firecrawl/map-site@1
+
+Lists the addresses of a site, fast, without reading the pages.
+
+- Input: `limit` integer, `search` string, `url` string (required)
+- Output: `links` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `firecrawl`
+- Add: `blokctl node add firecrawl/map-site@1`
+- Version: 0.1.0 (connector firecrawl)
+
+## firecrawl/scrape-page@1
+
+Opens one page and answers its text as Markdown, and the data you ask for.
+
+- Input: `country` string, `extract` object, `links` boolean, `mainContentOnly` boolean, `maxAgeSeconds` integer, `url` string (required), `waitForMs` integer
+- Output: `data` any, `links` array, `markdown` string (required), `status` ["integer","null"] (required), `title` ["string","null"] (required), `url` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `firecrawl`
+- Add: `blokctl node add firecrawl/scrape-page@1`
+- Version: 0.1.0 (connector firecrawl)
+
+## firecrawl/search@1
+
+Searches the web and, if asked, reads each result's page.
+
+- Input: `country` string, `limit` integer, `location` string, `query` string (required), `read` boolean, `since` string
+- Output: `results` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `firecrawl`
+- Add: `blokctl node add firecrawl/search@1`
+- Version: 0.1.0 (connector firecrawl)
+
+## firecrawl/start-crawl@1
+
+Starts reading a whole site; get-crawl reads the pages, or a webhook gets them. Firecrawl takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.
+
+- Input: `excludePaths` array, `includePaths` array, `limit` integer, `maxDepth` integer, `url` string (required), `webhookUrl` string, `wholeDomain` boolean
+- Output: `crawlId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `firecrawl.run`
+- Connections: `firecrawl`
+- Add: `blokctl node add firecrawl/start-crawl@1`
+- Version: 0.1.0 (connector firecrawl)
+
+## firecrawl/verify-webhook@1
+
+Checks a crawl webhook's signature over the raw body and answers its pages.
+
+- Input: `body` string (required), `signature` string (required)
+- Output: `crawlId` string (required), `error` ["string","null"] (required), `event` any (required), `pages` array (required), `type` string (required)
+- Errors: `invalid_signature`, `invalid_input`
+- Effects: none
+- Connections: `firecrawl`
+- Add: `blokctl node add firecrawl/verify-webhook@1`
+- Version: 0.1.0 (connector firecrawl)
+
+## scrapingbee/fetch-page@1
+
+Opens a page and answers its Markdown or HTML, or the data its rules or a question ask for.
+
+- Input: `country` string, `extractRules` object, `format` string, `premiumProxy` boolean, `question` string, `renderJs` boolean, `url` string (required), `waitFor` string, `waitMs` integer
+- Output: `content` string (required), `credits` integer (required), `data` any (required), `status` integer (required), `url` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `scrapingbee`
+- Add: `blokctl node add scrapingbee/fetch-page@1`
+- Version: 0.1.0 (connector scrapingbee)
+
+## supadata/get-post@1
+
+Reads the title, author and numbers of a video or post.
+
+- Input: `url` string (required)
+- Output: `author` string (required), `comments` ["number","null"] (required), `createdAt` ["string","null"] (required), `description` ["string","null"] (required), `id` string (required), `likes` ["number","null"] (required), `platform` string (required), `shares` ["number","null"] (required), `tags` array (required), `title` ["string","null"] (required), `type` string (required), `url` string (required), `views` ["number","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `supadata`
+- Add: `blokctl node add supadata/get-post@1`
+- Version: 0.1.0 (connector supadata)
+
+## supadata/get-transcript-job@1
+
+Reads a transcript that was still being made.
+
+- Input: `jobId` string (required)
+- Output: `error` string, `language` ["string","null"], `segments` array, `status` string (required), `text` string
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `supadata`
+- Add: `blokctl node add supadata/get-transcript-job@1`
+- Version: 0.1.0 (connector supadata)
+
+## supadata/get-transcript@1
+
+Gets a video's transcript. A long video answers status processing and a jobId for get-transcript-job.
+
+- Input: `language` string, `mode` string, `url` string (required)
+- Output: `jobId` string, `language` ["string","null"], `segments` array, `status` string (required), `text` string
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `supadata`
+- Add: `blokctl node add supadata/get-transcript@1`
+- Version: 0.1.0 (connector supadata)
+
+## supadata/list-channel-videos@1
+
+Lists a YouTube channel's newest videos, Shorts and lives by id.
+
+- Input: `channel` string (required), `limit` integer, `type` string
+- Output: `liveIds` array (required), `shortIds` array (required), `videoIds` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `supadata`
+- Add: `blokctl node add supadata/list-channel-videos@1`
+- Version: 0.1.0 (connector supadata)
+
 ## algolia/delete@1
 
 Deletes records from an Algolia index by objectID with one batch of deleteObject (POST /1/indexes/{index}/batch). Asynchronous: the node answers the task id. An id that is not there is no error, so a repeated delete is safe. The app id and key come from the algolia connection (fields appId and apiKey; apiBase optional).
@@ -11341,6 +11605,66 @@ Searches an Algolia index (POST /1/indexes/{index}/query) with a query, filters 
 - Connections: `algolia`
 - Add: `blokctl node add algolia/search@1`
 - Version: 0.1.1 (connector algolia)
+
+## brave-search/get-context@1
+
+Gives a model the passages of the web about a question, within a number of tokens.
+
+- Input: `country` string, `language` string, `maxPages` integer, `maxTokens` integer, `query` string (required)
+- Output: `pages` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `brave-search`
+- Add: `blokctl node add brave-search/get-context@1`
+- Version: 0.1.0 (connector brave-search)
+
+## brave-search/search-news@1
+
+Searches the news, newest and most relevant first.
+
+- Input: `country` string, `language` string, `limit` integer, `query` string (required), `since` string
+- Output: `results` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `brave-search`
+- Add: `blokctl node add brave-search/search-news@1`
+- Version: 0.1.0 (connector brave-search)
+
+## brave-search/search-web@1
+
+Searches the web.
+
+- Input: `country` string, `language` string, `limit` integer, `page` integer, `query` string (required), `since` string
+- Output: `more` boolean (required), `results` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `brave-search`
+- Add: `blokctl node add brave-search/search-web@1`
+- Version: 0.1.0 (connector brave-search)
+
+## dataforseo/get-search-volume@1
+
+Tells how often keywords are searched a month, their competition and cost per click.
+
+- Input: `keywords` array (required), `languageCode` string, `locationCode` integer
+- Output: `costUsd` number (required), `keywords` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `dataforseo`
+- Add: `blokctl node add dataforseo/get-search-volume@1`
+- Version: 0.1.0 (connector dataforseo)
+
+## dataforseo/search-google@1
+
+Reads Google's results for a keyword in a place, with each site's position.
+
+- Input: `depth` integer, `device` string, `keyword` string (required), `languageCode` string (required), `locationCode` integer (required)
+- Output: `costUsd` number (required), `otherItems` array (required), `results` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `dataforseo`
+- Add: `blokctl node add dataforseo/search-google@1`
+- Version: 0.1.0 (connector dataforseo)
 
 ## elasticsearch/delete-documents@1
 
@@ -11378,6 +11702,42 @@ Searches documents, by words and by Elasticsearch's own query.
 - Add: `blokctl node add elasticsearch/query@1`
 - Version: 0.1.1 (connector elasticsearch)
 
+## exa/answer@1
+
+Answers a question from the web, with the pages it used.
+
+- Input: `instructions` string, `question` string (required), `schema` object
+- Output: `answer` ["string","object"] (required), `sources` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `exa`
+- Add: `blokctl node add exa/answer@1`
+- Version: 0.1.0 (connector exa)
+
+## exa/get-contents@1
+
+Reads pages by address; those it could not read come apart.
+
+- Input: `highlights` boolean, `maxAgeHours` integer, `maxCharacters` integer, `summary` string, `text` boolean, `urls` array (required)
+- Output: `failed` array (required), `pages` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `exa`
+- Add: `blokctl node add exa/get-contents@1`
+- Version: 0.1.0 (connector exa)
+
+## exa/search@1
+
+Finds pages about a question, and reads them if asked.
+
+- Input: `excludeDomains` array, `highlights` boolean, `includeDomains` array, `limit` integer, `maxCharacters` integer, `publishedAfter` string, `publishedBefore` string, `query` string (required), `summary` string, `text` boolean
+- Output: `results` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `exa`
+- Add: `blokctl node add exa/search@1`
+- Version: 0.1.0 (connector exa)
+
 ## meilisearch/delete@1
 
 Deletes documents from a Meilisearch index by id (POST /indexes/{index}/documents/delete-batch). Asynchronous: the node answers the enqueued task id. An id that is not there is no error, so a repeated delete is safe. The key and server URL come from the meilisearch connection (fields apiKey and apiBase).
@@ -11414,6 +11774,30 @@ Searches a Meilisearch index (POST /indexes/{index}/search) with a query, a filt
 - Add: `blokctl node add meilisearch/search@1`
 - Version: 0.1.1 (connector meilisearch)
 
+## newsapi/list-headlines@1
+
+Reads the top headlines of a country, a subject or a source.
+
+- Input: `category` string, `country` string, `limit` integer, `page` integer, `query` string, `sources` array
+- Output: `articles` array (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `newsapi`
+- Add: `blokctl node add newsapi/list-headlines@1`
+- Version: 0.1.0 (connector newsapi)
+
+## newsapi/search-articles@1
+
+Searches articles by words, site, language and date.
+
+- Input: `domains` array, `excludeDomains` array, `from` string, `language` string, `limit` integer, `page` integer, `query` string, `searchIn` array, `sortBy` string, `sources` array, `to` string
+- Output: `articles` array (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `newsapi`
+- Add: `blokctl node add newsapi/search-articles@1`
+- Version: 0.1.0 (connector newsapi)
+
 ## searxng/search@1
 
 Searches and answers the results of every engine the server uses.
@@ -11449,6 +11833,90 @@ Runs any SerpApi engine (google_news, google_images, google_shopping, google_map
 - Connections: `serpapi`
 - Add: `blokctl node add serpapi/search@1`
 - Version: 0.1.1 (connector serpapi)
+
+## serper/search-news@1
+
+Searches Google News.
+
+- Input: `country` string, `language` string, `limit` integer, `query` string (required), `since` string
+- Output: `results` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `serper`
+- Add: `blokctl node add serper/search-news@1`
+- Version: 0.1.0 (connector serper)
+
+## serper/search-places@1
+
+Finds businesses on Google Maps, with address, phone and rating.
+
+- Input: `country` string, `language` string, `location` string, `page` integer, `query` string (required)
+- Output: `places` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `serper`
+- Add: `blokctl node add serper/search-places@1`
+- Version: 0.1.0 (connector serper)
+
+## serper/search@1
+
+Searches Google and answers the results, the direct answer and the questions people ask.
+
+- Input: `country` string, `language` string, `limit` integer, `location` string, `page` integer, `query` string (required), `since` string
+- Output: `answer` ["string","null"] (required), `questions` array (required), `related` array (required), `results` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `serper`
+- Add: `blokctl node add serper/search@1`
+- Version: 0.1.0 (connector serper)
+
+## tavily/crawl-site@1
+
+Follows a site's links and reads the pages, in one call of up to 150 seconds.
+
+- Input: `excludePaths` array, `instructions` string, `limit` integer, `maxDepth` integer, `selectPaths` array, `url` string (required)
+- Output: `pages` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `tavily`
+- Add: `blokctl node add tavily/crawl-site@1`
+- Version: 0.1.0 (connector tavily)
+
+## tavily/extract-pages@1
+
+Reads up to 20 pages as Markdown; those it could not read come apart.
+
+- Input: `depth` string, `query` string, `urls` array (required)
+- Output: `failed` array (required), `pages` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `tavily`
+- Add: `blokctl node add tavily/extract-pages@1`
+- Version: 0.1.0 (connector tavily)
+
+## tavily/map-site@1
+
+Lists a site's addresses without reading the pages.
+
+- Input: `instructions` string, `limit` integer, `maxDepth` integer, `url` string (required)
+- Output: `urls` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `tavily`
+- Add: `blokctl node add tavily/map-site@1`
+- Version: 0.1.0 (connector tavily)
+
+## tavily/search@1
+
+Searches the web and answers each result's text, best first, with an answer if asked.
+
+- Input: `answer` boolean, `country` string, `depth` string, `excludeDomains` array, `fullText` boolean, `includeDomains` array, `limit` integer, `query` string (required), `since` string, `topic` string
+- Output: `answer` ["string","null"] (required), `results` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `tavily`
+- Add: `blokctl node add tavily/search@1`
+- Version: 0.1.0 (connector tavily)
 
 ## typesense/delete@1
 

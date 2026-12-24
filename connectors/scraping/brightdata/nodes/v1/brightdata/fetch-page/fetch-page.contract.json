@@ -1,0 +1,77 @@
+{
+  "id": "brightdata/fetch-page@1",
+  "description": "Opens a page through Web Unlocker, past captchas and blocks, and answers it as Markdown or HTML.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "minLength": 8,
+        "description": "With https://."
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "markdown",
+          "html"
+        ],
+        "description": "Default markdown."
+      },
+      "country": {
+        "type": "string",
+        "description": "Where to open it from, two letters: br."
+      },
+      "render": {
+        "type": "boolean",
+        "description": "Run the page's JavaScript."
+      }
+    },
+    "required": [
+      "url"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "integer",
+        "description": "The page's own HTTP status."
+      },
+      "content": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status",
+      "content"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "brightdata": {
+      "provider": "brightdata"
+    }
+  },
+  "uses": {
+    "modules": [
+      "brightdata/lib@1"
+    ]
+  }
+}

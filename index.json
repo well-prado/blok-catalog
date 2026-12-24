@@ -36543,6 +36543,256 @@
     {
       "category": "data",
       "connections": {
+        "clickhouse": {
+          "fields": {
+            "database": "Optional. The database the nodes work in; default is ClickHouse's own `default`.",
+            "password": "Optional. The user's password (secret).",
+            "url": "The HTTP interface's address: https://abc.eu-west-1.aws.clickhouse.cloud:8443, or http://host:8123.",
+            "user": "The user."
+          },
+          "provider": "clickhouse"
+        }
+      },
+      "dependencies": {},
+      "description": "Query ClickHouse with parameters, insert rows in batches and run statements, over its HTTP interface.",
+      "keywords": [
+        "clickhouse",
+        "sql",
+        "database",
+        "analytics",
+        "olap",
+        "events",
+        "time-series"
+      ],
+      "name": "clickhouse",
+      "nodes": [
+        {
+          "connections": {
+            "clickhouse": {
+              "provider": "clickhouse"
+            }
+          },
+          "description": "Runs one statement that changes data or tables on ClickHouse (INSERT .. SELECT, DELETE, ALTER, CREATE, DROP). A step that has started before does nothing and answers status maybe_done, unless repeatable is true.",
+          "effects": [
+            "clickhouse.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "timeout",
+            "upstream_unavailable"
+          ],
+          "id": "clickhouse/execute@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "params": {
+                "additionalProperties": {},
+                "description": "The value of each {name:Type} in the SQL: text, a number, true or false, null, a list or an object (a Map).",
+                "type": "object"
+              },
+              "repeatable": {
+                "description": "true when running the statement twice does no harm (CREATE TABLE IF NOT EXISTS, a DELETE by id): a step that starts again runs it again.",
+                "type": "boolean"
+              },
+              "sql": {
+                "description": "With {name:Type} for each value.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "timeoutSeconds": {
+                "description": "The server stops the statement after this long. Default 60.",
+                "maximum": 600,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "sql"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "done",
+                  "maybe_done"
+                ],
+                "type": "string"
+              },
+              "writtenRows": {
+                "description": "What an INSERT wrote; 0 for the rest.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "clickhouse": {
+              "provider": "clickhouse"
+            }
+          },
+          "description": "Inserts up to 100,000 rows into a ClickHouse table in one INSERT. The step's key is its deduplication token: a repeated step inserts once in a table that keeps those tokens, and in any other sends nothing and answers status maybe_inserted.",
+          "effects": [
+            "clickhouse.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "timeout",
+            "upstream_unavailable"
+          ],
+          "id": "clickhouse/insert@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "rows": {
+                "description": "By column. A column left out gets its default; one the table does not have is refused.",
+                "items": {
+                  "additionalProperties": {},
+                  "type": "object"
+                },
+                "maxItems": 100000,
+                "minItems": 1,
+                "type": "array"
+              },
+              "table": {
+                "description": "table, or database.table.",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)?$",
+                "type": "string"
+              },
+              "timeoutSeconds": {
+                "description": "The server stops the statement after this long. Default 60.",
+                "maximum": 600,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "table",
+              "rows"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "rows": {
+                "type": "integer"
+              },
+              "status": {
+                "enum": [
+                  "inserted",
+                  "maybe_inserted"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "rows"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "clickhouse": {
+              "provider": "clickhouse"
+            }
+          },
+          "description": "Runs one reading statement (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN) on ClickHouse in readonly mode and answers its rows by column. 64-bit integers and decimals come as text, so none is rounded.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "timeout",
+            "upstream_unavailable"
+          ],
+          "id": "clickhouse/query@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "maxRows": {
+                "description": "Default 1000. More rows than this are cut and truncated is true.",
+                "maximum": 100000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "params": {
+                "additionalProperties": {},
+                "description": "The value of each {name:Type} in the SQL: text, a number, true or false, null, a list or an object (a Map).",
+                "type": "object"
+              },
+              "sql": {
+                "description": "With {name:Type} for each value, such as {since:DateTime}. No FORMAT at the end.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "timeoutSeconds": {
+                "description": "The server stops the statement after this long. Default 30.",
+                "maximum": 600,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "sql"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "rows": {
+                "items": {
+                  "description": "By column."
+                },
+                "type": "array"
+              },
+              "truncated": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "rows",
+              "truncated"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/data/clickhouse",
+      "version": "0.1.0"
+    },
+    {
+      "category": "data",
+      "connections": {
         "cratedb": {
           "fields": {
             "password": "Their password (secret).",
@@ -94854,6 +95104,1863 @@
       "version": "0.1.0"
     },
     {
+      "category": "scraping",
+      "connections": {
+        "apify": {
+          "fields": {
+            "apiBase": "Optional. Default https://api.apify.com/v2; the tests point it at the fake.",
+            "token": "An API token (secret), from Settings, API & Integrations."
+          },
+          "provider": "apify"
+        }
+      },
+      "dependencies": {},
+      "description": "Run Apify Actors (scrapers for Google Maps, Instagram, Amazon and thousands of sites), follow them and read their results.",
+      "keywords": [
+        "apify",
+        "scraping",
+        "crawler",
+        "actor",
+        "google-maps",
+        "instagram",
+        "leads",
+        "dataset"
+      ],
+      "name": "apify",
+      "nodes": [
+        {
+          "connections": {
+            "apify": {
+              "provider": "apify"
+            }
+          },
+          "description": "Reads a run: whether it ended and how, and where its results are.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "apify/get-run@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "runId": {
+                "description": "From run-actor, or resource.id in Apify's webhook.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "waitSeconds": {
+                "description": "Waits this long for it to end. Default 0.",
+                "maximum": 60,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "runId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "costUsd": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "datasetId": {
+                "description": "Where its results are: list-items reads them.",
+                "type": "string"
+              },
+              "message": {
+                "description": "The Actor's own words.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "runId": {
+                "type": "string"
+              },
+              "state": {
+                "description": "running until it ends.",
+                "enum": [
+                  "running",
+                  "succeeded",
+                  "failed",
+                  "timed_out",
+                  "aborted"
+                ],
+                "type": "string"
+              },
+              "storeId": {
+                "description": "Its key-value store.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "runId",
+              "state",
+              "message",
+              "datasetId",
+              "storeId",
+              "costUsd"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "apify": {
+              "provider": "apify"
+            }
+          },
+          "description": "Reads a dataset's rows: a run's results, a page at a time.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "apify/list-items@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "datasetId": {
+                "description": "A run's datasetId.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "fields": {
+                "description": "Only these fields.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 1000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "offset": {
+                "description": "Rows to skip.",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "datasetId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "items": {
+                "items": {
+                  "description": "As the Actor wrote it."
+                },
+                "type": "array"
+              },
+              "nextOffset": {
+                "description": "Null after the last page.",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "total": {
+                "description": "In the whole dataset; counts empty rows too.",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "items",
+              "total",
+              "nextOffset"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "apify": {
+              "provider": "apify"
+            }
+          },
+          "description": "Starts an Actor and waits for it up to 60 seconds; a longer run goes on, and get-run or a webhook tells when it ends. Apify takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.",
+          "effects": [
+            "apify.run"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "apify/run-actor@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "actor": {
+                "description": "owner/name, or the Actor's id.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "build": {
+                "description": "A tag or number. Default: the Actor's own.",
+                "type": "string"
+              },
+              "input": {
+                "description": "The Actor's own input.",
+                "type": "object"
+              },
+              "maxCostUsd": {
+                "description": "The most the run may cost.",
+                "type": "number"
+              },
+              "maxItems": {
+                "description": "The most results to pay for, on an Actor that charges by result.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "memoryMb": {
+                "description": "A power of 2 from 128.",
+                "type": "integer"
+              },
+              "timeoutSeconds": {
+                "description": "Stops the run after this long.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "waitSeconds": {
+                "description": "Default 0: answers at once.",
+                "maximum": 60,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "webhookUrl": {
+                "description": "Apify calls it when the run ends, in any way.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "actor"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "costUsd": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "datasetId": {
+                "description": "Where its results are: list-items reads them.",
+                "type": "string"
+              },
+              "message": {
+                "description": "The Actor's own words.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "runId": {
+                "type": "string"
+              },
+              "state": {
+                "description": "running until it ends.",
+                "enum": [
+                  "running",
+                  "succeeded",
+                  "failed",
+                  "timed_out",
+                  "aborted"
+                ],
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "started",
+                  "maybe_started"
+                ],
+                "type": "string"
+              },
+              "storeId": {
+                "description": "Its key-value store.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/scraping/apify",
+      "version": "0.1.0"
+    },
+    {
+      "category": "scraping",
+      "connections": {
+        "brightdata": {
+          "fields": {
+            "apiBase": "Optional. Default https://api.brightdata.com; the tests point it at the fake.",
+            "apiKey": "An API key (secret).",
+            "serpZone": "The name of a SERP API zone, for search.",
+            "unlockerZone": "The name of a Web Unlocker zone, for fetch-page."
+          },
+          "provider": "brightdata"
+        }
+      },
+      "dependencies": {},
+      "description": "Open pages that block bots, get search results as data, and run Bright Data's ready scrapers (LinkedIn, Amazon, Instagram, ...).",
+      "keywords": [
+        "brightdata",
+        "scraping",
+        "proxy",
+        "unlocker",
+        "serp",
+        "linkedin",
+        "amazon",
+        "dataset"
+      ],
+      "name": "brightdata",
+      "nodes": [
+        {
+          "connections": {
+            "brightdata": {
+              "provider": "brightdata"
+            }
+          },
+          "description": "Opens a page through Web Unlocker, past captchas and blocks, and answers it as Markdown or HTML.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "brightdata/fetch-page@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "country": {
+                "description": "Where to open it from, two letters: br.",
+                "type": "string"
+              },
+              "format": {
+                "description": "Default markdown.",
+                "enum": [
+                  "markdown",
+                  "html"
+                ],
+                "type": "string"
+              },
+              "render": {
+                "description": "Run the page's JavaScript.",
+                "type": "boolean"
+              },
+              "url": {
+                "description": "With https://.",
+                "minLength": 8,
+                "type": "string"
+              }
+            },
+            "required": [
+              "url"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "content": {
+                "type": "string"
+              },
+              "status": {
+                "description": "The page's own HTTP status.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "status",
+              "content"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "brightdata": {
+              "provider": "brightdata"
+            }
+          },
+          "description": "Tells whether a collection is running, ready or failed.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "brightdata/get-collection@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "collectionId": {
+                "description": "From start-collection.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "collectionId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "error": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "state": {
+                "enum": [
+                  "running",
+                  "ready",
+                  "failed",
+                  "canceled"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "state",
+              "error"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "brightdata": {
+              "provider": "brightdata"
+            }
+          },
+          "description": "Reads the rows of a collection that is ready, in parts of 1000 or more.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "brightdata/list-records@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "collectionId": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "part": {
+                "description": "From 1.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "partSize": {
+                "description": "Default 1000.",
+                "maximum": 10000,
+                "minimum": 1000,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "collectionId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "more": {
+                "description": "There is another part.",
+                "type": "boolean"
+              },
+              "records": {
+                "items": {
+                  "description": "As the scraper wrote it; one with an error field is an input that failed."
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "records",
+              "more"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "brightdata": {
+              "provider": "brightdata"
+            }
+          },
+          "description": "Searches Google and answers the results as data.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "brightdata/search@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "country": {
+                "description": "Two letters: us, br.",
+                "type": "string"
+              },
+              "language": {
+                "description": "Two letters: en, pt.",
+                "type": "string"
+              },
+              "query": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "start": {
+                "description": "Results to skip: 10 for the second page.",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "query"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "raw": {
+                "description": "Everything the page had: ads, questions, knowledge panel, ..."
+              },
+              "results": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "position": {
+                      "type": "integer"
+                    },
+                    "snippet": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "url",
+                    "snippet",
+                    "position"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "results",
+              "raw"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "brightdata": {
+              "provider": "brightdata"
+            }
+          },
+          "description": "Starts a ready scraper on a list of inputs; get-collection tells when it is done. Bright Data takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.",
+          "effects": [
+            "brightdata.run"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "brightdata/start-collection@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "datasetId": {
+                "description": "The scraper: gd_...",
+                "minLength": 1,
+                "type": "string"
+              },
+              "discoverBy": {
+                "description": "For a scraper that finds pages: keyword, category_url, user_name, ...",
+                "type": "string"
+              },
+              "inputs": {
+                "description": "What each row takes depends on the scraper: { \"url\": ... } for most.",
+                "items": {
+                  "type": "object"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "limitPerInput": {
+                "description": "The most rows for each input.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "webhookUrl": {
+                "description": "Bright Data posts the rows to it, as a JSON list, when they are ready.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "datasetId",
+              "inputs"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "collectionId": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "started",
+                  "maybe_started"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/scraping/brightdata",
+      "version": "0.1.0"
+    },
+    {
+      "category": "scraping",
+      "connections": {
+        "firecrawl": {
+          "fields": {
+            "apiBase": "Optional. Default https://api.firecrawl.dev/v2; the tests point it at the fake.",
+            "apiKey": "An API key (secret).",
+            "webhookSecret": "The secret of Settings, Advanced, for verify-webhook."
+          },
+          "provider": "firecrawl"
+        }
+      },
+      "dependencies": {},
+      "description": "Turn web pages into Markdown or structured data, search the web, and crawl whole sites.",
+      "keywords": [
+        "firecrawl",
+        "scraping",
+        "crawler",
+        "markdown",
+        "extract",
+        "search",
+        "agent-tool",
+        "rag"
+      ],
+      "name": "firecrawl",
+      "nodes": [
+        {
+          "connections": {
+            "firecrawl": {
+              "provider": "firecrawl"
+            }
+          },
+          "description": "Reads a crawl's state and its pages, a part at a time.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "firecrawl/get-crawl@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "crawlId": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "cursor": {
+                "description": "The previous answer's cursor.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "crawlId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "cursor": {
+                "description": "Null when there is no more for now.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "done": {
+                "type": "integer"
+              },
+              "pages": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "markdown": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "url",
+                    "title",
+                    "markdown"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "state": {
+                "enum": [
+                  "running",
+                  "completed",
+                  "failed",
+                  "cancelled"
+                ],
+                "type": "string"
+              },
+              "total": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "state",
+              "done",
+              "total",
+              "pages",
+              "cursor"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "firecrawl": {
+              "provider": "firecrawl"
+            }
+          },
+          "description": "Lists the addresses of a site, fast, without reading the pages.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "firecrawl/map-site@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "limit": {
+                "description": "Default 5000.",
+                "maximum": 30000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "search": {
+                "description": "Puts first the addresses about this.",
+                "type": "string"
+              },
+              "url": {
+                "minLength": 4,
+                "type": "string"
+              }
+            },
+            "required": [
+              "url"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "links": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "description": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "url",
+                    "title",
+                    "description"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "links"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "firecrawl": {
+              "provider": "firecrawl"
+            }
+          },
+          "description": "Opens one page and answers its text as Markdown, and the data you ask for.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "firecrawl/scrape-page@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "country": {
+                "description": "Where to open it from, two letters: BR.",
+                "type": "string"
+              },
+              "extract": {
+                "additionalProperties": false,
+                "description": "Asks a model for data; it fills `data`.",
+                "properties": {
+                  "prompt": {
+                    "description": "What to take out of the page.",
+                    "type": "string"
+                  },
+                  "schema": {
+                    "description": "A JSON Schema the data must fit.",
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              },
+              "links": {
+                "description": "The page's links too.",
+                "type": "boolean"
+              },
+              "mainContentOnly": {
+                "description": "Without header, menu and footer. Default true.",
+                "type": "boolean"
+              },
+              "maxAgeSeconds": {
+                "description": "Takes a copy up to this old. Default two days; 0 reads the page again.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "url": {
+                "minLength": 4,
+                "type": "string"
+              },
+              "waitForMs": {
+                "description": "Waits before reading the page.",
+                "maximum": 60000,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "url"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "data": {
+                "description": "What extract asked for."
+              },
+              "links": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "markdown": {
+                "type": "string"
+              },
+              "status": {
+                "description": "The page's own HTTP status.",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "title": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "url": {
+                "description": "After redirects.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "url",
+              "status",
+              "title",
+              "markdown"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "firecrawl": {
+              "provider": "firecrawl"
+            }
+          },
+          "description": "Searches the web and, if asked, reads each result's page.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "firecrawl/search@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "country": {
+                "description": "BR, US.",
+                "type": "string"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "location": {
+                "description": "São Paulo, Brazil.",
+                "type": "string"
+              },
+              "query": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "read": {
+                "description": "Each result's page as Markdown; costs one credit a page.",
+                "type": "boolean"
+              },
+              "since": {
+                "enum": [
+                  "hour",
+                  "day",
+                  "week",
+                  "month",
+                  "year"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "query"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "results": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "markdown": {
+                      "type": "string"
+                    },
+                    "snippet": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "url",
+                    "snippet"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "results"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "firecrawl": {
+              "provider": "firecrawl"
+            }
+          },
+          "description": "Starts reading a whole site; get-crawl reads the pages, or a webhook gets them. Firecrawl takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.",
+          "effects": [
+            "firecrawl.run"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "firecrawl/start-crawl@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "excludePaths": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "includePaths": {
+                "description": "Regular expressions of paths to keep: ^/blog/.*",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "limit": {
+                "description": "The most pages. Default 100: each one costs a credit.",
+                "maximum": 100000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "maxDepth": {
+                "description": "Links to follow from the first page.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "url": {
+                "minLength": 4,
+                "type": "string"
+              },
+              "webhookUrl": {
+                "description": "Firecrawl calls it for each page and at the end: verify-webhook checks it.",
+                "type": "string"
+              },
+              "wholeDomain": {
+                "description": "Pages above the first one too.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "url"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "crawlId": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "started",
+                  "maybe_started"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "firecrawl": {
+              "provider": "firecrawl"
+            }
+          },
+          "description": "Checks a crawl webhook's signature over the raw body and answers its pages.",
+          "effects": [],
+          "errors": [
+            "invalid_signature",
+            "invalid_input"
+          ],
+          "id": "firecrawl/verify-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "body": {
+                "description": "The request's raw body, byte for byte: ${request.rawBody}.",
+                "type": "string"
+              },
+              "signature": {
+                "description": "The X-Firecrawl-Signature header.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "signature",
+              "body"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "crawlId": {
+                "type": "string"
+              },
+              "error": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "event": {
+                "description": "The whole event."
+              },
+              "pages": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "markdown": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "url",
+                    "title",
+                    "markdown"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "type": {
+                "description": "crawl.started, crawl.page, crawl.completed or crawl.failed.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "crawlId",
+              "pages",
+              "error",
+              "event"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/scraping/firecrawl",
+      "version": "0.1.0"
+    },
+    {
+      "category": "scraping",
+      "connections": {
+        "scrapingbee": {
+          "fields": {
+            "apiBase": "Optional. Default https://app.scrapingbee.com/api/v1; the tests point it at the fake.",
+            "apiKey": "An API key (secret)."
+          },
+          "provider": "scrapingbee"
+        }
+      },
+      "dependencies": {},
+      "description": "Open a page in a real browser behind changing addresses, and take data out of it with selectors or a question.",
+      "keywords": [
+        "scrapingbee",
+        "scraping",
+        "browser",
+        "proxy",
+        "extract",
+        "screenshot"
+      ],
+      "name": "scrapingbee",
+      "nodes": [
+        {
+          "connections": {
+            "scrapingbee": {
+              "provider": "scrapingbee"
+            }
+          },
+          "description": "Opens a page and answers its Markdown or HTML, or the data its rules or a question ask for.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "scrapingbee/fetch-page@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "country": {
+                "description": "br. Needs premiumProxy.",
+                "type": "string"
+              },
+              "extractRules": {
+                "description": "Names and CSS selectors: { \"title\": \"h1\" }. It fills data.",
+                "type": "object"
+              },
+              "format": {
+                "description": "Default markdown.",
+                "enum": [
+                  "markdown",
+                  "text",
+                  "html"
+                ],
+                "type": "string"
+              },
+              "premiumProxy": {
+                "description": "For a site that blocks; 10 to 25 credits.",
+                "type": "boolean"
+              },
+              "question": {
+                "description": "Asked of the page, for a model to answer in data.",
+                "type": "string"
+              },
+              "renderJs": {
+                "description": "Default true, 5 credits; false costs 1.",
+                "type": "boolean"
+              },
+              "url": {
+                "minLength": 8,
+                "type": "string"
+              },
+              "waitFor": {
+                "description": "A CSS selector to wait for.",
+                "type": "string"
+              },
+              "waitMs": {
+                "maximum": 35000,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "url"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "content": {
+                "description": "Empty when data was asked for.",
+                "type": "string"
+              },
+              "credits": {
+                "type": "integer"
+              },
+              "data": {
+                "description": "What extractRules or question asked for; null without them."
+              },
+              "status": {
+                "description": "The page's own HTTP status.",
+                "type": "integer"
+              },
+              "url": {
+                "description": "After redirects.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "url",
+              "content",
+              "data",
+              "credits"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/scraping/scrapingbee",
+      "version": "0.1.0"
+    },
+    {
+      "category": "scraping",
+      "connections": {
+        "supadata": {
+          "fields": {
+            "apiBase": "Optional. Default https://api.supadata.ai/v1; the tests point it at the fake.",
+            "apiKey": "An API key (secret)."
+          },
+          "provider": "supadata"
+        }
+      },
+      "dependencies": {},
+      "description": "The transcript and the numbers of any video on YouTube, TikTok, Instagram, X or Facebook, and a channel's newest videos.",
+      "keywords": [
+        "supadata",
+        "transcript",
+        "youtube",
+        "tiktok",
+        "instagram",
+        "video",
+        "subtitles",
+        "agent-tool"
+      ],
+      "name": "supadata",
+      "nodes": [
+        {
+          "connections": {
+            "supadata": {
+              "provider": "supadata"
+            }
+          },
+          "description": "Reads the title, author and numbers of a video or post.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "supadata/get-post@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "url": {
+                "minLength": 8,
+                "type": "string"
+              }
+            },
+            "required": [
+              "url"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "author": {
+                "type": "string"
+              },
+              "comments": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "createdAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "description": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "likes": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "platform": {
+                "description": "youtube, tiktok, instagram, twitter or facebook.",
+                "type": "string"
+              },
+              "shares": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "tags": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "title": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "type": {
+                "description": "video, image, carousel or post.",
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "views": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "platform",
+              "type",
+              "url",
+              "title",
+              "description",
+              "author",
+              "views",
+              "likes",
+              "comments",
+              "shares",
+              "tags",
+              "createdAt"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "supadata": {
+              "provider": "supadata"
+            }
+          },
+          "description": "Reads a transcript that was still being made.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "supadata/get-transcript-job@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "jobId": {
+                "description": "From get-transcript.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "jobId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "error": {
+                "type": "string"
+              },
+              "language": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "segments": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "ms": {
+                      "type": "number"
+                    },
+                    "startMs": {
+                      "type": "number"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "text",
+                    "startMs",
+                    "ms"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "status": {
+                "enum": [
+                  "done",
+                  "processing",
+                  "failed"
+                ],
+                "type": "string"
+              },
+              "text": {
+                "description": "The whole transcript.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "supadata": {
+              "provider": "supadata"
+            }
+          },
+          "description": "Gets a video's transcript. A long video answers status processing and a jobId for get-transcript-job.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "supadata/get-transcript@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "language": {
+                "description": "en, pt. Default: the first there is.",
+                "type": "string"
+              },
+              "mode": {
+                "description": "native takes only a transcript that exists; generate listens to the video (costs more). Default auto.",
+                "enum": [
+                  "native",
+                  "generate",
+                  "auto"
+                ],
+                "type": "string"
+              },
+              "url": {
+                "description": "A video's address, or a media file's.",
+                "minLength": 8,
+                "type": "string"
+              }
+            },
+            "required": [
+              "url"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "jobId": {
+                "type": "string"
+              },
+              "language": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "segments": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "ms": {
+                      "type": "number"
+                    },
+                    "startMs": {
+                      "type": "number"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "text",
+                    "startMs",
+                    "ms"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "status": {
+                "enum": [
+                  "done",
+                  "processing"
+                ],
+                "type": "string"
+              },
+              "text": {
+                "description": "The whole transcript.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "supadata": {
+              "provider": "supadata"
+            }
+          },
+          "description": "Lists a YouTube channel's newest videos, Shorts and lives by id.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "supadata/list-channel-videos@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "channel": {
+                "description": "Its address, @handle or id.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "limit": {
+                "description": "Default 30.",
+                "maximum": 5000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "type": {
+                "enum": [
+                  "all",
+                  "video",
+                  "short",
+                  "live"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "channel"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "liveIds": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "shortIds": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "videoIds": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "videoIds",
+              "shortIds",
+              "liveIds"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/scraping/supadata",
+      "version": "0.1.0"
+    },
+    {
       "category": "search",
       "connections": {
         "algolia": {
@@ -95151,6 +97258,603 @@
     {
       "category": "search",
       "connections": {
+        "brave-search": {
+          "fields": {
+            "apiBase": "Optional. Default https://api.search.brave.com/res/v1; the tests point it at the fake.",
+            "apiKey": "A subscription token (secret)."
+          },
+          "provider": "brave-search"
+        }
+      },
+      "dependencies": {},
+      "description": "Search the web and the news on Brave's own index, and get passages ready for an AI model.",
+      "keywords": [
+        "brave",
+        "search",
+        "news",
+        "agent-tool",
+        "rag"
+      ],
+      "name": "brave-search",
+      "nodes": [
+        {
+          "connections": {
+            "brave-search": {
+              "provider": "brave-search"
+            }
+          },
+          "description": "Gives a model the passages of the web about a question, within a number of tokens.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "brave-search/get-context@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "country": {
+                "type": "string"
+              },
+              "language": {
+                "type": "string"
+              },
+              "maxPages": {
+                "description": "Default 20.",
+                "maximum": 50,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "maxTokens": {
+                "description": "Default 8192.",
+                "maximum": 32768,
+                "minimum": 1024,
+                "type": "integer"
+              },
+              "query": {
+                "maxLength": 600,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "query"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "pages": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "passages": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "url",
+                    "title",
+                    "passages"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "pages"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "brave-search": {
+              "provider": "brave-search"
+            }
+          },
+          "description": "Searches the news, newest and most relevant first.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "brave-search/search-news@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "country": {
+                "description": "BR, US, or ALL.",
+                "type": "string"
+              },
+              "language": {
+                "type": "string"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 50,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "query": {
+                "maxLength": 600,
+                "minLength": 1,
+                "type": "string"
+              },
+              "since": {
+                "enum": [
+                  "day",
+                  "week",
+                  "month",
+                  "year"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "query"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "results": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "age": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "imageUrl": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "snippet": {
+                      "type": "string"
+                    },
+                    "source": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "url",
+                    "snippet",
+                    "source",
+                    "age",
+                    "imageUrl"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "results"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "brave-search": {
+              "provider": "brave-search"
+            }
+          },
+          "description": "Searches the web.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "brave-search/search-web@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "country": {
+                "description": "BR, US, or ALL.",
+                "type": "string"
+              },
+              "language": {
+                "description": "en, pt-br.",
+                "type": "string"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 20,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "page": {
+                "description": "From 0 to 9.",
+                "maximum": 9,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "query": {
+                "description": "Up to 600 characters.",
+                "maxLength": 600,
+                "minLength": 1,
+                "type": "string"
+              },
+              "since": {
+                "enum": [
+                  "day",
+                  "week",
+                  "month",
+                  "year"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "query"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "more": {
+                "type": "boolean"
+              },
+              "results": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "age": {
+                      "description": "When it was published, in Brave's words.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "snippet": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "url",
+                    "snippet",
+                    "age"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "results",
+              "more"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/search/brave-search",
+      "version": "0.1.0"
+    },
+    {
+      "category": "search",
+      "connections": {
+        "dataforseo": {
+          "fields": {
+            "apiBase": "Optional. Default https://api.dataforseo.com/v3; the tests point it at the fake.",
+            "login": "The API login, an address.",
+            "password": "The API password (secret); not the site's."
+          },
+          "provider": "dataforseo"
+        }
+      },
+      "dependencies": {},
+      "description": "SEO data: Google's results as they rank, and how much each keyword is searched.",
+      "keywords": [
+        "dataforseo",
+        "seo",
+        "serp",
+        "keywords",
+        "ranking",
+        "search-volume",
+        "google"
+      ],
+      "name": "dataforseo",
+      "nodes": [
+        {
+          "connections": {
+            "dataforseo": {
+              "provider": "dataforseo"
+            }
+          },
+          "description": "Tells how often keywords are searched a month, their competition and cost per click.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "dataforseo/get-search-volume@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "keywords": {
+                "items": {
+                  "maxLength": 80,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 1000,
+                "minItems": 1,
+                "type": "array"
+              },
+              "languageCode": {
+                "description": "pt, en.",
+                "type": "string"
+              },
+              "locationCode": {
+                "description": "2076 is Brazil. Left out: the whole world.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "keywords"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "costUsd": {
+                "type": "number"
+              },
+              "keywords": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "competition": {
+                      "description": "LOW, MEDIUM or HIGH.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "cpc": {
+                      "description": "US dollars.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "keyword": {
+                      "type": "string"
+                    },
+                    "monthlySearches": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "months": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "month": {
+                            "type": "integer"
+                          },
+                          "searches": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "year": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "year",
+                          "month",
+                          "searches"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "keyword",
+                    "monthlySearches",
+                    "competition",
+                    "cpc",
+                    "months"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "keywords",
+              "costUsd"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "dataforseo": {
+              "provider": "dataforseo"
+            }
+          },
+          "description": "Reads Google's results for a keyword in a place, with each site's position.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "dataforseo/search-google@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "depth": {
+                "description": "How many results; every 10 cost once more. Default 10.",
+                "maximum": 200,
+                "minimum": 10,
+                "type": "integer"
+              },
+              "device": {
+                "enum": [
+                  "desktop",
+                  "mobile"
+                ],
+                "type": "string"
+              },
+              "keyword": {
+                "maxLength": 700,
+                "minLength": 1,
+                "type": "string"
+              },
+              "languageCode": {
+                "description": "pt, en.",
+                "type": "string"
+              },
+              "locationCode": {
+                "description": "2076 is Brazil, 2840 the United States.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "keyword",
+              "locationCode",
+              "languageCode"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "costUsd": {
+                "type": "number"
+              },
+              "otherItems": {
+                "items": {
+                  "description": "What else the page had, whole: ads, questions, AI overview, map."
+                },
+                "type": "array"
+              },
+              "results": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "domain": {
+                      "type": "string"
+                    },
+                    "position": {
+                      "type": "integer"
+                    },
+                    "snippet": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "position",
+                    "title",
+                    "url",
+                    "domain",
+                    "snippet"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "results",
+              "otherItems",
+              "costUsd"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/search/dataforseo",
+      "version": "0.1.0"
+    },
+    {
+      "category": "search",
+      "connections": {
         "elasticsearch": {
           "fields": {
             "apiKey": "An encoded API key (secret). Give it, or username and password.",
@@ -95392,6 +98096,376 @@
       ],
       "path": "connectors/search/elasticsearch",
       "version": "0.1.1"
+    },
+    {
+      "category": "search",
+      "connections": {
+        "exa": {
+          "fields": {
+            "apiBase": "Optional. Default https://api.exa.ai; the tests point it at the fake.",
+            "apiKey": "An API key (secret)."
+          },
+          "provider": "exa"
+        }
+      },
+      "dependencies": {},
+      "description": "Search the web by meaning, read the pages found, and get an answer with its sources.",
+      "keywords": [
+        "exa",
+        "search",
+        "semantic",
+        "agent-tool",
+        "rag",
+        "research"
+      ],
+      "name": "exa",
+      "nodes": [
+        {
+          "connections": {
+            "exa": {
+              "provider": "exa"
+            }
+          },
+          "description": "Answers a question from the web, with the pages it used.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "exa/answer@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "instructions": {
+                "description": "How to answer, which sources to prefer.",
+                "type": "string"
+              },
+              "question": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "schema": {
+                "description": "A JSON Schema: the answer comes as an object that fits it.",
+                "type": "object"
+              }
+            },
+            "required": [
+              "question"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "answer": {
+                "description": "Text, or an object when schema was given.",
+                "type": [
+                  "string",
+                  "object"
+                ]
+              },
+              "sources": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "url"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "answer",
+              "sources"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "exa": {
+              "provider": "exa"
+            }
+          },
+          "description": "Reads pages by address; those it could not read come apart.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "exa/get-contents@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "highlights": {
+                "description": "The passages that answer the query.",
+                "type": "boolean"
+              },
+              "maxAgeHours": {
+                "description": "Reads the page again when Exa's copy is older than this. 0 always does.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxCharacters": {
+                "description": "Of the text, for each page.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "summary": {
+                "description": "A summary of each page about this question.",
+                "type": "string"
+              },
+              "text": {
+                "description": "The page's text too.",
+                "type": "boolean"
+              },
+              "urls": {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 100,
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "urls"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "failed": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "url",
+                    "error"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "pages": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "author": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "highlights": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "publishedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "summary": {
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "url",
+                    "publishedAt",
+                    "author"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "pages",
+              "failed"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "exa": {
+              "provider": "exa"
+            }
+          },
+          "description": "Finds pages about a question, and reads them if asked.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "exa/search@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "excludeDomains": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "highlights": {
+                "description": "The passages that answer the query.",
+                "type": "boolean"
+              },
+              "includeDomains": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "maxCharacters": {
+                "description": "Of the text, for each page.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "publishedAfter": {
+                "description": "2026-01-01T00:00:00Z",
+                "type": "string"
+              },
+              "publishedBefore": {
+                "type": "string"
+              },
+              "query": {
+                "description": "A sentence works better than words alone.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "summary": {
+                "description": "A summary of each page about this question.",
+                "type": "string"
+              },
+              "text": {
+                "description": "The page's text too.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "query"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "results": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "author": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "highlights": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "publishedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "summary": {
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "url",
+                    "publishedAt",
+                    "author"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "results"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/search/exa",
+      "version": "0.1.0"
     },
     {
       "category": "search",
@@ -95707,6 +98781,330 @@
       ],
       "path": "connectors/search/meilisearch",
       "version": "0.1.1"
+    },
+    {
+      "category": "search",
+      "connections": {
+        "newsapi": {
+          "fields": {
+            "apiBase": "Optional. Default https://newsapi.org/v2; the tests point it at the fake.",
+            "apiKey": "An API key (secret). The free plan is for development only, with news 24 hours late."
+          },
+          "provider": "newsapi"
+        }
+      },
+      "dependencies": {},
+      "description": "Search the articles of 150,000 news sites and blogs, and read each country's headlines.",
+      "keywords": [
+        "newsapi",
+        "news",
+        "headlines",
+        "articles",
+        "press",
+        "agent-tool"
+      ],
+      "name": "newsapi",
+      "nodes": [
+        {
+          "connections": {
+            "newsapi": {
+              "provider": "newsapi"
+            }
+          },
+          "description": "Reads the top headlines of a country, a subject or a source.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "newsapi/list-headlines@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "category": {
+                "enum": [
+                  "business",
+                  "entertainment",
+                  "general",
+                  "health",
+                  "science",
+                  "sports",
+                  "technology"
+                ],
+                "type": "string"
+              },
+              "country": {
+                "description": "us. Not with sources.",
+                "type": "string"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "page": {
+                "description": "From 1.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "query": {
+                "type": "string"
+              },
+              "sources": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "articles": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "author": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "content": {
+                      "description": "Cut at 200 characters by NewsAPI.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "description": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "imageUrl": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "publishedAt": {
+                      "type": "string"
+                    },
+                    "source": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "url",
+                    "source",
+                    "author",
+                    "description",
+                    "content",
+                    "imageUrl",
+                    "publishedAt"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "total": {
+                "description": "All that match, not only these.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "total",
+              "articles"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "newsapi": {
+              "provider": "newsapi"
+            }
+          },
+          "description": "Searches articles by words, site, language and date.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "newsapi/search-articles@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "domains": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "excludeDomains": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "from": {
+                "description": "2026-12-24 or 2026-12-24T10:00:00.",
+                "type": "string"
+              },
+              "language": {
+                "description": "Two letters: en, pt.",
+                "type": "string"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "page": {
+                "description": "From 1.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "query": {
+                "description": "\"exact words\", +must, -not, AND, OR, NOT and parentheses work.",
+                "maxLength": 500,
+                "type": "string"
+              },
+              "searchIn": {
+                "items": {
+                  "enum": [
+                    "title",
+                    "description",
+                    "content"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "sortBy": {
+                "description": "Default publishedAt.",
+                "enum": [
+                  "relevancy",
+                  "popularity",
+                  "publishedAt"
+                ],
+                "type": "string"
+              },
+              "sources": {
+                "description": "NewsAPI's ids: bbc-news.",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 20,
+                "type": "array"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "articles": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "author": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "content": {
+                      "description": "Cut at 200 characters by NewsAPI.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "description": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "imageUrl": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "publishedAt": {
+                      "type": "string"
+                    },
+                    "source": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "url",
+                    "source",
+                    "author",
+                    "description",
+                    "content",
+                    "imageUrl",
+                    "publishedAt"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "total": {
+                "description": "All that match, not only these.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "total",
+              "articles"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/search/newsapi",
+      "version": "0.1.0"
     },
     {
       "category": "search",
@@ -96043,6 +99441,858 @@
       ],
       "path": "connectors/search/serpapi",
       "version": "0.1.1"
+    },
+    {
+      "category": "search",
+      "connections": {
+        "serper": {
+          "fields": {
+            "apiBase": "Optional. Default https://google.serper.dev; the tests point it at the fake.",
+            "apiKey": "An API key (secret)."
+          },
+          "provider": "serper"
+        }
+      },
+      "dependencies": {},
+      "description": "Google results as data: the web, the news and places on the map.",
+      "keywords": [
+        "serper",
+        "google",
+        "search",
+        "serp",
+        "news",
+        "maps",
+        "agent-tool"
+      ],
+      "name": "serper",
+      "nodes": [
+        {
+          "connections": {
+            "serper": {
+              "provider": "serper"
+            }
+          },
+          "description": "Searches Google News.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "serper/search-news@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "country": {
+                "description": "Two letters: us, br.",
+                "type": "string"
+              },
+              "language": {
+                "description": "Two letters: en, pt.",
+                "type": "string"
+              },
+              "limit": {
+                "description": "Default 10.",
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "query": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "since": {
+                "enum": [
+                  "hour",
+                  "day",
+                  "week",
+                  "month",
+                  "year"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "query"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "results": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "date": {
+                      "description": "In Google's words: 2 hours ago.",
+                      "type": "string"
+                    },
+                    "imageUrl": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "snippet": {
+                      "type": "string"
+                    },
+                    "source": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "url",
+                    "snippet",
+                    "source",
+                    "date",
+                    "imageUrl"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "results"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "serper": {
+              "provider": "serper"
+            }
+          },
+          "description": "Finds businesses on Google Maps, with address, phone and rating.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "serper/search-places@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "country": {
+                "description": "Two letters: us, br.",
+                "type": "string"
+              },
+              "language": {
+                "description": "Two letters: en, pt.",
+                "type": "string"
+              },
+              "location": {
+                "type": "string"
+              },
+              "page": {
+                "description": "From 1.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "query": {
+                "description": "What and where: padaria em Campinas.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "query"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "places": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "address": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "latitude": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "longitude": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "phone": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "placeKey": {
+                      "description": "Google's cid.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "rating": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "ratings": {
+                      "description": "How many people rated it.",
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "website": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "address",
+                    "phone",
+                    "website",
+                    "category",
+                    "rating",
+                    "ratings",
+                    "latitude",
+                    "longitude",
+                    "placeKey"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "places"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "serper": {
+              "provider": "serper"
+            }
+          },
+          "description": "Searches Google and answers the results, the direct answer and the questions people ask.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "serper/search@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "country": {
+                "description": "Two letters: us, br.",
+                "type": "string"
+              },
+              "language": {
+                "description": "Two letters: en, pt.",
+                "type": "string"
+              },
+              "limit": {
+                "description": "Default 10; more than 10 costs two credits.",
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "location": {
+                "description": "São Paulo, State of São Paulo, Brazil.",
+                "type": "string"
+              },
+              "page": {
+                "description": "From 1.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "query": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "since": {
+                "enum": [
+                  "hour",
+                  "day",
+                  "week",
+                  "month",
+                  "year"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "query"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "answer": {
+                "description": "Google's direct answer, when it gave one.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "questions": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "answer": {
+                      "type": "string"
+                    },
+                    "question": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "question",
+                    "answer",
+                    "url"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "related": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "results": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "date": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "position": {
+                      "type": "integer"
+                    },
+                    "snippet": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "url",
+                    "snippet",
+                    "position",
+                    "date"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "results",
+              "answer",
+              "questions",
+              "related"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/search/serper",
+      "version": "0.1.0"
+    },
+    {
+      "category": "search",
+      "connections": {
+        "tavily": {
+          "fields": {
+            "apiBase": "Optional. Default https://api.tavily.com; the tests point it at the fake.",
+            "apiKey": "An API key (secret)."
+          },
+          "provider": "tavily"
+        }
+      },
+      "dependencies": {},
+      "description": "Web search made for AI: results with their text, an answer with sources, and pages, sites and site maps as text.",
+      "keywords": [
+        "tavily",
+        "search",
+        "agent-tool",
+        "rag",
+        "news",
+        "extract",
+        "crawl"
+      ],
+      "name": "tavily",
+      "nodes": [
+        {
+          "connections": {
+            "tavily": {
+              "provider": "tavily"
+            }
+          },
+          "description": "Follows a site's links and reads the pages, in one call of up to 150 seconds.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "tavily/crawl-site@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "excludePaths": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "instructions": {
+                "description": "Which pages to keep, in words.",
+                "type": "string"
+              },
+              "limit": {
+                "description": "Pages. Default 50.",
+                "maximum": 500,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "maxDepth": {
+                "maximum": 5,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "selectPaths": {
+                "description": "Regular expressions: /docs/.*",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "url": {
+                "minLength": 4,
+                "type": "string"
+              }
+            },
+            "required": [
+              "url"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "pages": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "markdown": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "url",
+                    "markdown"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "pages"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "tavily": {
+              "provider": "tavily"
+            }
+          },
+          "description": "Reads up to 20 pages as Markdown; those it could not read come apart.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "tavily/extract-pages@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "depth": {
+                "description": "advanced reads tables and more protected sites.",
+                "enum": [
+                  "basic",
+                  "advanced"
+                ],
+                "type": "string"
+              },
+              "query": {
+                "description": "Only the passages about this.",
+                "type": "string"
+              },
+              "urls": {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 20,
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "urls"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "failed": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "url",
+                    "error"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "pages": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "markdown": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "url",
+                    "markdown"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "pages",
+              "failed"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "tavily": {
+              "provider": "tavily"
+            }
+          },
+          "description": "Lists a site's addresses without reading the pages.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "tavily/map-site@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "instructions": {
+                "description": "Which pages to look for, in words.",
+                "type": "string"
+              },
+              "limit": {
+                "description": "Default 50.",
+                "maximum": 500,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "maxDepth": {
+                "maximum": 5,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "url": {
+                "minLength": 4,
+                "type": "string"
+              }
+            },
+            "required": [
+              "url"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "urls": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "urls"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "tavily": {
+              "provider": "tavily"
+            }
+          },
+          "description": "Searches the web and answers each result's text, best first, with an answer if asked.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "tavily/search@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "answer": {
+                "description": "A short answer written from the results.",
+                "type": "boolean"
+              },
+              "country": {
+                "description": "In English, lower case: brazil. Puts its sites first.",
+                "type": "string"
+              },
+              "depth": {
+                "description": "Default basic; advanced costs two credits.",
+                "enum": [
+                  "ultra-fast",
+                  "fast",
+                  "basic",
+                  "advanced"
+                ],
+                "type": "string"
+              },
+              "excludeDomains": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "fullText": {
+                "description": "Each page's whole text as Markdown.",
+                "type": "boolean"
+              },
+              "includeDomains": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 20,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "query": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "since": {
+                "enum": [
+                  "day",
+                  "week",
+                  "month",
+                  "year"
+                ],
+                "type": "string"
+              },
+              "topic": {
+                "enum": [
+                  "general",
+                  "news",
+                  "finance"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "query"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "answer": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "results": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "content": {
+                      "description": "The passages about the query.",
+                      "type": "string"
+                    },
+                    "fullText": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "publishedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "score": {
+                      "description": "0 to 1.",
+                      "type": "number"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "url",
+                    "content",
+                    "score",
+                    "publishedAt"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "answer",
+              "results"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/search/tavily",
+      "version": "0.1.0"
     },
     {
       "category": "search",

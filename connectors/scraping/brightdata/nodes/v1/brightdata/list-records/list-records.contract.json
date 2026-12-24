@@ -1,0 +1,74 @@
+{
+  "id": "brightdata/list-records@1",
+  "description": "Reads the rows of a collection that is ready, in parts of 1000 or more.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "collectionId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "part": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "From 1."
+      },
+      "partSize": {
+        "type": "integer",
+        "minimum": 1000,
+        "maximum": 10000,
+        "description": "Default 1000."
+      }
+    },
+    "required": [
+      "collectionId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "records": {
+        "type": "array",
+        "items": {
+          "description": "As the scraper wrote it; one with an error field is an input that failed."
+        }
+      },
+      "more": {
+        "type": "boolean",
+        "description": "There is another part."
+      }
+    },
+    "required": [
+      "records",
+      "more"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "brightdata": {
+      "provider": "brightdata"
+    }
+  },
+  "uses": {
+    "modules": [
+      "brightdata/lib@1"
+    ]
+  }
+}
