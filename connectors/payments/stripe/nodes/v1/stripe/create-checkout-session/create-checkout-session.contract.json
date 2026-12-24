@@ -1,0 +1,149 @@
+{
+  "id": "stripe/create-checkout-session@1",
+  "description": "Makes a page hosted by Stripe where a customer pays once, subscribes, or saves a card.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "mode": {
+        "type": "string",
+        "enum": [
+          "payment",
+          "subscription",
+          "setup"
+        ]
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "price": {
+              "type": "string",
+              "description": "A price's id."
+            },
+            "name": {
+              "type": "string",
+              "description": "Or a product described here: name, amount and currency."
+            },
+            "amount": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "In the currency's smallest unit: cents."
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{3}$"
+            },
+            "interval": {
+              "type": "string",
+              "enum": [
+                "day",
+                "week",
+                "month",
+                "year"
+              ],
+              "description": "How often, in a subscription."
+            },
+            "quantity": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Default 1."
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": "Needed unless mode is setup."
+      },
+      "successUrl": {
+        "type": "string",
+        "description": "{CHECKOUT_SESSION_ID} in it becomes the session's id."
+      },
+      "cancelUrl": {
+        "type": "string"
+      },
+      "customer": {
+        "type": "string"
+      },
+      "customerEmail": {
+        "type": "string"
+      },
+      "currency": {
+        "type": "string",
+        "description": "Needed when mode is setup."
+      },
+      "clientReferenceId": {
+        "type": "string",
+        "description": "Your order's or user's id: the webhook answers it."
+      },
+      "allowPromotionCodes": {
+        "type": "boolean"
+      },
+      "trialDays": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "expiresAt": {
+        "type": "integer",
+        "description": "Unix seconds, 30 minutes to 24 hours from now."
+      },
+      "metadata": {
+        "type": "object",
+        "description": "Up to 50 keys, text values."
+      }
+    },
+    "required": [
+      "mode",
+      "successUrl"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "sessionId": {
+        "type": "string"
+      },
+      "url": {
+        "type": "string"
+      },
+      "expiresAt": {
+        "type": "integer",
+        "description": "Unix seconds."
+      }
+    },
+    "required": [
+      "sessionId",
+      "url",
+      "expiresAt"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "stripe.checkout"
+  ],
+  "connections": {
+    "stripe": {
+      "provider": "stripe"
+    }
+  },
+  "uses": {
+    "modules": [
+      "stripe/lib@1"
+    ]
+  }
+}

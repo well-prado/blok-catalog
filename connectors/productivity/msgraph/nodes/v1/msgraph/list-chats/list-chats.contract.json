@@ -1,0 +1,102 @@
+{
+  "id": "msgraph/list-chats@1",
+  "description": "Lists a person's Teams chats, with who is in them.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "user": {
+        "type": "string",
+        "description": "Whose. Left out: the signed-in user's."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50,
+        "description": "How many to return."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "The previous answer's cursor."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "chats": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "description": "oneOnOne, group or meeting."
+            },
+            "topic": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "members": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "topic",
+            "members"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "cursor": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Null on the last page."
+      }
+    },
+    "required": [
+      "chats",
+      "cursor"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "msgraph": {
+      "provider": "microsoft"
+    }
+  },
+  "uses": {
+    "modules": [
+      "msgraph/lib@1"
+    ]
+  }
+}

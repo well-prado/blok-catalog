@@ -1,0 +1,108 @@
+{
+  "id": "youtube/list-playlist-videos@1",
+  "description": "Lists a playlist's videos, or a channel's uploads, one page at a time. It costs 1 unit, against 100 for a search.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "playlistId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50,
+        "description": "How many to return."
+      },
+      "pageToken": {
+        "type": "string",
+        "description": "nextPageToken of the page before."
+      }
+    },
+    "required": [
+      "playlistId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "videos": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "itemId": {
+              "type": "string",
+              "description": "The entry in the playlist."
+            },
+            "videoId": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "publishedAt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "position": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "itemId",
+            "videoId",
+            "title",
+            "description",
+            "publishedAt",
+            "position"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "nextPageToken": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "videos",
+      "nextPageToken"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "google": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "youtube/lib@1"
+    ]
+  }
+}

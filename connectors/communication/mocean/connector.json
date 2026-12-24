@@ -1,0 +1,33 @@
+{
+  "name": "mocean",
+  "version": "0.1.0",
+  "category": "communication",
+  "description": "Send SMS and check phone numbers with a code through Mocean.",
+  "keywords": [
+    "mocean",
+    "sms",
+    "otp",
+    "verification",
+    "2fa",
+    "phone",
+    "text-message"
+  ],
+  "nodes": [
+    "mocean/check-code@1",
+    "mocean/get-balance@1",
+    "mocean/get-sms-status@1",
+    "mocean/send-code@1",
+    "mocean/send-sms@1"
+  ],
+  "connections": {
+    "mocean": {
+      "provider": "mocean",
+      "fields": {
+        "apiToken": "The API token (secret).",
+        "sender": "The sender's name or number, when a step gives none.",
+        "apiBase": "Optional. Default https://rest.moceanapi.com/rest/2; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

@@ -7,6 +7,9 @@ import putObject from "../nodes/v1/s3/put-object/put-object";
 import getObject from "../nodes/v1/s3/get-object/get-object";
 import deleteObject from "../nodes/v1/s3/delete-object/delete-object";
 import presign from "../nodes/v1/s3/presign/presign";
+import listObjects from "../nodes/v1/s3/list-objects/list-objects";
+import statObject from "../nodes/v1/s3/stat-object/stat-object";
+import copyObject from "../nodes/v1/s3/copy-object/copy-object";
 
 const IMAGE = "docker.io/pgsty/silo:RELEASE.2026-09-16T00-00-00Z";
 const USER = "blokcat";
@@ -82,5 +85,18 @@ describe.skipIf(!ready)(`against MinIO in Docker (${IMAGE})`, () => {
   test("a wrong access key: unauthorized; a missing bucket: not_found", async () => {
     expect(await getObject({ key: "a" }, ctx({ accessKeyId: "nobody" })).catch((e) => e.code)).toBe("unauthorized");
     expect(await putObject({ key: "a", text: "x" }, ctx({ bucket: "no-such-bucket" })).catch((e) => e.code)).toBe("not_found");
+  });
+
+  test("list, stat, copy and move", async () => {
+    for (const k of ["l/1 é.txt", "l/2.txt", "l/3.txt"]) await putObject({ key: k, text: "olá", contentType: "text/markdown" }, ctx());
+    const page = await listObjects({ prefix: "l/", limit: 2 }, ctx());
+    expect(page.objects.map((o) => [o.key, o.size])).toEqual([["l/1 é.txt", 4], ["l/2.txt", 4]]);
+    expect((await listObjects({ prefix: "l/", after: page.next! }, ctx())).objects.map((o) => o.key)).toEqual(["l/3.txt"]);
+    expect(await copyObject({ from: "l/1 é.txt", to: "l/copy.txt", move: true }, ctx())).toEqual({ key: "l/copy.txt", size: 4 });
+    expect(await statObject({ key: "l/copy.txt" }, ctx())).toMatchObject({ exists: true, size: 4, contentType: "text/markdown" });
+    expect(await statObject({ key: "l/1 é.txt" }, ctx())).toMatchObject({ exists: false });
+    expect((await getObject({ key: "l/copy.txt" }, ctx())).text).toBe("olá");
+    const none = await copyObject({ from: "l/none", to: "x" }, ctx()).catch((e) => e.code);
+    expect(none).toBe("not_found");
   });
 });

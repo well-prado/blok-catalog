@@ -1,0 +1,126 @@
+{
+  "id": "highlevel/get-contact@1",
+  "description": "Reads a contact.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "contactId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "contactId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "firstName": {
+        "type": "string"
+      },
+      "lastName": {
+        "type": "string"
+      },
+      "email": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "phone": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "companyName": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "source": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "assignedTo": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "dateAdded": {
+        "type": "string"
+      },
+      "customFields": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "value": {}
+          },
+          "required": [
+            "id",
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "id",
+      "firstName",
+      "lastName",
+      "email",
+      "phone",
+      "companyName",
+      "source",
+      "tags",
+      "assignedTo",
+      "dateAdded",
+      "customFields"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "highlevel": {
+      "provider": "highlevel"
+    }
+  },
+  "uses": {
+    "modules": [
+      "highlevel/lib@1"
+    ]
+  }
+}

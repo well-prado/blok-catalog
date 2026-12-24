@@ -1,0 +1,154 @@
+{
+  "id": "zendesk/search-tickets@1",
+  "description": "Finds tickets by words, status, tag, who asked or dates, the last changed first.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "As in Zendesk's search box: status<solved tags:vip created>2027-01-01."
+      },
+      "page": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "How many to return."
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "tickets": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "ticketId": {
+              "type": "integer"
+            },
+            "subject": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string",
+              "description": "The first comment."
+            },
+            "status": {
+              "type": "string",
+              "description": "new, open, pending, hold, solved or closed."
+            },
+            "priority": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "type": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "requesterId": {
+              "type": "integer"
+            },
+            "assigneeId": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "groupId": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "createdAt": {
+              "type": "string"
+            },
+            "updatedAt": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "ticketId",
+            "subject",
+            "description",
+            "status",
+            "priority",
+            "type",
+            "requesterId",
+            "assigneeId",
+            "groupId",
+            "tags",
+            "createdAt",
+            "updatedAt",
+            "url"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "total": {
+        "type": "integer"
+      },
+      "nextPage": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "tickets",
+      "total",
+      "nextPage"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "zendesk": {
+      "provider": "zendesk"
+    }
+  },
+  "uses": {
+    "modules": [
+      "zendesk/lib@1"
+    ]
+  }
+}

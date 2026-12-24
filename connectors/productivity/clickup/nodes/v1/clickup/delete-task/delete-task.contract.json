@@ -1,0 +1,57 @@
+{
+  "id": "clickup/delete-task@1",
+  "description": "Sends a task to the trash.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "taskId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "taskId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "deleted": {
+        "type": "boolean",
+        "description": "False when it was already gone."
+      }
+    },
+    "required": [
+      "deleted"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "clickup.delete"
+  ],
+  "connections": {
+    "clickup": {
+      "provider": "clickup"
+    }
+  },
+  "uses": {
+    "modules": [
+      "clickup/lib@1"
+    ]
+  }
+}

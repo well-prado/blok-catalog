@@ -1,0 +1,37 @@
+{
+  "node": "telegram/verify-webhook@1",
+  "connections": {
+    "telegram": {
+      "token": "fake-token",
+      "webhookSecret": "fake-hook-secret",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "a message",
+      "input": {
+        "secretToken": "fake-hook-secret",
+        "body": "{\"update_id\":3,\"message\":{\"chat\":{\"id\":42},\"text\":\"hi\"}}"
+      },
+      "expect": {
+        "output": {
+          "type": "message",
+          "updateId": 3,
+          "chatId": "42",
+          "text": "hi"
+        }
+      }
+    },
+    {
+      "name": "another secret: invalid_signature",
+      "input": {
+        "secretToken": "x",
+        "body": "{}"
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    }
+  ]
+}

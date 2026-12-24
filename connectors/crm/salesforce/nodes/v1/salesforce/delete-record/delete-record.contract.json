@@ -1,0 +1,66 @@
+{
+  "id": "salesforce/delete-record@1",
+  "description": "Sends a record to the recycle bin.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "sobject": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_]{0,79}$",
+        "description": "Contact, Lead, Opportunity, Invoice__c, ..."
+      },
+      "recordId": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{15}([A-Za-z0-9]{3})?$",
+        "description": "15 or 18 characters."
+      }
+    },
+    "required": [
+      "sobject",
+      "recordId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "deleted": {
+        "type": "boolean",
+        "description": "False when it was already gone."
+      }
+    },
+    "required": [
+      "deleted"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "salesforce.delete"
+  ],
+  "connections": {
+    "salesforce": {
+      "provider": "salesforce"
+    }
+  },
+  "uses": {
+    "modules": [
+      "salesforce/lib@1"
+    ]
+  }
+}

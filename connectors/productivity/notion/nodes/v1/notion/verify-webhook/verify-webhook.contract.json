@@ -1,0 +1,60 @@
+{
+  "id": "notion/verify-webhook@1",
+  "description": "Checks the X-Notion-Signature of a webhook (HMAC-SHA256 of the raw body under the webhook's verification token) and answers the event, parsed.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "signature": {
+        "type": "string",
+        "description": "The X-Notion-Signature header."
+      },
+      "body": {
+        "type": "string",
+        "description": "The request's raw body, byte for byte: ${request.rawBody}."
+      }
+    },
+    "required": [
+      "signature",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string",
+        "description": "page.created, page.content_updated, comment.created, ..."
+      },
+      "entityId": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The page, database or comment it is about."
+      },
+      "event": {}
+    },
+    "required": [
+      "type",
+      "entityId",
+      "event"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_signature",
+    "invalid_input"
+  ],
+  "effects": [],
+  "connections": {
+    "notion": {
+      "provider": "notion"
+    }
+  },
+  "uses": {
+    "modules": [
+      "notion/lib@1"
+    ]
+  }
+}

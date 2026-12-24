@@ -1,23 +1,30 @@
 {
   "name": "telegram",
-  "version": "0.3.3",
+  "version": "0.4.0",
   "category": "communication",
-  "description": "Send messages, files and buttons with a Telegram bot, answer button taps, edit and delete messages, download files and set the webhook, through the Bot API.",
-  "keywords": ["telegram", "bot", "chat", "message", "notification", "messaging", "alert", "photo", "document", "buttons", "webhook", "file"],
+  "description": "Send messages, files, polls and buttons with a Telegram bot, answer button taps, edit, pin and delete messages, download files, set the webhook and check it, through the Bot API.",
+  "keywords": ["telegram", "bot", "chat", "message", "notification", "messaging", "alert", "photo", "document", "buttons", "webhook", "file", "poll", "location", "pin", "member"],
   "nodes": [
     "telegram/answer-callback@1",
     "telegram/delete-message@1",
     "telegram/edit-message@1",
+    "telegram/get-chat-member@1",
     "telegram/get-file@1",
+    "telegram/pin-message@1",
+    "telegram/send-chat-action@1",
+    "telegram/send-location@1",
     "telegram/send-media@1",
     "telegram/send-message@1",
-    "telegram/set-webhook@1"
+    "telegram/send-poll@1",
+    "telegram/set-webhook@1",
+    "telegram/verify-webhook@1"
   ],
   "connections": {
     "telegram": {
       "provider": "telegram",
       "fields": {
         "token": "The bot token @BotFather gives (secret).",
+        "webhookSecret": "Optional. The secretToken given to set-webhook (secret). Needed by verify-webhook.",
         "apiBase": "Optional. A self-hosted Bot API server; default https://api.telegram.org."
       }
     }

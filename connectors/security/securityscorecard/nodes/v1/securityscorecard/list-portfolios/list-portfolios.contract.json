@@ -1,0 +1,73 @@
+{
+  "id": "securityscorecard/list-portfolios@1",
+  "description": "Lists the portfolios: groups of companies you watch.",
+  "input": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "portfolios": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "portfolioId": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "privacy": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "portfolioId",
+            "name",
+            "description",
+            "privacy"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "portfolios"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "securityscorecard": {
+      "provider": "securityscorecard"
+    }
+  },
+  "uses": {
+    "modules": [
+      "securityscorecard/lib@1"
+    ]
+  }
+}

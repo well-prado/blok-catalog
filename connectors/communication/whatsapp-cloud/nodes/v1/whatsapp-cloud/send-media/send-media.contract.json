@@ -1,0 +1,100 @@
+{
+  "id": "whatsapp-cloud/send-media@1",
+  "description": "Sends an image, video, audio, document or sticker, by public URL or by the id of upload-media. WhatsApp takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "to": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The person's number with country code, or their wa_id."
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "image",
+          "video",
+          "audio",
+          "document",
+          "sticker"
+        ]
+      },
+      "url": {
+        "type": "string",
+        "description": "A public https URL."
+      },
+      "mediaId": {
+        "type": "string",
+        "description": "Instead of url."
+      },
+      "caption": {
+        "type": "string",
+        "maxLength": 1024,
+        "description": "Not on audio or sticker."
+      },
+      "filename": {
+        "type": "string",
+        "description": "Of a document."
+      },
+      "replyTo": {
+        "type": "string",
+        "description": "The message being answered."
+      }
+    },
+    "required": [
+      "to",
+      "type"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      },
+      "messageId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "whatsapp-cloud.send"
+  ],
+  "connections": {
+    "whatsapp": {
+      "provider": "whatsapp-cloud"
+    }
+  },
+  "uses": {
+    "modules": [
+      "whatsapp-cloud/lib@1"
+    ]
+  }
+}

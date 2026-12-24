@@ -1,0 +1,93 @@
+{
+  "id": "discord/create-channel@1",
+  "description": "Creates a channel in a server. Discord takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "guildId": {
+        "type": "string",
+        "pattern": "^[0-9]+$",
+        "description": "The server's id."
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "text",
+          "voice",
+          "category",
+          "announcement",
+          "forum",
+          "stage"
+        ],
+        "description": "Default text."
+      },
+      "topic": {
+        "type": "string",
+        "maxLength": 1024
+      },
+      "parentId": {
+        "type": "string",
+        "description": "The category to put it in."
+      }
+    },
+    "required": [
+      "guildId",
+      "name"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "maybe_created"
+        ]
+      },
+      "channelId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "discord.write"
+  ],
+  "connections": {
+    "discord": {
+      "provider": "discord"
+    }
+  },
+  "uses": {
+    "modules": [
+      "discord/lib@1"
+    ]
+  }
+}

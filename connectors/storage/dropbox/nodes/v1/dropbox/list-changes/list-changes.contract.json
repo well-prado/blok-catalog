@@ -1,0 +1,105 @@
+{
+  "id": "dropbox/list-changes@1",
+  "description": "Lists what changed in a folder since a cursor, for a workflow that runs on a schedule or by a webhook. The first run answers nothing and the cursor to keep.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "cursor": {
+        "type": "string",
+        "description": "cursor of the run before."
+      },
+      "path": {
+        "type": "string",
+        "description": "On the first run: /reports. Default everything."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "changes": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "file",
+                "folder",
+                "deleted"
+              ]
+            },
+            "path": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "size": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "modifiedAt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "path",
+            "name",
+            "id",
+            "size",
+            "modifiedAt"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "cursor": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "changes",
+      "cursor"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "dropbox": {
+      "provider": "dropbox"
+    }
+  },
+  "uses": {
+    "modules": [
+      "dropbox/lib@1"
+    ]
+  }
+}

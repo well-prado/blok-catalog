@@ -1,0 +1,88 @@
+{
+  "id": "jira/find-users@1",
+  "description": "Finds people by name or email, for their accountId.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Default 50."
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "users": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "accountId": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "email": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Null when the person hides it."
+            },
+            "active": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "accountId",
+            "name",
+            "email",
+            "active"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "users"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "jira": {
+      "provider": "jira"
+    }
+  },
+  "uses": {
+    "modules": [
+      "jira/lib@1"
+    ]
+  }
+}

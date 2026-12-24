@@ -1,0 +1,77 @@
+{
+  "id": "clickup/list-lists@1",
+  "description": "Lists a space's lists, the ones in folders too.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "spaceId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "spaceId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "lists": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "folder": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "folder"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "lists"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "clickup": {
+      "provider": "clickup"
+    }
+  },
+  "uses": {
+    "modules": [
+      "clickup/lib@1"
+    ]
+  }
+}

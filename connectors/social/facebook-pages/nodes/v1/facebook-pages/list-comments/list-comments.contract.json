@@ -1,0 +1,109 @@
+{
+  "id": "facebook-pages/list-comments@1",
+  "description": "Lists a post's comments, the newest first.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "postId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "How many to return."
+      },
+      "cursor": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "postId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "comments": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            },
+            "author": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Null when they keep it private."
+            },
+            "authorId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "createdAt": {
+              "type": "string"
+            },
+            "replies": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "id",
+            "text",
+            "author",
+            "authorId",
+            "createdAt",
+            "replies"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "cursor": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "comments",
+      "cursor"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "facebook-pages": {
+      "provider": "facebook-pages"
+    }
+  },
+  "uses": {
+    "modules": [
+      "facebook-pages/lib@1"
+    ]
+  }
+}

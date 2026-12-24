@@ -5,6 +5,12 @@ Creates Linear issues through the GraphQL API (`https://api.linear.app/graphql`)
 | Node | What it does | Errors | Effects |
 |---|---|---|---|
 | `linear/create-issue@1` | `issueCreate`: `{teamId, title, description?, priority?: 0-4, stateId?, assigneeId?, labelIds?, projectId?, parentId?, dueDate?}` → `{status: "created", id, identifier, url}` or `{status: "maybe_created"}` | `invalid_input` (empty title, a bad date, `INPUT_ERROR`), `unauthorized` (`AUTHENTICATION_ERROR`), `forbidden` (`FORBIDDEN`), `not_found` (an unknown team, state, label…), `provider_rejected` (`success: false`, an unknown error code), `quota_exceeded` (the plan's issue limit), `rate_limited` (`RATELIMITED` or 429), `upstream_unavailable` (5xx, no answer, a dropped connection), `timeout` | `linear.write` |
+| `linear/get-issue@1` | Reads an issue by its id or its key. `{issueId}` → `{id, identifier, title, description, url, state, stateType, priority, assignee, team, project, labels, dueDate, createdAt, updatedAt}` | the common codes | none |
+| `linear/list-issues@1` | Lists issues by team, state, assignee, label, words or when they changed, the last changed first. `{team?, stateTypes?, assigneeEmail?, label?, text?, updatedAfter?, limit?, cursor?}` → `{issues, cursor}` | the common codes | none |
+| `linear/update-issue@1` | Moves an issue to another state, gives it to someone, or changes its text. Only what is given changes. `{issueId, title?, description?, stateId?, assigneeId?, priority?, projectId?, addLabelIds?, removeLabelIds?, dueDate?}` → `{id, identifier, title, description, url, state, stateType, priority, assignee, team, project, labels, dueDate, createdAt, updatedAt}` | the common codes | `linear.write` |
+| `linear/add-comment@1` | Comments on an issue, or answers a comment. `{issueId, body, replyTo?}` → `{status, commentId?, url?}` | the common codes | `linear.write` |
+| `linear/list-teams@1` | Lists the teams with their states: the ids other nodes take. `{}` → `{teams}` | the common codes | none |
+| `linear/verify-webhook@1` | Checks the Linear-Signature of a webhook (5 minutes at most) and answers its event, parsed. `{signature, body}` → `{type, action, event}` | the common codes | none |
 
 GraphQL errors arrive in the body's `errors`, with HTTP 200 or 400; the node reads `extensions.code` (then
 `extensions.type` and the message) to pick the code, and gives `userPresentableMessage` as the message.
@@ -69,7 +75,39 @@ One step per node, as the `examples/` workflows use them:
 ]
 ```
 
+## More steps
+
+`webhookSecret` (optional) is the connection field with the webhook's signing secret, needed by `verify-webhook`.
+
+```json
+{ "name": "getIssue", "node": "linear/get-issue@1", "inputs": { "issueId": "ENG-12" }, "connect": { "linear": "linear" } }
+```
+
+```json
+{ "name": "listIssues", "node": "linear/list-issues@1", "inputs": { "team": "ENG", "stateTypes": [ "started" ] }, "connect": { "linear": "linear" } }
+```
+
+```json
+{ "name": "updateIssue", "node": "linear/update-issue@1", "inputs": { "issueId": "ENG-12", "stateId": "s1" }, "connect": { "linear": "linear" } }
+```
+
+```json
+{ "name": "addComment", "node": "linear/add-comment@1", "inputs": { "issueId": "ENG-12", "body": "Done" }, "connect": { "linear": "linear" } }
+```
+
+```json
+{ "name": "listTeams", "node": "linear/list-teams@1", "inputs": {}, "connect": { "linear": "linear" } }
+```
+
+```json
+{ "name": "verifyWebhook", "node": "linear/verify-webhook@1", "inputs": { "signature": "${request.headers.linear-signature}", "body": "${request.rawBody}" }, "connect": { "linear": "linear" } }
+```
+
 ## Changelog
+
+### 0.2.0 - 2026-12-24
+
+- `linear/get-issue@1`, `linear/list-issues@1`, `linear/update-issue@1`, `linear/add-comment@1`, `linear/list-teams@1` and `linear/verify-webhook@1` (new connection field `webhookSecret`).
 
 ### 0.1.0 - 2026-12-20
 

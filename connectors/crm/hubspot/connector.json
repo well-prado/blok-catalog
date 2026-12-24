@@ -1,15 +1,28 @@
 {
   "name": "hubspot",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "category": "crm",
-  "description": "Upsert and read contacts and create deals in HubSpot CRM through the CRM v3 API.",
-  "keywords": ["hubspot", "crm", "contact", "deal", "lead", "sales", "marketing", "pipeline", "customer"],
-  "nodes": ["hubspot/create-deal@1", "hubspot/get-contact@1", "hubspot/upsert-contact@1"],
+  "description": "Search, read, create, update and link any HubSpot CRM object (contacts, companies, deals, tickets, notes, tasks), and check webhooks.",
+  "keywords": ["hubspot", "crm", "contact", "deal", "lead", "sales", "marketing", "pipeline", "customer", "company", "ticket", "note", "task", "search", "association", "webhook"],
+  "nodes": [
+    "hubspot/add-note@1",
+    "hubspot/archive-object@1",
+    "hubspot/create-deal@1",
+    "hubspot/create-object@1",
+    "hubspot/get-contact@1",
+    "hubspot/get-object@1",
+    "hubspot/link-objects@1",
+    "hubspot/search-objects@1",
+    "hubspot/update-object@1",
+    "hubspot/upsert-contact@1",
+    "hubspot/verify-webhook@1"
+  ],
   "connections": {
     "hubspot": {
       "provider": "hubspot",
       "fields": {
         "token": "A private app access token (secret) with crm.objects.contacts.read/write and crm.objects.deals.write.",
+        "clientSecret": "Optional. The app's client secret (secret). Needed by verify-webhook.",
         "apiBase": "Optional. Default https://api.hubapi.com; the tests point it at the fake."
       }
     }

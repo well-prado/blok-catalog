@@ -9,6 +9,12 @@ import updateContract from "../nodes/v1/mongodb/update-one/update-one.contract.j
 import find from "../nodes/v1/mongodb/find/find";
 import insertOne from "../nodes/v1/mongodb/insert-one/insert-one";
 import updateOne from "../nodes/v1/mongodb/update-one/update-one";
+import deleteDocuments from "../nodes/v1/mongodb/delete-documents/delete-documents";
+import deleteDocumentsContract from "../nodes/v1/mongodb/delete-documents/delete-documents.contract.json";
+import countDocuments from "../nodes/v1/mongodb/count-documents/count-documents";
+import countDocumentsContract from "../nodes/v1/mongodb/count-documents/count-documents.contract.json";
+import aggregate from "../nodes/v1/mongodb/aggregate/aggregate";
+import aggregateContract from "../nodes/v1/mongodb/aggregate/aggregate.contract.json";
 
 let mongo: Awaited<ReturnType<typeof startMongo>>;
 let client: MongoClient;
@@ -238,5 +244,56 @@ describe("mongodb/update-one@1", () => {
       updateContract,
     );
     expect(e.code).toBe("conflict");
+  });
+});
+
+describe("mongodb/delete-documents@1", () => {
+  test("every match, or only the first; a step that started before takes no second one", async () => {
+    const c = fresh();
+    await col(c).insertMany([{ a: 1 }, { a: 1 }, { a: 1 }, { a: 2 }]);
+    expect(await deleteDocuments({ collection: c, filter: { a: 1 }, onlyFirst: true }, ctx())).toEqual({ deleted: 1 });
+    expect(await deleteDocuments({ collection: c, filter: { a: 1 }, onlyFirst: true }, ctx({ stepStarts: 2 }))).toEqual({ deleted: 0 });
+    const out = await deleteDocuments({ collection: c, filter: { a: 1 } }, ctx());
+    expect(out).toEqual({ deleted: 2 });
+    fitsContract(out, deleteDocumentsContract);
+    expect(await col(c).countDocuments()).toBe(1);
+  });
+
+  test("an empty filter deletes nothing unless everything is true", async () => {
+    const c = fresh();
+    await col(c).insertMany([{ a: 1 }, { a: 2 }]);
+    expect((await failure(deleteDocuments({ collection: c, filter: {} }, ctx()), deleteDocumentsContract)).code).toBe("invalid_input");
+    expect(await deleteDocuments({ collection: c, filter: {}, everything: true }, ctx())).toEqual({ deleted: 2 });
+  });
+});
+
+describe("mongodb/count-documents@1 and mongodb/aggregate@1", () => {
+  test("counts what matches", async () => {
+    const c = fresh();
+    await col(c).insertMany([{ a: 1 }, { a: 2 }, { a: 3 }]);
+    const out = await countDocuments({ collection: c, filter: { a: { $gt: 1 } } }, ctx());
+    expect(out).toEqual({ count: 2 });
+    fitsContract(out, countDocumentsContract);
+    expect(await countDocuments({ collection: c }, ctx())).toEqual({ count: 3 });
+  });
+
+  test("groups, with typed values in the stages, at most limit documents", async () => {
+    const c = fresh();
+    await col(c).insertMany([
+      { owner: "ana", cents: 5, at: new Date("2026-02-01") },
+      { owner: "ana", cents: 7, at: new Date("2026-02-01") },
+      { owner: "bia", cents: 1, at: new Date("2025-02-01") },
+    ]);
+    const pipeline = [{ $match: { at: { $gt: { $date: "2026-01-01T00:00:00Z" } } } }, { $group: { _id: "$owner", cents: { $sum: "$cents" } } }];
+    const out = await aggregate({ collection: c, pipeline }, ctx());
+    expect(out).toEqual({ docs: [{ _id: "ana", cents: 12 }] });
+    fitsContract(out, aggregateContract);
+    expect((await aggregate({ collection: c, pipeline: [{ $match: {} }], limit: 2 }, ctx())).docs).toHaveLength(2);
+  });
+
+  test("a stage that writes, or one MongoDB does not know: invalid_input", async () => {
+    const c = fresh();
+    expect((await failure(aggregate({ collection: c, pipeline: [{ $out: "x" }] }, ctx()), aggregateContract)).code).toBe("invalid_input");
+    expect((await failure(aggregate({ collection: c, pipeline: [{ $bad: 1 }] }, ctx()), aggregateContract)).code).toBe("invalid_input");
   });
 });

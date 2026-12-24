@@ -1,0 +1,38 @@
+{
+  "node": "dropbox/confirm-webhook@1",
+  "connections": {
+    "dropbox": {
+      "accessToken": "fake-accesstoken",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "the challenge, as plain text",
+      "input": {
+        "challenge": "abc"
+      },
+      "expect": {
+        "output": {
+          "$http": {
+            "status": 200,
+            "headers": {
+              "content-type": "text/plain",
+              "x-content-type-options": "nosniff"
+            },
+            "rawText": "abc"
+          }
+        }
+      }
+    },
+    {
+      "name": "not a challenge: invalid_input",
+      "input": {
+        "challenge": "<b>"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

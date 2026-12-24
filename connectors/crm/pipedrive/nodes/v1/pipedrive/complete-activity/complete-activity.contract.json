@@ -1,0 +1,124 @@
+{
+  "id": "pipedrive/complete-activity@1",
+  "description": "Marks an activity done, or not done again.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "activityId": {
+        "type": "integer"
+      },
+      "done": {
+        "type": "boolean",
+        "description": "Default true."
+      },
+      "note": {
+        "type": "string",
+        "description": "Replaces its note. HTML."
+      }
+    },
+    "required": [
+      "activityId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "activityId": {
+        "type": "integer"
+      },
+      "subject": {
+        "type": "string"
+      },
+      "type": {
+        "type": "string"
+      },
+      "done": {
+        "type": "boolean"
+      },
+      "dueDate": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "dueTime": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "dealId": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "personId": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "orgId": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "ownerId": {
+        "type": "integer"
+      },
+      "note": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "HTML."
+      }
+    },
+    "required": [
+      "activityId",
+      "subject",
+      "type",
+      "done",
+      "dueDate",
+      "dueTime",
+      "dealId",
+      "personId",
+      "orgId",
+      "ownerId",
+      "note"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "pipedrive.write"
+  ],
+  "connections": {
+    "pipedrive": {
+      "provider": "pipedrive"
+    }
+  },
+  "uses": {
+    "modules": [
+      "pipedrive/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "id": "discord/list-channels@1",
+  "description": "Lists a server's channels, in the order of its sidebar.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "guildId": {
+        "type": "string",
+        "pattern": "^[0-9]+$",
+        "description": "The server's id."
+      }
+    },
+    "required": [
+      "guildId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "channels": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "description": "text, voice, category, announcement, forum, stage, or other."
+            },
+            "parentId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Its category."
+            },
+            "topic": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "type",
+            "parentId",
+            "topic"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "channels"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "discord": {
+      "provider": "discord"
+    }
+  },
+  "uses": {
+    "modules": [
+      "discord/lib@1"
+    ]
+  }
+}

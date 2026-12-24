@@ -1,0 +1,24 @@
+{
+  "node": "whatsapp-cloud/send-location@1",
+  "connections": {
+    "whatsapp": {
+      "accessToken": "fake-accesstoken",
+      "phoneNumberId": "fake-phonenumberid",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "to": "5511999990000",
+        "latitude": -23.55,
+        "longitude": -46.63,
+        "name": "Shop"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

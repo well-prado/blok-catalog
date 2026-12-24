@@ -1,0 +1,36 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "FormsNotify",
+  "description": "Posts one answer of the form to the Slack channel in BLOK_PUBLIC_SLACK_CHANNEL, with the words of templates/form-response.txt. A durable job: when Slack says there are too many messages it waits and tries again.",
+  "version": "1.0.0",
+  "trigger": {
+    "queue": {
+      "name": "forms-notify",
+      "concurrency": 2
+    }
+  },
+  "steps": [
+    {
+      "name": "text",
+      "node": "render/template@1",
+      "inputs": {
+        "template": "form-response.txt",
+        "data": "${request.body}"
+      }
+    },
+    {
+      "name": "post",
+      "node": "slack/send-message@1",
+      "inputs": {
+        "channel": "${env.BLOK_PUBLIC_SLACK_CHANNEL}",
+        "text": "${text.text}"
+      },
+      "connect": {
+        "slack": "slack"
+      }
+    }
+  ],
+  "result": {
+    "status": "${post.status}"
+  }
+}

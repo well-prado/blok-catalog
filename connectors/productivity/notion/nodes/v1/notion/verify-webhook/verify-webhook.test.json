@@ -1,0 +1,53 @@
+{
+  "node": "notion/verify-webhook@1",
+  "connections": {
+    "notion": {
+      "token": "fake-token",
+      "webhookToken": "fake-hook-secret",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "a signed body: the event",
+      "input": {
+        "signature": "sha256=33498726491e768208bda3f2bc2b0422247d3cdc999132e227fe60f97133dce2",
+        "body": "{\"id\":\"ev1\",\"type\":\"page.content_updated\",\"entity\":{\"id\":\"p1\",\"type\":\"page\"}}"
+      },
+      "expect": {
+        "output": {
+          "type": "page.content_updated",
+          "entityId": "p1",
+          "event": {
+            "id": "ev1",
+            "type": "page.content_updated",
+            "entity": {
+              "id": "p1",
+              "type": "page"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a changed body: invalid_signature",
+      "input": {
+        "signature": "sha256=33498726491e768208bda3f2bc2b0422247d3cdc999132e227fe60f97133dce2",
+        "body": "{\"id\":\"ev1\",\"type\":\"page.content_updated\",\"entity\":{\"id\":\"p1\",\"type\":\"page\"}} "
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "signed, but not JSON: invalid_input",
+      "input": {
+        "signature": "sha256=7047047aec934d34b494a9a8de2722d9d7388f45c404b16eacb89d928721348f",
+        "body": "x"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "name": "unleashed",
+  "version": "0.1.0",
+  "category": "commerce",
+  "description": "Read products, stock on hand and sales orders from Unleashed, the inventory software.",
+  "keywords": [
+    "unleashed",
+    "inventory",
+    "stock",
+    "sales-orders",
+    "products",
+    "warehouse",
+    "erp"
+  ],
+  "nodes": [
+    "unleashed/get-order@1",
+    "unleashed/get-stock@1",
+    "unleashed/list-orders@1",
+    "unleashed/list-products@1",
+    "unleashed/list-stock@1"
+  ],
+  "connections": {
+    "unleashed": {
+      "provider": "unleashed",
+      "fields": {
+        "apiId": "The API id: Integration > Unleashed API Access.",
+        "apiKey": "Its key (secret): it signs each call and is never sent.",
+        "client": "Optional. The client-type Unleashed asks for, yourcompany/yourapp. Default blok/catalog.",
+        "apiBase": "Optional. Default https://api.unleashedsoftware.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

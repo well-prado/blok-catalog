@@ -1,0 +1,21 @@
+{
+  "node": "woocommerce/delete-product@1",
+  "connections": {
+    "woocommerce": {
+      "siteUrl": "http://127.0.0.1:9",
+      "consumerKey": "fake-consumerkey",
+      "consumerSecret": "fake-consumersecret"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "productId": 3
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

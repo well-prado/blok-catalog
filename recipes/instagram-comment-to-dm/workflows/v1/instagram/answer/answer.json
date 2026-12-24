@@ -1,0 +1,77 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "InstagramAnswer",
+  "description": "One comment: when it has the keyword in BLOK_PUBLIC_IG_KEYWORD (any case, with or without accents) and is not the account's own, sends BLOK_PUBLIC_IG_MESSAGE to who wrote it and answers BLOK_PUBLIC_IG_REPLY under it. A durable job: a passing refusal tries again, and a step that started before never sends twice.",
+  "version": "1.0.0",
+  "trigger": {
+    "queue": {
+      "name": "instagram-comment",
+      "concurrency": 2
+    }
+  },
+  "steps": [
+    {
+      "name": "words",
+      "node": "text/normalize@1",
+      "inputs": {
+        "text": "${request.body.comment.text}",
+        "lowercase": true,
+        "removeAccents": true,
+        "collapseSpaces": true
+      }
+    },
+    {
+      "name": "asked",
+      "node": "data/filter@1",
+      "inputs": {
+        "items": [
+          {
+            "text": "${words.text}",
+            "from": "${request.body.comment.from.id}"
+          }
+        ],
+        "where": {
+          "and": [
+            {
+              "field": "text",
+              "op": "contains",
+              "value": "${env.BLOK_PUBLIC_IG_KEYWORD}"
+            },
+            {
+              "field": "from",
+              "op": "ne",
+              "value": "${request.body.accountId}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "message",
+      "node": "instagram/send-message@1",
+      "if": "${asked.count} == 1",
+      "inputs": {
+        "commentId": "${request.body.comment.id}",
+        "text": "${env.BLOK_PUBLIC_IG_MESSAGE}"
+      },
+      "connect": {
+        "instagram": "instagram"
+      }
+    },
+    {
+      "name": "reply",
+      "node": "instagram/reply-comment@1",
+      "if": "${asked.count} == 1",
+      "inputs": {
+        "commentId": "${request.body.comment.id}",
+        "text": "${env.BLOK_PUBLIC_IG_REPLY}"
+      },
+      "connect": {
+        "instagram": "instagram"
+      }
+    }
+  ],
+  "result": {
+    "asked": "${asked.count}"
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "id": "resend/get-email@1",
+  "description": "Says what became of an email: delivered, opened, bounced.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "emailId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "emailId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "emailId": {
+        "type": "string"
+      },
+      "lastEvent": {
+        "type": "string",
+        "description": "sent, delivered, opened, clicked, bounced, scheduled, ..."
+      },
+      "subject": {
+        "type": "string"
+      },
+      "from": {
+        "type": "string"
+      },
+      "to": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "createdAt": {
+        "type": "string"
+      },
+      "scheduledAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "emailId",
+      "lastEvent",
+      "subject",
+      "from",
+      "to",
+      "createdAt",
+      "scheduledAt"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "resend": {
+      "provider": "resend"
+    }
+  },
+  "uses": {
+    "modules": [
+      "resend/lib@1"
+    ]
+  }
+}

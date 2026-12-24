@@ -1,0 +1,65 @@
+{
+  "id": "box/verify-webhook@1",
+  "description": "Checks a webhook's Box signatures and answers its event, parsed. One of the two signatures is enough, so a key can be changed without losing events.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "signature": {
+        "type": "string",
+        "description": "The BOX-SIGNATURE-PRIMARY header."
+      },
+      "timestamp": {
+        "type": "string",
+        "description": "The BOX-DELIVERY-TIMESTAMP header."
+      },
+      "secondary": {
+        "type": "string",
+        "description": "The BOX-SIGNATURE-SECONDARY header."
+      },
+      "body": {
+        "type": "string",
+        "description": "The request's raw body, byte for byte: ${request.rawBody}."
+      }
+    },
+    "required": [
+      "signature",
+      "timestamp",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "trigger": {
+        "type": "string",
+        "description": "FILE.UPLOADED, FOLDER.CREATED, COMMENT.CREATED, ..."
+      },
+      "source": {
+        "description": "The file, folder, ..."
+      },
+      "event": {}
+    },
+    "required": [
+      "trigger",
+      "source",
+      "event"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_signature",
+    "invalid_input"
+  ],
+  "effects": [],
+  "connections": {
+    "box": {
+      "provider": "box"
+    }
+  },
+  "uses": {
+    "modules": [
+      "box/lib@1"
+    ]
+  }
+}

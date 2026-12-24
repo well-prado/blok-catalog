@@ -1,0 +1,139 @@
+{
+  "id": "gitlab/list-merge-requests@1",
+  "description": "Lists a project's merge requests, the last changed first.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "project": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Its id, or group/name."
+      },
+      "state": {
+        "type": "string",
+        "enum": [
+          "opened",
+          "closed",
+          "merged",
+          "all"
+        ],
+        "description": "Default opened."
+      },
+      "targetBranch": {
+        "type": "string"
+      },
+      "author": {
+        "type": "string",
+        "description": "A username."
+      },
+      "updatedAfter": {
+        "type": "string",
+        "description": "ISO 8601."
+      },
+      "page": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "From 1."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "How many to return."
+      }
+    },
+    "required": [
+      "project"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "mergeRequests": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "iid": {
+              "type": "integer"
+            },
+            "title": {
+              "type": "string"
+            },
+            "state": {
+              "type": "string",
+              "description": "opened, closed, merged or locked."
+            },
+            "draft": {
+              "type": "boolean"
+            },
+            "sourceBranch": {
+              "type": "string"
+            },
+            "targetBranch": {
+              "type": "string"
+            },
+            "author": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            },
+            "updatedAt": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "iid",
+            "title",
+            "state",
+            "draft",
+            "sourceBranch",
+            "targetBranch",
+            "author",
+            "url",
+            "updatedAt"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "nextPage": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "mergeRequests",
+      "nextPage"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "gitlab": {
+      "provider": "gitlab"
+    }
+  },
+  "uses": {
+    "modules": [
+      "gitlab/lib@1"
+    ]
+  }
+}

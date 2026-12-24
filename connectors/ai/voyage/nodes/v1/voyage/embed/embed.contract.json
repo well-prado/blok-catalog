@@ -91,7 +91,7 @@
     "timeout"
   ],
   "effects": [
-    "network"
+    "network.read"
   ],
   "connections": {
     "voyage": {

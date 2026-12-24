@@ -1,10 +1,18 @@
 {
   "name": "zendesk",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "category": "support",
-  "description": "Open Zendesk Support tickets, safe to retry with Zendesk's Idempotency-Key.",
-  "keywords": ["zendesk", "support", "ticket", "helpdesk", "customer service", "atendimento", "chamado"],
-  "nodes": ["zendesk/create-ticket@1"],
+  "description": "Open, find, read, update and answer Zendesk tickets, keep people up to date and check Zendesk's webhooks.",
+  "keywords": ["zendesk", "support", "ticket", "helpdesk", "customer service", "atendimento", "chamado", "search", "comment", "customer support"],
+  "nodes": [
+    "zendesk/create-ticket@1",
+    "zendesk/get-ticket@1",
+    "zendesk/list-comments@1",
+    "zendesk/search-tickets@1",
+    "zendesk/update-ticket@1",
+    "zendesk/upsert-user@1",
+    "zendesk/verify-webhook@1"
+  ],
   "connections": {
     "zendesk": {
       "provider": "zendesk",
@@ -13,6 +21,7 @@
         "email": "The agent's email, used with apiToken (Basic auth \"{email}/token:{apiToken}\").",
         "apiToken": "An API token from Admin Center > Apps and integrations > Zendesk API (secret). Not needed with oauthToken.",
         "oauthToken": "Optional. An OAuth access token (Bearer), instead of email and apiToken (secret).",
+        "webhookSecret": "Optional. The webhook's signing secret (secret). Needed by verify-webhook.",
         "apiBase": "Optional. Another base URL (the fake in tests); default https://{subdomain}.zendesk.com."
       }
     }

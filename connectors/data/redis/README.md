@@ -1,12 +1,17 @@
 # redis
 
-Gets, sets and increments keys in Redis (or Valkey) with Bun's built-in client (`RedisClient` from `bun`): no package.
+Gets, sets, increments, lists and deletes keys, pushes to lists and publishes messages in Redis (or Valkey) with Bun's built-in client (`RedisClient` from `bun`): no package.
 
 | Node | Implements | What it does | Errors | Effects |
 |---|---|---|---|---|
 | `redis/get@1` | `kv/get@1` | `GET`: `{key}` → `{found, value}`, `found: false` and `value: null` when the key is missing | `invalid_input`, `unauthorized`, `forbidden`, `conflict`, `upstream_unavailable` | none |
 | `redis/set@1` | `kv/set@1` | `SET`: `{key, value, ttlSeconds?, onlyIfAbsent?}` → `{status: "set" \| "not_set" \| "maybe_set", ok}` (`not_set`: `onlyIfAbsent` and the key exists; `ok` is true only for `set`) | `invalid_input`, `unauthorized`, `forbidden`, `upstream_unavailable` | `redis.write` |
 | `redis/incr@1` | `kv/incr@1` | `INCRBY`: `{key, by?, ttlSeconds?}` → `{status: "incremented" \| "maybe_incremented", value}` | `invalid_input`, `unauthorized`, `forbidden`, `conflict`, `upstream_unavailable` | `redis.write` |
+| `redis/delete@1` | | `DEL`: `{keys}` → `{deleted}` | `invalid_input`, `unauthorized`, `forbidden`, `conflict`, `upstream_unavailable` | `redis.delete` |
+| `redis/list-keys@1` | | `SCAN`: `{pattern, limit?}` → `{keys, truncated}` | `invalid_input`, `unauthorized`, `forbidden`, `conflict`, `upstream_unavailable` | none |
+| `redis/push@1` | | `RPUSH`, or `LPUSH` with `start`: `{key, values, start?, keep?}` → `{status: "pushed" \| "maybe_pushed", length}` | `invalid_input`, `unauthorized`, `forbidden`, `conflict`, `upstream_unavailable` | `redis.write` |
+| `redis/list-range@1` | | `LRANGE`: `{key, from?, to?}` → `{values, length}` | `invalid_input`, `unauthorized`, `forbidden`, `conflict`, `upstream_unavailable` | none |
+| `redis/publish@1` | | `PUBLISH`: `{channel, message}` → `{status: "published" \| "maybe_published", receivers?}` | `invalid_input`, `unauthorized`, `forbidden`, `conflict`, `upstream_unavailable` | `redis.publish` |
 
 Errors are the catalog's common codes (STANDARD.md), the message in Redis's words:
 
@@ -49,8 +54,13 @@ Redis takes no idempotency key, so:
   with `get` to see what it holds.
 - `incr` adds only when `ctx.stepStarts` is 1; a step that has started before reads the counter and answers
   `{"status": "maybe_incremented", "value": <now>}`: the earlier start may or may not have added.
+- `push` and `publish` do the same: a step that has started before answers `maybe_pushed` or `maybe_published`.
 
 ## Steps
+
+```json
+{ "name": "recent", "node": "redis/push@1", "inputs": { "key": "recent:${auth.subject}", "values": ["${request.body.id}"], "start": true, "keep": 20 }, "connect": { "redis": "redis" } }
+```
 
 ```json
 { "name": "cached", "node": "redis/get@1", "inputs": { "key": "profile:${auth.subject}" }, "connect": { "redis": "redis" } }
@@ -83,6 +93,7 @@ bun run fake         # the container alone: prints the url to bind; Ctrl-C remov
 
 ## Changelog
 
+- 0.3.0: `redis/delete@1`, `redis/list-keys@1`, `redis/push@1`, `redis/list-range@1` and `redis/publish@1`.
 - 0.2.0: catalog standard v1. Common error codes (`redis_refused` is now `invalid_input`, `unauthorized`,
   `forbidden` or `conflict`; `redis_unreachable` is `upstream_unavailable`). The nodes implement `kv/get@1`,
   `kv/set@1` and `kv/incr@1`: `get` also answers `found`, `set` answers `ok`, `incr` takes `by` and answers `value`

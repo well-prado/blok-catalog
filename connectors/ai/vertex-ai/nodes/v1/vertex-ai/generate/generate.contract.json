@@ -65,7 +65,7 @@
             "role"
           ]
         },
-        "description": "The conversation. Portable form: {role, content}; an assistant turn with toolCalls; a {role: tool, toolCallId, content} answer per call."
+        "description": "The conversation: {role: system | user | assistant, content}; an assistant turn with toolCalls (or a previous answer's message); a {role: tool, toolCallId, content} answer per call."
       },
       "maxTokens": {
         "type": "integer",
@@ -80,6 +80,59 @@
       "schema": {
         "type": "object",
         "description": "A JSON Schema the reply must fit; the parsed reply comes back as json."
+      },
+      "tools": {
+        "type": "array",
+        "description": "Tools the model may call: {name, description?, inputSchema, strict?} (other fields, such as an MCP tool's title or annotations, are ignored). A call comes back in toolCalls (stopReason tool_use).",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+            },
+            "description": {
+              "type": "string"
+            },
+            "inputSchema": {
+              "type": "object",
+              "description": "The JSON Schema of its arguments."
+            },
+            "strict": {
+              "type": "boolean",
+              "description": "Ask the provider to keep the arguments valid against inputSchema."
+            }
+          },
+          "required": [
+            "name",
+            "inputSchema"
+          ]
+        }
+      },
+      "toolChoice": {
+        "description": "auto (default), none, required (call some tool), or {name} (call that tool).",
+        "oneOf": [
+          {
+            "type": "string",
+            "enum": [
+              "auto",
+              "none",
+              "required"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "additionalProperties": false
+          }
+        ]
       }
     },
     "required": [
@@ -122,12 +175,58 @@
           "output"
         ],
         "additionalProperties": false
+      },
+      "toolCalls": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "input": {
+              "description": "The arguments, parsed."
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        "description": "The tools the model asked to call, when stopReason is tool_use."
+      },
+      "message": {
+        "type": "object",
+        "description": "The reply as the API gave it: append it to messages for the next turn (it keeps the thought signatures).",
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "assistant"
+            ]
+          },
+          "content": {
+            "type": "array",
+            "items": {}
+          }
+        },
+        "required": [
+          "role",
+          "content"
+        ],
+        "additionalProperties": false
       }
     },
     "required": [
       "text",
       "stopReason",
-      "usage"
+      "usage",
+      "message"
     ],
     "additionalProperties": false
   },

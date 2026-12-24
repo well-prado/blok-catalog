@@ -1,6 +1,6 @@
 # s3
 
-Puts, gets, deletes and presigns objects in any S3-compatible store (AWS S3, Cloudflare R2, MinIO) with Bun's
+Puts, gets, lists, copies, deletes and presigns objects in any S3-compatible store (AWS S3, Cloudflare R2, MinIO) with Bun's
 built-in `S3Client` (`import { S3Client } from "bun"`): no npm package.
 
 | Node | What it does | Implements | Effects |
@@ -9,6 +9,9 @@ built-in `S3Client` (`import { S3Client } from "bun"`): no npm package.
 | `s3/get-object@1` | `{key, as?: "text" \| "base64"}` → `{key, size, contentBase64, text \| base64}` | `storage/get@1` | none |
 | `s3/delete-object@1` | `{key}` → `{key, deleted: true}`; a missing key succeeds too | `storage/delete@1` | `s3.delete` |
 | `s3/presign@1` | `{key, method?: "GET" \| "PUT", expiresIn?, contentType?}` → `{url, method, expiresAt}`, signed locally | `storage/presign@1` | none |
+| `s3/list-objects@1` | `{prefix?, after?, limit?}` → `{objects: [{key, size, modifiedAt, etag}], next}` | | none |
+| `s3/stat-object@1` | `{key}` → `{exists, size, contentType, modifiedAt, etag}`; a missing key is `exists: false` | | none |
+| `s3/copy-object@1` | `{from, to, move?}` → `{key, size}`, inside the bucket | | `s3.write` |
 
 ```json
 {
@@ -45,6 +48,18 @@ built-in `S3Client` (`import { S3Client } from "bun"`): no npm package.
   "connect": { "s3": "s3" }
 }
 ```
+
+```json
+{
+  "name": "files",
+  "node": "s3/list-objects@1",
+  "inputs": { "prefix": "invoices/${auth.subject}/" },
+  "connect": { "s3": "s3" }
+}
+```
+
+`copy-object` streams the bytes through the worker (Bun's client has no server-side copy), so a very large file takes
+as long as a download and an upload.
 
 ## Errors
 
@@ -120,6 +135,7 @@ bun run fake         # the fake alone: prints its endpoint, bucket and access ke
 
 ## Changelog
 
+- 0.3.0: `s3/list-objects@1`, `s3/stat-object@1` and `s3/copy-object@1`.
 - 0.2.0: the catalog standard v1. Errors are the common codes (`s3_refused` became `unauthorized`, `forbidden`,
   `not_found`, `conflict` or `invalid_input` by S3's code; `s3_not_found` became `not_found`; `s3_rate_limited`
   became `rate_limited`; `s3_unreachable` became `upstream_unavailable`). put-object without a body, and a connection

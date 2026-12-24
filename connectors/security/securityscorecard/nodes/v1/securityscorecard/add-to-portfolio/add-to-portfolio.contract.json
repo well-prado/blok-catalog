@@ -1,0 +1,97 @@
+{
+  "id": "securityscorecard/add-to-portfolio@1",
+  "description": "Puts a company in a portfolio. One already in it stays.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "portfolioId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "domain": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "portfolioId",
+      "domain"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "company": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "grade": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A to F."
+          },
+          "score": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "0 to 100."
+          },
+          "industry": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "domain",
+          "name",
+          "grade",
+          "score",
+          "industry"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "company"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "securityscorecard.write"
+  ],
+  "connections": {
+    "securityscorecard": {
+      "provider": "securityscorecard"
+    }
+  },
+  "uses": {
+    "modules": [
+      "securityscorecard/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "id": "pgvector/upsert@1",
+  "implements": "vector/upsert@1",
+  "description": "Writes items (id, vector, metadata) into a Postgres table with a pgvector column, in one transaction. The same id replaces its row, so repeating the step changes nothing. The table has the columns id, embedding and metadata (the README gives its SQL).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "collection": {
+        "type": "string",
+        "pattern": "^[A-Za-z_][A-Za-z0-9_]*([.][A-Za-z_][A-Za-z0-9_]*)?$",
+        "description": "The table, or schema.table."
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "vector": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 1
+            },
+            "metadata": {
+              "type": "object",
+              "additionalProperties": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean",
+                  "array"
+                ],
+                "items": {
+                  "type": "string"
+                }
+              },
+              "description": "Strings, numbers, booleans or lists of strings."
+            }
+          },
+          "required": [
+            "id",
+            "vector"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "maxItems": 1000
+      }
+    },
+    "required": [
+      "collection",
+      "items"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "upserted": {
+        "type": "integer",
+        "description": "One per item."
+      }
+    },
+    "required": [
+      "upserted"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "rate_limited",
+    "timeout",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "pgvector.write"
+  ],
+  "connections": {
+    "pgvector": {
+      "provider": "pgvector"
+    }
+  },
+  "uses": {
+    "modules": [
+      "pgvector/lib@1"
+    ]
+  }
+}

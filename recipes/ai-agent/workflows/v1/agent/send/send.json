@@ -1,0 +1,115 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "AgentSend",
+  "description": "The signed-in user says something to the agent, in a conversation whose id the client picks: keeps the message and queues the agent's turn, in one transaction, and answers at once. 409 while the agent is still answering in it (or the id is another user's).",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/agent/conversations/:id/messages",
+      "status": 202,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 20,
+        "per": "1m",
+        "by": "subject"
+      },
+      "body": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8000
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "errors": {
+        "sql_expect_failed": 409,
+        "invalid_date": 500
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "now",
+      "node": "time/now@1",
+      "inputs": {}
+    },
+    {
+      "name": "stale",
+      "node": "time/add@1",
+      "inputs": {
+        "date": "${now.iso}",
+        "minutes": -10
+      }
+    },
+    {
+      "name": "message",
+      "node": "json/stringify@1",
+      "inputs": {
+        "value": {
+          "role": "user",
+          "content": "${request.body.text}"
+        }
+      }
+    },
+    {
+      "transaction": "keep",
+      "steps": [
+        {
+          "name": "opened",
+          "node": "db/write@1",
+          "inputs": {
+            "query": "agent/open",
+            "params": {
+              "id": "${request.params.id}",
+              "owner": "${auth.subject}",
+              "now": "${now.iso}",
+              "stale": "${stale.iso}"
+            },
+            "expect": 1
+          }
+        },
+        {
+          "name": "said",
+          "node": "db/write@1",
+          "inputs": {
+            "query": "agent/say",
+            "params": {
+              "conversation": "${request.params.id}",
+              "role": "user",
+              "text": "${request.body.text}",
+              "message": "${message.text}",
+              "now": "${now.iso}"
+            },
+            "expect": 1
+          }
+        },
+        {
+          "name": "queued",
+          "node": "queue/enqueue@1",
+          "inputs": {
+            "queue": "agent-turns",
+            "id": "agent:${request.params.id}:${said.rows.0.seq}",
+            "payload": {
+              "conversation": "${request.params.id}",
+              "owner": "${auth.subject}"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "result": {
+    "conversation": "${request.params.id}",
+    "message": "${said.rows.0.seq}",
+    "status": "thinking"
+  }
+}

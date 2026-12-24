@@ -1,6 +1,7 @@
 # github
 
-Opens issues, comments, starts GitHub Actions workflows and verifies webhook signatures through the GitHub REST API
+Reads, opens and changes issues, files, pull requests and releases, comments, starts GitHub Actions workflows and
+verifies webhook signatures through the GitHub REST API
 (`X-GitHub-Api-Version: 2022-11-28`).
 
 | Node | What it does | Errors | Effects |
@@ -9,6 +10,19 @@ Opens issues, comments, starts GitHub Actions workflows and verifies webhook sig
 | `github/add-comment@1` | `POST /repos/{owner}/{repo}/issues/{number}/comments`: `{owner, repo, number, body}` → `{status: "created", commentId, url}` | the API five below | `github.write` |
 | `github/dispatch-workflow@1` | `POST .../actions/workflows/{workflow}/dispatches` (204): `{owner, repo, workflow, ref, inputs?}` → `{status: "dispatched", workflow, ref}` | the API five below | `github.dispatch` |
 | `github/verify-webhook@1` | checks `X-Hub-Signature-256` (`sha256=` + HMAC-SHA256 hex of the raw body under `webhookSecret`, constant-time compare): `{payload, signature}` → `{verified: true}` | `invalid_signature` | none |
+| `github/get-issue@1` | Reads an issue or pull request by number. `{owner, repo, number}` → `{issue}` | the common codes | none |
+| `github/list-issues@1` | Lists a repository's issues, newest first; pull requests are left out unless asked for. `{owner, repo, state?, labels?, assignee?, since?, includePullRequests?, perPage?, page?}` → `{issues, hasMore}` | the common codes | none |
+| `github/update-issue@1` | Changes an issue's title, text, state, labels or people. Only what is given changes; labels and assignees replace the old ones. `{owner, repo, number, title?, body?, state?, stateReason?, labels?, assignees?}` → `{issue}` | the common codes | `github.write` |
+| `github/search-issues@1` | Finds issues and pull requests with GitHub's search, for example repo:ada/shop is:open label:bug. `{query, sort?, order?, perPage?, page?}` → `{total, issues}` | the common codes | none |
+| `github/get-file@1` | Reads a file of a repository, 1 MB at most, as text or base64. `{owner, repo, path, ref?}` → `{path, sha, size, encoding, content, url}` | the common codes | none |
+| `github/put-file@1` | Creates or replaces a file with one commit. The same content again makes no commit. `{owner, repo, path, content, encoding?, message, branch?, sha?}` → `{changed, sha, commit}` | the common codes | `github.write` |
+| `github/delete-file@1` | Deletes a file with one commit. `{owner, repo, path, message, branch?, sha?}` → `{deleted, commit}` | the common codes | `github.write` |
+| `github/list-pull-requests@1` | Lists a repository's pull requests, newest first. `{owner, repo, state?, base?, head?, perPage?, page?}` → `{pullRequests, hasMore}` | the common codes | none |
+| `github/create-pull-request@1` | Opens a pull request. One already open for the same branches is conflict. `{owner, repo, title, head, base, body?, draft?}` → `{status, number?, url?}` | the common codes | `github.write` |
+| `github/list-commits@1` | Lists a branch's commits, newest first. `{owner, repo, ref?, path?, since?, until?, perPage?, page?}` → `{commits, hasMore}` | the common codes | none |
+| `github/list-releases@1` | Lists a repository's releases, newest first. `{owner, repo, perPage?, page?}` → `{releases, hasMore}` | the common codes | none |
+| `github/create-release@1` | Publishes a release, making its tag when it does not exist. A tag that already has one is conflict. `{owner, repo, tag, target?, name?, body?, generateNotes?, draft?, prerelease?}` → `{status, releaseId?, url?}` | the common codes | `github.write` |
+| `github/get-repo@1` | Reads a repository: its main branch, stars, open issues and visibility. `{owner, repo}` → `{fullName, description, private, archived, defaultBranch, language, topics, stars, forks, openIssues, url, pushedAt}` | the common codes | none |
 
 The API nodes' errors are the catalog's common codes (STANDARD.md), the message in GitHub's words: `invalid_input`
 (400, 422 `Validation Failed`: an unknown ref, an undeclared input, no `workflow_dispatch` trigger), `unauthorized`
@@ -78,8 +92,67 @@ bun test             # from this folder, against the fake
 bun run fake         # the fake alone: prints its URL and token
 ```
 
+## More steps
+
+The token needs Contents (read, or write for `put-file`, `delete-file` and `create-release`), Issues and Pull requests.
+`put-file` and `delete-file` look up the file's `sha` themselves when it is not given; pass the one `get-file` answered to
+be refused with `conflict` when somebody changed the file since. The same content again makes no commit.
+
+```json
+{ "name": "getIssue", "node": "github/get-issue@1", "inputs": { "owner": "ada", "repo": "shop", "number": 7 }, "connect": { "github": "github" } }
+```
+
+```json
+{ "name": "listIssues", "node": "github/list-issues@1", "inputs": { "owner": "ada", "repo": "shop", "labels": [ "bug", "p1" ], "perPage": 50 }, "connect": { "github": "github" } }
+```
+
+```json
+{ "name": "updateIssue", "node": "github/update-issue@1", "inputs": { "owner": "ada", "repo": "shop", "number": 7, "state": "closed", "stateReason": "completed" }, "connect": { "github": "github" } }
+```
+
+```json
+{ "name": "searchIssues", "node": "github/search-issues@1", "inputs": { "query": "repo:ada/shop is:open crash", "sort": "updated" }, "connect": { "github": "github" } }
+```
+
+```json
+{ "name": "getFile", "node": "github/get-file@1", "inputs": { "owner": "ada", "repo": "shop", "path": "docs/a b.md", "ref": "dev" }, "connect": { "github": "github" } }
+```
+
+```json
+{ "name": "putFile", "node": "github/put-file@1", "inputs": { "owner": "ada", "repo": "shop", "path": "a.txt", "content": "hi", "message": "Say hi" }, "connect": { "github": "github" } }
+```
+
+```json
+{ "name": "deleteFile", "node": "github/delete-file@1", "inputs": { "owner": "ada", "repo": "shop", "path": "b.txt", "message": "Drop it" }, "connect": { "github": "github" } }
+```
+
+```json
+{ "name": "listPullRequests", "node": "github/list-pull-requests@1", "inputs": { "owner": "ada", "repo": "shop", "base": "main" }, "connect": { "github": "github" } }
+```
+
+```json
+{ "name": "createPullRequest", "node": "github/create-pull-request@1", "inputs": { "owner": "ada", "repo": "shop", "title": "Fix it", "head": "fix", "base": "main", "body": "Why" }, "connect": { "github": "github" } }
+```
+
+```json
+{ "name": "listCommits", "node": "github/list-commits@1", "inputs": { "owner": "ada", "repo": "shop", "ref": "dev" }, "connect": { "github": "github" } }
+```
+
+```json
+{ "name": "listReleases", "node": "github/list-releases@1", "inputs": { "owner": "ada", "repo": "shop", "perPage": 1 }, "connect": { "github": "github" } }
+```
+
+```json
+{ "name": "createRelease", "node": "github/create-release@1", "inputs": { "owner": "ada", "repo": "shop", "tag": "v1", "generateNotes": true }, "connect": { "github": "github" } }
+```
+
+```json
+{ "name": "getRepo", "node": "github/get-repo@1", "inputs": { "owner": "ada", "repo": "shop" }, "connect": { "github": "github" } }
+```
+
 ## Changelog
 
+- 0.3.0: `github/get-issue@1`, `github/list-issues@1`, `github/update-issue@1`, `github/search-issues@1`, `github/get-file@1`, `github/put-file@1`, `github/delete-file@1`, `github/list-pull-requests@1`, `github/create-pull-request@1`, `github/list-commits@1`, `github/list-releases@1`, `github/create-release@1`, `github/get-repo@1`.
 - 0.2.0: catalog standard v1. Common error codes: `github_refused` is now `invalid_input`, `forbidden`, `conflict`
   or `provider_rejected` by HTTP status; `github_unauthorized`, `github_not_found`, `github_rate_limited` and
   `github_unreachable` are `unauthorized`, `not_found`, `rate_limited` and `upstream_unavailable`;

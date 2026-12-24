@@ -1,0 +1,56 @@
+{
+  "id": "calendly/create-booking-link@1",
+  "description": "Makes a link that books an event type once.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "eventTypeUri": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "eventTypeUri"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "url"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "calendly.write"
+  ],
+  "connections": {
+    "calendly": {
+      "provider": "calendly"
+    }
+  },
+  "uses": {
+    "modules": [
+      "calendly/lib@1"
+    ]
+  }
+}

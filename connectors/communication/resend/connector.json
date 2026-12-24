@@ -1,14 +1,22 @@
 {
   "name": "resend",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "category": "communication",
-  "description": "Send transactional email through the Resend API, with the step's key as Resend's idempotency key.",
-  "keywords": ["resend", "email", "mail", "transactional email", "send email", "notification"],
-  "nodes": ["resend/send-email@1"],
+  "description": "Send transactional email through the Resend API, with the step's key as Resend's idempotency key, see what became of it, keep contacts, and check Resend's webhooks.",
+  "keywords": ["resend", "email", "mail", "transactional email", "send email", "notification", "contacts", "webhook"],
+  "nodes": [
+    "resend/cancel-email@1",
+    "resend/get-email@1",
+    "resend/remove-contact@1",
+    "resend/send-email@1",
+    "resend/upsert-contact@1",
+    "resend/verify-webhook@1"
+  ],
   "connections": {
     "resend": {
       "provider": "resend",
       "fields": {
+        "webhookSecret": "Optional. The webhook's signing secret, whsec_... (secret), for verify-webhook.",
         "apiKey": "A Resend API key with sending access (secret).",
         "apiBase": "Optional. Another base URL for the API; default https://api.resend.com. The tests point it at the fake."
       }

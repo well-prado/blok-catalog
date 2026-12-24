@@ -1,0 +1,67 @@
+{
+  "node": "webflow/verify-webhook@1",
+  "connections": {
+    "webflow": {
+      "webhookSecret": "fake-hook-secret",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "a signed body: the event",
+      "now": "2026-02-02T02:40:05.000Z",
+      "input": {
+        "signature": "795289cfa09f01dd9c11c39883ff590e4f5ed43387101f10eab4a18ea0b0d15d",
+        "timestamp": "1770000000000",
+        "body": "{\"triggerType\":\"form_submission\",\"payload\":{\"name\":\"Contact\",\"siteId\":\"s1\",\"data\":{\"email\":\"ana@example.com\"}}}"
+      },
+      "expect": {
+        "output": {
+          "type": "form_submission",
+          "payload": {
+            "name": "Contact",
+            "siteId": "s1",
+            "data": {
+              "email": "ana@example.com"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a changed body: invalid_signature",
+      "input": {
+        "signature": "795289cfa09f01dd9c11c39883ff590e4f5ed43387101f10eab4a18ea0b0d15d",
+        "timestamp": "1770000000000",
+        "body": "{\"triggerType\":\"form_submission\",\"payload\":{\"name\":\"Contact\",\"siteId\":\"s1\",\"data\":{\"email\":\"ana@example.com\"}}} "
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "signed long ago: invalid_signature",
+      "now": "2026-06-01T00:00:00Z",
+      "input": {
+        "signature": "795289cfa09f01dd9c11c39883ff590e4f5ed43387101f10eab4a18ea0b0d15d",
+        "timestamp": "1770000000000",
+        "body": "{\"triggerType\":\"form_submission\",\"payload\":{\"name\":\"Contact\",\"siteId\":\"s1\",\"data\":{\"email\":\"ana@example.com\"}}}"
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "signed, but not JSON: invalid_input",
+      "now": "2026-02-02T02:40:05.000Z",
+      "input": {
+        "signature": "b17534e891816ff9e2c7d2c4ae962bfdc6f4123dc1ad6cf1f1333d1354594314",
+        "timestamp": "1770000000000",
+        "body": "x"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

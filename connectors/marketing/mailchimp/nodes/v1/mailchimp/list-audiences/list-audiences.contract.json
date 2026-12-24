@@ -1,0 +1,70 @@
+{
+  "id": "mailchimp/list-audiences@1",
+  "description": "Lists the audiences (lists), with how many people are in each.",
+  "input": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "audiences": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "listId": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "members": {
+              "type": "integer"
+            },
+            "unsubscribed": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "listId",
+            "name",
+            "members",
+            "unsubscribed"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "audiences"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "mailchimp": {
+      "provider": "mailchimp"
+    }
+  },
+  "uses": {
+    "modules": [
+      "mailchimp/lib@1"
+    ]
+  }
+}

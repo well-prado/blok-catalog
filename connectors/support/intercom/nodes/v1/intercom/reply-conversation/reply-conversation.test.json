@@ -1,0 +1,33 @@
+{
+  "node": "intercom/reply-conversation@1",
+  "connections": {
+    "intercom": {
+      "accessToken": "fake-accesstoken",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "not an id: invalid_input",
+      "input": {
+        "conversationId": "9/x",
+        "adminId": "7",
+        "body": "Hi"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "conversationId": "9",
+        "adminId": "7",
+        "body": "Hi"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

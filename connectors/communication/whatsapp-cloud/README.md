@@ -1,7 +1,7 @@
 # whatsapp-cloud
 
-Sends WhatsApp messages, marks them read and verifies webhooks through Meta's WhatsApp Business Cloud API (Graph
-API `POST /<phoneNumberId>/messages`), over plain `fetch`.
+Sends WhatsApp texts, templates, media, buttons and lists, downloads what people send, marks messages read and verifies
+webhooks through Meta's WhatsApp Business Cloud API (Graph API), over plain `fetch`.
 
 | Node | What it does | Effects |
 |---|---|---|
@@ -9,6 +9,13 @@ API `POST /<phoneNumberId>/messages`), over plain `fetch`.
 | `whatsapp-cloud/send-template@1` | An approved template: `{to, name, language, components?}` → `{status: "sent", to, waId, messageId}`. The only way to open a conversation | `whatsapp.send` |
 | `whatsapp-cloud/mark-read@1` | Marks an incoming message read: `{messageId}` → `{status: "read", messageId}` | `whatsapp.read` |
 | `whatsapp-cloud/verify-webhook@1` | Checks `X-Hub-Signature-256` against the raw body: `{body, signature}` → `{status: "valid"}`; else `invalid_signature` | none |
+| `whatsapp-cloud/send-media@1` | Sends an image, video, audio, document or sticker, by public URL or by the id of upload-media. `{to, type, url?, mediaId?, caption?, filename?, replyTo?}` → `{status, messageId?}` | `whatsapp-cloud.send` |
+| `whatsapp-cloud/send-interactive@1` | Sends a text with up to 3 buttons, or with a list of up to 10 choices. `{to, body, buttons?, list?, header?, footer?, replyTo?}` → `{status, messageId?}` | `whatsapp-cloud.send` |
+| `whatsapp-cloud/send-reaction@1` | Reacts to a message with an emoji. An empty one takes the reaction off. `{to, messageId, emoji}` → `{messageId}` | `whatsapp-cloud.send` |
+| `whatsapp-cloud/send-location@1` | Sends a point on the map, with a name and an address. `{to, latitude, longitude, name?, address?}` → `{status, messageId?}` | `whatsapp-cloud.send` |
+| `whatsapp-cloud/upload-media@1` | Uploads a file, 10 MB at most, and answers the id send-media takes. WhatsApp keeps it 30 days. `{contentBase64, mimeType, filename?}` → `{mediaId}` | `whatsapp-cloud.write` |
+| `whatsapp-cloud/get-media@1` | Downloads a file somebody sent, 10 MB at most, by the id in the webhook. `{mediaId}` → `{contentBase64, mimeType, size}` | none |
+| `whatsapp-cloud/confirm-webhook@1` | Answers the request Meta makes to a webhook's address before it uses it: checks its verify token and gives the challenge back. `{query}` → `{$http}` | none |
 
 The three nodes that call the Cloud API answer the catalog's common error codes (`STANDARD.md`), picked by Graph's
 HTTP status and error code (`nodes/v1/whatsapp-cloud/lib/graph.ts`), in Meta's words:
@@ -119,8 +126,53 @@ bun run fake         # the fake alone: prints the apiBase, token and phone numbe
 Each contract has a `<node>.test.json` beside it with the cases `blokctl test` runs without network (blank fields, a
 signature computed for a known body, the outage).
 
+## More steps
+
+Media, buttons and lists go only within 24 hours of the person's last message (after that `provider_rejected`: use
+`send-template`). An incoming photo, audio or document comes in the webhook as an id: `get-media` downloads it. The tap on
+a button or a list row comes in the webhook with the `id` given here.
+
+```json
+{ "name": "sendMedia", "node": "whatsapp-cloud/send-media@1", "inputs": { "to": "5511999990000", "type": "document", "url": "https://example.com/a.pdf", "filename": "a.pdf", "caption": "The bill" }, "connect": { "whatsapp": "whatsapp" } }
+```
+
+```json
+{ "name": "sendInteractive", "node": "whatsapp-cloud/send-interactive@1", "inputs": { "to": "5511999990000", "body": "Confirm?", "buttons": [ { "id": "yes", "title": "Yes" } ], "footer": "Shop" }, "connect": { "whatsapp": "whatsapp" } }
+```
+
+```json
+{ "name": "sendReaction", "node": "whatsapp-cloud/send-reaction@1", "inputs": { "to": "5511999990000", "messageId": "wamid.0", "emoji": "👍" }, "connect": { "whatsapp": "whatsapp" } }
+```
+
+```json
+{ "name": "sendLocation", "node": "whatsapp-cloud/send-location@1", "inputs": { "to": "5511999990000", "latitude": -23.55, "longitude": -46.63, "name": "Shop" }, "connect": { "whatsapp": "whatsapp" } }
+```
+
+```json
+{ "name": "uploadMedia", "node": "whatsapp-cloud/upload-media@1", "inputs": { "contentBase64": "aGk=", "mimeType": "text/plain", "filename": "a.txt" }, "connect": { "whatsapp": "whatsapp" } }
+```
+
+```json
+{ "name": "getMedia", "node": "whatsapp-cloud/get-media@1", "inputs": { "mediaId": "m1" }, "connect": { "whatsapp": "whatsapp" } }
+```
+
+## More steps
+
+A webhook needs two routes at one address: `GET` runs `confirm-webhook` with `{"query": "${request.query}"}` and answers its output, and
+`POST` runs `verify-webhook`.
+
+Connection fields added in this version:
+
+- `verifyToken`: Optional. The words you typed as the webhook's verify token (secret), for confirm-webhook.
+
+```json
+{ "name": "confirmWebhook", "node": "whatsapp-cloud/confirm-webhook@1", "inputs": { "query": "${request.query}" }, "connect": { "whatsapp": "whatsapp" } }
+```
+
 ## Changelog
 
+- 0.4.0: `whatsapp-cloud/confirm-webhook@1`: the GET Meta makes before it uses a webhook's address.
+- 0.3.0: `whatsapp-cloud/send-media@1`, `whatsapp-cloud/send-interactive@1`, `whatsapp-cloud/send-reaction@1`, `whatsapp-cloud/send-location@1`, `whatsapp-cloud/upload-media@1` and `whatsapp-cloud/get-media@1`.
 - 0.2.0: catalog standard v1. Errors are the common codes: `whatsapp_refused` became `invalid_input`/`unauthorized`/
   `forbidden`/`not_found`/`conflict`/`provider_rejected` by Graph's status and code, `whatsapp_rate_limited` became
   `rate_limited`, `whatsapp_unreachable` became `upstream_unavailable`, `whatsapp_bad_signature` became

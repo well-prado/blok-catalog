@@ -1,0 +1,51 @@
+{
+  "node": "quickbooks/verify-webhook@1",
+  "connections": {
+    "quickbooks": {
+      "webhookSecret": "fake-hook-secret",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "a signed body: the event",
+      "input": {
+        "signature": "Dd9hkPCVq4fZ82yXhfOg7/CpljeUVUC5s+uTogJqwYM=",
+        "body": "[{\"specversion\":\"1.0\",\"id\":\"e1\",\"source\":\"intuit.x\",\"type\":\"qbo.customer.created.v1\",\"time\":\"2026-11-18T16:08:22.702Z\",\"intuitentityid\":\"1234\",\"intuitaccountid\":\"310687\",\"data\":{}}]"
+      },
+      "expect": {
+        "output": {
+          "changes": [
+            {
+              "entity": "customer",
+              "entityId": "1234",
+              "action": "create",
+              "realmId": "310687",
+              "at": "2026-11-18T16:08:22.702Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a changed body: invalid_signature",
+      "input": {
+        "signature": "Dd9hkPCVq4fZ82yXhfOg7/CpljeUVUC5s+uTogJqwYM=",
+        "body": "[{\"specversion\":\"1.0\",\"id\":\"e1\",\"source\":\"intuit.x\",\"type\":\"qbo.customer.created.v1\",\"time\":\"2026-11-18T16:08:22.702Z\",\"intuitentityid\":\"1234\",\"intuitaccountid\":\"310687\",\"data\":{}}] "
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "signed, but not JSON: invalid_input",
+      "input": {
+        "signature": "cEcEeuyTTTS0lKmo3ici2dc4j0XEBLFurLidkochNI8=",
+        "body": "x"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

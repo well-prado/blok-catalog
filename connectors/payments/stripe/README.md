@@ -8,6 +8,16 @@ Takes payments with Stripe over its REST API (plain `fetch`, form-encoded bodies
 | `stripe/create-payment-intent@1` | `POST /v1/payment_intents`: `{amount, currency, customer?, description?, metadata?, automaticPaymentMethods?}` → `{paymentIntentId, status, amount, currency, clientSecret, customer}`. The browser confirms it with `clientSecret` (Stripe.js) | | `stripe.payment_intent` |
 | `stripe/refund@1` | `POST /v1/refunds`: `{paymentIntent \| charge \| id, amount? \| amountCents?, reason?, metadata?}` → `{id, refundId, status, provider, amount, currency, paymentIntent, charge}`; no amount refunds all that is left | `payment/refund@1` | `stripe.refund` |
 | `stripe/verify-webhook@1` | Checks `Stripe-Signature`: `{payload, signature}` or `{headers, rawBody}`, `toleranceSeconds?` → `{verified, valid, event, eventId, type, created, livemode, objectId}` | `payment/verify-webhook@1` | none |
+| `stripe/create-checkout-session@1` | Makes a page hosted by Stripe where a customer pays once, subscribes, or saves a card. `{mode, items?, successUrl, cancelUrl?, customer?, customerEmail?, currency?, clientReferenceId?, allowPromotionCodes?, trialDays?, expiresAt?, metadata?}` → `{sessionId, url, expiresAt}` |  | `stripe.checkout` |
+| `stripe/find-customers@1` | Lists customers, the newest first, or the ones with an email. `{email?, limit?, cursor?}` → `{customers, nextCursor}` |  | none |
+| `stripe/create-subscription@1` | Subscribes a customer to one or more prices. `{customer, items, trialDays?, paymentMethod?, paymentBehavior?, sendInvoiceDays?, metadata?}` → `{subscriptionId, status, customer, items, currentPeriodEnd, cancelAtPeriodEnd, trialEnd}` |  | `stripe.subscription` |
+| `stripe/get-subscription@1` | Reads a subscription: its status, what it is for, and when the paid period ends. `{subscriptionId}` → `{subscriptionId, status, customer, items, currentPeriodEnd, cancelAtPeriodEnd, trialEnd}` |  | none |
+| `stripe/cancel-subscription@1` | Ends a subscription, now or when the paid period does, or takes back an end that has not come. `{subscriptionId, when, refundUnused?, invoiceNow?}` → `{subscriptionId, status, customer, items, currentPeriodEnd, cancelAtPeriodEnd, trialEnd}` |  | `stripe.subscription` |
+| `stripe/create-invoice@1` | Bills a customer: makes an invoice with its lines and makes it final. Stripe charges the customer's card, or emails the invoice when daysUntilDue is given. `{customer, items, daysUntilDue?, description?, metadata?}` → `{invoiceId, number, status, amountDue, currency, url, pdf}` |  | `stripe.invoice` |
+| `stripe/list-invoices@1` | Lists invoices, the newest first, of a customer or with a status. `{customer?, subscription?, status?, limit?, cursor?}` → `{invoices, nextCursor}` |  | none |
+| `stripe/get-payment@1` | Reads a payment (a PaymentIntent) and where it stands. `{paymentIntentId}` → `{paymentIntentId, status, amount, amountReceived, currency, customer, description, metadata, created}` |  | none |
+| `stripe/list-payments@1` | Lists payments, the newest first, of a customer or in a stretch of time. `{customer?, createdFrom?, createdUntil?, limit?, cursor?}` → `{payments, nextCursor}` |  | none |
+| `stripe/create-portal-session@1` | Makes a link where a customer sees their invoices, changes card or cancels, hosted by Stripe. `{customer, returnUrl}` → `{url}` |  | `stripe.portal` |
 
 ```json
 {
@@ -123,8 +133,51 @@ bun test             # from this folder, against the fake
 bun run fake         # the fake alone: prints its URL and key, to bind as apiBase and secretKey
 ```
 
+## More steps
+
+```json
+{ "name": "createCheckoutSession", "node": "stripe/create-checkout-session@1", "inputs": { "mode": "payment", "items": [ { "name": "Course", "amount": 9900, "currency": "BRL" } ], "successUrl": "https://example.com/ok", "clientReferenceId": "order-42" }, "connect": { "stripe": "stripe" } }
+```
+
+```json
+{ "name": "findCustomers", "node": "stripe/find-customers@1", "inputs": { "email": "ana@example.com" }, "connect": { "stripe": "stripe" } }
+```
+
+```json
+{ "name": "createSubscription", "node": "stripe/create-subscription@1", "inputs": { "customer": "cus_1", "items": [ { "price": "price_1", "quantity": 2 } ], "trialDays": 7 }, "connect": { "stripe": "stripe" } }
+```
+
+```json
+{ "name": "getSubscription", "node": "stripe/get-subscription@1", "inputs": { "subscriptionId": "sub_1" }, "connect": { "stripe": "stripe" } }
+```
+
+```json
+{ "name": "cancelSubscription", "node": "stripe/cancel-subscription@1", "inputs": { "subscriptionId": "sub_1", "when": "now" }, "connect": { "stripe": "stripe" } }
+```
+
+```json
+{ "name": "createInvoice", "node": "stripe/create-invoice@1", "inputs": { "customer": "cus_1", "items": [ { "description": "Work", "amount": 5000, "currency": "brl" } ], "daysUntilDue": 7 }, "connect": { "stripe": "stripe" } }
+```
+
+```json
+{ "name": "listInvoices", "node": "stripe/list-invoices@1", "inputs": { "customer": "cus_1", "status": "open" }, "connect": { "stripe": "stripe" } }
+```
+
+```json
+{ "name": "getPayment", "node": "stripe/get-payment@1", "inputs": { "paymentIntentId": "pi_1" }, "connect": { "stripe": "stripe" } }
+```
+
+```json
+{ "name": "listPayments", "node": "stripe/list-payments@1", "inputs": { "createdFrom": 1700000000 }, "connect": { "stripe": "stripe" } }
+```
+
+```json
+{ "name": "createPortalSession", "node": "stripe/create-portal-session@1", "inputs": { "customer": "cus_1", "returnUrl": "https://example.com" }, "connect": { "stripe": "stripe" } }
+```
+
 ## Changelog
 
+- 0.3.0: `stripe/create-checkout-session@1`, `stripe/find-customers@1`, `stripe/create-subscription@1`, `stripe/get-subscription@1`, `stripe/cancel-subscription@1`, `stripe/create-invoice@1`, `stripe/list-invoices@1`, `stripe/get-payment@1`, `stripe/list-payments@1` and `stripe/create-portal-session@1`. A 429 that names a wait gives it to BLOK.
 - 0.2.0: the catalog standard v1. Errors are the common codes: `stripe_refused` became `invalid_input`,
   `provider_rejected` (402, card errors) or `conflict` (`idempotency_error`); `stripe_unauthorized` became
   `unauthorized` or `forbidden`; `stripe_not_found` became `not_found`; `stripe_rate_limited` became `rate_limited`;

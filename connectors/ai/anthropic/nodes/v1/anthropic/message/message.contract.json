@@ -112,7 +112,7 @@
     "upstream_unavailable"
   ],
   "effects": [
-    "network"
+    "network.read"
   ],
   "connections": {
     "anthropic": {

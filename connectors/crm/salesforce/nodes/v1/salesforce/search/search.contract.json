@@ -1,0 +1,107 @@
+{
+  "id": "salesforce/search@1",
+  "description": "Finds words in every searchable field of the objects given.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "minLength": 2,
+        "description": "At least 2 characters."
+      },
+      "sobjects": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,79}$",
+              "description": "Contact, Lead, Opportunity, Invoice__c, ..."
+            },
+            "fields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Default Id."
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 200,
+        "description": "Of each object. Default 20."
+      }
+    },
+    "required": [
+      "text",
+      "sobjects"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "records": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "sobject": {
+              "type": "string"
+            },
+            "id": {
+              "type": "string"
+            },
+            "record": {}
+          },
+          "required": [
+            "sobject",
+            "id",
+            "record"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "records"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "salesforce": {
+      "provider": "salesforce"
+    }
+  },
+  "uses": {
+    "modules": [
+      "salesforce/lib@1"
+    ]
+  }
+}

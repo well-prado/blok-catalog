@@ -1,0 +1,74 @@
+{
+  "node": "box/verify-webhook@1",
+  "connections": {
+    "box": {
+      "webhookSecret": "fake-hook-secret",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "a signed body: the event",
+      "now": "2026-02-02T02:40:05.000Z",
+      "input": {
+        "signature": "bEyJn1RkcjEcRYD1Mqx+HAbDYyX2QdtAM2gFFGvcack=",
+        "timestamp": "2026-02-02T02:40:00Z",
+        "body": "{\"type\":\"webhook_event\",\"id\":\"e1\",\"trigger\":\"FILE.UPLOADED\",\"created_at\":\"2026-02-01T18:40:00-08:00\",\"source\":{\"id\":\"9\",\"type\":\"file\"}}"
+      },
+      "expect": {
+        "output": {
+          "trigger": "FILE.UPLOADED",
+          "source": {
+            "id": "9",
+            "type": "file"
+          },
+          "event": {
+            "type": "webhook_event",
+            "id": "e1",
+            "trigger": "FILE.UPLOADED",
+            "created_at": "2026-02-01T18:40:00-08:00",
+            "source": {
+              "id": "9",
+              "type": "file"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a changed body: invalid_signature",
+      "input": {
+        "signature": "bEyJn1RkcjEcRYD1Mqx+HAbDYyX2QdtAM2gFFGvcack=",
+        "timestamp": "2026-02-02T02:40:00Z",
+        "body": "{\"type\":\"webhook_event\",\"id\":\"e1\",\"trigger\":\"FILE.UPLOADED\",\"created_at\":\"2026-02-01T18:40:00-08:00\",\"source\":{\"id\":\"9\",\"type\":\"file\"}} "
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "signed long ago: invalid_signature",
+      "now": "2026-06-01T00:00:00Z",
+      "input": {
+        "signature": "bEyJn1RkcjEcRYD1Mqx+HAbDYyX2QdtAM2gFFGvcack=",
+        "timestamp": "2026-02-02T02:40:00Z",
+        "body": "{\"type\":\"webhook_event\",\"id\":\"e1\",\"trigger\":\"FILE.UPLOADED\",\"created_at\":\"2026-02-01T18:40:00-08:00\",\"source\":{\"id\":\"9\",\"type\":\"file\"}}"
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "signed, but not JSON: invalid_input",
+      "now": "2026-02-02T02:40:05.000Z",
+      "input": {
+        "signature": "Te/p5Qeu+CsnnxlTA6YF56ihhdkDKvfwuJo4/qeMYuY=",
+        "timestamp": "2026-02-02T02:40:00Z",
+        "body": "x"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

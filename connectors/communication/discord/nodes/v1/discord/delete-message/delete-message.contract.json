@@ -1,0 +1,62 @@
+{
+  "id": "discord/delete-message@1",
+  "description": "Deletes a message.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "channelId": {
+        "type": "string",
+        "pattern": "^[0-9]+$"
+      },
+      "messageId": {
+        "type": "string",
+        "pattern": "^[0-9]+$"
+      }
+    },
+    "required": [
+      "channelId",
+      "messageId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "deleted": {
+        "type": "boolean",
+        "description": "False when it was already gone."
+      }
+    },
+    "required": [
+      "deleted"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "discord.delete"
+  ],
+  "connections": {
+    "discord": {
+      "provider": "discord"
+    }
+  },
+  "uses": {
+    "modules": [
+      "discord/lib@1"
+    ]
+  }
+}

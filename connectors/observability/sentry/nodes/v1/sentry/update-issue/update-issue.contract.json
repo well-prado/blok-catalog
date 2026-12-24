@@ -1,0 +1,69 @@
+{
+  "id": "sentry/update-issue@1",
+  "description": "Resolves an issue, opens it again, archives it, or gives it to somebody.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "issueId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "resolved",
+          "resolvedInNextRelease",
+          "unresolved",
+          "ignored"
+        ]
+      },
+      "assignedTo": {
+        "type": "string",
+        "description": "An email, team:<slug>, or empty for nobody."
+      }
+    },
+    "required": [
+      "issueId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "issueStatus": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "issueStatus"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "sentry.write"
+  ],
+  "connections": {
+    "sentry": {
+      "provider": "sentry"
+    }
+  },
+  "uses": {
+    "modules": [
+      "sentry/lib@1"
+    ]
+  }
+}

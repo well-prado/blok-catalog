@@ -1,0 +1,124 @@
+{
+  "id": "disqus/reply@1",
+  "description": "Answers a comment, or comments on a page, as the moderator. Disqus takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "minLength": 1
+      },
+      "parentId": {
+        "type": "string",
+        "description": "The comment to answer."
+      },
+      "threadId": {
+        "type": "string",
+        "description": "Or the page to comment on."
+      }
+    },
+    "required": [
+      "text"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "maybe_created"
+        ]
+      },
+      "comment": {
+        "type": "object",
+        "properties": {
+          "postId": {
+            "type": "string"
+          },
+          "threadId": {
+            "type": "string"
+          },
+          "parentId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "author": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string",
+            "description": "As it was typed."
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "UTC."
+          },
+          "likes": {
+            "type": "integer"
+          },
+          "approved": {
+            "type": "boolean"
+          },
+          "spam": {
+            "type": "boolean"
+          },
+          "deleted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "postId",
+          "threadId",
+          "parentId",
+          "author",
+          "text",
+          "createdAt",
+          "likes",
+          "approved",
+          "spam",
+          "deleted"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "disqus.write"
+  ],
+  "connections": {
+    "disqus": {
+      "provider": "disqus"
+    }
+  },
+  "uses": {
+    "modules": [
+      "disqus/lib@1"
+    ]
+  }
+}

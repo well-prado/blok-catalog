@@ -1,0 +1,62 @@
+{
+  "id": "hubspot/archive-object@1",
+  "description": "Moves an object to HubSpot's recycle bin, where it can be restored for 90 days.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "objectType": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "contacts, companies, deals, tickets, notes, tasks, calls, emails, meetings, products, line_items, or a custom object's id (2-123)."
+      },
+      "objectId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "objectType",
+      "objectId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "archived": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "archived"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "hubspot.delete"
+  ],
+  "connections": {
+    "hubspot": {
+      "provider": "hubspot"
+    }
+  },
+  "uses": {
+    "modules": [
+      "hubspot/lib@1"
+    ]
+  }
+}

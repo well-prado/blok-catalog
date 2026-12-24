@@ -1,0 +1,59 @@
+{
+  "id": "woocommerce/delete-product@1",
+  "description": "Puts a product in the trash, or erases it for good.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "productId": {
+        "type": "integer"
+      },
+      "forever": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "productId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "deleted": {
+        "type": "boolean",
+        "description": "False when it was already gone."
+      }
+    },
+    "required": [
+      "deleted"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "woocommerce.delete"
+  ],
+  "connections": {
+    "woocommerce": {
+      "provider": "woocommerce"
+    }
+  },
+  "uses": {
+    "modules": [
+      "woocommerce/lib@1"
+    ]
+  }
+}

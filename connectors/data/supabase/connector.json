@@ -1,10 +1,23 @@
 {
   "name": "supabase",
-  "version": "0.2.3",
+  "version": "0.3.0",
   "category": "data",
-  "description": "Read and write a Supabase project's tables through PostgREST, and upload files to its Storage, over plain HTTP.",
-  "keywords": ["supabase", "postgres", "postgrest", "database", "table", "rows", "select", "insert", "upsert", "storage", "upload", "file", "bucket"],
-  "nodes": ["supabase/insert@1", "supabase/select@1", "supabase/storage-upload@1", "supabase/upsert@1"],
+  "description": "Read, write, change and delete a Supabase project's rows through PostgREST, call its functions, and keep files in its Storage, over plain HTTP.",
+  "keywords": ["supabase", "postgres", "postgrest", "database", "table", "rows", "select", "insert", "upsert", "storage", "upload", "file", "bucket", "update", "delete", "rpc", "function", "download", "signed url", "edge function"],
+  "nodes": [
+    "supabase/delete@1",
+    "supabase/insert@1",
+    "supabase/invoke-function@1",
+    "supabase/rpc@1",
+    "supabase/select@1",
+    "supabase/storage-delete@1",
+    "supabase/storage-download@1",
+    "supabase/storage-list@1",
+    "supabase/storage-signed-url@1",
+    "supabase/storage-upload@1",
+    "supabase/update@1",
+    "supabase/upsert@1"
+  ],
   "connections": {
     "supabase": {
       "provider": "supabase",

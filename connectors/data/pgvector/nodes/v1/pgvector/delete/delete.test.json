@@ -1,0 +1,31 @@
+{
+  "node": "pgvector/delete@1",
+  "connections": {
+    "pgvector": {
+      "url": "postgres://u:p@127.0.0.1:9/x"
+    }
+  },
+  "cases": [
+    {
+      "name": "neither ids nor filter: invalid_input",
+      "input": {
+        "collection": "docs"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "no database: upstream_unavailable",
+      "input": {
+        "collection": "docs",
+        "ids": [
+          "a"
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

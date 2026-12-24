@@ -1,0 +1,57 @@
+{
+  "id": "trello/delete-card@1",
+  "description": "Erases a card for good. To archive it, use trello/update-card@1.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "cardId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "cardId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "deleted": {
+        "type": "boolean",
+        "description": "False when it was already gone."
+      }
+    },
+    "required": [
+      "deleted"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "trello.delete"
+  ],
+  "connections": {
+    "trello": {
+      "provider": "trello"
+    }
+  },
+  "uses": {
+    "modules": [
+      "trello/lib@1"
+    ]
+  }
+}

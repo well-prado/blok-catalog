@@ -1,0 +1,62 @@
+{
+  "id": "intercom/tag-contact@1",
+  "description": "Puts a tag on a contact, making the tag when it is new.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "contactId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "tag": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Its name."
+      }
+    },
+    "required": [
+      "contactId",
+      "tag"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "tagId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "tagId"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "intercom.write"
+  ],
+  "connections": {
+    "intercom": {
+      "provider": "intercom"
+    }
+  },
+  "uses": {
+    "modules": [
+      "intercom/lib@1"
+    ]
+  }
+}

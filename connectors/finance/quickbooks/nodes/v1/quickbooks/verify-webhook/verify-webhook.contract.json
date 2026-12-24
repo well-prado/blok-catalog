@@ -1,0 +1,80 @@
+{
+  "id": "quickbooks/verify-webhook@1",
+  "description": "Checks the intuit-signature of a webhook and answers what changed. Reads both of Intuit's formats: the old one and CloudEvents.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "signature": {
+        "type": "string",
+        "description": "The intuit-signature header."
+      },
+      "body": {
+        "type": "string",
+        "description": "The request's raw body, byte for byte: ${request.rawBody}."
+      }
+    },
+    "required": [
+      "signature",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "changes": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "entity": {
+              "type": "string",
+              "description": "customer, invoice, payment, ... in lower case."
+            },
+            "entityId": {
+              "type": "string"
+            },
+            "action": {
+              "type": "string",
+              "description": "create, update, delete, merge, void or email."
+            },
+            "realmId": {
+              "type": "string",
+              "description": "The company."
+            },
+            "at": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "entity",
+            "entityId",
+            "action",
+            "realmId",
+            "at"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "changes"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_signature",
+    "invalid_input"
+  ],
+  "effects": [],
+  "connections": {
+    "quickbooks": {
+      "provider": "quickbooks"
+    }
+  },
+  "uses": {
+    "modules": [
+      "quickbooks/lib@1"
+    ]
+  }
+}

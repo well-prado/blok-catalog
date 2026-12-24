@@ -1,0 +1,34 @@
+{
+  "node": "hubspot/search-objects@1",
+  "connections": {
+    "hubspot": {
+      "token": "fake-token",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "objectType": "deals",
+        "filters": [
+          {
+            "property": "amount",
+            "operator": "GT",
+            "value": "50"
+          }
+        ],
+        "properties": [
+          "dealname",
+          "amount"
+        ],
+        "sortBy": "createdate",
+        "descending": true,
+        "limit": 10
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

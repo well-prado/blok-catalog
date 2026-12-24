@@ -7,6 +7,7 @@ Create QuickBooks Online customers and invoices, e-mail an invoice and query any
 | `quickbooks/create-customer@1` | Creates a customer. The display name is unique among customers, vendors and employees. `{displayName, email?, phone?, companyName?, notes?}` → `{id, displayName}` | `quickbooks.write` |
 | `quickbooks/create-invoice@1` | Creates an invoice for a customer. `{customerId, lines, dueDate?, email?, memo?}` → `{id, number, totalCents, balanceCents}` | `quickbooks.write` |
 | `quickbooks/query@1` | Reads any entity with QuickBooks' query language, up to 1000 rows. `{query}` → `{entity, rows}` | none |
+| `quickbooks/verify-webhook@1` | Checks the intuit-signature of a webhook and answers what changed. Reads both of Intuit's formats: the old one and CloudEvents. `{signature, body}` → `{changes}` | none |
 
 Errors are the catalog's common codes (STANDARD.md), the message in QuickBooks Online's words: `invalid_input` (400, 422),
 `unauthorized` (401), `forbidden` (403), `not_found` (404), `conflict` (409), `provider_rejected` (any other 4xx),
@@ -59,6 +60,17 @@ bun test             # from this folder, against the fake
 bun run fake         # the fake alone
 ```
 
+## More steps
+
+Connection fields added in this version:
+
+- `webhookSecret`: Optional. The app's webhook verifier token (secret), for verify-webhook.
+
+```json
+{ "name": "verifyWebhook", "node": "quickbooks/verify-webhook@1", "inputs": { "signature": "${request.headers.intuit-signature}", "body": "${request.rawBody}" }, "connect": { "quickbooks": "quickbooks" } }
+```
+
 ## Changelog
 
+- 0.2.0: `quickbooks/verify-webhook@1`.
 - 0.1.0: first release.

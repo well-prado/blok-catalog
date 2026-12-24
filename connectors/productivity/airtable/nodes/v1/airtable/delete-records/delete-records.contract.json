@@ -1,0 +1,76 @@
+{
+  "id": "airtable/delete-records@1",
+  "description": "Deletes up to 10 records. When one is not there, Airtable deletes none and says so.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "baseId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "appXXXXXXXXXXXXXX."
+      },
+      "table": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The table's name or id."
+      },
+      "recordIds": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1,
+        "maxItems": 10
+      }
+    },
+    "required": [
+      "baseId",
+      "table",
+      "recordIds"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "deletedIds": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "deletedIds"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "airtable.delete"
+  ],
+  "connections": {
+    "airtable": {
+      "provider": "airtable"
+    }
+  },
+  "uses": {
+    "modules": [
+      "airtable/lib@1"
+    ]
+  }
+}

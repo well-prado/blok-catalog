@@ -10,6 +10,9 @@ Calendar API v3 over plain `fetch` (no googleapis package).
 | `google-calendar/list-events@1` | Lists a calendar's events in a period, by start, repeated ones one by one. `{calendarId?, from, to?, query?, limit?, cursor?}` → `{events, cursor}` | none |
 | `google-calendar/update-event@1` | Changes the fields given of an event; the others stay. `{calendarId?, eventId, summary?, description?, location?, start?, end?, attendees?, sendUpdates?}` → `{id, status, summary, description, location, start, end, allDay, attendees, url, meetUrl}` | `google-calendar.write` |
 | `google-calendar/delete-event@1` | Deletes an event. `{calendarId?, eventId, sendUpdates?}` → `{deleted}` | `google-calendar.write` |
+| `google-calendar/get-event@1` | Reads one event, with who said they are coming. `{calendarId?, eventId}` → `{event}` | none |
+| `google-calendar/list-calendars@1` | Lists the calendars the account sees. `{}` → `{calendars}` | none |
+| `google-calendar/list-changed-events@1` | Lists the events made, changed or cancelled since a point in time, for a workflow that runs on a schedule. `{calendarId?, syncToken?}` → `{events, syncToken}` | none |
 
 Errors, in Google's words and never with the token (the catalog's common codes):
 
@@ -126,7 +129,28 @@ One step per node, as the `examples/` workflows use them:
 { "name": "deleteEvent", "node": "google-calendar/delete-event@1", "inputs": { "eventId": "e1" }, "connect": { "calendar": "calendar" } }
 ```
 
+## More steps
+
+`list-changed-events` is how a cron workflow watches a calendar: the first run, with no `syncToken`, answers no event and the
+position to keep. Google forgets an old position (`not_found`): the workflow starts again without one.
+
+```json
+{ "name": "getEvent", "node": "google-calendar/get-event@1", "inputs": { "eventId": "e1" }, "connect": { "calendar": "calendar" } }
+```
+
+```json
+{ "name": "listCalendars", "node": "google-calendar/list-calendars@1", "inputs": {}, "connect": { "calendar": "calendar" } }
+```
+
+```json
+{ "name": "listChangedEvents", "node": "google-calendar/list-changed-events@1", "inputs": { "syncToken": "s1" }, "connect": { "calendar": "calendar" } }
+```
+
 ## Changelog
+
+### 0.3.0 - 2026-12-24
+
+- `google-calendar/get-event@1`, `google-calendar/list-calendars@1` and `google-calendar/list-changed-events@1`.
 
 ### 0.2.0 - 2026-12-24
 

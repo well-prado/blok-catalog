@@ -5,6 +5,11 @@ Sends transactional email through the Resend API.
 | Node | What it does | Errors | Effects |
 |---|---|---|---|
 | `resend/send-email@1` | `POST /emails`: `{from, to, subject, html?, text?, replyTo?, cc?, bcc?}` → `{id, provider: "resend"}`; `to` is one address or up to 50 | `invalid_input` (400/422: a bad field, neither html nor text), `unauthorized` (a missing or invalid key), `forbidden` (a restricted key, an unverified sender domain), `conflict` (409: the same step key with another email), `quota_exceeded` (the daily or monthly quota), `rate_limited` (429), `upstream_unavailable` (a 5xx, a dropped or refused connection), `timeout` (no answer in 10 s) | `resend.send` |
+| `resend/get-email@1` | Says what became of an email: delivered, opened, bounced. `{emailId}` → `{emailId, lastEvent, subject, from, to, createdAt, scheduledAt}` | the common codes | none |
+| `resend/cancel-email@1` | Cancels an email that was scheduled and has not gone out. `{emailId}` → `{status}` | the common codes | `resend.write` |
+| `resend/upsert-contact@1` | Creates a contact, or changes the one with this email. Only what is given changes. `{email, firstName?, lastName?, unsubscribed?, properties?, segmentIds?}` → `{contactId, created}` | the common codes | `resend.write` |
+| `resend/remove-contact@1` | Removes a contact. `{email}` → `{deleted}` | the common codes | `resend.delete` |
+| `resend/verify-webhook@1` | Checks the svix-signature of a webhook and answers its event: delivered, bounced, complained, opened, received. `{signature, timestamp, id, body}` → `{eventId, type, data}` | the common codes | none |
 
 It implements `email/send@1` (`interfaces/email/send@1.json`), so a workflow written against the interface can use
 it. The codes are the catalog's common ones (`STANDARD.md`); `rate_limited`, `upstream_unavailable` and `timeout`
@@ -63,8 +68,35 @@ bun run fake         # the fake alone: prints its URL and key, to bind as apiBas
 
 `send-email.test.json` beside the contract holds the cases `blokctl test` runs without network.
 
+## More steps
+
+Connection fields added in this version:
+
+- `webhookSecret`: Optional. The webhook's signing secret, whsec_... (secret), for verify-webhook.
+
+```json
+{ "name": "getEmail", "node": "resend/get-email@1", "inputs": { "emailId": "e1" }, "connect": { "resend": "resend" } }
+```
+
+```json
+{ "name": "cancelEmail", "node": "resend/cancel-email@1", "inputs": { "emailId": "e1" }, "connect": { "resend": "resend" } }
+```
+
+```json
+{ "name": "upsertContact", "node": "resend/upsert-contact@1", "inputs": { "email": "ana@example.com", "firstName": "Ana" }, "connect": { "resend": "resend" } }
+```
+
+```json
+{ "name": "removeContact", "node": "resend/remove-contact@1", "inputs": { "email": "ana@example.com" }, "connect": { "resend": "resend" } }
+```
+
+```json
+{ "name": "verifyWebhook", "node": "resend/verify-webhook@1", "inputs": { "signature": "${request.headers.svix-signature}", "timestamp": "${request.headers.svix-timestamp}", "id": "${request.headers.svix-id}", "body": "${request.rawBody}" }, "connect": { "resend": "resend" } }
+```
+
 ## Changelog
 
+- 0.3.0: `resend/get-email@1`, `resend/cancel-email@1`, `resend/upsert-contact@1`, `resend/remove-contact@1` and `resend/verify-webhook@1`.
 - 0.2.0: catalog standard v1. Implements `email/send@1` (the output adds `provider`; `cc` and `bcc` are new optional
   inputs). Errors are the common codes: `resend_refused` became `invalid_input`/`unauthorized`/`forbidden`/`conflict`/
   `quota_exceeded` by Resend's status and error name, `resend_rate_limited` became `rate_limited`, `resend_unreachable`

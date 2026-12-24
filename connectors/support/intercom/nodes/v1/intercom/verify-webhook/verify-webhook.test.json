@@ -1,0 +1,53 @@
+{
+  "node": "intercom/verify-webhook@1",
+  "connections": {
+    "intercom": {
+      "accessToken": "fake-accesstoken",
+      "clientSecret": "fake-hook-secret",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "a signed body: the event",
+      "input": {
+        "signature": "sha1=32f3b3a6fb4e6714adf9a490fb9104024f4c63e0",
+        "body": "{\"type\":\"notification_event\",\"topic\":\"conversation.user.created\",\"data\":{\"item\":{\"id\":\"1\"}}}"
+      },
+      "expect": {
+        "output": {
+          "topic": "conversation.user.created",
+          "event": {
+            "type": "notification_event",
+            "topic": "conversation.user.created",
+            "data": {
+              "item": {
+                "id": "1"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a changed body: invalid_signature",
+      "input": {
+        "signature": "sha1=32f3b3a6fb4e6714adf9a490fb9104024f4c63e0",
+        "body": "{\"type\":\"notification_event\",\"topic\":\"conversation.user.created\",\"data\":{\"item\":{\"id\":\"1\"}}} "
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "signed, but not JSON: invalid_input",
+      "input": {
+        "signature": "sha1=2c32b6995af312b29966ed10cccc5f8e36d20466",
+        "body": "x"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

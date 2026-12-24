@@ -1,0 +1,40 @@
+{
+  "node": "telegram/send-poll@1",
+  "connections": {
+    "telegram": {
+      "token": "fake-token",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "a right answer that is not there: invalid_input",
+      "input": {
+        "chatId": "42",
+        "question": "?",
+        "options": [
+          "a"
+        ],
+        "correctOption": 1
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "chatId": "42",
+        "question": "Which day?",
+        "options": [
+          "Mon",
+          "Tue"
+        ],
+        "anonymous": false
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

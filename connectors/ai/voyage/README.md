@@ -5,8 +5,8 @@ step of RAG, beside a vector store (`qdrant/*`, `pinecone/*`).
 
 | Node | Implements | What it does | Effects |
 |---|---|---|---|
-| `voyage/embed@1` | `llm/embed@1` | `POST /v1/embeddings`: `{model, inputs, dimensions?, inputType?, truncation?}` → `{vectors, usage: {inputTokens}}`, one vector per input in order | `network` |
-| `voyage/rerank@1` | | `POST /v1/rerank`: `{model, query, documents, topN?, truncation?}` → `{results: [{index, score}], usage: {inputTokens}}`, best first | `network` |
+| `voyage/embed@1` | `llm/embed@1` | `POST /v1/embeddings`: `{model, inputs, dimensions?, inputType?, truncation?}` → `{vectors, usage: {inputTokens}}`, one vector per input in order | `network.read` |
+| `voyage/rerank@1` | | `POST /v1/rerank`: `{model, query, documents, topN?, truncation?}` → `{results: [{index, score}], usage: {inputTokens}}`, best first | `network.read` |
 
 `inputType`: `document` for chunks you store, `query` for the question you search with (Voyage adds its retrieval
 prompt); none embeds the text as is. `dimensions` is Voyage's `output_dimension` (256, 512, 1024 or 2048 on models
@@ -67,4 +67,5 @@ From `examples/voyage-embed-rerank.json`:
 
 ## Changelog
 
+- 0.1.3: the effect is `network.read`: the call changes nothing outside, so `blokctl check` asks for no `undo`.
 - 0.1.0 (2026-12-20): first version, with `voyage/embed@1`, `voyage/rerank@1` (Plane CAT-15).

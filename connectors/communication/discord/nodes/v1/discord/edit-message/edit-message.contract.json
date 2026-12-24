@@ -1,0 +1,72 @@
+{
+  "id": "discord/edit-message@1",
+  "description": "Changes a message the bot posted. Repeating it leaves the message as it is.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "channelId": {
+        "type": "string",
+        "pattern": "^[0-9]+$"
+      },
+      "messageId": {
+        "type": "string",
+        "pattern": "^[0-9]+$"
+      },
+      "content": {
+        "type": "string",
+        "maxLength": 2000
+      },
+      "embeds": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        },
+        "maxItems": 10
+      }
+    },
+    "required": [
+      "channelId",
+      "messageId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "messageId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "messageId"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "discord.send"
+  ],
+  "connections": {
+    "discord": {
+      "provider": "discord"
+    }
+  },
+  "uses": {
+    "modules": [
+      "discord/lib@1"
+    ]
+  }
+}

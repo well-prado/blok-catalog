@@ -1,0 +1,21 @@
+{
+  "node": "woocommerce/get-order@1",
+  "connections": {
+    "woocommerce": {
+      "siteUrl": "http://127.0.0.1:9",
+      "consumerKey": "fake-consumerkey",
+      "consumerSecret": "fake-consumersecret"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "orderId": 9
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

@@ -8,6 +8,11 @@ Publish posts and photos on a Facebook Page, list its posts and answer comments 
 | `facebook-pages/create-photo-post@1` | Publishes a photo from a public URL on the Page. `{pageId, imageUrl, caption?}` → `{status, photoId?, postId?}` | `facebook.post` |
 | `facebook-pages/list-posts@1` | Lists the Page's posts, newest first, a page at a time. `{pageId, limit?, cursor?}` → `{posts, cursor}` | none |
 | `facebook-pages/reply-comment@1` | Answers a comment, or comments on a post, as the Page. `{objectId, message}` → `{status, id?}` | `facebook.post` |
+| `facebook-pages/list-comments@1` | Lists a post's comments, the newest first. `{postId, limit?, cursor?}` → `{comments, cursor}` | none |
+| `facebook-pages/delete-post@1` | Deletes a post, or a comment. `{postId}` → `{deleted}` | `facebook.delete` |
+| `facebook-pages/send-message@1` | Answers a person on Messenger, within 24 hours of what they wrote. `{recipientId, text, quickReplies?}` → `{status, messageId?}` | `facebook.send` |
+| `facebook-pages/confirm-webhook@1` | Answers the request Meta makes to a webhook's address before it uses it: checks its verify token and gives the challenge back. `{query}` → `{$http}` | none |
+| `facebook-pages/verify-webhook@1` | Checks the X-Hub-Signature-256 of a webhook and answers its events, one by one: messages and changes. `{signature, body}` → `{object, events}` | none |
 
 Errors are the catalog's common codes (STANDARD.md), the message in the Facebook Graph API's words: `invalid_input` (400, 422),
 `unauthorized` (401), `forbidden` (403), `not_found` (404), `conflict` (409), `provider_rejected` (any other 4xx),
@@ -63,6 +68,39 @@ bun test             # from this folder, against the fake
 bun run fake         # the fake alone
 ```
 
+## More steps
+
+A webhook needs two routes at one address: `GET` runs `confirm-webhook` with `{"query": "${request.query}"}` and answers its output, and
+`POST` runs `verify-webhook`.
+
+`send-message` needs the permission `pages_messaging`.
+
+Connection fields added in this version:
+
+- `appSecret`: Optional. The Meta app's secret (secret), for verify-webhook.
+- `verifyToken`: Optional. The words you typed as the webhook's verify token (secret), for confirm-webhook.
+
+```json
+{ "name": "listComments", "node": "facebook-pages/list-comments@1", "inputs": { "postId": "1_2" }, "connect": { "facebook-pages": "facebook-pages" } }
+```
+
+```json
+{ "name": "deletePost", "node": "facebook-pages/delete-post@1", "inputs": { "postId": "1_2" }, "connect": { "facebook-pages": "facebook-pages" } }
+```
+
+```json
+{ "name": "sendMessage", "node": "facebook-pages/send-message@1", "inputs": { "recipientId": "9", "text": "Hi" }, "connect": { "facebook-pages": "facebook-pages" } }
+```
+
+```json
+{ "name": "confirmWebhook", "node": "facebook-pages/confirm-webhook@1", "inputs": { "query": "${request.query}" }, "connect": { "facebook-pages": "facebook-pages" } }
+```
+
+```json
+{ "name": "verifyWebhook", "node": "facebook-pages/verify-webhook@1", "inputs": { "signature": "${request.headers.x-hub-signature-256}", "body": "${request.rawBody}" }, "connect": { "facebook-pages": "facebook-pages" } }
+```
+
 ## Changelog
 
+- 0.2.0: `facebook-pages/list-comments@1`, `facebook-pages/delete-post@1`, `facebook-pages/send-message@1`, `facebook-pages/confirm-webhook@1` and `facebook-pages/verify-webhook@1`.
 - 0.1.0: first release.

@@ -1,0 +1,33 @@
+{
+  "node": "intercom/close-conversation@1",
+  "connections": {
+    "intercom": {
+      "accessToken": "fake-accesstoken",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "assign to whom: invalid_input",
+      "input": {
+        "conversationId": "9",
+        "adminId": "7",
+        "action": "assign"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "conversationId": "9",
+        "adminId": "7",
+        "action": "close"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

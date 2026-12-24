@@ -1,0 +1,93 @@
+{
+  "id": "jira/update-issue@1",
+  "description": "Changes an issue's fields. Only what is given changes; the status moves with transition-issue.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "issueKey": {
+        "type": "string",
+        "minLength": 1,
+        "description": "ENG-7, or the issue's id."
+      },
+      "summary": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": {
+        "type": "string",
+        "description": "Plain text."
+      },
+      "priority": {
+        "type": "string"
+      },
+      "labels": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Replaces the old ones."
+      },
+      "assigneeAccountId": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "null leaves it to nobody."
+      },
+      "dueDate": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "YYYY-MM-DD."
+      },
+      "fields": {
+        "type": "object",
+        "description": "Any other field as Jira names it, like customfield_10010."
+      }
+    },
+    "required": [
+      "issueKey"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "updated": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "updated"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "jira.write"
+  ],
+  "connections": {
+    "jira": {
+      "provider": "jira"
+    }
+  },
+  "uses": {
+    "modules": [
+      "jira/lib@1"
+    ]
+  }
+}

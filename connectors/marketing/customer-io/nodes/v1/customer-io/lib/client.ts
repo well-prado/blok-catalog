@@ -1,6 +1,6 @@
 // The customer-io nodes' one call to Customer.io: the credential from the step's `customer-io` connection, a
 // timeout, and its refusals mapped to the catalog's common codes (STANDARD.md). No message carries a secret.
-export type Conn = { siteId?: string; trackKey?: string; appKey?: string; region?: string; apiBase?: string };
+export type Conn = { webhookSecret?: string; siteId?: string; trackKey?: string; appKey?: string; region?: string; apiBase?: string };
 export type Ctx = { stepKey?: string | null; stepStarts?: number | null; connections?: { "customer-io"?: Conn } };
 export type Send = {
   query?: Record<string, unknown>; // undefined values are left out

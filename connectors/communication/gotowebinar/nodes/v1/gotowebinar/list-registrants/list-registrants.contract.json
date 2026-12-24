@@ -1,0 +1,91 @@
+{
+  "id": "gotowebinar/list-registrants@1",
+  "description": "Lists who signed up for a webinar.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "webinarKey": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "webinarKey"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "registrants": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "registrantKey": {
+              "type": "string"
+            },
+            "firstName": {
+              "type": "string"
+            },
+            "lastName": {
+              "type": "string"
+            },
+            "email": {
+              "type": "string"
+            },
+            "registrantStatus": {
+              "type": "string",
+              "description": "APPROVED, DENIED or WAITING."
+            },
+            "registeredAt": {
+              "type": "string"
+            },
+            "joinUrl": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "registrantKey",
+            "firstName",
+            "lastName",
+            "email",
+            "registrantStatus",
+            "registeredAt",
+            "joinUrl"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "registrants"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "gotowebinar": {
+      "provider": "gotowebinar"
+    }
+  },
+  "uses": {
+    "modules": [
+      "gotowebinar/lib@1"
+    ]
+  }
+}

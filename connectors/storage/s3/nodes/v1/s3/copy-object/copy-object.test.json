@@ -1,0 +1,34 @@
+{
+  "node": "s3/copy-object@1",
+  "connections": {
+    "s3": {
+      "accessKeyId": "fake-access-key",
+      "secretAccessKey": "fake-secret-access-key",
+      "bucket": "blok-fake",
+      "region": "us-east-1",
+      "endpoint": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "onto itself: invalid_input",
+      "input": {
+        "from": "a",
+        "to": "a"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "the store is down: upstream_unavailable",
+      "input": {
+        "from": "a",
+        "to": "b"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

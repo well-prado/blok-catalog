@@ -1,0 +1,55 @@
+{
+  "node": "sentry/verify-webhook@1",
+  "connections": {
+    "sentry": {
+      "authToken": "fake-authtoken",
+      "organization": "fake-organization",
+      "webhookSecret": "fake-hook-secret",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "a signed body: the event",
+      "input": {
+        "signature": "83646e147b0464b349ebace510b0fb20b2479808f673cbe539c814efb6b250a6",
+        "resource": "issue",
+        "body": "{\"action\":\"created\",\"data\":{\"issue\":{\"id\":\"9\",\"title\":\"TypeError\"}},\"actor\":{\"type\":\"application\",\"id\":\"sentry\",\"name\":\"Sentry\"}}"
+      },
+      "expect": {
+        "output": {
+          "resource": "issue",
+          "action": "created",
+          "data": {
+            "issue": {
+              "id": "9",
+              "title": "TypeError"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a changed body: invalid_signature",
+      "input": {
+        "signature": "83646e147b0464b349ebace510b0fb20b2479808f673cbe539c814efb6b250a6",
+        "resource": "issue",
+        "body": "{\"action\":\"created\",\"data\":{\"issue\":{\"id\":\"9\",\"title\":\"TypeError\"}},\"actor\":{\"type\":\"application\",\"id\":\"sentry\",\"name\":\"Sentry\"}} "
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "signed, but not JSON: invalid_input",
+      "input": {
+        "signature": "7047047aec934d34b494a9a8de2722d9d7388f45c404b16eacb89d928721348f",
+        "resource": "issue",
+        "body": "x"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

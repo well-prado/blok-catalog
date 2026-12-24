@@ -1,0 +1,74 @@
+{
+  "id": "supabase/update@1",
+  "description": "Changes the rows that match the filters.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "table": {
+        "type": "string",
+        "minLength": 1
+      },
+      "filters": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[^=]+=.+$",
+          "description": "PostgREST filters: \"id=eq.7\", \"status=in.(new,open)\"."
+        },
+        "minItems": 1,
+        "description": "All of them must hold."
+      },
+      "values": {
+        "type": "object",
+        "description": "Column to its new value."
+      }
+    },
+    "required": [
+      "table",
+      "filters",
+      "values"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "rows": {
+        "type": "array",
+        "items": {},
+        "description": "The changed rows."
+      }
+    },
+    "required": [
+      "rows"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "supabase.write"
+  ],
+  "connections": {
+    "supabase": {
+      "provider": "supabase"
+    }
+  },
+  "uses": {
+    "modules": [
+      "supabase/lib@1"
+    ]
+  }
+}

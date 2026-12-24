@@ -34,8 +34,8 @@ const SECRETS: [string, RegExp][] = [
 const SECRET_LITERAL = /\b(?:api[_-]?key|secret|token|password|passwd)\b["']?\s*[:=]\s*["'`][^"'`\s]{20,}["'`]/i;
 const ENV = /\b(?:process|Bun)\s*\.\s*env\b|\bprocess\s*\[\s*["']env["']\s*\]|\bimport\.meta\.env\b/;
 // shortcut: a regex, not a parser; a computed specifier (import(name)) is not seen. Upgrade to Bun.Transpiler's scanImports if one slips by.
-// `from` right after a quote is a word in a string ("from", "to"), not an import.
-const IMPORT = /(?:(?<!["'])\bfrom\s*|\bimport\s*\(\s*|\bimport\s+|\brequire\s*\(\s*)["']([^"']+)["']/g;
+// `from` right after a quote or a hyphen is a word in a string ("from", "x-from"), not an import.
+const IMPORT = /(?:(?<!["'-])\bfrom\s*|\bimport\s*\(\s*|\bimport\s+|\brequire\s*\(\s*)["']([^"']+)["']/g;
 const CODE = /\.(?:[cm]?[jt]sx?)$/;
 
 // Every object in an output schema says additionalProperties: false, nested ones and array items included.
@@ -251,6 +251,8 @@ export function interfacePath(id: string) {
 // raise rate_limited, or a second start looks at the service before it acts.
 const NOT_NOTHING_DONE: Record<string, string> = {
   "google-docs/create-document@1": "the text is a second call: the document already exists",
+  "mailchimp/create-campaign@1": "the text is a second call: the campaign already exists",
+  "trello/add-checklist@1": "its items are later calls: the checklist already exists",
   "melhorenvio/buy-label@1": "the checkout is a second call: the label is already in the cart",
   "nfeio/issue-nfse@1": "a second start looks the invoice up by its external id first",
   "focusnfe/issue-nfe@1": "a second start reads the note by its ref first and sends it when there is none",

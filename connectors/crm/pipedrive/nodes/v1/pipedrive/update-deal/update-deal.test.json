@@ -1,0 +1,30 @@
+{
+  "node": "pipedrive/update-deal@1",
+  "connections": {
+    "pipedrive": {
+      "apiToken": "fake-apitoken",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing to change: invalid_input",
+      "input": {
+        "dealId": 7
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "dealId": 7,
+        "status": "won"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

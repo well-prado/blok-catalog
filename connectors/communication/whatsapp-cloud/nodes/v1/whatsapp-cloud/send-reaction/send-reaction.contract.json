@@ -1,0 +1,70 @@
+{
+  "id": "whatsapp-cloud/send-reaction@1",
+  "description": "Reacts to a message with an emoji. An empty one takes the reaction off.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "to": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The person's number with country code, or their wa_id."
+      },
+      "messageId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "emoji": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "to",
+      "messageId",
+      "emoji"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "messageId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "messageId"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "whatsapp-cloud.send"
+  ],
+  "connections": {
+    "whatsapp": {
+      "provider": "whatsapp-cloud"
+    }
+  },
+  "uses": {
+    "modules": [
+      "whatsapp-cloud/lib@1"
+    ]
+  }
+}

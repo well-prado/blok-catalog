@@ -1,0 +1,57 @@
+{
+  "id": "zendesk/verify-webhook@1",
+  "description": "Checks the X-Zendesk-Webhook-Signature of a webhook (5 minutes at most) and answers its event, parsed.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "signature": {
+        "type": "string",
+        "description": "The X-Zendesk-Webhook-Signature header."
+      },
+      "timestamp": {
+        "type": "string",
+        "description": "The X-Zendesk-Webhook-Signature-Timestamp header."
+      },
+      "body": {
+        "type": "string",
+        "description": "The request's raw body, byte for byte: ${request.rawBody}."
+      }
+    },
+    "required": [
+      "signature",
+      "timestamp",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string",
+        "description": "As zen:event-type:ticket.created; empty when a trigger or automation called."
+      },
+      "event": {}
+    },
+    "required": [
+      "type",
+      "event"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_signature",
+    "invalid_input"
+  ],
+  "effects": [],
+  "connections": {
+    "zendesk": {
+      "provider": "zendesk"
+    }
+  },
+  "uses": {
+    "modules": [
+      "zendesk/lib@1"
+    ]
+  }
+}

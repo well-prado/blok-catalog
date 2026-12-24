@@ -1,0 +1,31 @@
+{
+  "node": "disqus/reply@1",
+  "connections": {
+    "disqus": {
+      "secretKey": "fake-secretkey",
+      "accessToken": "fake-accesstoken",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "to nothing: invalid_input",
+      "input": {
+        "text": "Hi"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "text": "Hi",
+        "parentId": "5"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

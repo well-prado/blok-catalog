@@ -1,0 +1,153 @@
+{
+  "id": "intercom/search-conversations@1",
+  "description": "Finds conversations by state, contact, who has them, or when they changed, the last changed first.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "state": {
+        "type": "string",
+        "enum": [
+          "open",
+          "closed",
+          "snoozed"
+        ]
+      },
+      "contactId": {
+        "type": "string"
+      },
+      "adminId": {
+        "type": "string"
+      },
+      "updatedAfter": {
+        "type": "integer",
+        "description": "Unix seconds."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 150,
+        "description": "How many to return."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "cursor of the page before."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "conversations": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "conversationId": {
+              "type": "string"
+            },
+            "title": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "state": {
+              "type": "string",
+              "description": "open, closed or snoozed."
+            },
+            "read": {
+              "type": "boolean"
+            },
+            "priority": {
+              "type": "boolean"
+            },
+            "contactIds": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "adminId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Who it is assigned to."
+            },
+            "firstMessage": {
+              "type": "string",
+              "description": "HTML."
+            },
+            "createdAt": {
+              "type": "integer"
+            },
+            "updatedAt": {
+              "type": "integer"
+            },
+            "waitingSince": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "conversationId",
+            "title",
+            "state",
+            "read",
+            "priority",
+            "contactIds",
+            "adminId",
+            "firstMessage",
+            "createdAt",
+            "updatedAt",
+            "waitingSince"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "total": {
+        "type": "integer"
+      },
+      "cursor": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "conversations",
+      "total",
+      "cursor"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "intercom": {
+      "provider": "intercom"
+    }
+  },
+  "uses": {
+    "modules": [
+      "intercom/lib@1"
+    ]
+  }
+}

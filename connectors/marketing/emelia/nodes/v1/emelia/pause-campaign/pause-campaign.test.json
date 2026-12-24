@@ -1,0 +1,20 @@
+{
+  "node": "emelia/pause-campaign@1",
+  "connections": {
+    "emelia": {
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "campaignId": "66f1c0ffee5a7d3b2c4e8a10"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

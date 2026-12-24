@@ -1,0 +1,42 @@
+{
+  "node": "openai/describe-image@1",
+  "connections": {
+    "openai": {
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "an image with neither url nor bytes: invalid_input",
+      "input": {
+        "model": "m",
+        "images": [
+          {}
+        ]
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "model": "gpt-6-mini",
+        "prompt": "What does it say?",
+        "images": [
+          {
+            "contentBase64": "iVBORw0KGgo="
+          },
+          {
+            "url": "https://example.com/a.png"
+          }
+        ],
+        "detail": "high"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

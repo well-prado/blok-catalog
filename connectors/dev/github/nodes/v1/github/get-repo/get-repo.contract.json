@@ -1,0 +1,116 @@
+{
+  "id": "github/get-repo@1",
+  "description": "Reads a repository: its main branch, stars, open issues and visibility.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "owner": {
+        "type": "string",
+        "minLength": 1
+      },
+      "repo": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "owner",
+      "repo"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "fullName": {
+        "type": "string"
+      },
+      "description": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "private": {
+        "type": "boolean"
+      },
+      "archived": {
+        "type": "boolean"
+      },
+      "defaultBranch": {
+        "type": "string"
+      },
+      "language": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "topics": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "stars": {
+        "type": "integer"
+      },
+      "forks": {
+        "type": "integer"
+      },
+      "openIssues": {
+        "type": "integer",
+        "description": "Pull requests included."
+      },
+      "url": {
+        "type": "string"
+      },
+      "pushedAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "fullName",
+      "description",
+      "private",
+      "archived",
+      "defaultBranch",
+      "language",
+      "topics",
+      "stars",
+      "forks",
+      "openIssues",
+      "url",
+      "pushedAt"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "github": {
+      "provider": "github"
+    }
+  },
+  "uses": {
+    "modules": [
+      "github/lib@1"
+    ]
+  }
+}

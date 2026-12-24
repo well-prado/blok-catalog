@@ -1,0 +1,72 @@
+{
+  "id": "telegram/send-chat-action@1",
+  "description": "Shows \"typing...\" or the like in a chat for 5 seconds, or until the bot's next message.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "chatId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Numeric chat id, or @channelusername."
+      },
+      "action": {
+        "type": "string",
+        "enum": [
+          "typing",
+          "upload_photo",
+          "record_video",
+          "upload_video",
+          "record_voice",
+          "upload_voice",
+          "upload_document",
+          "choose_sticker",
+          "find_location"
+        ],
+        "description": "Default typing."
+      }
+    },
+    "required": [
+      "chatId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "shown": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "shown"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "telegram.send"
+  ],
+  "connections": {
+    "telegram": {
+      "provider": "telegram"
+    }
+  },
+  "uses": {
+    "modules": [
+      "telegram/lib@1"
+    ]
+  }
+}

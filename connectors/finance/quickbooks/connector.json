@@ -1,25 +1,20 @@
 {
   "name": "quickbooks",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "category": "finance",
-  "description": "Create QuickBooks Online customers and invoices, e-mail an invoice and query any entity through the Accounting API.",
-  "keywords": [
-    "quickbooks",
-    "intuit",
-    "accounting",
-    "invoice",
-    "customer",
-    "finance"
-  ],
+  "description": "Create QuickBooks Online customers and invoices, e-mail an invoice, query any entity through the Accounting API, and check QuickBooks' webhooks.",
+  "keywords": ["quickbooks", "intuit", "accounting", "invoice", "customer", "finance", "webhook"],
   "nodes": [
     "quickbooks/create-customer@1",
     "quickbooks/create-invoice@1",
-    "quickbooks/query@1"
+    "quickbooks/query@1",
+    "quickbooks/verify-webhook@1"
   ],
   "connections": {
     "quickbooks": {
       "provider": "quickbooks",
       "fields": {
+        "webhookSecret": "Optional. The app's webhook verifier token (secret), for verify-webhook.",
         "accessToken": "An OAuth 2.0 access token with com.intuit.quickbooks.accounting (secret). It lasts an hour: the app refreshes it.",
         "realmId": "The company's id.",
         "apiBase": "Optional. Default https://quickbooks.api.intuit.com; the sandbox is https://sandbox-quickbooks.api.intuit.com."

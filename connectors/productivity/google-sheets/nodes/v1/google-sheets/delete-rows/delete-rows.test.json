@@ -1,0 +1,23 @@
+{
+  "node": "google-sheets/delete-rows@1",
+  "connections": {
+    "sheets": {
+      "accessToken": "fake-accesstoken",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "spreadsheetId": "s1",
+        "sheet": "Old",
+        "firstRow": 3,
+        "count": 2
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

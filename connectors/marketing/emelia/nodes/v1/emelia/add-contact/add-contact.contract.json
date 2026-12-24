@@ -1,0 +1,86 @@
+{
+  "id": "emelia/add-contact@1",
+  "description": "Adds a contact to a list, or changes the one it already has; a running campaign of the list writes to them. Safe to repeat.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "listId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "email": {
+        "type": "string"
+      },
+      "firstName": {
+        "type": "string"
+      },
+      "lastName": {
+        "type": "string"
+      },
+      "linkedinUrl": {
+        "type": "string"
+      },
+      "phone": {
+        "type": "string"
+      },
+      "jobTitle": {
+        "type": "string"
+      },
+      "company": {
+        "type": "string"
+      },
+      "fields": {
+        "type": "object",
+        "description": "More columns, by name: Emelia makes the ones it does not know."
+      }
+    },
+    "required": [
+      "listId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "leadId": {
+        "type": "string"
+      },
+      "updated": {
+        "type": "boolean",
+        "description": "They were in the list."
+      }
+    },
+    "required": [
+      "leadId",
+      "updated"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "emelia.write"
+  ],
+  "connections": {
+    "emelia": {
+      "provider": "emelia"
+    }
+  },
+  "uses": {
+    "modules": [
+      "emelia/lib@1"
+    ]
+  }
+}

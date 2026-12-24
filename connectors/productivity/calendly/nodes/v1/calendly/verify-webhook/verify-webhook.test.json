@@ -1,0 +1,63 @@
+{
+  "node": "calendly/verify-webhook@1",
+  "connections": {
+    "calendly": {
+      "token": "fake-token",
+      "webhookSecret": "fake-hook-secret",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "a signed body: the event",
+      "now": "2026-02-02T02:40:05.000Z",
+      "input": {
+        "signature": "t=1770000000,v1=cc89f74b285e00d09bd8b893ef5b82f6c9eabf73e5098db1e038d0257f0f5d74",
+        "body": "{\"event\":\"invitee.created\",\"created_at\":\"2026-12-24T00:00:00.000000Z\",\"payload\":{\"email\":\"ana@example.com\",\"name\":\"Ana\",\"uri\":\"x\"}}"
+      },
+      "expect": {
+        "output": {
+          "type": "invitee.created",
+          "at": "2026-12-24T00:00:00.000000Z",
+          "payload": {
+            "email": "ana@example.com",
+            "name": "Ana",
+            "uri": "x"
+          }
+        }
+      }
+    },
+    {
+      "name": "a changed body: invalid_signature",
+      "input": {
+        "signature": "t=1770000000,v1=cc89f74b285e00d09bd8b893ef5b82f6c9eabf73e5098db1e038d0257f0f5d74",
+        "body": "{\"event\":\"invitee.created\",\"created_at\":\"2026-12-24T00:00:00.000000Z\",\"payload\":{\"email\":\"ana@example.com\",\"name\":\"Ana\",\"uri\":\"x\"}} "
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "signed long ago: invalid_signature",
+      "now": "2026-06-01T00:00:00Z",
+      "input": {
+        "signature": "t=1770000000,v1=cc89f74b285e00d09bd8b893ef5b82f6c9eabf73e5098db1e038d0257f0f5d74",
+        "body": "{\"event\":\"invitee.created\",\"created_at\":\"2026-12-24T00:00:00.000000Z\",\"payload\":{\"email\":\"ana@example.com\",\"name\":\"Ana\",\"uri\":\"x\"}}"
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "signed, but not JSON: invalid_input",
+      "now": "2026-02-02T02:40:05.000Z",
+      "input": {
+        "signature": "t=1770000000,v1=d27b2a34f0ad69441cd2e6652e6ba1f7405c99adff9624ca061dff41432b14d3",
+        "body": "x"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

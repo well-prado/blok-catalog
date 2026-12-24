@@ -1,0 +1,59 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "InstagramReceive",
+  "description": "Meta's signed events: checks the signature (401 otherwise) and queues each new comment once, whatever the times Meta sends it.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/webhooks/instagram",
+      "errors": {
+        "invalid_signature": 401,
+        "invalid_input": 400,
+        "invalid_condition": 500,
+        "too_large": 413
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "hook",
+      "node": "instagram/verify-webhook@1",
+      "inputs": {
+        "signature": "${request.headers.x-hub-signature-256}",
+        "body": "${request.rawBody}"
+      },
+      "connect": {
+        "instagram": "instagram"
+      }
+    },
+    {
+      "name": "comments",
+      "node": "data/filter@1",
+      "inputs": {
+        "items": "${hook.events}",
+        "where": {
+          "field": "kind",
+          "op": "eq",
+          "value": "comments"
+        }
+      }
+    },
+    {
+      "name": "queued",
+      "node": "queue/enqueue@1",
+      "each": "${comments.items}",
+      "inputs": {
+        "queue": "instagram-comment",
+        "id": "instagram:${item.value.id}",
+        "payload": {
+          "accountId": "${item.accountId}",
+          "comment": "${item.value}"
+        }
+      }
+    }
+  ],
+  "result": {
+    "received": "${comments.count}"
+  }
+}

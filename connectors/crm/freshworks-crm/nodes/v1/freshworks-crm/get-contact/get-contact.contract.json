@@ -1,0 +1,127 @@
+{
+  "id": "freshworks-crm/get-contact@1",
+  "description": "Reads a contact.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "contactId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "contactId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "contact": {
+        "type": "object",
+        "properties": {
+          "contactId": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lastName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mobile": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "jobTitle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "score": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "updatedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "customFields": {
+            "description": "Their cf_ names and values."
+          }
+        },
+        "required": [
+          "contactId",
+          "firstName",
+          "lastName",
+          "name",
+          "email",
+          "mobile",
+          "phone",
+          "jobTitle",
+          "score",
+          "updatedAt",
+          "customFields"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "contact"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "freshworks-crm": {
+      "provider": "freshworks-crm"
+    }
+  },
+  "uses": {
+    "modules": [
+      "freshworks-crm/lib@1"
+    ]
+  }
+}

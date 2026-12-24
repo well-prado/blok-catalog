@@ -1,0 +1,60 @@
+{
+  "id": "sentry/verify-webhook@1",
+  "description": "Checks the Sentry-Hook-Signature of an integration's webhook and answers its event: a new issue, a triggered alert.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "signature": {
+        "type": "string",
+        "description": "The Sentry-Hook-Signature header."
+      },
+      "resource": {
+        "type": "string",
+        "description": "The Sentry-Hook-Resource header: issue, event_alert, metric_alert, ..."
+      },
+      "body": {
+        "type": "string",
+        "description": "The request's raw body, byte for byte: ${request.rawBody}."
+      }
+    },
+    "required": [
+      "signature",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "resource": {
+        "type": "string"
+      },
+      "action": {
+        "type": "string",
+        "description": "created, resolved, assigned, triggered, ..."
+      },
+      "data": {}
+    },
+    "required": [
+      "resource",
+      "action",
+      "data"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_signature",
+    "invalid_input"
+  ],
+  "effects": [],
+  "connections": {
+    "sentry": {
+      "provider": "sentry"
+    }
+  },
+  "uses": {
+    "modules": [
+      "sentry/lib@1"
+    ]
+  }
+}

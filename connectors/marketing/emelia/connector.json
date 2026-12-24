@@ -1,0 +1,41 @@
+{
+  "name": "emelia",
+  "version": "0.1.0",
+  "category": "marketing",
+  "description": "Feed Emelia's e-mail and LinkedIn campaigns with contacts, start and measure them, and find and check e-mail addresses.",
+  "keywords": [
+    "emelia",
+    "cold-email",
+    "outreach",
+    "linkedin",
+    "prospecting",
+    "campaigns",
+    "email-finder",
+    "email-verifier"
+  ],
+  "nodes": [
+    "emelia/add-contact@1",
+    "emelia/add-to-campaign@1",
+    "emelia/block-email@1",
+    "emelia/find-email@1",
+    "emelia/get-campaign-stats@1",
+    "emelia/get-email@1",
+    "emelia/get-verification@1",
+    "emelia/list-campaigns@1",
+    "emelia/list-contacts@1",
+    "emelia/list-lists@1",
+    "emelia/pause-campaign@1",
+    "emelia/start-campaign@1",
+    "emelia/verify-email@1"
+  ],
+  "connections": {
+    "emelia": {
+      "provider": "emelia",
+      "fields": {
+        "apiKey": "The API key (secret): Settings > API & Webhooks. It reaches the whole account.",
+        "apiBase": "Optional. Default https://api.emelia.io; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,89 @@
+{
+  "id": "slack/upload-file@1",
+  "description": "Shares a file, 10 MB at most, in a channel, with an optional message or inside a thread. Slack takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "channel": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The channel's id, not its name."
+      },
+      "filename": {
+        "type": "string",
+        "minLength": 1
+      },
+      "contentBase64": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 13981016,
+        "description": "The file."
+      },
+      "title": {
+        "type": "string"
+      },
+      "comment": {
+        "type": "string",
+        "description": "The message above the file."
+      },
+      "threadTs": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "channel",
+      "filename",
+      "contentBase64"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      },
+      "fileId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "slack.send"
+  ],
+  "connections": {
+    "slack": {
+      "provider": "slack"
+    }
+  },
+  "uses": {
+    "modules": [
+      "slack/lib@1"
+    ]
+  }
+}

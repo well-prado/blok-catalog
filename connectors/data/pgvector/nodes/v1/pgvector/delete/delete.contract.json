@@ -1,0 +1,83 @@
+{
+  "id": "pgvector/delete@1",
+  "description": "Deletes rows from a Postgres table with a pgvector column, by their ids or by a filter on their metadata (every part of a document, say). Repeating it deletes nothing more.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "collection": {
+        "type": "string",
+        "pattern": "^[A-Za-z_][A-Za-z0-9_]*([.][A-Za-z_][A-Za-z0-9_]*)?$",
+        "description": "The table, or schema.table."
+      },
+      "ids": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1,
+        "maxItems": 1000
+      },
+      "filter": {
+        "type": "object",
+        "additionalProperties": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "array"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "description": "Instead of ids: as in pgvector/query.",
+        "minProperties": 1
+      }
+    },
+    "required": [
+      "collection"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "deleted": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "deleted"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "rate_limited",
+    "timeout",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "pgvector.delete"
+  ],
+  "connections": {
+    "pgvector": {
+      "provider": "pgvector"
+    }
+  },
+  "uses": {
+    "modules": [
+      "pgvector/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "id": "notion/append-blocks@1",
+  "description": "Adds content to the end of a page or block. Notion takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_appended.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "blockId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A page's id writes in the page."
+      },
+      "text": {
+        "type": "string",
+        "description": "A paragraph for each line."
+      },
+      "blocks": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        },
+        "maxItems": 100,
+        "description": "Notion's own blocks instead."
+      },
+      "after": {
+        "type": "string",
+        "description": "Right after this block instead of the end."
+      }
+    },
+    "required": [
+      "blockId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "appended",
+          "maybe_appended"
+        ]
+      },
+      "blockIds": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "notion.write"
+  ],
+  "connections": {
+    "notion": {
+      "provider": "notion"
+    }
+  },
+  "uses": {
+    "modules": [
+      "notion/lib@1"
+    ]
+  }
+}

@@ -1,15 +1,30 @@
 {
   "name": "notion",
-  "version": "0.2.3",
+  "version": "0.3.0",
   "category": "productivity",
-  "description": "Create, query and update pages in Notion databases through the Notion REST API.",
-  "keywords": ["notion", "database", "page", "notes", "wiki", "crm", "tasks", "docs", "productivity"],
-  "nodes": ["notion/create-page@1", "notion/query-database@1", "notion/update-page@1"],
+  "description": "Create, find, read, query and update pages and databases in Notion, read and add their content, comment, list people and check webhooks.",
+  "keywords": ["notion", "database", "page", "notes", "wiki", "crm", "tasks", "docs", "productivity", "blocks", "search", "comment", "content", "webhook"],
+  "nodes": [
+    "notion/add-comment@1",
+    "notion/append-blocks@1",
+    "notion/create-child-page@1",
+    "notion/create-database@1",
+    "notion/create-page@1",
+    "notion/get-blocks@1",
+    "notion/get-database@1",
+    "notion/get-page@1",
+    "notion/list-users@1",
+    "notion/query-database@1",
+    "notion/search@1",
+    "notion/update-page@1",
+    "notion/verify-webhook@1"
+  ],
   "connections": {
     "notion": {
       "provider": "notion",
       "fields": {
         "token": "An internal integration token (secret). Share each database with the integration.",
+        "webhookToken": "Optional. The verification_token Notion posts when the webhook is made (secret). Needed by verify-webhook.",
         "apiBase": "Optional. Default https://api.notion.com; the tests point it at the fake."
       }
     }

@@ -1,0 +1,30 @@
+{
+  "node": "notion/add-comment@1",
+  "connections": {
+    "notion": {
+      "token": "fake-token",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "no place to comment: invalid_input",
+      "input": {
+        "text": "Hi"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "pageId": "p1",
+        "text": "Done"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

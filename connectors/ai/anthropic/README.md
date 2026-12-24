@@ -4,7 +4,7 @@ Asks Claude through the Messages API, over plain `fetch`.
 
 | Node | What it does | Implements | Effects |
 |---|---|---|---|
-| `anthropic/message@1` | `POST /v1/messages`: `{model, system?, messages, maxTokens}` → `{text, stopReason, usage: {inputTokens, outputTokens, input, output}}` | `llm/chat@1` | `network` |
+| `anthropic/message@1` | `POST /v1/messages`: `{model, system?, messages, maxTokens}` → `{text, stopReason, usage: {inputTokens, outputTokens, input, output}}` | `llm/chat@1` | `network.read` |
 
 ```json
 {
@@ -150,6 +150,7 @@ within `timeoutMs`, default 300 s; 60 s for count-tokens). `fake/server-v2.ts` i
 
 ## Changelog
 
+- 0.3.3: the effect is `network.read`: the call changes nothing outside, so `blokctl check` asks for no `undo`.
 - 0.3.0: adds anthropic/message@2 (tools, structured output, prompt cache; implements llm/chat@1) and anthropic/count-tokens@1.
 - 0.2.0: the catalog standard v1. Errors are the common codes (`anthropic_refused` became `invalid_input`,
   `unauthorized`, `forbidden`, `not_found`, `conflict` or `quota_exceeded` by status; `anthropic_rate_limited`

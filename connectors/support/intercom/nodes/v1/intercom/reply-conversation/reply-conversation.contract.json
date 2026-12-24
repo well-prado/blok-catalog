@@ -1,0 +1,87 @@
+{
+  "id": "intercom/reply-conversation@1",
+  "description": "Answers a conversation as a teammate, or leaves a note only the team sees. Intercom takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "conversationId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "last with contactId means their latest."
+      },
+      "adminId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Who answers."
+      },
+      "body": {
+        "type": "string",
+        "minLength": 1,
+        "description": "HTML."
+      },
+      "note": {
+        "type": "boolean",
+        "description": "Only the team sees it."
+      },
+      "attachmentUrls": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 10
+      }
+    },
+    "required": [
+      "conversationId",
+      "adminId",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "intercom.send"
+  ],
+  "connections": {
+    "intercom": {
+      "provider": "intercom"
+    }
+  },
+  "uses": {
+    "modules": [
+      "intercom/lib@1"
+    ]
+  }
+}

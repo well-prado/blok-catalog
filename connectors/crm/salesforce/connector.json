@@ -1,10 +1,19 @@
 {
   "name": "salesforce",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "category": "crm",
-  "description": "Upsert Salesforce records by external id and run SOQL queries through the REST API.",
-  "keywords": ["salesforce", "crm", "sobject", "soql", "lead", "contact", "account", "opportunity", "upsert", "query"],
-  "nodes": ["salesforce/query@1", "salesforce/upsert@1"],
+  "description": "Read, create, update, upsert and delete records of any object in Salesforce, search them, and query with SOQL through the REST API.",
+  "keywords": ["salesforce", "crm", "sobject", "soql", "lead", "contact", "account", "opportunity", "upsert", "query", "record", "sosl"],
+  "nodes": [
+    "salesforce/create-record@1",
+    "salesforce/delete-record@1",
+    "salesforce/describe-object@1",
+    "salesforce/get-record@1",
+    "salesforce/query@1",
+    "salesforce/search@1",
+    "salesforce/update-record@1",
+    "salesforce/upsert@1"
+  ],
   "connections": {
     "salesforce": {
       "provider": "salesforce",

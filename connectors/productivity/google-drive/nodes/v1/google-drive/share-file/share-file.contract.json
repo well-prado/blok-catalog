@@ -1,0 +1,96 @@
+{
+  "id": "google-drive/share-file@1",
+  "description": "Shares a file or folder with a person, a group, a company or anyone with the link.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "fileId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "role": {
+        "type": "string",
+        "enum": [
+          "reader",
+          "commenter",
+          "writer"
+        ]
+      },
+      "with": {
+        "type": "string",
+        "enum": [
+          "user",
+          "group",
+          "domain",
+          "anyone"
+        ],
+        "description": "anyone: whoever has the link."
+      },
+      "email": {
+        "type": "string",
+        "description": "Of the user or group."
+      },
+      "domain": {
+        "type": "string"
+      },
+      "notify": {
+        "type": "boolean",
+        "description": "Google emails them. Default false."
+      },
+      "message": {
+        "type": "string",
+        "description": "In that email."
+      }
+    },
+    "required": [
+      "fileId",
+      "role",
+      "with"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "permissionId": {
+        "type": "string"
+      },
+      "url": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "permissionId",
+      "url"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "google-drive.write"
+  ],
+  "connections": {
+    "drive": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "google-drive/lib@1"
+    ]
+  }
+}

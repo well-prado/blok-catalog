@@ -1,0 +1,128 @@
+{
+  "id": "pipedrive/search@1",
+  "description": "Finds deals, people, organizations, products or leads by any of their text.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "term": {
+        "type": "string",
+        "minLength": 2,
+        "description": "At least 2 characters."
+      },
+      "types": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "deal",
+            "person",
+            "organization",
+            "product",
+            "lead",
+            "file",
+            "project"
+          ]
+        }
+      },
+      "fields": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "description": "title, name, email, phone, custom_fields, notes, ..."
+        }
+      },
+      "exact": {
+        "type": "boolean"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 500,
+        "description": "How many to return."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "cursor of the page before."
+      }
+    },
+    "required": [
+      "term"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "A number; a lead's is a text."
+            },
+            "type": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "score": {
+              "type": "number"
+            },
+            "item": {
+              "description": "As Pipedrive answers it."
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "name",
+            "score",
+            "item"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "cursor": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Null on the last page."
+      }
+    },
+    "required": [
+      "items",
+      "cursor"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "pipedrive": {
+      "provider": "pipedrive"
+    }
+  },
+  "uses": {
+    "modules": [
+      "pipedrive/lib@1"
+    ]
+  }
+}

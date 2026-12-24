@@ -1,0 +1,20 @@
+{
+  "node": "mongodb/count-documents@1",
+  "connections": {
+    "mongodb": {
+      "uri": "mongodb://127.0.0.1:9/?serverSelectionTimeoutMS=200",
+      "database": "x"
+    }
+  },
+  "cases": [
+    {
+      "name": "no server: upstream_unavailable",
+      "input": {
+        "collection": "a"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

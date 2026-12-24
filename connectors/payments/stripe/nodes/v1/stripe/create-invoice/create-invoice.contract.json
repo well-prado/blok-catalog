@@ -1,0 +1,137 @@
+{
+  "id": "stripe/create-invoice@1",
+  "description": "Bills a customer: makes an invoice with its lines and makes it final. Stripe charges the customer's card, or emails the invoice when daysUntilDue is given.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "customer": {
+        "type": "string",
+        "minLength": 1
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "price": {
+              "type": "string",
+              "description": "A price's id."
+            },
+            "description": {
+              "type": "string",
+              "description": "Or a line written here, with amount and currency."
+            },
+            "amount": {
+              "type": "integer",
+              "description": "In cents. Negative for a discount."
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{3}$"
+            },
+            "quantity": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Of price. Default 1."
+            }
+          },
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "maxItems": 50
+      },
+      "daysUntilDue": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "description": {
+        "type": "string",
+        "description": "Shown on it."
+      },
+      "metadata": {
+        "type": "object",
+        "description": "Up to 50 keys, text values."
+      }
+    },
+    "required": [
+      "customer",
+      "items"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "invoiceId": {
+        "type": "string"
+      },
+      "number": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "status": {
+        "type": "string",
+        "description": "draft, open, paid, uncollectible or void."
+      },
+      "amountDue": {
+        "type": "integer"
+      },
+      "currency": {
+        "type": "string"
+      },
+      "url": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Where the customer pays it."
+      },
+      "pdf": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "invoiceId",
+      "number",
+      "status",
+      "amountDue",
+      "currency",
+      "url",
+      "pdf"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "stripe.invoice"
+  ],
+  "connections": {
+    "stripe": {
+      "provider": "stripe"
+    }
+  },
+  "uses": {
+    "modules": [
+      "stripe/lib@1"
+    ]
+  }
+}

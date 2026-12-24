@@ -1,0 +1,67 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "PgvectorSearch",
+  "description": "Finds the signed-in caller's rows nearest a query vector (it comes from an embed node such as openai/embed@1). Ejected as workflows/v1/pgvector-search/pgvector-search.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/pgvector/search",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 30,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 400,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "rate_limited": 503,
+        "timeout": 504,
+        "upstream_unavailable": 503
+      },
+      "body": {
+        "type": "object",
+        "properties": {
+          "vector": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "vector"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "search",
+      "node": "pgvector/query@1",
+      "inputs": {
+        "collection": "docs",
+        "vector": "${request.body.vector}",
+        "topK": 5,
+        "filter": {
+          "owner": "${auth.subject}"
+        }
+      },
+      "connect": {
+        "pgvector": "pgvector"
+      }
+    }
+  ],
+  "result": {
+    "matches": "${search.matches}"
+  }
+}

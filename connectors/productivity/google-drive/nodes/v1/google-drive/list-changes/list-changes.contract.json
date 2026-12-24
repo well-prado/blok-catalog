@@ -1,0 +1,116 @@
+{
+  "id": "google-drive/list-changes@1",
+  "description": "Lists the files added or changed since a point in time, for a workflow that runs on a schedule.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "cursor": {
+        "type": "string",
+        "description": "cursor of the run before. Left out: starts now, with no file."
+      },
+      "folderId": {
+        "type": "string",
+        "description": "Only files directly in this folder."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "files": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "mimeType": {
+              "type": "string"
+            },
+            "size": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "description": "Null for Docs, Sheets and folders."
+            },
+            "modifiedTime": {
+              "type": "string"
+            },
+            "parents": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "url": {
+              "type": "string"
+            },
+            "trashed": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "mimeType",
+            "size",
+            "modifiedTime",
+            "parents",
+            "url",
+            "trashed"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "removedIds": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Deleted for good, or no longer visible."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Keep it for the next run."
+      }
+    },
+    "required": [
+      "files",
+      "removedIds",
+      "cursor"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "drive": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "google-drive/lib@1"
+    ]
+  }
+}

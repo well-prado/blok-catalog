@@ -1,0 +1,84 @@
+{
+  "id": "xero/verify-webhook@1",
+  "description": "Checks the x-xero-signature of a webhook and answers its events.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "signature": {
+        "type": "string",
+        "description": "The x-xero-signature header."
+      },
+      "body": {
+        "type": "string",
+        "description": "The request's raw body, byte for byte: ${request.rawBody}."
+      }
+    },
+    "required": [
+      "signature",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "events": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "category": {
+              "type": "string",
+              "description": "INVOICE, CONTACT, ..."
+            },
+            "type": {
+              "type": "string",
+              "description": "CREATE or UPDATE."
+            },
+            "resourceId": {
+              "type": "string"
+            },
+            "resourceUrl": {
+              "type": "string"
+            },
+            "tenantId": {
+              "type": "string"
+            },
+            "at": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "category",
+            "type",
+            "resourceId",
+            "resourceUrl",
+            "tenantId",
+            "at"
+          ],
+          "additionalProperties": false
+        },
+        "description": "Empty while Xero tests the address."
+      }
+    },
+    "required": [
+      "events"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_signature",
+    "invalid_input"
+  ],
+  "effects": [],
+  "connections": {
+    "xero": {
+      "provider": "xero"
+    }
+  },
+  "uses": {
+    "modules": [
+      "xero/lib@1"
+    ]
+  }
+}

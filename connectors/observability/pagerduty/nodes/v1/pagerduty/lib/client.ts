@@ -1,6 +1,6 @@
 // The pagerduty nodes' one call to PagerDuty: the credential from the step's `pagerduty` connection, a timeout,
 // and its refusals mapped to the catalog's common codes (STANDARD.md). No message carries a secret.
-export type Conn = { routingKey?: string; apiBase?: string };
+export type Conn = { webhookSecret?: string; routingKey?: string; apiBase?: string };
 export type Ctx = { stepKey?: string | null; stepStarts?: number | null; connections?: { pagerduty?: Conn } };
 export type Send = {
   query?: Record<string, unknown>; // undefined values are left out

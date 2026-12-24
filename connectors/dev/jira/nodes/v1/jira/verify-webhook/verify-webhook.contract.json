@@ -1,0 +1,59 @@
+{
+  "id": "jira/verify-webhook@1",
+  "description": "Checks the X-Hub-Signature of a webhook Jira sends (HMAC-SHA256 of the raw body under the webhook's secret) and answers the event, parsed.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "signature": {
+        "type": "string",
+        "description": "The X-Hub-Signature header."
+      },
+      "body": {
+        "type": "string",
+        "description": "The request's raw body, byte for byte: ${request.rawBody}."
+      }
+    },
+    "required": [
+      "signature",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string",
+        "description": "webhookEvent: jira:issue_created, comment_created, ..."
+      },
+      "issueKey": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "event": {}
+    },
+    "required": [
+      "type",
+      "issueKey",
+      "event"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_signature",
+    "invalid_input"
+  ],
+  "effects": [],
+  "connections": {
+    "jira": {
+      "provider": "jira"
+    }
+  },
+  "uses": {
+    "modules": [
+      "jira/lib@1"
+    ]
+  }
+}

@@ -1,26 +1,21 @@
 {
   "name": "webflow",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "category": "cms",
-  "description": "Create, change, publish and list the items of a Webflow CMS collection through the Data API v2.",
-  "keywords": [
-    "webflow",
-    "cms",
-    "collection",
-    "items",
-    "website",
-    "publish"
-  ],
+  "description": "Create, change, publish and list the items of a Webflow CMS collection through the Data API v2, and check Webflow's webhooks (a sent form, a new order).",
+  "keywords": ["webflow", "cms", "collection", "items", "website", "publish", "webhook"],
   "nodes": [
     "webflow/create-item@1",
     "webflow/list-items@1",
     "webflow/publish-items@1",
-    "webflow/update-item@1"
+    "webflow/update-item@1",
+    "webflow/verify-webhook@1"
   ],
   "connections": {
     "webflow": {
       "provider": "webflow",
       "fields": {
+        "webhookSecret": "Optional. The webhook's secretKey, or the client secret of the app that made it (secret), for verify-webhook.",
         "token": "A site token or an OAuth access token with cms:read and cms:write (secret).",
         "apiBase": "Optional. Default https://api.webflow.com/v2; the tests point it at the fake."
       }

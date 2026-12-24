@@ -1,0 +1,86 @@
+{
+  "id": "google-sheets/list-new-rows@1",
+  "description": "Lists the rows added below the last one seen, by the names in row 1, for a workflow that runs on a schedule.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "spreadsheetId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "sheet": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The tab's name."
+      },
+      "lastRow": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "lastRow of the run before. Left out: starts now, with no row."
+      }
+    },
+    "required": [
+      "spreadsheetId",
+      "sheet"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "rows": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "row": {
+              "type": "integer"
+            },
+            "values": {
+              "description": "Column name to text."
+            }
+          },
+          "required": [
+            "row",
+            "values"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "lastRow": {
+        "type": "integer",
+        "description": "Keep it for the next run."
+      }
+    },
+    "required": [
+      "rows",
+      "lastRow"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "sheets": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "google-sheets/lib@1"
+    ]
+  }
+}

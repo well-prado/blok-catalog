@@ -1,14 +1,25 @@
 {
   "name": "intercom",
-  "version": "0.1.3",
+  "version": "0.2.0",
   "category": "support",
-  "description": "Start Intercom conversations as a user or lead, landing in the team inbox.",
-  "keywords": ["intercom", "support", "conversation", "inbox", "chat", "customer service", "atendimento"],
-  "nodes": ["intercom/create-conversation@1"],
+  "description": "Find, create, update and tag Intercom contacts, start, search, answer and close conversations, and check Intercom's webhooks.",
+  "keywords": ["intercom", "support", "conversation", "inbox", "chat", "customer service", "atendimento", "contact", "tag", "search"],
+  "nodes": [
+    "intercom/close-conversation@1",
+    "intercom/create-contact@1",
+    "intercom/create-conversation@1",
+    "intercom/find-contacts@1",
+    "intercom/reply-conversation@1",
+    "intercom/search-conversations@1",
+    "intercom/tag-contact@1",
+    "intercom/update-contact@1",
+    "intercom/verify-webhook@1"
+  ],
   "connections": {
     "intercom": {
       "provider": "intercom",
       "fields": {
+        "clientSecret": "Optional. The app's client secret (secret), for verify-webhook.",
         "accessToken": "An Intercom access token (Developer Hub app, or OAuth) (secret).",
         "apiVersion": "Optional. The Intercom-Version header; default 2.11.",
         "apiBase": "Optional. https://api.eu.intercom.io or https://api.au.intercom.io for those regions, or the fake; default https://api.intercom.io."

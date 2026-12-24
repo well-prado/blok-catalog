@@ -1,0 +1,66 @@
+{
+  "id": "disqus/get-forum@1",
+  "description": "Reads a site's settings page: its name and address.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "forum": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The site's short name."
+      }
+    },
+    "required": [
+      "forum"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "forum": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "url": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "forum",
+      "name",
+      "url"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "disqus": {
+      "provider": "disqus"
+    }
+  },
+  "uses": {
+    "modules": [
+      "disqus/lib@1"
+    ]
+  }
+}

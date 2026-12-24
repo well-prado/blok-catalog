@@ -1,0 +1,99 @@
+{
+  "id": "aws-iam/create-user@1",
+  "description": "Creates a user, with no password, key or permission. A name that is taken is a conflict, so a repeat never makes two.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "userName": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Letters, digits and _+=,.@-, at most 64."
+      },
+      "path": {
+        "type": "string",
+        "description": "Default /; /sales/."
+      },
+      "tags": {
+        "type": "object",
+        "description": "Up to 50, text values."
+      }
+    },
+    "required": [
+      "userName"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "user": {
+        "type": "object",
+        "properties": {
+          "userName": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "arn": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "passwordLastUsedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Null when it has no password, or never used it."
+          }
+        },
+        "required": [
+          "userName",
+          "userId",
+          "arn",
+          "path",
+          "createdAt",
+          "passwordLastUsedAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "user"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "aws.iam.write"
+  ],
+  "connections": {
+    "aws-iam": {
+      "provider": "aws-iam"
+    }
+  },
+  "uses": {
+    "modules": [
+      "aws-iam/lib@1"
+    ]
+  }
+}

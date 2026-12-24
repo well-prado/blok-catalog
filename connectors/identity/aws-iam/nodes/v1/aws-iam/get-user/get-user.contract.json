@@ -1,0 +1,96 @@
+{
+  "id": "aws-iam/get-user@1",
+  "description": "Reads a user and the groups it is in.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "userName": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "userName"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "user": {
+        "type": "object",
+        "properties": {
+          "userName": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "arn": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "passwordLastUsedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Null when it has no password, or never used it."
+          }
+        },
+        "required": [
+          "userName",
+          "userId",
+          "arn",
+          "path",
+          "createdAt",
+          "passwordLastUsedAt"
+        ],
+        "additionalProperties": false
+      },
+      "groups": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Their names."
+      }
+    },
+    "required": [
+      "user",
+      "groups"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "aws-iam": {
+      "provider": "aws-iam"
+    }
+  },
+  "uses": {
+    "modules": [
+      "aws-iam/lib@1"
+    ]
+  }
+}
