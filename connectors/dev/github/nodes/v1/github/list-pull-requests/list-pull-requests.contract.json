@@ -1,0 +1,160 @@
+{
+  "id": "github/list-pull-requests@1",
+  "description": "Lists a repository's pull requests, newest first.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "owner": {
+        "type": "string",
+        "minLength": 1
+      },
+      "repo": {
+        "type": "string",
+        "minLength": 1
+      },
+      "state": {
+        "type": "string",
+        "enum": [
+          "open",
+          "closed",
+          "all"
+        ],
+        "description": "Default open."
+      },
+      "base": {
+        "type": "string",
+        "description": "Only those going into this branch."
+      },
+      "head": {
+        "type": "string",
+        "description": "Only from this branch: owner:branch."
+      },
+      "perPage": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Default 30."
+      },
+      "page": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "required": [
+      "owner",
+      "repo"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "pullRequests": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "number": {
+              "type": "integer"
+            },
+            "title": {
+              "type": "string"
+            },
+            "state": {
+              "type": "string",
+              "enum": [
+                "open",
+                "closed"
+              ]
+            },
+            "draft": {
+              "type": "boolean"
+            },
+            "merged": {
+              "type": "boolean"
+            },
+            "body": {
+              "type": "string"
+            },
+            "author": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "head": {
+              "type": "string",
+              "description": "The branch with the change."
+            },
+            "headSha": {
+              "type": "string"
+            },
+            "base": {
+              "type": "string",
+              "description": "The branch it goes into."
+            },
+            "url": {
+              "type": "string"
+            },
+            "createdAt": {
+              "type": "string"
+            },
+            "updatedAt": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "number",
+            "title",
+            "state",
+            "draft",
+            "merged",
+            "body",
+            "author",
+            "head",
+            "headSha",
+            "base",
+            "url",
+            "createdAt",
+            "updatedAt"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "hasMore": {
+        "type": "boolean",
+        "description": "Ask for the next page."
+      }
+    },
+    "required": [
+      "pullRequests",
+      "hasMore"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "github": {
+      "provider": "github"
+    }
+  },
+  "uses": {
+    "modules": [
+      "github/lib@1"
+    ]
+  }
+}

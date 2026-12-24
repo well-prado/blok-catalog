@@ -1,0 +1,114 @@
+{
+  "id": "woocommerce/list-customers@1",
+  "description": "Finds the shop's customers by email or name, a page at a time.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "email": {
+        "type": "string"
+      },
+      "search": {
+        "type": "string"
+      },
+      "role": {
+        "type": "string",
+        "description": "Default customer; all for everybody."
+      },
+      "page": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "From 1."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "How many to return."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "customers": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer"
+            },
+            "email": {
+              "type": "string"
+            },
+            "firstName": {
+              "type": "string"
+            },
+            "lastName": {
+              "type": "string"
+            },
+            "username": {
+              "type": "string"
+            },
+            "createdAt": {
+              "type": "string"
+            },
+            "paying": {
+              "type": "boolean"
+            },
+            "billing": {}
+          },
+          "required": [
+            "id",
+            "email",
+            "firstName",
+            "lastName",
+            "username",
+            "createdAt",
+            "paying",
+            "billing"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "total": {
+        "type": "integer"
+      },
+      "pages": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "customers",
+      "total",
+      "pages"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "woocommerce": {
+      "provider": "woocommerce"
+    }
+  },
+  "uses": {
+    "modules": [
+      "woocommerce/lib@1"
+    ]
+  }
+}

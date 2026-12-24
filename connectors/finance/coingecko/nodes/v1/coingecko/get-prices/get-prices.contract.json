@@ -1,0 +1,105 @@
+{
+  "id": "coingecko/get-prices@1",
+  "description": "Reads the price of coins in one or more currencies.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "coins": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1,
+        "maxItems": 100,
+        "description": "CoinGecko ids: bitcoin, ethereum, solana."
+      },
+      "currencies": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1,
+        "maxItems": 20,
+        "description": "usd, brl, eur, btc, ..."
+      }
+    },
+    "required": [
+      "coins",
+      "currencies"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "prices": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "coin": {
+              "type": "string"
+            },
+            "currency": {
+              "type": "string"
+            },
+            "price": {
+              "type": "number"
+            },
+            "change24h": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "Percent."
+            },
+            "updatedAt": {
+              "type": "integer",
+              "description": "Unix seconds."
+            }
+          },
+          "required": [
+            "coin",
+            "currency",
+            "price",
+            "change24h",
+            "updatedAt"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "prices"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "coingecko": {
+      "provider": "coingecko",
+      "optional": true
+    }
+  },
+  "uses": {
+    "modules": [
+      "coingecko/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "node": "supabase/delete@1",
+  "connections": {
+    "supabase": {
+      "url": "http://127.0.0.1:9",
+      "serviceKey": "fake-servicekey"
+    }
+  },
+  "cases": [
+    {
+      "name": "limit is not a filter: invalid_input",
+      "input": {
+        "table": "leads",
+        "filters": [
+          "limit=1"
+        ]
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "table": "leads",
+        "filters": [
+          "id=eq.7"
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

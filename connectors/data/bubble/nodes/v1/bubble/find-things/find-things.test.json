@@ -1,0 +1,27 @@
+{
+  "node": "bubble/find-things@1",
+  "connections": {
+    "bubble": {
+      "url": "http://127.0.0.1:9",
+      "apiToken": "fake-apitoken"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "type": "Rental Unit",
+        "constraints": [
+          {
+            "field": "name",
+            "condition": "equals",
+            "value": "A"
+          }
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

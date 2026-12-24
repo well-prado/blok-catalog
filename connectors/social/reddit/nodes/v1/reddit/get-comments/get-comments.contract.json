@@ -1,0 +1,123 @@
+{
+  "id": "reddit/get-comments@1",
+  "description": "Reads a post's comments, replies included, flattened in reading order.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "postId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "t3_abc or abc."
+      },
+      "sort": {
+        "type": "string",
+        "enum": [
+          "confidence",
+          "top",
+          "new",
+          "controversial",
+          "old",
+          "qa"
+        ]
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 500,
+        "description": "How many to return."
+      },
+      "depth": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10,
+        "description": "How many levels of replies."
+      }
+    },
+    "required": [
+      "postId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "comments": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "t1_...: what comment answers."
+            },
+            "parentId": {
+              "type": "string"
+            },
+            "author": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string",
+              "description": "Markdown."
+            },
+            "score": {
+              "type": "integer"
+            },
+            "depth": {
+              "type": "integer",
+              "description": "0 for a reply to the post."
+            },
+            "createdAt": {
+              "type": "integer",
+              "description": "Unix seconds."
+            }
+          },
+          "required": [
+            "id",
+            "parentId",
+            "author",
+            "text",
+            "score",
+            "depth",
+            "createdAt"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "more": {
+        "type": "integer",
+        "description": "Comments Reddit left out of this answer."
+      }
+    },
+    "required": [
+      "comments",
+      "more"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "reddit": {
+      "provider": "reddit"
+    }
+  },
+  "uses": {
+    "modules": [
+      "reddit/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "id": "bamboohr/list-time-off@1",
+  "description": "Lists the time off requests between two days.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "start": {
+        "type": "string",
+        "minLength": 1,
+        "description": "YYYY-MM-DD."
+      },
+      "end": {
+        "type": "string",
+        "minLength": 1,
+        "description": "YYYY-MM-DD."
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "approved",
+          "denied",
+          "superseded",
+          "requested",
+          "canceled"
+        ]
+      },
+      "employeeId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "start",
+      "end"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "requests": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "employeeId": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "start": {
+              "type": "string"
+            },
+            "end": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            },
+            "amount": {
+              "type": "number"
+            },
+            "unit": {
+              "type": "string",
+              "description": "days or hours."
+            }
+          },
+          "required": [
+            "id",
+            "employeeId",
+            "name",
+            "start",
+            "end",
+            "type",
+            "status",
+            "amount",
+            "unit"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "requests"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "bamboohr": {
+      "provider": "bamboohr"
+    }
+  },
+  "uses": {
+    "modules": [
+      "bamboohr/lib@1"
+    ]
+  }
+}

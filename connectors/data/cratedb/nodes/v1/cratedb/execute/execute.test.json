@@ -1,0 +1,31 @@
+{
+  "node": "cratedb/execute@1",
+  "connections": {
+    "cratedb": {
+      "url": "http://127.0.0.1:9",
+      "user": "fake-user",
+      "password": "fake-password"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "sql": "insert into t (id, name) values (?, ?)",
+        "bulkArgs": [
+          [
+            1,
+            "Ada"
+          ],
+          [
+            2,
+            "Bob"
+          ]
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

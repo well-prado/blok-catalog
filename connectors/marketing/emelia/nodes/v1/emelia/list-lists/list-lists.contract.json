@@ -1,0 +1,90 @@
+{
+  "id": "emelia/list-lists@1",
+  "description": "Lists the contact lists.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "search": {
+        "type": "string",
+        "description": "Words in the name."
+      },
+      "page": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "From 1."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "How many to return."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "lists": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "listId": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "contacts": {
+              "type": "integer"
+            },
+            "emails": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "listId",
+            "name",
+            "contacts",
+            "emails"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "total": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "lists",
+      "total"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "emelia": {
+      "provider": "emelia"
+    }
+  },
+  "uses": {
+    "modules": [
+      "emelia/lib@1"
+    ]
+  }
+}

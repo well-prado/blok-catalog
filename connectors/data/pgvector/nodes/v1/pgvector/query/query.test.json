@@ -1,0 +1,23 @@
+{
+  "node": "pgvector/query@1",
+  "connections": {
+    "pgvector": {
+      "url": "postgres://u:p@127.0.0.1:9/x"
+    }
+  },
+  "cases": [
+    {
+      "name": "no database: upstream_unavailable",
+      "input": {
+        "collection": "docs",
+        "vector": [
+          1
+        ],
+        "topK": 3
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

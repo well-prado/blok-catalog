@@ -1,0 +1,30 @@
+{
+  "name": "lemlist",
+  "version": "0.1.1",
+  "category": "marketing",
+  "description": "Add leads to lemlist campaigns, look leads up and list campaigns through the lemlist API.",
+  "keywords": [
+    "lemlist",
+    "outreach",
+    "cold-email",
+    "leads",
+    "campaign",
+    "sales",
+    "marketing"
+  ],
+  "nodes": [
+    "lemlist/add-lead@1",
+    "lemlist/find-lead@1",
+    "lemlist/list-campaigns@1"
+  ],
+  "connections": {
+    "lemlist": {
+      "provider": "lemlist",
+      "fields": {
+        "apiKey": "The API key (secret): Settings, Integrations.",
+        "apiBase": "Optional. Default https://api.lemlist.com/api; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

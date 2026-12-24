@@ -1,0 +1,90 @@
+{
+  "id": "notion/create-child-page@1",
+  "description": "Creates a page inside another page. For a row of a database, use create-page. Notion takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "parentPageId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1
+      },
+      "text": {
+        "type": "string",
+        "description": "A paragraph for each line."
+      },
+      "blocks": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        },
+        "maxItems": 100,
+        "description": "Notion's own blocks instead."
+      },
+      "emoji": {
+        "type": "string",
+        "description": "The page's icon."
+      }
+    },
+    "required": [
+      "parentPageId",
+      "title"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "maybe_created"
+        ]
+      },
+      "id": {
+        "type": "string"
+      },
+      "url": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "notion.write"
+  ],
+  "connections": {
+    "notion": {
+      "provider": "notion"
+    }
+  },
+  "uses": {
+    "modules": [
+      "notion/lib@1"
+    ]
+  }
+}

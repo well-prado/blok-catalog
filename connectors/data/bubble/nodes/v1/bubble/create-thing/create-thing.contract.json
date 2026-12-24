@@ -1,0 +1,71 @@
+{
+  "id": "bubble/create-thing@1",
+  "description": "Creates a thing. Bubble takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string",
+        "minLength": 1
+      },
+      "fields": {
+        "type": "object",
+        "description": "By field name."
+      }
+    },
+    "required": [
+      "type",
+      "fields"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "maybe_created"
+        ]
+      },
+      "id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "bubble.write"
+  ],
+  "connections": {
+    "bubble": {
+      "provider": "bubble"
+    }
+  },
+  "uses": {
+    "modules": [
+      "bubble/lib@1"
+    ]
+  }
+}

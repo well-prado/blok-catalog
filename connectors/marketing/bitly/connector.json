@@ -1,0 +1,28 @@
+{
+  "name": "bitly",
+  "version": "0.1.1",
+  "category": "marketing",
+  "description": "Shorten links with Bitly and count their clicks.",
+  "keywords": [
+    "bitly",
+    "short-link",
+    "url-shortener",
+    "links",
+    "clicks",
+    "marketing"
+  ],
+  "nodes": [
+    "bitly/count-clicks@1",
+    "bitly/shorten@1"
+  ],
+  "connections": {
+    "bitly": {
+      "provider": "bitly",
+      "fields": {
+        "accessToken": "An access token (secret): Settings, API.",
+        "apiBase": "Optional. Default https://api-ssl.bitly.com/v4; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

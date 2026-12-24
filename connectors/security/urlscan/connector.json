@@ -1,0 +1,30 @@
+{
+  "name": "urlscan",
+  "version": "0.1.1",
+  "category": "security",
+  "description": "Scan a suspicious address with urlscan.io, read the verdict and search past scans.",
+  "keywords": [
+    "urlscan",
+    "security",
+    "phishing",
+    "malware",
+    "url",
+    "scan",
+    "threat-intelligence"
+  ],
+  "nodes": [
+    "urlscan/get-result@1",
+    "urlscan/scan-url@1",
+    "urlscan/search-scans@1"
+  ],
+  "connections": {
+    "urlscan": {
+      "provider": "urlscan",
+      "fields": {
+        "apiKey": "The API key (secret).",
+        "apiBase": "Optional. Default https://urlscan.io; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,88 @@
+{
+  "id": "mailerlite/get-subscriber@1",
+  "description": "Reads a subscriber by id or address.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "subscriber": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The id or the e-mail address."
+      }
+    },
+    "required": [
+      "subscriber"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "email": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "description": "active, unsubscribed, unconfirmed, bounced or junk."
+      },
+      "fields": {
+        "description": "By the field's key."
+      },
+      "groups": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "name"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "id",
+      "email",
+      "status",
+      "fields",
+      "groups"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "mailerlite": {
+      "provider": "mailerlite"
+    }
+  },
+  "uses": {
+    "modules": [
+      "mailerlite/lib@1"
+    ]
+  }
+}

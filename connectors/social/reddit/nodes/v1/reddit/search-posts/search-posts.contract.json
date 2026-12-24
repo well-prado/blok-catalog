@@ -1,0 +1,156 @@
+{
+  "id": "reddit/search-posts@1",
+  "description": "Searches posts on all of Reddit or in one subreddit.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512,
+        "description": "Reddit's search syntax."
+      },
+      "subreddit": {
+        "type": "string",
+        "description": "Search only here."
+      },
+      "sort": {
+        "type": "string",
+        "enum": [
+          "relevance",
+          "hot",
+          "top",
+          "new",
+          "comments"
+        ],
+        "description": "Default relevance."
+      },
+      "period": {
+        "type": "string",
+        "enum": [
+          "hour",
+          "day",
+          "week",
+          "month",
+          "year",
+          "all"
+        ]
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "How many to return."
+      },
+      "after": {
+        "type": "string",
+        "description": "The previous answer's after."
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "posts": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "The post's fullname (t3_...): what comment and after take."
+            },
+            "title": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string",
+              "description": "The self-post's Markdown; empty for a link."
+            },
+            "url": {
+              "type": "string",
+              "description": "What the post links to, or the post itself."
+            },
+            "permalink": {
+              "type": "string"
+            },
+            "subreddit": {
+              "type": "string"
+            },
+            "author": {
+              "type": "string"
+            },
+            "score": {
+              "type": "integer"
+            },
+            "comments": {
+              "type": "integer"
+            },
+            "nsfw": {
+              "type": "boolean"
+            },
+            "createdAt": {
+              "type": "integer",
+              "description": "Unix seconds."
+            }
+          },
+          "required": [
+            "id",
+            "title",
+            "text",
+            "url",
+            "permalink",
+            "subreddit",
+            "author",
+            "score",
+            "comments",
+            "nsfw",
+            "createdAt"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "after": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Null on the last page."
+      }
+    },
+    "required": [
+      "posts",
+      "after"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "reddit": {
+      "provider": "reddit"
+    }
+  },
+  "uses": {
+    "modules": [
+      "reddit/lib@1"
+    ]
+  }
+}

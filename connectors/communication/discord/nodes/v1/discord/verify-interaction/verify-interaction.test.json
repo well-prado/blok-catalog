@@ -1,0 +1,38 @@
+{
+  "node": "discord/verify-interaction@1",
+  "connections": {
+    "discord": {
+      "botToken": "fake-bottoken",
+      "publicKey": "ea4a6c63e29c520abef5507b132ec5f9954776aebebe7b92421eea691446d22c",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "a signed command",
+      "now": "2026-02-02T02:40:05Z",
+      "input": {
+        "signature": "42b462723d01e186952390508c4b9d088bc5cdbbf9885a124d1d6fe58b23c817aea303d730f318e660753e9ad40edc00f68c24560873a2ca3d94e51ef9fdc60f",
+        "timestamp": "1770000000",
+        "body": "{\"type\":2,\"data\":{\"name\":\"deploy\"}}"
+      },
+      "expect": {
+        "output": {
+          "type": "command",
+          "isPing": false
+        }
+      }
+    },
+    {
+      "name": "a changed body: invalid_signature",
+      "input": {
+        "signature": "42b462723d01e186952390508c4b9d088bc5cdbbf9885a124d1d6fe58b23c817aea303d730f318e660753e9ad40edc00f68c24560873a2ca3d94e51ef9fdc60f",
+        "timestamp": "1770000000",
+        "body": "{}"
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "SendySubscribe",
+  "description": "Adds somebody to a list, or updates them; who is already subscribed is fine, for a signed-in caller. Ejected as workflows/v1/sendy-subscribe/sendy-subscribe.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/sendy/subscribe",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "sendy/subscribe@1",
+      "inputs": {
+        "listId": "L1",
+        "email": "ada@example.com",
+        "name": "Ada"
+      },
+      "connect": {
+        "sendy": "sendy"
+      }
+    }
+  ]
+}

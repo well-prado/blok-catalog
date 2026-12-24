@@ -1,0 +1,90 @@
+{
+  "id": "notion/get-database@1",
+  "description": "Reads a database's title and columns.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "databaseId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "databaseId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "url": {
+        "type": "string"
+      },
+      "columns": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string"
+            },
+            "options": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Of a select, multi_select or status."
+            }
+          },
+          "required": [
+            "name",
+            "type",
+            "options"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "id",
+      "title",
+      "url",
+      "columns"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "notion": {
+      "provider": "notion"
+    }
+  },
+  "uses": {
+    "modules": [
+      "notion/lib@1"
+    ]
+  }
+}

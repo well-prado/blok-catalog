@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "AwsIamListUsers",
+  "description": "Lists the account's users, for a signed-in caller. Ejected as workflows/v1/aws-iam-list-users/aws-iam-list-users.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/aws-iam/list-users",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "quota_exceeded": 503,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "aws-iam/list-users@1",
+      "inputs": {
+        "limit": 2
+      },
+      "connect": {
+        "aws-iam": "aws-iam"
+      }
+    }
+  ]
+}

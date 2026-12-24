@@ -1,0 +1,93 @@
+{
+  "id": "elasticsearch/query@1",
+  "implements": "search/query@1",
+  "description": "Searches documents, by words and by Elasticsearch's own query.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "index": {
+        "type": "string",
+        "minLength": 1
+      },
+      "q": {
+        "type": "string",
+        "description": "Words to find in every text field."
+      },
+      "filter": {
+        "type": "string",
+        "description": "Lucene syntax: status:open AND year:>2024."
+      },
+      "query": {
+        "type": "object",
+        "description": "Your own query DSL, instead of q and filter."
+      },
+      "sort": {
+        "type": "array",
+        "items": {},
+        "description": "Elasticsearch's sort: [{\"date\": \"desc\"}]."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000,
+        "description": "How many to return."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "The previous answer's cursor; it needs a sort."
+      }
+    },
+    "required": [
+      "index"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "hits": {
+        "type": "array",
+        "items": {
+          "description": "The document, with _id and _score."
+        }
+      },
+      "total": {
+        "type": "integer"
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Absent on the last page and without a sort."
+      }
+    },
+    "required": [
+      "hits",
+      "total"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "elasticsearch": {
+      "provider": "elasticsearch"
+    }
+  },
+  "uses": {
+    "modules": [
+      "elasticsearch/lib@1"
+    ]
+  }
+}

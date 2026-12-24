@@ -1,0 +1,21 @@
+{
+  "node": "wordpress/list-comments@1",
+  "connections": {
+    "wordpress": {
+      "siteUrl": "http://127.0.0.1:9",
+      "user": "fake-user",
+      "appPassword": "fake-apppassword"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "status": "hold"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "node": "s3/stat-object@1",
+  "connections": {
+    "s3": {
+      "accessKeyId": "fake-access-key",
+      "secretAccessKey": "fake-secret-access-key",
+      "bucket": "blok-fake",
+      "region": "us-east-1",
+      "endpoint": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "the store is down: upstream_unavailable",
+      "input": {
+        "key": "a"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

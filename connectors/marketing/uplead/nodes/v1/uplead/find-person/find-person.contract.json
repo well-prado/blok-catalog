@@ -1,0 +1,112 @@
+{
+  "id": "uplead/find-person@1",
+  "description": "Reads somebody by their work address, or by name and company domain; it takes a credit.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "email": {
+        "type": "string"
+      },
+      "firstName": {
+        "type": "string"
+      },
+      "lastName": {
+        "type": "string"
+      },
+      "domain": {
+        "type": "string"
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "firstName": {
+        "type": "string"
+      },
+      "lastName": {
+        "type": "string"
+      },
+      "title": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "email": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "emailStatus": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "phone": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "linkedinUrl": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "creditsLeft": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "id",
+      "firstName",
+      "lastName",
+      "title",
+      "email",
+      "emailStatus",
+      "phone",
+      "linkedinUrl",
+      "creditsLeft"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "uplead.credit"
+  ],
+  "connections": {
+    "uplead": {
+      "provider": "uplead"
+    }
+  },
+  "uses": {
+    "modules": [
+      "uplead/lib@1"
+    ]
+  }
+}

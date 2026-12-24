@@ -1,0 +1,28 @@
+{
+  "name": "google-books",
+  "version": "0.1.0",
+  "category": "data",
+  "description": "Find books by title, author or ISBN in Google Books.",
+  "keywords": [
+    "google",
+    "books",
+    "isbn",
+    "library",
+    "authors",
+    "search"
+  ],
+  "nodes": [
+    "google-books/get-book@1",
+    "google-books/search-books@1"
+  ],
+  "connections": {
+    "google-books": {
+      "provider": "google-books",
+      "fields": {
+        "apiKey": "A Google Cloud API key with the Books API on (secret).",
+        "apiBase": "Optional. Default https://www.googleapis.com/books/v1; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

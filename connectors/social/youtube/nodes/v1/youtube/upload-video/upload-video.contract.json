@@ -1,0 +1,117 @@
+{
+  "id": "youtube/upload-video@1",
+  "description": "Uploads a video, 10 MB at most, with its title, description and tags. YouTube takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_uploaded.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "contentBase64": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 13981016,
+        "description": "The video file."
+      },
+      "mimeType": {
+        "type": "string",
+        "description": "Default video/mp4."
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100
+      },
+      "description": {
+        "type": "string",
+        "maxLength": 5000
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "categoryId": {
+        "type": "string",
+        "description": "Default 22, People & Blogs."
+      },
+      "privacy": {
+        "type": "string",
+        "enum": [
+          "private",
+          "unlisted",
+          "public"
+        ],
+        "description": "Default private."
+      },
+      "publishAt": {
+        "type": "string",
+        "description": "ISO 8601: private until then."
+      },
+      "madeForKids": {
+        "type": "boolean",
+        "description": "Default false."
+      },
+      "notifySubscribers": {
+        "type": "boolean",
+        "description": "Default true."
+      }
+    },
+    "required": [
+      "contentBase64",
+      "title"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "uploaded",
+          "maybe_uploaded"
+        ]
+      },
+      "videoId": {
+        "type": "string"
+      },
+      "url": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "youtube.write"
+  ],
+  "connections": {
+    "google": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "youtube/lib@1"
+    ]
+  }
+}

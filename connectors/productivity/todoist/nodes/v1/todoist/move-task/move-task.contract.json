@@ -1,0 +1,118 @@
+{
+  "id": "todoist/move-task@1",
+  "description": "Moves a task to another project, section, or under another task.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "taskId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "projectId": {
+        "type": "string"
+      },
+      "sectionId": {
+        "type": "string"
+      },
+      "parentId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "taskId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "content": {
+        "type": "string"
+      },
+      "description": {
+        "type": "string"
+      },
+      "projectId": {
+        "type": "string"
+      },
+      "sectionId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "labels": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "priority": {
+        "type": "integer",
+        "description": "1 normal to 4 urgent."
+      },
+      "dueDate": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "assigneeId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "done": {
+        "type": "boolean"
+      },
+      "url": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "content",
+      "description",
+      "projectId",
+      "sectionId",
+      "labels",
+      "priority",
+      "dueDate",
+      "assigneeId",
+      "done",
+      "url"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "todoist.write"
+  ],
+  "connections": {
+    "todoist": {
+      "provider": "todoist"
+    }
+  },
+  "uses": {
+    "modules": [
+      "todoist/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "node": "intercom/search-conversations@1",
+  "connections": {
+    "intercom": {
+      "accessToken": "fake-accesstoken",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "a time that is not one: invalid_input",
+      "input": {
+        "updatedAfter": -1
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "state": "open"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

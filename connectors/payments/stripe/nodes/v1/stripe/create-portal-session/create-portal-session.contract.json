@@ -1,0 +1,63 @@
+{
+  "id": "stripe/create-portal-session@1",
+  "description": "Makes a link where a customer sees their invoices, changes card or cancels, hosted by Stripe.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "customer": {
+        "type": "string",
+        "minLength": 1
+      },
+      "returnUrl": {
+        "type": "string",
+        "description": "Where they go back to."
+      }
+    },
+    "required": [
+      "customer",
+      "returnUrl"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "Works for one visit, for a few minutes."
+      }
+    },
+    "required": [
+      "url"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "stripe.portal"
+  ],
+  "connections": {
+    "stripe": {
+      "provider": "stripe"
+    }
+  },
+  "uses": {
+    "modules": [
+      "stripe/lib@1"
+    ]
+  }
+}

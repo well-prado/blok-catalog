@@ -7,6 +7,12 @@ Upsert HighLevel (GoHighLevel) contacts and opportunities and send messages thro
 | `highlevel/upsert-contact@1` | Creates a contact, or updates the one with the same email or phone (by the location's duplicate setting). `{email?, phone?, firstName?, lastName?, companyName?, source?, tags?, customFields?}` → `{id, created}` | `highlevel.write` |
 | `highlevel/upsert-opportunity@1` | Creates an opportunity for a contact in a pipeline, or updates the one the contact already has there. `{pipelineId, contactId, name?, stageId?, status?, value?}` → `{id, created}` | `highlevel.write` |
 | `highlevel/send-message@1` | Sends a contact an SMS, a WhatsApp, an Instagram, a Facebook or an e-mail message. `{contactId, channel, text?, subject?, html?, attachments?}` → `{status, messageId?, conversationId?}` | `highlevel.send` |
+| `highlevel/get-contact@1` | Reads a contact. `{contactId}` → `{id, firstName, lastName, email, phone, companyName, source, tags, assignedTo, dateAdded, customFields}` | none |
+| `highlevel/find-contacts@1` | Finds the location's contacts by any of their text, or by a tag. `{query?, tag?, page?, limit?}` → `{contacts, total}` | none |
+| `highlevel/tag-contact@1` | Puts tags on a contact, or takes them off. The other tags stay. `{contactId, tags, remove?}` → `{tags}` | `highlevel.write` |
+| `highlevel/add-note@1` | Writes a note on a contact. `{contactId, body, title?, userId?, pinned?}` → `{status, noteId?}` | `highlevel.write` |
+| `highlevel/create-task@1` | Gives a teammate a task about a contact. `{contactId, title, dueAt, body?, assignedTo?}` → `{status, taskId?}` | `highlevel.write` |
+| `highlevel/verify-webhook@1` | Checks the X-GHL-Signature of a webhook with HighLevel's public key and answers its event, parsed. `{signature, keyId, body}` → `{type, event}` | `http.read` |
 
 Errors are the catalog's common codes (STANDARD.md), the message in HighLevel's words: `invalid_input` (400, 422),
 `unauthorized` (401), `forbidden` (403), `not_found` (404), `conflict` (409), `provider_rejected` (any other 4xx),
@@ -59,6 +65,33 @@ bun test             # from this folder, against the fake
 bun run fake         # the fake alone
 ```
 
+## More steps
+
+```json
+{ "name": "getContact", "node": "highlevel/get-contact@1", "inputs": { "contactId": "c1" }, "connect": { "highlevel": "highlevel" } }
+```
+
+```json
+{ "name": "findContacts", "node": "highlevel/find-contacts@1", "inputs": { "query": "ana" }, "connect": { "highlevel": "highlevel" } }
+```
+
+```json
+{ "name": "tagContact", "node": "highlevel/tag-contact@1", "inputs": { "contactId": "c1", "tags": [ "vip" ] }, "connect": { "highlevel": "highlevel" } }
+```
+
+```json
+{ "name": "addNote", "node": "highlevel/add-note@1", "inputs": { "contactId": "c1", "body": "Called" }, "connect": { "highlevel": "highlevel" } }
+```
+
+```json
+{ "name": "createTask", "node": "highlevel/create-task@1", "inputs": { "contactId": "c1", "title": "Call", "dueAt": "2027-01-10T12:00:00Z" }, "connect": { "highlevel": "highlevel" } }
+```
+
+```json
+{ "name": "verifyWebhook", "node": "highlevel/verify-webhook@1", "inputs": { "signature": "${request.headers.x-ghl-signature}", "keyId": "${request.headers.x-ghl-signature-kid}", "body": "${request.rawBody}" }, "connect": { "highlevel": "highlevel" } }
+```
+
 ## Changelog
 
+- 0.2.0: `highlevel/get-contact@1`, `highlevel/find-contacts@1`, `highlevel/tag-contact@1`, `highlevel/add-note@1`, `highlevel/create-task@1` and `highlevel/verify-webhook@1` (the Ed25519 `X-GHL-Signature`, whose key HighLevel changed on December 21, 2026: the node asks for it by its id).
 - 0.1.0: first release.

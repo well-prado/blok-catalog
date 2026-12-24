@@ -1,0 +1,21 @@
+{
+  "node": "activecampaign/tag-contact@1",
+  "connections": {
+    "activecampaign": {
+      "url": "http://127.0.0.1:9",
+      "apiKey": "fake-apikey"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "contactId": "7",
+        "tagId": "3"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

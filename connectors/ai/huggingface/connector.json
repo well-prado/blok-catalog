@@ -1,0 +1,31 @@
+{
+  "name": "huggingface",
+  "version": "0.1.1",
+  "category": "ai",
+  "description": "Chat with open models through Hugging Face's Inference Providers and make embeddings with them, as llm/chat@1 and llm/embed@1.",
+  "keywords": [
+    "huggingface",
+    "hugging-face",
+    "llm",
+    "ai",
+    "chat",
+    "open-models",
+    "embeddings",
+    "tools",
+    "structured-output"
+  ],
+  "nodes": [
+    "huggingface/chat@1",
+    "huggingface/embed@1"
+  ],
+  "connections": {
+    "huggingface": {
+      "provider": "huggingface",
+      "fields": {
+        "apiKey": "An access token allowed to call Inference Providers (secret).",
+        "apiBase": "Optional. Default https://router.huggingface.co/v1; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

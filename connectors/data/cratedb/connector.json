@@ -1,0 +1,30 @@
+{
+  "name": "cratedb",
+  "version": "0.1.0",
+  "category": "data",
+  "description": "Query and write CrateDB tables over its HTTP endpoint, with parameters.",
+  "keywords": [
+    "cratedb",
+    "crate",
+    "sql",
+    "database",
+    "time-series",
+    "analytics",
+    "iot"
+  ],
+  "nodes": [
+    "cratedb/execute@1",
+    "cratedb/query@1"
+  ],
+  "connections": {
+    "cratedb": {
+      "provider": "cratedb",
+      "fields": {
+        "url": "The cluster's address: https://acme.eks1.eu-west-1.aws.cratedb.net:4200.",
+        "user": "The database user.",
+        "password": "Their password (secret)."
+      }
+    }
+  },
+  "dependencies": {}
+}

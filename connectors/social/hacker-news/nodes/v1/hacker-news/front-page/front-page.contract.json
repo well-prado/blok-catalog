@@ -1,0 +1,103 @@
+{
+  "id": "hacker-news/front-page@1",
+  "description": "Reads the stories on the front page now.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "How many to return."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "stories": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "url": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Null for a post without a link."
+            },
+            "text": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "HTML."
+            },
+            "author": {
+              "type": "string"
+            },
+            "points": {
+              "type": "integer"
+            },
+            "comments": {
+              "type": "integer"
+            },
+            "createdAt": {
+              "type": "integer",
+              "description": "Unix seconds."
+            }
+          },
+          "required": [
+            "id",
+            "title",
+            "url",
+            "text",
+            "author",
+            "points",
+            "comments",
+            "createdAt"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "stories"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "hacker-news": {
+      "provider": "hacker-news",
+      "optional": true
+    }
+  },
+  "uses": {
+    "modules": [
+      "hacker-news/lib@1"
+    ]
+  }
+}

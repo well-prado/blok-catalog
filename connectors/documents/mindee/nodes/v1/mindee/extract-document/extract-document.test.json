@@ -1,0 +1,31 @@
+{
+  "node": "mindee/extract-document@1",
+  "connections": {
+    "mindee": {
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "no document: invalid_input",
+      "input": {
+        "modelId": "m1"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "modelId": "m1",
+        "contentBase64": "b2k=",
+        "filename": "a.pdf"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

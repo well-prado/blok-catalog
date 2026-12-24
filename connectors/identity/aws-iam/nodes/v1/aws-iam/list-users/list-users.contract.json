@@ -1,0 +1,106 @@
+{
+  "id": "aws-iam/list-users@1",
+  "description": "Lists the account's users.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "pathPrefix": {
+        "type": "string",
+        "description": "Only those under it: /sales/."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000,
+        "description": "How many to return."
+      },
+      "marker": {
+        "type": "string",
+        "description": "nextMarker of the page before."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "users": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "userName": {
+              "type": "string"
+            },
+            "userId": {
+              "type": "string"
+            },
+            "arn": {
+              "type": "string"
+            },
+            "path": {
+              "type": "string"
+            },
+            "createdAt": {
+              "type": "string"
+            },
+            "passwordLastUsedAt": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Null when it has no password, or never used it."
+            }
+          },
+          "required": [
+            "userName",
+            "userId",
+            "arn",
+            "path",
+            "createdAt",
+            "passwordLastUsedAt"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "nextMarker": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Null on the last page."
+      }
+    },
+    "required": [
+      "users",
+      "nextMarker"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "aws-iam": {
+      "provider": "aws-iam"
+    }
+  },
+  "uses": {
+    "modules": [
+      "aws-iam/lib@1"
+    ]
+  }
+}

@@ -1,16 +1,31 @@
 {
   "name": "discord",
-  "version": "0.2.3",
+  "version": "0.3.0",
   "category": "communication",
-  "description": "Post Discord messages through a webhook, or to a channel with a bot.",
-  "keywords": ["discord", "bot", "chat", "message", "notification", "messaging", "alert", "webhook", "channel", "embed"],
-  "nodes": ["discord/send-message@1", "discord/webhook-send@1"],
+  "description": "Post, read, edit and delete Discord messages, react, make threads and channels, give roles and check slash commands, with a bot or a webhook.",
+  "keywords": ["discord", "bot", "chat", "message", "notification", "messaging", "alert", "webhook", "channel", "embed", "reaction", "role", "thread", "member", "slash command", "interaction", "server"],
+  "nodes": [
+    "discord/add-reaction@1",
+    "discord/create-channel@1",
+    "discord/create-thread@1",
+    "discord/delete-message@1",
+    "discord/edit-message@1",
+    "discord/find-members@1",
+    "discord/list-channels@1",
+    "discord/list-messages@1",
+    "discord/list-roles@1",
+    "discord/send-message@1",
+    "discord/set-role@1",
+    "discord/verify-interaction@1",
+    "discord/webhook-send@1"
+  ],
   "connections": {
     "discord": {
       "provider": "discord",
       "fields": {
         "webhookUrl": "A webhook URL from a channel's Integrations settings (secret: it holds the webhook's token). Needed by webhook-send.",
         "botToken": "The bot's token from the Developer Portal (secret). Needed by send-message.",
+        "publicKey": "Optional. The application's public key, from General Information. Needed by verify-interaction.",
         "apiBase": "Optional. The REST API base; default https://discord.com/api/v10."
       }
     }

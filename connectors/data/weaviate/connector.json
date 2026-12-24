@@ -1,0 +1,29 @@
+{
+  "name": "weaviate",
+  "version": "0.1.1",
+  "category": "data",
+  "description": "Write, search and delete vectors in Weaviate, as vector/upsert@1 and vector/query@1.",
+  "keywords": [
+    "weaviate",
+    "vector",
+    "embeddings",
+    "rag",
+    "search",
+    "self-hosted"
+  ],
+  "nodes": [
+    "weaviate/delete-vector@1",
+    "weaviate/query@1",
+    "weaviate/upsert@1"
+  ],
+  "connections": {
+    "weaviate": {
+      "provider": "weaviate",
+      "fields": {
+        "url": "The server's address, e.g. https://my-cluster.weaviate.cloud.",
+        "apiKey": "Optional (secret). A server without authentication takes none."
+      }
+    }
+  },
+  "dependencies": {}
+}

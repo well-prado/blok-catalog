@@ -1,0 +1,80 @@
+{
+  "id": "netlify/start-build@1",
+  "description": "Builds a site again, for production or for one branch. Netlify takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "siteId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The site's id or its domain."
+      },
+      "branch": {
+        "type": "string",
+        "description": "Default the production branch."
+      },
+      "clearCache": {
+        "type": "boolean"
+      },
+      "title": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "siteId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "maybe_created"
+        ]
+      },
+      "id": {
+        "type": "string"
+      },
+      "deployId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "netlify.build"
+  ],
+  "connections": {
+    "netlify": {
+      "provider": "netlify"
+    }
+  },
+  "uses": {
+    "modules": [
+      "netlify/lib@1"
+    ]
+  }
+}

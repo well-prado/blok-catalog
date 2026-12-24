@@ -1,0 +1,106 @@
+{
+  "id": "google-contacts/search-contacts@1",
+  "description": "Finds contacts whose name, e-mail, phone or company starts with the words.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 30,
+        "description": "How many to return."
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "contacts": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "people/..."
+            },
+            "name": {
+              "type": "string"
+            },
+            "emails": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "phones": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "company": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "jobTitle": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "emails",
+            "phones",
+            "company",
+            "jobTitle"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "contacts"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "google": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "google-contacts/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "name": "help-scout",
+  "version": "0.1.0",
+  "category": "support",
+  "description": "Open, answer and list Help Scout conversations.",
+  "keywords": [
+    "help-scout",
+    "helpscout",
+    "helpdesk",
+    "support",
+    "inbox",
+    "conversations",
+    "customer-service"
+  ],
+  "nodes": [
+    "help-scout/create-conversation@1",
+    "help-scout/list-conversations@1",
+    "help-scout/reply@1"
+  ],
+  "connections": {
+    "helpscout": {
+      "provider": "help-scout",
+      "fields": {
+        "appId": "The app's id: your profile, My apps.",
+        "appSecret": "Its secret (secret).",
+        "apiBase": "Optional. Default https://api.helpscout.net; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

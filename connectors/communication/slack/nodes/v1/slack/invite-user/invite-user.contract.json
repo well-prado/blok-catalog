@@ -1,0 +1,62 @@
+{
+  "id": "slack/invite-user@1",
+  "description": "Adds a person to a channel. Someone already in it stays, with no error.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "channel": {
+        "type": "string",
+        "minLength": 1
+      },
+      "userId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "channel",
+      "userId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "invited": {
+        "type": "boolean",
+        "description": "False when they were already in."
+      }
+    },
+    "required": [
+      "invited"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "slack.write"
+  ],
+  "connections": {
+    "slack": {
+      "provider": "slack"
+    }
+  },
+  "uses": {
+    "modules": [
+      "slack/lib@1"
+    ]
+  }
+}

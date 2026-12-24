@@ -1,0 +1,84 @@
+{
+  "id": "circleci/run-pipeline@1",
+  "description": "Starts a project's pipeline on a branch or a tag. CircleCI takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "project": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The slug: gh/acme/api."
+      },
+      "branch": {
+        "type": "string",
+        "description": "Give branch or tag; default the main branch."
+      },
+      "tag": {
+        "type": "string"
+      },
+      "parameters": {
+        "type": "object",
+        "description": "The pipeline parameters the config declares."
+      }
+    },
+    "required": [
+      "project"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "maybe_created"
+        ]
+      },
+      "id": {
+        "type": "string"
+      },
+      "number": {
+        "type": "integer"
+      },
+      "state": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "circleci.run"
+  ],
+  "connections": {
+    "circleci": {
+      "provider": "circleci"
+    }
+  },
+  "uses": {
+    "modules": [
+      "circleci/lib@1"
+    ]
+  }
+}

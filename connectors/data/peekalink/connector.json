@@ -1,0 +1,27 @@
+{
+  "name": "peekalink",
+  "version": "0.1.0",
+  "category": "data",
+  "description": "Read a link's title, description, picture and type for a preview with Peekalink.",
+  "keywords": [
+    "peekalink",
+    "link-preview",
+    "open-graph",
+    "metadata",
+    "unfurl",
+    "url"
+  ],
+  "nodes": [
+    "peekalink/preview-link@1"
+  ],
+  "connections": {
+    "peekalink": {
+      "provider": "peekalink",
+      "fields": {
+        "apiKey": "The API key (secret).",
+        "apiBase": "Optional. Default https://api.peekalink.io; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,31 @@
+{
+  "name": "vercel-ai-gateway",
+  "version": "0.1.0",
+  "category": "ai",
+  "description": "Chat with any provider's model through Vercel's AI Gateway and one key, as llm/chat@1 and llm/embed@1.",
+  "keywords": [
+    "vercel",
+    "ai-gateway",
+    "gateway",
+    "llm",
+    "ai",
+    "chat",
+    "router",
+    "embeddings",
+    "tools"
+  ],
+  "nodes": [
+    "vercel-ai-gateway/chat@1",
+    "vercel-ai-gateway/embed@1"
+  ],
+  "connections": {
+    "vercel-ai-gateway": {
+      "provider": "vercel-ai-gateway",
+      "fields": {
+        "apiKey": "The Vercel AI Gateway API key (secret).",
+        "apiBase": "Optional. Default https://ai-gateway.vercel.sh/v1; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

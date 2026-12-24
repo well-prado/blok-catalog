@@ -1,0 +1,106 @@
+{
+  "id": "freshworks-crm/get-deal@1",
+  "description": "Reads a deal.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "dealId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "dealId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "deal": {
+        "type": "object",
+        "properties": {
+          "dealId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "amount": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "expectedClose": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "closedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "probability": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "updatedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "customFields": {
+            "description": "Their cf_ names and values."
+          }
+        },
+        "required": [
+          "dealId",
+          "name",
+          "amount",
+          "expectedClose",
+          "closedAt",
+          "probability",
+          "updatedAt",
+          "customFields"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "deal"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "freshworks-crm": {
+      "provider": "freshworks-crm"
+    }
+  },
+  "uses": {
+    "modules": [
+      "freshworks-crm/lib@1"
+    ]
+  }
+}

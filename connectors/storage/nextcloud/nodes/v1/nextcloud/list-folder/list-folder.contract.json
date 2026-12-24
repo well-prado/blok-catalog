@@ -1,0 +1,94 @@
+{
+  "id": "nextcloud/list-folder@1",
+  "description": "Lists what a folder holds.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "path": {
+        "type": "string",
+        "description": "The user's root when absent."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "path": {
+              "type": "string"
+            },
+            "folder": {
+              "type": "boolean"
+            },
+            "bytes": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "contentType": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "modifiedAt": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "ISO 8601."
+            }
+          },
+          "required": [
+            "name",
+            "path",
+            "folder",
+            "bytes",
+            "contentType",
+            "modifiedAt"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "items"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "nextcloud": {
+      "provider": "nextcloud"
+    }
+  },
+  "uses": {
+    "modules": [
+      "nextcloud/lib@1"
+    ]
+  }
+}

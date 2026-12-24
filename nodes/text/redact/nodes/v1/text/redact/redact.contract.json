@@ -1,0 +1,87 @@
+{
+  "id": "text/redact@1",
+  "description": "Takes personal data and secrets out of a text before it goes to a model, a log or somebody else: e-mails, phones, CPF, CNPJ, card numbers, IPv4 addresses, and API keys, tokens and private keys. Each value becomes a tag such as [EMAIL_1], the same value the same tag; found says which was which. It finds shapes, not meanings: a name or a street address stays.",
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "text"
+    ],
+    "properties": {
+      "text": {
+        "type": "string",
+        "maxLength": 1000000
+      },
+      "kinds": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "email",
+            "phone",
+            "cpf",
+            "cnpj",
+            "card",
+            "ip",
+            "secret"
+          ]
+        },
+        "minItems": 1,
+        "description": "Default all."
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "text",
+      "found",
+      "clean"
+    ],
+    "properties": {
+      "text": {
+        "type": "string"
+      },
+      "found": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "tag",
+            "kind",
+            "value"
+          ],
+          "properties": {
+            "tag": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "email",
+                "phone",
+                "cpf",
+                "cnpj",
+                "card",
+                "ip",
+                "secret"
+              ]
+            },
+            "value": {
+              "type": "string",
+              "description": "The real value: keep it out of what you log."
+            }
+          }
+        }
+      },
+      "clean": {
+        "type": "boolean",
+        "description": "Nothing was found."
+      }
+    }
+  },
+  "errors": [],
+  "effects": []
+}

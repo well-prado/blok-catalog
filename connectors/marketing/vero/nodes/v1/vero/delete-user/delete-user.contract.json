@@ -1,0 +1,59 @@
+{
+  "id": "vero/delete-user@1",
+  "description": "Deletes a user with their properties and history, for good.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "userId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "userId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "deleted"
+        ]
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "vero.delete"
+  ],
+  "connections": {
+    "vero": {
+      "provider": "vero"
+    }
+  },
+  "uses": {
+    "modules": [
+      "vero/lib@1"
+    ]
+  }
+}

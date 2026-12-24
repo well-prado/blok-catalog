@@ -12,6 +12,12 @@ and sets the webhook, through the Bot API.
 | `telegram/answer-callback@1` | Answers a tap on a button, so the app stops its spinner; with text, as a notice or an alert. `{callbackQueryId, text?, alert?, url?}` → `{answered}` | the common codes | `telegram.send` |
 | `telegram/get-file@1` | Downloads a file someone sent the bot, up to 5 MB. `{fileId}` → `{filename, size, contentBase64}` | the common codes | none |
 | `telegram/set-webhook@1` | Points the bot's updates at an https address, or stops them with an empty url. `{url, secretToken?, allowedUpdates?, dropPending?}` → `{set}` | the common codes | `telegram.webhook` |
+| `telegram/send-chat-action@1` | Shows "typing..." or the like in a chat for 5 seconds, or until the bot's next message. `{chatId, action?}` → `{shown}` | the common codes | `telegram.send` |
+| `telegram/send-location@1` | Sends a point on the map. `{chatId, latitude, longitude}` → `{status, messageId?}` | the common codes | `telegram.send` |
+| `telegram/send-poll@1` | Sends a poll, or a quiz with one right answer. The votes come by webhook. `{chatId, question, options, anonymous?, multiple?, correctOption?, openSeconds?}` → `{status, messageId?, pollId?}` | the common codes | `telegram.send` |
+| `telegram/pin-message@1` | Pins a message at the top of a chat, or takes the pin off. `{chatId, messageId, pinned?, silent?}` → `{pinned}` | the common codes | `telegram.send` |
+| `telegram/get-chat-member@1` | Says whether a person is in a group or channel, and as what. The bot must run it to see others. `{chatId, userId}` → `{status, isMember, firstName, username}` | the common codes | none |
+| `telegram/verify-webhook@1` | Checks that an update comes from Telegram (the secret set-webhook gave it, compared in constant time) and answers it, parsed. `{secretToken, body}` → `{type, updateId, chatId, text, update}` | the common codes | none |
 
 The codes are the catalog's common ones (`STANDARD.md`); `rate_limited` and `upstream_unavailable` are retryable,
 and a retried step that already started answers `maybe_sent` instead of sending again. It does not declare
@@ -33,6 +39,7 @@ and a retried step that already started answers `maybe_sent` instead of sending 
 `telegram`, provider `telegram`:
 
 - `token`: the bot token @BotFather gives. It travels only in the request path and never appears in an error.
+- `webhookSecret` (optional): the `secretToken` given to `set-webhook`. Needed by `verify-webhook`.
 - `apiBase` (optional): a self-hosted Bot API server, or the fake. Default `https://api.telegram.org`.
 
 ```bash
@@ -67,7 +74,7 @@ unreachable API).
 ## More steps
 
 With `set-webhook`, Telegram posts each update to a BLOK workflow with an `http` trigger. Its header
-`x-telegram-bot-api-secret-token` is the `secretToken` given: compare it before anything else.
+`x-telegram-bot-api-secret-token` is the `secretToken` given: check it with `verify-webhook` before anything else.
 
 ```json
 { "name": "sendMedia", "node": "telegram/send-media@1", "inputs": { "chatId": "42", "type": "photo", "media": "https://example.com/a.png", "caption": "Hi", "buttons": [ [ { "text": "Open", "url": "https://example.com" } ] ] }, "connect": { "telegram": "telegram" } }
@@ -93,8 +100,35 @@ With `set-webhook`, Telegram posts each update to a BLOK workflow with an `http`
 { "name": "setWebhook", "node": "telegram/set-webhook@1", "inputs": { "url": "https://app.example.com/telegram", "secretToken": "s3cret" }, "connect": { "telegram": "telegram" } }
 ```
 
+## More steps
+
+```json
+{ "name": "sendChatAction", "node": "telegram/send-chat-action@1", "inputs": { "chatId": "42" }, "connect": { "telegram": "telegram" } }
+```
+
+```json
+{ "name": "sendLocation", "node": "telegram/send-location@1", "inputs": { "chatId": "42", "latitude": -23.55, "longitude": -46.63 }, "connect": { "telegram": "telegram" } }
+```
+
+```json
+{ "name": "sendPoll", "node": "telegram/send-poll@1", "inputs": { "chatId": "42", "question": "Which day?", "options": [ "Mon", "Tue" ], "anonymous": false }, "connect": { "telegram": "telegram" } }
+```
+
+```json
+{ "name": "pinMessage", "node": "telegram/pin-message@1", "inputs": { "chatId": "42", "messageId": 7, "silent": true }, "connect": { "telegram": "telegram" } }
+```
+
+```json
+{ "name": "getChatMember", "node": "telegram/get-chat-member@1", "inputs": { "chatId": "@shop", "userId": 5 }, "connect": { "telegram": "telegram" } }
+```
+
+```json
+{ "name": "verifyWebhook", "node": "telegram/verify-webhook@1", "inputs": { "secretToken": "${request.headers.x-telegram-bot-api-secret-token}", "body": "${request.rawBody}" }, "connect": { "telegram": "telegram" } }
+```
+
 ## Changelog
 
+- 0.4.0: `telegram/send-chat-action@1`, `telegram/send-location@1`, `telegram/send-poll@1`, `telegram/pin-message@1`, `telegram/get-chat-member@1` and `telegram/verify-webhook@1` (new connection field `webhookSecret`).
 - 0.3.0: `telegram/send-media@1`, `telegram/edit-message@1`, `telegram/delete-message@1`, `telegram/answer-callback@1`, `telegram/get-file@1`, `telegram/set-webhook@1`; `send-message` takes `buttons` and `replyToMessageId`.
 - 0.2.0: catalog standard v1. Errors are the common codes (`telegram_refused` became `invalid_input`/`unauthorized`/
   `forbidden`/`not_found`/`conflict` by Telegram's status, `telegram_rate_limited` became `rate_limited`,

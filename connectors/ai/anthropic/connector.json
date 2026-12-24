@@ -1,6 +1,6 @@
 {
   "name": "anthropic",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "category": "ai",
   "description": "Ask Claude through the Anthropic Messages API: one message call, answering text, stop reason and token usage.",
   "keywords": ["anthropic", "claude", "llm", "ai", "chat", "messages", "completion"],

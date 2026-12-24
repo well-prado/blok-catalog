@@ -1,0 +1,36 @@
+{
+  "node": "wise/create-quote@1",
+  "connections": {
+    "wise": {
+      "apiToken": "fake-apitoken",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "two amounts: invalid_input",
+      "input": {
+        "profileId": "1",
+        "source": "GBP",
+        "target": "USD",
+        "sourceAmount": 1,
+        "targetAmount": 1
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "profileId": "101",
+        "source": "GBP",
+        "target": "USD",
+        "sourceAmount": 100
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

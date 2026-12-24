@@ -1,0 +1,33 @@
+{
+  "name": "magento",
+  "version": "0.1.0",
+  "category": "commerce",
+  "description": "Read orders and products of a Magento 2 or Adobe Commerce store, change prices and stock, and ship orders.",
+  "keywords": [
+    "magento",
+    "adobe-commerce",
+    "ecommerce",
+    "orders",
+    "products",
+    "stock",
+    "shipping"
+  ],
+  "nodes": [
+    "magento/get-product@1",
+    "magento/list-orders@1",
+    "magento/set-stock@1",
+    "magento/ship-order@1",
+    "magento/update-product@1"
+  ],
+  "connections": {
+    "magento": {
+      "provider": "magento",
+      "fields": {
+        "url": "The store's address: https://store.example.com.",
+        "token": "An integration's access token (secret): System, Integrations.",
+        "storeCode": "Optional. The store view, default the default one; all writes for every view."
+      }
+    }
+  },
+  "dependencies": {}
+}

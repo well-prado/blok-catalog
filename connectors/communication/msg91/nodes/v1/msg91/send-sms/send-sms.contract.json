@@ -1,0 +1,92 @@
+{
+  "id": "msg91/send-sms@1",
+  "description": "Sends an approved SMS template to one or many numbers. MSG91 takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "templateId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "recipients": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "to": {
+              "type": "string",
+              "pattern": "^\\d{8,15}$",
+              "description": "With the country code, only digits: 919999999999."
+            },
+            "variables": {
+              "type": "object",
+              "description": "The template's, by name."
+            }
+          },
+          "required": [
+            "to"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1
+      },
+      "shortenLinks": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "templateId",
+      "recipients"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      },
+      "id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "msg91.sms"
+  ],
+  "connections": {
+    "msg91": {
+      "provider": "msg91"
+    }
+  },
+  "uses": {
+    "modules": [
+      "msg91/lib@1"
+    ]
+  }
+}

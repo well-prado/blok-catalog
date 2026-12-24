@@ -1,0 +1,35 @@
+{
+  "name": "gotowebinar",
+  "version": "0.1.0",
+  "category": "communication",
+  "description": "Schedule webinars in GoTo Webinar, sign people up and see who came.",
+  "keywords": [
+    "gotowebinar",
+    "goto",
+    "webinar",
+    "registrants",
+    "attendees",
+    "events",
+    "logmein"
+  ],
+  "nodes": [
+    "gotowebinar/add-registrant@1",
+    "gotowebinar/create-webinar@1",
+    "gotowebinar/get-webinar@1",
+    "gotowebinar/list-attendees@1",
+    "gotowebinar/list-registrants@1",
+    "gotowebinar/list-webinars@1",
+    "gotowebinar/remove-registrant@1"
+  ],
+  "connections": {
+    "gotowebinar": {
+      "provider": "gotowebinar",
+      "fields": {
+        "accessToken": "An OAuth 2.0 access token (secret). The app mints and refreshes it.",
+        "organizerKey": "The organizer's key: the token's answer has it, as organizer_key.",
+        "apiBase": "Optional. Default https://api.getgo.com/G2W/rest/v2; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

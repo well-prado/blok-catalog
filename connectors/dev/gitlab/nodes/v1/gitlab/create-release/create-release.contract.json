@@ -1,0 +1,76 @@
+{
+  "id": "gitlab/create-release@1",
+  "description": "Makes a release, with its tag when there is none. One that exists is a conflict.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "project": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Its id, or group/name."
+      },
+      "tag": {
+        "type": "string",
+        "minLength": 1
+      },
+      "name": {
+        "type": "string"
+      },
+      "description": {
+        "type": "string",
+        "description": "Markdown."
+      },
+      "ref": {
+        "type": "string",
+        "description": "Where the tag goes when it is new."
+      }
+    },
+    "required": [
+      "project",
+      "tag"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "url"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "gitlab.write"
+  ],
+  "connections": {
+    "gitlab": {
+      "provider": "gitlab"
+    }
+  },
+  "uses": {
+    "modules": [
+      "gitlab/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "id": "mautic/update-contact@1",
+  "description": "Changes a contact's fields. Repeating it writes the same values again.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "contactId": {
+        "type": "integer"
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "description": "A leading minus takes the tag off."
+        }
+      },
+      "fields": {
+        "type": "object",
+        "description": "Contact fields by alias."
+      }
+    },
+    "required": [
+      "contactId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer"
+      },
+      "email": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "firstName": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "lastName": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "points": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "id",
+      "email",
+      "firstName",
+      "lastName",
+      "points"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "mautic.write"
+  ],
+  "connections": {
+    "mautic": {
+      "provider": "mautic"
+    }
+  },
+  "uses": {
+    "modules": [
+      "mautic/lib@1"
+    ]
+  }
+}

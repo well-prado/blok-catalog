@@ -1,0 +1,72 @@
+{
+  "id": "telegram/verify-webhook@1",
+  "description": "Checks that an update comes from Telegram (the secret set-webhook gave it, compared in constant time) and answers it, parsed.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "secretToken": {
+        "type": "string",
+        "description": "The X-Telegram-Bot-Api-Secret-Token header."
+      },
+      "body": {
+        "type": "string",
+        "description": "The request's raw body: ${request.rawBody}."
+      }
+    },
+    "required": [
+      "secretToken",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string",
+        "description": "message, edited_message, callback_query, poll_answer, ..."
+      },
+      "updateId": {
+        "type": "integer",
+        "description": "Telegram sends one again until the route answers 2xx: key the work by it."
+      },
+      "chatId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "text": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The message's text or caption, or the data of a tapped button."
+      },
+      "update": {}
+    },
+    "required": [
+      "type",
+      "updateId",
+      "chatId",
+      "text",
+      "update"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_signature",
+    "invalid_input"
+  ],
+  "effects": [],
+  "connections": {
+    "telegram": {
+      "provider": "telegram"
+    }
+  },
+  "uses": {
+    "modules": [
+      "telegram/lib@1"
+    ]
+  }
+}

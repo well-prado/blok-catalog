@@ -1,0 +1,70 @@
+{
+  "id": "s3/copy-object@1",
+  "description": "Copies an object to another key of the same bucket, or moves it. A step that starts again writes the same bytes; a move whose source is already gone and whose copy is there answers as done.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "from": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1024
+      },
+      "to": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1024
+      },
+      "move": {
+        "type": "boolean",
+        "description": "Deletes the source after the copy."
+      }
+    },
+    "required": [
+      "from",
+      "to"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "key": {
+        "type": "string"
+      },
+      "size": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "key",
+      "size"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "s3.write"
+  ],
+  "connections": {
+    "s3": {
+      "provider": "s3"
+    }
+  },
+  "uses": {
+    "modules": [
+      "s3/lib@1"
+    ]
+  }
+}

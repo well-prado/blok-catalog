@@ -20,7 +20,7 @@ for (const connector of readdirSync(ROOT))
         test(c.name, async () => {
           const { default: execute } = await import(join(dir, `${name}.ts`));
           const connections = { ...spec.connections, ...c.connections };
-          const run = execute(c.input ?? {}, { runId: "run_1", stepKey: `run_1:${name}`, attempt: 1, stepStarts: 1, connections });
+          const run = execute(c.input ?? {}, { runId: "run_1", stepKey: `run_1:${name}`, attempt: 1, stepStarts: 1, now: Date.parse(c.now ?? "") || Date.now(), connections });
           if (c.expect?.error) expect((await run.then(() => null, (e: any) => e))?.code).toBe(c.expect.error);
           else expect(await run).toMatchObject(c.expect?.output ?? {});
         });

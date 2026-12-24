@@ -1,0 +1,79 @@
+{
+  "id": "airtable/list-bases@1",
+  "description": "Lists the bases the token can see.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "offset": {
+        "type": "string",
+        "description": "offset of the page before."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "bases": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "permission": {
+              "type": "string",
+              "description": "none, read, comment, edit or create."
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "permission"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "offset": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "bases",
+      "offset"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "airtable": {
+      "provider": "airtable"
+    }
+  },
+  "uses": {
+    "modules": [
+      "airtable/lib@1"
+    ]
+  }
+}

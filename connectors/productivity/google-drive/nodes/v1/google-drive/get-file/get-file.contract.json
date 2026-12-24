@@ -1,0 +1,99 @@
+{
+  "id": "google-drive/get-file@1",
+  "description": "Reads a file's or folder's name, type, size, folder and link.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "fileId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "fileId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "file": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "mimeType": {
+            "type": "string"
+          },
+          "size": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Null for Docs, Sheets and folders."
+          },
+          "modifiedTime": {
+            "type": "string"
+          },
+          "parents": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "url": {
+            "type": "string"
+          },
+          "trashed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "mimeType",
+          "size",
+          "modifiedTime",
+          "parents",
+          "url",
+          "trashed"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "file"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "drive": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "google-drive/lib@1"
+    ]
+  }
+}

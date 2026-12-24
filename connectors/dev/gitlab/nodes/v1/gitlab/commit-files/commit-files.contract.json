@@ -1,0 +1,123 @@
+{
+  "id": "gitlab/commit-files@1",
+  "description": "Creates, changes, moves or deletes files in one commit. GitLab takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_committed.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "project": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Its id, or group/name."
+      },
+      "branch": {
+        "type": "string",
+        "minLength": 1
+      },
+      "message": {
+        "type": "string",
+        "minLength": 1
+      },
+      "files": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "create",
+                "update",
+                "delete",
+                "move"
+              ]
+            },
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "text": {
+              "type": "string"
+            },
+            "contentBase64": {
+              "type": "string",
+              "description": "Its bytes instead."
+            },
+            "from": {
+              "type": "string",
+              "description": "With move: the old path."
+            }
+          },
+          "required": [
+            "action",
+            "path"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1
+      },
+      "newBranchFrom": {
+        "type": "string",
+        "description": "Makes branch, starting at this one."
+      }
+    },
+    "required": [
+      "project",
+      "branch",
+      "message",
+      "files"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "committed",
+          "maybe_committed"
+        ]
+      },
+      "commitId": {
+        "type": "string"
+      },
+      "url": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "gitlab.write"
+  ],
+  "connections": {
+    "gitlab": {
+      "provider": "gitlab"
+    }
+  },
+  "uses": {
+    "modules": [
+      "gitlab/lib@1"
+    ]
+  }
+}

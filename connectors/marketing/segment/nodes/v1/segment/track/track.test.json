@@ -1,0 +1,33 @@
+{
+  "node": "segment/track@1",
+  "connections": {
+    "segment": {
+      "writeKey": "fake-writekey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nobody did it: invalid_input",
+      "input": {
+        "event": "x"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "userId": "u1",
+        "event": "Order Completed",
+        "properties": {
+          "total": 12.5
+        }
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

@@ -1,0 +1,191 @@
+{
+  "id": "jira/search-issues@1",
+  "description": "Finds issues with JQL, one page at a time.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "jql": {
+        "type": "string",
+        "minLength": 1,
+        "description": "For example: project = ENG AND status != Done ORDER BY updated DESC."
+      },
+      "fields": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Default: the usual ones. *all for every field."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Default 50."
+      },
+      "pageToken": {
+        "type": "string",
+        "description": "nextPageToken of the page before."
+      }
+    },
+    "required": [
+      "jql"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "issues": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "key": {
+              "type": "string",
+              "description": "ENG-7."
+            },
+            "summary": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string",
+              "description": "As plain text."
+            },
+            "status": {
+              "type": "string"
+            },
+            "statusCategory": {
+              "type": "string",
+              "description": "To Do, In Progress or Done."
+            },
+            "type": {
+              "type": "string"
+            },
+            "priority": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "assignee": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "accountId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "accountId",
+                "name"
+              ],
+              "additionalProperties": false
+            },
+            "reporter": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "accountId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "accountId",
+                "name"
+              ],
+              "additionalProperties": false
+            },
+            "labels": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "createdAt": {
+              "type": "string"
+            },
+            "updatedAt": {
+              "type": "string"
+            },
+            "dueDate": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "fields": {
+              "description": "Every field Jira answered, custom ones included."
+            }
+          },
+          "required": [
+            "id",
+            "key",
+            "summary",
+            "description",
+            "status",
+            "statusCategory",
+            "type",
+            "priority",
+            "assignee",
+            "reporter",
+            "labels",
+            "createdAt",
+            "updatedAt",
+            "dueDate",
+            "fields"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "nextPageToken": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "issues",
+      "nextPageToken"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "jira": {
+      "provider": "jira"
+    }
+  },
+  "uses": {
+    "modules": [
+      "jira/lib@1"
+    ]
+  }
+}

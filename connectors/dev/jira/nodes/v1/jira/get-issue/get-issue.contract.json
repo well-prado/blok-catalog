@@ -1,0 +1,171 @@
+{
+  "id": "jira/get-issue@1",
+  "description": "Reads an issue.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "issueKey": {
+        "type": "string",
+        "minLength": 1,
+        "description": "ENG-7, or the issue's id."
+      },
+      "fields": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Default: the usual ones. *all for every field."
+      }
+    },
+    "required": [
+      "issueKey"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "issue": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string",
+            "description": "ENG-7."
+          },
+          "summary": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "description": "As plain text."
+          },
+          "status": {
+            "type": "string"
+          },
+          "statusCategory": {
+            "type": "string",
+            "description": "To Do, In Progress or Done."
+          },
+          "type": {
+            "type": "string"
+          },
+          "priority": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "assignee": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "accountId": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "accountId",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "reporter": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "accountId": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "accountId",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          },
+          "dueDate": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fields": {
+            "description": "Every field Jira answered, custom ones included."
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "summary",
+          "description",
+          "status",
+          "statusCategory",
+          "type",
+          "priority",
+          "assignee",
+          "reporter",
+          "labels",
+          "createdAt",
+          "updatedAt",
+          "dueDate",
+          "fields"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "issue"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "jira": {
+      "provider": "jira"
+    }
+  },
+  "uses": {
+    "modules": [
+      "jira/lib@1"
+    ]
+  }
+}

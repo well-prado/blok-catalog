@@ -1,0 +1,62 @@
+{
+  "id": "kit/tag-subscriber@1",
+  "description": "Tags a subscriber who exists, by address; repeating it changes nothing.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "tagId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "email": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "tagId",
+      "email"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "The subscriber's id."
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "kit.write"
+  ],
+  "connections": {
+    "kit": {
+      "provider": "kit"
+    }
+  },
+  "uses": {
+    "modules": [
+      "kit/lib@1"
+    ]
+  }
+}

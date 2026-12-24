@@ -1,0 +1,132 @@
+{
+  "id": "help-scout/list-conversations@1",
+  "description": "Lists conversations, the newest first, a page at a time.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "mailboxId": {
+        "type": "integer"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "active",
+          "all",
+          "closed",
+          "open",
+          "pending",
+          "spam"
+        ],
+        "description": "Default active."
+      },
+      "tag": {
+        "type": "string"
+      },
+      "modifiedSince": {
+        "type": "string",
+        "description": "ISO 8601."
+      },
+      "query": {
+        "type": "string",
+        "description": "Help Scout's search: (email:\"ada@example.com\")."
+      },
+      "page": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "From 1."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "conversations": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "number": {
+              "type": "integer"
+            },
+            "subject": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            },
+            "mailboxId": {
+              "type": "string"
+            },
+            "customerEmail": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "createdAt": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "number",
+            "subject",
+            "status",
+            "mailboxId",
+            "customerEmail",
+            "tags",
+            "createdAt"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "total": {
+        "type": "integer"
+      },
+      "pages": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "conversations",
+      "total",
+      "pages"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "helpscout": {
+      "provider": "help-scout"
+    }
+  },
+  "uses": {
+    "modules": [
+      "help-scout/lib@1"
+    ]
+  }
+}

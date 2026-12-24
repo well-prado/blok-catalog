@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "OpenthesaurusFindSynonyms",
+  "description": "Finds the groups of synonyms a German word is in, for a signed-in caller. Ejected as workflows/v1/openthesaurus-find-synonyms/openthesaurus-find-synonyms.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/openthesaurus/find-synonyms",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "openthesaurus/find-synonyms@1",
+      "inputs": {
+        "word": "Test",
+        "similar": true
+      },
+      "connect": {
+        "openthesaurus": "openthesaurus"
+      }
+    }
+  ]
+}

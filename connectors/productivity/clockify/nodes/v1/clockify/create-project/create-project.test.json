@@ -1,0 +1,22 @@
+{
+  "node": "clockify/create-project@1",
+  "connections": {
+    "clockify": {
+      "apiKey": "fake-apikey",
+      "workspaceId": "fake-workspaceid",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "name": "Site",
+        "public": true
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

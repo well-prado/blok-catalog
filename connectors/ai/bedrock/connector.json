@@ -1,0 +1,37 @@
+{
+  "name": "bedrock",
+  "version": "0.1.1",
+  "category": "ai",
+  "description": "Chat with any model on Amazon Bedrock (Claude, Nova, Llama, Mistral, ...), as llm/chat@1 with tools and structured output, and call a model with its own body.",
+  "keywords": [
+    "bedrock",
+    "aws",
+    "amazon",
+    "llm",
+    "ai",
+    "chat",
+    "claude",
+    "nova",
+    "titan",
+    "embeddings",
+    "tools"
+  ],
+  "nodes": [
+    "bedrock/chat@1",
+    "bedrock/invoke-model@1"
+  ],
+  "connections": {
+    "bedrock": {
+      "provider": "bedrock",
+      "fields": {
+        "region": "The AWS region: us-east-1.",
+        "apiKey": "A Bedrock API key (secret). Give it, or the two access key fields.",
+        "accessKeyId": "An IAM access key's id, allowed bedrock:InvokeModel.",
+        "secretAccessKey": "Its secret (secret).",
+        "sessionToken": "For temporary credentials (secret).",
+        "apiBase": "Optional. Default https://bedrock-runtime.<region>.amazonaws.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,30 @@
+{
+  "name": "coda",
+  "version": "0.1.1",
+  "category": "productivity",
+  "description": "Read, add, update and delete the rows of Coda tables.",
+  "keywords": [
+    "coda",
+    "superhuman-docs",
+    "tables",
+    "rows",
+    "docs",
+    "database",
+    "no-code"
+  ],
+  "nodes": [
+    "coda/delete-row@1",
+    "coda/list-rows@1",
+    "coda/upsert-rows@1"
+  ],
+  "connections": {
+    "coda": {
+      "provider": "coda",
+      "fields": {
+        "apiKey": "An API token (secret): Account settings.",
+        "apiBase": "Optional. Default https://coda.io/apis/v1; Coda's reference now also gives https://docs.superhuman.com/apis/v1."
+      }
+    }
+  },
+  "dependencies": {}
+}

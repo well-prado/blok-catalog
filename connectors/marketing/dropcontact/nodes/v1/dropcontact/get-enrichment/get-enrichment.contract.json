@@ -1,0 +1,155 @@
+{
+  "id": "dropcontact/get-enrichment@1",
+  "description": "Reads an enrichment; done is false while Dropcontact works on it.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "requestId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "requestId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "done": {
+        "type": "boolean"
+      },
+      "contacts": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "emails": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string"
+                  },
+                  "qualification": {
+                    "type": "string",
+                    "description": "e.g. nominative@pro."
+                  }
+                },
+                "required": [
+                  "email",
+                  "qualification"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "firstName": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "lastName": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "job": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "phone": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "mobilePhone": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "linkedin": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "company": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "website": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "ref": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "emails",
+            "firstName",
+            "lastName",
+            "job",
+            "phone",
+            "mobilePhone",
+            "linkedin",
+            "company",
+            "website",
+            "ref"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "reason": {
+        "type": "string",
+        "description": "Why it is not done."
+      }
+    },
+    "required": [
+      "done",
+      "contacts"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "dropcontact": {
+      "provider": "dropcontact"
+    }
+  },
+  "uses": {
+    "modules": [
+      "dropcontact/lib@1"
+    ]
+  }
+}

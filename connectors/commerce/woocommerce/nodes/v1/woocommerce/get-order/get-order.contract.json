@@ -1,0 +1,142 @@
+{
+  "id": "woocommerce/get-order@1",
+  "description": "Reads an order: who bought, what, and where it goes.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "orderId": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "orderId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer"
+      },
+      "number": {
+        "type": "string"
+      },
+      "orderStatus": {
+        "type": "string"
+      },
+      "currency": {
+        "type": "string"
+      },
+      "total": {
+        "type": "string"
+      },
+      "createdAt": {
+        "type": "string"
+      },
+      "customerId": {
+        "type": "integer",
+        "description": "0 for a guest."
+      },
+      "email": {
+        "type": "string"
+      },
+      "phone": {
+        "type": "string"
+      },
+      "paymentMethod": {
+        "type": "string"
+      },
+      "note": {
+        "type": "string",
+        "description": "From the customer."
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "productId": {
+              "type": "integer"
+            },
+            "name": {
+              "type": "string"
+            },
+            "quantity": {
+              "type": "number"
+            },
+            "sku": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "total": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "productId",
+            "name",
+            "quantity",
+            "sku",
+            "total"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "billing": {},
+      "shipping": {},
+      "payUrl": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Where it is paid, while it waits for that."
+      }
+    },
+    "required": [
+      "id",
+      "number",
+      "orderStatus",
+      "currency",
+      "total",
+      "createdAt",
+      "customerId",
+      "email",
+      "phone",
+      "paymentMethod",
+      "note",
+      "items",
+      "billing",
+      "shipping",
+      "payUrl"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "woocommerce": {
+      "provider": "woocommerce"
+    }
+  },
+  "uses": {
+    "modules": [
+      "woocommerce/lib@1"
+    ]
+  }
+}

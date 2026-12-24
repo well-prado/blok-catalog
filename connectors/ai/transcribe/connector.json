@@ -1,0 +1,33 @@
+{
+  "name": "transcribe",
+  "version": "0.1.0",
+  "category": "ai",
+  "description": "Turn long audio and video files in S3 into text with Amazon Transcribe.",
+  "keywords": [
+    "transcribe",
+    "aws",
+    "amazon",
+    "speech-to-text",
+    "audio",
+    "video",
+    "subtitles",
+    "sigv4"
+  ],
+  "nodes": [
+    "transcribe/get-transcription@1",
+    "transcribe/start-transcription@1"
+  ],
+  "connections": {
+    "transcribe": {
+      "provider": "aws",
+      "fields": {
+        "region": "The AWS region, e.g. us-east-1 or sa-east-1.",
+        "accessKeyId": "An IAM access key id allowed transcribe:StartTranscriptionJob, transcribe:GetTranscriptionJob, and to read the file in S3.",
+        "secretAccessKey": "Its secret access key (secret).",
+        "sessionToken": "Optional. The session token of temporary credentials (secret).",
+        "apiBase": "Optional. Default https://transcribe.<region>.amazonaws.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

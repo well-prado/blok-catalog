@@ -1,0 +1,94 @@
+{
+  "id": "hacker-news/get-comments@1",
+  "description": "Reads a story's discussion, replies included, flattened in reading order.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "storyId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "maxDepth": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "How many levels of replies."
+      }
+    },
+    "required": [
+      "storyId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string"
+      },
+      "comments": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "author": {
+              "type": "string"
+            },
+            "html": {
+              "type": "string"
+            },
+            "depth": {
+              "type": "integer",
+              "description": "0 for an answer to the story."
+            },
+            "createdAt": {
+              "type": "integer",
+              "description": "Unix seconds."
+            }
+          },
+          "required": [
+            "id",
+            "author",
+            "html",
+            "depth",
+            "createdAt"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "title",
+      "comments"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "hacker-news": {
+      "provider": "hacker-news",
+      "optional": true
+    }
+  },
+  "uses": {
+    "modules": [
+      "hacker-news/lib@1"
+    ]
+  }
+}

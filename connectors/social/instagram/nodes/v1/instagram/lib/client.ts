@@ -1,6 +1,6 @@
 // The instagram nodes' one call to the Instagram API: the credential from the step's `instagram` connection, a
 // timeout, and its refusals mapped to the catalog's common codes (STANDARD.md). No message carries a secret.
-export type Conn = { accessToken?: string; apiBase?: string };
+export type Conn = { verifyToken?: string; appSecret?: string; accessToken?: string; apiBase?: string };
 export type Ctx = { stepKey?: string | null; stepStarts?: number | null; connections?: { instagram?: Conn } };
 export type Send = {
   query?: Record<string, unknown>; // undefined values are left out

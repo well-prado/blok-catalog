@@ -1,0 +1,80 @@
+{
+  "id": "egoi/find-contact@1",
+  "description": "Finds a contact in every list by address or phone.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "value": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The address, or the phone as 55-11999990000."
+      },
+      "by": {
+        "type": "string",
+        "enum": [
+          "email",
+          "cellphone",
+          "phone"
+        ],
+        "description": "Default email."
+      }
+    },
+    "required": [
+      "value"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "found": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "listId": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "id",
+            "listId"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "found"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "egoi": {
+      "provider": "egoi"
+    }
+  },
+  "uses": {
+    "modules": [
+      "egoi/lib@1"
+    ]
+  }
+}

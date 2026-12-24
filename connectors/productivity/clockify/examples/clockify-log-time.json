@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "ClockifyLogTime",
+  "description": "Creates a time entry for the key's user; without an end, it starts a timer, for a signed-in caller. Ejected as workflows/v1/clockify-log-time/clockify-log-time.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/clockify/log-time",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "clockify/log-time@1",
+      "inputs": {
+        "start": "2026-12-24T10:00:00Z",
+        "end": "2026-12-24T11:00:00Z",
+        "projectId": "p1"
+      },
+      "connect": {
+        "clockify": "clockify"
+      }
+    }
+  ]
+}

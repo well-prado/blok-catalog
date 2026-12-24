@@ -1,0 +1,30 @@
+{
+  "name": "apitemplate",
+  "version": "0.1.1",
+  "category": "documents",
+  "description": "Make PDFs and images from APITemplate.io templates or from your own HTML.",
+  "keywords": [
+    "apitemplate",
+    "pdf",
+    "image",
+    "template",
+    "invoice",
+    "html-to-pdf",
+    "certificate"
+  ],
+  "nodes": [
+    "apitemplate/create-image@1",
+    "apitemplate/create-pdf-from-html@1",
+    "apitemplate/create-pdf@1"
+  ],
+  "connections": {
+    "apitemplate": {
+      "provider": "apitemplate",
+      "fields": {
+        "apiKey": "The API key (secret).",
+        "apiBase": "Optional. Default https://rest.apitemplate.io; the regions have their own, e.g. https://rest-de.apitemplate.io."
+      }
+    }
+  },
+  "dependencies": {}
+}

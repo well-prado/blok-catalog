@@ -1,0 +1,30 @@
+{
+  "name": "freshsales",
+  "version": "0.1.0",
+  "category": "crm",
+  "description": "Keep Freshsales contacts up to date, open deals and search the CRM.",
+  "keywords": [
+    "freshsales",
+    "freshworks",
+    "crm",
+    "contacts",
+    "deals",
+    "sales"
+  ],
+  "nodes": [
+    "freshsales/create-deal@1",
+    "freshsales/find-contact@1",
+    "freshsales/upsert-contact@1"
+  ],
+  "connections": {
+    "freshsales": {
+      "provider": "freshsales",
+      "fields": {
+        "domain": "The account's domain: acme.myfreshworks.com.",
+        "apiKey": "The API key (secret): Settings, API Settings.",
+        "apiBase": "Optional. Default https://<domain>.myfreshworks.com/crm/sales/api; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

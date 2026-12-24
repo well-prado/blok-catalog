@@ -1,0 +1,19 @@
+{
+  "node": "sentry/list-issues@1",
+  "connections": {
+    "sentry": {
+      "authToken": "fake-authtoken",
+      "organization": "fake-organization",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {},
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

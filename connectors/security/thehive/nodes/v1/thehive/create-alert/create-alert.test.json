@@ -1,0 +1,30 @@
+{
+  "node": "thehive/create-alert@1",
+  "connections": {
+    "thehive": {
+      "url": "http://127.0.0.1:9",
+      "apiKey": "fake-apikey"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "type": "siem",
+        "source": "waf",
+        "sourceRef": "42",
+        "title": "Scan",
+        "description": "Many 404s",
+        "observables": [
+          {
+            "dataType": "ip",
+            "data": "192.0.2.1"
+          }
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

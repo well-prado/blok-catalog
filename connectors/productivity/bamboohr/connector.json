@@ -1,0 +1,32 @@
+{
+  "name": "bamboohr",
+  "version": "0.1.1",
+  "category": "productivity",
+  "description": "Read the BambooHR directory, add employees and handle time off.",
+  "keywords": [
+    "bamboohr",
+    "hr",
+    "employees",
+    "time-off",
+    "vacation",
+    "people",
+    "onboarding"
+  ],
+  "nodes": [
+    "bamboohr/create-employee@1",
+    "bamboohr/list-employees@1",
+    "bamboohr/list-time-off@1",
+    "bamboohr/request-time-off@1"
+  ],
+  "connections": {
+    "bamboohr": {
+      "provider": "bamboohr",
+      "fields": {
+        "companyDomain": "The subdomain: acme for acme.bamboohr.com.",
+        "apiKey": "The API key of the user who acts (secret): it sees what they may see.",
+        "apiBase": "Optional. Default https://<companyDomain>.bamboohr.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

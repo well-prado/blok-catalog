@@ -1,0 +1,22 @@
+{
+  "node": "discourse/reply-topic@1",
+  "connections": {
+    "discourse": {
+      "url": "http://127.0.0.1:9",
+      "apiKey": "fake-apikey",
+      "username": "fake-username"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "topicId": 4,
+        "text": "Thanks"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

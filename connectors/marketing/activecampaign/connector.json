@@ -1,0 +1,30 @@
+{
+  "name": "activecampaign",
+  "version": "0.1.1",
+  "category": "marketing",
+  "description": "Add and update ActiveCampaign contacts, tag them and put them on lists.",
+  "keywords": [
+    "activecampaign",
+    "email-marketing",
+    "crm",
+    "contacts",
+    "tags",
+    "automation",
+    "lists"
+  ],
+  "nodes": [
+    "activecampaign/set-list-status@1",
+    "activecampaign/tag-contact@1",
+    "activecampaign/upsert-contact@1"
+  ],
+  "connections": {
+    "activecampaign": {
+      "provider": "activecampaign",
+      "fields": {
+        "url": "The account's API address: https://acme.api-us1.com (Settings, Developer).",
+        "apiKey": "The key shown beside it (secret)."
+      }
+    }
+  },
+  "dependencies": {}
+}

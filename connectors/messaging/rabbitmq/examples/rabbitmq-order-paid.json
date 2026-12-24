@@ -1,0 +1,61 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "RabbitmqOrderPaid",
+  "description": "Tells the orders exchange that an order was paid. Ejected as workflows/v1/rabbitmq-order-paid/rabbitmq-order-paid.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/orders/paid",
+      "status": 202,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 30,
+        "per": "1m",
+        "by": "subject"
+      },
+      "body": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 502,
+        "conflict": 409,
+        "provider_rejected": 503,
+        "upstream_unavailable": 503,
+        "rabbitmq_not_sent": 503
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "notify",
+      "node": "rabbitmq/publish@1",
+      "inputs": {
+        "exchange": "orders",
+        "routingKey": "order.paid",
+        "message": {
+          "id": "${request.body.id}"
+        }
+      },
+      "connect": {
+        "rabbitmq": "rabbitmq"
+      }
+    }
+  ]
+}

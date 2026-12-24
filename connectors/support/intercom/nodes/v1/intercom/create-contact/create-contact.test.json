@@ -1,0 +1,30 @@
+{
+  "node": "intercom/create-contact@1",
+  "connections": {
+    "intercom": {
+      "accessToken": "fake-accesstoken",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nobody: invalid_input",
+      "input": {
+        "name": "Ana"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "email": "ana@example.com",
+        "name": "Ana"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

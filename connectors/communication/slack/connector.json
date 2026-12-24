@@ -1,16 +1,32 @@
 {
   "name": "slack",
-  "version": "0.2.3",
+  "version": "0.3.0",
   "category": "communication",
-  "description": "Post and update Slack messages with a bot (Web API), or post through an incoming webhook.",
-  "keywords": ["slack", "bot", "chat", "message", "notification", "messaging", "alert", "webhook", "channel", "thread"],
-  "nodes": ["slack/send-message@1", "slack/update-message@1", "slack/webhook-send@1"],
+  "description": "Post, update, delete and read Slack messages, find channels and people, react, share files and check Slack's own webhooks.",
+  "keywords": ["slack", "bot", "chat", "message", "notification", "messaging", "alert", "webhook", "channel", "thread", "history", "file", "reaction", "user", "slash command", "events"],
+  "nodes": [
+    "slack/add-reaction@1",
+    "slack/create-channel@1",
+    "slack/delete-message@1",
+    "slack/get-user@1",
+    "slack/invite-user@1",
+    "slack/list-channels@1",
+    "slack/list-messages@1",
+    "slack/list-replies@1",
+    "slack/list-users@1",
+    "slack/send-message@1",
+    "slack/update-message@1",
+    "slack/upload-file@1",
+    "slack/verify-webhook@1",
+    "slack/webhook-send@1"
+  ],
   "connections": {
     "slack": {
       "provider": "slack",
       "fields": {
         "botToken": "The bot's OAuth token (xoxb-…) with chat:write (secret). Needed by send-message and update-message.",
         "webhookUrl": "Optional. An incoming-webhook URL (secret: whoever holds it can post). Needed by webhook-send.",
+        "signingSecret": "Optional. The app's signing secret, from Basic Information (secret). Needed by verify-webhook.",
         "apiBase": "Optional. The Web API base; default https://slack.com/api."
       }
     }

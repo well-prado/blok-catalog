@@ -1,0 +1,30 @@
+{
+  "node": "freshworks-crm/create-note@1",
+  "connections": {
+    "freshworks-crm": {
+      "url": "http://127.0.0.1:9",
+      "apiKey": "fake-apikey"
+    }
+  },
+  "cases": [
+    {
+      "name": "about nothing: invalid_input",
+      "input": {
+        "text": "Hi"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "text": "Called",
+        "dealId": "7"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

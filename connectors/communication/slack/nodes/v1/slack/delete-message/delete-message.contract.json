@@ -1,0 +1,62 @@
+{
+  "id": "slack/delete-message@1",
+  "description": "Deletes a message the bot posted.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "channel": {
+        "type": "string",
+        "minLength": 1
+      },
+      "ts": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "channel",
+      "ts"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "deleted": {
+        "type": "boolean",
+        "description": "False when it was already gone."
+      }
+    },
+    "required": [
+      "deleted"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "slack.delete"
+  ],
+  "connections": {
+    "slack": {
+      "provider": "slack"
+    }
+  },
+  "uses": {
+    "modules": [
+      "slack/lib@1"
+    ]
+  }
+}

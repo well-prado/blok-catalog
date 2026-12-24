@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "AgentSaveNote",
+  "description": "The agent's tool save_note, called by its turn and never by a route: keeps a note for the conversation's owner, once per call, and answers the message the model reads (saved 0: no text came). The owner comes from the job, never from the model.",
+  "version": "1.0.0",
+  "steps": [
+    {
+      "name": "now",
+      "node": "time/now@1",
+      "inputs": {}
+    },
+    {
+      "name": "saved",
+      "node": "db/write@1",
+      "inputs": {
+        "query": "agent/note-add",
+        "params": {
+          "id": "${request.body.owner}:${request.body.call.id}",
+          "owner": "${request.body.owner}",
+          "body": "${request.body.call.input.text}",
+          "now": "${now.iso}"
+        }
+      }
+    },
+    {
+      "name": "answer",
+      "node": "json/stringify@1",
+      "inputs": {
+        "value": {
+          "role": "tool",
+          "toolCallId": "${request.body.call.id}",
+          "content": {
+            "saved": "${saved.rowsAffected}"
+          }
+        }
+      }
+    }
+  ],
+  "result": {
+    "message": "${answer.text}"
+  }
+}

@@ -1,0 +1,207 @@
+{
+  "id": "zendesk/update-ticket@1",
+  "description": "Answers a ticket, notes something only agents see, or changes its status, owner, priority or tags. Zendesk takes no idempotency key here: a step with a comment that has started before writes nothing and answers status maybe_updated.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "ticketId": {
+        "type": "integer"
+      },
+      "comment": {
+        "type": "string",
+        "description": "Plain text."
+      },
+      "commentHtml": {
+        "type": "string",
+        "description": "HTML instead."
+      },
+      "internal": {
+        "type": "boolean",
+        "description": "Only agents see the comment."
+      },
+      "authorId": {
+        "type": "integer",
+        "description": "Who the comment is from. Default: the connection's agent."
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "open",
+          "pending",
+          "hold",
+          "solved",
+          "closed"
+        ]
+      },
+      "priority": {
+        "type": "string",
+        "enum": [
+          "urgent",
+          "high",
+          "normal",
+          "low"
+        ]
+      },
+      "assigneeId": {
+        "type": "integer"
+      },
+      "groupId": {
+        "type": "integer"
+      },
+      "addTags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "customFields": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer"
+            },
+            "value": {}
+          },
+          "required": [
+            "id",
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "ticketId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "updated",
+          "maybe_updated"
+        ]
+      },
+      "ticket": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "ticketId": {
+            "type": "integer"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "description": "The first comment."
+          },
+          "status": {
+            "type": "string",
+            "description": "new, open, pending, hold, solved or closed."
+          },
+          "priority": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "type": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "requesterId": {
+            "type": "integer"
+          },
+          "assigneeId": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "groupId": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ticketId",
+          "subject",
+          "description",
+          "status",
+          "priority",
+          "type",
+          "requesterId",
+          "assigneeId",
+          "groupId",
+          "tags",
+          "createdAt",
+          "updatedAt",
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "status",
+      "ticket"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "zendesk.write"
+  ],
+  "connections": {
+    "zendesk": {
+      "provider": "zendesk"
+    }
+  },
+  "uses": {
+    "modules": [
+      "zendesk/lib@1"
+    ]
+  }
+}

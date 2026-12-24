@@ -1,12 +1,23 @@
 # notion
 
-Creates, queries and updates pages in Notion databases through the Notion REST API (`Notion-Version: 2022-06-28`).
+Creates, finds, reads, queries and updates pages and databases, reads and adds content, comments and checks webhooks
+through the Notion REST API (`Notion-Version: 2022-06-28`).
 
 | Node | What it does | Effects |
 |---|---|---|
 | `notion/create-page@1` | `POST /v1/pages` in a database: `{databaseId, properties, children?}` → `{status: "created", id, url, createdTime}` | `notion.write` |
 | `notion/query-database@1` | `POST /v1/databases/{id}/query`: `{databaseId, filter?, sorts?, pageSize?, startCursor?}` → `{results: [{id, url, createdTime, lastEditedTime, archived, properties}], nextCursor, hasMore}` | none |
 | `notion/update-page@1` | `PATCH /v1/pages/{id}`: `{pageId, properties?, archived?}` → `{id, url, lastEditedTime, archived}` | `notion.write` |
+| `notion/get-page@1` | Reads a page's title and properties. Its text comes from get-blocks. `{pageId}` → `{page}` | none |
+| `notion/get-blocks@1` | Reads the content of a page or block, one level deep, as plain text and as Notion's blocks. `{blockId, pageSize?, startCursor?}` → `{text, blocks, nextCursor}` | none |
+| `notion/append-blocks@1` | Adds content to the end of a page or block. `{blockId, text?, blocks?, after?}` → `{status, blockIds?}` | `notion.write` |
+| `notion/create-child-page@1` | Creates a page inside another page. For a row of a database, use create-page. `{parentPageId, title, text?, blocks?, emoji?}` → `{status, id?, url?}` | `notion.write` |
+| `notion/search@1` | Finds pages and databases by title, among those shared with the integration. `{query?, type?, newestFirst?, pageSize?, startCursor?}` → `{results, nextCursor}` | none |
+| `notion/get-database@1` | Reads a database's title and columns. `{databaseId}` → `{id, title, url, columns}` | none |
+| `notion/create-database@1` | Creates a database inside a page. `{parentPageId, title, properties}` → `{status, id?, url?}` | `notion.write` |
+| `notion/add-comment@1` | Comments on a page, or answers a comment thread. `{pageId?, discussionId?, text}` → `{status, commentId?}` | `notion.write` |
+| `notion/list-users@1` | Lists the workspace's people and bots. `{pageSize?, startCursor?}` → `{users, nextCursor}` | none |
+| `notion/verify-webhook@1` | Checks the X-Notion-Signature of a webhook (HMAC-SHA256 of the raw body under the webhook's verification token) and answers the event, parsed. `{signature, body}` → `{type, entityId, event}` | none |
 
 `properties`, `filter`, `sorts` and `children` are Notion's own JSON shapes, passed through unchanged; a page's
 `properties` come back as Notion returns them.
@@ -22,6 +33,7 @@ connection, a 5xx).
 `notion`, provider `notion`:
 
 - `token`: an internal integration token. It travels only in the `Authorization` header and never appears in an error.
+- `webhookToken` (optional): the `verification_token` Notion posts when a webhook is made. Needed by `verify-webhook`.
 - `apiBase` (optional): default `https://api.notion.com`; the tests point it at the fake.
 
 ```bash
@@ -67,8 +79,57 @@ bun test             # from this folder, against the fake
 bun run fake         # the fake alone: prints its URL, token and database id
 ```
 
+## More steps
+
+The integration sees only the pages shared with it. `append-blocks` and `create-child-page` take `text` (a paragraph for
+each line) or Notion's own `blocks`; `get-blocks` answers both.
+
+When you make a webhook in Notion, it first posts `{ "verification_token": "secret_..." }` to the address, unsigned. Read it
+in the run's log, paste it in Notion's form, and save it as `webhookToken`.
+
+```json
+{ "name": "getPage", "node": "notion/get-page@1", "inputs": { "pageId": "p1" }, "connect": { "notion": "notion" } }
+```
+
+```json
+{ "name": "getBlocks", "node": "notion/get-blocks@1", "inputs": { "blockId": "p1", "pageSize": 50 }, "connect": { "notion": "notion" } }
+```
+
+```json
+{ "name": "appendBlocks", "node": "notion/append-blocks@1", "inputs": { "blockId": "p1", "text": "One\n\nTwo" }, "connect": { "notion": "notion" } }
+```
+
+```json
+{ "name": "createChildPage", "node": "notion/create-child-page@1", "inputs": { "parentPageId": "p0", "title": "Notes", "emoji": "📝" }, "connect": { "notion": "notion" } }
+```
+
+```json
+{ "name": "search", "node": "notion/search@1", "inputs": { "query": "plan", "type": "page", "newestFirst": true }, "connect": { "notion": "notion" } }
+```
+
+```json
+{ "name": "getDatabase", "node": "notion/get-database@1", "inputs": { "databaseId": "d1" }, "connect": { "notion": "notion" } }
+```
+
+```json
+{ "name": "createDatabase", "node": "notion/create-database@1", "inputs": { "parentPageId": "p0", "title": "Tasks", "properties": { "Name": { "title": {} } } }, "connect": { "notion": "notion" } }
+```
+
+```json
+{ "name": "addComment", "node": "notion/add-comment@1", "inputs": { "pageId": "p1", "text": "Done" }, "connect": { "notion": "notion" } }
+```
+
+```json
+{ "name": "listUsers", "node": "notion/list-users@1", "inputs": { "pageSize": 10 }, "connect": { "notion": "notion" } }
+```
+
+```json
+{ "name": "verifyWebhook", "node": "notion/verify-webhook@1", "inputs": { "signature": "${request.headers.x-notion-signature}", "body": "${request.rawBody}" }, "connect": { "notion": "notion" } }
+```
+
 ## Changelog
 
+- 0.3.0: `notion/get-page@1`, `notion/get-blocks@1`, `notion/append-blocks@1`, `notion/create-child-page@1`, `notion/search@1`, `notion/get-database@1`, `notion/create-database@1`, `notion/add-comment@1`, `notion/list-users@1` and `notion/verify-webhook@1` (new connection field `webhookToken`).
 - 0.2.0: catalog standard v1. Common error codes: `notion_refused` is now `invalid_input`, `forbidden`, `conflict`
   or `provider_rejected` by HTTP status; `notion_unauthorized`, `notion_not_found`, `notion_rate_limited` and
   `notion_unreachable` are `unauthorized`, `not_found`, `rate_limited` and `upstream_unavailable`. A

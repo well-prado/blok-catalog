@@ -1,0 +1,25 @@
+{
+  "node": "twist/create-thread@1",
+  "connections": {
+    "twist": {
+      "accessToken": "fake-accesstoken",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "channelId": "6984",
+        "title": "Deploys",
+        "content": "Done",
+        "recipients": [
+          10
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

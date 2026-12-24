@@ -1,0 +1,137 @@
+{
+  "id": "calendly/list-invitees@1",
+  "description": "Lists who booked an event, with their answers.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "eventUri": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Its address, or its id."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "How many to return."
+      },
+      "pageToken": {
+        "type": "string",
+        "description": "pageToken of the page before."
+      }
+    },
+    "required": [
+      "eventUri"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "invitees": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "inviteeUri": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "email": {
+              "type": "string"
+            },
+            "inviteeStatus": {
+              "type": "string",
+              "description": "active or canceled."
+            },
+            "timezone": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "answers": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "question": {
+                    "type": "string"
+                  },
+                  "answer": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "question",
+                  "answer"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "cancelUrl": {
+              "type": "string"
+            },
+            "rescheduleUrl": {
+              "type": "string"
+            },
+            "noShow": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "inviteeUri",
+            "name",
+            "email",
+            "inviteeStatus",
+            "timezone",
+            "answers",
+            "cancelUrl",
+            "rescheduleUrl",
+            "noShow"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "pageToken": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Null on the last page."
+      }
+    },
+    "required": [
+      "invitees",
+      "pageToken"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "calendly": {
+      "provider": "calendly"
+    }
+  },
+  "uses": {
+    "modules": [
+      "calendly/lib@1"
+    ]
+  }
+}

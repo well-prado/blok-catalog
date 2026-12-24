@@ -1,0 +1,82 @@
+{
+  "id": "kit/upsert-subscriber@1",
+  "description": "Adds a subscriber, or updates the one with that address.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "email": {
+        "type": "string",
+        "minLength": 1
+      },
+      "firstName": {
+        "type": "string"
+      },
+      "fields": {
+        "type": "object",
+        "description": "Custom fields by their label; they must exist."
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "active",
+          "cancelled",
+          "bounced",
+          "complained",
+          "inactive"
+        ],
+        "description": "Default active, for a new one."
+      }
+    },
+    "required": [
+      "email"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "email": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "email",
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "kit.write"
+  ],
+  "connections": {
+    "kit": {
+      "provider": "kit"
+    }
+  },
+  "uses": {
+    "modules": [
+      "kit/lib@1"
+    ]
+  }
+}

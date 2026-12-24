@@ -1,0 +1,88 @@
+{
+  "id": "sqs/send-message@1",
+  "description": "Puts a message on a queue. On a standard queue a step that has started before sends nothing and answers status maybe_sent; on a FIFO queue it sends the same deduplication id again.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "queueUrl": {
+        "type": "string",
+        "minLength": 1,
+        "description": "https://sqs.us-east-1.amazonaws.com/123456789012/orders"
+      },
+      "body": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Text, or JSON as text, at most 1 MiB."
+      },
+      "delaySeconds": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 900,
+        "description": "Not on FIFO queues."
+      },
+      "groupId": {
+        "type": "string",
+        "description": "FIFO queues need it: messages of one group stay in order."
+      },
+      "deduplicationId": {
+        "type": "string",
+        "maxLength": 128,
+        "description": "FIFO only. Default: the step's key."
+      }
+    },
+    "required": [
+      "queueUrl",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      },
+      "id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "sqs.send"
+  ],
+  "connections": {
+    "sqs": {
+      "provider": "aws"
+    }
+  },
+  "uses": {
+    "modules": [
+      "sqs/lib@1"
+    ]
+  }
+}

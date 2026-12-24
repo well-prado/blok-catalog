@@ -1,0 +1,94 @@
+{
+  "id": "msgraph/create-user@1",
+  "description": "Creates somebody in Entra ID, with a first password to change; a name that is taken is refused.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "userName": {
+        "type": "string",
+        "pattern": "^[^@\\s]+@[^@\\s]+$",
+        "description": "Their sign-in, in one of the tenant's domains: ada@acme.com."
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "password": {
+        "type": "string",
+        "minLength": 8,
+        "maxLength": 256
+      },
+      "keepPassword": {
+        "type": "boolean",
+        "description": "Do not ask for a new one."
+      },
+      "firstName": {
+        "type": "string"
+      },
+      "lastName": {
+        "type": "string"
+      },
+      "jobTitle": {
+        "type": "string"
+      },
+      "department": {
+        "type": "string"
+      },
+      "usageLocation": {
+        "type": "string",
+        "description": "Two letters: licences need it."
+      }
+    },
+    "required": [
+      "userName",
+      "name",
+      "password"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "userName": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "userName"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "msgraph.directory"
+  ],
+  "connections": {
+    "msgraph": {
+      "provider": "microsoft"
+    }
+  },
+  "uses": {
+    "modules": [
+      "msgraph/lib@1"
+    ]
+  }
+}

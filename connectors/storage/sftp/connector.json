@@ -1,0 +1,42 @@
+{
+  "name": "sftp",
+  "version": "0.1.0",
+  "category": "storage",
+  "description": "List, read, write, move and delete files on an SFTP server (a bank, an ERP, a partner's drop folder), checking the server's key.",
+  "keywords": [
+    "sftp",
+    "ssh",
+    "files",
+    "upload",
+    "download",
+    "file transfer",
+    "ftp",
+    "bank",
+    "edi"
+  ],
+  "nodes": [
+    "sftp/delete-file@1",
+    "sftp/get-file@1",
+    "sftp/list-files@1",
+    "sftp/move-file@1",
+    "sftp/put-file@1"
+  ],
+  "connections": {
+    "sftp": {
+      "provider": "sftp",
+      "fields": {
+        "host": "The SFTP server's host name.",
+        "port": "Optional. Default 22.",
+        "user": "The user.",
+        "password": "The password (secret), or use privateKey.",
+        "privateKey": "The user's private key in PEM or OpenSSH format (secret).",
+        "passphrase": "Optional. The key's passphrase (secret).",
+        "hostFingerprint": "The server key's SHA-256 fingerprint, SHA256:...: ssh-keyscan <host> | ssh-keygen -lf - prints it.",
+        "root": "Optional. The folder every key is below."
+      }
+    }
+  },
+  "dependencies": {
+    "ssh2-sftp-client": "13.0.1"
+  }
+}

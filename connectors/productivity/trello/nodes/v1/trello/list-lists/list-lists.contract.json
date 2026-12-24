@@ -1,0 +1,70 @@
+{
+  "id": "trello/list-lists@1",
+  "description": "Lists a board's lists, left to right.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "boardId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "boardId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "lists": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "name"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "lists"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "trello": {
+      "provider": "trello"
+    }
+  },
+  "uses": {
+    "modules": [
+      "trello/lib@1"
+    ]
+  }
+}

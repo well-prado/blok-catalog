@@ -1,0 +1,28 @@
+{
+  "name": "raindrop",
+  "version": "0.1.0",
+  "category": "productivity",
+  "description": "Save bookmarks in Raindrop.io, search them and list the collections.",
+  "keywords": [
+    "raindrop",
+    "bookmarks",
+    "links",
+    "read-later",
+    "collections"
+  ],
+  "nodes": [
+    "raindrop/list-collections@1",
+    "raindrop/save-bookmark@1",
+    "raindrop/search-bookmarks@1"
+  ],
+  "connections": {
+    "raindrop": {
+      "provider": "raindrop",
+      "fields": {
+        "accessToken": "An access token (secret). The Test token of your own app does not expire; an OAuth one lasts two weeks.",
+        "apiBase": "Optional. Default https://api.raindrop.io/rest/v1; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,90 @@
+{
+  "id": "aws-iam/list-groups@1",
+  "description": "Lists the account's groups.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000,
+        "description": "How many to return."
+      },
+      "marker": {
+        "type": "string",
+        "description": "nextMarker of the page before."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "groups": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "groupName": {
+              "type": "string"
+            },
+            "groupId": {
+              "type": "string"
+            },
+            "arn": {
+              "type": "string"
+            },
+            "createdAt": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "groupName",
+            "groupId",
+            "arn",
+            "createdAt"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "nextMarker": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Null on the last page."
+      }
+    },
+    "required": [
+      "groups",
+      "nextMarker"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "aws-iam": {
+      "provider": "aws-iam"
+    }
+  },
+  "uses": {
+    "modules": [
+      "aws-iam/lib@1"
+    ]
+  }
+}

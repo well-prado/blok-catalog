@@ -1,0 +1,47 @@
+{
+  "id": "mocean/get-balance@1",
+  "description": "Reads the account's balance.",
+  "input": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "balance": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "balance"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "mocean": {
+      "provider": "mocean"
+    }
+  },
+  "uses": {
+    "modules": [
+      "mocean/lib@1"
+    ]
+  }
+}

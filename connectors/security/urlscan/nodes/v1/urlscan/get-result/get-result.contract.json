@@ -1,0 +1,97 @@
+{
+  "id": "urlscan/get-result@1",
+  "description": "Reads a scan: the verdict and the page it reached, or pending while it runs.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "done",
+          "pending"
+        ]
+      },
+      "malicious": {
+        "type": "boolean"
+      },
+      "score": {
+        "type": "integer",
+        "description": "-100 (harmless) to 100 (malicious)."
+      },
+      "categories": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "brands": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Brands the page imitates."
+      },
+      "url": {
+        "type": "string",
+        "description": "Where the address led."
+      },
+      "domain": {
+        "type": "string"
+      },
+      "ip": {
+        "type": "string"
+      },
+      "country": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "screenshotUrl": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "urlscan": {
+      "provider": "urlscan"
+    }
+  },
+  "uses": {
+    "modules": [
+      "urlscan/lib@1"
+    ]
+  }
+}

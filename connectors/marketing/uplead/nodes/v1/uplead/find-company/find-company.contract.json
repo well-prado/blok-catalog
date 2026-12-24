@@ -1,0 +1,139 @@
+{
+  "id": "uplead/find-company@1",
+  "description": "Reads a company by its domain or name; it takes a credit.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "domain": {
+        "type": "string",
+        "description": "acme.com. Give domain or name."
+      },
+      "name": {
+        "type": "string"
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "company": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "industry": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "employees": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A range: 51-200."
+          },
+          "revenue": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A range."
+          },
+          "country": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "city": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "linkedinUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "logoUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "domain",
+          "industry",
+          "employees",
+          "revenue",
+          "country",
+          "city",
+          "phone",
+          "linkedinUrl",
+          "logoUrl"
+        ],
+        "additionalProperties": false
+      },
+      "creditsLeft": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "company",
+      "creditsLeft"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "uplead.credit"
+  ],
+  "connections": {
+    "uplead": {
+      "provider": "uplead"
+    }
+  },
+  "uses": {
+    "modules": [
+      "uplead/lib@1"
+    ]
+  }
+}

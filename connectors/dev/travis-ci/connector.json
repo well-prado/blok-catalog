@@ -1,0 +1,29 @@
+{
+  "name": "travis-ci",
+  "version": "0.1.0",
+  "category": "dev",
+  "description": "Start Travis CI builds, list them and restart them.",
+  "keywords": [
+    "travis",
+    "travis-ci",
+    "ci",
+    "build",
+    "tests",
+    "deploy"
+  ],
+  "nodes": [
+    "travis-ci/list-builds@1",
+    "travis-ci/restart-build@1",
+    "travis-ci/start-build@1"
+  ],
+  "connections": {
+    "travis-ci": {
+      "provider": "travis-ci",
+      "fields": {
+        "token": "An API token from the Travis CI settings or `travis token` (secret).",
+        "apiBase": "Optional. Default https://api.travis-ci.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

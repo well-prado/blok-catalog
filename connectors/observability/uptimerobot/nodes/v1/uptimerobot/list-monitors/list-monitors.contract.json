@@ -1,0 +1,113 @@
+{
+  "id": "uptimerobot/list-monitors@1",
+  "description": "Lists the monitors with their status, a page at a time.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "description": "Only these, e.g. DOWN or UP,PAUSED."
+      },
+      "name": {
+        "type": "string"
+      },
+      "url": {
+        "type": "string"
+      },
+      "tags": {
+        "type": "string",
+        "description": "Comma-separated."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 200,
+        "description": "How many to return."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "The previous answer's cursor."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "monitors": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string",
+              "description": "UP, DOWN, PAUSED, ... as UptimeRobot names it."
+            },
+            "interval": {
+              "type": "integer",
+              "description": "Seconds."
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "url",
+            "type",
+            "status",
+            "interval"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "cursor": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Null on the last page."
+      }
+    },
+    "required": [
+      "monitors",
+      "cursor"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "uptimerobot": {
+      "provider": "uptimerobot"
+    }
+  },
+  "uses": {
+    "modules": [
+      "uptimerobot/lib@1"
+    ]
+  }
+}

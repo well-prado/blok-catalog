@@ -1,0 +1,28 @@
+{
+  "name": "minimax",
+  "version": "0.1.0",
+  "category": "ai",
+  "description": "Chat with MiniMax's models, as llm/chat@1 with tools and structured output.",
+  "keywords": [
+    "minimax",
+    "llm",
+    "ai",
+    "chat",
+    "long-context",
+    "tools",
+    "structured-output"
+  ],
+  "nodes": [
+    "minimax/chat@1"
+  ],
+  "connections": {
+    "minimax": {
+      "provider": "minimax",
+      "fields": {
+        "apiKey": "The MiniMax API key (secret).",
+        "apiBase": "Optional. Default https://api.minimax.io/v1; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,29 @@
+{
+  "name": "pushover",
+  "version": "0.1.1",
+  "category": "communication",
+  "description": "Send Pushover notifications to a person's or a group's phones, and see whether an emergency one was acknowledged.",
+  "keywords": [
+    "pushover",
+    "push",
+    "notification",
+    "alert",
+    "on-call",
+    "phone"
+  ],
+  "nodes": [
+    "pushover/get-receipt@1",
+    "pushover/send-message@1"
+  ],
+  "connections": {
+    "pushover": {
+      "provider": "pushover",
+      "fields": {
+        "token": "The application's API token (secret).",
+        "user": "The user's or the group's key (secret).",
+        "apiBase": "Optional. Default https://api.pushover.net; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,91 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "FormsPoll",
+  "description": "Every five minutes: lists the form's answers since the cursor kept in poll_cursors, then in one transaction queues one forms-notify job for each and moves the cursor, so a crash in between neither loses an answer nor queues one twice. The first run only notes where to start.",
+  "version": "1.0.0",
+  "trigger": {
+    "cron": {
+      "schedule": "*/5 * * * *"
+    }
+  },
+  "steps": [
+    {
+      "name": "last",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "polls/cursor",
+        "params": {
+          "source": "typeform:${env.BLOK_PUBLIC_TYPEFORM_FORM}"
+        },
+        "expect": 1
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "cursor": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "cursor"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "rowsAffected": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rows"
+        ],
+        "additionalProperties": true
+      }
+    },
+    {
+      "name": "fresh",
+      "node": "typeform/list-new-responses@1",
+      "inputs": {
+        "formId": "${env.BLOK_PUBLIC_TYPEFORM_FORM}",
+        "cursor": "${last.rows.0.cursor}"
+      },
+      "connect": {
+        "typeform": "typeform"
+      }
+    },
+    {
+      "transaction": "keep",
+      "steps": [
+        {
+          "name": "queued",
+          "node": "queue/enqueue@1",
+          "each": "${fresh.responses}",
+          "inputs": {
+            "queue": "forms-notify",
+            "id": "typeform:${item.responseId}",
+            "payload": "${item}"
+          }
+        },
+        {
+          "name": "saved",
+          "node": "db/write@1",
+          "inputs": {
+            "query": "polls/save",
+            "params": {
+              "source": "typeform:${env.BLOK_PUBLIC_TYPEFORM_FORM}",
+              "cursor": "${fresh.cursor}"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "result": {
+    "cursor": "${fresh.cursor}"
+  }
+}

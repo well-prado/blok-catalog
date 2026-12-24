@@ -1,0 +1,80 @@
+{
+  "id": "gitlab/get-file@1",
+  "description": "Reads a file of a repository, 5 MB at most.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "project": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Its id, or group/name."
+      },
+      "path": {
+        "type": "string",
+        "minLength": 1
+      },
+      "ref": {
+        "type": "string",
+        "description": "A branch, tag or commit. Default the main branch."
+      }
+    },
+    "required": [
+      "project",
+      "path"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "contentBase64": {
+        "type": "string"
+      },
+      "text": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "When it is UTF-8 text."
+      },
+      "size": {
+        "type": "integer"
+      },
+      "lastCommitId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "contentBase64",
+      "text",
+      "size",
+      "lastCommitId"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "gitlab": {
+      "provider": "gitlab"
+    }
+  },
+  "uses": {
+    "modules": [
+      "gitlab/lib@1"
+    ]
+  }
+}

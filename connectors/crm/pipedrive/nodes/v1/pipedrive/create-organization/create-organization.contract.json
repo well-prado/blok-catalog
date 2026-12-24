@@ -1,0 +1,81 @@
+{
+  "id": "pipedrive/create-organization@1",
+  "description": "Adds a company. Pipedrive takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "ownerId": {
+        "type": "integer"
+      },
+      "address": {
+        "type": "string"
+      },
+      "website": {
+        "type": "string"
+      },
+      "fields": {
+        "type": "object",
+        "description": "Custom fields by their 40-character key."
+      }
+    },
+    "required": [
+      "name"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "maybe_created"
+        ]
+      },
+      "orgId": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "pipedrive.write"
+  ],
+  "connections": {
+    "pipedrive": {
+      "provider": "pipedrive"
+    }
+  },
+  "uses": {
+    "modules": [
+      "pipedrive/lib@1"
+    ]
+  }
+}

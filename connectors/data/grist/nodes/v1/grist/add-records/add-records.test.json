@@ -1,0 +1,27 @@
+{
+  "node": "grist/add-records@1",
+  "connections": {
+    "grist": {
+      "url": "http://127.0.0.1:9",
+      "apiKey": "fake-apikey"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "docId": "d1",
+        "table": "Pets",
+        "records": [
+          {
+            "name": "Tom",
+            "age": 3
+          }
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

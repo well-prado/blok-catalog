@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "FreshdeskCreateTicket",
+  "description": "Opens a ticket for a requester's address, for a signed-in caller. Ejected as workflows/v1/freshdesk-create-ticket/freshdesk-create-ticket.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/freshdesk/create-ticket",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "freshdesk/create-ticket@1",
+      "inputs": {
+        "email": "ada@example.com",
+        "subject": "Help",
+        "html": "<p>It broke</p>"
+      },
+      "connect": {
+        "freshdesk": "freshdesk"
+      }
+    }
+  ]
+}

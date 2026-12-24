@@ -1,14 +1,27 @@
 {
   "name": "whatsapp-cloud",
-  "version": "0.2.2",
+  "version": "0.4.0",
   "category": "communication",
-  "description": "Send WhatsApp text and template messages, mark messages read and verify webhooks through Meta's WhatsApp Business Cloud API.",
-  "keywords": ["whatsapp", "meta", "cloud api", "business", "chat", "message", "template", "webhook", "notification", "messaging"],
-  "nodes": ["whatsapp-cloud/mark-read@1", "whatsapp-cloud/send-template@1", "whatsapp-cloud/send-text@1", "whatsapp-cloud/verify-webhook@1"],
+  "description": "Send WhatsApp texts, templates, media, buttons and lists, download what people send, mark messages read and verify webhooks through Meta's WhatsApp Business Cloud API.",
+  "keywords": ["whatsapp", "meta", "cloud api", "business", "chat", "message", "template", "webhook", "notification", "messaging", "image", "audio", "document", "button", "list", "interactive", "reaction", "media"],
+  "nodes": [
+    "whatsapp-cloud/confirm-webhook@1",
+    "whatsapp-cloud/get-media@1",
+    "whatsapp-cloud/mark-read@1",
+    "whatsapp-cloud/send-interactive@1",
+    "whatsapp-cloud/send-location@1",
+    "whatsapp-cloud/send-media@1",
+    "whatsapp-cloud/send-reaction@1",
+    "whatsapp-cloud/send-template@1",
+    "whatsapp-cloud/send-text@1",
+    "whatsapp-cloud/upload-media@1",
+    "whatsapp-cloud/verify-webhook@1"
+  ],
   "connections": {
     "whatsapp": {
       "provider": "whatsapp-cloud",
       "fields": {
+        "verifyToken": "Optional. The words you typed as the webhook's verify token (secret), for confirm-webhook.",
         "accessToken": "A system user access token with whatsapp_business_messaging (secret). Needed to send and mark read.",
         "phoneNumberId": "The business phone number's id (WhatsApp Manager > API Setup), not the number itself. Needed to send and mark read.",
         "appSecret": "The Meta app's secret (App settings > Basic) (secret). Needed only by verify-webhook.",

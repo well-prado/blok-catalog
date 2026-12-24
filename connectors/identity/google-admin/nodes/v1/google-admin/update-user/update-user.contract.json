@@ -1,0 +1,112 @@
+{
+  "id": "google-admin/update-user@1",
+  "description": "Suspends a user, lets them in again, or changes their name or unit.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "user": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The address or the id."
+      },
+      "suspended": {
+        "type": "boolean",
+        "description": "True stops every sign-in."
+      },
+      "firstName": {
+        "type": "string"
+      },
+      "lastName": {
+        "type": "string"
+      },
+      "orgUnit": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "user"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "user": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "suspended": {
+            "type": "boolean"
+          },
+          "admin": {
+            "type": "boolean"
+          },
+          "orgUnit": {
+            "type": "string",
+            "description": "/Sales."
+          },
+          "lastLoginAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "firstName",
+          "lastName",
+          "suspended",
+          "admin",
+          "orgUnit",
+          "lastLoginAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "user"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "google.directory"
+  ],
+  "connections": {
+    "google": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "google-admin/lib@1"
+    ]
+  }
+}

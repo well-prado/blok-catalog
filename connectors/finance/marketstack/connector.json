@@ -1,0 +1,29 @@
+{
+  "name": "marketstack",
+  "version": "0.1.0",
+  "category": "finance",
+  "description": "Read the end-of-day prices of stocks from exchanges around the world with marketstack.",
+  "keywords": [
+    "marketstack",
+    "stocks",
+    "shares",
+    "prices",
+    "finance",
+    "exchange",
+    "eod"
+  ],
+  "nodes": [
+    "marketstack/latest-prices@1",
+    "marketstack/price-history@1"
+  ],
+  "connections": {
+    "marketstack": {
+      "provider": "marketstack",
+      "fields": {
+        "accessKey": "The API access key (secret).",
+        "apiBase": "Optional. Default https://api.marketstack.com/v2; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

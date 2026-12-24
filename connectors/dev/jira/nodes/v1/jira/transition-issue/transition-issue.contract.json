@@ -1,0 +1,69 @@
+{
+  "id": "jira/transition-issue@1",
+  "description": "Moves an issue to another status, by the status's or the transition's name. An issue already there stays, with no error.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "issueKey": {
+        "type": "string",
+        "minLength": 1,
+        "description": "ENG-7, or the issue's id."
+      },
+      "to": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Done, or the name of the transition."
+      }
+    },
+    "required": [
+      "issueKey",
+      "to"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "moved": {
+        "type": "boolean",
+        "description": "False when it was already there."
+      },
+      "status": {
+        "type": "string",
+        "description": "The status it is in now."
+      }
+    },
+    "required": [
+      "moved",
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "jira.write"
+  ],
+  "connections": {
+    "jira": {
+      "provider": "jira"
+    }
+  },
+  "uses": {
+    "modules": [
+      "jira/lib@1"
+    ]
+  }
+}

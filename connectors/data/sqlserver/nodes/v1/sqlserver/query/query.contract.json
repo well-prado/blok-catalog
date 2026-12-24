@@ -1,0 +1,77 @@
+{
+  "id": "sqlserver/query@1",
+  "description": "Runs one query on a SQL Server or Azure SQL database and answers the rows of its first result. It runs in a transaction that is always rolled back, so a statement that writes leaves nothing behind. @name takes the parameters. Integers beyond 2^53 come as text, binary columns in base64, times in ISO 8601 (one without a zone is read as UTC).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "sql": {
+        "type": "string",
+        "minLength": 1,
+        "description": "T-SQL with @name parameters; never build values into the text."
+      },
+      "params": {
+        "type": "object",
+        "description": "Values by parameter name: text, number, boolean or null; a list or object is sent as JSON text (OPENJSON)."
+      },
+      "maxRows": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10000,
+        "description": "How many rows to answer at most; default 1000. truncated says there were more."
+      },
+      "timeoutMs": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 600000,
+        "description": "Milliseconds before the statement is stopped with timeout; default 30000."
+      }
+    },
+    "required": [
+      "sql"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "rows": {
+        "type": "array",
+        "items": {
+          "description": "Values by column name."
+        }
+      },
+      "truncated": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "rows",
+      "truncated"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "timeout",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "sqlserver": {
+      "provider": "sqlserver"
+    }
+  },
+  "uses": {
+    "modules": [
+      "sqlserver/lib@1"
+    ]
+  }
+}

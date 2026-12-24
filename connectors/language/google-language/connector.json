@@ -1,0 +1,30 @@
+{
+  "name": "google-language",
+  "version": "0.1.1",
+  "category": "language",
+  "description": "Find the sentiment, the names and the subject of a text with Google Cloud Natural Language.",
+  "keywords": [
+    "google",
+    "natural-language",
+    "nlp",
+    "sentiment",
+    "entities",
+    "classification",
+    "text"
+  ],
+  "nodes": [
+    "google-language/analyze-entities@1",
+    "google-language/analyze-sentiment@1",
+    "google-language/classify-text@1"
+  ],
+  "connections": {
+    "google": {
+      "provider": "google",
+      "fields": {
+        "accessToken": "A Google OAuth 2.0 access token with the cloud-language scope (secret). The app mints and refreshes it.",
+        "apiBase": "Optional. Default https://language.googleapis.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

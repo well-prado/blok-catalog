@@ -1,0 +1,30 @@
+{
+  "name": "discourse",
+  "version": "0.1.1",
+  "category": "social",
+  "description": "Open topics, reply and search on a Discourse forum.",
+  "keywords": [
+    "discourse",
+    "forum",
+    "community",
+    "topics",
+    "posts",
+    "self-hosted"
+  ],
+  "nodes": [
+    "discourse/create-topic@1",
+    "discourse/reply-topic@1",
+    "discourse/search@1"
+  ],
+  "connections": {
+    "discourse": {
+      "provider": "discourse",
+      "fields": {
+        "url": "The forum's address.",
+        "apiKey": "An API key (secret): Admin, API.",
+        "username": "The user who acts, e.g. system."
+      }
+    }
+  },
+  "dependencies": {}
+}

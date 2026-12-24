@@ -1,0 +1,61 @@
+{
+  "id": "sftp/delete-file@1",
+  "description": "Deletes one file of an SFTP server; implements storage/delete@1. A file that is not there answers deleted false.",
+  "implements": "storage/delete@1",
+  "input": {
+    "type": "object",
+    "properties": {
+      "key": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1024,
+        "description": "The file's path, below the connection's root when it has one."
+      }
+    },
+    "required": [
+      "key"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "key": {
+        "type": "string"
+      },
+      "deleted": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "key",
+      "deleted"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "quota_exceeded",
+    "provider_rejected",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "sftp.write"
+  ],
+  "connections": {
+    "sftp": {
+      "provider": "sftp"
+    }
+  },
+  "uses": {
+    "modules": [
+      "sftp/lib@1"
+    ]
+  }
+}

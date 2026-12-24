@@ -1,0 +1,30 @@
+{
+  "name": "storyblok",
+  "version": "0.1.0",
+  "category": "cms",
+  "description": "Create, change, publish and list the stories of a Storyblok space.",
+  "keywords": [
+    "storyblok",
+    "cms",
+    "headless",
+    "content",
+    "stories",
+    "publish"
+  ],
+  "nodes": [
+    "storyblok/create-story@1",
+    "storyblok/list-stories@1",
+    "storyblok/update-story@1"
+  ],
+  "connections": {
+    "storyblok": {
+      "provider": "storyblok",
+      "fields": {
+        "token": "A personal access token (secret): My account.",
+        "spaceId": "The space's id.",
+        "apiBase": "Optional. Default https://mapi.storyblok.com (Europe); a space in the US uses https://api-us.storyblok.com."
+      }
+    }
+  },
+  "dependencies": {}
+}

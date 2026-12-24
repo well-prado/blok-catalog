@@ -1,0 +1,29 @@
+{
+  "name": "moonshot",
+  "version": "0.1.0",
+  "category": "ai",
+  "description": "Chat with Moonshot AI's Kimi models, as llm/chat@1 with tools and structured output.",
+  "keywords": [
+    "moonshot",
+    "kimi",
+    "llm",
+    "ai",
+    "chat",
+    "long-context",
+    "tools",
+    "structured-output"
+  ],
+  "nodes": [
+    "moonshot/chat@1"
+  ],
+  "connections": {
+    "moonshot": {
+      "provider": "moonshot",
+      "fields": {
+        "apiKey": "The Moonshot AI API key (secret).",
+        "apiBase": "Optional. Default https://api.moonshot.ai/v1; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

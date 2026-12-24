@@ -2,7 +2,7 @@
 // timeout, and its refusals mapped to the catalog's common codes (STANDARD.md). No message carries a secret.
 import { createHash } from "node:crypto";
 
-export type Conn = { accessToken?: string; realmId?: string; apiBase?: string };
+export type Conn = { webhookSecret?: string; accessToken?: string; realmId?: string; apiBase?: string };
 export type Ctx = { stepKey?: string | null; stepStarts?: number | null; connections?: { quickbooks?: Conn } };
 export type Send = {
   query?: Record<string, unknown>; // undefined values are left out

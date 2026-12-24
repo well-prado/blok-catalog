@@ -1,0 +1,20 @@
+{
+  "node": "matrix/join-room@1",
+  "connections": {
+    "matrix": {
+      "url": "http://127.0.0.1:9",
+      "accessToken": "fake-accesstoken"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "room": "#ops:example.org"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

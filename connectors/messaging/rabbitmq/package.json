@@ -1,0 +1,12 @@
+{
+  "name": "@blok-catalog/rabbitmq",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun test",
+    "fake": "bun fake/server.ts"
+  },
+  "dependencies": {
+    "amqplib": "2.4.4"
+  }
+}

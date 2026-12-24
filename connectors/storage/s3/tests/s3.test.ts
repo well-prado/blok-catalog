@@ -10,6 +10,12 @@ import putObject from "../nodes/v1/s3/put-object/put-object";
 import getObject from "../nodes/v1/s3/get-object/get-object";
 import deleteObject from "../nodes/v1/s3/delete-object/delete-object";
 import presign from "../nodes/v1/s3/presign/presign";
+import listObjects from "../nodes/v1/s3/list-objects/list-objects";
+import listObjectsContract from "../nodes/v1/s3/list-objects/list-objects.contract.json";
+import statObject from "../nodes/v1/s3/stat-object/stat-object";
+import statObjectContract from "../nodes/v1/s3/stat-object/stat-object.contract.json";
+import copyObject from "../nodes/v1/s3/copy-object/copy-object";
+import copyObjectContract from "../nodes/v1/s3/copy-object/copy-object.contract.json";
 
 const fake = startFakeS3();
 afterAll(() => fake.stop());
@@ -176,4 +182,41 @@ describe("errors", () => {
     const e = await failure(deleteObject({ key: "a" }, ctx({ endpoint: "http://127.0.0.1:1" })), deleteContract);
     expect(e.code).toBe("upstream_unavailable");
   });
+});
+
+test("list-objects: a page at a time, under a prefix", async () => {
+  for (const k of ["a/1", "a/2", "a/3", "b/1"]) await putObject({ key: k, text: "xx" }, ctx());
+  const first = await listObjects({ prefix: "a/", limit: 2 }, ctx());
+  fitsContract(first, listObjectsContract);
+  expect(first.objects.map((o) => o.key)).toEqual(["a/1", "a/2"]);
+  expect(first.objects[0]).toEqual({ key: "a/1", size: 2, modifiedAt: "2026-01-02T03:04:05.000Z", etag: "abc" });
+  expect(first.next).toBe("a/2");
+  const last = await listObjects({ prefix: "a/", limit: 2, after: first.next! }, ctx());
+  expect(last.objects.map((o) => o.key)).toEqual(["a/3"]);
+  expect(last.next).toBeNull();
+  expect(await listObjects({ prefix: "none/" }, ctx())).toEqual({ objects: [], next: null });
+  expect((await failure(listObjects({}, ctx({ accessKeyId: "nobody" })), listObjectsContract)).code).toBe("unauthorized");
+});
+
+test("stat-object: what it is, and exists false for a missing key", async () => {
+  await putObject({ key: "a.txt", text: "hello", contentType: "text/markdown" }, ctx());
+  const out = await statObject({ key: "a.txt" }, ctx());
+  fitsContract(out, statObjectContract);
+  expect(out).toEqual({ exists: true, size: 5, contentType: "text/markdown", modifiedAt: "2026-01-02T03:04:05.000Z", etag: "abc" });
+  expect(await statObject({ key: "none" }, ctx())).toEqual({ exists: false, size: 0, contentType: null, modifiedAt: null, etag: null });
+});
+
+test("copy-object: keeps the type; move deletes the source, and a replayed move answers as done", async () => {
+  await putObject({ key: "a.txt", text: "hello", contentType: "text/markdown" }, ctx());
+  const out = await copyObject({ from: "a.txt", to: "b.txt" }, ctx());
+  fitsContract(out, copyObjectContract);
+  expect(out).toEqual({ key: "b.txt", size: 5 });
+  expect(fake.objects.get("b.txt")).toEqual({ body: "hello", type: "text/markdown" });
+  expect(fake.objects.has("a.txt")).toBe(true);
+  await copyObject({ from: "a.txt", to: "c.txt", move: true }, ctx());
+  expect(fake.objects.has("a.txt")).toBe(false);
+  const again = { ...ctx(), stepStarts: 2 };
+  expect(await copyObject({ from: "a.txt", to: "c.txt", move: true }, again)).toEqual({ key: "c.txt", size: 5 });
+  expect((await failure(copyObject({ from: "a.txt", to: "d.txt", move: true }, again), copyObjectContract)).code).toBe("not_found");
+  expect((await failure(copyObject({ from: "a.txt", to: "c.txt" }, ctx()), copyObjectContract)).code).toBe("not_found");
 });

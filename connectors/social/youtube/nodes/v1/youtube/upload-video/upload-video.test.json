@@ -1,0 +1,24 @@
+{
+  "node": "youtube/upload-video@1",
+  "connections": {
+    "google": {
+      "accessToken": "fake-accesstoken",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "contentBase64": "aGk=",
+        "title": "Demo",
+        "tags": [
+          "blok"
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

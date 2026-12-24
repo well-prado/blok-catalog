@@ -1,0 +1,75 @@
+{
+  "id": "intercom/close-conversation@1",
+  "description": "Closes a conversation, opens it again, or gives it to a teammate or team.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "conversationId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "adminId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Who does it."
+      },
+      "action": {
+        "type": "string",
+        "enum": [
+          "close",
+          "open",
+          "assign"
+        ]
+      },
+      "assigneeId": {
+        "type": "string",
+        "description": "With assign. 0 for nobody."
+      }
+    },
+    "required": [
+      "conversationId",
+      "adminId",
+      "action"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "state": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "state"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "intercom.write"
+  ],
+  "connections": {
+    "intercom": {
+      "provider": "intercom"
+    }
+  },
+  "uses": {
+    "modules": [
+      "intercom/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "node": "bubble/run-workflow@1",
+  "connections": {
+    "bubble": {
+      "url": "http://127.0.0.1:9",
+      "apiToken": "fake-apitoken"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "workflow": "notify",
+        "parameters": {
+          "user": "1x2"
+        }
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

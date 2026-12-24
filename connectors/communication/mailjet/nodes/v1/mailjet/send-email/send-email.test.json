@@ -1,0 +1,39 @@
+{
+  "node": "mailjet/send-email@1",
+  "connections": {
+    "mailjet": {
+      "apiKey": "fake-apikey",
+      "secretKey": "fake-secretkey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "no body: invalid_input",
+      "input": {
+        "to": [
+          "a@example.com"
+        ],
+        "from": "b@example.com",
+        "subject": "x"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "to": [
+          "Ada <ada@example.com>"
+        ],
+        "from": "hello@example.com",
+        "subject": "Hi",
+        "text": "Hello"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

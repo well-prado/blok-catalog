@@ -1,0 +1,28 @@
+{
+  "node": "seatable/update-rows@1",
+  "connections": {
+    "seatable": {
+      "url": "http://127.0.0.1:9",
+      "apiToken": "fake-apitoken"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "table": "Contacts",
+        "updates": [
+          {
+            "id": "r1",
+            "values": {
+              "Name": "Ada L."
+            }
+          }
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

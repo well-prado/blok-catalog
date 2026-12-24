@@ -1,0 +1,56 @@
+{
+  "node": "facebook-pages/confirm-webhook@1",
+  "connections": {
+    "facebook-pages": {
+      "accessToken": "fake-accesstoken",
+      "verifyToken": "fake-verify",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "the right token: the challenge",
+      "input": {
+        "query": {
+          "hub.mode": "subscribe",
+          "hub.verify_token": "fake-verify",
+          "hub.challenge": "1158201444"
+        }
+      },
+      "expect": {
+        "output": {
+          "$http": {
+            "status": 200,
+            "headers": {
+              "content-type": "text/plain",
+              "x-content-type-options": "nosniff"
+            },
+            "rawText": "1158201444"
+          }
+        }
+      }
+    },
+    {
+      "name": "another token: forbidden",
+      "input": {
+        "query": {
+          "hub.mode": "subscribe",
+          "hub.verify_token": "x",
+          "hub.challenge": "1158201444"
+        }
+      },
+      "expect": {
+        "error": "forbidden"
+      }
+    },
+    {
+      "name": "somebody else's GET: invalid_input",
+      "input": {
+        "query": {}
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

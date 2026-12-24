@@ -1,0 +1,31 @@
+{
+  "name": "typeform",
+  "version": "0.1.0",
+  "category": "productivity",
+  "description": "List Typeform forms and read their responses, all or only the new ones, and check Typeform's webhooks.",
+  "keywords": [
+    "typeform",
+    "forms",
+    "survey",
+    "responses",
+    "webhook",
+    "leads"
+  ],
+  "nodes": [
+    "typeform/list-forms@1",
+    "typeform/list-new-responses@1",
+    "typeform/list-responses@1",
+    "typeform/verify-webhook@1"
+  ],
+  "connections": {
+    "typeform": {
+      "provider": "typeform",
+      "fields": {
+        "token": "A personal access token with forms:read and responses:read (secret).",
+        "webhookSecret": "Optional. The words typed as the webhook's secret (secret), for verify-webhook.",
+        "apiBase": "Optional. Default https://api.typeform.com; an account with its data in Europe uses https://api.eu.typeform.com."
+      }
+    }
+  },
+  "dependencies": {}
+}

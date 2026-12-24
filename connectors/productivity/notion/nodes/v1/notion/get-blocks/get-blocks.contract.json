@@ -1,0 +1,106 @@
+{
+  "id": "notion/get-blocks@1",
+  "description": "Reads the content of a page or block, one level deep, as plain text and as Notion's blocks.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "blockId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A page's id reads the page."
+      },
+      "pageSize": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Default 100."
+      },
+      "startCursor": {
+        "type": "string",
+        "description": "nextCursor of the page before."
+      }
+    },
+    "required": [
+      "blockId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "description": "This page of blocks, a line for each."
+      },
+      "blocks": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            },
+            "hasChildren": {
+              "type": "boolean",
+              "description": "Read it with its own id."
+            },
+            "block": {
+              "description": "As Notion writes it."
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "text",
+            "hasChildren",
+            "block"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "nextCursor": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "text",
+      "blocks",
+      "nextCursor"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "notion": {
+      "provider": "notion"
+    }
+  },
+  "uses": {
+    "modules": [
+      "notion/lib@1"
+    ]
+  }
+}

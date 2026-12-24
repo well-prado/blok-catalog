@@ -1,0 +1,86 @@
+{
+  "id": "twilio/send-code@1",
+  "description": "Sends a login code by SMS, WhatsApp, call or email with Twilio Verify, which makes it and remembers it. Twilio takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "serviceSid": {
+        "type": "string",
+        "description": "Your Verify service: VA..."
+      },
+      "to": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A phone in +E.164, or an email."
+      },
+      "channel": {
+        "type": "string",
+        "enum": [
+          "sms",
+          "whatsapp",
+          "call",
+          "email"
+        ],
+        "description": "Default sms."
+      },
+      "locale": {
+        "type": "string",
+        "description": "pt-BR, en, ..."
+      }
+    },
+    "required": [
+      "serviceSid",
+      "to"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      },
+      "verificationSid": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "twilio.send"
+  ],
+  "connections": {
+    "twilio": {
+      "provider": "twilio"
+    }
+  },
+  "uses": {
+    "modules": [
+      "twilio/lib@1"
+    ]
+  }
+}

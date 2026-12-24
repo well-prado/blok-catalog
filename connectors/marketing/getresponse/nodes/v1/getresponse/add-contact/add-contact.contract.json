@@ -1,0 +1,104 @@
+{
+  "id": "getresponse/add-contact@1",
+  "description": "Adds somebody to a list; an address the list already has is a conflict. GetResponse queues it: the contact shows up a little later.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "email": {
+        "type": "string",
+        "minLength": 1
+      },
+      "campaignId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The list's id, from list-campaigns."
+      },
+      "name": {
+        "type": "string"
+      },
+      "dayOfCycle": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Where to start the autoresponders."
+      },
+      "tagIds": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "customFields": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "id",
+            "values"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "ip": {
+        "type": "string",
+        "description": "Where they signed up from."
+      }
+    },
+    "required": [
+      "email",
+      "campaignId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "queued": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "queued"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "getresponse.write"
+  ],
+  "connections": {
+    "getresponse": {
+      "provider": "getresponse"
+    }
+  },
+  "uses": {
+    "modules": [
+      "getresponse/lib@1"
+    ]
+  }
+}

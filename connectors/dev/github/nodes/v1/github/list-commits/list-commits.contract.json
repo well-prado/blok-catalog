@@ -1,0 +1,122 @@
+{
+  "id": "github/list-commits@1",
+  "description": "Lists a branch's commits, newest first.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "owner": {
+        "type": "string",
+        "minLength": 1
+      },
+      "repo": {
+        "type": "string",
+        "minLength": 1
+      },
+      "ref": {
+        "type": "string",
+        "description": "A branch, tag or commit."
+      },
+      "path": {
+        "type": "string",
+        "description": "Only those that touch this file."
+      },
+      "since": {
+        "type": "string"
+      },
+      "until": {
+        "type": "string"
+      },
+      "perPage": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Default 30."
+      },
+      "page": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "required": [
+      "owner",
+      "repo"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "commits": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "sha": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            },
+            "author": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "date": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "url": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "sha",
+            "message",
+            "author",
+            "date",
+            "url"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "hasMore": {
+        "type": "boolean",
+        "description": "Ask for the next page."
+      }
+    },
+    "required": [
+      "commits",
+      "hasMore"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "github": {
+      "provider": "github"
+    }
+  },
+  "uses": {
+    "modules": [
+      "github/lib@1"
+    ]
+  }
+}

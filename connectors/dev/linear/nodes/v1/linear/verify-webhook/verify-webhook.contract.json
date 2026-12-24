@@ -1,0 +1,57 @@
+{
+  "id": "linear/verify-webhook@1",
+  "description": "Checks the Linear-Signature of a webhook (5 minutes at most) and answers its event, parsed.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "signature": {
+        "type": "string",
+        "description": "The Linear-Signature header."
+      },
+      "body": {
+        "type": "string",
+        "description": "The request's raw body, byte for byte: ${request.rawBody}."
+      }
+    },
+    "required": [
+      "signature",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string",
+        "description": "Issue, Comment, Project, ..."
+      },
+      "action": {
+        "type": "string",
+        "description": "create, update or remove."
+      },
+      "event": {}
+    },
+    "required": [
+      "type",
+      "action",
+      "event"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_signature",
+    "invalid_input"
+  ],
+  "effects": [],
+  "connections": {
+    "linear": {
+      "provider": "linear"
+    }
+  },
+  "uses": {
+    "modules": [
+      "linear/lib@1"
+    ]
+  }
+}

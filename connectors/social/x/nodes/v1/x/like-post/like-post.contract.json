@@ -1,0 +1,59 @@
+{
+  "id": "x/like-post@1",
+  "description": "Likes a post, or takes the like back.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "postId": {
+        "type": "string",
+        "pattern": "^\\d+$"
+      },
+      "undo": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "postId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "liked": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "liked"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "x.write"
+  ],
+  "connections": {
+    "x": {
+      "provider": "x"
+    }
+  },
+  "uses": {
+    "modules": [
+      "x/lib@1"
+    ]
+  }
+}

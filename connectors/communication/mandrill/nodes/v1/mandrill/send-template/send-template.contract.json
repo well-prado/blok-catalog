@@ -1,0 +1,94 @@
+{
+  "id": "mandrill/send-template@1",
+  "description": "Sends a template to one person. Mailchimp Transactional takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "template": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Its slug."
+      },
+      "to": {
+        "type": "string",
+        "minLength": 1,
+        "description": "a@example.com or \"Name <a@example.com>\"."
+      },
+      "from": {
+        "type": "string",
+        "description": "Default the template's."
+      },
+      "subject": {
+        "type": "string",
+        "description": "Default the template's."
+      },
+      "variables": {
+        "type": "object",
+        "description": "The template's merge variables, by name."
+      },
+      "language": {
+        "type": "string",
+        "enum": [
+          "mailchimp",
+          "handlebars"
+        ],
+        "description": "How the template writes them; default mailchimp."
+      }
+    },
+    "required": [
+      "template",
+      "to"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      },
+      "id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "email.send"
+  ],
+  "connections": {
+    "mandrill": {
+      "provider": "mandrill"
+    }
+  },
+  "uses": {
+    "modules": [
+      "mandrill/lib@1"
+    ]
+  }
+}

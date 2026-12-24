@@ -1,0 +1,31 @@
+{
+  "node": "linear/add-comment@1",
+  "connections": {
+    "linear": {
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "not an issue id: invalid_input",
+      "input": {
+        "issueId": "x",
+        "body": "Done"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "issueId": "ENG-12",
+        "body": "Done"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

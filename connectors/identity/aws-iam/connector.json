@@ -1,0 +1,38 @@
+{
+  "name": "aws-iam",
+  "version": "0.1.0",
+  "category": "identity",
+  "description": "Create, list and remove the users of an AWS account and put them in groups.",
+  "keywords": [
+    "aws",
+    "iam",
+    "users",
+    "groups",
+    "onboarding",
+    "offboarding",
+    "access",
+    "amazon"
+  ],
+  "nodes": [
+    "aws-iam/add-to-group@1",
+    "aws-iam/create-user@1",
+    "aws-iam/delete-user@1",
+    "aws-iam/get-user@1",
+    "aws-iam/list-groups@1",
+    "aws-iam/list-users@1",
+    "aws-iam/remove-from-group@1"
+  ],
+  "connections": {
+    "aws-iam": {
+      "provider": "aws-iam",
+      "fields": {
+        "accessKeyId": "The access key id, with iam:ListUsers, iam:GetUser, iam:CreateUser, iam:DeleteUser, iam:ListGroups, iam:AddUserToGroup and iam:RemoveUserFromGroup, as the nodes you use need.",
+        "secretAccessKey": "Its secret access key (secret).",
+        "sessionToken": "Optional. For temporary credentials (secret).",
+        "region": "Optional. Default us-east-1, where IAM is signed for the common partition; cn-north-1 for China, us-gov-west-1 for GovCloud (with their apiBase).",
+        "apiBase": "Optional. Default https://iam.amazonaws.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

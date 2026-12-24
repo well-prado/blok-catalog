@@ -1,0 +1,32 @@
+{
+  "node": "sftp/list-files@1",
+  "connections": {
+    "sftp": {
+      "host": "127.0.0.1",
+      "port": "9",
+      "user": "blok",
+      "password": "fake-pass",
+      "hostFingerprint": "SHA256:fake"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "folder": "in"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    },
+    {
+      "name": "a folder that climbs out of the root: invalid_input",
+      "input": {
+        "folder": "../etc"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

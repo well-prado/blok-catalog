@@ -7,6 +7,7 @@ Create Xero invoices, upsert contacts and list invoices through the Accounting A
 | `xero/upsert-contact@1` | Creates a contact, or updates the one with the same name, number or id. `{name, contactId?, email?, firstName?, lastName?, accountNumber?}` → `{id, name}` | `xero.write` |
 | `xero/create-invoice@1` | Creates a sales invoice (or a bill to pay), as a draft unless authorise is true. `{contactId, lines, kind?, dueDate?, reference?, currency?, authorise?}` → `{id, number, invoiceStatus, totalCents}` | `xero.write` |
 | `xero/list-invoices@1` | Lists invoices, 100 a page. `{statuses?, contactId?, page?}` → `{invoices}` | none |
+| `xero/verify-webhook@1` | Checks the x-xero-signature of a webhook and answers its events. `{signature, body}` → `{events}` | none |
 
 Errors are the catalog's common codes (STANDARD.md), the message in Xero's words: `invalid_input` (400, 422),
 `unauthorized` (401), `forbidden` (403), `not_found` (404), `conflict` (409), `provider_rejected` (any other 4xx),
@@ -58,6 +59,20 @@ bun test             # from this folder, against the fake
 bun run fake         # the fake alone
 ```
 
+## More steps
+
+Xero tests a webhook's address with good and bad signatures before it uses it, and wants an empty 200 or 401 within 5 seconds: map
+`invalid_signature` to 401 in the route and leave the work to a queue.
+
+Connection fields added in this version:
+
+- `webhookSecret`: Optional. The webhook's signing key (secret), for verify-webhook.
+
+```json
+{ "name": "verifyWebhook", "node": "xero/verify-webhook@1", "inputs": { "signature": "${request.headers.x-xero-signature}", "body": "${request.rawBody}" }, "connect": { "xero": "xero" } }
+```
+
 ## Changelog
 
+- 0.2.0: `xero/verify-webhook@1`.
 - 0.1.0: first release.

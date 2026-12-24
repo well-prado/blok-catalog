@@ -1,0 +1,108 @@
+{
+  "id": "salesforce/describe-object@1",
+  "description": "Lists an object's fields: their names, types, and which are needed to create one.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "sobject": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_]{0,79}$",
+        "description": "Contact, Lead, Opportunity, Invoice__c, ..."
+      }
+    },
+    "required": [
+      "sobject"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "label": {
+        "type": "string"
+      },
+      "fields": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string"
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "custom": {
+              "type": "boolean"
+            },
+            "externalId": {
+              "type": "boolean"
+            },
+            "options": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Of a picklist."
+            },
+            "referenceTo": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "name",
+            "label",
+            "type",
+            "required",
+            "custom",
+            "externalId",
+            "options",
+            "referenceTo"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "label",
+      "fields"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "salesforce": {
+      "provider": "salesforce"
+    }
+  },
+  "uses": {
+    "modules": [
+      "salesforce/lib@1"
+    ]
+  }
+}

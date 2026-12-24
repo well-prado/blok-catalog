@@ -1,0 +1,80 @@
+{
+  "id": "phantombuster/launch-agent@1",
+  "description": "Puts an agent in the launch queue. Every launch spends the plan's execution time. PhantomBuster takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_launched.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "agentId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "argument": {
+        "type": "object",
+        "description": "The agent's whole argument for this launch, instead of its saved one."
+      },
+      "bonusArgument": {
+        "type": "object",
+        "description": "Merged over the saved argument, for this launch only."
+      },
+      "maxRunning": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Launch only when fewer than this many are running."
+      }
+    },
+    "required": [
+      "agentId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "launched",
+          "maybe_launched"
+        ]
+      },
+      "containerId": {
+        "type": "string",
+        "description": "The run: what get-run and get-result take."
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "phantombuster.launch"
+  ],
+  "connections": {
+    "phantombuster": {
+      "provider": "phantombuster"
+    }
+  },
+  "uses": {
+    "modules": [
+      "phantombuster/lib@1"
+    ]
+  }
+}

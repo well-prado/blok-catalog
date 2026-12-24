@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "ChargebeeCreateCustomer",
+  "description": "Creates a customer, for a signed-in caller. Ejected as workflows/v1/chargebee-create-customer/chargebee-create-customer.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/chargebee/create-customer",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "chargebee/create-customer@1",
+      "inputs": {
+        "id": "c1",
+        "email": "ada@example.com",
+        "firstName": "Ada"
+      },
+      "connect": {
+        "chargebee": "chargebee"
+      }
+    }
+  ]
+}

@@ -1,20 +1,17 @@
 {
   "name": "wordpress",
-  "version": "0.1.3",
+  "version": "0.2.0",
   "category": "cms",
-  "description": "Create, update and list WordPress posts and pages, and upload media, through the WordPress REST API.",
-  "keywords": [
-    "wordpress",
-    "cms",
-    "blog",
-    "post",
-    "page",
-    "media",
-    "publish"
-  ],
+  "description": "Create, read, update, list and delete WordPress posts and pages, find or make categories and tags, read comments, and upload media, through the WordPress REST API.",
+  "keywords": ["wordpress", "cms", "blog", "post", "page", "media", "publish", "category", "tag", "comment"],
   "nodes": [
     "wordpress/create-post@1",
+    "wordpress/delete-post@1",
+    "wordpress/ensure-term@1",
+    "wordpress/get-post@1",
+    "wordpress/list-comments@1",
     "wordpress/list-posts@1",
+    "wordpress/list-terms@1",
     "wordpress/update-post@1",
     "wordpress/upload-media@1"
   ],

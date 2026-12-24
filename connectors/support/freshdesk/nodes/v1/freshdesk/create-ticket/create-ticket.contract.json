@@ -1,0 +1,158 @@
+{
+  "id": "freshdesk/create-ticket@1",
+  "description": "Opens a ticket for a requester's address. Freshdesk takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The requester's."
+      },
+      "subject": {
+        "type": "string",
+        "minLength": 1
+      },
+      "html": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The description."
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "open",
+          "pending",
+          "resolved",
+          "closed"
+        ],
+        "description": "Default open."
+      },
+      "priority": {
+        "type": "string",
+        "enum": [
+          "low",
+          "medium",
+          "high",
+          "urgent"
+        ],
+        "description": "Default low."
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "type": {
+        "type": "string"
+      },
+      "ccEmails": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "customFields": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "email",
+      "subject",
+      "html"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "maybe_created"
+        ]
+      },
+      "ticket": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "pending",
+              "resolved",
+              "closed",
+              "other"
+            ]
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "urgent"
+            ]
+          },
+          "requesterId": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "subject",
+          "status",
+          "priority",
+          "requesterId",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "freshdesk.write"
+  ],
+  "connections": {
+    "freshdesk": {
+      "provider": "freshdesk"
+    }
+  },
+  "uses": {
+    "modules": [
+      "freshdesk/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "id": "reddit/submit-post@1",
+  "description": "Publishes a post in a subreddit: a text or a link. Reddit takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "subreddit": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Without r/."
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+      },
+      "text": {
+        "type": "string",
+        "description": "Markdown. Give text or url."
+      },
+      "url": {
+        "type": "string",
+        "description": "The link to post."
+      },
+      "flairId": {
+        "type": "string"
+      },
+      "nsfw": {
+        "type": "boolean"
+      },
+      "spoiler": {
+        "type": "boolean"
+      },
+      "sendReplies": {
+        "type": "boolean",
+        "description": "Reddit's inbox gets the replies (its default is true)."
+      }
+    },
+    "required": [
+      "subreddit",
+      "title"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "maybe_created"
+        ]
+      },
+      "id": {
+        "type": "string",
+        "description": "t3_..."
+      },
+      "url": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "reddit.post"
+  ],
+  "connections": {
+    "reddit": {
+      "provider": "reddit"
+    }
+  },
+  "uses": {
+    "modules": [
+      "reddit/lib@1"
+    ]
+  }
+}

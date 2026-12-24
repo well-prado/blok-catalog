@@ -1,0 +1,100 @@
+{
+  "id": "nasa/near-earth-objects@1",
+  "description": "Lists the asteroids that pass near the Earth in up to 7 days, by date.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "startDate": {
+        "type": "string",
+        "minLength": 1,
+        "description": "YYYY-MM-DD."
+      },
+      "endDate": {
+        "type": "string",
+        "description": "At most 7 days later; default 7 days later."
+      }
+    },
+    "required": [
+      "startDate"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "objects": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "date": {
+              "type": "string"
+            },
+            "hazardous": {
+              "type": "boolean",
+              "description": "NASA calls it potentially hazardous."
+            },
+            "minDiameterMeters": {
+              "type": "number"
+            },
+            "maxDiameterMeters": {
+              "type": "number"
+            },
+            "speedKmh": {
+              "type": "number"
+            },
+            "missDistanceKm": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "date",
+            "hazardous",
+            "minDiameterMeters",
+            "maxDiameterMeters",
+            "speedKmh",
+            "missDistanceKm"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "objects"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "nasa": {
+      "provider": "nasa"
+    }
+  },
+  "uses": {
+    "modules": [
+      "nasa/lib@1"
+    ]
+  }
+}

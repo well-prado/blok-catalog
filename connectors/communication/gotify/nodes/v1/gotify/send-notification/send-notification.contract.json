@@ -1,0 +1,82 @@
+{
+  "id": "gotify/send-notification@1",
+  "description": "Sends a notification to whoever follows the application. Gotify takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "message": {
+        "type": "string",
+        "minLength": 1
+      },
+      "title": {
+        "type": "string"
+      },
+      "priority": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 10,
+        "description": "0 (silent) to 10; the app decides which ones ring."
+      },
+      "markdown": {
+        "type": "boolean"
+      },
+      "openUrl": {
+        "type": "string",
+        "description": "What a tap opens."
+      }
+    },
+    "required": [
+      "message"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      },
+      "id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "gotify.send"
+  ],
+  "connections": {
+    "gotify": {
+      "provider": "gotify"
+    }
+  },
+  "uses": {
+    "modules": [
+      "gotify/lib@1"
+    ]
+  }
+}

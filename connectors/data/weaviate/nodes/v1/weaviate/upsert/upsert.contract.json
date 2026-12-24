@@ -1,0 +1,93 @@
+{
+  "id": "weaviate/upsert@1",
+  "implements": "vector/upsert@1",
+  "description": "Writes vectors with their metadata by id; the same id again replaces it.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "collection": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The class: Documents."
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "vector": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 1
+            },
+            "metadata": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "id",
+            "vector"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "maxItems": 1000
+      },
+      "tenant": {
+        "type": "string",
+        "description": "For a multi-tenant class."
+      }
+    },
+    "required": [
+      "collection",
+      "items"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "upserted": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "upserted"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "weaviate.write"
+  ],
+  "connections": {
+    "weaviate": {
+      "provider": "weaviate"
+    }
+  },
+  "uses": {
+    "modules": [
+      "weaviate/lib@1"
+    ]
+  }
+}

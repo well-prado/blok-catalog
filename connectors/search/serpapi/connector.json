@@ -1,0 +1,29 @@
+{
+  "name": "serpapi",
+  "version": "0.1.1",
+  "category": "search",
+  "description": "Read Google's results (web, news, images, shopping, maps) as data with SerpApi.",
+  "keywords": [
+    "serpapi",
+    "google",
+    "search",
+    "serp",
+    "seo",
+    "news",
+    "web-search"
+  ],
+  "nodes": [
+    "serpapi/search-web@1",
+    "serpapi/search@1"
+  ],
+  "connections": {
+    "serpapi": {
+      "provider": "serpapi",
+      "fields": {
+        "apiKey": "The API key (secret).",
+        "apiBase": "Optional. Default https://serpapi.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

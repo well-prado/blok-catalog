@@ -1,0 +1,72 @@
+{
+  "id": "msgraph/update-user@1",
+  "description": "Blocks or lets in somebody's sign-in, or changes their data.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "user": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Their id or sign-in name."
+      },
+      "enabled": {
+        "type": "boolean",
+        "description": "False blocks every new sign-in."
+      },
+      "name": {
+        "type": "string"
+      },
+      "jobTitle": {
+        "type": "string"
+      },
+      "department": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "user"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "updated": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "updated"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "msgraph.directory"
+  ],
+  "connections": {
+    "msgraph": {
+      "provider": "microsoft"
+    }
+  },
+  "uses": {
+    "modules": [
+      "msgraph/lib@1"
+    ]
+  }
+}

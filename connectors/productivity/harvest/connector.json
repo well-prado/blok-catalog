@@ -1,0 +1,31 @@
+{
+  "name": "harvest",
+  "version": "0.1.1",
+  "category": "productivity",
+  "description": "Track time in Harvest and list its projects and entries.",
+  "keywords": [
+    "harvest",
+    "time-tracking",
+    "timesheet",
+    "hours",
+    "projects",
+    "invoicing"
+  ],
+  "nodes": [
+    "harvest/create-time-entry@1",
+    "harvest/list-projects@1",
+    "harvest/list-time-entries@1"
+  ],
+  "connections": {
+    "harvest": {
+      "provider": "harvest",
+      "fields": {
+        "accessToken": "A personal access token (secret).",
+        "accountId": "The account id shown with it.",
+        "userAgent": "What your app calls itself, with an address: MyApp (me@example.com). Harvest refuses calls without one.",
+        "apiBase": "Optional. Default https://api.harvestapp.com/v2; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

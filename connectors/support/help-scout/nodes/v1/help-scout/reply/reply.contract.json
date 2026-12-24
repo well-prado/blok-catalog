@@ -1,0 +1,103 @@
+{
+  "id": "help-scout/reply@1",
+  "description": "Answers a conversation: the customer gets the e-mail, unless it is a draft. Help Scout takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "conversationId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "HTML is fine."
+      },
+      "customerId": {
+        "type": "integer"
+      },
+      "email": {
+        "type": "string",
+        "description": "Give customerId or email."
+      },
+      "draft": {
+        "type": "boolean"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "active",
+          "pending",
+          "closed"
+        ],
+        "description": "The conversation's, after it."
+      },
+      "cc": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "bcc": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "conversationId",
+      "text"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      },
+      "id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "helpscout.reply"
+  ],
+  "connections": {
+    "helpscout": {
+      "provider": "help-scout"
+    }
+  },
+  "uses": {
+    "modules": [
+      "help-scout/lib@1"
+    ]
+  }
+}

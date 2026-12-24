@@ -1,0 +1,71 @@
+{
+  "id": "wikipedia/get-article@1",
+  "description": "Reads an article as plain text: its introduction, or all of it.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "minLength": 1
+      },
+      "language": {
+        "type": "string",
+        "pattern": "^[a-z][a-z-]{1,11}$",
+        "description": "Two letters: pt. Default en."
+      },
+      "full": {
+        "type": "boolean",
+        "description": "The whole article, not only the introduction."
+      }
+    },
+    "required": [
+      "title"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string"
+      },
+      "text": {
+        "type": "string"
+      },
+      "url": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "title",
+      "text",
+      "url"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "wikipedia": {
+      "provider": "wikipedia"
+    }
+  },
+  "uses": {
+    "modules": [
+      "wikipedia/lib@1"
+    ]
+  }
+}

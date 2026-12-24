@@ -1,0 +1,31 @@
+{
+  "name": "thehive",
+  "version": "0.1.1",
+  "category": "security",
+  "description": "Raise TheHive 5 alerts, open cases and comment on them.",
+  "keywords": [
+    "thehive",
+    "strangebee",
+    "security",
+    "incident-response",
+    "soc",
+    "alert",
+    "case"
+  ],
+  "nodes": [
+    "thehive/comment-case@1",
+    "thehive/create-alert@1",
+    "thehive/create-case@1"
+  ],
+  "connections": {
+    "thehive": {
+      "provider": "thehive",
+      "fields": {
+        "url": "The server's address.",
+        "apiKey": "The API key of the user who acts (secret).",
+        "organisation": "Optional. The organisation, when the user has more than one."
+      }
+    }
+  },
+  "dependencies": {}
+}

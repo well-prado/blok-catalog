@@ -1,0 +1,126 @@
+{
+  "id": "rabbitmq/get-messages@1",
+  "description": "Reads up to limit messages waiting in a RabbitMQ queue. By default they stay in it (marked redelivered). With remove they leave the queue before the next step runs: a crash right after loses them, so for work that may not be lost let the consumer call the app over HTTP instead.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "queue": {
+        "type": "string",
+        "minLength": 1
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 500,
+        "description": "Default 10."
+      },
+      "remove": {
+        "type": "boolean",
+        "description": "Take the messages out of the queue."
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "text",
+          "json",
+          "base64"
+        ],
+        "description": "How a value comes: text (default), json (parsed; text when it is not JSON) or base64."
+      }
+    },
+    "required": [
+      "queue"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "messages": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "description": "The body, as format says."
+            },
+            "messageId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "exchange": {
+              "type": "string"
+            },
+            "routingKey": {
+              "type": "string"
+            },
+            "contentType": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "headers": {
+              "description": "The message's headers, an object."
+            },
+            "redelivered": {
+              "type": "boolean"
+            },
+            "sentAt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "messageId",
+            "exchange",
+            "routingKey",
+            "contentType",
+            "headers",
+            "redelivered",
+            "sentAt"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "left": {
+        "type": "integer",
+        "description": "Messages still waiting in the queue after these."
+      }
+    },
+    "required": [
+      "messages",
+      "left"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "rabbitmq.consume"
+  ],
+  "connections": {
+    "rabbitmq": {
+      "provider": "rabbitmq"
+    }
+  },
+  "uses": {
+    "modules": [
+      "rabbitmq/lib@1"
+    ]
+  }
+}

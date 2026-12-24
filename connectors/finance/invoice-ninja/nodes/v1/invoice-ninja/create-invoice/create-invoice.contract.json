@@ -1,0 +1,172 @@
+{
+  "id": "invoice-ninja/create-invoice@1",
+  "description": "Writes an invoice; with send it is e-mailed to the client too. Invoice Ninja takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "clientId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "description": {
+              "type": "string",
+              "minLength": 1
+            },
+            "price": {
+              "type": "number",
+              "description": "In the client's currency."
+            },
+            "quantity": {
+              "type": "number",
+              "description": "Default 1."
+            },
+            "product": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "description",
+            "price"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1
+      },
+      "date": {
+        "type": "string",
+        "description": "YYYY-MM-DD; default today."
+      },
+      "dueDate": {
+        "type": "string",
+        "description": "YYYY-MM-DD."
+      },
+      "number": {
+        "type": "string",
+        "description": "Default the next one."
+      },
+      "publicNotes": {
+        "type": "string"
+      },
+      "send": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "clientId",
+      "items"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "maybe_created"
+        ]
+      },
+      "invoice": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "clientId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "sent",
+              "partial",
+              "paid",
+              "cancelled",
+              "reversed",
+              "other"
+            ]
+          },
+          "amount": {
+            "type": "number"
+          },
+          "balance": {
+            "type": "number",
+            "description": "What is still to pay."
+          },
+          "date": {
+            "type": "string"
+          },
+          "dueDate": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Where the client sees and pays it."
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "clientId",
+          "status",
+          "amount",
+          "balance",
+          "date",
+          "dueDate",
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "invoiceninja.write"
+  ],
+  "connections": {
+    "invoiceninja": {
+      "provider": "invoice-ninja"
+    }
+  },
+  "uses": {
+    "modules": [
+      "invoice-ninja/lib@1"
+    ]
+  }
+}

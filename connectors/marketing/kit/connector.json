@@ -1,0 +1,30 @@
+{
+  "name": "kit",
+  "version": "0.1.1",
+  "category": "marketing",
+  "description": "Add Kit (formerly ConvertKit) subscribers and tag them.",
+  "keywords": [
+    "kit",
+    "convertkit",
+    "newsletter",
+    "email-marketing",
+    "creators",
+    "subscribers",
+    "tags"
+  ],
+  "nodes": [
+    "kit/list-tags@1",
+    "kit/tag-subscriber@1",
+    "kit/upsert-subscriber@1"
+  ],
+  "connections": {
+    "kit": {
+      "provider": "kit",
+      "fields": {
+        "apiKey": "A v4 API key (secret): Developer settings.",
+        "apiBase": "Optional. Default https://api.kit.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

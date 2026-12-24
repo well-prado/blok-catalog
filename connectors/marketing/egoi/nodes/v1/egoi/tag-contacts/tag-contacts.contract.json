@@ -1,0 +1,72 @@
+{
+  "id": "egoi/tag-contacts@1",
+  "description": "Puts a tag on contacts of a list, or takes it off.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "listId": {
+        "type": "integer"
+      },
+      "tagId": {
+        "type": "integer"
+      },
+      "contactIds": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1
+      },
+      "remove": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "listId",
+      "tagId",
+      "contactIds"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "accepted": {
+        "type": "boolean",
+        "description": "E-goi does it a little later."
+      }
+    },
+    "required": [
+      "accepted"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "egoi.write"
+  ],
+  "connections": {
+    "egoi": {
+      "provider": "egoi"
+    }
+  },
+  "uses": {
+    "modules": [
+      "egoi/lib@1"
+    ]
+  }
+}

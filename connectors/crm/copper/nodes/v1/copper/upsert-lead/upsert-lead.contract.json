@@ -1,0 +1,83 @@
+{
+  "id": "copper/upsert-lead@1",
+  "description": "Saves a lead: the one with that e-mail is updated, else a new one is made.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "email": {
+        "type": "string",
+        "minLength": 1
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "companyName": {
+        "type": "string"
+      },
+      "phone": {
+        "type": "string"
+      },
+      "details": {
+        "type": "string"
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "monetaryValue": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "email",
+      "name"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "name"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "copper.write"
+  ],
+  "connections": {
+    "copper": {
+      "provider": "copper"
+    }
+  },
+  "uses": {
+    "modules": [
+      "copper/lib@1"
+    ]
+  }
+}

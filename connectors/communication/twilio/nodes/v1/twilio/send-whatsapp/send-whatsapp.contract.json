@@ -1,0 +1,92 @@
+{
+  "id": "twilio/send-whatsapp@1",
+  "description": "Sends a WhatsApp message through Twilio: free text in the 24 hours after the person wrote, or an approved template. Twilio takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "to": {
+        "type": "string",
+        "pattern": "^\\+\\d{8,15}$",
+        "description": "+5511999998888."
+      },
+      "from": {
+        "type": "string",
+        "pattern": "^\\+\\d{8,15}$",
+        "description": "Your WhatsApp sender, +E.164."
+      },
+      "text": {
+        "type": "string",
+        "description": "At most 1600 characters."
+      },
+      "contentSid": {
+        "type": "string",
+        "description": "A template instead: HX..."
+      },
+      "variables": {
+        "type": "object",
+        "description": "Of the template: {\"1\": \"Ana\"}."
+      },
+      "mediaUrl": {
+        "type": "string",
+        "description": "A public file sent along."
+      }
+    },
+    "required": [
+      "to",
+      "from"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      },
+      "messageSid": {
+        "type": "string"
+      },
+      "messageStatus": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "twilio.send"
+  ],
+  "connections": {
+    "twilio": {
+      "provider": "twilio"
+    }
+  },
+  "uses": {
+    "modules": [
+      "twilio/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "id": "wise/create-transfer@1",
+  "description": "Sets up a transfer from a quote to a recipient: no money moves until somebody pays it. A retry answers the same transfer.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "quoteId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "recipientId": {
+        "type": "integer",
+        "description": "The recipient account's id."
+      },
+      "reference": {
+        "type": "string",
+        "description": "What the recipient may read in their statement."
+      },
+      "details": {
+        "type": "object",
+        "description": "What the route asks for: transferPurpose, sourceOfFunds, ..."
+      },
+      "transactionId": {
+        "type": "string",
+        "description": "A UUID; default made from the step's key."
+      }
+    },
+    "required": [
+      "quoteId",
+      "recipientId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "description": "incoming_payment_waiting, processing, funds_converted, outgoing_payment_sent, ..."
+      },
+      "sourceCurrency": {
+        "type": "string"
+      },
+      "sourceAmount": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "targetCurrency": {
+        "type": "string"
+      },
+      "targetAmount": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "rate": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "id",
+      "status",
+      "sourceCurrency",
+      "sourceAmount",
+      "targetCurrency",
+      "targetAmount",
+      "rate"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "wise.transfer"
+  ],
+  "connections": {
+    "wise": {
+      "provider": "wise"
+    }
+  },
+  "uses": {
+    "modules": [
+      "wise/lib@1"
+    ]
+  }
+}

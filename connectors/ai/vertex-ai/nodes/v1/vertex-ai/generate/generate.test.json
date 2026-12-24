@@ -1,0 +1,30 @@
+{
+  "node": "vertex-ai/generate@1",
+  "connections": {
+    "vertex": {
+      "accessToken": "fake-accesstoken",
+      "project": "fake-project",
+      "location": "us-central1",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "model": "gemini-3-flash",
+        "system": "be brief",
+        "messages": [
+          {
+            "role": "user",
+            "content": "hi"
+          }
+        ],
+        "maxTokens": 50
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

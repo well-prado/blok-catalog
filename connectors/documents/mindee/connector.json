@@ -1,0 +1,29 @@
+{
+  "name": "mindee",
+  "version": "0.1.1",
+  "category": "documents",
+  "description": "Read invoices, receipts, IDs and any other document into fields with a Mindee extraction model.",
+  "keywords": [
+    "mindee",
+    "ocr",
+    "invoice",
+    "receipt",
+    "document",
+    "extraction",
+    "id-card"
+  ],
+  "nodes": [
+    "mindee/extract-document@1",
+    "mindee/get-extraction@1"
+  ],
+  "connections": {
+    "mindee": {
+      "provider": "mindee",
+      "fields": {
+        "apiKey": "The API key (secret), sent as it is in Authorization.",
+        "apiBase": "Optional. Default https://api-v2.mindee.net; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

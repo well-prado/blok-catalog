@@ -1,0 +1,72 @@
+{
+  "id": "grist/query@1",
+  "description": "Runs a SELECT over a document's tables.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "docId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "sql": {
+        "type": "string",
+        "minLength": 1,
+        "description": "One SELECT, with ? for each value."
+      },
+      "args": {
+        "type": "array",
+        "items": {}
+      },
+      "timeoutMs": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Grist stops it after this; its own most is 1000."
+      }
+    },
+    "required": [
+      "docId",
+      "sql"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "rows": {
+        "type": "array",
+        "items": {
+          "description": "By column."
+        }
+      }
+    },
+    "required": [
+      "rows"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "grist": {
+      "provider": "grist"
+    }
+  },
+  "uses": {
+    "modules": [
+      "grist/lib@1"
+    ]
+  }
+}

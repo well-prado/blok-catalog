@@ -1,0 +1,140 @@
+{
+  "id": "openai/edit-image@1",
+  "description": "Changes an image, or makes one out of several, as a prompt says.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "minLength": 1
+      },
+      "images": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "contentBase64": {
+              "type": "string",
+              "description": "5 MB at most."
+            },
+            "contentType": {
+              "type": "string",
+              "description": "Default image/png."
+            }
+          },
+          "required": [
+            "contentBase64"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "maxItems": 16
+      },
+      "maskBase64": {
+        "type": "string",
+        "description": "A PNG of the first image's size: only where it is transparent changes."
+      },
+      "model": {
+        "type": "string",
+        "description": "Default gpt-image-2.6-sunburst."
+      },
+      "size": {
+        "type": "string",
+        "description": "auto, or WIDTHxHEIGHT."
+      },
+      "quality": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "low",
+          "medium",
+          "high"
+        ]
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "png",
+          "jpeg",
+          "webp"
+        ],
+        "description": "Default png."
+      },
+      "background": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "opaque",
+          "transparent"
+        ]
+      }
+    },
+    "required": [
+      "prompt",
+      "images"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "contentBase64": {
+        "type": "string"
+      },
+      "contentType": {
+        "type": "string"
+      },
+      "usage": {
+        "type": "object",
+        "properties": {
+          "inputTokens": {
+            "type": "integer"
+          },
+          "outputTokens": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "inputTokens",
+          "outputTokens"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "contentBase64",
+      "contentType",
+      "usage"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "network.read"
+  ],
+  "connections": {
+    "openai": {
+      "provider": "openai"
+    }
+  },
+  "uses": {
+    "modules": [
+      "openai/lib@1"
+    ]
+  }
+}

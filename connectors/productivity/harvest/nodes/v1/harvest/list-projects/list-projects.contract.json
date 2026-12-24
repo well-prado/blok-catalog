@@ -1,0 +1,94 @@
+{
+  "id": "harvest/list-projects@1",
+  "description": "Lists the projects, a page at a time.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "active": {
+        "type": "boolean",
+        "description": "Only the active ones, or only the others."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 2000,
+        "description": "How many to return."
+      },
+      "page": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "From 1."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "projects": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer"
+            },
+            "name": {
+              "type": "string"
+            },
+            "code": {
+              "type": "string"
+            },
+            "client": {
+              "type": "string"
+            },
+            "active": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "code",
+            "client",
+            "active"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "more": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "projects",
+      "more"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "harvest": {
+      "provider": "harvest"
+    }
+  },
+  "uses": {
+    "modules": [
+      "harvest/lib@1"
+    ]
+  }
+}

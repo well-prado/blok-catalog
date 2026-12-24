@@ -1,0 +1,44 @@
+{
+  "node": "dynamodb/query@1",
+  "connections": {
+    "dynamodb": {
+      "region": "us-east-1",
+      "accessKeyId": "fake-accesskeyid",
+      "secretAccessKey": "fake-secretaccesskey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "two key fields: invalid_input",
+      "input": {
+        "table": "orders",
+        "key": {
+          "pk": "a",
+          "sk": "b"
+        }
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "table": "orders",
+        "key": {
+          "pk": "a"
+        },
+        "sort": {
+          "name": "sk",
+          "op": "begins_with",
+          "value": "2026"
+        },
+        "limit": 1
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "name": "taiga",
+  "version": "0.1.0",
+  "category": "productivity",
+  "description": "Create, change and list the user stories of a Taiga project.",
+  "keywords": [
+    "taiga",
+    "agile",
+    "scrum",
+    "kanban",
+    "user-story",
+    "project",
+    "self-hosted"
+  ],
+  "nodes": [
+    "taiga/create-user-story@1",
+    "taiga/list-user-stories@1",
+    "taiga/update-user-story@1"
+  ],
+  "connections": {
+    "taiga": {
+      "provider": "taiga",
+      "fields": {
+        "username": "The user who acts, or their e-mail.",
+        "password": "Their password (secret): it is exchanged for a token on each step.",
+        "apiBase": "Optional. Default https://api.taiga.io/api/v1; your own server's is https://taiga.example.com/api/v1."
+      }
+    }
+  },
+  "dependencies": {}
+}

@@ -1,10 +1,18 @@
 {
   "name": "airtable",
-  "version": "0.2.3",
+  "version": "0.3.0",
   "category": "productivity",
-  "description": "List, create and upsert records in Airtable tables through the Airtable Web API.",
-  "keywords": ["airtable", "spreadsheet", "table", "records", "base", "database", "no-code", "productivity"],
-  "nodes": ["airtable/create-records@1", "airtable/list-records@1", "airtable/update-records@1"],
+  "description": "Find, read, create, upsert and delete records in Airtable tables, and read which bases, tables and fields there are, through the Airtable Web API.",
+  "keywords": ["airtable", "spreadsheet", "table", "records", "base", "database", "no-code", "productivity", "delete", "schema", "fields"],
+  "nodes": [
+    "airtable/create-records@1",
+    "airtable/delete-records@1",
+    "airtable/get-record@1",
+    "airtable/get-schema@1",
+    "airtable/list-bases@1",
+    "airtable/list-records@1",
+    "airtable/update-records@1"
+  ],
   "connections": {
     "airtable": {
       "provider": "airtable",

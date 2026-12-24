@@ -1,0 +1,30 @@
+{
+  "name": "google-contacts",
+  "version": "0.1.1",
+  "category": "productivity",
+  "description": "Create, change, find and list a Google account's contacts through the People API.",
+  "keywords": [
+    "google",
+    "contacts",
+    "google-contacts",
+    "people",
+    "address-book",
+    "phone"
+  ],
+  "nodes": [
+    "google-contacts/create-contact@1",
+    "google-contacts/list-contacts@1",
+    "google-contacts/search-contacts@1",
+    "google-contacts/update-contact@1"
+  ],
+  "connections": {
+    "google": {
+      "provider": "google",
+      "fields": {
+        "accessToken": "A Google OAuth 2.0 access token with the contacts scope (secret). The app mints and refreshes it.",
+        "apiBase": "Optional. Default https://people.googleapis.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

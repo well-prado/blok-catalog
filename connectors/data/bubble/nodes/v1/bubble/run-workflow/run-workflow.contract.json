@@ -1,0 +1,70 @@
+{
+  "id": "bubble/run-workflow@1",
+  "description": "Runs a backend workflow of the app. Bubble takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_done.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "workflow": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Its API name."
+      },
+      "parameters": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "workflow"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "done",
+          "maybe_done"
+        ]
+      },
+      "response": {
+        "description": "What the workflow returns."
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "bubble.workflow"
+  ],
+  "connections": {
+    "bubble": {
+      "provider": "bubble"
+    }
+  },
+  "uses": {
+    "modules": [
+      "bubble/lib@1"
+    ]
+  }
+}

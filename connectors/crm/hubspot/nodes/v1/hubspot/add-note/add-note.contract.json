@@ -1,0 +1,100 @@
+{
+  "id": "hubspot/add-note@1",
+  "description": "Writes a note in the timeline of a contact, company, deal or ticket. HubSpot takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "body": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 65536,
+        "description": "Text or simple HTML."
+      },
+      "linkTo": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "objectType": {
+              "type": "string",
+              "minLength": 1,
+              "description": "contacts, deals, ..."
+            },
+            "objectId": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "objectType",
+            "objectId"
+          ],
+          "additionalProperties": false
+        },
+        "description": "What to link it to, with HubSpot's usual label.",
+        "minItems": 1
+      },
+      "ownerId": {
+        "type": "string"
+      },
+      "at": {
+        "type": "string",
+        "description": "When it happened (ISO 8601). Default now."
+      }
+    },
+    "required": [
+      "body",
+      "linkTo"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "maybe_created"
+        ]
+      },
+      "id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "hubspot.write"
+  ],
+  "connections": {
+    "hubspot": {
+      "provider": "hubspot"
+    }
+  },
+  "uses": {
+    "modules": [
+      "hubspot/lib@1"
+    ]
+  }
+}

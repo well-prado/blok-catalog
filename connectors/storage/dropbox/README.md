@@ -9,6 +9,9 @@ Upload, download, list, delete and share Dropbox files through the Dropbox API v
 | `dropbox/list-folder@1` | Lists a folder's files and folders, a page at a time. `{path?, recursive?, limit?, cursor?}` → `{entries, cursor, more}` | none |
 | `dropbox/delete-file@1` | Moves a file or a folder to Dropbox's trash. `{path}` → `{path}` | `dropbox.write` |
 | `dropbox/share-link@1` | Makes a public link to a file or a folder, or answers the one it already has. `{path}` → `{url}` | `dropbox.share` |
+| `dropbox/list-changes@1` | Lists what changed in a folder since a cursor, for a workflow that runs on a schedule or by a webhook. The first run answers nothing and the cursor to keep. `{cursor?, path?}` → `{changes, cursor}` | none |
+| `dropbox/confirm-webhook@1` | Answers the request Dropbox makes to a webhook's address before it uses it, with the challenge it sent. `{challenge}` → `{$http}` | none |
+| `dropbox/verify-webhook@1` | Checks the X-Dropbox-Signature of a webhook and answers whose files changed. `{signature, body}` → `{accounts}` | none |
 
 Errors are the catalog's common codes (STANDARD.md), the message in Dropbox's words: `invalid_input` (400, 422),
 `unauthorized` (401), `forbidden` (403), `not_found` (404), `conflict` (409), `provider_rejected` (any other 4xx),
@@ -63,6 +66,28 @@ bun test             # from this folder, against the fake
 bun run fake         # the fake alone
 ```
 
+## More steps
+
+A webhook needs two routes at one address: `GET` runs `confirm-webhook` with `{"challenge": "${request.query.challenge}"}` and answers its
+output, and `POST` runs `verify-webhook`. Dropbox says only whose files changed: `list-changes` says which.
+
+Connection fields added in this version:
+
+- `appSecret`: Optional. The app's secret (secret), for verify-webhook.
+
+```json
+{ "name": "listChanges", "node": "dropbox/list-changes@1", "inputs": { "cursor": "A" }, "connect": { "dropbox": "dropbox" } }
+```
+
+```json
+{ "name": "confirmWebhook", "node": "dropbox/confirm-webhook@1", "inputs": { "challenge": "${request.query.challenge}" }, "connect": { "dropbox": "dropbox" } }
+```
+
+```json
+{ "name": "verifyWebhook", "node": "dropbox/verify-webhook@1", "inputs": { "signature": "${request.headers.x-dropbox-signature}", "body": "${request.rawBody}" }, "connect": { "dropbox": "dropbox" } }
+```
+
 ## Changelog
 
+- 0.2.0: `dropbox/list-changes@1`, `dropbox/confirm-webhook@1` and `dropbox/verify-webhook@1`.
 - 0.1.0: first release.

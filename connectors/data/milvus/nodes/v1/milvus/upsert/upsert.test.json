@@ -1,0 +1,32 @@
+{
+  "node": "milvus/upsert@1",
+  "connections": {
+    "milvus": {
+      "url": "http://127.0.0.1:9",
+      "token": "fake-token"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "collection": "docs",
+        "items": [
+          {
+            "id": "a",
+            "vector": [
+              0.1,
+              0.2
+            ],
+            "metadata": {
+              "lang": "pt"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

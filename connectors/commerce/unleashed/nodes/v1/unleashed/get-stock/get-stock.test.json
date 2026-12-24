@@ -1,0 +1,21 @@
+{
+  "node": "unleashed/get-stock@1",
+  "connections": {
+    "unleashed": {
+      "apiId": "fake-apiid",
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "productId": "23280680-a2bd-4873-a390-501e0f3399d1"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

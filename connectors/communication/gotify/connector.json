@@ -1,0 +1,26 @@
+{
+  "name": "gotify",
+  "version": "0.1.1",
+  "category": "communication",
+  "description": "Send notifications to your own Gotify server.",
+  "keywords": [
+    "gotify",
+    "notification",
+    "push",
+    "self-hosted",
+    "alert"
+  ],
+  "nodes": [
+    "gotify/send-notification@1"
+  ],
+  "connections": {
+    "gotify": {
+      "provider": "gotify",
+      "fields": {
+        "url": "The server's address.",
+        "appToken": "The application's token (secret)."
+      }
+    }
+  },
+  "dependencies": {}
+}

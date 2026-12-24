@@ -1,0 +1,100 @@
+{
+  "id": "rundeck/get-execution@1",
+  "description": "Reads how an execution is.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "execution": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "description": "running, succeeded, failed, aborted, timedout, scheduled, ..."
+          },
+          "url": {
+            "type": "string"
+          },
+          "project": {
+            "type": "string"
+          },
+          "jobId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "startedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "endedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "url",
+          "project",
+          "jobId",
+          "startedAt",
+          "endedAt"
+        ],
+        "additionalProperties": false
+      },
+      "finished": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "execution",
+      "finished"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "rundeck": {
+      "provider": "rundeck"
+    }
+  },
+  "uses": {
+    "modules": [
+      "rundeck/lib@1"
+    ]
+  }
+}

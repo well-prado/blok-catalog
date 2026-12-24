@@ -6,6 +6,12 @@ Sends SMS and verifies webhooks through Twilio's Programmable Messaging REST API
 |---|---|---|
 | `twilio/send-sms@1` | `POST /2010-04-01/Accounts/<sid>/Messages.json`, Basic auth, form-encoded: `{to, from? \| sender? \| messagingServiceSid?, body? \| text?}` → `{status: "sent", to, sid, twilioStatus, id, provider: "twilio"}`. Implements `sms/send@1` | `twilio.send` |
 | `twilio/verify-webhook@1` | Checks `X-Twilio-Signature` for a URL and its POST parameters: `{url, params?, signature}` → `{status: "valid"}`; else `invalid_signature` | none |
+| `twilio/send-whatsapp@1` | Sends a WhatsApp message through Twilio: free text in the 24 hours after the person wrote, or an approved template. `{to, from, text?, contentSid?, variables?, mediaUrl?}` → `{status, messageSid?, messageStatus?}` | `twilio.send` |
+| `twilio/make-call@1` | Calls a phone and reads a text aloud, or follows the TwiML at a URL. `{to, from, say?, language?, voice?, twimlUrl?, statusCallback?, record?}` → `{status, callSid?, callStatus?}` | `twilio.call` |
+| `twilio/list-messages@1` | Lists messages sent and received, the newest first. `{to?, from?, sentAfter?, limit?}` → `{messages}` | none |
+| `twilio/lookup-phone@1` | Says whether a phone number is valid and its country, and, for a fee, its line type. `{phone, country?, lineType?}` → `{valid, phone, national, country, lineType, carrier}` | none |
+| `twilio/send-code@1` | Sends a login code by SMS, WhatsApp, call or email with Twilio Verify, which makes it and remembers it. `{serviceSid, to, channel?, locale?}` → `{status, verificationSid?}` | `twilio.send` |
+| `twilio/check-code@1` | Checks the code a person typed against the one twilio/send-code@1 sent. `{serviceSid, to, code}` → `{approved, reason}` | `twilio.verify` |
 
 `send-sms` answers the catalog's common error codes (`STANDARD.md`), in Twilio's words and code:
 
@@ -97,8 +103,35 @@ bun run fake         # the fake alone: prints the apiBase, account sid and auth 
 Each contract has a `<node>.test.json` beside it with the cases `blokctl test` runs without network (missing fields,
 a known HMAC-SHA1 vector, a tampered one, the outage).
 
+## More steps
+
+```json
+{ "name": "sendWhatsapp", "node": "twilio/send-whatsapp@1", "inputs": { "to": "+5511999998888", "from": "+14155238886", "contentSid": "HX1", "variables": { "1": "Ana" } }, "connect": { "twilio": "twilio" } }
+```
+
+```json
+{ "name": "makeCall", "node": "twilio/make-call@1", "inputs": { "to": "+5511999998888", "from": "+15005550006", "say": "Bom dia & boa sorte" }, "connect": { "twilio": "twilio" } }
+```
+
+```json
+{ "name": "listMessages", "node": "twilio/list-messages@1", "inputs": { "to": "+55" }, "connect": { "twilio": "twilio" } }
+```
+
+```json
+{ "name": "lookupPhone", "node": "twilio/lookup-phone@1", "inputs": { "phone": "+5511999998888", "lineType": true }, "connect": { "twilio": "twilio" } }
+```
+
+```json
+{ "name": "sendCode", "node": "twilio/send-code@1", "inputs": { "serviceSid": "VA1", "to": "+5511999998888", "locale": "pt-BR" }, "connect": { "twilio": "twilio" } }
+```
+
+```json
+{ "name": "checkCode", "node": "twilio/check-code@1", "inputs": { "serviceSid": "VA1", "to": "+5511999998888", "code": "123456" }, "connect": { "twilio": "twilio" } }
+```
+
 ## Changelog
 
+- 0.3.0: `twilio/send-whatsapp@1`, `twilio/make-call@1`, `twilio/list-messages@1`, `twilio/lookup-phone@1`, `twilio/send-code@1` and `twilio/check-code@1`.
 - 0.2.0: catalog standard v1. Errors are the common codes: `twilio_refused` became `invalid_input`/`unauthorized`/
   `forbidden`/`not_found`/`conflict`/`provider_rejected` by Twilio's status and code, `twilio_rate_limited` became
   `rate_limited`, `twilio_unreachable` became `upstream_unavailable`, `twilio_bad_signature` became

@@ -1,0 +1,32 @@
+{
+  "name": "google-business",
+  "version": "0.1.0",
+  "category": "marketing",
+  "description": "Read and answer the reviews of a Google Business Profile, publish posts and list its locations.",
+  "keywords": [
+    "google",
+    "business-profile",
+    "my-business",
+    "reviews",
+    "local",
+    "maps",
+    "posts"
+  ],
+  "nodes": [
+    "google-business/create-post@1",
+    "google-business/list-accounts@1",
+    "google-business/list-locations@1",
+    "google-business/list-reviews@1",
+    "google-business/reply-review@1"
+  ],
+  "connections": {
+    "google": {
+      "provider": "google",
+      "fields": {
+        "accessToken": "A Google OAuth 2.0 access token (secret) with business.manage. The app mints and refreshes it.",
+        "apiBase": "Optional. Default Google's three hosts for it; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

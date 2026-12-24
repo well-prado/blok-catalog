@@ -1,0 +1,156 @@
+{
+  "id": "freshworks-crm/upsert-contact@1",
+  "description": "Creates a contact, or changes the one that has the same e-mail. Safe to repeat.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "email": {
+        "type": "string",
+        "minLength": 1
+      },
+      "firstName": {
+        "type": "string"
+      },
+      "lastName": {
+        "type": "string"
+      },
+      "mobile": {
+        "type": "string"
+      },
+      "phone": {
+        "type": "string"
+      },
+      "jobTitle": {
+        "type": "string"
+      },
+      "accountId": {
+        "type": "string",
+        "description": "Their company: a sales account."
+      },
+      "customFields": {
+        "type": "object",
+        "description": "By their cf_ names."
+      }
+    },
+    "required": [
+      "email"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "contact": {
+        "type": "object",
+        "properties": {
+          "contactId": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lastName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mobile": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "jobTitle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "score": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "updatedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "customFields": {
+            "description": "Their cf_ names and values."
+          }
+        },
+        "required": [
+          "contactId",
+          "firstName",
+          "lastName",
+          "name",
+          "email",
+          "mobile",
+          "phone",
+          "jobTitle",
+          "score",
+          "updatedAt",
+          "customFields"
+        ],
+        "additionalProperties": false
+      },
+      "created": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "contact",
+      "created"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "freshworks.write"
+  ],
+  "connections": {
+    "freshworks-crm": {
+      "provider": "freshworks-crm"
+    }
+  },
+  "uses": {
+    "modules": [
+      "freshworks-crm/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "id": "twist/create-thread@1",
+  "description": "Opens a thread in a channel. Twist takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "channelId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1
+      },
+      "content": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Markdown."
+      },
+      "recipients": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        },
+        "description": "User ids to notify; default everybody in the channel."
+      }
+    },
+    "required": [
+      "channelId",
+      "title",
+      "content"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "maybe_created"
+        ]
+      },
+      "thread": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string",
+            "description": "Markdown."
+          },
+          "channelId": {
+            "type": "string"
+          },
+          "creatorId": {
+            "type": "string"
+          },
+          "comments": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "content",
+          "channelId",
+          "creatorId",
+          "comments"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "twist.write"
+  ],
+  "connections": {
+    "twist": {
+      "provider": "twist"
+    }
+  },
+  "uses": {
+    "modules": [
+      "twist/lib@1"
+    ]
+  }
+}

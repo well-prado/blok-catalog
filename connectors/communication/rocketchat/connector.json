@@ -1,0 +1,30 @@
+{
+  "name": "rocketchat",
+  "version": "0.1.1",
+  "category": "communication",
+  "description": "Post messages to Rocket.Chat channels, react to them and list channels.",
+  "keywords": [
+    "rocketchat",
+    "rocket.chat",
+    "chat",
+    "message",
+    "self-hosted",
+    "notification"
+  ],
+  "nodes": [
+    "rocketchat/list-channels@1",
+    "rocketchat/react@1",
+    "rocketchat/send-message@1"
+  ],
+  "connections": {
+    "rocketchat": {
+      "provider": "rocketchat",
+      "fields": {
+        "url": "The server's address, e.g. https://chat.example.com.",
+        "authToken": "A personal access token (secret): Account, Personal Access Tokens.",
+        "userId": "The user id shown with it."
+      }
+    }
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,116 @@
+{
+  "id": "freshdesk/list-tickets@1",
+  "description": "Lists tickets, the last updated first, a page at a time.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "updatedSince": {
+        "type": "string",
+        "description": "ISO 8601. Without it Freshdesk answers the last 30 days."
+      },
+      "email": {
+        "type": "string",
+        "description": "Only this requester's."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "How many to return."
+      },
+      "page": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "From 1."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "tickets": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "subject": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "open",
+                "pending",
+                "resolved",
+                "closed",
+                "other"
+              ]
+            },
+            "priority": {
+              "type": "string",
+              "enum": [
+                "low",
+                "medium",
+                "high",
+                "urgent"
+              ]
+            },
+            "requesterId": {
+              "type": "string"
+            },
+            "updatedAt": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "subject",
+            "status",
+            "priority",
+            "requesterId",
+            "updatedAt"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "more": {
+        "type": "boolean",
+        "description": "There is another page."
+      }
+    },
+    "required": [
+      "tickets",
+      "more"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "freshdesk": {
+      "provider": "freshdesk"
+    }
+  },
+  "uses": {
+    "modules": [
+      "freshdesk/lib@1"
+    ]
+  }
+}

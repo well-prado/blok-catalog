@@ -1,0 +1,31 @@
+{
+  "name": "keap",
+  "version": "0.1.0",
+  "category": "crm",
+  "description": "Keep Keap contacts up to date, tag them to start automations, and write notes.",
+  "keywords": [
+    "keap",
+    "infusionsoft",
+    "crm",
+    "contacts",
+    "tags",
+    "automation",
+    "small-business"
+  ],
+  "nodes": [
+    "keap/add-note@1",
+    "keap/apply-tag@1",
+    "keap/find-contacts@1",
+    "keap/upsert-contact@1"
+  ],
+  "connections": {
+    "keap": {
+      "provider": "keap",
+      "fields": {
+        "accessToken": "A personal access token, a service account key or an OAuth 2 access token (secret).",
+        "apiBase": "Optional. Default https://api.infusionsoft.com/crm/rest/v2; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

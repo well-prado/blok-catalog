@@ -1,0 +1,58 @@
+{
+  "id": "trello/verify-webhook@1",
+  "description": "Checks the X-Trello-Webhook of a webhook and answers its event, parsed.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "signature": {
+        "type": "string",
+        "description": "The X-Trello-Webhook header."
+      },
+      "callbackUrl": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The webhook's address, exactly as Trello was given it: Trello signs it too."
+      },
+      "body": {
+        "type": "string",
+        "description": "The request's raw body, byte for byte: ${request.rawBody}."
+      }
+    },
+    "required": [
+      "signature",
+      "callbackUrl",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string",
+        "description": "createCard, updateCard, commentCard, ..."
+      },
+      "event": {}
+    },
+    "required": [
+      "type",
+      "event"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_signature",
+    "invalid_input"
+  ],
+  "effects": [],
+  "connections": {
+    "trello": {
+      "provider": "trello"
+    }
+  },
+  "uses": {
+    "modules": [
+      "trello/lib@1"
+    ]
+  }
+}

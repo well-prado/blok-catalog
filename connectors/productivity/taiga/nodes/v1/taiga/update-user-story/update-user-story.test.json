@@ -1,0 +1,23 @@
+{
+  "node": "taiga/update-user-story@1",
+  "connections": {
+    "taiga": {
+      "username": "fake-username",
+      "password": "fake-password",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "id": "1",
+        "statusId": 2,
+        "comment": "Done"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

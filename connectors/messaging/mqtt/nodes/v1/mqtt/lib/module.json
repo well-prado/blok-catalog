@@ -1,0 +1,8 @@
+{
+  "id": "mqtt/lib@1",
+  "uses": {
+    "packages": {
+      "mqtt": "5.18.1"
+    }
+  }
+}

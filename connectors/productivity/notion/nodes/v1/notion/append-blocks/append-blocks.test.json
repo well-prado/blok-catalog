@@ -1,0 +1,30 @@
+{
+  "node": "notion/append-blocks@1",
+  "connections": {
+    "notion": {
+      "token": "fake-token",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "neither text nor blocks: invalid_input",
+      "input": {
+        "blockId": "p1"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "blockId": "p1",
+        "text": "One\n\nTwo"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

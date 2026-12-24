@@ -1,0 +1,21 @@
+{
+  "node": "whatsapp-cloud/get-media@1",
+  "connections": {
+    "whatsapp": {
+      "accessToken": "fake-accesstoken",
+      "phoneNumberId": "fake-phonenumberid",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "mediaId": "m1"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

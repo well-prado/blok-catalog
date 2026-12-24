@@ -1,0 +1,89 @@
+{
+  "id": "mindee/extract-document@1",
+  "description": "Queues a document for an extraction model.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "modelId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The model's id in your Mindee account."
+      },
+      "url": {
+        "type": "string",
+        "description": "A public https address. Give url or contentBase64."
+      },
+      "contentBase64": {
+        "type": "string",
+        "maxLength": 6990508,
+        "description": "The file, base64, at most 5 MB."
+      },
+      "filename": {
+        "type": "string",
+        "description": "With contentBase64: invoice.pdf."
+      },
+      "alias": {
+        "type": "string",
+        "description": "Yours; kept with the job."
+      },
+      "rawText": {
+        "type": "boolean",
+        "description": "Also read the whole text."
+      }
+    },
+    "required": [
+      "modelId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "jobId": {
+        "type": "string",
+        "description": "What get-extraction takes."
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "processing",
+          "processed",
+          "failed"
+        ]
+      }
+    },
+    "required": [
+      "jobId",
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "mindee.extract"
+  ],
+  "connections": {
+    "mindee": {
+      "provider": "mindee"
+    }
+  },
+  "uses": {
+    "modules": [
+      "mindee/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "connections": {},
+  "dependencies": {},
+  "description": "Takes personal data and secrets out of a text before it goes to a model, a log or somebody else: e-mails, phones, CPF, CNPJ, card numbers, IPv4 addresses, and API keys, tokens and private keys. Each value becomes a tag such as [EMAIL_1], the same value the same tag; found says which was which. It finds shapes, not meanings: a name or a street address stays.",
+  "effects": [],
+  "errors": [],
+  "files": [
+    "redact.contract.json",
+    "redact.test.json",
+    "redact.ts"
+  ],
+  "id": "text/redact@1",
+  "keywords": [
+    "anonymize",
+    "cpf",
+    "guardrail",
+    "guardrails",
+    "lgpd",
+    "mask",
+    "pii",
+    "privacy",
+    "redact",
+    "secret",
+    "text"
+  ],
+  "name": "text/redact",
+  "version": "1.0.0"
+}

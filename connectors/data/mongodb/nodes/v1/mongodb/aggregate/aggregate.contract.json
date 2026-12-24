@@ -1,0 +1,67 @@
+{
+  "id": "mongodb/aggregate@1",
+  "description": "Runs an aggregation pipeline on a MongoDB collection ($match, $group, $lookup, $unwind, ...) and answers at most limit documents. A pipeline that writes ($out, $merge) fails with invalid_input. The stages are MongoDB Extended JSON; the documents come back in relaxed Extended JSON.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "collection": {
+        "type": "string",
+        "minLength": 1
+      },
+      "pipeline": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        },
+        "minItems": 1,
+        "description": "The stages, in order."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000,
+        "description": "Default 100."
+      }
+    },
+    "required": [
+      "collection",
+      "pipeline"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "docs": {
+        "type": "array",
+        "items": {
+          "description": "A document in relaxed Extended JSON: an ObjectId is {\"$oid\": hex}, a date {\"$date\": ISO}."
+        }
+      }
+    },
+    "required": [
+      "docs"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "mongodb": {
+      "provider": "mongodb"
+    }
+  },
+  "uses": {
+    "modules": [
+      "mongodb/lib@1"
+    ]
+  }
+}

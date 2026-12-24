@@ -1,0 +1,30 @@
+{
+  "name": "spotify",
+  "version": "0.1.1",
+  "category": "media",
+  "description": "Search Spotify, create playlists, fill them and read what an account played, through the Spotify Web API.",
+  "keywords": [
+    "spotify",
+    "music",
+    "playlist",
+    "tracks",
+    "search",
+    "media"
+  ],
+  "nodes": [
+    "spotify/add-to-playlist@1",
+    "spotify/create-playlist@1",
+    "spotify/recently-played@1",
+    "spotify/search-tracks@1"
+  ],
+  "connections": {
+    "spotify": {
+      "provider": "spotify",
+      "fields": {
+        "accessToken": "An OAuth 2.0 access token (secret); playlists need the user's playlist-modify scopes, the history user-read-recently-played. It lasts an hour: the app refreshes it.",
+        "apiBase": "Optional. Default https://api.spotify.com/v1; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

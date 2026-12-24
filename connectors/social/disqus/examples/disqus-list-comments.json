@@ -1,0 +1,47 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "DisqusListComments",
+  "description": "Lists the comments of a site, or of one page of it, the newest first, for a signed-in caller. Ejected as workflows/v1/disqus-list-comments/disqus-list-comments.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/disqus/list-comments",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "disqus/list-comments@1",
+      "inputs": {
+        "forum": "bobross",
+        "show": [
+          "unapproved",
+          "spam"
+        ]
+      },
+      "connect": {
+        "disqus": "disqus"
+      }
+    }
+  ]
+}

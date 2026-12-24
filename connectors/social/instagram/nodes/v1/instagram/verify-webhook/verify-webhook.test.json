@@ -1,0 +1,55 @@
+{
+  "node": "instagram/verify-webhook@1",
+  "connections": {
+    "instagram": {
+      "accessToken": "fake-accesstoken",
+      "appSecret": "fake-hook-secret",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "a signed body: the event",
+      "input": {
+        "signature": "sha256=d0e7b7a9a611ad9c3e9d3b713a8679219117f433aed3efc7f6904f69e1dd41f7",
+        "body": "{\"object\":\"instagram\",\"entry\":[{\"id\":\"17\",\"time\":1770000000,\"changes\":[{\"field\":\"comments\",\"value\":{\"id\":\"c1\",\"text\":\"Hi\"}}]}]}"
+      },
+      "expect": {
+        "output": {
+          "object": "instagram",
+          "events": [
+            {
+              "accountId": "17",
+              "at": 1770000000000,
+              "kind": "comments",
+              "value": {
+                "id": "c1",
+                "text": "Hi"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a changed body: invalid_signature",
+      "input": {
+        "signature": "sha256=d0e7b7a9a611ad9c3e9d3b713a8679219117f433aed3efc7f6904f69e1dd41f7",
+        "body": "{\"object\":\"instagram\",\"entry\":[{\"id\":\"17\",\"time\":1770000000,\"changes\":[{\"field\":\"comments\",\"value\":{\"id\":\"c1\",\"text\":\"Hi\"}}]}]} "
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "signed, but not JSON: invalid_input",
+      "input": {
+        "signature": "sha256=7047047aec934d34b494a9a8de2722d9d7388f45c404b16eacb89d928721348f",
+        "body": "x"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

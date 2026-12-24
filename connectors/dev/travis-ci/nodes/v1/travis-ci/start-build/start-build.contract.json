@@ -1,0 +1,79 @@
+{
+  "id": "travis-ci/start-build@1",
+  "description": "Asks for a build of a repository's branch. Travis CI takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "repo": {
+        "type": "string",
+        "minLength": 1,
+        "description": "owner/name."
+      },
+      "branch": {
+        "type": "string",
+        "description": "Default the repository's main one."
+      },
+      "message": {
+        "type": "string",
+        "description": "Shown in place of the commit's."
+      },
+      "config": {
+        "type": "object",
+        "description": "Keys that win over .travis.yml."
+      }
+    },
+    "required": [
+      "repo"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "maybe_created"
+        ]
+      },
+      "requestId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "travis.build"
+  ],
+  "connections": {
+    "travis-ci": {
+      "provider": "travis-ci"
+    }
+  },
+  "uses": {
+    "modules": [
+      "travis-ci/lib@1"
+    ]
+  }
+}

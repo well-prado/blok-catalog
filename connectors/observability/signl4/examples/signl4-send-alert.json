@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "Signl4SendAlert",
+  "description": "Alerts the people on duty, for a signed-in caller. Ejected as workflows/v1/signl4-send-alert/signl4-send-alert.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/signl4/send-alert",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "signl4/send-alert@1",
+      "inputs": {
+        "title": "Database down",
+        "message": "No answer for 5 minutes",
+        "externalId": "db-1",
+        "scenario": "single_ack"
+      },
+      "connect": {
+        "signl4": "signl4"
+      }
+    }
+  ]
+}

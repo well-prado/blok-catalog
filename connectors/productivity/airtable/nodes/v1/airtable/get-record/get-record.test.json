@@ -1,0 +1,22 @@
+{
+  "node": "airtable/get-record@1",
+  "connections": {
+    "airtable": {
+      "token": "fake-token",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "baseId": "app1",
+        "table": "Leads",
+        "recordId": "rec1"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

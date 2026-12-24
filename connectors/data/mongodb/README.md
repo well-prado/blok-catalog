@@ -1,12 +1,15 @@
 # mongodb
 
-Finds, inserts and updates documents in a MongoDB database with the official `mongodb` driver (7.10.1).
+Finds, counts, aggregates, inserts, updates and deletes documents in a MongoDB database with the official `mongodb` driver (7.10.1).
 
 | Node | What it does | Errors | Effects |
 |---|---|---|---|
 | `mongodb/find@1` | `find`: `{collection, filter?, projection?, sort?, limit?}` → `{docs}`, at most `limit` (default 100, at most 1000) | `invalid_input`, `unauthorized`, `forbidden`, `upstream_unavailable` | none |
 | `mongodb/insert-one@1` | `insertOne`: `{collection, document, idempotent?}` → `{status: "inserted", insertedId}` or `{status: "maybe_inserted"}` | `invalid_input`, `unauthorized`, `forbidden`, `conflict`, `upstream_unavailable` | `mongodb.write` |
 | `mongodb/update-one@1` | `updateOne`: `{collection, filter, update, upsert?}` → `{status: "applied", matched, modified, upsertedId?}` or `{status: "maybe_applied"}` | `invalid_input`, `unauthorized`, `forbidden`, `conflict`, `upstream_unavailable` | `mongodb.write` |
+| `mongodb/delete-documents@1` | `deleteMany`, or `deleteOne` with `onlyFirst`: `{collection, filter, onlyFirst?, everything?}` → `{deleted}` | `invalid_input`, `unauthorized`, `forbidden`, `upstream_unavailable` | `mongodb.delete` |
+| `mongodb/count-documents@1` | `countDocuments`: `{collection, filter?}` → `{count}` | `invalid_input`, `unauthorized`, `forbidden`, `upstream_unavailable` | none |
+| `mongodb/aggregate@1` | `aggregate`, reading only: `{collection, pipeline, limit?}` → `{docs}` | `invalid_input`, `unauthorized`, `forbidden`, `upstream_unavailable` | none |
 
 Errors are the catalog's common codes (STANDARD.md), the message in MongoDB's words:
 
@@ -30,6 +33,13 @@ Errors are the catalog's common codes (STANDARD.md), the message in MongoDB's wo
 ```json
 { "name": "seen", "node": "mongodb/update-one@1", "inputs": { "collection": "notes", "filter": { "_id": "${request.body.id}" }, "update": { "$inc": { "views": 1 } } }, "connect": { "mongodb": "mongodb" } }
 ```
+
+```json
+{ "name": "perOwner", "node": "mongodb/aggregate@1", "inputs": { "collection": "notes", "pipeline": [{ "$group": { "_id": "$owner", "notes": { "$sum": 1 } } }] }, "connect": { "mongodb": "mongodb" } }
+```
+
+`delete-documents` refuses an empty filter unless `everything` is true, so a filter built from a value that came
+empty does not empty the collection. With `onlyFirst`, a step that has started before deletes nothing more.
 
 ## Extended JSON
 
@@ -89,6 +99,7 @@ bun run fake         # the container alone: prints the uri and database to bind;
 
 ## Changelog
 
+- 0.3.0: `mongodb/delete-documents@1`, `mongodb/count-documents@1` and `mongodb/aggregate@1`.
 - 0.2.0: catalog standard v1. Common error codes: `mongodb_duplicate_key` is now `conflict`, `mongodb_refused` is
   `invalid_input`, `unauthorized` or `forbidden`, `mongodb_unreachable` is `upstream_unavailable`. A client that found
   no server is dropped, so the next call connects again (it used to answer "Topology is closed" for the worker's

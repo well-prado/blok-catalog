@@ -1,28 +1,24 @@
 {
   "name": "dropbox",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "category": "storage",
-  "description": "Upload, download, list, delete and share Dropbox files through the Dropbox API v2.",
-  "keywords": [
-    "dropbox",
-    "files",
-    "storage",
-    "upload",
-    "download",
-    "shared-link",
-    "folder"
-  ],
+  "description": "Upload, download, list, delete and share Dropbox files through the Dropbox API v2, follow what changes in a folder, and take Dropbox's webhooks.",
+  "keywords": ["dropbox", "files", "storage", "upload", "download", "shared-link", "folder", "webhook"],
   "nodes": [
+    "dropbox/confirm-webhook@1",
     "dropbox/delete-file@1",
     "dropbox/download-file@1",
+    "dropbox/list-changes@1",
     "dropbox/list-folder@1",
     "dropbox/share-link@1",
-    "dropbox/upload-file@1"
+    "dropbox/upload-file@1",
+    "dropbox/verify-webhook@1"
   ],
   "connections": {
     "dropbox": {
       "provider": "dropbox",
       "fields": {
+        "appSecret": "Optional. The app's secret (secret), for verify-webhook.",
         "accessToken": "An OAuth 2.0 access token with files.content.write, files.content.read and sharing.write (secret). It lasts four hours: the app refreshes it.",
         "apiBase": "Optional. Default https://api.dropboxapi.com, and https://content.dropboxapi.com for a file's bytes; the tests point it at the fake."
       }

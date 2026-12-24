@@ -1,0 +1,34 @@
+{
+  "name": "nextcloud",
+  "version": "0.1.1",
+  "category": "storage",
+  "description": "Upload, download, list, share and delete files on a Nextcloud server through WebDAV and the share API.",
+  "keywords": [
+    "nextcloud",
+    "files",
+    "storage",
+    "webdav",
+    "self-hosted",
+    "share",
+    "upload"
+  ],
+  "nodes": [
+    "nextcloud/create-folder@1",
+    "nextcloud/delete-file@1",
+    "nextcloud/download-file@1",
+    "nextcloud/list-folder@1",
+    "nextcloud/share@1",
+    "nextcloud/upload-file@1"
+  ],
+  "connections": {
+    "nextcloud": {
+      "provider": "nextcloud",
+      "fields": {
+        "url": "The server's address, e.g. https://cloud.example.com.",
+        "username": "The user's id.",
+        "password": "An app password of that user (secret): Settings, Security."
+      }
+    }
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,68 @@
+{
+  "id": "mailjet/add-to-list@1",
+  "description": "Adds a contact to a list, creating it when it is new; repeating it changes nothing.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "listId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "email": {
+        "type": "string",
+        "minLength": 1
+      },
+      "name": {
+        "type": "string"
+      },
+      "properties": {
+        "type": "object",
+        "description": "The contact properties your account has."
+      }
+    },
+    "required": [
+      "listId",
+      "email"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "contactId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "contactId"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "mailjet.write"
+  ],
+  "connections": {
+    "mailjet": {
+      "provider": "mailjet"
+    }
+  },
+  "uses": {
+    "modules": [
+      "mailjet/lib@1"
+    ]
+  }
+}

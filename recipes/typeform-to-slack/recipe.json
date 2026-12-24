@@ -1,0 +1,29 @@
+{
+  "name": "typeform-to-slack",
+  "version": "1.0.0",
+  "description": "Every five minutes reads the answers a Typeform form got since the last look and posts each one to a Slack channel, once. No webhook and no public address: it shows how to keep a polling node's cursor.",
+  "keywords": [
+    "typeform",
+    "form",
+    "forms",
+    "leads",
+    "slack",
+    "notification",
+    "cron",
+    "schedule",
+    "polling",
+    "cursor",
+    "trigger"
+  ],
+  "connectors": [
+    "typeform",
+    "slack"
+  ],
+  "blocks": [],
+  "setup": [
+    "blokctl connection add typeform --name typeform --field token=<personal access token>",
+    "blokctl connection add slack --name slack --field botToken=<xoxb-...>",
+    "Set BLOK_PUBLIC_TYPEFORM_FORM (the id in the form's address) and BLOK_PUBLIC_SLACK_CHANNEL (C0123456)",
+    "It runs on a schedule: run blokctl serve --workers (or blokctl dev --workers)"
+  ]
+}

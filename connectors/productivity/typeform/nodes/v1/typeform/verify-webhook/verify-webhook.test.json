@@ -1,0 +1,61 @@
+{
+  "node": "typeform/verify-webhook@1",
+  "connections": {
+    "typeform": {
+      "token": "fake-token",
+      "webhookSecret": "fake-hook-secret",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "a signed body: the event",
+      "input": {
+        "signature": "sha256=D+3fEyq5c8+MaK8wEctEG8ABxL9NHg3j3YtqgUVZs+k=",
+        "body": "{\"event_id\":\"e1\",\"event_type\":\"form_response\",\"form_response\":{\"form_id\":\"F1\",\"token\":\"r1\",\"submitted_at\":\"2026-12-01T10:00:00Z\",\"hidden\":{\"from\":\"ads\"},\"calculated\":{\"score\":2},\"answers\":[{\"type\":\"email\",\"email\":\"ana@example.com\",\"field\":{\"id\":\"f1\",\"ref\":\"email\",\"type\":\"email\"}}]}}"
+      },
+      "expect": {
+        "output": {
+          "eventId": "e1",
+          "formId": "F1",
+          "response": {
+            "responseId": "r1",
+            "submittedAt": "2026-12-01T10:00:00Z",
+            "answers": [
+              {
+                "fieldId": "f1",
+                "ref": "email",
+                "type": "email",
+                "value": "ana@example.com"
+              }
+            ],
+            "hidden": {
+              "from": "ads"
+            },
+            "score": 2
+          }
+        }
+      }
+    },
+    {
+      "name": "a changed body: invalid_signature",
+      "input": {
+        "signature": "sha256=D+3fEyq5c8+MaK8wEctEG8ABxL9NHg3j3YtqgUVZs+k=",
+        "body": "{\"event_id\":\"e1\",\"event_type\":\"form_response\",\"form_response\":{\"form_id\":\"F1\",\"token\":\"r1\",\"submitted_at\":\"2026-12-01T10:00:00Z\",\"hidden\":{\"from\":\"ads\"},\"calculated\":{\"score\":2},\"answers\":[{\"type\":\"email\",\"email\":\"ana@example.com\",\"field\":{\"id\":\"f1\",\"ref\":\"email\",\"type\":\"email\"}}]}} "
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "signed, but not JSON: invalid_input",
+      "input": {
+        "signature": "sha256=cEcEeuyTTTS0lKmo3ici2dc4j0XEBLFurLidkochNI8=",
+        "body": "x"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

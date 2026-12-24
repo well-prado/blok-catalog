@@ -1,0 +1,63 @@
+{
+  "id": "dynamodb/get-item@1",
+  "description": "Reads one item by its key; null when it is not there.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "table": {
+        "type": "string",
+        "minLength": 1
+      },
+      "key": {
+        "type": "object",
+        "description": "The whole key: {pk} or {pk, sk}."
+      },
+      "consistent": {
+        "type": "boolean",
+        "description": "Read the last write for sure, at twice the cost."
+      }
+    },
+    "required": [
+      "table",
+      "key"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "item": {
+        "description": "Null when there is none."
+      }
+    },
+    "required": [
+      "item"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "dynamodb": {
+      "provider": "aws"
+    }
+  },
+  "uses": {
+    "modules": [
+      "dynamodb/lib@1"
+    ]
+  }
+}

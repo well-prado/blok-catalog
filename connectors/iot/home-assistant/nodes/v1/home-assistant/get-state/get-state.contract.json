@@ -1,0 +1,65 @@
+{
+  "id": "home-assistant/get-state@1",
+  "description": "Reads one entity's state.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "entityId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "e.g. sensor.temperature."
+      }
+    },
+    "required": [
+      "entityId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "entityId": {
+        "type": "string"
+      },
+      "state": {
+        "type": "string"
+      },
+      "attributes": {},
+      "changedAt": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "entityId",
+      "state",
+      "attributes",
+      "changedAt"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "home-assistant": {
+      "provider": "home-assistant"
+    }
+  },
+  "uses": {
+    "modules": [
+      "home-assistant/lib@1"
+    ]
+  }
+}

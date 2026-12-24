@@ -1,0 +1,30 @@
+{
+  "name": "zammad",
+  "version": "0.1.1",
+  "category": "support",
+  "description": "Open, change, read and answer Zammad tickets through its REST API.",
+  "keywords": [
+    "zammad",
+    "helpdesk",
+    "tickets",
+    "support",
+    "self-hosted",
+    "customer-service"
+  ],
+  "nodes": [
+    "zammad/add-article@1",
+    "zammad/create-ticket@1",
+    "zammad/get-ticket@1",
+    "zammad/update-ticket@1"
+  ],
+  "connections": {
+    "zammad": {
+      "provider": "zammad",
+      "fields": {
+        "url": "The Zammad site's address, e.g. https://support.example.com.",
+        "token": "An access token with ticket.agent (secret): Profile, Token Access."
+      }
+    }
+  },
+  "dependencies": {}
+}

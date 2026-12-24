@@ -1,0 +1,81 @@
+{
+  "id": "magento/get-product@1",
+  "description": "Reads a product by its SKU.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "sku": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "sku"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "sku": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "price": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "enabled": {
+        "type": "boolean"
+      },
+      "type": {
+        "type": "string"
+      },
+      "attributes": {
+        "description": "The custom ones, by code."
+      }
+    },
+    "required": [
+      "id",
+      "sku",
+      "name",
+      "price",
+      "enabled",
+      "type",
+      "attributes"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "magento": {
+      "provider": "magento"
+    }
+  },
+  "uses": {
+    "modules": [
+      "magento/lib@1"
+    ]
+  }
+}

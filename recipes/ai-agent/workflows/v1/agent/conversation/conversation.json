@@ -1,0 +1,60 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "AgentConversation",
+  "description": "Reads one of the signed-in user's conversations: its status (idle, thinking or failed, and why) and what both said after a message number; 404 when it is not theirs or not there.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "GET",
+      "path": "/agent/conversations/:id",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "query": {
+        "type": "object",
+        "properties": {
+          "after": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          }
+        }
+      },
+      "errors": {
+        "sql_expect_failed": 404
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "conversation",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "agent/conversation",
+        "params": {
+          "id": "${request.params.id}",
+          "owner": "${auth.subject}"
+        },
+        "expect": 1
+      }
+    },
+    {
+      "name": "transcript",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "agent/transcript",
+        "params": {
+          "id": "${request.params.id}",
+          "after": "${request.query.after}"
+        }
+      }
+    }
+  ],
+  "result": {
+    "id": "${request.params.id}",
+    "status": "${conversation.rows.0.status}",
+    "error": "${conversation.rows.0.error}",
+    "messages": "${transcript.rows}"
+  }
+}

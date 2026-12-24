@@ -1,0 +1,134 @@
+{
+  "id": "coingecko/list-markets@1",
+  "description": "Lists coins by market value, with price, volume and change, a page at a time.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "currency": {
+        "type": "string",
+        "minLength": 1,
+        "description": "usd, brl, ..."
+      },
+      "coins": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "Only these ids."
+      },
+      "category": {
+        "type": "string"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 250,
+        "description": "How many to return."
+      },
+      "page": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "From 1."
+      }
+    },
+    "required": [
+      "currency"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "coins": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "symbol": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "price": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "marketCap": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "rank": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "volume24h": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "change24h": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "Percent."
+            }
+          },
+          "required": [
+            "id",
+            "symbol",
+            "name",
+            "price",
+            "marketCap",
+            "rank",
+            "volume24h",
+            "change24h"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "coins"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "coingecko": {
+      "provider": "coingecko",
+      "optional": true
+    }
+  },
+  "uses": {
+    "modules": [
+      "coingecko/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "id": "msg91/check-otp@1",
+  "description": "Checks the code a user typed.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "to": {
+        "type": "string",
+        "pattern": "^\\d{8,15}$",
+        "description": "The number it went to, only digits."
+      },
+      "code": {
+        "type": "string",
+        "pattern": "^\\d{4,9}$"
+      }
+    },
+    "required": [
+      "to",
+      "code"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "valid": {
+        "type": "boolean"
+      },
+      "reason": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "What MSG91 says when it is not valid: expired, not match."
+      }
+    },
+    "required": [
+      "valid",
+      "reason"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "msg91.otp"
+  ],
+  "connections": {
+    "msg91": {
+      "provider": "msg91"
+    }
+  },
+  "uses": {
+    "modules": [
+      "msg91/lib@1"
+    ]
+  }
+}

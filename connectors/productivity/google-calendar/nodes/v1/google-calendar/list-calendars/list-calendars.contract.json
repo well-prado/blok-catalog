@@ -1,0 +1,77 @@
+{
+  "id": "google-calendar/list-calendars@1",
+  "description": "Lists the calendars the account sees.",
+  "input": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "calendars": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "primary": {
+              "type": "boolean"
+            },
+            "role": {
+              "type": "string",
+              "description": "owner, writer, reader or freeBusyReader."
+            },
+            "timeZone": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "primary",
+            "role",
+            "timeZone"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "calendars"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "calendar": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "google-calendar/lib@1"
+    ]
+  }
+}

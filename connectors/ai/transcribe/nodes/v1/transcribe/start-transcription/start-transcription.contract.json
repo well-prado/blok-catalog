@@ -1,0 +1,91 @@
+{
+  "id": "transcribe/start-transcription@1",
+  "description": "Starts to transcribe a file; a name that was used is a conflict.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,200}$",
+        "description": "Yours, once per account: it finds the job later."
+      },
+      "mediaUri": {
+        "type": "string",
+        "pattern": "^(s3://|https://)",
+        "description": "s3://bucket/key, in the connection's region."
+      },
+      "language": {
+        "type": "string",
+        "description": "pt-BR; Amazon finds it out when absent."
+      },
+      "speakers": {
+        "type": "integer",
+        "minimum": 2,
+        "maximum": 30,
+        "description": "Tell up to this many speakers apart."
+      },
+      "outputBucket": {
+        "type": "string",
+        "description": "Default a bucket of Amazon's, by a link that expires."
+      },
+      "subtitles": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "srt",
+            "vtt"
+          ]
+        }
+      }
+    },
+    "required": [
+      "name",
+      "mediaUri"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string"
+      },
+      "state": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "name",
+      "state"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "transcribe.job"
+  ],
+  "connections": {
+    "transcribe": {
+      "provider": "aws"
+    }
+  },
+  "uses": {
+    "modules": [
+      "transcribe/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "id": "linear/get-issue@1",
+  "description": "Reads an issue by its id or its key.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "issueId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "ENG-12, or its UUID."
+      }
+    },
+    "required": [
+      "issueId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "identifier": {
+        "type": "string",
+        "description": "ENG-12."
+      },
+      "title": {
+        "type": "string"
+      },
+      "description": {
+        "type": "string",
+        "description": "Markdown."
+      },
+      "url": {
+        "type": "string"
+      },
+      "state": {
+        "type": "string"
+      },
+      "stateType": {
+        "type": "string",
+        "description": "triage, backlog, unstarted, started, completed, canceled or duplicate."
+      },
+      "priority": {
+        "type": "integer",
+        "description": "0 none, 1 urgent to 4 low."
+      },
+      "assignee": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "team": {
+        "type": "string",
+        "description": "Its key."
+      },
+      "project": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "labels": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "dueDate": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "createdAt": {
+        "type": "string"
+      },
+      "updatedAt": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "identifier",
+      "title",
+      "description",
+      "url",
+      "state",
+      "stateType",
+      "priority",
+      "assignee",
+      "team",
+      "project",
+      "labels",
+      "dueDate",
+      "createdAt",
+      "updatedAt"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "linear": {
+      "provider": "linear"
+    }
+  },
+  "uses": {
+    "modules": [
+      "linear/lib@1"
+    ]
+  }
+}

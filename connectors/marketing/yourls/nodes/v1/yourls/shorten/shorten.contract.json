@@ -1,0 +1,73 @@
+{
+  "id": "yourls/shorten@1",
+  "description": "Makes a short link; an address the server already has answers the same link.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "minLength": 1
+      },
+      "keyword": {
+        "type": "string",
+        "description": "The ending you want."
+      },
+      "title": {
+        "type": "string",
+        "description": "Default the page's."
+      }
+    },
+    "required": [
+      "url"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "shortUrl": {
+        "type": "string"
+      },
+      "keyword": {
+        "type": "string"
+      },
+      "existed": {
+        "type": "boolean",
+        "description": "The server already had it."
+      }
+    },
+    "required": [
+      "shortUrl",
+      "keyword",
+      "existed"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "yourls.write"
+  ],
+  "connections": {
+    "yourls": {
+      "provider": "yourls"
+    }
+  },
+  "uses": {
+    "modules": [
+      "yourls/lib@1"
+    ]
+  }
+}

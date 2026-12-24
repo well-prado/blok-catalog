@@ -1,0 +1,42 @@
+{
+  "node": "stripe/create-invoice@1",
+  "connections": {
+    "stripe": {
+      "secretKey": "fake-secretkey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "a line with no price: invalid_input",
+      "input": {
+        "customer": "cus_1",
+        "items": [
+          {
+            "description": "Work"
+          }
+        ]
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "customer": "cus_1",
+        "items": [
+          {
+            "description": "Work",
+            "amount": 5000,
+            "currency": "brl"
+          }
+        ],
+        "daysUntilDue": 7
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

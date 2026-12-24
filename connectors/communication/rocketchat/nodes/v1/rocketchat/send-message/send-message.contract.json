@@ -1,0 +1,94 @@
+{
+  "id": "rocketchat/send-message@1",
+  "description": "Posts a message to a channel, a user or a room. Rocket.Chat takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "channel": {
+        "type": "string",
+        "minLength": 1,
+        "description": "#general, @user or a room id."
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1
+      },
+      "alias": {
+        "type": "string",
+        "description": "The name to show; needs the message-impersonate permission."
+      },
+      "emoji": {
+        "type": "string",
+        "description": "An emoji as the avatar: :robot:."
+      },
+      "threadId": {
+        "type": "string",
+        "description": "The id of the message to answer in a thread."
+      },
+      "attachments": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        },
+        "description": "Rocket.Chat attachments."
+      }
+    },
+    "required": [
+      "channel",
+      "text"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      },
+      "id": {
+        "type": "string"
+      },
+      "roomId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "rocketchat.send"
+  ],
+  "connections": {
+    "rocketchat": {
+      "provider": "rocketchat"
+    }
+  },
+  "uses": {
+    "modules": [
+      "rocketchat/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "id": "resend/cancel-email@1",
+  "description": "Cancels an email that was scheduled and has not gone out.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "emailId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "emailId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "cancelled"
+        ]
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "resend.write"
+  ],
+  "connections": {
+    "resend": {
+      "provider": "resend"
+    }
+  },
+  "uses": {
+    "modules": [
+      "resend/lib@1"
+    ]
+  }
+}

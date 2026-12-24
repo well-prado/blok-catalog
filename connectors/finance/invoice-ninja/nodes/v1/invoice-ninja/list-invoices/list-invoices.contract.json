@@ -1,0 +1,133 @@
+{
+  "id": "invoice-ninja/list-invoices@1",
+  "description": "Lists invoices, by client or status, a page at a time.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "clientId": {
+        "type": "string"
+      },
+      "clientStatus": {
+        "type": "string",
+        "description": "Comma-separated: paid, unpaid, overdue."
+      },
+      "number": {
+        "type": "string"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "How many to return."
+      },
+      "page": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "From 1."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "invoices": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "number": {
+              "type": "string"
+            },
+            "clientId": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "draft",
+                "sent",
+                "partial",
+                "paid",
+                "cancelled",
+                "reversed",
+                "other"
+              ]
+            },
+            "amount": {
+              "type": "number"
+            },
+            "balance": {
+              "type": "number",
+              "description": "What is still to pay."
+            },
+            "date": {
+              "type": "string"
+            },
+            "dueDate": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "url": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Where the client sees and pays it."
+            }
+          },
+          "required": [
+            "id",
+            "number",
+            "clientId",
+            "status",
+            "amount",
+            "balance",
+            "date",
+            "dueDate",
+            "url"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "total": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "invoices",
+      "total"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "invoiceninja": {
+      "provider": "invoice-ninja"
+    }
+  },
+  "uses": {
+    "modules": [
+      "invoice-ninja/lib@1"
+    ]
+  }
+}

@@ -8,6 +8,8 @@ Create Google Docs, read their text, append text and fill a template's {{fields}
 | `google-docs/read-document@1` | Reads a document's title and plain text, table cells separated by tabs. `{documentId}` → `{title, text, url}` | none |
 | `google-docs/append-text@1` | Adds plain text at the end of a document. `{documentId, text}` → `{status}` | `google-docs.write` |
 | `google-docs/fill-template@1` | Replaces {{name}} fields all over a document with their values. Repeating it finds nothing left to replace. `{documentId, values}` → `{replaced, missing}` | `google-docs.write` |
+| `google-docs/replace-text@1` | Replaces texts all over a document. Repeating it finds nothing left to replace. `{documentId, replacements}` → `{replaced, counts}` | `google-docs.write` |
+| `google-docs/insert-image@1` | Puts an image, by public URL, at the end of a document. `{documentId, url, widthPoints?}` → `{status}` | `google-docs.write` |
 
 Errors are the catalog's common codes (STANDARD.md), the message in the Google Docs API's words: `invalid_input` (400, 422),
 `unauthorized` (401), `forbidden` (403), `not_found` (404), `conflict` (409), `provider_rejected` (any other 4xx),
@@ -65,6 +67,17 @@ bun test             # from this folder, against the fake
 bun run fake         # the fake alone
 ```
 
+## More steps
+
+```json
+{ "name": "replaceText", "node": "google-docs/replace-text@1", "inputs": { "documentId": "d1", "replacements": [ { "find": "2026", "replaceWith": "2027" } ] }, "connect": { "google": "google" } }
+```
+
+```json
+{ "name": "insertImage", "node": "google-docs/insert-image@1", "inputs": { "documentId": "d2", "url": "https://example.com/a.png", "widthPoints": 200 }, "connect": { "google": "google" } }
+```
+
 ## Changelog
 
+- 0.2.0: `google-docs/replace-text@1` and `google-docs/insert-image@1`.
 - 0.1.0: first release.

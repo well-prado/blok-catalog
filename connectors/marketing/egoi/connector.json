@@ -1,0 +1,32 @@
+{
+  "name": "egoi",
+  "version": "0.1.0",
+  "category": "marketing",
+  "description": "Add contacts to E-goi lists, change them, find them and tag them.",
+  "keywords": [
+    "e-goi",
+    "egoi",
+    "email-marketing",
+    "sms",
+    "contacts",
+    "lists",
+    "portugal",
+    "brazil"
+  ],
+  "nodes": [
+    "egoi/add-contact@1",
+    "egoi/find-contact@1",
+    "egoi/tag-contacts@1",
+    "egoi/update-contact@1"
+  ],
+  "connections": {
+    "egoi": {
+      "provider": "egoi",
+      "fields": {
+        "apiKey": "The API key (secret).",
+        "apiBase": "Optional. Default https://api.egoiapp.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

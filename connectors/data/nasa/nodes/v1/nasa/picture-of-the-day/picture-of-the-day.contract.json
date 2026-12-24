@@ -1,0 +1,86 @@
+{
+  "id": "nasa/picture-of-the-day@1",
+  "description": "Reads the astronomy picture of a day, with its explanation.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "date": {
+        "type": "string",
+        "description": "YYYY-MM-DD, from 1995-06-16; default today."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "date": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "explanation": {
+        "type": "string"
+      },
+      "mediaType": {
+        "type": "string",
+        "description": "image, video or other."
+      },
+      "url": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "hdUrl": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "copyright": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Null when it is in the public domain."
+      }
+    },
+    "required": [
+      "date",
+      "title",
+      "explanation",
+      "mediaType",
+      "url",
+      "hdUrl",
+      "copyright"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "nasa": {
+      "provider": "nasa"
+    }
+  },
+  "uses": {
+    "modules": [
+      "nasa/lib@1"
+    ]
+  }
+}

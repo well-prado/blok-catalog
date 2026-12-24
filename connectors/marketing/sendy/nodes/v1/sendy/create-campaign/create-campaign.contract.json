@@ -1,0 +1,103 @@
+{
+  "id": "sendy/create-campaign@1",
+  "description": "Writes a campaign as a draft of a brand, or sends it to lists right away. Sendy takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "fromName": {
+        "type": "string",
+        "minLength": 1
+      },
+      "fromEmail": {
+        "type": "string",
+        "minLength": 1
+      },
+      "replyTo": {
+        "type": "string",
+        "description": "Default fromEmail."
+      },
+      "subject": {
+        "type": "string",
+        "minLength": 1
+      },
+      "html": {
+        "type": "string",
+        "minLength": 1
+      },
+      "text": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string",
+        "description": "For you; default the subject."
+      },
+      "brandId": {
+        "type": "string",
+        "description": "For a draft."
+      },
+      "sendToLists": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The list's encrypted id."
+        },
+        "description": "Send it now to these."
+      }
+    },
+    "required": [
+      "fromName",
+      "fromEmail",
+      "subject",
+      "html"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "drafted",
+          "sending",
+          "maybe_created"
+        ]
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "sendy.campaign"
+  ],
+  "connections": {
+    "sendy": {
+      "provider": "sendy"
+    }
+  },
+  "uses": {
+    "modules": [
+      "sendy/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "id": "sftp/list-files@1",
+  "description": "Lists the files and folders in one folder of an SFTP server, by name; pattern filters them (*.csv).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "folder": {
+        "type": "string",
+        "maxLength": 1024,
+        "description": "Default: the connection's root, or the user's home."
+      },
+      "pattern": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "description": "* is any text, ? one character."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10000,
+        "description": "Default 1000."
+      }
+    },
+    "required": [],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "files": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string",
+              "description": "Goes into the other nodes' key."
+            },
+            "name": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "file",
+                "folder",
+                "link",
+                "other"
+              ]
+            },
+            "size": {
+              "type": "integer"
+            },
+            "modifiedAt": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "key",
+            "name",
+            "type",
+            "size",
+            "modifiedAt"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "more": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "files",
+      "more"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "quota_exceeded",
+    "provider_rejected",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "sftp": {
+      "provider": "sftp"
+    }
+  },
+  "uses": {
+    "modules": [
+      "sftp/lib@1"
+    ]
+  }
+}

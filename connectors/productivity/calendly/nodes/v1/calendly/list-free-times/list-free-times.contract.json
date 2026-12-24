@@ -1,0 +1,85 @@
+{
+  "id": "calendly/list-free-times@1",
+  "description": "Lists the times an event type can be booked, within 31 days.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "eventTypeUri": {
+        "type": "string",
+        "minLength": 1
+      },
+      "from": {
+        "type": "string",
+        "description": "ISO 8601, not in the past."
+      },
+      "to": {
+        "type": "string",
+        "description": "ISO 8601."
+      }
+    },
+    "required": [
+      "eventTypeUri",
+      "from",
+      "to"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "times": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "startsAt": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string",
+              "description": "Books this time."
+            },
+            "places": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "startsAt",
+            "url",
+            "places"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "times"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "calendly": {
+      "provider": "calendly"
+    }
+  },
+  "uses": {
+    "modules": [
+      "calendly/lib@1"
+    ]
+  }
+}

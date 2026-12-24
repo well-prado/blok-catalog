@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "VertexAiGenerate",
+  "description": "Asks a Gemini model on Vertex AI for the next message, in text or in JSON that fits a schema, for a signed-in caller. Ejected as workflows/v1/vertex-ai-generate/vertex-ai-generate.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/vertex-ai/generate",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "quota_exceeded": 503,
+        "timeout": 504,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "vertex-ai/generate@1",
+      "inputs": {
+        "model": "gemini-3-flash",
+        "system": "be brief",
+        "messages": [
+          {
+            "role": "user",
+            "content": "hi"
+          }
+        ],
+        "maxTokens": 50
+      },
+      "connect": {
+        "vertex": "vertex"
+      }
+    }
+  ]
+}

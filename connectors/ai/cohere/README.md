@@ -5,7 +5,7 @@ query (`qdrant/query@1`, `pinecone/query@1`) it puts the most relevant passages 
 
 | Node | What it does | Effects |
 |---|---|---|
-| `cohere/rerank@1` | `POST /v2/rerank`: `{model, query, documents, topN?, maxTokensPerDoc?}` → `{results: [{index, score}], usage: {searchUnits}}`, best first | `network` |
+| `cohere/rerank@1` | `POST /v2/rerank`: `{model, query, documents, topN?, maxTokensPerDoc?}` → `{results: [{index, score}], usage: {searchUnits}}`, best first | `network.read` |
 
 `index` is the document's position in `documents`; `score` is Cohere's `relevance_score`. The app names the model
 (`rerank-v3.5`); there is no default.
@@ -65,4 +65,5 @@ From `examples/cohere-rerank.json`:
 
 ## Changelog
 
+- 0.1.3: the effect is `network.read`: the call changes nothing outside, so `blokctl check` asks for no `undo`.
 - 0.1.0 (2026-12-20): first version, with `cohere/rerank@1` (Plane CAT-15).

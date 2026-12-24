@@ -1,0 +1,39 @@
+{
+  "node": "mongodb/aggregate@1",
+  "connections": {
+    "mongodb": {
+      "uri": "mongodb://127.0.0.1:9/?serverSelectionTimeoutMS=200",
+      "database": "x"
+    }
+  },
+  "cases": [
+    {
+      "name": "a pipeline that writes: invalid_input",
+      "input": {
+        "collection": "a",
+        "pipeline": [
+          {
+            "$out": "b"
+          }
+        ]
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "no server: upstream_unavailable",
+      "input": {
+        "collection": "a",
+        "pipeline": [
+          {
+            "$match": {}
+          }
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

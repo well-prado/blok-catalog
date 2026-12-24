@@ -1,0 +1,21 @@
+{
+  "node": "strapi/delete-document@1",
+  "connections": {
+    "strapi": {
+      "url": "http://127.0.0.1:9",
+      "apiToken": "fake-apitoken"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "type": "articles",
+        "documentId": "d1"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

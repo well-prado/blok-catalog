@@ -1,0 +1,24 @@
+{
+  "node": "calendly/book-event@1",
+  "connections": {
+    "calendly": {
+      "token": "fake-token",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "eventTypeUri": "https://api.calendly.com/event_types/t1",
+        "startsAt": "2027-01-10T12:00:00Z",
+        "name": "Ana",
+        "email": "ana@example.com",
+        "timezone": "America/Sao_Paulo"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

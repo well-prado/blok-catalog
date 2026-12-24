@@ -1,0 +1,82 @@
+{
+  "id": "facebook-pages/send-message@1",
+  "description": "Answers a person on Messenger, within 24 hours of what they wrote. Facebook takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "recipientId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The sender's id, from the webhook."
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "quickReplies": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "maxItems": 13,
+        "description": "Buttons under the text."
+      }
+    },
+    "required": [
+      "recipientId",
+      "text"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      },
+      "messageId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "facebook.send"
+  ],
+  "connections": {
+    "facebook-pages": {
+      "provider": "facebook-pages"
+    }
+  },
+  "uses": {
+    "modules": [
+      "facebook-pages/lib@1"
+    ]
+  }
+}

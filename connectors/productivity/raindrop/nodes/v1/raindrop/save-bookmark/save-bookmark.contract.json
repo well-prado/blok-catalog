@@ -1,0 +1,137 @@
+{
+  "id": "raindrop/save-bookmark@1",
+  "description": "Saves a link. Raindrop.io takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "minLength": 1
+      },
+      "title": {
+        "type": "string",
+        "maxLength": 1000,
+        "description": "Without it Raindrop reads the page's."
+      },
+      "excerpt": {
+        "type": "string",
+        "maxLength": 10000
+      },
+      "note": {
+        "type": "string",
+        "maxLength": 10000
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "collectionId": {
+        "type": "integer",
+        "description": "Default Unsorted."
+      },
+      "important": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "url"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "maybe_created"
+        ]
+      },
+      "bookmark": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "excerpt": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "type": {
+            "type": "string",
+            "description": "link, article, image, video, document or audio."
+          },
+          "collectionId": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "title",
+          "excerpt",
+          "note",
+          "tags",
+          "type",
+          "collectionId",
+          "createdAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "raindrop.write"
+  ],
+  "connections": {
+    "raindrop": {
+      "provider": "raindrop"
+    }
+  },
+  "uses": {
+    "modules": [
+      "raindrop/lib@1"
+    ]
+  }
+}

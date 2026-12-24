@@ -1,0 +1,51 @@
+{
+  "node": "todoist/verify-webhook@1",
+  "connections": {
+    "todoist": {
+      "token": "fake-token",
+      "clientSecret": "fake-hook-secret",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "a signed body: the event",
+      "input": {
+        "signature": "l46hEoUWw4jVwPu3D1DGoCDgsSJtpb4t2BlXRfP4e4Q=",
+        "body": "{\"event_name\":\"item:completed\",\"user_id\":\"1\",\"event_data\":{\"id\":\"6X\"}}"
+      },
+      "expect": {
+        "output": {
+          "type": "item:completed",
+          "event": {
+            "event_name": "item:completed",
+            "user_id": "1",
+            "event_data": {
+              "id": "6X"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a changed body: invalid_signature",
+      "input": {
+        "signature": "l46hEoUWw4jVwPu3D1DGoCDgsSJtpb4t2BlXRfP4e4Q=",
+        "body": "{\"event_name\":\"item:completed\",\"user_id\":\"1\",\"event_data\":{\"id\":\"6X\"}} "
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "signed, but not JSON: invalid_input",
+      "input": {
+        "signature": "cEcEeuyTTTS0lKmo3ici2dc4j0XEBLFurLidkochNI8=",
+        "body": "x"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

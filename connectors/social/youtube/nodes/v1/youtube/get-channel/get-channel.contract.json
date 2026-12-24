@@ -1,0 +1,91 @@
+{
+  "id": "youtube/get-channel@1",
+  "description": "Reads a channel by @handle or id, or the account's own: its numbers and the playlist of its uploads.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "handle": {
+        "type": "string",
+        "description": "@blok."
+      },
+      "channelId": {
+        "type": "string"
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "channelId": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "description": {
+        "type": "string"
+      },
+      "handle": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "subscribers": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "Null when hidden."
+      },
+      "views": {
+        "type": "integer"
+      },
+      "videos": {
+        "type": "integer"
+      },
+      "uploadsPlaylistId": {
+        "type": "string",
+        "description": "Give it to list-playlist-videos."
+      }
+    },
+    "required": [
+      "channelId",
+      "title",
+      "description",
+      "handle",
+      "subscribers",
+      "views",
+      "videos",
+      "uploadsPlaylistId"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "google": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "youtube/lib@1"
+    ]
+  }
+}

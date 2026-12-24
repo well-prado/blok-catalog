@@ -39,6 +39,7 @@ nodes/<family>/<name>/                    one folder per single node, written by
 interfaces/<family>/<verb>@<major>.json  a family interface (email/send@1) that provider nodes implement
 live/                                    connectors against the real services in Docker: bun live/live.ts [service...]
 kit/fake-http.ts                         the shared fake-server helper (free port, scripted answers, recorded requests)
+kit/docker.ts                            starts a real server in Docker for a service that is not HTTP (MySQL, Kafka, SFTP)
 kit/blok-app.ts                          a recipe's test app: blokctl init, add recipe, connections, check, dev
 scripts/index.ts                         generates index.json; scripts/checks.ts the rules; scripts/gate.ts runs it all
 index.json, NODES.md                     generated: never edit them by hand
@@ -94,6 +95,10 @@ prints its setup steps. `blokctl catalog search` finds recipes with the connecto
 | `ad-conversions` | Sales sent server-side to Meta CAPI, Google Ads, GA4 and TikTok, hashed, once per sale and platform |
 | `booking` | Book a 30-minute Google Calendar slot once, with optional Meet and a confirmation e-mail |
 | `contact-form` | Public contact form with captcha and rate limit, e-mailed to the team from a queue |
+| `ai-agent` | An AI agent with memory and tools: each turn a durable job, a tool is a workflow |
+| `ai-steps` | Four AI steps any workflow calls: classify, extract, summarize, sentiment |
+| `typeform-to-slack` | New answers of a form posted to Slack, read on a schedule with a cursor |
+| `instagram-comment-to-dm` | Comment the keyword on a post, get the link in a direct message |
 | `csv-report` | CSV export built in a queue, stored in S3, with an expiring download link |
 | `error-to-ticket` | App errors grouped by fingerprint into Plane work items, repeats as comments |
 | `file-upload` | Direct-to-storage uploads with presigned URLs, checked before they are marked ready |
@@ -115,7 +120,8 @@ A connector is in the catalog only when `bun run gate` passes with it:
 - **Closed contract.** Every object in `output` sets `"additionalProperties": false`; `errors` lists every business
   error code it throws; `effects` lists what it changes outside its output; its id is its folder
   (`<connector>/<node>@<major>` at `nodes/v<major>/<connector>/<node>/`).
-- **A fake.** `fake/` stands in for the service on `kit/fake-http.ts` and answers the way the real one is documented
+- **A fake.** `fake/` stands in for the service on `kit/fake-http.ts` (a service that is not HTTP runs for real in Docker,
+  on `kit/docker.ts`) and answers the way the real one is documented
   to, failures included. A test scripts what the fake cannot do by itself: a 429, a 5xx, a dropped connection.
 - **Red before green.** Each behaviour the contract promises has a test that failed before the code made it pass.
   The gate's own rules are held to it too: `scripts/checks.test.ts` breaks each rule and sees only it go red.

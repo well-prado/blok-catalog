@@ -1,6 +1,6 @@
 {
   "id": "pipedrive/create-deal@1",
-  "description": "Creates a Pipedrive deal (POST /api/v1/deals), optionally linked to a person and an organization and placed in a pipeline stage. The API token comes from the pipedrive connection (field apiToken; companyDomain or apiBase optional). Pipedrive takes no idempotency key: a step that has started before (a crash or timeout after it began) creates nothing and answers status maybe_created.",
+  "description": "Creates a Pipedrive deal (POST /api/v2/deals), optionally linked to a person and an organization and placed in a pipeline stage. The API token comes from the pipedrive connection (field apiToken; companyDomain or apiBase optional). Pipedrive takes no idempotency key: a step that has started before (a crash or timeout after it began) creates nothing and answers status maybe_created.",
   "input": {
     "type": "object",
     "properties": {
@@ -11,10 +11,10 @@
       "orgId": { "type": "integer", "minimum": 1 },
       "pipelineId": { "type": "integer", "minimum": 1 },
       "stageId": { "type": "integer", "minimum": 1, "description": "The stage; the pipeline's first stage when absent." },
-      "ownerId": { "type": "integer", "minimum": 1, "description": "The Pipedrive user who owns the deal (user_id)." },
+      "ownerId": { "type": "integer", "minimum": 1, "description": "The Pipedrive user who owns the deal (owner_id)." },
       "status": { "type": "string", "enum": ["open", "won", "lost"] },
       "expectedCloseDate": { "type": "string", "description": "YYYY-MM-DD." },
-      "fields": { "type": "object", "description": "Custom fields by their API key (the 40-character hash), sent as they are." }
+      "fields": { "type": "object", "description": "Custom fields by their API key (the 40-character hash), sent as custom_fields. A key of another shape goes as one of the deal's own fields." }
     },
     "required": ["title"],
     "additionalProperties": false
@@ -27,7 +27,7 @@
       "dealId": { "type": "integer" },
       "pipelineId": { "type": ["integer", "null"] },
       "stageId": { "type": ["integer", "null"] },
-      "addTime": { "type": ["string", "null"], "description": "Pipedrive's creation time, UTC, YYYY-MM-DD HH:MM:SS." }
+      "addTime": { "type": ["string", "null"], "description": "Pipedrive's creation time, UTC, ISO 8601." }
     },
     "required": ["status", "title"],
     "additionalProperties": false

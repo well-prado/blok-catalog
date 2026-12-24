@@ -1,0 +1,73 @@
+{
+  "id": "chargebee/create-customer@1",
+  "description": "Creates a customer. A retry answers the same one.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "maxLength": 50,
+        "description": "Yours; default Chargebee makes one."
+      },
+      "email": {
+        "type": "string"
+      },
+      "firstName": {
+        "type": "string"
+      },
+      "lastName": {
+        "type": "string"
+      },
+      "company": {
+        "type": "string"
+      },
+      "phone": {
+        "type": "string"
+      },
+      "autoCollection": {
+        "type": "boolean",
+        "description": "Charge the card by itself; default the site's setting."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "chargebee.write"
+  ],
+  "connections": {
+    "chargebee": {
+      "provider": "chargebee"
+    }
+  },
+  "uses": {
+    "modules": [
+      "chargebee/lib@1"
+    ]
+  }
+}

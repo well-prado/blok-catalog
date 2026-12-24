@@ -1,0 +1,136 @@
+{
+  "id": "ghost/create-post@1",
+  "description": "Writes a post from HTML: a draft, a published one or a scheduled one. Ghost takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "minLength": 1
+      },
+      "html": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Ghost turns it into its own format."
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "draft",
+          "published",
+          "scheduled"
+        ],
+        "description": "Default draft."
+      },
+      "publishAt": {
+        "type": "string",
+        "description": "ISO 8601, for a scheduled one."
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "By name; a new one is created."
+      },
+      "excerpt": {
+        "type": "string",
+        "maxLength": 300
+      },
+      "featureImage": {
+        "type": "string",
+        "description": "An address."
+      },
+      "slug": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "title",
+      "html"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "maybe_created"
+        ]
+      },
+      "post": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "description": "draft, published, scheduled or sent."
+          },
+          "url": {
+            "type": "string"
+          },
+          "publishedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "slug",
+          "status",
+          "url",
+          "publishedAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "ghost.write"
+  ],
+  "connections": {
+    "ghost": {
+      "provider": "ghost"
+    }
+  },
+  "uses": {
+    "modules": [
+      "ghost/lib@1"
+    ]
+  }
+}

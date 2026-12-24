@@ -1,0 +1,30 @@
+{
+  "name": "copper",
+  "version": "0.1.0",
+  "category": "crm",
+  "description": "Find and add people in Copper, and save leads without repeating them.",
+  "keywords": [
+    "copper",
+    "crm",
+    "leads",
+    "people",
+    "sales",
+    "google-workspace"
+  ],
+  "nodes": [
+    "copper/create-person@1",
+    "copper/search-people@1",
+    "copper/upsert-lead@1"
+  ],
+  "connections": {
+    "copper": {
+      "provider": "copper",
+      "fields": {
+        "apiKey": "An API key (secret): Settings, Integrations, API Keys.",
+        "email": "The e-mail of the user the key belongs to.",
+        "apiBase": "Optional. Default https://api.copper.com/developer_api/v1; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

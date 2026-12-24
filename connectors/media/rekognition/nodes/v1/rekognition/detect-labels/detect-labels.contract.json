@@ -1,0 +1,108 @@
+{
+  "id": "rekognition/detect-labels@1",
+  "description": "Says what a picture shows.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "contentBase64": {
+        "type": "string",
+        "maxLength": 6990508,
+        "description": "The file, base64, at most 5 MB. Give it or s3."
+      },
+      "s3": {
+        "type": "object",
+        "properties": {
+          "bucket": {
+            "type": "string",
+            "minLength": 1
+          },
+          "key": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "bucket",
+          "key"
+        ],
+        "additionalProperties": false,
+        "description": "A file in S3, in the connection's region."
+      },
+      "maxLabels": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000,
+        "description": "Default 20."
+      },
+      "minConfidence": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 100,
+        "description": "Percent; default 55."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "labels": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "confidence": {
+              "type": "number",
+              "description": "Percent."
+            },
+            "parents": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "name",
+            "confidence",
+            "parents"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "labels"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "rekognition": {
+      "provider": "aws"
+    }
+  },
+  "uses": {
+    "modules": [
+      "rekognition/lib@1"
+    ]
+  }
+}

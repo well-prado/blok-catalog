@@ -1,0 +1,31 @@
+{
+  "name": "seatable",
+  "version": "0.1.0",
+  "category": "data",
+  "description": "Read, add and update the rows of a SeaTable base, and query them with SQL.",
+  "keywords": [
+    "seatable",
+    "spreadsheet",
+    "database",
+    "tables",
+    "rows",
+    "no-code",
+    "sql"
+  ],
+  "nodes": [
+    "seatable/add-rows@1",
+    "seatable/list-rows@1",
+    "seatable/query@1",
+    "seatable/update-rows@1"
+  ],
+  "connections": {
+    "seatable": {
+      "provider": "seatable",
+      "fields": {
+        "url": "The server: https://cloud.seatable.io or your own.",
+        "apiToken": "The base's API token (secret): one token opens one base."
+      }
+    }
+  },
+  "dependencies": {}
+}

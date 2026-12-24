@@ -1,0 +1,32 @@
+{
+  "node": "tapfiliate/track-conversion@1",
+  "connections": {
+    "tapfiliate": {
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nobody to credit: invalid_input",
+      "input": {
+        "externalId": "o1",
+        "amount": 1
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "externalId": "o1",
+        "amount": 100,
+        "referralCode": "ada"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "id": "google-language/classify-text@1",
+  "description": "Says what a text is about, in Google's categories.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "At most about 1 million bytes."
+      },
+      "language": {
+        "type": "string",
+        "description": "ISO code; Google finds it out when absent."
+      }
+    },
+    "required": [
+      "text"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "categories": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "/Sports/Team Sports/Soccer"
+            },
+            "confidence": {
+              "type": "number",
+              "description": "0 to 1."
+            }
+          },
+          "required": [
+            "name",
+            "confidence"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "categories"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "google": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "google-language/lib@1"
+    ]
+  }
+}

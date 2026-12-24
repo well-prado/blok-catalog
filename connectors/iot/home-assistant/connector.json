@@ -1,0 +1,30 @@
+{
+  "name": "home-assistant",
+  "version": "0.1.1",
+  "category": "iot",
+  "description": "Read a home's sensors and devices and control them through Home Assistant's REST API.",
+  "keywords": [
+    "home-assistant",
+    "smart-home",
+    "iot",
+    "devices",
+    "sensors",
+    "lights",
+    "automation"
+  ],
+  "nodes": [
+    "home-assistant/call-action@1",
+    "home-assistant/get-state@1",
+    "home-assistant/list-states@1"
+  ],
+  "connections": {
+    "home-assistant": {
+      "provider": "home-assistant",
+      "fields": {
+        "url": "The server's address, e.g. http://homeassistant.local:8123.",
+        "token": "A long-lived access token (secret), made on the user's profile page."
+      }
+    }
+  },
+  "dependencies": {}
+}

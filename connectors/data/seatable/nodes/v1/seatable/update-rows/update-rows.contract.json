@@ -1,0 +1,81 @@
+{
+  "id": "seatable/update-rows@1",
+  "description": "Changes some columns of rows.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "table": {
+        "type": "string",
+        "minLength": 1
+      },
+      "updates": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The row's _id."
+            },
+            "values": {
+              "type": "object",
+              "description": "By column name."
+            }
+          },
+          "required": [
+            "id",
+            "values"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "maxItems": 1000
+      }
+    },
+    "required": [
+      "table",
+      "updates"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "updated": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "updated"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "seatable.write"
+  ],
+  "connections": {
+    "seatable": {
+      "provider": "seatable"
+    }
+  },
+  "uses": {
+    "modules": [
+      "seatable/lib@1"
+    ]
+  }
+}

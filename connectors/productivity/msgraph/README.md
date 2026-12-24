@@ -1,7 +1,7 @@
 # msgraph
 
-Outlook email and calendar (Teams meetings too), OneDrive and SharePoint files, Excel rows and SharePoint lists through
-Microsoft Graph v1.0, over plain `fetch` (no Graph SDK).
+Outlook email, calendar and contacts, Teams channels, chats and meetings, OneDrive and SharePoint files, Excel rows, SharePoint lists, To Do tasks and Entra ID users and
+groups through Microsoft Graph v1.0, over plain `fetch` (no Graph SDK).
 
 | Node | What it does | Effects |
 |---|---|---|
@@ -16,6 +16,27 @@ Microsoft Graph v1.0, over plain `fetch` (no Graph SDK).
 | `msgraph/append-table-rows@1` | Adds rows at the end of a table in an Excel file. `{user?, siteId?, driveId?, path, table, rows}` → `{status, added?}` | `msgraph.files` |
 | `msgraph/list-items@1` | Lists a SharePoint list's items with their columns, a page at a time. `{siteId, listId, filter?, limit?, cursor?}` → `{items, cursor}` | none |
 | `msgraph/create-list-item@1` | Adds an item to a SharePoint list. `{siteId, listId, fields}` → `{status, id?, url?}` | `msgraph.write` |
+| `msgraph/list-todos@1` | Lists the tasks of a To Do list, a page at a time. `{user?, listId?, openOnly?, limit?, cursor?}` → `{todos, cursor}` | none |
+| `msgraph/create-todo@1` | Adds a task to a To Do list. `{user?, listId?, title, notes?, dueDate?, important?}` → `{status, id?}` | `msgraph.write` |
+| `msgraph/update-todo@1` | Finishes a task, or changes its title or notes. `{user?, listId?, id, completed?, title?, notes?}` → `{todo}` | `msgraph.write` |
+| `msgraph/list-users@1` | Lists the people of the Entra ID directory, a page at a time. `{filter?, limit?, cursor?}` → `{users, cursor}` | none |
+| `msgraph/create-user@1` | Creates somebody in Entra ID, with a first password to change; a name that is taken is refused. `{userName, name, password, keepPassword?, firstName?, lastName?, jobTitle?, department?, usageLocation?}` → `{id, userName}` | `msgraph.directory` |
+| `msgraph/update-user@1` | Blocks or lets in somebody's sign-in, or changes their data. `{user, enabled?, name?, jobTitle?, department?}` → `{updated}` | `msgraph.directory` |
+| `msgraph/add-to-group@1` | Puts somebody in an Entra ID group; who is already there is invalid_input. `{groupId, userId}` → `{added}` | `msgraph.directory` |
+| `msgraph/reply-message@1` | Answers an email, to its sender or to all, in the same conversation. `{user?, messageId, text, html?, all?}` → `{status}` | `msgraph.send` |
+| `msgraph/create-draft@1` | Writes an email in the Drafts folder, new or as an answer, for a person to look at and send. `{user?, to?, cc?, subject?, text, html?, replyToMessageId?}` → `{status, messageId?, url?}` | `msgraph.write` |
+| `msgraph/update-message@1` | Marks an email read, flags it, sets its categories, or moves it to another folder. `{user?, messageId, isRead?, flagged?, categories?, moveTo?}` → `{messageId}` | `msgraph.write` |
+| `msgraph/list-events@1` | Lists what is in a calendar between two moments, each repeat of a series on its own. `{user?, from, until, timeZone?, limit?, cursor?}` → `{events, cursor}` | none |
+| `msgraph/update-event@1` | Changes an event. Only what is given changes; the people invited get the update. `{user?, eventId, subject?, body?, start?, end?, location?, attendees?}` → `{eventId}` | `msgraph.write` |
+| `msgraph/delete-event@1` | Takes an event off a calendar. When it is the organizer's, the people invited get a cancellation. `{user?, eventId, message?}` → `{deleted}` | `msgraph.delete` |
+| `msgraph/list-contacts@1` | Lists the contacts of an Outlook address book, by name. `{user?, search?, limit?, cursor?}` → `{contacts, cursor}` | none |
+| `msgraph/create-contact@1` | Adds a person to an Outlook address book. `{user?, firstName, lastName?, emails?, mobilePhone?, company?, jobTitle?, notes?}` → `{status, contactId?}` | `msgraph.write` |
+| `msgraph/list-teams@1` | Lists the teams a person is in. `{user?}` → `{teams}` | none |
+| `msgraph/list-channels@1` | Lists a team's channels. `{teamId}` → `{channels}` | none |
+| `msgraph/send-channel-message@1` | Posts in a Teams channel, or answers a post, as the signed-in person. `{teamId, channelId, text, html?, replyTo?}` → `{status, messageId?, url?}` | `msgraph.send` |
+| `msgraph/list-channel-messages@1` | Lists a Teams channel's posts, the last active first. `{teamId, channelId, limit?, cursor?}` → `{messages, cursor}` | none |
+| `msgraph/list-chats@1` | Lists a person's Teams chats, with who is in them. `{user?, limit?, cursor?}` → `{chats, cursor}` | none |
+| `msgraph/send-chat-message@1` | Writes in a Teams chat, or to a person by email, as the signed-in person. `{chatId?, to?, text, html?}` → `{status, chatId?, messageId?}` | `msgraph.send` |
 
 Addresses are `x@y.com` or `"Name <x@y.com>"`. `tags` become the message's Outlook categories. `timeZone` on
 create-event is sent as `Prefer: outlook.timezone="<zone>"`, the zone of the answer's `start` and `end` (default UTC).
@@ -190,7 +211,110 @@ SharePoint. A file is one of a user's OneDrive (`user`, or the signed-in user), 
 { "name": "createListItem", "node": "msgraph/create-list-item@1", "inputs": { "siteId": "site1", "listId": "Tickets", "fields": { "Title": "Broken" } }, "connect": { "msgraph": "msgraph" } }
 ```
 
+## More steps
+
+Permissions: `Tasks.ReadWrite` for To Do (`Tasks.ReadWrite.All` with client credentials), `User.ReadWrite.All` for users and
+`GroupMember.ReadWrite.All` for groups. Entra ID keeps a sign-in name once, so a repeated `create-user` is refused and makes nobody.
+
+```json
+{ "name": "listTodos", "node": "msgraph/list-todos@1", "inputs": { "openOnly": true }, "connect": { "msgraph": "msgraph" } }
+```
+
+```json
+{ "name": "createTodo", "node": "msgraph/create-todo@1", "inputs": { "title": "Pay", "dueDate": "2026-01-10", "important": true }, "connect": { "msgraph": "msgraph" } }
+```
+
+```json
+{ "name": "updateTodo", "node": "msgraph/update-todo@1", "inputs": { "id": "t1", "completed": true }, "connect": { "msgraph": "msgraph" } }
+```
+
+```json
+{ "name": "listUsers", "node": "msgraph/list-users@1", "inputs": { "filter": "accountEnabled eq true" }, "connect": { "msgraph": "msgraph" } }
+```
+
+```json
+{ "name": "createUser", "node": "msgraph/create-user@1", "inputs": { "userName": "ada@acme.com", "name": "Ada Lovelace", "password": "first-day" }, "connect": { "msgraph": "msgraph" } }
+```
+
+```json
+{ "name": "updateUser", "node": "msgraph/update-user@1", "inputs": { "user": "u1", "enabled": false }, "connect": { "msgraph": "msgraph" } }
+```
+
+```json
+{ "name": "addToGroup", "node": "msgraph/add-to-group@1", "inputs": { "groupId": "g1", "userId": "u1" }, "connect": { "msgraph": "msgraph" } }
+```
+
+## More steps
+
+Permissions: `Mail.ReadWrite` and `Mail.Send`, `Calendars.ReadWrite`, `Contacts.ReadWrite`, `Team.ReadBasic.All`,
+`Channel.ReadBasic.All`, `ChannelMessage.Read.All`, `ChannelMessage.Send`, `Chat.ReadWrite`. Microsoft lets only a signed-in
+person (`accessToken`) send to a channel or chat: with client credentials use the `msteams` connector's webhook.
+
+```json
+{ "name": "replyMessage", "node": "msgraph/reply-message@1", "inputs": { "messageId": "m1", "text": "Thanks", "all": true }, "connect": { "msgraph": "msgraph" } }
+```
+
+```json
+{ "name": "createDraft", "node": "msgraph/create-draft@1", "inputs": { "to": [ "ana@example.com" ], "subject": "Offer", "text": "<p>Hi</p>", "html": true }, "connect": { "msgraph": "msgraph" } }
+```
+
+```json
+{ "name": "updateMessage", "node": "msgraph/update-message@1", "inputs": { "messageId": "m1", "isRead": true, "moveTo": "archive" }, "connect": { "msgraph": "msgraph" } }
+```
+
+```json
+{ "name": "listEvents", "node": "msgraph/list-events@1", "inputs": { "from": "2027-01-10T00:00:00Z", "until": "2027-01-11T00:00:00Z" }, "connect": { "msgraph": "msgraph" } }
+```
+
+```json
+{ "name": "updateEvent", "node": "msgraph/update-event@1", "inputs": { "eventId": "e1", "location": "Room 2" }, "connect": { "msgraph": "msgraph" } }
+```
+
+```json
+{ "name": "deleteEvent", "node": "msgraph/delete-event@1", "inputs": { "eventId": "e2" }, "connect": { "msgraph": "msgraph" } }
+```
+
+```json
+{ "name": "listContacts", "node": "msgraph/list-contacts@1", "inputs": { "search": "D'A" }, "connect": { "msgraph": "msgraph" } }
+```
+
+```json
+{ "name": "createContact", "node": "msgraph/create-contact@1", "inputs": { "firstName": "Ana", "lastName": "Dias", "emails": [ "ana@example.com" ] }, "connect": { "msgraph": "msgraph" } }
+```
+
+```json
+{ "name": "listTeams", "node": "msgraph/list-teams@1", "inputs": {}, "connect": { "msgraph": "msgraph" } }
+```
+
+```json
+{ "name": "listChannels", "node": "msgraph/list-channels@1", "inputs": { "teamId": "t1" }, "connect": { "msgraph": "msgraph" } }
+```
+
+```json
+{ "name": "sendChannelMessage", "node": "msgraph/send-channel-message@1", "inputs": { "teamId": "t1", "channelId": "19:abc", "text": "Hi", "replyTo": "1700" }, "connect": { "msgraph": "msgraph" } }
+```
+
+```json
+{ "name": "listChannelMessages", "node": "msgraph/list-channel-messages@1", "inputs": { "teamId": "t1", "channelId": "19:abc", "limit": 5 }, "connect": { "msgraph": "msgraph" } }
+```
+
+```json
+{ "name": "listChats", "node": "msgraph/list-chats@1", "inputs": {}, "connect": { "msgraph": "msgraph" } }
+```
+
+```json
+{ "name": "sendChatMessage", "node": "msgraph/send-chat-message@1", "inputs": { "to": "ana@example.com", "text": "Hi" }, "connect": { "msgraph": "msgraph" } }
+```
+
 ## Changelog
+
+### 0.4.0 - 2026-12-24
+
+- Outlook: `msgraph/reply-message@1`, `msgraph/create-draft@1`, `msgraph/update-message@1`, `msgraph/list-events@1`, `msgraph/update-event@1`, `msgraph/delete-event@1`, `msgraph/list-contacts@1`, `msgraph/create-contact@1`. Teams: `msgraph/list-teams@1`, `msgraph/list-channels@1`, `msgraph/send-channel-message@1`, `msgraph/list-channel-messages@1`, `msgraph/list-chats@1`, `msgraph/send-chat-message@1`.
+
+### 0.3.0 - 2026-12-24
+
+- `msgraph/list-todos@1`, `msgraph/create-todo@1`, `msgraph/update-todo@1`, `msgraph/list-users@1`, `msgraph/create-user@1`, `msgraph/update-user@1`, `msgraph/add-to-group@1`.
 
 ### 0.2.0 - 2026-12-24
 

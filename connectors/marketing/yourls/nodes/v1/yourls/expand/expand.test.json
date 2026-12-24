@@ -1,0 +1,20 @@
+{
+  "node": "yourls/expand@1",
+  "connections": {
+    "yourls": {
+      "url": "http://127.0.0.1:9",
+      "signature": "fake-signature"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "shortUrl": "ozh"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

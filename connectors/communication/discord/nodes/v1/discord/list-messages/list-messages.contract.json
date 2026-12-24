@@ -1,0 +1,144 @@
+{
+  "id": "discord/list-messages@1",
+  "description": "Lists a channel's messages, newest first.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "channelId": {
+        "type": "string",
+        "pattern": "^[0-9]+$"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Default 50."
+      },
+      "before": {
+        "type": "string",
+        "description": "Only older than this message."
+      },
+      "after": {
+        "type": "string",
+        "description": "Only newer than this message."
+      }
+    },
+    "required": [
+      "channelId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "messages": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "channelId": {
+              "type": "string"
+            },
+            "authorId": {
+              "type": "string"
+            },
+            "author": {
+              "type": "string",
+              "description": "Their name."
+            },
+            "isBot": {
+              "type": "boolean"
+            },
+            "content": {
+              "type": "string",
+              "description": "Empty without the Message Content intent."
+            },
+            "attachments": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "url": {
+                    "type": "string"
+                  },
+                  "size": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "name",
+                  "url",
+                  "size"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "createdAt": {
+              "type": "string"
+            },
+            "editedAt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "replyToId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "channelId",
+            "authorId",
+            "author",
+            "isBot",
+            "content",
+            "attachments",
+            "createdAt",
+            "editedAt",
+            "replyToId"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "messages"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "discord": {
+      "provider": "discord"
+    }
+  },
+  "uses": {
+    "modules": [
+      "discord/lib@1"
+    ]
+  }
+}

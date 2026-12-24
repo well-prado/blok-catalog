@@ -1,0 +1,111 @@
+{
+  "id": "rabbitmq/publish@1",
+  "description": "Publishes one persistent message to a RabbitMQ exchange, or straight to a queue, and waits for the broker's confirm; a message no queue takes fails with not_found. RabbitMQ takes no idempotency key: a step that has started before publishes nothing and answers maybe_sent, unless atLeastOnce is on, which sends again with the same messageId. rabbitmq_not_sent (retryable) means the message never left.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "queue": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The queue to send to; or exchange."
+      },
+      "exchange": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The exchange to publish to."
+      },
+      "routingKey": {
+        "type": "string",
+        "description": "With exchange; default empty."
+      },
+      "message": {
+        "description": "Text as it is; anything else as JSON."
+      },
+      "contentBase64": {
+        "type": "string",
+        "maxLength": 7000000,
+        "pattern": "^[A-Za-z0-9+/]*={0,2}$",
+        "description": "Bytes instead of message."
+      },
+      "contentType": {
+        "type": "string",
+        "description": "Default text/plain for text, application/json for anything else, application/octet-stream for bytes."
+      },
+      "headers": {
+        "type": "object",
+        "description": "The message's headers."
+      },
+      "messageId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Default the step's key: the same on every start."
+      },
+      "expiresInMs": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "The queue drops the message after this long."
+      },
+      "priority": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 255
+      },
+      "atLeastOnce": {
+        "type": "boolean",
+        "description": "Send again when the step starts again; the consumer drops repeats by messageId."
+      }
+    },
+    "required": [],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      },
+      "messageId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status",
+      "messageId"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "upstream_unavailable",
+    "rabbitmq_not_sent"
+  ],
+  "retryable": [
+    "upstream_unavailable",
+    "rabbitmq_not_sent"
+  ],
+  "nothingDone": [
+    "rabbitmq_not_sent"
+  ],
+  "effects": [
+    "rabbitmq.publish"
+  ],
+  "connections": {
+    "rabbitmq": {
+      "provider": "rabbitmq"
+    }
+  },
+  "uses": {
+    "modules": [
+      "rabbitmq/lib@1"
+    ]
+  }
+}

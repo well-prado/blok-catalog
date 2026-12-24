@@ -32,7 +32,7 @@ function fitsContract(out: object) {
 test("sends one chat completion with the key in the header and answers text, finish reason and usage", async () => {
   const messages = [{ role: "system", content: "be brief" }, ...ask("hello there")];
   const out = await execute({ model: MODEL, messages, temperature: 0.2, maxTokens: 50 }, ctx({ connections: conn({ organization: "org-fake" }) }));
-  expect(out).toEqual({ text: "echo: hello there", finishReason: "stop", stopReason: "stop", usage: { inputTokens: 4, outputTokens: 3, input: 4, output: 3 } });
+  expect(out).toEqual({ text: "echo: hello there", finishReason: "stop", stopReason: "stop", message: { role: "assistant", content: "echo: hello there" }, usage: { inputTokens: 4, outputTokens: 3, input: 4, output: 3 } });
   fitsContract(out);
   expect(fake.requests).toHaveLength(1);
   const req = fake.requests[0]!;
@@ -65,7 +65,7 @@ test("with jsonSchema: asks for strict structured output and answers the parsed 
 
 test("a reply cut by maxTokens is an answer with finishReason length, not an error", async () => {
   const out = await execute({ model: MODEL, messages: ask("one two three four"), maxTokens: 2 }, ctx());
-  expect(out).toEqual({ text: "echo: one", finishReason: "length", stopReason: "length", usage: { inputTokens: 4, outputTokens: 2, input: 4, output: 2 } });
+  expect(out).toEqual({ text: "echo: one", finishReason: "length", stopReason: "length", message: { role: "assistant", content: "echo: one" }, usage: { inputTokens: 4, outputTokens: 2, input: 4, output: 2 } });
 });
 
 test("a cut structured reply answers the text and no json", async () => {
@@ -87,7 +87,7 @@ test("a model refusal is an answer: refusal set, text empty, no json", async () 
     },
   });
   const out = await execute({ model: MODEL, messages: ask("x"), jsonSchema: { type: "object" } }, ctx());
-  expect(out).toEqual({ text: "", refusal: "I can't help with that.", finishReason: "stop", stopReason: "stop", usage: { inputTokens: 3, outputTokens: 6, input: 3, output: 6 } });
+  expect(out).toEqual({ text: "", refusal: "I can't help with that.", finishReason: "stop", stopReason: "stop", message: { role: "assistant", content: "" }, usage: { inputTokens: 3, outputTokens: 6, input: 3, output: 6 } });
   fitsContract(out);
 });
 
@@ -169,4 +169,42 @@ describe("errors", () => {
     const down = conn({ apiBase: "http://127.0.0.1:1/v1" });
     expect((await failure(execute({ model: MODEL, messages: ask("x") }, ctx({ connections: down })))).code).toBe("upstream_unavailable");
   });
+});
+
+const WEATHER = { name: "get_weather", description: "Weather for a city", inputSchema: { type: "object", properties: { city: { type: "string" } }, required: ["city"] } };
+
+test("tools: the call comes back as toolCalls; message and a tool answer continue the turn", async () => {
+  const first = await execute({ model: MODEL, messages: ask("weather?"), tools: [{ ...WEATHER, strict: true }] }, ctx());
+  fitsContract(first);
+  expect(first).toMatchObject({ text: "", finishReason: "tool_calls", stopReason: "tool_use" });
+  const [call] = first.toolCalls!;
+  expect(call).toMatchObject({ name: "get_weather", input: { city: "text" } });
+  expect(fake.requests[0]!.body.tools).toEqual([{ type: "function", function: { name: "get_weather", description: "Weather for a city", parameters: WEATHER.inputSchema, strict: true } }]);
+  expect(fake.requests[0]!.body.tool_choice).toBeUndefined();
+
+  const messages = [...ask("weather?"), first.message, { role: "tool", toolCallId: call!.id, content: { tempC: 21 } }];
+  const second = await execute({ model: MODEL, messages, tools: [WEATHER] }, ctx());
+  expect(second).toMatchObject({ text: 'echo: {"tempC":21}', stopReason: "stop" });
+  expect(second.toolCalls).toBeUndefined();
+  expect(fake.requests[1]!.body.messages.slice(1)).toEqual([
+    { role: "assistant", content: null, tool_calls: [{ id: call!.id, type: "function", function: { name: "get_weather", arguments: '{"city":"text"}' } }] },
+    { role: "tool", tool_call_id: call!.id, content: '{"tempC":21}' },
+  ]);
+});
+
+test("toolChoice goes as the API's; a failed tool says so; the API's own messages go through", async () => {
+  const tools = [WEATHER];
+  await execute({ model: MODEL, messages: ask("x"), tools, toolChoice: { name: "get_weather" } }, ctx());
+  await execute({ model: MODEL, messages: ask("x"), tools, toolChoice: "none" }, ctx());
+  expect(fake.requests.map((r) => r.body.tool_choice)).toEqual([{ type: "function", function: { name: "get_weather" } }, "none"]);
+  const own = { role: "assistant", content: null, tool_calls: [{ id: "a", type: "function", function: { name: "get_weather", arguments: "{}" } }] };
+  await execute({ model: MODEL, messages: [...ask("x"), own, { role: "tool", toolCallId: "a", content: "no such city", isError: true }] }, ctx());
+  expect(fake.requests[2]!.body.messages.slice(1)).toEqual([own, { role: "tool", tool_call_id: "a", content: "Error: no such city" }]);
+});
+
+test("a call cut by maxTokens: finishReason length, the arguments as they came", async () => {
+  const tool_calls = [{ id: "a", type: "function", function: { name: "get_weather", arguments: '{"city":"Li' } }];
+  fake.script({ path: "/v1/chat/completions", body: { choices: [{ message: { role: "assistant", content: null, tool_calls }, finish_reason: "length" }] } });
+  const out = await execute({ model: MODEL, messages: ask("x"), tools: [WEATHER] }, ctx());
+  expect(out).toMatchObject({ stopReason: "length", toolCalls: [{ id: "a", input: { _raw: '{"city":"Li' } }] });
 });

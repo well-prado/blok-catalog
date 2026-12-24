@@ -1,0 +1,75 @@
+{
+  "id": "sftp/get-file@1",
+  "description": "Reads one file of an SFTP server, up to 5 MB; implements storage/get@1. A missing file fails with not_found.",
+  "implements": "storage/get@1",
+  "input": {
+    "type": "object",
+    "properties": {
+      "key": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1024,
+        "description": "The file's path, below the connection's root when it has one."
+      },
+      "as": {
+        "type": "string",
+        "enum": [
+          "text",
+          "base64"
+        ],
+        "description": "text answers the content as UTF-8 text too."
+      }
+    },
+    "required": [
+      "key"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "key": {
+        "type": "string"
+      },
+      "contentBase64": {
+        "type": "string"
+      },
+      "text": {
+        "type": "string"
+      },
+      "size": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "key",
+      "contentBase64",
+      "size"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "quota_exceeded",
+    "provider_rejected",
+    "upstream_unavailable",
+    "sftp_too_large"
+  ],
+  "retryable": [
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "sftp": {
+      "provider": "sftp"
+    }
+  },
+  "uses": {
+    "modules": [
+      "sftp/lib@1"
+    ]
+  }
+}

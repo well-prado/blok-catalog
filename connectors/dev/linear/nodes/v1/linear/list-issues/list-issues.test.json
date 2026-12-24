@@ -1,0 +1,32 @@
+{
+  "node": "linear/list-issues@1",
+  "connections": {
+    "linear": {
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "not a time: invalid_input",
+      "input": {
+        "updatedAfter": "yesterday"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "team": "ENG",
+        "stateTypes": [
+          "started"
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

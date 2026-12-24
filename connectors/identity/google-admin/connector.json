@@ -1,0 +1,34 @@
+{
+  "name": "google-admin",
+  "version": "0.1.0",
+  "category": "identity",
+  "description": "Create, suspend and list the users of a Google Workspace, and put them in groups.",
+  "keywords": [
+    "google",
+    "workspace",
+    "g-suite",
+    "admin",
+    "directory",
+    "users",
+    "groups",
+    "onboarding",
+    "offboarding"
+  ],
+  "nodes": [
+    "google-admin/add-to-group@1",
+    "google-admin/create-user@1",
+    "google-admin/list-users@1",
+    "google-admin/remove-from-group@1",
+    "google-admin/update-user@1"
+  ],
+  "connections": {
+    "google": {
+      "provider": "google",
+      "fields": {
+        "accessToken": "An administrator's Google OAuth 2.0 access token (secret) with admin.directory.user and admin.directory.group. The app mints and refreshes it.",
+        "apiBase": "Optional. Default https://admin.googleapis.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

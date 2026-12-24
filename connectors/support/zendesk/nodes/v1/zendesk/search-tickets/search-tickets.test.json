@@ -1,0 +1,31 @@
+{
+  "node": "zendesk/search-tickets@1",
+  "connections": {
+    "zendesk": {
+      "subdomain": "acme",
+      "email": "fake-email",
+      "apiToken": "fake-apitoken",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "a blank search: invalid_input",
+      "input": {
+        "query": " "
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "query": "status<solved tags:vip"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

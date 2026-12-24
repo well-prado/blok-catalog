@@ -1,0 +1,94 @@
+{
+  "id": "comprehend/redact-pii@1",
+  "description": "Finds personal data in a text (names, e-mails, documents, cards) and answers the text without it.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "At most 100 KB."
+      },
+      "language": {
+        "type": "string",
+        "enum": [
+          "en",
+          "es"
+        ]
+      },
+      "minScore": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "description": "0 to 1; default 0.5."
+      }
+    },
+    "required": [
+      "text",
+      "language"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "description": "With [EMAIL], [NAME], ... in its place."
+      },
+      "found": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            },
+            "score": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "type",
+            "text",
+            "score"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "text",
+      "found"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "comprehend": {
+      "provider": "aws"
+    }
+  },
+  "uses": {
+    "modules": [
+      "comprehend/lib@1"
+    ]
+  }
+}

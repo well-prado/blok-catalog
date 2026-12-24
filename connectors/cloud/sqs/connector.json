@@ -1,0 +1,33 @@
+{
+  "name": "sqs",
+  "version": "0.1.1",
+  "category": "cloud",
+  "description": "Send, receive and delete messages on Amazon SQS queues, FIFO ones included.",
+  "keywords": [
+    "sqs",
+    "aws",
+    "amazon",
+    "queue",
+    "message",
+    "fifo",
+    "sigv4"
+  ],
+  "nodes": [
+    "sqs/delete-message@1",
+    "sqs/receive-messages@1",
+    "sqs/send-message@1"
+  ],
+  "connections": {
+    "sqs": {
+      "provider": "aws",
+      "fields": {
+        "region": "The AWS region, e.g. us-east-1 or sa-east-1.",
+        "accessKeyId": "An IAM access key id allowed sqs:SendMessage, sqs:ReceiveMessage and sqs:DeleteMessage.",
+        "secretAccessKey": "Its secret access key (secret).",
+        "sessionToken": "Optional. The session token of temporary credentials (secret).",
+        "apiBase": "Optional. Default https://sqs.<region>.amazonaws.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

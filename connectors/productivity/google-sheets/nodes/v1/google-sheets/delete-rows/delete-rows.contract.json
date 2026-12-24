@@ -1,0 +1,80 @@
+{
+  "id": "google-sheets/delete-rows@1",
+  "description": "Deletes rows of a tab; those below move up. Repeating it would delete the rows that moved up: a step that has started before (a crash or a lost answer) deletes nothing and answers status maybe_deleted.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "spreadsheetId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "sheet": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The tab's name."
+      },
+      "firstRow": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Counted from 1, as the sheet shows them."
+      },
+      "count": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Default 1."
+      }
+    },
+    "required": [
+      "spreadsheetId",
+      "sheet",
+      "firstRow"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "deleted",
+          "maybe_deleted"
+        ]
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "google-sheets.write"
+  ],
+  "connections": {
+    "sheets": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "google-sheets/lib@1"
+    ]
+  }
+}

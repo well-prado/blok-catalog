@@ -1,0 +1,83 @@
+{
+  "id": "seatable/add-rows@1",
+  "description": "Adds rows to a table. SeaTable takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "table": {
+        "type": "string",
+        "minLength": 1
+      },
+      "rows": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "description": "Values by column name."
+        },
+        "minItems": 1,
+        "maxItems": 1000
+      },
+      "defaults": {
+        "type": "boolean",
+        "description": "Fill the columns' default values."
+      }
+    },
+    "required": [
+      "table",
+      "rows"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "maybe_created"
+        ]
+      },
+      "ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "seatable.write"
+  ],
+  "connections": {
+    "seatable": {
+      "provider": "seatable"
+    }
+  },
+  "uses": {
+    "modules": [
+      "seatable/lib@1"
+    ]
+  }
+}

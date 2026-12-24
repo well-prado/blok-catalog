@@ -1,0 +1,21 @@
+{
+  "node": "netlify/list-deploys@1",
+  "connections": {
+    "netlify": {
+      "token": "fake-token",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "siteId": "s1",
+        "production": true
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

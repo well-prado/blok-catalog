@@ -1,0 +1,78 @@
+{
+  "id": "strapi/create-document@1",
+  "description": "Creates a document, published unless it says draft. Strapi takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The plural API id: articles."
+      },
+      "data": {
+        "type": "object",
+        "description": "Its fields."
+      },
+      "draft": {
+        "type": "boolean"
+      },
+      "locale": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "type",
+      "data"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "maybe_created"
+        ]
+      },
+      "document": {
+        "description": "The document as Strapi answers it: documentId and its fields."
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "strapi.write"
+  ],
+  "connections": {
+    "strapi": {
+      "provider": "strapi"
+    }
+  },
+  "uses": {
+    "modules": [
+      "strapi/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "id": "chargebee/cancel-subscription@1",
+  "description": "Cancels a subscription, at the end of its term unless told to do it now.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1
+      },
+      "now": {
+        "type": "boolean",
+        "description": "Default at the end of the term."
+      },
+      "reasonCode": {
+        "type": "string",
+        "description": "One your site has."
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "subscription": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "customerId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "description": "future, in_trial, active, non_renewing, paused, cancelled or transferred."
+          },
+          "currency": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "priceId": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "priceId",
+                "quantity"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextBillingAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Unix seconds."
+          },
+          "currentTermEnd": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Unix seconds."
+          },
+          "cancelledAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Unix seconds."
+          }
+        },
+        "required": [
+          "id",
+          "customerId",
+          "status",
+          "currency",
+          "items",
+          "nextBillingAt",
+          "currentTermEnd",
+          "cancelledAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "subscription"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "chargebee.write"
+  ],
+  "connections": {
+    "chargebee": {
+      "provider": "chargebee"
+    }
+  },
+  "uses": {
+    "modules": [
+      "chargebee/lib@1"
+    ]
+  }
+}

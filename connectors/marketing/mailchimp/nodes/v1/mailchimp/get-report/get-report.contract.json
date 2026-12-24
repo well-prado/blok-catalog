@@ -1,0 +1,93 @@
+{
+  "id": "mailchimp/get-report@1",
+  "description": "Reads how a sent campaign did: opens, clicks, bounces and people who left.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "campaignId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "campaignId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "sent": {
+        "type": "integer"
+      },
+      "opens": {
+        "type": "integer",
+        "description": "People."
+      },
+      "openRate": {
+        "type": "number",
+        "description": "0 to 1."
+      },
+      "clicks": {
+        "type": "integer",
+        "description": "People."
+      },
+      "clickRate": {
+        "type": "number",
+        "description": "0 to 1."
+      },
+      "unsubscribed": {
+        "type": "integer"
+      },
+      "bounces": {
+        "type": "integer"
+      },
+      "abuseReports": {
+        "type": "integer"
+      },
+      "sentAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "sent",
+      "opens",
+      "openRate",
+      "clicks",
+      "clickRate",
+      "unsubscribed",
+      "bounces",
+      "abuseReports",
+      "sentAt"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "mailchimp": {
+      "provider": "mailchimp"
+    }
+  },
+  "uses": {
+    "modules": [
+      "mailchimp/lib@1"
+    ]
+  }
+}
