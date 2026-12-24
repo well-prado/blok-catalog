@@ -1,0 +1,32 @@
+{
+  "node": "mocean/send-sms@1",
+  "connections": {
+    "mocean": {
+      "apiToken": "fake-apitoken",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "no sender: invalid_input",
+      "input": {
+        "to": "60123456789",
+        "text": "Hi"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "to": "+60123456789",
+        "text": "Hi",
+        "sender": "ACME"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

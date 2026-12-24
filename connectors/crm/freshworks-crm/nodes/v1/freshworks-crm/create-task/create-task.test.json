@@ -1,0 +1,36 @@
+{
+  "node": "freshworks-crm/create-task@1",
+  "connections": {
+    "freshworks-crm": {
+      "url": "http://127.0.0.1:9",
+      "apiKey": "fake-apikey"
+    }
+  },
+  "cases": [
+    {
+      "name": "about two things: invalid_input",
+      "input": {
+        "title": "Call",
+        "dueAt": "2026-02-01T12:00:00Z",
+        "ownerId": "1",
+        "dealId": "7",
+        "contactId": "1"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "title": "Call",
+        "dueAt": "2026-02-01T12:00:00Z",
+        "ownerId": "1",
+        "contactId": "1"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

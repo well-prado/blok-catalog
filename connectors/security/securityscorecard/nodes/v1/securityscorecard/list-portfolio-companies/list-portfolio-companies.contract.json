@@ -1,0 +1,114 @@
+{
+  "id": "securityscorecard/list-portfolio-companies@1",
+  "description": "Lists a portfolio's companies with their grades.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "portfolioId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "grade": {
+        "type": "string",
+        "enum": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "F"
+        ]
+      }
+    },
+    "required": [
+      "portfolioId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "companies": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "domain": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "grade": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "A to F."
+            },
+            "score": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "description": "0 to 100."
+            },
+            "industry": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "change30Days": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "domain",
+            "name",
+            "grade",
+            "score",
+            "industry",
+            "change30Days"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "total": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "companies",
+      "total"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "securityscorecard": {
+      "provider": "securityscorecard"
+    }
+  },
+  "uses": {
+    "modules": [
+      "securityscorecard/lib@1"
+    ]
+  }
+}

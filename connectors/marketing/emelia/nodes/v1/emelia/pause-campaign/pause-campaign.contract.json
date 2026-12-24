@@ -1,0 +1,59 @@
+{
+  "id": "emelia/pause-campaign@1",
+  "description": "Pauses a campaign.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "campaignId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "campaignId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "paused"
+        ]
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "emelia.write"
+  ],
+  "connections": {
+    "emelia": {
+      "provider": "emelia"
+    }
+  },
+  "uses": {
+    "modules": [
+      "emelia/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "id": "vero/upsert-user@1",
+  "description": "Creates a user, or changes the properties given. Safe to repeat.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "userId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Your id for them."
+      },
+      "email": {
+        "type": "string"
+      },
+      "properties": {
+        "type": "object",
+        "description": "first_name, plan, ..."
+      },
+      "onlyExisting": {
+        "type": "boolean",
+        "description": "Do not create one that is not there."
+      }
+    },
+    "required": [
+      "userId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "saved"
+        ]
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "vero.write"
+  ],
+  "connections": {
+    "vero": {
+      "provider": "vero"
+    }
+  },
+  "uses": {
+    "modules": [
+      "vero/lib@1"
+    ]
+  }
+}

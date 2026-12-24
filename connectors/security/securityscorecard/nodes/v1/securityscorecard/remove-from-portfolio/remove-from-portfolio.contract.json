@@ -1,0 +1,64 @@
+{
+  "id": "securityscorecard/remove-from-portfolio@1",
+  "description": "Takes a company out of a portfolio.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "portfolioId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "domain": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "portfolioId",
+      "domain"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "removed"
+        ]
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "securityscorecard.write"
+  ],
+  "connections": {
+    "securityscorecard": {
+      "provider": "securityscorecard"
+    }
+  },
+  "uses": {
+    "modules": [
+      "securityscorecard/lib@1"
+    ]
+  }
+}

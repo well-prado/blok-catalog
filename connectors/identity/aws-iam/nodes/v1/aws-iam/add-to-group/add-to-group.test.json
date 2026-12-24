@@ -1,0 +1,22 @@
+{
+  "node": "aws-iam/add-to-group@1",
+  "connections": {
+    "aws-iam": {
+      "accessKeyId": "fake-accesskeyid",
+      "secretAccessKey": "fake-secretaccesskey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "userName": "ada",
+        "groupName": "devs"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

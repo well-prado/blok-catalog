@@ -1,0 +1,144 @@
+{
+  "id": "unleashed/list-products@1",
+  "description": "Lists the products on sale, by code or words.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "search": {
+        "type": "string",
+        "description": "In the code or the description."
+      },
+      "code": {
+        "type": "string",
+        "description": "How it starts."
+      },
+      "barcode": {
+        "type": "string"
+      },
+      "obsolete": {
+        "type": "boolean",
+        "description": "With the obsolete ones."
+      },
+      "modifiedSince": {
+        "type": "string",
+        "description": "YYYY-MM-DDTHH:MM:SS, UTC."
+      },
+      "page": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "From 1."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000,
+        "description": "How many to return."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "products": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "productId": {
+              "type": "string"
+            },
+            "code": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "barcode": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "group": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sellPrice": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "purchasePrice": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "obsolete": {
+              "type": "boolean"
+            },
+            "updatedAt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "productId",
+            "code",
+            "description",
+            "barcode",
+            "group",
+            "sellPrice",
+            "purchasePrice",
+            "obsolete",
+            "updatedAt"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "total": {
+        "type": "integer"
+      },
+      "pages": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "products",
+      "total",
+      "pages"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "unleashed": {
+      "provider": "unleashed"
+    }
+  },
+  "uses": {
+    "modules": [
+      "unleashed/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "id": "aws-iam/delete-user@1",
+  "description": "Deletes a user. AWS refuses one that still has keys, a password, groups or policies: that is a conflict.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "userName": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "userName"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "deleted"
+        ]
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "aws.iam.delete"
+  ],
+  "connections": {
+    "aws-iam": {
+      "provider": "aws-iam"
+    }
+  },
+  "uses": {
+    "modules": [
+      "aws-iam/lib@1"
+    ]
+  }
+}

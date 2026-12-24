@@ -1,0 +1,32 @@
+{
+  "node": "vero/edit-tags@1",
+  "connections": {
+    "vero": {
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "no tag: invalid_input",
+      "input": {
+        "userId": "u1"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "userId": "u1",
+        "add": [
+          "vip"
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

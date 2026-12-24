@@ -1,0 +1,180 @@
+{
+  "id": "unleashed/list-orders@1",
+  "description": "Lists the sales orders, the last changed first.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "description": "Placed,Backordered: one or more."
+      },
+      "customerCode": {
+        "type": "string"
+      },
+      "number": {
+        "type": "string",
+        "description": "Overrides the other filters."
+      },
+      "from": {
+        "type": "string",
+        "description": "Ordered from: YYYY-MM-DD."
+      },
+      "to": {
+        "type": "string",
+        "description": "YYYY-MM-DD."
+      },
+      "modifiedSince": {
+        "type": "string",
+        "description": "YYYY-MM-DDTHH:MM:SS, UTC."
+      },
+      "page": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "From 1."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000,
+        "description": "How many to return."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "orders": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "orderId": {
+              "type": "string"
+            },
+            "number": {
+              "type": "string"
+            },
+            "orderStatus": {
+              "type": "string",
+              "description": "Parked, Placed, Backordered, Completed, Deleted or one of yours."
+            },
+            "orderedAt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "requiredAt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "completedAt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "customerCode": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "customerName": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "warehouseCode": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "currency": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "subtotal": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "tax": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "total": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "orderId",
+            "number",
+            "orderStatus",
+            "orderedAt",
+            "requiredAt",
+            "completedAt",
+            "customerCode",
+            "customerName",
+            "warehouseCode",
+            "currency",
+            "subtotal",
+            "tax",
+            "total"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "total": {
+        "type": "integer"
+      },
+      "pages": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "orders",
+      "total",
+      "pages"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "unleashed": {
+      "provider": "unleashed"
+    }
+  },
+  "uses": {
+    "modules": [
+      "unleashed/lib@1"
+    ]
+  }
+}

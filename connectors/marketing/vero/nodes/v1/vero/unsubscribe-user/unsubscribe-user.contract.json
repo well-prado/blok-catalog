@@ -1,0 +1,59 @@
+{
+  "id": "vero/unsubscribe-user@1",
+  "description": "Stops every message to a user.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "userId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "userId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "unsubscribed"
+        ]
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "vero.write"
+  ],
+  "connections": {
+    "vero": {
+      "provider": "vero"
+    }
+  },
+  "uses": {
+    "modules": [
+      "vero/lib@1"
+    ]
+  }
+}

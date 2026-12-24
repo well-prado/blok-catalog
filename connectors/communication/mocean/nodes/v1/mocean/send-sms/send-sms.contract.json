@@ -1,0 +1,89 @@
+{
+  "id": "mocean/send-sms@1",
+  "implements": "sms/send@1",
+  "description": "Sends an SMS. Mocean takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "to": {
+        "type": "string",
+        "minLength": 1,
+        "description": "With the country code: +60123456789."
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1
+      },
+      "sender": {
+        "type": "string",
+        "description": "Default the connection's."
+      }
+    },
+    "required": [
+      "to",
+      "text"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      },
+      "id": {
+        "type": "string",
+        "description": "Mocean's id. Empty when status is maybe_sent."
+      },
+      "provider": {
+        "type": "string",
+        "enum": [
+          "mocean"
+        ]
+      }
+    },
+    "required": [
+      "status",
+      "id",
+      "provider"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "provider_rejected",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "sms.send"
+  ],
+  "connections": {
+    "mocean": {
+      "provider": "mocean"
+    }
+  },
+  "uses": {
+    "modules": [
+      "mocean/lib@1"
+    ]
+  }
+}

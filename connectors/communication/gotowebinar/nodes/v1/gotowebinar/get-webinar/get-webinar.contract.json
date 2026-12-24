@@ -1,0 +1,102 @@
+{
+  "id": "gotowebinar/get-webinar@1",
+  "description": "Reads a webinar and how many signed up.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "webinarKey": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "webinarKey"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "webinar": {
+        "type": "object",
+        "properties": {
+          "webinarKey": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "startsAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Of the first session."
+          },
+          "endsAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "registrationUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "webinarKey",
+          "subject",
+          "description",
+          "startsAt",
+          "endsAt",
+          "timezone",
+          "registrationUrl"
+        ],
+        "additionalProperties": false
+      },
+      "registrants": {
+        "type": "integer"
+      },
+      "inSession": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "webinar",
+      "registrants",
+      "inSession"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "gotowebinar": {
+      "provider": "gotowebinar"
+    }
+  },
+  "uses": {
+    "modules": [
+      "gotowebinar/lib@1"
+    ]
+  }
+}

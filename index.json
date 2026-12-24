@@ -12696,6 +12696,740 @@
     {
       "category": "commerce",
       "connections": {
+        "unleashed": {
+          "fields": {
+            "apiBase": "Optional. Default https://api.unleashedsoftware.com; the tests point it at the fake.",
+            "apiId": "The API id: Integration > Unleashed API Access.",
+            "apiKey": "Its key (secret): it signs each call and is never sent.",
+            "client": "Optional. The client-type Unleashed asks for, yourcompany/yourapp. Default blok/catalog."
+          },
+          "provider": "unleashed"
+        }
+      },
+      "dependencies": {},
+      "description": "Read products, stock on hand and sales orders from Unleashed, the inventory software.",
+      "keywords": [
+        "unleashed",
+        "inventory",
+        "stock",
+        "sales-orders",
+        "products",
+        "warehouse",
+        "erp"
+      ],
+      "name": "unleashed",
+      "nodes": [
+        {
+          "connections": {
+            "unleashed": {
+              "provider": "unleashed"
+            }
+          },
+          "description": "Reads a sales order with its lines.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "unleashed/get-order@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "orderId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "orderId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "order": {
+                "additionalProperties": false,
+                "properties": {
+                  "completedAt": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "currency": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "customerCode": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "customerName": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "lines": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "line": {
+                          "type": "integer"
+                        },
+                        "product": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "productCode": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "quantity": {
+                          "type": "number"
+                        },
+                        "total": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "unitPrice": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "line",
+                        "productCode",
+                        "product",
+                        "quantity",
+                        "unitPrice",
+                        "total"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "number": {
+                    "type": "string"
+                  },
+                  "orderId": {
+                    "type": "string"
+                  },
+                  "orderStatus": {
+                    "description": "Parked, Placed, Backordered, Completed, Deleted or one of yours.",
+                    "type": "string"
+                  },
+                  "orderedAt": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "requiredAt": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "subtotal": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "tax": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "total": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "warehouseCode": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "orderId",
+                  "number",
+                  "orderStatus",
+                  "orderedAt",
+                  "requiredAt",
+                  "completedAt",
+                  "customerCode",
+                  "customerName",
+                  "warehouseCode",
+                  "currency",
+                  "subtotal",
+                  "tax",
+                  "total",
+                  "lines"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "order"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "unleashed": {
+              "provider": "unleashed"
+            }
+          },
+          "description": "Reads a product's stock on hand, over all warehouses.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "unleashed/get-stock@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "productId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "productId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "stock": {
+                "additionalProperties": false,
+                "properties": {
+                  "allocated": {
+                    "type": "number"
+                  },
+                  "available": {
+                    "type": "number"
+                  },
+                  "averageCost": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "onHand": {
+                    "type": "number"
+                  },
+                  "onPurchase": {
+                    "type": "number"
+                  },
+                  "product": {
+                    "type": "string"
+                  },
+                  "productCode": {
+                    "type": "string"
+                  },
+                  "productId": {
+                    "type": "string"
+                  },
+                  "warehouseCode": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "productId",
+                  "productCode",
+                  "product",
+                  "warehouseCode",
+                  "onHand",
+                  "allocated",
+                  "available",
+                  "onPurchase",
+                  "averageCost"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "stock"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "unleashed": {
+              "provider": "unleashed"
+            }
+          },
+          "description": "Lists the sales orders, the last changed first.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "unleashed/list-orders@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "customerCode": {
+                "type": "string"
+              },
+              "from": {
+                "description": "Ordered from: YYYY-MM-DD.",
+                "type": "string"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 1000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "modifiedSince": {
+                "description": "YYYY-MM-DDTHH:MM:SS, UTC.",
+                "type": "string"
+              },
+              "number": {
+                "description": "Overrides the other filters.",
+                "type": "string"
+              },
+              "page": {
+                "description": "From 1.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "status": {
+                "description": "Placed,Backordered: one or more.",
+                "type": "string"
+              },
+              "to": {
+                "description": "YYYY-MM-DD.",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "orders": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "completedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "currency": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "customerCode": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "customerName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "number": {
+                      "type": "string"
+                    },
+                    "orderId": {
+                      "type": "string"
+                    },
+                    "orderStatus": {
+                      "description": "Parked, Placed, Backordered, Completed, Deleted or one of yours.",
+                      "type": "string"
+                    },
+                    "orderedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "requiredAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "subtotal": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "tax": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "total": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "warehouseCode": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "orderId",
+                    "number",
+                    "orderStatus",
+                    "orderedAt",
+                    "requiredAt",
+                    "completedAt",
+                    "customerCode",
+                    "customerName",
+                    "warehouseCode",
+                    "currency",
+                    "subtotal",
+                    "tax",
+                    "total"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "pages": {
+                "type": "integer"
+              },
+              "total": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "orders",
+              "total",
+              "pages"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "unleashed": {
+              "provider": "unleashed"
+            }
+          },
+          "description": "Lists the products on sale, by code or words.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "unleashed/list-products@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "barcode": {
+                "type": "string"
+              },
+              "code": {
+                "description": "How it starts.",
+                "type": "string"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 1000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "modifiedSince": {
+                "description": "YYYY-MM-DDTHH:MM:SS, UTC.",
+                "type": "string"
+              },
+              "obsolete": {
+                "description": "With the obsolete ones.",
+                "type": "boolean"
+              },
+              "page": {
+                "description": "From 1.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "search": {
+                "description": "In the code or the description.",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "pages": {
+                "type": "integer"
+              },
+              "products": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "barcode": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "group": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "obsolete": {
+                      "type": "boolean"
+                    },
+                    "productId": {
+                      "type": "string"
+                    },
+                    "purchasePrice": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "sellPrice": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "updatedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "productId",
+                    "code",
+                    "description",
+                    "barcode",
+                    "group",
+                    "sellPrice",
+                    "purchasePrice",
+                    "obsolete",
+                    "updatedAt"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "total": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "products",
+              "total",
+              "pages"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "unleashed": {
+              "provider": "unleashed"
+            }
+          },
+          "description": "Lists the stock on hand of the products, now or on a date.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "unleashed/list-stock@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "date": {
+                "description": "YYYY-MM-DD.",
+                "type": "string"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 1000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "modifiedSince": {
+                "description": "YYYY-MM-DDTHH:MM:SS, UTC.",
+                "type": "string"
+              },
+              "page": {
+                "description": "From 1.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "productIds": {
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "warehouseCode": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "pages": {
+                "type": "integer"
+              },
+              "stock": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "allocated": {
+                      "type": "number"
+                    },
+                    "available": {
+                      "type": "number"
+                    },
+                    "averageCost": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "onHand": {
+                      "type": "number"
+                    },
+                    "onPurchase": {
+                      "type": "number"
+                    },
+                    "product": {
+                      "type": "string"
+                    },
+                    "productCode": {
+                      "type": "string"
+                    },
+                    "productId": {
+                      "type": "string"
+                    },
+                    "warehouseCode": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "productId",
+                    "productCode",
+                    "product",
+                    "warehouseCode",
+                    "onHand",
+                    "allocated",
+                    "available",
+                    "onPurchase",
+                    "averageCost"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "total": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "stock",
+              "total",
+              "pages"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/commerce/unleashed",
+      "version": "0.1.0"
+    },
+    {
+      "category": "commerce",
+      "connections": {
         "woocommerce": {
           "fields": {
             "consumerKey": "A REST API consumer key, ck_... (secret).",
@@ -17008,6 +17742,627 @@
     {
       "category": "communication",
       "connections": {
+        "gotowebinar": {
+          "fields": {
+            "accessToken": "An OAuth 2.0 access token (secret). The app mints and refreshes it.",
+            "apiBase": "Optional. Default https://api.getgo.com/G2W/rest/v2; the tests point it at the fake.",
+            "organizerKey": "The organizer's key: the token's answer has it, as organizer_key."
+          },
+          "provider": "gotowebinar"
+        }
+      },
+      "dependencies": {},
+      "description": "Schedule webinars in GoTo Webinar, sign people up and see who came.",
+      "keywords": [
+        "gotowebinar",
+        "goto",
+        "webinar",
+        "registrants",
+        "attendees",
+        "events",
+        "logmein"
+      ],
+      "name": "gotowebinar",
+      "nodes": [
+        {
+          "connections": {
+            "gotowebinar": {
+              "provider": "gotowebinar"
+            }
+          },
+          "description": "Signs somebody up for a webinar; GoTo e-mails them the link. An e-mail that is already in it is a conflict, so a repeat never signs up twice.",
+          "effects": [
+            "gotowebinar.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "gotowebinar/add-registrant@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "email": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "firstName": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "jobTitle": {
+                "type": "string"
+              },
+              "lastName": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "organization": {
+                "type": "string"
+              },
+              "phone": {
+                "type": "string"
+              },
+              "source": {
+                "description": "Where they came from.",
+                "type": "string"
+              },
+              "webinarKey": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "webinarKey",
+              "firstName",
+              "lastName",
+              "email"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "joinUrl": {
+                "description": "Theirs alone.",
+                "type": "string"
+              },
+              "registrantKey": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "registrantKey",
+              "joinUrl"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "gotowebinar": {
+              "provider": "gotowebinar"
+            }
+          },
+          "description": "Schedules a webinar. GoTo Webinar takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+          "effects": [
+            "gotowebinar.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "gotowebinar/create-webinar@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "description": {
+                "description": "At most 2048 characters.",
+                "type": "string"
+              },
+              "endsAt": {
+                "description": "ISO 8601, UTC.",
+                "type": "string"
+              },
+              "startsAt": {
+                "description": "ISO 8601, UTC.",
+                "type": "string"
+              },
+              "subject": {
+                "description": "At most 128 characters.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "timezone": {
+                "description": "America/Sao_Paulo; default the organizer's.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "subject",
+              "startsAt",
+              "endsAt"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "created",
+                  "maybe_created"
+                ],
+                "type": "string"
+              },
+              "webinarKey": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "gotowebinar": {
+              "provider": "gotowebinar"
+            }
+          },
+          "description": "Reads a webinar and how many signed up.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "gotowebinar/get-webinar@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "webinarKey": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "webinarKey"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "inSession": {
+                "type": "boolean"
+              },
+              "registrants": {
+                "type": "integer"
+              },
+              "webinar": {
+                "additionalProperties": false,
+                "properties": {
+                  "description": {
+                    "type": "string"
+                  },
+                  "endsAt": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "registrationUrl": {
+                    "type": "string"
+                  },
+                  "startsAt": {
+                    "description": "Of the first session.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "subject": {
+                    "type": "string"
+                  },
+                  "timezone": {
+                    "type": "string"
+                  },
+                  "webinarKey": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "webinarKey",
+                  "subject",
+                  "description",
+                  "startsAt",
+                  "endsAt",
+                  "timezone",
+                  "registrationUrl"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "webinar",
+              "registrants",
+              "inSession"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "gotowebinar": {
+              "provider": "gotowebinar"
+            }
+          },
+          "description": "Lists who came to a webinar and how long they stayed, over all its sessions.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "gotowebinar/list-attendees@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 200,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "page": {
+                "description": "From 0.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "webinarKey": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "webinarKey"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "attendees": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "email": {
+                      "type": "string"
+                    },
+                    "firstName": {
+                      "type": "string"
+                    },
+                    "lastName": {
+                      "type": "string"
+                    },
+                    "registrantKey": {
+                      "type": "string"
+                    },
+                    "seconds": {
+                      "description": "How long they stayed.",
+                      "type": "integer"
+                    },
+                    "sessionKey": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "registrantKey",
+                    "sessionKey",
+                    "firstName",
+                    "lastName",
+                    "email",
+                    "seconds"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "pages": {
+                "type": "integer"
+              },
+              "total": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "attendees",
+              "total",
+              "pages"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "gotowebinar": {
+              "provider": "gotowebinar"
+            }
+          },
+          "description": "Lists who signed up for a webinar.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "gotowebinar/list-registrants@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "webinarKey": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "webinarKey"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "registrants": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "email": {
+                      "type": "string"
+                    },
+                    "firstName": {
+                      "type": "string"
+                    },
+                    "joinUrl": {
+                      "type": "string"
+                    },
+                    "lastName": {
+                      "type": "string"
+                    },
+                    "registeredAt": {
+                      "type": "string"
+                    },
+                    "registrantKey": {
+                      "type": "string"
+                    },
+                    "registrantStatus": {
+                      "description": "APPROVED, DENIED or WAITING.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "registrantKey",
+                    "firstName",
+                    "lastName",
+                    "email",
+                    "registrantStatus",
+                    "registeredAt",
+                    "joinUrl"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "registrants"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "gotowebinar": {
+              "provider": "gotowebinar"
+            }
+          },
+          "description": "Lists the organizer's webinars between two dates.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "gotowebinar/list-webinars@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "from": {
+                "description": "ISO 8601, UTC: 2027-01-01T00:00:00Z.",
+                "type": "string"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 200,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "page": {
+                "description": "From 0.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "to": {
+                "description": "ISO 8601, UTC.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "pages": {
+                "type": "integer"
+              },
+              "total": {
+                "type": "integer"
+              },
+              "webinars": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "description": {
+                      "type": "string"
+                    },
+                    "endsAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "registrationUrl": {
+                      "type": "string"
+                    },
+                    "startsAt": {
+                      "description": "Of the first session.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "subject": {
+                      "type": "string"
+                    },
+                    "timezone": {
+                      "type": "string"
+                    },
+                    "webinarKey": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "webinarKey",
+                    "subject",
+                    "description",
+                    "startsAt",
+                    "endsAt",
+                    "timezone",
+                    "registrationUrl"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "webinars",
+              "total",
+              "pages"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "gotowebinar": {
+              "provider": "gotowebinar"
+            }
+          },
+          "description": "Takes somebody off a webinar's list.",
+          "effects": [
+            "gotowebinar.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "gotowebinar/remove-registrant@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "registrantKey": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "webinarKey": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "webinarKey",
+              "registrantKey"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "removed"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/communication/gotowebinar",
+      "version": "0.1.0"
+    },
+    {
+      "category": "communication",
+      "connections": {
         "imap": {
           "fields": {
             "accessToken": "Optional. Instead of the password: an OAuth 2 access token (secret), as Gmail and Microsoft 365 ask.",
@@ -18873,6 +20228,338 @@
         }
       ],
       "path": "connectors/communication/messagebird",
+      "version": "0.1.0"
+    },
+    {
+      "category": "communication",
+      "connections": {
+        "mocean": {
+          "fields": {
+            "apiBase": "Optional. Default https://rest.moceanapi.com/rest/2; the tests point it at the fake.",
+            "apiToken": "The API token (secret).",
+            "sender": "The sender's name or number, when a step gives none."
+          },
+          "provider": "mocean"
+        }
+      },
+      "dependencies": {},
+      "description": "Send SMS and check phone numbers with a code through Mocean.",
+      "keywords": [
+        "mocean",
+        "sms",
+        "otp",
+        "verification",
+        "2fa",
+        "phone",
+        "text-message"
+      ],
+      "name": "mocean",
+      "nodes": [
+        {
+          "connections": {
+            "mocean": {
+              "provider": "mocean"
+            }
+          },
+          "description": "Checks the code a person typed. A wrong one is an answer, not an error; after three wrong ones, or once the code was used, it is a conflict or not_found.",
+          "effects": [
+            "mocean.verify"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "mocean/check-code@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "requestId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "requestId",
+              "code"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "valid": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "valid"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "mocean": {
+              "provider": "mocean"
+            }
+          },
+          "description": "Reads the account's balance.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "mocean/get-balance@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "balance": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "balance"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "mocean": {
+              "provider": "mocean"
+            }
+          },
+          "description": "Reads whether an SMS arrived.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "mocean/get-sms-status@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "description": "From mocean/send-sms@1.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "state": {
+                "enum": [
+                  "delivered",
+                  "failed",
+                  "expired",
+                  "pending",
+                  "unknown"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "state"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "mocean": {
+              "provider": "mocean"
+            }
+          },
+          "description": "Texts a number a code that Mocean makes and keeps, to prove who holds it. Mocean takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+          "effects": [
+            "sms.send"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "mocean/send-code@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "brand": {
+                "description": "The name the person reads.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "digits": {
+                "description": "4 or 6.",
+                "enum": [
+                  4,
+                  6
+                ],
+                "type": "integer"
+              },
+              "expiresInSeconds": {
+                "description": "Default 300.",
+                "maximum": 3600,
+                "minimum": 60,
+                "type": "integer"
+              },
+              "sender": {
+                "type": "string"
+              },
+              "to": {
+                "description": "With the country code: +60123456789.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "to",
+              "brand"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "requestId": {
+                "description": "For mocean/check-code@1.",
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "sent",
+                  "maybe_sent"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "mocean": {
+              "provider": "mocean"
+            }
+          },
+          "description": "Sends an SMS. Mocean takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+          "effects": [
+            "sms.send"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "provider_rejected",
+            "timeout",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "mocean/send-sms@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "sender": {
+                "description": "Default the connection's.",
+                "type": "string"
+              },
+              "text": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "to": {
+                "description": "With the country code: +60123456789.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "to",
+              "text"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "description": "Mocean's id. Empty when status is maybe_sent.",
+                "type": "string"
+              },
+              "provider": {
+                "enum": [
+                  "mocean"
+                ],
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "sent",
+                  "maybe_sent"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "id",
+              "provider"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/communication/mocean",
       "version": "0.1.0"
     },
     {
@@ -27884,6 +29571,956 @@
         }
       ],
       "path": "connectors/crm/freshsales",
+      "version": "0.1.0"
+    },
+    {
+      "category": "crm",
+      "connections": {
+        "freshworks-crm": {
+          "fields": {
+            "apiKey": "The API key on the same page (secret). It sees what its user sees.",
+            "url": "The bundle alias, with https://: https://example.myfreshworks.com/crm/sales (Profile Settings > API Settings)."
+          },
+          "provider": "freshworks-crm"
+        }
+      },
+      "dependencies": {},
+      "description": "Add and find contacts, accounts and deals in Freshworks CRM (Freshsales), with notes and tasks on them.",
+      "keywords": [
+        "freshworks",
+        "freshsales",
+        "crm",
+        "contacts",
+        "deals",
+        "leads",
+        "sales",
+        "notes",
+        "tasks"
+      ],
+      "name": "freshworks-crm",
+      "nodes": [
+        {
+          "connections": {
+            "freshworks-crm": {
+              "provider": "freshworks-crm"
+            }
+          },
+          "description": "Opens a deal, for an account and its people. Freshworks CRM takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+          "effects": [
+            "freshworks.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "freshworks-crm/create-deal@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "accountId": {
+                "type": "string"
+              },
+              "amount": {
+                "type": "number"
+              },
+              "contactIds": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "customFields": {
+                "description": "By their cf_ names.",
+                "type": "object"
+              },
+              "expectedClose": {
+                "description": "YYYY-MM-DD.",
+                "type": "string"
+              },
+              "name": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "stageId": {
+                "description": "A deal_stage_id of the pipeline.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "deal": {
+                "additionalProperties": false,
+                "properties": {
+                  "amount": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "closedAt": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "customFields": {
+                    "description": "Their cf_ names and values."
+                  },
+                  "dealId": {
+                    "type": "string"
+                  },
+                  "expectedClose": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "probability": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "updatedAt": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "dealId",
+                  "name",
+                  "amount",
+                  "expectedClose",
+                  "closedAt",
+                  "probability",
+                  "updatedAt",
+                  "customFields"
+                ],
+                "type": "object"
+              },
+              "status": {
+                "enum": [
+                  "created",
+                  "maybe_created"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "freshworks-crm": {
+              "provider": "freshworks-crm"
+            }
+          },
+          "description": "Writes a note on a contact, a deal or an account. Freshworks CRM takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+          "effects": [
+            "freshworks.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "freshworks-crm/create-note@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "accountId": {
+                "description": "One of the three.",
+                "type": "string"
+              },
+              "contactId": {
+                "type": "string"
+              },
+              "dealId": {
+                "type": "string"
+              },
+              "text": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "noteId": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "created",
+                  "maybe_created"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "freshworks-crm": {
+              "provider": "freshworks-crm"
+            }
+          },
+          "description": "Gives somebody a task about a contact, a deal or an account. Freshworks CRM takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+          "effects": [
+            "freshworks.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "freshworks-crm/create-task@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "accountId": {
+                "description": "One of the three.",
+                "type": "string"
+              },
+              "contactId": {
+                "type": "string"
+              },
+              "dealId": {
+                "type": "string"
+              },
+              "dueAt": {
+                "description": "ISO 8601.",
+                "type": "string"
+              },
+              "ownerId": {
+                "description": "A user's id: freshworks-crm/search@1 with kinds user.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "title": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "title",
+              "dueAt",
+              "ownerId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "created",
+                  "maybe_created"
+                ],
+                "type": "string"
+              },
+              "taskId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "freshworks-crm": {
+              "provider": "freshworks-crm"
+            }
+          },
+          "description": "Reads a contact.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "freshworks-crm/get-contact@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "contactId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "contactId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "contact": {
+                "additionalProperties": false,
+                "properties": {
+                  "contactId": {
+                    "type": "string"
+                  },
+                  "customFields": {
+                    "description": "Their cf_ names and values."
+                  },
+                  "email": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "firstName": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "jobTitle": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "lastName": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "mobile": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "phone": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "score": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "updatedAt": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "contactId",
+                  "firstName",
+                  "lastName",
+                  "name",
+                  "email",
+                  "mobile",
+                  "phone",
+                  "jobTitle",
+                  "score",
+                  "updatedAt",
+                  "customFields"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "contact"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "freshworks-crm": {
+              "provider": "freshworks-crm"
+            }
+          },
+          "description": "Reads a deal.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "freshworks-crm/get-deal@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "dealId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "dealId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "deal": {
+                "additionalProperties": false,
+                "properties": {
+                  "amount": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "closedAt": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "customFields": {
+                    "description": "Their cf_ names and values."
+                  },
+                  "dealId": {
+                    "type": "string"
+                  },
+                  "expectedClose": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "probability": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "updatedAt": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "dealId",
+                  "name",
+                  "amount",
+                  "expectedClose",
+                  "closedAt",
+                  "probability",
+                  "updatedAt",
+                  "customFields"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "deal"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "freshworks-crm": {
+              "provider": "freshworks-crm"
+            }
+          },
+          "description": "Finds contacts, accounts and deals by words in their name or e-mail.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "freshworks-crm/search@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "kinds": {
+                "description": "Default contact, sales_account and deal.",
+                "items": {
+                  "enum": [
+                    "contact",
+                    "sales_account",
+                    "deal",
+                    "user"
+                  ],
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "query": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "query"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "results": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "email": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "kind",
+                    "name",
+                    "email"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "results"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "freshworks-crm": {
+              "provider": "freshworks-crm"
+            }
+          },
+          "description": "Changes a deal: its stage, amount, date or fields. What you leave out stays.",
+          "effects": [
+            "freshworks.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "freshworks-crm/update-deal@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "accountId": {
+                "type": "string"
+              },
+              "amount": {
+                "type": "number"
+              },
+              "customFields": {
+                "description": "By their cf_ names.",
+                "type": "object"
+              },
+              "dealId": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "expectedClose": {
+                "description": "YYYY-MM-DD.",
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "stageId": {
+                "description": "A deal_stage_id of the pipeline.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "dealId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "deal": {
+                "additionalProperties": false,
+                "properties": {
+                  "amount": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "closedAt": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "customFields": {
+                    "description": "Their cf_ names and values."
+                  },
+                  "dealId": {
+                    "type": "string"
+                  },
+                  "expectedClose": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "probability": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "updatedAt": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "dealId",
+                  "name",
+                  "amount",
+                  "expectedClose",
+                  "closedAt",
+                  "probability",
+                  "updatedAt",
+                  "customFields"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "deal"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "freshworks-crm": {
+              "provider": "freshworks-crm"
+            }
+          },
+          "description": "Creates a company (a sales account), or changes the one with the same name. Safe to repeat.",
+          "effects": [
+            "freshworks.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "freshworks-crm/upsert-account@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "address": {
+                "type": "string"
+              },
+              "city": {
+                "type": "string"
+              },
+              "country": {
+                "type": "string"
+              },
+              "customFields": {
+                "description": "By their cf_ names.",
+                "type": "object"
+              },
+              "name": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "phone": {
+                "type": "string"
+              },
+              "website": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "accountId": {
+                "type": "string"
+              },
+              "created": {
+                "type": "boolean"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "accountId",
+              "name",
+              "created"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "freshworks-crm": {
+              "provider": "freshworks-crm"
+            }
+          },
+          "description": "Creates a contact, or changes the one that has the same e-mail. Safe to repeat.",
+          "effects": [
+            "freshworks.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "freshworks-crm/upsert-contact@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "accountId": {
+                "description": "Their company: a sales account.",
+                "type": "string"
+              },
+              "customFields": {
+                "description": "By their cf_ names.",
+                "type": "object"
+              },
+              "email": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "firstName": {
+                "type": "string"
+              },
+              "jobTitle": {
+                "type": "string"
+              },
+              "lastName": {
+                "type": "string"
+              },
+              "mobile": {
+                "type": "string"
+              },
+              "phone": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "email"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "contact": {
+                "additionalProperties": false,
+                "properties": {
+                  "contactId": {
+                    "type": "string"
+                  },
+                  "customFields": {
+                    "description": "Their cf_ names and values."
+                  },
+                  "email": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "firstName": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "jobTitle": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "lastName": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "mobile": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "phone": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "score": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "updatedAt": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "contactId",
+                  "firstName",
+                  "lastName",
+                  "name",
+                  "email",
+                  "mobile",
+                  "phone",
+                  "jobTitle",
+                  "score",
+                  "updatedAt",
+                  "customFields"
+                ],
+                "type": "object"
+              },
+              "created": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "contact",
+              "created"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/crm/freshworks-crm",
       "version": "0.1.0"
     },
     {
@@ -53365,6 +56002,556 @@
     {
       "category": "identity",
       "connections": {
+        "aws-iam": {
+          "fields": {
+            "accessKeyId": "The access key id, with iam:ListUsers, iam:GetUser, iam:CreateUser, iam:DeleteUser, iam:ListGroups, iam:AddUserToGroup and iam:RemoveUserFromGroup, as the nodes you use need.",
+            "apiBase": "Optional. Default https://iam.amazonaws.com; the tests point it at the fake.",
+            "region": "Optional. Default us-east-1, where IAM is signed for the common partition; cn-north-1 for China, us-gov-west-1 for GovCloud (with their apiBase).",
+            "secretAccessKey": "Its secret access key (secret).",
+            "sessionToken": "Optional. For temporary credentials (secret)."
+          },
+          "provider": "aws-iam"
+        }
+      },
+      "dependencies": {},
+      "description": "Create, list and remove the users of an AWS account and put them in groups.",
+      "keywords": [
+        "aws",
+        "iam",
+        "users",
+        "groups",
+        "onboarding",
+        "offboarding",
+        "access",
+        "amazon"
+      ],
+      "name": "aws-iam",
+      "nodes": [
+        {
+          "connections": {
+            "aws-iam": {
+              "provider": "aws-iam"
+            }
+          },
+          "description": "Puts a user in a group, which gives it the group's permissions. One already in it stays in it.",
+          "effects": [
+            "aws.iam.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "aws-iam/add-to-group@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "groupName": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "userName": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "userName",
+              "groupName"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "added"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "aws-iam": {
+              "provider": "aws-iam"
+            }
+          },
+          "description": "Creates a user, with no password, key or permission. A name that is taken is a conflict, so a repeat never makes two.",
+          "effects": [
+            "aws.iam.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "aws-iam/create-user@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "description": "Default /; /sales/.",
+                "type": "string"
+              },
+              "tags": {
+                "description": "Up to 50, text values.",
+                "type": "object"
+              },
+              "userName": {
+                "description": "Letters, digits and _+=,.@-, at most 64.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "userName"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "user": {
+                "additionalProperties": false,
+                "properties": {
+                  "arn": {
+                    "type": "string"
+                  },
+                  "createdAt": {
+                    "type": "string"
+                  },
+                  "passwordLastUsedAt": {
+                    "description": "Null when it has no password, or never used it.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "path": {
+                    "type": "string"
+                  },
+                  "userId": {
+                    "type": "string"
+                  },
+                  "userName": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "userName",
+                  "userId",
+                  "arn",
+                  "path",
+                  "createdAt",
+                  "passwordLastUsedAt"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "user"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "aws-iam": {
+              "provider": "aws-iam"
+            }
+          },
+          "description": "Deletes a user. AWS refuses one that still has keys, a password, groups or policies: that is a conflict.",
+          "effects": [
+            "aws.iam.delete"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "aws-iam/delete-user@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "userName": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "userName"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "deleted"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "aws-iam": {
+              "provider": "aws-iam"
+            }
+          },
+          "description": "Reads a user and the groups it is in.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "aws-iam/get-user@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "userName": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "userName"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "groups": {
+                "description": "Their names.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "user": {
+                "additionalProperties": false,
+                "properties": {
+                  "arn": {
+                    "type": "string"
+                  },
+                  "createdAt": {
+                    "type": "string"
+                  },
+                  "passwordLastUsedAt": {
+                    "description": "Null when it has no password, or never used it.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "path": {
+                    "type": "string"
+                  },
+                  "userId": {
+                    "type": "string"
+                  },
+                  "userName": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "userName",
+                  "userId",
+                  "arn",
+                  "path",
+                  "createdAt",
+                  "passwordLastUsedAt"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "user",
+              "groups"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "aws-iam": {
+              "provider": "aws-iam"
+            }
+          },
+          "description": "Lists the account's groups.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "aws-iam/list-groups@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 1000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "marker": {
+                "description": "nextMarker of the page before.",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "groups": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "arn": {
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "groupId": {
+                      "type": "string"
+                    },
+                    "groupName": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "groupName",
+                    "groupId",
+                    "arn",
+                    "createdAt"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "nextMarker": {
+                "description": "Null on the last page.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "groups",
+              "nextMarker"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "aws-iam": {
+              "provider": "aws-iam"
+            }
+          },
+          "description": "Lists the account's users.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "aws-iam/list-users@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 1000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "marker": {
+                "description": "nextMarker of the page before.",
+                "type": "string"
+              },
+              "pathPrefix": {
+                "description": "Only those under it: /sales/.",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "nextMarker": {
+                "description": "Null on the last page.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "users": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "arn": {
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "passwordLastUsedAt": {
+                      "description": "Null when it has no password, or never used it.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "path": {
+                      "type": "string"
+                    },
+                    "userId": {
+                      "type": "string"
+                    },
+                    "userName": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "userName",
+                    "userId",
+                    "arn",
+                    "path",
+                    "createdAt",
+                    "passwordLastUsedAt"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "users",
+              "nextMarker"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "aws-iam": {
+              "provider": "aws-iam"
+            }
+          },
+          "description": "Takes a user out of a group, and with it the group's permissions.",
+          "effects": [
+            "aws.iam.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "aws-iam/remove-from-group@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "groupName": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "userName": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "userName",
+              "groupName"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "removed"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/identity/aws-iam",
+      "version": "0.1.0"
+    },
+    {
+      "category": "identity",
+      "connections": {
         "clerk": {
           "fields": {
             "apiBase": "Optional: the Backend API base URL (default https://api.clerk.com); the tests point it at the fake.",
@@ -57265,6 +60452,964 @@
         }
       ],
       "path": "connectors/marketing/egoi",
+      "version": "0.1.0"
+    },
+    {
+      "category": "marketing",
+      "connections": {
+        "emelia": {
+          "fields": {
+            "apiBase": "Optional. Default https://api.emelia.io; the tests point it at the fake.",
+            "apiKey": "The API key (secret): Settings > API & Webhooks. It reaches the whole account."
+          },
+          "provider": "emelia"
+        }
+      },
+      "dependencies": {},
+      "description": "Feed Emelia's e-mail and LinkedIn campaigns with contacts, start and measure them, and find and check e-mail addresses.",
+      "keywords": [
+        "emelia",
+        "cold-email",
+        "outreach",
+        "linkedin",
+        "prospecting",
+        "campaigns",
+        "email-finder",
+        "email-verifier"
+      ],
+      "name": "emelia",
+      "nodes": [
+        {
+          "connections": {
+            "emelia": {
+              "provider": "emelia"
+            }
+          },
+          "description": "Adds a contact to a list, or changes the one it already has; a running campaign of the list writes to them. Safe to repeat.",
+          "effects": [
+            "emelia.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "emelia/add-contact@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "company": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              },
+              "fields": {
+                "description": "More columns, by name: Emelia makes the ones it does not know.",
+                "type": "object"
+              },
+              "firstName": {
+                "type": "string"
+              },
+              "jobTitle": {
+                "type": "string"
+              },
+              "lastName": {
+                "type": "string"
+              },
+              "linkedinUrl": {
+                "type": "string"
+              },
+              "listId": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "phone": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "listId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "leadId": {
+                "type": "string"
+              },
+              "updated": {
+                "description": "They were in the list.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "leadId",
+              "updated"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "emelia": {
+              "provider": "emelia"
+            }
+          },
+          "description": "Puts a contact straight in a campaign, which then writes to them. Emelia takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_added.",
+          "effects": [
+            "emelia.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "emelia/add-to-campaign@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "campaignId": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              },
+              "firstName": {
+                "type": "string"
+              },
+              "lastName": {
+                "type": "string"
+              },
+              "linkedinUrl": {
+                "type": "string"
+              },
+              "phone": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "campaignId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "contactId": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "added",
+                  "maybe_added"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "emelia": {
+              "provider": "emelia"
+            }
+          },
+          "description": "Never writes to an address, or a whole domain, again.",
+          "effects": [
+            "emelia.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "emelia/block-email@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "email": {
+                "description": "ana@example.com, or example.com.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "email"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "blocked"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "emelia": {
+              "provider": "emelia"
+            }
+          },
+          "description": "Starts a search for somebody's work e-mail: a credit, given back when nothing is found. Emelia takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.",
+          "effects": [
+            "emelia.credits"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "emelia/find-email@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "company": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "country": {
+                "description": "France, Brazil.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "name": {
+                "description": "First and last.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "website": {
+                "description": "acme.com.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "company",
+              "country"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "jobId": {
+                "description": "For emelia/get-email@1.",
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "started",
+                  "maybe_started"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "emelia": {
+              "provider": "emelia"
+            }
+          },
+          "description": "Reads how a campaign is doing.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "emelia/get-campaign-stats@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "campaignId": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "from": {
+                "description": "YYYY-MM-DD.",
+                "type": "string"
+              },
+              "to": {
+                "description": "YYYY-MM-DD.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "campaignId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "accepted": {
+                "description": "On LinkedIn.",
+                "type": "integer"
+              },
+              "bounced": {
+                "type": "integer"
+              },
+              "clicked": {
+                "type": "integer"
+              },
+              "contacted": {
+                "type": "integer"
+              },
+              "contacts": {
+                "type": "integer"
+              },
+              "invited": {
+                "description": "On LinkedIn.",
+                "type": "integer"
+              },
+              "opened": {
+                "type": "integer"
+              },
+              "replied": {
+                "type": "integer"
+              },
+              "sent": {
+                "type": "integer"
+              },
+              "unsubscribed": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "contacts",
+              "contacted",
+              "sent",
+              "opened",
+              "clicked",
+              "replied",
+              "bounced",
+              "unsubscribed",
+              "invited",
+              "accepted"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "emelia": {
+              "provider": "emelia"
+            }
+          },
+          "description": "Reads what emelia/find-email@1 found. Ask again while state is running.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "emelia/get-email@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "jobId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "jobId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "email": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "qualification": {
+                "description": "valid, for one that receives mail.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "state": {
+                "enum": [
+                  "running",
+                  "done",
+                  "error"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "state",
+              "email",
+              "qualification"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "emelia": {
+              "provider": "emelia"
+            }
+          },
+          "description": "Reads what emelia/verify-email@1 found. Ask again while state is running.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "emelia/get-verification@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "jobId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "jobId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "email": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "qualification": {
+                "description": "valid, for one that receives mail.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "state": {
+                "enum": [
+                  "running",
+                  "done",
+                  "error"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "state",
+              "email",
+              "qualification"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "emelia": {
+              "provider": "emelia"
+            }
+          },
+          "description": "Lists the multichannel campaigns.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "emelia/list-campaigns@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "archived": {
+                "description": "With the archived ones.",
+                "type": "boolean"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "campaigns": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "campaignId": {
+                      "type": "string"
+                    },
+                    "campaignStatus": {
+                      "description": "DRAFT, RUNNING, PAUSED, FINISHED or ARCHIVED.",
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "campaignId",
+                    "name",
+                    "campaignStatus",
+                    "createdAt"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "campaigns"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "emelia": {
+              "provider": "emelia"
+            }
+          },
+          "description": "Lists a list's contacts, or finds one by e-mail.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "emelia/list-contacts@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "listId": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "page": {
+                "description": "From 1.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "search": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "listId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "contacts": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "company": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "contactStatus": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "email": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "firstName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "jobTitle": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "lastName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "leadId": {
+                      "type": "string"
+                    },
+                    "linkedinUrl": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "phone": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "leadId",
+                    "firstName",
+                    "lastName",
+                    "email",
+                    "phone",
+                    "linkedinUrl",
+                    "jobTitle",
+                    "company",
+                    "contactStatus"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "total": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "contacts",
+              "total"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "emelia": {
+              "provider": "emelia"
+            }
+          },
+          "description": "Lists the contact lists.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "emelia/list-lists@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "page": {
+                "description": "From 1.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "search": {
+                "description": "Words in the name.",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "lists": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "contacts": {
+                      "type": "integer"
+                    },
+                    "emails": {
+                      "type": "integer"
+                    },
+                    "listId": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "listId",
+                    "name",
+                    "contacts",
+                    "emails"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "total": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "lists",
+              "total"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "emelia": {
+              "provider": "emelia"
+            }
+          },
+          "description": "Pauses a campaign.",
+          "effects": [
+            "emelia.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "emelia/pause-campaign@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "campaignId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "campaignId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "paused"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "emelia": {
+              "provider": "emelia"
+            }
+          },
+          "description": "Starts a campaign, or goes on with a paused one. One already running is a conflict.",
+          "effects": [
+            "emelia.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "emelia/start-campaign@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "campaignId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "campaignId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "running"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "emelia": {
+              "provider": "emelia"
+            }
+          },
+          "description": "Starts the check of an e-mail address: a quarter of a credit. Emelia takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.",
+          "effects": [
+            "emelia.credits"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "emelia/verify-email@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "email": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "email"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "jobId": {
+                "description": "For emelia/get-verification@1.",
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "started",
+                  "maybe_started"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/marketing/emelia",
       "version": "0.1.0"
     },
     {
@@ -62651,6 +66796,378 @@
         }
       ],
       "path": "connectors/marketing/uplead",
+      "version": "0.1.0"
+    },
+    {
+      "category": "marketing",
+      "connections": {
+        "vero": {
+          "fields": {
+            "apiBase": "Optional. Default https://api.getvero.com/api/v2; the tests point it at the fake.",
+            "apiKey": "The Tracking API Key, called Auth Token in Vero 1.0 (secret): Settings > Project > API Keys."
+          },
+          "provider": "vero"
+        }
+      },
+      "dependencies": {},
+      "description": "Keep your users in Vero, track what they do and stop or restart their messages.",
+      "keywords": [
+        "vero",
+        "email-marketing",
+        "events",
+        "tracking",
+        "customer-engagement",
+        "journeys",
+        "unsubscribe"
+      ],
+      "name": "vero",
+      "nodes": [
+        {
+          "connections": {
+            "vero": {
+              "provider": "vero"
+            }
+          },
+          "description": "Deletes a user with their properties and history, for good.",
+          "effects": [
+            "vero.delete"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "vero/delete-user@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "userId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "userId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "deleted"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "vero": {
+              "provider": "vero"
+            }
+          },
+          "description": "Puts tags on a user and takes others off.",
+          "effects": [
+            "vero.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "vero/edit-tags@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "add": {
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "remove": {
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "userId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "userId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "saved"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "vero": {
+              "provider": "vero"
+            }
+          },
+          "description": "Lets a user who had unsubscribed get messages again. Only with their consent.",
+          "effects": [
+            "vero.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "vero/resubscribe-user@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "userId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "userId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "subscribed"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "vero": {
+              "provider": "vero"
+            }
+          },
+          "description": "Tells Vero that a user did something, which can start a journey; it creates the user if needed. Vero takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_tracked.",
+          "effects": [
+            "vero.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "vero/track-event@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "at": {
+                "description": "ISO 8601. Default now.",
+                "type": "string"
+              },
+              "data": {
+                "description": "What the messages can show.",
+                "type": "object"
+              },
+              "email": {
+                "type": "string"
+              },
+              "event": {
+                "description": "Fewer than 255 characters.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "userId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "userId",
+              "event"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "tracked",
+                  "maybe_tracked"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "vero": {
+              "provider": "vero"
+            }
+          },
+          "description": "Stops every message to a user.",
+          "effects": [
+            "vero.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "vero/unsubscribe-user@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "userId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "userId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "unsubscribed"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "vero": {
+              "provider": "vero"
+            }
+          },
+          "description": "Creates a user, or changes the properties given. Safe to repeat.",
+          "effects": [
+            "vero.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "vero/upsert-user@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "onlyExisting": {
+                "description": "Do not create one that is not there.",
+                "type": "boolean"
+              },
+              "properties": {
+                "description": "first_name, plan, ...",
+                "type": "object"
+              },
+              "userId": {
+                "description": "Your id for them.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "userId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "saved"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/marketing/vero",
       "version": "0.1.0"
     },
     {
@@ -92848,6 +97365,885 @@
     {
       "category": "security",
       "connections": {
+        "securityscorecard": {
+          "fields": {
+            "apiBase": "Optional. Default https://api.securityscorecard.io; the tests point it at the fake.",
+            "apiKey": "An API token (secret): My Settings > API."
+          },
+          "provider": "securityscorecard"
+        }
+      },
+      "dependencies": {},
+      "description": "Read a company's security grade, what lowers it and how it changed, and keep portfolios of suppliers.",
+      "keywords": [
+        "securityscorecard",
+        "security",
+        "vendor-risk",
+        "suppliers",
+        "grade",
+        "compliance",
+        "third-party-risk"
+      ],
+      "name": "securityscorecard",
+      "nodes": [
+        {
+          "connections": {
+            "securityscorecard": {
+              "provider": "securityscorecard"
+            }
+          },
+          "description": "Puts a company in a portfolio. One already in it stays.",
+          "effects": [
+            "securityscorecard.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "securityscorecard/add-to-portfolio@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "domain": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "portfolioId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "portfolioId",
+              "domain"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "company": {
+                "additionalProperties": false,
+                "properties": {
+                  "domain": {
+                    "type": "string"
+                  },
+                  "grade": {
+                    "description": "A to F.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "industry": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "score": {
+                    "description": "0 to 100.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "domain",
+                  "name",
+                  "grade",
+                  "score",
+                  "industry"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "company"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "securityscorecard": {
+              "provider": "securityscorecard"
+            }
+          },
+          "description": "Makes a portfolio. SecurityScorecard takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+          "effects": [
+            "securityscorecard.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "securityscorecard/create-portfolio@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "description": {
+                "type": "string"
+              },
+              "name": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "privacy": {
+                "enum": [
+                  "private",
+                  "shared"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "portfolioId": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "created",
+                  "maybe_created"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "securityscorecard": {
+              "provider": "securityscorecard"
+            }
+          },
+          "description": "Reads a company's grade and score.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "securityscorecard/get-company@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "domain": {
+                "description": "example.com.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "domain"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "change30Days": {
+                "description": "How the score moved.",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "domain": {
+                "type": "string"
+              },
+              "grade": {
+                "description": "A to F.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "industry": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "name": {
+                "type": "string"
+              },
+              "score": {
+                "description": "0 to 100.",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "domain",
+              "name",
+              "grade",
+              "score",
+              "industry",
+              "change30Days"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "securityscorecard": {
+              "provider": "securityscorecard"
+            }
+          },
+          "description": "Lists what changed a company's score: problems that appeared or were solved, and breaches.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "securityscorecard/list-events@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "domain": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "from": {
+                "description": "YYYY-MM-DD.",
+                "type": "string"
+              },
+              "to": {
+                "description": "YYYY-MM-DD.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "domain"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "events": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "count": {
+                      "type": "integer"
+                    },
+                    "date": {
+                      "type": "string"
+                    },
+                    "eventId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "factor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "issueType": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "scoreImpact": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "severity": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "type": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "eventId",
+                    "date",
+                    "type",
+                    "issueType",
+                    "severity",
+                    "factor",
+                    "count",
+                    "scoreImpact"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "events"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "securityscorecard": {
+              "provider": "securityscorecard"
+            }
+          },
+          "description": "Lists what a company's score is made of (network, patches, e-mail and so on), with the kinds of problem in each.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "securityscorecard/list-factors@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "domain": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "severity": {
+                "enum": [
+                  "positive",
+                  "info",
+                  "low",
+                  "medium",
+                  "high"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "domain"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "factors": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "grade": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "issues": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "count": {
+                            "type": "integer"
+                          },
+                          "severity": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "description": "For securityscorecard/list-issues@1.",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "severity",
+                          "count"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "score": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "grade",
+                    "score",
+                    "issues"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "factors"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "securityscorecard": {
+              "provider": "securityscorecard"
+            }
+          },
+          "description": "Lists a company's open problems of some kinds, with where they were seen.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "securityscorecard/list-issues@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "domain": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "types": {
+                "description": "From securityscorecard/list-factors@1.",
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "domain",
+              "types"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "issues": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "count": {
+                      "type": "integer"
+                    },
+                    "domain": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "firstSeenAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "issueId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "lastSeenAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "type": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "issueId",
+                    "domain",
+                    "count",
+                    "firstSeenAt",
+                    "lastSeenAt"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "total": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "issues",
+              "total"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "securityscorecard": {
+              "provider": "securityscorecard"
+            }
+          },
+          "description": "Lists a portfolio's companies with their grades.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "securityscorecard/list-portfolio-companies@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "grade": {
+                "enum": [
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "F"
+                ],
+                "type": "string"
+              },
+              "portfolioId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "portfolioId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "companies": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "change30Days": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "domain": {
+                      "type": "string"
+                    },
+                    "grade": {
+                      "description": "A to F.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "industry": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "score": {
+                      "description": "0 to 100.",
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "domain",
+                    "name",
+                    "grade",
+                    "score",
+                    "industry",
+                    "change30Days"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "total": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "companies",
+              "total"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "securityscorecard": {
+              "provider": "securityscorecard"
+            }
+          },
+          "description": "Lists the portfolios: groups of companies you watch.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "securityscorecard/list-portfolios@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "portfolios": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "description": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "portfolioId": {
+                      "type": "string"
+                    },
+                    "privacy": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "portfolioId",
+                    "name",
+                    "description",
+                    "privacy"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "portfolios"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "securityscorecard": {
+              "provider": "securityscorecard"
+            }
+          },
+          "description": "Lists a company's score over time.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "securityscorecard/list-scores@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "domain": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "every": {
+                "enum": [
+                  "daily",
+                  "weekly",
+                  "calendar_monthly"
+                ],
+                "type": "string"
+              },
+              "from": {
+                "description": "YYYY-MM-DD.",
+                "type": "string"
+              },
+              "to": {
+                "description": "YYYY-MM-DD.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "domain"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "scores": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "date": {
+                      "type": "string"
+                    },
+                    "score": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "date",
+                    "score"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "scores"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "securityscorecard": {
+              "provider": "securityscorecard"
+            }
+          },
+          "description": "Takes a company out of a portfolio.",
+          "effects": [
+            "securityscorecard.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "securityscorecard/remove-from-portfolio@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "domain": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "portfolioId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "portfolioId",
+              "domain"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "removed"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/security/securityscorecard",
+      "version": "0.1.0"
+    },
+    {
+      "category": "security",
+      "connections": {
         "thehive": {
           "fields": {
             "apiKey": "The API key of the user who acts (secret).",
@@ -95384,6 +100780,527 @@
       ],
       "path": "connectors/social/discourse",
       "version": "0.1.1"
+    },
+    {
+      "category": "social",
+      "connections": {
+        "disqus": {
+          "fields": {
+            "accessToken": "Its access token (secret): it acts as the moderator who made the application.",
+            "apiBase": "Optional. Default https://disqus.com/api/3.0; the tests point it at the fake.",
+            "secretKey": "The API application's secret key (secret)."
+          },
+          "provider": "disqus"
+        }
+      },
+      "dependencies": {},
+      "description": "Read, answer and moderate the comments of a site that uses Disqus.",
+      "keywords": [
+        "disqus",
+        "comments",
+        "moderation",
+        "community",
+        "blog",
+        "forum"
+      ],
+      "name": "disqus",
+      "nodes": [
+        {
+          "connections": {
+            "disqus": {
+              "provider": "disqus"
+            }
+          },
+          "description": "Reads a site's settings page: its name and address.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "disqus/get-forum@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "forum": {
+                "description": "The site's short name.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "forum"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "forum": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "forum",
+              "name",
+              "url"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "disqus": {
+              "provider": "disqus"
+            }
+          },
+          "description": "Lists the comments of a site, or of one page of it, the newest first.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "disqus/list-comments@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "cursor": {
+                "description": "nextCursor of the page before.",
+                "type": "string"
+              },
+              "forum": {
+                "description": "The site's short name.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "show": {
+                "description": "Default approved. unapproved is what waits for a moderator.",
+                "items": {
+                  "enum": [
+                    "unapproved",
+                    "approved",
+                    "spam",
+                    "deleted",
+                    "flagged"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "since": {
+                "description": "ISO 8601.",
+                "type": "string"
+              },
+              "threadId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "forum"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "comments": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "approved": {
+                      "type": "boolean"
+                    },
+                    "author": {
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "description": "UTC.",
+                      "type": "string"
+                    },
+                    "deleted": {
+                      "type": "boolean"
+                    },
+                    "likes": {
+                      "type": "integer"
+                    },
+                    "parentId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "postId": {
+                      "type": "string"
+                    },
+                    "spam": {
+                      "type": "boolean"
+                    },
+                    "text": {
+                      "description": "As it was typed.",
+                      "type": "string"
+                    },
+                    "threadId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "postId",
+                    "threadId",
+                    "parentId",
+                    "author",
+                    "text",
+                    "createdAt",
+                    "likes",
+                    "approved",
+                    "spam",
+                    "deleted"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "nextCursor": {
+                "description": "Null on the last page.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "comments",
+              "nextCursor"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "disqus": {
+              "provider": "disqus"
+            }
+          },
+          "description": "Lists a site's pages that have comments, the newest first.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "disqus/list-threads@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "cursor": {
+                "description": "nextCursor of the page before.",
+                "type": "string"
+              },
+              "forum": {
+                "description": "The site's short name.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "since": {
+                "description": "ISO 8601.",
+                "type": "string"
+              },
+              "url": {
+                "description": "Only this page.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "forum"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "nextCursor": {
+                "description": "Null on the last page.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "threads": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "closed": {
+                      "type": "boolean"
+                    },
+                    "createdAt": {
+                      "description": "UTC.",
+                      "type": "string"
+                    },
+                    "identifiers": {
+                      "description": "Yours.",
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "likes": {
+                      "type": "integer"
+                    },
+                    "posts": {
+                      "type": "integer"
+                    },
+                    "threadId": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "threadId",
+                    "title",
+                    "url",
+                    "identifiers",
+                    "posts",
+                    "likes",
+                    "closed",
+                    "createdAt"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "threads",
+              "nextCursor"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "disqus": {
+              "provider": "disqus"
+            }
+          },
+          "description": "Approves comments, marks them as spam, removes them or brings them back.",
+          "effects": [
+            "disqus.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "disqus/moderate@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "enum": [
+                  "approve",
+                  "spam",
+                  "remove",
+                  "restore"
+                ],
+                "type": "string"
+              },
+              "commentIds": {
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 100,
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "commentIds",
+              "action"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "commentIds": {
+                "description": "Those changed.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "commentIds"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "disqus": {
+              "provider": "disqus"
+            }
+          },
+          "description": "Answers a comment, or comments on a page, as the moderator. Disqus takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+          "effects": [
+            "disqus.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "disqus/reply@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "parentId": {
+                "description": "The comment to answer.",
+                "type": "string"
+              },
+              "text": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "threadId": {
+                "description": "Or the page to comment on.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "comment": {
+                "additionalProperties": false,
+                "properties": {
+                  "approved": {
+                    "type": "boolean"
+                  },
+                  "author": {
+                    "type": "string"
+                  },
+                  "createdAt": {
+                    "description": "UTC.",
+                    "type": "string"
+                  },
+                  "deleted": {
+                    "type": "boolean"
+                  },
+                  "likes": {
+                    "type": "integer"
+                  },
+                  "parentId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "postId": {
+                    "type": "string"
+                  },
+                  "spam": {
+                    "type": "boolean"
+                  },
+                  "text": {
+                    "description": "As it was typed.",
+                    "type": "string"
+                  },
+                  "threadId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "postId",
+                  "threadId",
+                  "parentId",
+                  "author",
+                  "text",
+                  "createdAt",
+                  "likes",
+                  "approved",
+                  "spam",
+                  "deleted"
+                ],
+                "type": "object"
+              },
+              "status": {
+                "enum": [
+                  "created",
+                  "maybe_created"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/social/disqus",
+      "version": "0.1.0"
     },
     {
       "category": "social",

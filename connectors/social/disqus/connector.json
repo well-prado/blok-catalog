@@ -1,0 +1,32 @@
+{
+  "name": "disqus",
+  "version": "0.1.0",
+  "category": "social",
+  "description": "Read, answer and moderate the comments of a site that uses Disqus.",
+  "keywords": [
+    "disqus",
+    "comments",
+    "moderation",
+    "community",
+    "blog",
+    "forum"
+  ],
+  "nodes": [
+    "disqus/get-forum@1",
+    "disqus/list-comments@1",
+    "disqus/list-threads@1",
+    "disqus/moderate@1",
+    "disqus/reply@1"
+  ],
+  "connections": {
+    "disqus": {
+      "provider": "disqus",
+      "fields": {
+        "secretKey": "The API application's secret key (secret).",
+        "accessToken": "Its access token (secret): it acts as the moderator who made the application.",
+        "apiBase": "Optional. Default https://disqus.com/api/3.0; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

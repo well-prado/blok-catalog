@@ -1,0 +1,38 @@
+{
+  "name": "freshworks-crm",
+  "version": "0.1.0",
+  "category": "crm",
+  "description": "Add and find contacts, accounts and deals in Freshworks CRM (Freshsales), with notes and tasks on them.",
+  "keywords": [
+    "freshworks",
+    "freshsales",
+    "crm",
+    "contacts",
+    "deals",
+    "leads",
+    "sales",
+    "notes",
+    "tasks"
+  ],
+  "nodes": [
+    "freshworks-crm/create-deal@1",
+    "freshworks-crm/create-note@1",
+    "freshworks-crm/create-task@1",
+    "freshworks-crm/get-contact@1",
+    "freshworks-crm/get-deal@1",
+    "freshworks-crm/search@1",
+    "freshworks-crm/update-deal@1",
+    "freshworks-crm/upsert-account@1",
+    "freshworks-crm/upsert-contact@1"
+  ],
+  "connections": {
+    "freshworks-crm": {
+      "provider": "freshworks-crm",
+      "fields": {
+        "url": "The bundle alias, with https://: https://example.myfreshworks.com/crm/sales (Profile Settings > API Settings).",
+        "apiKey": "The API key on the same page (secret). It sees what its user sees."
+      }
+    }
+  },
+  "dependencies": {}
+}

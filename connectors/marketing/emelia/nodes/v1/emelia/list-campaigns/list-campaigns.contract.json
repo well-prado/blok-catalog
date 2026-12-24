@@ -1,0 +1,79 @@
+{
+  "id": "emelia/list-campaigns@1",
+  "description": "Lists the multichannel campaigns.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "archived": {
+        "type": "boolean",
+        "description": "With the archived ones."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "campaigns": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "campaignId": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "campaignStatus": {
+              "type": "string",
+              "description": "DRAFT, RUNNING, PAUSED, FINISHED or ARCHIVED."
+            },
+            "createdAt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "campaignId",
+            "name",
+            "campaignStatus",
+            "createdAt"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "campaigns"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "emelia": {
+      "provider": "emelia"
+    }
+  },
+  "uses": {
+    "modules": [
+      "emelia/lib@1"
+    ]
+  }
+}

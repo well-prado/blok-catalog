@@ -1262,6 +1262,66 @@ Checks a Shopify webhook's X-Shopify-Hmac-Sha256 over the raw body and answers t
 - Add: `blokctl node add shopify/verify-webhook@1`
 - Version: 0.1.3 (connector shopify)
 
+## unleashed/get-order@1
+
+Reads a sales order with its lines.
+
+- Input: `orderId` string (required)
+- Output: `order` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `unleashed`
+- Add: `blokctl node add unleashed/get-order@1`
+- Version: 0.1.0 (connector unleashed)
+
+## unleashed/get-stock@1
+
+Reads a product's stock on hand, over all warehouses.
+
+- Input: `productId` string (required)
+- Output: `stock` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `unleashed`
+- Add: `blokctl node add unleashed/get-stock@1`
+- Version: 0.1.0 (connector unleashed)
+
+## unleashed/list-orders@1
+
+Lists the sales orders, the last changed first.
+
+- Input: `customerCode` string, `from` string, `limit` integer, `modifiedSince` string, `number` string, `page` integer, `status` string, `to` string
+- Output: `orders` array (required), `pages` integer (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `unleashed`
+- Add: `blokctl node add unleashed/list-orders@1`
+- Version: 0.1.0 (connector unleashed)
+
+## unleashed/list-products@1
+
+Lists the products on sale, by code or words.
+
+- Input: `barcode` string, `code` string, `limit` integer, `modifiedSince` string, `obsolete` boolean, `page` integer, `search` string
+- Output: `pages` integer (required), `products` array (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `unleashed`
+- Add: `blokctl node add unleashed/list-products@1`
+- Version: 0.1.0 (connector unleashed)
+
+## unleashed/list-stock@1
+
+Lists the stock on hand of the products, now or on a date.
+
+- Input: `date` string, `limit` integer, `modifiedSince` string, `page` integer, `productIds` array, `warehouseCode` string
+- Output: `pages` integer (required), `stock` array (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `unleashed`
+- Add: `blokctl node add unleashed/list-stock@1`
+- Version: 0.1.0 (connector unleashed)
+
 ## woocommerce/add-order-note@1
 
 Writes a note on an order, for the shop or emailed to the customer. WooCommerce takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
@@ -1802,6 +1862,90 @@ Sends a notification to whoever follows the application. Gotify takes no idempot
 - Add: `blokctl node add gotify/send-notification@1`
 - Version: 0.1.1 (connector gotify)
 
+## gotowebinar/add-registrant@1
+
+Signs somebody up for a webinar; GoTo e-mails them the link. An e-mail that is already in it is a conflict, so a repeat never signs up twice.
+
+- Input: `email` string (required), `firstName` string (required), `jobTitle` string, `lastName` string (required), `organization` string, `phone` string, `source` string, `webinarKey` string (required)
+- Output: `joinUrl` string (required), `registrantKey` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `gotowebinar.write`
+- Connections: `gotowebinar`
+- Add: `blokctl node add gotowebinar/add-registrant@1`
+- Version: 0.1.0 (connector gotowebinar)
+
+## gotowebinar/create-webinar@1
+
+Schedules a webinar. GoTo Webinar takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `description` string, `endsAt` string (required), `startsAt` string (required), `subject` string (required), `timezone` string
+- Output: `status` string (required), `webinarKey` string
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `gotowebinar.write`
+- Connections: `gotowebinar`
+- Add: `blokctl node add gotowebinar/create-webinar@1`
+- Version: 0.1.0 (connector gotowebinar)
+
+## gotowebinar/get-webinar@1
+
+Reads a webinar and how many signed up.
+
+- Input: `webinarKey` string (required)
+- Output: `inSession` boolean (required), `registrants` integer (required), `webinar` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `gotowebinar`
+- Add: `blokctl node add gotowebinar/get-webinar@1`
+- Version: 0.1.0 (connector gotowebinar)
+
+## gotowebinar/list-attendees@1
+
+Lists who came to a webinar and how long they stayed, over all its sessions.
+
+- Input: `limit` integer, `page` integer, `webinarKey` string (required)
+- Output: `attendees` array (required), `pages` integer (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `gotowebinar`
+- Add: `blokctl node add gotowebinar/list-attendees@1`
+- Version: 0.1.0 (connector gotowebinar)
+
+## gotowebinar/list-registrants@1
+
+Lists who signed up for a webinar.
+
+- Input: `webinarKey` string (required)
+- Output: `registrants` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `gotowebinar`
+- Add: `blokctl node add gotowebinar/list-registrants@1`
+- Version: 0.1.0 (connector gotowebinar)
+
+## gotowebinar/list-webinars@1
+
+Lists the organizer's webinars between two dates.
+
+- Input: `from` string (required), `limit` integer, `page` integer, `to` string (required)
+- Output: `pages` integer (required), `total` integer (required), `webinars` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `gotowebinar`
+- Add: `blokctl node add gotowebinar/list-webinars@1`
+- Version: 0.1.0 (connector gotowebinar)
+
+## gotowebinar/remove-registrant@1
+
+Takes somebody off a webinar's list.
+
+- Input: `registrantKey` string (required), `webinarKey` string (required)
+- Output: `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `gotowebinar.write`
+- Connections: `gotowebinar`
+- Add: `blokctl node add gotowebinar/remove-registrant@1`
+- Version: 0.1.0 (connector gotowebinar)
+
 ## imap/get-message@1
 
 Reads one message of an IMAP mailbox, parsed: subject, people, text, html and attachments (their content too when asked, 5 MB in all). Does not mark it as seen. The html is the sender's: pass it through html/sanitize@1 before showing it.
@@ -2005,6 +2149,66 @@ Sends an SMS. MessageBird takes no idempotency key: a step that has started befo
 - Connections: `messagebird`
 - Add: `blokctl node add messagebird/send-sms@1`
 - Version: 0.1.0 (connector messagebird)
+
+## mocean/check-code@1
+
+Checks the code a person typed. A wrong one is an answer, not an error; after three wrong ones, or once the code was used, it is a conflict or not_found.
+
+- Input: `code` string (required), `requestId` string (required)
+- Output: `valid` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `mocean.verify`
+- Connections: `mocean`
+- Add: `blokctl node add mocean/check-code@1`
+- Version: 0.1.0 (connector mocean)
+
+## mocean/get-balance@1
+
+Reads the account's balance.
+
+- Input: none
+- Output: `balance` number (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `mocean`
+- Add: `blokctl node add mocean/get-balance@1`
+- Version: 0.1.0 (connector mocean)
+
+## mocean/get-sms-status@1
+
+Reads whether an SMS arrived.
+
+- Input: `id` string (required)
+- Output: `state` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `mocean`
+- Add: `blokctl node add mocean/get-sms-status@1`
+- Version: 0.1.0 (connector mocean)
+
+## mocean/send-code@1
+
+Texts a number a code that Mocean makes and keeps, to prove who holds it. Mocean takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.
+
+- Input: `brand` string (required), `digits` integer, `expiresInSeconds` integer, `sender` string, `to` string (required)
+- Output: `requestId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `sms.send`
+- Connections: `mocean`
+- Add: `blokctl node add mocean/send-code@1`
+- Version: 0.1.0 (connector mocean)
+
+## mocean/send-sms@1
+
+Sends an SMS. Mocean takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.
+
+- Input: `sender` string, `text` string (required), `to` string (required)
+- Output: `id` string (required), `provider` string (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `provider_rejected`, `timeout`, `rate_limited`, `upstream_unavailable`
+- Effects: `sms.send`
+- Connections: `mocean`
+- Add: `blokctl node add mocean/send-sms@1`
+- Version: 0.1.0 (connector mocean)
 
 ## msg91/check-otp@1
 
@@ -3181,6 +3385,114 @@ Creates a contact, or updates the one with the same address.
 - Connections: `freshsales`
 - Add: `blokctl node add freshsales/upsert-contact@1`
 - Version: 0.1.0 (connector freshsales)
+
+## freshworks-crm/create-deal@1
+
+Opens a deal, for an account and its people. Freshworks CRM takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `accountId` string, `amount` number, `contactIds` array, `customFields` object, `expectedClose` string, `name` string (required), `stageId` string
+- Output: `deal` object, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `freshworks.write`
+- Connections: `freshworks-crm`
+- Add: `blokctl node add freshworks-crm/create-deal@1`
+- Version: 0.1.0 (connector freshworks-crm)
+
+## freshworks-crm/create-note@1
+
+Writes a note on a contact, a deal or an account. Freshworks CRM takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `accountId` string, `contactId` string, `dealId` string, `text` string (required)
+- Output: `noteId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `freshworks.write`
+- Connections: `freshworks-crm`
+- Add: `blokctl node add freshworks-crm/create-note@1`
+- Version: 0.1.0 (connector freshworks-crm)
+
+## freshworks-crm/create-task@1
+
+Gives somebody a task about a contact, a deal or an account. Freshworks CRM takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `accountId` string, `contactId` string, `dealId` string, `dueAt` string (required), `ownerId` string (required), `text` string, `title` string (required)
+- Output: `status` string (required), `taskId` string
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `freshworks.write`
+- Connections: `freshworks-crm`
+- Add: `blokctl node add freshworks-crm/create-task@1`
+- Version: 0.1.0 (connector freshworks-crm)
+
+## freshworks-crm/get-contact@1
+
+Reads a contact.
+
+- Input: `contactId` string (required)
+- Output: `contact` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `freshworks-crm`
+- Add: `blokctl node add freshworks-crm/get-contact@1`
+- Version: 0.1.0 (connector freshworks-crm)
+
+## freshworks-crm/get-deal@1
+
+Reads a deal.
+
+- Input: `dealId` string (required)
+- Output: `deal` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `freshworks-crm`
+- Add: `blokctl node add freshworks-crm/get-deal@1`
+- Version: 0.1.0 (connector freshworks-crm)
+
+## freshworks-crm/search@1
+
+Finds contacts, accounts and deals by words in their name or e-mail.
+
+- Input: `kinds` array, `limit` integer, `query` string (required)
+- Output: `results` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `freshworks-crm`
+- Add: `blokctl node add freshworks-crm/search@1`
+- Version: 0.1.0 (connector freshworks-crm)
+
+## freshworks-crm/update-deal@1
+
+Changes a deal: its stage, amount, date or fields. What you leave out stays.
+
+- Input: `accountId` string, `amount` number, `customFields` object, `dealId` string (required), `expectedClose` string, `name` string, `stageId` string
+- Output: `deal` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `freshworks.write`
+- Connections: `freshworks-crm`
+- Add: `blokctl node add freshworks-crm/update-deal@1`
+- Version: 0.1.0 (connector freshworks-crm)
+
+## freshworks-crm/upsert-account@1
+
+Creates a company (a sales account), or changes the one with the same name. Safe to repeat.
+
+- Input: `address` string, `city` string, `country` string, `customFields` object, `name` string (required), `phone` string, `website` string
+- Output: `accountId` string (required), `created` boolean (required), `name` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `freshworks.write`
+- Connections: `freshworks-crm`
+- Add: `blokctl node add freshworks-crm/upsert-account@1`
+- Version: 0.1.0 (connector freshworks-crm)
+
+## freshworks-crm/upsert-contact@1
+
+Creates a contact, or changes the one that has the same e-mail. Safe to repeat.
+
+- Input: `accountId` string, `customFields` object, `email` string (required), `firstName` string, `jobTitle` string, `lastName` string, `mobile` string, `phone` string
+- Output: `contact` object (required), `created` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `freshworks.write`
+- Connections: `freshworks-crm`
+- Add: `blokctl node add freshworks-crm/upsert-contact@1`
+- Version: 0.1.0 (connector freshworks-crm)
 
 ## gong/get-transcript@1
 
@@ -6218,6 +6530,90 @@ Merges userMetadata and/or appMetadata into an Auth0 user through the Management
 - Add: `blokctl node add auth0/update-user-metadata@1`
 - Version: 0.1.1 (connector auth0)
 
+## aws-iam/add-to-group@1
+
+Puts a user in a group, which gives it the group's permissions. One already in it stays in it.
+
+- Input: `groupName` string (required), `userName` string (required)
+- Output: `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `aws.iam.write`
+- Connections: `aws-iam`
+- Add: `blokctl node add aws-iam/add-to-group@1`
+- Version: 0.1.0 (connector aws-iam)
+
+## aws-iam/create-user@1
+
+Creates a user, with no password, key or permission. A name that is taken is a conflict, so a repeat never makes two.
+
+- Input: `path` string, `tags` object, `userName` string (required)
+- Output: `user` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `aws.iam.write`
+- Connections: `aws-iam`
+- Add: `blokctl node add aws-iam/create-user@1`
+- Version: 0.1.0 (connector aws-iam)
+
+## aws-iam/delete-user@1
+
+Deletes a user. AWS refuses one that still has keys, a password, groups or policies: that is a conflict.
+
+- Input: `userName` string (required)
+- Output: `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `aws.iam.delete`
+- Connections: `aws-iam`
+- Add: `blokctl node add aws-iam/delete-user@1`
+- Version: 0.1.0 (connector aws-iam)
+
+## aws-iam/get-user@1
+
+Reads a user and the groups it is in.
+
+- Input: `userName` string (required)
+- Output: `groups` array (required), `user` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `aws-iam`
+- Add: `blokctl node add aws-iam/get-user@1`
+- Version: 0.1.0 (connector aws-iam)
+
+## aws-iam/list-groups@1
+
+Lists the account's groups.
+
+- Input: `limit` integer, `marker` string
+- Output: `groups` array (required), `nextMarker` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `aws-iam`
+- Add: `blokctl node add aws-iam/list-groups@1`
+- Version: 0.1.0 (connector aws-iam)
+
+## aws-iam/list-users@1
+
+Lists the account's users.
+
+- Input: `limit` integer, `marker` string, `pathPrefix` string
+- Output: `nextMarker` ["string","null"] (required), `users` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `aws-iam`
+- Add: `blokctl node add aws-iam/list-users@1`
+- Version: 0.1.0 (connector aws-iam)
+
+## aws-iam/remove-from-group@1
+
+Takes a user out of a group, and with it the group's permissions.
+
+- Input: `groupName` string (required), `userName` string (required)
+- Output: `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `aws.iam.write`
+- Connections: `aws-iam`
+- Add: `blokctl node add aws-iam/remove-from-group@1`
+- Version: 0.1.0 (connector aws-iam)
+
 ## clerk/get-user@1
 
 Reads one Clerk user from the Backend API (GET /v1/users/{userId}): names, username, image, every e-mail and phone with whether it is verified (primaryEmail and primaryPhone picked out), public, private and unsafe metadata, banned and locked, and createdAt and lastSignInAt (Unix milliseconds). An unknown id is not_found. Reads only; the secret key comes from the clerk connection.
@@ -6709,6 +7105,162 @@ Changes a contact; what is left out stays.
 - Connections: `egoi`
 - Add: `blokctl node add egoi/update-contact@1`
 - Version: 0.1.0 (connector egoi)
+
+## emelia/add-contact@1
+
+Adds a contact to a list, or changes the one it already has; a running campaign of the list writes to them. Safe to repeat.
+
+- Input: `company` string, `email` string, `fields` object, `firstName` string, `jobTitle` string, `lastName` string, `linkedinUrl` string, `listId` string (required), `phone` string
+- Output: `leadId` string (required), `updated` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `emelia.write`
+- Connections: `emelia`
+- Add: `blokctl node add emelia/add-contact@1`
+- Version: 0.1.0 (connector emelia)
+
+## emelia/add-to-campaign@1
+
+Puts a contact straight in a campaign, which then writes to them. Emelia takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_added.
+
+- Input: `campaignId` string (required), `email` string, `firstName` string, `lastName` string, `linkedinUrl` string, `phone` string
+- Output: `contactId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `emelia.write`
+- Connections: `emelia`
+- Add: `blokctl node add emelia/add-to-campaign@1`
+- Version: 0.1.0 (connector emelia)
+
+## emelia/block-email@1
+
+Never writes to an address, or a whole domain, again.
+
+- Input: `email` string (required)
+- Output: `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `emelia.write`
+- Connections: `emelia`
+- Add: `blokctl node add emelia/block-email@1`
+- Version: 0.1.0 (connector emelia)
+
+## emelia/find-email@1
+
+Starts a search for somebody's work e-mail: a credit, given back when nothing is found. Emelia takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.
+
+- Input: `company` string (required), `country` string (required), `name` string (required), `website` string
+- Output: `jobId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `emelia.credits`
+- Connections: `emelia`
+- Add: `blokctl node add emelia/find-email@1`
+- Version: 0.1.0 (connector emelia)
+
+## emelia/get-campaign-stats@1
+
+Reads how a campaign is doing.
+
+- Input: `campaignId` string (required), `from` string, `to` string
+- Output: `accepted` integer (required), `bounced` integer (required), `clicked` integer (required), `contacted` integer (required), `contacts` integer (required), `invited` integer (required), `opened` integer (required), `replied` integer (required), `sent` integer (required), `unsubscribed` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `emelia`
+- Add: `blokctl node add emelia/get-campaign-stats@1`
+- Version: 0.1.0 (connector emelia)
+
+## emelia/get-email@1
+
+Reads what emelia/find-email@1 found. Ask again while state is running.
+
+- Input: `jobId` string (required)
+- Output: `email` ["string","null"] (required), `qualification` ["string","null"] (required), `state` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `emelia`
+- Add: `blokctl node add emelia/get-email@1`
+- Version: 0.1.0 (connector emelia)
+
+## emelia/get-verification@1
+
+Reads what emelia/verify-email@1 found. Ask again while state is running.
+
+- Input: `jobId` string (required)
+- Output: `email` ["string","null"] (required), `qualification` ["string","null"] (required), `state` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `emelia`
+- Add: `blokctl node add emelia/get-verification@1`
+- Version: 0.1.0 (connector emelia)
+
+## emelia/list-campaigns@1
+
+Lists the multichannel campaigns.
+
+- Input: `archived` boolean
+- Output: `campaigns` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `emelia`
+- Add: `blokctl node add emelia/list-campaigns@1`
+- Version: 0.1.0 (connector emelia)
+
+## emelia/list-contacts@1
+
+Lists a list's contacts, or finds one by e-mail.
+
+- Input: `email` string, `limit` integer, `listId` string (required), `page` integer, `search` string
+- Output: `contacts` array (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `emelia`
+- Add: `blokctl node add emelia/list-contacts@1`
+- Version: 0.1.0 (connector emelia)
+
+## emelia/list-lists@1
+
+Lists the contact lists.
+
+- Input: `limit` integer, `page` integer, `search` string
+- Output: `lists` array (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `emelia`
+- Add: `blokctl node add emelia/list-lists@1`
+- Version: 0.1.0 (connector emelia)
+
+## emelia/pause-campaign@1
+
+Pauses a campaign.
+
+- Input: `campaignId` string (required)
+- Output: `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `emelia.write`
+- Connections: `emelia`
+- Add: `blokctl node add emelia/pause-campaign@1`
+- Version: 0.1.0 (connector emelia)
+
+## emelia/start-campaign@1
+
+Starts a campaign, or goes on with a paused one. One already running is a conflict.
+
+- Input: `campaignId` string (required)
+- Output: `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `emelia.write`
+- Connections: `emelia`
+- Add: `blokctl node add emelia/start-campaign@1`
+- Version: 0.1.0 (connector emelia)
+
+## emelia/verify-email@1
+
+Starts the check of an e-mail address: a quarter of a credit. Emelia takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.
+
+- Input: `email` string (required)
+- Output: `jobId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `emelia.credits`
+- Connections: `emelia`
+- Add: `blokctl node add emelia/verify-email@1`
+- Version: 0.1.0 (connector emelia)
 
 ## ga4/send-event@1
 
@@ -7357,6 +7909,78 @@ Reads somebody by their work address, or by name and company domain; it takes a 
 - Connections: `uplead`
 - Add: `blokctl node add uplead/find-person@1`
 - Version: 0.1.0 (connector uplead)
+
+## vero/delete-user@1
+
+Deletes a user with their properties and history, for good.
+
+- Input: `userId` string (required)
+- Output: `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `vero.delete`
+- Connections: `vero`
+- Add: `blokctl node add vero/delete-user@1`
+- Version: 0.1.0 (connector vero)
+
+## vero/edit-tags@1
+
+Puts tags on a user and takes others off.
+
+- Input: `add` array, `remove` array, `userId` string (required)
+- Output: `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `vero.write`
+- Connections: `vero`
+- Add: `blokctl node add vero/edit-tags@1`
+- Version: 0.1.0 (connector vero)
+
+## vero/resubscribe-user@1
+
+Lets a user who had unsubscribed get messages again. Only with their consent.
+
+- Input: `userId` string (required)
+- Output: `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `vero.write`
+- Connections: `vero`
+- Add: `blokctl node add vero/resubscribe-user@1`
+- Version: 0.1.0 (connector vero)
+
+## vero/track-event@1
+
+Tells Vero that a user did something, which can start a journey; it creates the user if needed. Vero takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_tracked.
+
+- Input: `at` string, `data` object, `email` string, `event` string (required), `userId` string (required)
+- Output: `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `vero.write`
+- Connections: `vero`
+- Add: `blokctl node add vero/track-event@1`
+- Version: 0.1.0 (connector vero)
+
+## vero/unsubscribe-user@1
+
+Stops every message to a user.
+
+- Input: `userId` string (required)
+- Output: `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `vero.write`
+- Connections: `vero`
+- Add: `blokctl node add vero/unsubscribe-user@1`
+- Version: 0.1.0 (connector vero)
+
+## vero/upsert-user@1
+
+Creates a user, or changes the properties given. Safe to repeat.
+
+- Input: `email` string, `onlyExisting` boolean, `properties` object, `userId` string (required)
+- Output: `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `vero.write`
+- Connections: `vero`
+- Add: `blokctl node add vero/upsert-user@1`
+- Version: 0.1.0 (connector vero)
 
 ## yourls/expand@1
 
@@ -10970,6 +11594,126 @@ Checks a Google reCAPTCHA token from a form (v3 with score and action, or v2) wi
 - Add: `blokctl node add recaptcha/verify@1`
 - Version: 0.1.1 (connector recaptcha)
 
+## securityscorecard/add-to-portfolio@1
+
+Puts a company in a portfolio. One already in it stays.
+
+- Input: `domain` string (required), `portfolioId` string (required)
+- Output: `company` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `securityscorecard.write`
+- Connections: `securityscorecard`
+- Add: `blokctl node add securityscorecard/add-to-portfolio@1`
+- Version: 0.1.0 (connector securityscorecard)
+
+## securityscorecard/create-portfolio@1
+
+Makes a portfolio. SecurityScorecard takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `description` string, `name` string (required), `privacy` string
+- Output: `portfolioId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `securityscorecard.write`
+- Connections: `securityscorecard`
+- Add: `blokctl node add securityscorecard/create-portfolio@1`
+- Version: 0.1.0 (connector securityscorecard)
+
+## securityscorecard/get-company@1
+
+Reads a company's grade and score.
+
+- Input: `domain` string (required)
+- Output: `change30Days` ["integer","null"] (required), `domain` string (required), `grade` ["string","null"] (required), `industry` ["string","null"] (required), `name` string (required), `score` ["integer","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `securityscorecard`
+- Add: `blokctl node add securityscorecard/get-company@1`
+- Version: 0.1.0 (connector securityscorecard)
+
+## securityscorecard/list-events@1
+
+Lists what changed a company's score: problems that appeared or were solved, and breaches.
+
+- Input: `domain` string (required), `from` string, `to` string
+- Output: `events` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `securityscorecard`
+- Add: `blokctl node add securityscorecard/list-events@1`
+- Version: 0.1.0 (connector securityscorecard)
+
+## securityscorecard/list-factors@1
+
+Lists what a company's score is made of (network, patches, e-mail and so on), with the kinds of problem in each.
+
+- Input: `domain` string (required), `severity` string
+- Output: `factors` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `securityscorecard`
+- Add: `blokctl node add securityscorecard/list-factors@1`
+- Version: 0.1.0 (connector securityscorecard)
+
+## securityscorecard/list-issues@1
+
+Lists a company's open problems of some kinds, with where they were seen.
+
+- Input: `domain` string (required), `types` array (required)
+- Output: `issues` array (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `securityscorecard`
+- Add: `blokctl node add securityscorecard/list-issues@1`
+- Version: 0.1.0 (connector securityscorecard)
+
+## securityscorecard/list-portfolio-companies@1
+
+Lists a portfolio's companies with their grades.
+
+- Input: `grade` string, `portfolioId` string (required)
+- Output: `companies` array (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `securityscorecard`
+- Add: `blokctl node add securityscorecard/list-portfolio-companies@1`
+- Version: 0.1.0 (connector securityscorecard)
+
+## securityscorecard/list-portfolios@1
+
+Lists the portfolios: groups of companies you watch.
+
+- Input: none
+- Output: `portfolios` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `securityscorecard`
+- Add: `blokctl node add securityscorecard/list-portfolios@1`
+- Version: 0.1.0 (connector securityscorecard)
+
+## securityscorecard/list-scores@1
+
+Lists a company's score over time.
+
+- Input: `domain` string (required), `every` string, `from` string, `to` string
+- Output: `scores` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `securityscorecard`
+- Add: `blokctl node add securityscorecard/list-scores@1`
+- Version: 0.1.0 (connector securityscorecard)
+
+## securityscorecard/remove-from-portfolio@1
+
+Takes a company out of a portfolio.
+
+- Input: `domain` string (required), `portfolioId` string (required)
+- Output: `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `securityscorecard.write`
+- Connections: `securityscorecard`
+- Add: `blokctl node add securityscorecard/remove-from-portfolio@1`
+- Version: 0.1.0 (connector securityscorecard)
+
 ## thehive/comment-case@1
 
 Comments on a case. TheHive takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
@@ -11209,6 +11953,66 @@ Searches topics and posts.
 - Connections: `discourse`
 - Add: `blokctl node add discourse/search@1`
 - Version: 0.1.1 (connector discourse)
+
+## disqus/get-forum@1
+
+Reads a site's settings page: its name and address.
+
+- Input: `forum` string (required)
+- Output: `forum` string (required), `name` string (required), `url` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `disqus`
+- Add: `blokctl node add disqus/get-forum@1`
+- Version: 0.1.0 (connector disqus)
+
+## disqus/list-comments@1
+
+Lists the comments of a site, or of one page of it, the newest first.
+
+- Input: `cursor` string, `forum` string (required), `limit` integer, `show` array, `since` string, `threadId` string
+- Output: `comments` array (required), `nextCursor` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `disqus`
+- Add: `blokctl node add disqus/list-comments@1`
+- Version: 0.1.0 (connector disqus)
+
+## disqus/list-threads@1
+
+Lists a site's pages that have comments, the newest first.
+
+- Input: `cursor` string, `forum` string (required), `limit` integer, `since` string, `url` string
+- Output: `nextCursor` ["string","null"] (required), `threads` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `disqus`
+- Add: `blokctl node add disqus/list-threads@1`
+- Version: 0.1.0 (connector disqus)
+
+## disqus/moderate@1
+
+Approves comments, marks them as spam, removes them or brings them back.
+
+- Input: `action` string (required), `commentIds` array (required)
+- Output: `commentIds` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `disqus.write`
+- Connections: `disqus`
+- Add: `blokctl node add disqus/moderate@1`
+- Version: 0.1.0 (connector disqus)
+
+## disqus/reply@1
+
+Answers a comment, or comments on a page, as the moderator. Disqus takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `parentId` string, `text` string (required), `threadId` string
+- Output: `comment` object, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `disqus.write`
+- Connections: `disqus`
+- Add: `blokctl node add disqus/reply@1`
+- Version: 0.1.0 (connector disqus)
 
 ## facebook-pages/confirm-webhook@1
 

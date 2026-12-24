@@ -1,0 +1,63 @@
+{
+  "id": "mocean/get-sms-status@1",
+  "description": "Reads whether an SMS arrived.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "From mocean/send-sms@1."
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "state": {
+        "type": "string",
+        "enum": [
+          "delivered",
+          "failed",
+          "expired",
+          "pending",
+          "unknown"
+        ]
+      }
+    },
+    "required": [
+      "state"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "mocean": {
+      "provider": "mocean"
+    }
+  },
+  "uses": {
+    "modules": [
+      "mocean/lib@1"
+    ]
+  }
+}
