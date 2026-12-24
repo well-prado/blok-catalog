@@ -1,0 +1,130 @@
+{
+  "node": "text/redact@1",
+  "cases": [
+    {
+      "name": "an e-mail, twice the same tag",
+      "input": {
+        "text": "Ana: ana@example.com. Again: ana@example.com, bia@example.com.br."
+      },
+      "expect": {
+        "output": {
+          "text": "Ana: [EMAIL_1]. Again: [EMAIL_1], [EMAIL_2].",
+          "clean": false,
+          "found": [
+            {
+              "tag": "[EMAIL_1]",
+              "kind": "email",
+              "value": "ana@example.com"
+            },
+            {
+              "tag": "[EMAIL_2]",
+              "kind": "email",
+              "value": "bia@example.com.br"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "CPF and CNPJ, with or without punctuation",
+      "input": {
+        "text": "CPF 529.982.247-25 ou 52998224725; CNPJ 11.222.333/0001-81"
+      },
+      "expect": {
+        "output": {
+          "text": "CPF [CPF_1] ou [CPF_2]; CNPJ [CNPJ_1]",
+          "clean": false
+        }
+      }
+    },
+    {
+      "name": "eleven digits that are no CPF stay",
+      "input": {
+        "text": "Order 52998224726"
+      },
+      "expect": {
+        "output": {
+          "text": "Order 52998224726",
+          "clean": true,
+          "found": []
+        }
+      }
+    },
+    {
+      "name": "a card, not one with a wrong digit",
+      "input": {
+        "text": "4111 1111 1111 1111 and 4111 1111 1111 1112"
+      },
+      "expect": {
+        "output": {
+          "text": "[CARD_1] and 4111 1111 1111 1112",
+          "clean": false
+        }
+      }
+    },
+    {
+      "name": "phones",
+      "input": {
+        "text": "(11) 98765-4321, +55 11 98765-4321 or +1 415-555-0132"
+      },
+      "expect": {
+        "output": {
+          "text": "[PHONE_1], [PHONE_2] or [PHONE_3]",
+          "clean": false
+        }
+      }
+    },
+    {
+      "name": "an address on the network, not a version",
+      "input": {
+        "text": "from 203.0.113.7, version 3.0.0, 999.1.1.1"
+      },
+      "expect": {
+        "output": {
+          "text": "from [IP_1], version 3.0.0, 999.1.1.1",
+          "clean": false
+        }
+      }
+    },
+    {
+      "name": "a key",
+      "input": {
+        "text": "key=sk-a1b2c3d4a1b2c3d4a1b2c3d4"
+      },
+      "expect": {
+        "output": {
+          "text": "key=[SECRET_1]",
+          "clean": false
+        }
+      }
+    },
+    {
+      "name": "only the kinds asked for",
+      "input": {
+        "text": "ana@example.com 203.0.113.7",
+        "kinds": [
+          "ip"
+        ]
+      },
+      "expect": {
+        "output": {
+          "text": "ana@example.com [IP_1]",
+          "clean": false
+        }
+      }
+    },
+    {
+      "name": "dates, prices and years stay",
+      "input": {
+        "text": "On 2026-12-24 at 10:30 it cost R$ 1.234,56 for 2026"
+      },
+      "expect": {
+        "output": {
+          "text": "On 2026-12-24 at 10:30 it cost R$ 1.234,56 for 2026",
+          "clean": true,
+          "found": []
+        }
+      }
+    }
+  ]
+}

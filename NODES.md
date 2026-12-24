@@ -110,6 +110,18 @@ Reads an RSS 2.0, RSS 1.0 (RDF) or Atom feed from an http or https URL and answe
 - Add: `blokctl node add rss/read@1`
 - Version: 1.0.2 (published alone)
 
+## text/redact@1
+
+Takes personal data and secrets out of a text before it goes to a model, a log or somebody else: e-mails, phones, CPF, CNPJ, card numbers, IPv4 addresses, and API keys, tokens and private keys. Each value becomes a tag such as [EMAIL_1], the same value the same tag; found says which was which. It finds shapes, not meanings: a name or a street address stays.
+
+- Input: `kinds` array, `text` string (required)
+- Output: `clean` boolean (required), `found` array (required), `text` string (required)
+- Errors: none
+- Effects: none
+- Connections: none
+- Add: `blokctl node add text/redact@1`
+- Version: 1.0.0 (published alone)
+
 ## text/slugify@1
 
 Turns a title into a URL slug: lowercase ASCII words joined by dashes, accents removed, at most maxLength characters (cut at a dash). Answers empty_slug when nothing is left.

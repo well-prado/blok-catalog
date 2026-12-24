@@ -96,6 +96,7 @@ prints its setup steps. `blokctl catalog search` finds recipes with the connecto
 | `booking` | Book a 30-minute Google Calendar slot once, with optional Meet and a confirmation e-mail |
 | `contact-form` | Public contact form with captcha and rate limit, e-mailed to the team from a queue |
 | `ai-agent` | An AI agent with memory and tools: each turn a durable job, a tool is a workflow |
+| `ai-steps` | Four AI steps any workflow calls: classify, extract, summarize, sentiment |
 | `typeform-to-slack` | New answers of a form posted to Slack, read on a schedule with a cursor |
 | `instagram-comment-to-dm` | Comment the keyword on a post, get the link in a direct message |
 | `csv-report` | CSV export built in a queue, stored in S3, with an expiring download link |
