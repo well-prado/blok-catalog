@@ -1,0 +1,33 @@
+{
+  "node": "mongodb/delete-documents@1",
+  "connections": {
+    "mongodb": {
+      "uri": "mongodb://127.0.0.1:9/?serverSelectionTimeoutMS=200",
+      "database": "x"
+    }
+  },
+  "cases": [
+    {
+      "name": "an empty filter: invalid_input",
+      "input": {
+        "collection": "a",
+        "filter": {}
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "no server: upstream_unavailable",
+      "input": {
+        "collection": "a",
+        "filter": {
+          "x": 1
+        }
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

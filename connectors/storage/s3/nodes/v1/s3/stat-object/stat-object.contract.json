@@ -1,0 +1,80 @@
+{
+  "id": "s3/stat-object@1",
+  "description": "Says whether an object is in the s3 connection's bucket, and its size, type and age, without reading it.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "key": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1024
+      }
+    },
+    "required": [
+      "key"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "exists": {
+        "type": "boolean"
+      },
+      "size": {
+        "type": "integer",
+        "description": "0 when it is not there."
+      },
+      "contentType": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "modifiedAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "etag": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "exists",
+      "size",
+      "contentType",
+      "modifiedAt",
+      "etag"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "s3": {
+      "provider": "s3"
+    }
+  },
+  "uses": {
+    "modules": [
+      "s3/lib@1"
+    ]
+  }
+}

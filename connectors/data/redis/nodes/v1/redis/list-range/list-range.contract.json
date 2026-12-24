@@ -1,0 +1,66 @@
+{
+  "id": "redis/list-range@1",
+  "description": "Reads a Redis list, or a part of it (LRANGE), without taking anything out. A missing key is an empty list; a key of another type fails with conflict.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "key": {
+        "type": "string",
+        "minLength": 1
+      },
+      "from": {
+        "type": "integer",
+        "description": "Default 0, the first. Negative counts from the end."
+      },
+      "to": {
+        "type": "integer",
+        "description": "The last one, included. Default 99."
+      }
+    },
+    "required": [
+      "key"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "values": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "length": {
+        "type": "integer",
+        "description": "Of the whole list."
+      }
+    },
+    "required": [
+      "values",
+      "length"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "conflict",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "redis": {
+      "provider": "redis"
+    }
+  },
+  "uses": {
+    "modules": [
+      "redis/lib@1"
+    ]
+  }
+}

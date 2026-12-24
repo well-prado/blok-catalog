@@ -1,10 +1,19 @@
 {
   "name": "redis",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "category": "data",
-  "description": "Get, set and increment keys in Redis (or Valkey) with Bun's built-in client.",
+  "description": "Get, set, increment, list and delete keys, push to lists and publish messages in Redis (or Valkey) with Bun's built-in client.",
   "keywords": ["redis", "valkey", "cache", "key-value", "counter", "rate-limit", "lock", "ttl", "kv"],
-  "nodes": ["redis/get@1", "redis/incr@1", "redis/set@1"],
+  "nodes": [
+    "redis/delete@1",
+    "redis/get@1",
+    "redis/incr@1",
+    "redis/list-keys@1",
+    "redis/list-range@1",
+    "redis/publish@1",
+    "redis/push@1",
+    "redis/set@1"
+  ],
   "connections": {
     "redis": {
       "provider": "redis",

@@ -1,0 +1,78 @@
+{
+  "id": "redis/push@1",
+  "description": "Adds values to the end of a Redis list (RPUSH), or to its start, and can keep only the newest. Redis takes no idempotency key: a step that has started before adds nothing and answers status maybe_pushed with the list's length now. A key of another type fails with conflict.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "key": {
+        "type": "string",
+        "minLength": 1
+      },
+      "values": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "maxItems": 1000
+      },
+      "start": {
+        "type": "boolean",
+        "description": "At the start instead of the end."
+      },
+      "keep": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Drops the oldest beyond this many."
+      }
+    },
+    "required": [
+      "key",
+      "values"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "pushed",
+          "maybe_pushed"
+        ]
+      },
+      "length": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "status",
+      "length"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "conflict",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "redis.write"
+  ],
+  "connections": {
+    "redis": {
+      "provider": "redis"
+    }
+  },
+  "uses": {
+    "modules": [
+      "redis/lib@1"
+    ]
+  }
+}

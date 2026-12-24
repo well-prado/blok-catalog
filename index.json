@@ -35199,7 +35199,7 @@
       "dependencies": {
         "mongodb": "7.10.1"
       },
-      "description": "Find, insert and update documents in a MongoDB database with the official driver.",
+      "description": "Find, count, aggregate, insert, update and delete documents in MongoDB with the official driver.",
       "keywords": [
         "mongodb",
         "mongo",
@@ -35214,6 +35214,166 @@
       ],
       "name": "mongodb",
       "nodes": [
+        {
+          "connections": {
+            "mongodb": {
+              "provider": "mongodb"
+            }
+          },
+          "description": "Runs an aggregation pipeline on a MongoDB collection ($match, $group, $lookup, $unwind, ...) and answers at most limit documents. A pipeline that writes ($out, $merge) fails with invalid_input. The stages are MongoDB Extended JSON; the documents come back in relaxed Extended JSON.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "upstream_unavailable"
+          ],
+          "id": "mongodb/aggregate@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "collection": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "limit": {
+                "description": "Default 100.",
+                "maximum": 1000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "pipeline": {
+                "description": "The stages, in order.",
+                "items": {
+                  "type": "object"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "collection",
+              "pipeline"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "docs": {
+                "items": {
+                  "description": "A document in relaxed Extended JSON: an ObjectId is {\"$oid\": hex}, a date {\"$date\": ISO}."
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "docs"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "mongodb": {
+              "provider": "mongodb"
+            }
+          },
+          "description": "Counts the documents a filter matches in a MongoDB collection. The filter is MongoDB Extended JSON; without one, all of them.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "upstream_unavailable"
+          ],
+          "id": "mongodb/count-documents@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "collection": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "filter": {
+                "description": "A query filter in Extended JSON.",
+                "type": "object"
+              }
+            },
+            "required": [
+              "collection"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "count": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "count"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "mongodb": {
+              "provider": "mongodb"
+            }
+          },
+          "description": "Deletes the documents a filter matches from a MongoDB collection, or only the first. An empty filter, which would empty the collection, fails with invalid_input unless everything is true. The filter is MongoDB Extended JSON.",
+          "effects": [
+            "mongodb.delete"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "upstream_unavailable"
+          ],
+          "id": "mongodb/delete-documents@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "collection": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "everything": {
+                "description": "Lets an empty filter through.",
+                "type": "boolean"
+              },
+              "filter": {
+                "description": "A query filter in Extended JSON.",
+                "type": "object"
+              },
+              "onlyFirst": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "collection",
+              "filter"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "deleted": {
+                "description": "How many. A step that started again counts only what was left.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "deleted"
+            ],
+            "type": "object"
+          }
+        },
         {
           "connections": {
             "mongodb": {
@@ -35409,7 +35569,7 @@
         }
       ],
       "path": "connectors/data/mongodb",
-      "version": "0.2.0"
+      "version": "0.3.0"
     },
     {
       "category": "data",
@@ -36678,7 +36838,7 @@
         }
       },
       "dependencies": {},
-      "description": "Get, set and increment keys in Redis (or Valkey) with Bun's built-in client.",
+      "description": "Get, set, increment, list and delete keys, push to lists and publish messages in Redis (or Valkey) with Bun's built-in client.",
       "keywords": [
         "redis",
         "valkey",
@@ -36692,6 +36852,56 @@
       ],
       "name": "redis",
       "nodes": [
+        {
+          "connections": {
+            "redis": {
+              "provider": "redis"
+            }
+          },
+          "description": "Deletes keys from Redis (DEL) and answers how many there were. A step that starts again deletes nothing more. The URL comes from the redis connection (field url).",
+          "effects": [
+            "redis.delete"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "conflict",
+            "upstream_unavailable"
+          ],
+          "id": "redis/delete@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "keys": {
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 1000,
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "keys"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "deleted": {
+                "description": "How many existed.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "deleted"
+            ],
+            "type": "object"
+          }
+        },
         {
           "connections": {
             "redis": {
@@ -36810,6 +37020,246 @@
               "provider": "redis"
             }
           },
+          "description": "Lists the keys that match a pattern (SCAN, which does not stop the server as KEYS would), at most limit of them, in no order.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "conflict",
+            "upstream_unavailable"
+          ],
+          "id": "redis/list-keys@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "limit": {
+                "description": "Default 100.",
+                "maximum": 10000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "pattern": {
+                "description": "profile:*, or * for all.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "pattern"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "keys": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "truncated": {
+                "description": "True: there are more.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "keys",
+              "truncated"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "redis": {
+              "provider": "redis"
+            }
+          },
+          "description": "Reads a Redis list, or a part of it (LRANGE), without taking anything out. A missing key is an empty list; a key of another type fails with conflict.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "conflict",
+            "upstream_unavailable"
+          ],
+          "id": "redis/list-range@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "from": {
+                "description": "Default 0, the first. Negative counts from the end.",
+                "type": "integer"
+              },
+              "key": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "to": {
+                "description": "The last one, included. Default 99.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "length": {
+                "description": "Of the whole list.",
+                "type": "integer"
+              },
+              "values": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "values",
+              "length"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "redis": {
+              "provider": "redis"
+            }
+          },
+          "description": "Publishes a message on a Redis channel (PUBLISH) and answers how many subscribers got it. Redis keeps nothing for who is not listening, and takes no idempotency key: a step that has started before publishes nothing and answers status maybe_published.",
+          "effects": [
+            "redis.publish"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "conflict",
+            "upstream_unavailable"
+          ],
+          "id": "redis/publish@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "channel": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "channel",
+              "message"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "receivers": {
+                "type": "integer"
+              },
+              "status": {
+                "enum": [
+                  "published",
+                  "maybe_published"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "redis": {
+              "provider": "redis"
+            }
+          },
+          "description": "Adds values to the end of a Redis list (RPUSH), or to its start, and can keep only the newest. Redis takes no idempotency key: a step that has started before adds nothing and answers status maybe_pushed with the list's length now. A key of another type fails with conflict.",
+          "effects": [
+            "redis.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "conflict",
+            "upstream_unavailable"
+          ],
+          "id": "redis/push@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "keep": {
+                "description": "Drops the oldest beyond this many.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "key": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "start": {
+                "description": "At the start instead of the end.",
+                "type": "boolean"
+              },
+              "values": {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 1000,
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "key",
+              "values"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "length": {
+                "type": "integer"
+              },
+              "status": {
+                "enum": [
+                  "pushed",
+                  "maybe_pushed"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "length"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "redis": {
+              "provider": "redis"
+            }
+          },
           "description": "Sets a string key in Redis (SET), with an optional expiry (EX) and only when absent (NX). A plain set is safe to repeat and runs on every start of its step; with onlyIfAbsent a step that has started before (a crash or timeout after it began) sets nothing and answers status maybe_set, since its earlier start may hold the key. ok is true only when this call set the key. The URL comes from the redis connection (field url).",
           "effects": [
             "redis.write"
@@ -36873,7 +37323,7 @@
         }
       ],
       "path": "connectors/data/redis",
-      "version": "0.2.0"
+      "version": "0.3.0"
     },
     {
       "category": "data",
@@ -100662,7 +101112,7 @@
         }
       },
       "dependencies": {},
-      "description": "Put, get, delete and presign objects in any S3-compatible store (AWS S3, Cloudflare R2, MinIO) with Bun's built-in S3 client.",
+      "description": "Put, get, list, copy, delete and presign objects in S3, Cloudflare R2 or MinIO with Bun's built-in S3 client.",
       "keywords": [
         "s3",
         "object storage",
@@ -100678,6 +101128,67 @@
       ],
       "name": "s3",
       "nodes": [
+        {
+          "connections": {
+            "s3": {
+              "provider": "s3"
+            }
+          },
+          "description": "Copies an object to another key of the same bucket, or moves it. A step that starts again writes the same bytes; a move whose source is already gone and whose copy is there answers as done.",
+          "effects": [
+            "s3.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "s3/copy-object@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "from": {
+                "maxLength": 1024,
+                "minLength": 1,
+                "type": "string"
+              },
+              "move": {
+                "description": "Deletes the source after the copy.",
+                "type": "boolean"
+              },
+              "to": {
+                "maxLength": 1024,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "size": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "key",
+              "size"
+            ],
+            "type": "object"
+          }
+        },
         {
           "connections": {
             "s3": {
@@ -100800,6 +101311,94 @@
               "key",
               "size",
               "contentBase64"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "s3": {
+              "provider": "s3"
+            }
+          },
+          "description": "Lists the objects of the s3 connection's bucket under a prefix, in the order of their keys, a page at a time.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "s3/list-objects@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "after": {
+                "description": "Only keys after this one: next of the page before.",
+                "type": "string"
+              },
+              "limit": {
+                "description": "Default 100.",
+                "maximum": 1000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "prefix": {
+                "description": "invoices/2026/. Default everything.",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "next": {
+                "description": "Give it as after for the next page; null on the last.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "objects": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "etag": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "key": {
+                      "type": "string"
+                    },
+                    "modifiedAt": {
+                      "description": "ISO 8601.",
+                      "type": "string"
+                    },
+                    "size": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "size",
+                    "modifiedAt",
+                    "etag"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "objects",
+              "next"
             ],
             "type": "object"
           }
@@ -100951,10 +101550,81 @@
             ],
             "type": "object"
           }
+        },
+        {
+          "connections": {
+            "s3": {
+              "provider": "s3"
+            }
+          },
+          "description": "Says whether an object is in the s3 connection's bucket, and its size, type and age, without reading it.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "s3/stat-object@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "key": {
+                "maxLength": 1024,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "contentType": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "etag": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "exists": {
+                "type": "boolean"
+              },
+              "modifiedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "size": {
+                "description": "0 when it is not there.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "exists",
+              "size",
+              "contentType",
+              "modifiedAt",
+              "etag"
+            ],
+            "type": "object"
+          }
         }
       ],
       "path": "connectors/storage/s3",
-      "version": "0.2.0"
+      "version": "0.3.0"
     },
     {
       "category": "storage",

@@ -4130,6 +4130,42 @@ Writes vectors with their metadata by id; the same id again replaces it.
 - Add: `blokctl node add milvus/upsert@1`
 - Version: 0.1.1 (connector milvus)
 
+## mongodb/aggregate@1
+
+Runs an aggregation pipeline on a MongoDB collection ($match, $group, $lookup, $unwind, ...) and answers at most limit documents. A pipeline that writes ($out, $merge) fails with invalid_input. The stages are MongoDB Extended JSON; the documents come back in relaxed Extended JSON.
+
+- Input: `collection` string (required), `limit` integer, `pipeline` array (required)
+- Output: `docs` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `upstream_unavailable`
+- Effects: none
+- Connections: `mongodb`
+- Add: `blokctl node add mongodb/aggregate@1`
+- Version: 0.3.0 (connector mongodb)
+
+## mongodb/count-documents@1
+
+Counts the documents a filter matches in a MongoDB collection. The filter is MongoDB Extended JSON; without one, all of them.
+
+- Input: `collection` string (required), `filter` object
+- Output: `count` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `upstream_unavailable`
+- Effects: none
+- Connections: `mongodb`
+- Add: `blokctl node add mongodb/count-documents@1`
+- Version: 0.3.0 (connector mongodb)
+
+## mongodb/delete-documents@1
+
+Deletes the documents a filter matches from a MongoDB collection, or only the first. An empty filter, which would empty the collection, fails with invalid_input unless everything is true. The filter is MongoDB Extended JSON.
+
+- Input: `collection` string (required), `everything` boolean, `filter` object (required), `onlyFirst` boolean
+- Output: `deleted` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `upstream_unavailable`
+- Effects: `mongodb.delete`
+- Connections: `mongodb`
+- Add: `blokctl node add mongodb/delete-documents@1`
+- Version: 0.3.0 (connector mongodb)
+
 ## mongodb/find@1
 
 Finds documents in a MongoDB collection (find with filter, projection, sort and limit). The filter, projection and sort are MongoDB Extended JSON ({"$oid": hex} for an ObjectId, {"$date": ISO} for a date); the documents come back in relaxed Extended JSON. The connection string comes from the mongodb connection (fields uri and database). A refused query or document fails with invalid_input, a wrong password with unauthorized, a user without the right with forbidden, no server in time with upstream_unavailable.
@@ -4140,7 +4176,7 @@ Finds documents in a MongoDB collection (find with filter, projection, sort and 
 - Effects: none
 - Connections: `mongodb`
 - Add: `blokctl node add mongodb/find@1`
-- Version: 0.2.0 (connector mongodb)
+- Version: 0.3.0 (connector mongodb)
 
 ## mongodb/insert-one@1
 
@@ -4152,7 +4188,7 @@ Inserts one document into a MongoDB collection (insertOne). The document is Mong
 - Effects: `mongodb.write`
 - Connections: `mongodb`
 - Add: `blokctl node add mongodb/insert-one@1`
-- Version: 0.2.0 (connector mongodb)
+- Version: 0.3.0 (connector mongodb)
 
 ## mongodb/update-one@1
 
@@ -4164,7 +4200,7 @@ Updates the first document a filter matches in a MongoDB collection (updateOne),
 - Effects: `mongodb.write`
 - Connections: `mongodb`
 - Add: `blokctl node add mongodb/update-one@1`
-- Version: 0.2.0 (connector mongodb)
+- Version: 0.3.0 (connector mongodb)
 
 ## mysql/execute@1
 
@@ -4310,6 +4346,18 @@ Writes items (string id, vector, metadata) as points into a Qdrant collection (R
 - Add: `blokctl node add qdrant/upsert@1`
 - Version: 0.1.2 (connector qdrant)
 
+## redis/delete@1
+
+Deletes keys from Redis (DEL) and answers how many there were. A step that starts again deletes nothing more. The URL comes from the redis connection (field url).
+
+- Input: `keys` array (required)
+- Output: `deleted` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `conflict`, `upstream_unavailable`
+- Effects: `redis.delete`
+- Connections: `redis`
+- Add: `blokctl node add redis/delete@1`
+- Version: 0.3.0 (connector redis)
+
 ## redis/get@1
 
 Reads a string key from Redis (GET). A missing key answers found false and value null. The URL comes from the redis connection (field url). A key holding another type (a list) fails with conflict; a wrong password with unauthorized; a server that does not answer, or answers LOADING/BUSY, with upstream_unavailable.
@@ -4320,7 +4368,7 @@ Reads a string key from Redis (GET). A missing key answers found false and value
 - Effects: none
 - Connections: `redis`
 - Add: `blokctl node add redis/get@1`
-- Version: 0.2.0 (connector redis)
+- Version: 0.3.0 (connector redis)
 
 ## redis/incr@1
 
@@ -4332,7 +4380,55 @@ Adds by (default 1) to an integer key in Redis (INCRBY; a missing key starts at 
 - Effects: `redis.write`
 - Connections: `redis`
 - Add: `blokctl node add redis/incr@1`
-- Version: 0.2.0 (connector redis)
+- Version: 0.3.0 (connector redis)
+
+## redis/list-keys@1
+
+Lists the keys that match a pattern (SCAN, which does not stop the server as KEYS would), at most limit of them, in no order.
+
+- Input: `limit` integer, `pattern` string (required)
+- Output: `keys` array (required), `truncated` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `conflict`, `upstream_unavailable`
+- Effects: none
+- Connections: `redis`
+- Add: `blokctl node add redis/list-keys@1`
+- Version: 0.3.0 (connector redis)
+
+## redis/list-range@1
+
+Reads a Redis list, or a part of it (LRANGE), without taking anything out. A missing key is an empty list; a key of another type fails with conflict.
+
+- Input: `from` integer, `key` string (required), `to` integer
+- Output: `length` integer (required), `values` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `conflict`, `upstream_unavailable`
+- Effects: none
+- Connections: `redis`
+- Add: `blokctl node add redis/list-range@1`
+- Version: 0.3.0 (connector redis)
+
+## redis/publish@1
+
+Publishes a message on a Redis channel (PUBLISH) and answers how many subscribers got it. Redis keeps nothing for who is not listening, and takes no idempotency key: a step that has started before publishes nothing and answers status maybe_published.
+
+- Input: `channel` string (required), `message` string (required)
+- Output: `receivers` integer, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `conflict`, `upstream_unavailable`
+- Effects: `redis.publish`
+- Connections: `redis`
+- Add: `blokctl node add redis/publish@1`
+- Version: 0.3.0 (connector redis)
+
+## redis/push@1
+
+Adds values to the end of a Redis list (RPUSH), or to its start, and can keep only the newest. Redis takes no idempotency key: a step that has started before adds nothing and answers status maybe_pushed with the list's length now. A key of another type fails with conflict.
+
+- Input: `keep` integer, `key` string (required), `start` boolean, `values` array (required)
+- Output: `length` integer (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `conflict`, `upstream_unavailable`
+- Effects: `redis.write`
+- Connections: `redis`
+- Add: `blokctl node add redis/push@1`
+- Version: 0.3.0 (connector redis)
 
 ## redis/set@1
 
@@ -4344,7 +4440,7 @@ Sets a string key in Redis (SET), with an optional expiry (EX) and only when abs
 - Effects: `redis.write`
 - Connections: `redis`
 - Add: `blokctl node add redis/set@1`
-- Version: 0.2.0 (connector redis)
+- Version: 0.3.0 (connector redis)
 
 ## seatable/add-rows@1
 
@@ -11990,6 +12086,18 @@ Writes a file, over the one that was there. Repeating it writes the same bytes a
 - Add: `blokctl node add nextcloud/upload-file@1`
 - Version: 0.1.1 (connector nextcloud)
 
+## s3/copy-object@1
+
+Copies an object to another key of the same bucket, or moves it. A step that starts again writes the same bytes; a move whose source is already gone and whose copy is there answers as done.
+
+- Input: `from` string (required), `move` boolean, `to` string (required)
+- Output: `key` string (required), `size` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `rate_limited`, `upstream_unavailable`
+- Effects: `s3.write`
+- Connections: `s3`
+- Add: `blokctl node add s3/copy-object@1`
+- Version: 0.3.0 (connector s3)
+
 ## s3/delete-object@1
 
 Deletes an object from the s3 connection's bucket; implements storage/delete@1. Deleting a key that is not there succeeds too (S3 answers the same), so a replayed step is harmless; deleted: true says the key holds nothing now. Errors are the common codes: a wrong key or secret is unauthorized, AccessDenied forbidden, a missing bucket not_found, SlowDown rate_limited, a 5xx or no answer upstream_unavailable (those two retryable).
@@ -12000,7 +12108,7 @@ Deletes an object from the s3 connection's bucket; implements storage/delete@1. 
 - Effects: `s3.delete`
 - Connections: `s3`
 - Add: `blokctl node add s3/delete-object@1`
-- Version: 0.2.0 (connector s3)
+- Version: 0.3.0 (connector s3)
 
 ## s3/get-object@1
 
@@ -12012,7 +12120,19 @@ Reads an object from the s3 connection's bucket; implements storage/get@1. Answe
 - Effects: none
 - Connections: `s3`
 - Add: `blokctl node add s3/get-object@1`
-- Version: 0.2.0 (connector s3)
+- Version: 0.3.0 (connector s3)
+
+## s3/list-objects@1
+
+Lists the objects of the s3 connection's bucket under a prefix, in the order of their keys, a page at a time.
+
+- Input: `after` string, `limit` integer, `prefix` string
+- Output: `next` ["string","null"] (required), `objects` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `s3`
+- Add: `blokctl node add s3/list-objects@1`
+- Version: 0.3.0 (connector s3)
 
 ## s3/presign@1
 
@@ -12024,7 +12144,7 @@ Signs a time-limited URL to GET (download) or PUT (upload) one object of the s3 
 - Effects: none
 - Connections: `s3`
 - Add: `blokctl node add s3/presign@1`
-- Version: 0.2.0 (connector s3)
+- Version: 0.3.0 (connector s3)
 
 ## s3/put-object@1
 
@@ -12036,7 +12156,19 @@ Writes an object to the s3 connection's bucket (AWS S3, R2, MinIO or any S3-comp
 - Effects: `s3.write`
 - Connections: `s3`
 - Add: `blokctl node add s3/put-object@1`
-- Version: 0.2.0 (connector s3)
+- Version: 0.3.0 (connector s3)
+
+## s3/stat-object@1
+
+Says whether an object is in the s3 connection's bucket, and its size, type and age, without reading it.
+
+- Input: `key` string (required)
+- Output: `contentType` ["string","null"] (required), `etag` ["string","null"] (required), `exists` boolean (required), `modifiedAt` ["string","null"] (required), `size` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `s3`
+- Add: `blokctl node add s3/stat-object@1`
+- Version: 0.3.0 (connector s3)
 
 ## sftp/delete-file@1
 

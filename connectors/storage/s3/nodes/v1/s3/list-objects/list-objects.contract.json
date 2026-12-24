@@ -1,0 +1,97 @@
+{
+  "id": "s3/list-objects@1",
+  "description": "Lists the objects of the s3 connection's bucket under a prefix, in the order of their keys, a page at a time.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "prefix": {
+        "type": "string",
+        "description": "invoices/2026/. Default everything."
+      },
+      "after": {
+        "type": "string",
+        "description": "Only keys after this one: next of the page before."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000,
+        "description": "Default 100."
+      }
+    },
+    "required": [],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "objects": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string"
+            },
+            "size": {
+              "type": "integer"
+            },
+            "modifiedAt": {
+              "type": "string",
+              "description": "ISO 8601."
+            },
+            "etag": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "key",
+            "size",
+            "modifiedAt",
+            "etag"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "next": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Give it as after for the next page; null on the last."
+      }
+    },
+    "required": [
+      "objects",
+      "next"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "s3": {
+      "provider": "s3"
+    }
+  },
+  "uses": {
+    "modules": [
+      "s3/lib@1"
+    ]
+  }
+}

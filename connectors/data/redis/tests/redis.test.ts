@@ -9,6 +9,16 @@ import incrContract from "../nodes/v1/redis/incr/incr.contract.json";
 import get from "../nodes/v1/redis/get/get";
 import set from "../nodes/v1/redis/set/set";
 import incr from "../nodes/v1/redis/incr/incr";
+import remove from "../nodes/v1/redis/delete/delete";
+import removeContract from "../nodes/v1/redis/delete/delete.contract.json";
+import push from "../nodes/v1/redis/push/push";
+import pushContract from "../nodes/v1/redis/push/push.contract.json";
+import listRange from "../nodes/v1/redis/list-range/list-range";
+import listRangeContract from "../nodes/v1/redis/list-range/list-range.contract.json";
+import publish from "../nodes/v1/redis/publish/publish";
+import publishContract from "../nodes/v1/redis/publish/publish.contract.json";
+import listKeys from "../nodes/v1/redis/list-keys/list-keys";
+import listKeysContract from "../nodes/v1/redis/list-keys/list-keys.contract.json";
 
 let redis: Awaited<ReturnType<typeof startRedis>>;
 let client: RedisClient;
@@ -188,5 +198,81 @@ describe("redis/incr@1", () => {
     const e = await failure(incr({ key: k, ttlSeconds: 10 }, ctx()), incrContract);
     expect(e.code).toBe("conflict");
     expect(e.message).toContain("not an integer");
+  });
+});
+
+describe("redis/delete@1", () => {
+  test("deletes the keys and counts the ones that were there", async () => {
+    const [a, b] = [fresh(), fresh()];
+    await client.set(a, "1");
+    const out = await remove({ keys: [a, b] }, ctx());
+    expect(out).toEqual({ deleted: 1 });
+    fitsContract(out, removeContract);
+    expect(await client.get(a)).toBeNull();
+    expect(await remove({ keys: [a, b] }, ctx({ stepStarts: 2 }))).toEqual({ deleted: 0 });
+  });
+});
+
+describe("redis/push@1 and redis/list-range@1", () => {
+  test("pushes at the end, in order; reads all or a part", async () => {
+    const k = fresh();
+    const out = await push({ key: k, values: ["a", "b"] }, ctx());
+    expect(out).toEqual({ status: "pushed", length: 2 });
+    fitsContract(out, pushContract);
+    await push({ key: k, values: ["c"] }, ctx());
+    const all = await listRange({ key: k }, ctx());
+    expect(all).toEqual({ values: ["a", "b", "c"], length: 3 });
+    fitsContract(all, listRangeContract);
+    expect(await listRange({ key: k, from: -2, to: -1 }, ctx())).toEqual({ values: ["b", "c"], length: 3 });
+    expect(await listRange({ key: fresh() }, ctx())).toEqual({ values: [], length: 0 });
+  });
+
+  test("start and keep: the newest first, the oldest dropped", async () => {
+    const k = fresh();
+    for (const v of ["a", "b", "c", "d"]) await push({ key: k, values: [v], start: true, keep: 3 }, ctx());
+    expect((await listRange({ key: k }, ctx())).values).toEqual(["d", "c", "b"]);
+    await push({ key: k, values: ["z"], keep: 2 }, ctx());
+    expect((await listRange({ key: k }, ctx())).values).toEqual(["b", "z"]);
+  });
+
+  test("a step that started before pushes nothing; a key of another type: conflict", async () => {
+    const k = fresh();
+    await push({ key: k, values: ["a"] }, ctx());
+    expect(await push({ key: k, values: ["a"] }, ctx({ stepStarts: 2 }))).toEqual({ status: "maybe_pushed", length: 1 });
+    const text = fresh();
+    await client.set(text, "v");
+    expect((await failure(push({ key: text, values: ["a"] }, ctx()), pushContract)).code).toBe("conflict");
+    expect((await failure(listRange({ key: text }, ctx()), listRangeContract)).code).toBe("conflict");
+  });
+});
+
+describe("redis/publish@1", () => {
+  test("a subscriber gets it; nobody listening is 0; a step that started before publishes nothing", async () => {
+    const channel = fresh();
+    expect(await publish({ channel, message: "x" }, ctx())).toEqual({ status: "published", receivers: 0 });
+    const got: string[] = [];
+    const listener = await client.duplicate();
+    await listener.subscribe(channel, (message) => void got.push(message));
+    const out = await publish({ channel, message: "hello" }, ctx());
+    expect(out).toEqual({ status: "published", receivers: 1 });
+    fitsContract(out, publishContract);
+    expect(await publish({ channel, message: "again" }, ctx({ stepStarts: 2 }))).toEqual({ status: "maybe_published" });
+    await Bun.sleep(50);
+    expect(got).toEqual(["hello"]);
+    listener.close();
+  });
+});
+
+describe("redis/list-keys@1", () => {
+  test("the keys that match, no more than limit", async () => {
+    const p = fresh();
+    for (let i = 0; i < 30; i++) await client.set(`${p}:${i}`, "v");
+    const out = await listKeys({ pattern: `${p}:*` }, ctx());
+    expect(out.keys).toHaveLength(30);
+    expect(out.truncated).toBe(false);
+    fitsContract(out, listKeysContract);
+    const some = await listKeys({ pattern: `${p}:*`, limit: 5 }, ctx());
+    expect(some.keys).toHaveLength(5);
+    expect(some.truncated).toBe(true);
   });
 });
