@@ -1,0 +1,109 @@
+{
+  "id": "instagram/list-media@1",
+  "description": "Lists the account's published media, newest first, a page at a time.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "accountId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "How many to return."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "The previous answer's cursor."
+      }
+    },
+    "required": [
+      "accountId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "media": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "description": "IMAGE, VIDEO or CAROUSEL_ALBUM."
+            },
+            "caption": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            },
+            "likes": {
+              "type": "integer"
+            },
+            "comments": {
+              "type": "integer"
+            },
+            "publishedAt": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "caption",
+            "url",
+            "likes",
+            "comments",
+            "publishedAt"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "cursor": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Null on the last page."
+      }
+    },
+    "required": [
+      "media",
+      "cursor"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "instagram": {
+      "provider": "instagram"
+    }
+  },
+  "uses": {
+    "modules": [
+      "instagram/lib@1"
+    ]
+  }
+}

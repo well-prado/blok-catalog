@@ -1,0 +1,57 @@
+{
+  "id": "x/delete-post@1",
+  "description": "Deletes one of the user's posts.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "postId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "postId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "deleted": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "deleted"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "x.post"
+  ],
+  "connections": {
+    "x": {
+      "provider": "x"
+    }
+  },
+  "uses": {
+    "modules": [
+      "x/lib@1"
+    ]
+  }
+}

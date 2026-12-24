@@ -1,0 +1,48 @@
+{
+  "node": "shopify/verify-webhook@1",
+  "connections": {
+    "shopify": {
+      "shop": "blok-test.myshopify.com",
+      "accessToken": "fake-accesstoken",
+      "webhookSecret": "fake-hook-secret",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "a signed body: the event",
+      "input": {
+        "signature": "yEgYGhqmZUmuYubCeAhuVsWsMjLrP+rYir7XIUKQZeU=",
+        "body": "{\"id\":820,\"email\":\"ada@example.com\"}"
+      },
+      "expect": {
+        "output": {
+          "event": {
+            "id": 820,
+            "email": "ada@example.com"
+          }
+        }
+      }
+    },
+    {
+      "name": "a changed body: invalid_signature",
+      "input": {
+        "signature": "yEgYGhqmZUmuYubCeAhuVsWsMjLrP+rYir7XIUKQZeU=",
+        "body": "{\"id\":820,\"email\":\"ada@example.com\"} "
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "signed, but not JSON: invalid_input",
+      "input": {
+        "signature": "cEcEeuyTTTS0lKmo3ici2dc4j0XEBLFurLidkochNI8=",
+        "body": "x"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

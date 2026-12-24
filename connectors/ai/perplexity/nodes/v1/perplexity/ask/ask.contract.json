@@ -1,0 +1,162 @@
+{
+  "id": "perplexity/ask@1",
+  "description": "Answers a question from a web search, with the pages it found.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "question": {
+        "type": "string",
+        "minLength": 1
+      },
+      "instructions": {
+        "type": "string",
+        "description": "How to answer: tone, language, format."
+      },
+      "effort": {
+        "type": "string",
+        "enum": [
+          "fast",
+          "low",
+          "medium",
+          "high"
+        ],
+        "description": "How deep to research; default fast. Not with model."
+      },
+      "model": {
+        "type": "string",
+        "description": "A model id, e.g. openai/gpt-5.6-terra, instead of an effort."
+      },
+      "maxTokens": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "domains": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 200,
+        "description": "Search only these domains, or leave out the ones written with a leading minus."
+      },
+      "recency": {
+        "type": "string",
+        "enum": [
+          "hour",
+          "day",
+          "week",
+          "month",
+          "year"
+        ],
+        "description": "Only pages published this recently."
+      },
+      "schema": {
+        "type": "object",
+        "description": "A JSON Schema the answer must fit; the parsed answer comes back as json."
+      }
+    },
+    "required": [
+      "question"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string"
+      },
+      "json": {
+        "description": "The answer parsed, when schema was given."
+      },
+      "complete": {
+        "type": "boolean",
+        "description": "False when maxTokens cut the answer."
+      },
+      "sources": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            },
+            "snippet": {
+              "type": "string"
+            },
+            "publishedOn": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "title",
+            "url",
+            "snippet",
+            "publishedOn"
+          ],
+          "additionalProperties": false
+        },
+        "description": "The pages the search found, once each."
+      },
+      "model": {
+        "type": "string"
+      },
+      "usage": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "integer"
+          },
+          "output": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "input",
+          "output"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "text",
+      "complete",
+      "sources",
+      "model",
+      "usage"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "perplexity": {
+      "provider": "perplexity"
+    }
+  },
+  "uses": {
+    "modules": [
+      "perplexity/lib@1"
+    ]
+  }
+}

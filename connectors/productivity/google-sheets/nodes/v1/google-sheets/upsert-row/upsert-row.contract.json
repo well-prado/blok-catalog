@@ -1,0 +1,82 @@
+{
+  "id": "google-sheets/upsert-row@1",
+  "description": "Updates the row whose key column holds the value given, or adds one. Row 1 names the columns; columns not given keep what they have.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "spreadsheetId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "sheet": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The tab's name."
+      },
+      "key": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The column that tells rows apart, e.g. email."
+      },
+      "values": {
+        "type": "object",
+        "description": "By column name, the key's among them."
+      }
+    },
+    "required": [
+      "spreadsheetId",
+      "sheet",
+      "key",
+      "values"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "updated",
+          "created"
+        ]
+      },
+      "row": {
+        "type": "integer",
+        "description": "Its number in the sheet."
+      }
+    },
+    "required": [
+      "status",
+      "row"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "sheets.update"
+  ],
+  "connections": {
+    "sheets": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "google-sheets/lib@1"
+    ]
+  }
+}

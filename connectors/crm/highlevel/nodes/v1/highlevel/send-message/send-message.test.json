@@ -1,0 +1,34 @@
+{
+  "node": "highlevel/send-message@1",
+  "connections": {
+    "highlevel": {
+      "token": "fake-token",
+      "locationId": "fake-locationid",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "an e-mail without html: invalid_input",
+      "input": {
+        "contactId": "c",
+        "channel": "Email",
+        "text": "x"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "contactId": "seD4",
+        "channel": "WhatsApp",
+        "text": "Oi"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

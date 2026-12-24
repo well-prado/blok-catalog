@@ -1,0 +1,105 @@
+{
+  "id": "google-tasks/list-tasks@1",
+  "description": "Lists a list's tasks, a page at a time.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "listId": {
+        "type": "string",
+        "description": "Default the user's main list."
+      },
+      "includeDone": {
+        "type": "boolean"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "How many to return."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "The previous answer's cursor."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "tasks": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "notes": {
+              "type": "string"
+            },
+            "done": {
+              "type": "boolean"
+            },
+            "dueOn": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "YYYY-MM-DD."
+            }
+          },
+          "required": [
+            "id",
+            "title",
+            "notes",
+            "done",
+            "dueOn"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "cursor": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Null on the last page."
+      }
+    },
+    "required": [
+      "tasks",
+      "cursor"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "google": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "google-tasks/lib@1"
+    ]
+  }
+}

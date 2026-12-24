@@ -1,0 +1,44 @@
+{
+  "node": "gitlab/verify-webhook@1",
+  "connections": {
+    "gitlab": {
+      "token": "fake-token",
+      "webhookSecret": "fake-hook-secret",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "the right token: the event",
+      "input": {
+        "token": "fake-hook-secret",
+        "body": "{\"object_kind\":\"issue\"}"
+      },
+      "expect": {
+        "output": {
+          "kind": "issue"
+        }
+      }
+    },
+    {
+      "name": "another token: invalid_signature",
+      "input": {
+        "token": "nope",
+        "body": "{}"
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "not JSON: invalid_input",
+      "input": {
+        "token": "fake-hook-secret",
+        "body": "x"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

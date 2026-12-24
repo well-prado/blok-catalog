@@ -1,0 +1,130 @@
+{
+  "id": "clickup/create-task@1",
+  "description": "Creates a task in a list. ClickUp takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "listId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The list's id."
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The task's name."
+      },
+      "description": {
+        "type": "string",
+        "description": "Plain text."
+      },
+      "markdown": {
+        "type": "string",
+        "description": "The description as Markdown (instead of description)."
+      },
+      "status": {
+        "type": "string",
+        "description": "One of the list's statuses."
+      },
+      "priority": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 4,
+        "description": "1 urgent, 2 high, 3 normal, 4 low."
+      },
+      "assignees": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        },
+        "description": "User ids."
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "dueDate": {
+        "type": "integer",
+        "description": "Unix milliseconds."
+      },
+      "parent": {
+        "type": "string",
+        "description": "A task id: creates a subtask."
+      },
+      "customFields": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "value": {}
+          },
+          "required": [
+            "id",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        "description": "Custom field values by field id."
+      }
+    },
+    "required": [
+      "listId",
+      "name"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "maybe_created"
+        ]
+      },
+      "id": {
+        "type": "string"
+      },
+      "url": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "clickup.write"
+  ],
+  "connections": {
+    "clickup": {
+      "provider": "clickup"
+    }
+  },
+  "uses": {
+    "modules": [
+      "clickup/lib@1"
+    ]
+  }
+}

@@ -1,12 +1,21 @@
 # msgraph
 
-Creates Outlook calendar events (Teams meetings too) and sends email from a Microsoft 365 mailbox through Microsoft
-Graph v1.0, over plain `fetch` (no Graph SDK).
+Outlook email and calendar (Teams meetings too), OneDrive and SharePoint files, Excel rows and SharePoint lists through
+Microsoft Graph v1.0, over plain `fetch` (no Graph SDK).
 
 | Node | What it does | Effects |
 |---|---|---|
 | `msgraph/create-event@1` | `POST /v1.0/users/{user}/events` (or `/me/events`): `{user?, subject, body?, bodyType?: "html" \| "text", start: {dateTime, timeZone}, end, location?, attendees?: [{email, name?, type?}], onlineMeeting?, timeZone?}` → `{status: "created", eventId, iCalUId, webLink, start, end, onlineMeetingUrl?}` | `msgraph.write` |
 | `msgraph/send-mail@1` | implements `email/send@1`. `POST /v1.0/users/{from}/sendMail` (202, no body): `{from, to: [..], cc?, bcc?, subject, html?, text?, replyTo?, attachments?: [{filename, contentBase64, contentType?}], tags?, saveToSentItems?}` → `{id, provider: "msgraph", status: "sent" \| "maybe_sent"}` | `msgraph.send` |
+| `msgraph/list-messages@1` | Lists a mailbox folder's messages, newest first, a page at a time. `{user?, folder?, search?, unreadOnly?, limit?, cursor?}` → `{messages, cursor}` | none |
+| `msgraph/get-message@1` | Reads a message with its body and, up to 5 MB in all, its attached files. `{user?, messageId, asText?, withFiles?}` → `{id, subject, from, to, cc, receivedAt, body, bodyType, attachments}` | none |
+| `msgraph/list-files@1` | Lists a folder's files and folders in OneDrive or SharePoint, a page at a time. `{user?, siteId?, driveId?, folder?, limit?, cursor?}` → `{files, cursor}` | none |
+| `msgraph/download-file@1` | Downloads a file of up to 5 MB from OneDrive or SharePoint. `{user?, siteId?, driveId?, path}` → `{filename, contentType, size, contentBase64}` | none |
+| `msgraph/upload-file@1` | Uploads a file of up to 5 MB to OneDrive or SharePoint, over the one at that path if there is one. `{user?, siteId?, driveId?, path, contentBase64, contentType?}` → `{id, name, size, url}` | `msgraph.files` |
+| `msgraph/read-sheet@1` | Reads the cells of an Excel worksheet in OneDrive or SharePoint; with headers, each row by column name too. `{user?, siteId?, driveId?, path, sheet, range?, headers?}` → `{address, rows, records?}` | none |
+| `msgraph/append-table-rows@1` | Adds rows at the end of a table in an Excel file. `{user?, siteId?, driveId?, path, table, rows}` → `{status, added?}` | `msgraph.files` |
+| `msgraph/list-items@1` | Lists a SharePoint list's items with their columns, a page at a time. `{siteId, listId, filter?, limit?, cursor?}` → `{items, cursor}` | none |
+| `msgraph/create-list-item@1` | Adds an item to a SharePoint list. `{siteId, listId, fields}` → `{status, id?, url?}` | `msgraph.write` |
 
 Addresses are `x@y.com` or `"Name <x@y.com>"`. `tags` become the message's Outlook categories. `timeZone` on
 create-event is sent as `Prefer: outlook.timezone="<zone>"`, the zone of the answer's `start` and `end` (default UTC).
@@ -140,7 +149,52 @@ One step per node, as the `examples/` workflows use them:
 ]
 ```
 
+## More steps
+
+Permissions: `Mail.Read` for the message nodes, `Files.ReadWrite.All` for files and Excel, `Sites.ReadWrite.All` for
+SharePoint. A file is one of a user's OneDrive (`user`, or the signed-in user), a site's library (`siteId`) or a drive (`driveId`).
+
+```json
+{ "name": "listMessages", "node": "msgraph/list-messages@1", "inputs": { "user": "ana@contoso.com", "unreadOnly": true }, "connect": { "msgraph": "msgraph" } }
+```
+
+```json
+{ "name": "getMessage", "node": "msgraph/get-message@1", "inputs": { "messageId": "m1", "withFiles": true }, "connect": { "msgraph": "msgraph" } }
+```
+
+```json
+{ "name": "listFiles", "node": "msgraph/list-files@1", "inputs": { "folder": "/Relatórios 2026" }, "connect": { "msgraph": "msgraph" } }
+```
+
+```json
+{ "name": "downloadFile", "node": "msgraph/download-file@1", "inputs": { "driveId": "d1", "path": "/docs/a.txt" }, "connect": { "msgraph": "msgraph" } }
+```
+
+```json
+{ "name": "uploadFile", "node": "msgraph/upload-file@1", "inputs": { "path": "docs/a.txt", "contentBase64": "aGk=", "contentType": "text/plain" }, "connect": { "msgraph": "msgraph" } }
+```
+
+```json
+{ "name": "readSheet", "node": "msgraph/read-sheet@1", "inputs": { "path": "crm.xlsx", "sheet": "Leads", "headers": true }, "connect": { "msgraph": "msgraph" } }
+```
+
+```json
+{ "name": "appendTableRows", "node": "msgraph/append-table-rows@1", "inputs": { "path": "crm.xlsx", "table": "Leads", "rows": [ [ "bob@example.com", 5 ] ] }, "connect": { "msgraph": "msgraph" } }
+```
+
+```json
+{ "name": "listItems", "node": "msgraph/list-items@1", "inputs": { "siteId": "site1", "listId": "Tickets" }, "connect": { "msgraph": "msgraph" } }
+```
+
+```json
+{ "name": "createListItem", "node": "msgraph/create-list-item@1", "inputs": { "siteId": "site1", "listId": "Tickets", "fields": { "Title": "Broken" } }, "connect": { "msgraph": "msgraph" } }
+```
+
 ## Changelog
+
+### 0.2.0 - 2026-12-24
+
+- `msgraph/list-messages@1`, `msgraph/get-message@1`, `msgraph/list-files@1`, `msgraph/download-file@1`, `msgraph/upload-file@1`, `msgraph/read-sheet@1`, `msgraph/append-table-rows@1`, `msgraph/list-items@1`, `msgraph/create-list-item@1`.
 
 ### 0.1.0 - 2026-12-20
 

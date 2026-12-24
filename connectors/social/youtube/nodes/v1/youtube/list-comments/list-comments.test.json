@@ -1,0 +1,21 @@
+{
+  "node": "youtube/list-comments@1",
+  "connections": {
+    "google": {
+      "apiKey": "fake-apikey",
+      "accessToken": "fake-accesstoken",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "videoId": "v1"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

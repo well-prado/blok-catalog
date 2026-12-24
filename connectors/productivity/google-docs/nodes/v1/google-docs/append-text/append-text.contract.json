@@ -1,0 +1,66 @@
+{
+  "id": "google-docs/append-text@1",
+  "description": "Adds plain text at the end of a document. the Google Docs API takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_appended.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "documentId",
+      "text"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "appended",
+          "maybe_appended"
+        ]
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "google-docs.write"
+  ],
+  "connections": {
+    "google": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "google-docs/lib@1"
+    ]
+  }
+}

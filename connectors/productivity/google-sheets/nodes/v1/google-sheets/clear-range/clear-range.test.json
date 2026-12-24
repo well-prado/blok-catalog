@@ -1,0 +1,21 @@
+{
+  "node": "google-sheets/clear-range@1",
+  "connections": {
+    "sheets": {
+      "accessToken": "fake-accesstoken",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "spreadsheetId": "s1",
+        "range": "Leads!A2:Z"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

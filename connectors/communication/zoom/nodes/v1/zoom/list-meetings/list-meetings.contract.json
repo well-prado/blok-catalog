@@ -1,0 +1,110 @@
+{
+  "id": "zoom/list-meetings@1",
+  "description": "Lists a user's meetings, a page at a time.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "hostId": {
+        "type": "string",
+        "description": "Default the token's own user."
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "scheduled",
+          "live",
+          "upcoming",
+          "previous_meetings"
+        ],
+        "description": "Default scheduled."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 300,
+        "description": "How many to return."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "The previous answer's cursor."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "meetings": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "topic": {
+              "type": "string"
+            },
+            "startsAt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "minutes": {
+              "type": "integer"
+            },
+            "joinUrl": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "topic",
+            "startsAt",
+            "minutes",
+            "joinUrl"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "cursor": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Null on the last page."
+      }
+    },
+    "required": [
+      "meetings",
+      "cursor"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "zoom": {
+      "provider": "zoom"
+    }
+  },
+  "uses": {
+    "modules": [
+      "zoom/lib@1"
+    ]
+  }
+}

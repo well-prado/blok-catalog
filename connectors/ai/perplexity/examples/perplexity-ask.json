@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "PerplexityAsk",
+  "description": "Answers a question from a web search, with the pages it found, for a signed-in caller. Ejected as workflows/v1/perplexity-ask/perplexity-ask.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/perplexity/ask",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "quota_exceeded": 503,
+        "timeout": 504,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "perplexity/ask@1",
+      "inputs": {
+        "question": "What is BLOK?",
+        "recency": "week"
+      },
+      "connect": {
+        "perplexity": "perplexity"
+      }
+    }
+  ]
+}

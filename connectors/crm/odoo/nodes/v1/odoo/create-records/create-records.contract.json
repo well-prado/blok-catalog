@@ -1,0 +1,76 @@
+{
+  "id": "odoo/create-records@1",
+  "description": "Creates records of a model. Odoo takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string",
+        "pattern": "^[a-z0-9_.]+$",
+        "description": "e.g. res.partner, crm.lead, sale.order."
+      },
+      "records": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "description": "Values by field name."
+        },
+        "minItems": 1
+      }
+    },
+    "required": [
+      "model",
+      "records"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "maybe_created"
+        ]
+      },
+      "ids": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        }
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "odoo.write"
+  ],
+  "connections": {
+    "odoo": {
+      "provider": "odoo"
+    }
+  },
+  "uses": {
+    "modules": [
+      "odoo/lib@1"
+    ]
+  }
+}

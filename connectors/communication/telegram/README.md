@@ -1,10 +1,17 @@
 # telegram
 
-Sends messages with a Telegram bot through the Bot API.
+Sends messages, files and buttons with a Telegram bot, answers button taps, edits and deletes messages, downloads files
+and sets the webhook, through the Bot API.
 
 | Node | What it does | Errors | Effects |
 |---|---|---|---|
-| `telegram/send-message@1` | `sendMessage` to a chat id or `@channel`: `{chatId, text, parseMode?, disableNotification?}` → `{status: "sent", chatId, messageId, date}` | `invalid_input` (400, blank text), `unauthorized` (401, a wrong token), `forbidden` (403, bot blocked or not in the chat), `not_found` (chat not found), `conflict` (409), `rate_limited` (429, with Telegram's `retry after`), `upstream_unavailable` (a 5xx, a dropped or refused connection), `timeout` (no answer in 10 s: the message may have been sent) | `telegram.send` |
+| `telegram/send-message@1` | `sendMessage` to a chat id or `@channel`: `{chatId, text, parseMode?, disableNotification?, buttons?, replyToMessageId?}` → `{status: "sent", chatId, messageId, date}` | `invalid_input` (400, blank text), `unauthorized` (401, a wrong token), `forbidden` (403, bot blocked or not in the chat), `not_found` (chat not found), `conflict` (409), `rate_limited` (429, with Telegram's `retry after`), `upstream_unavailable` (a 5xx, a dropped or refused connection), `timeout` (no answer in 10 s: the message may have been sent) | `telegram.send` |
+| `telegram/send-media@1` | Sends a photo, document, audio, video or voice message, by public URL, Telegram file id or its bytes. `{chatId, type, media?, contentBase64?, filename?, caption?, parseMode?, buttons?}` → `{status, messageId?}` | the common codes | `telegram.send` |
+| `telegram/edit-message@1` | Changes the text and buttons of a message the bot sent. Repeating it leaves the message as it is. `{chatId, messageId, text, parseMode?, buttons?}` → `{messageId, changed}` | the common codes | `telegram.send` |
+| `telegram/delete-message@1` | Deletes a message. Telegram lets a bot delete within 48 hours, more in groups it runs. `{chatId, messageId}` → `{deleted}` | the common codes | `telegram.delete` |
+| `telegram/answer-callback@1` | Answers a tap on a button, so the app stops its spinner; with text, as a notice or an alert. `{callbackQueryId, text?, alert?, url?}` → `{answered}` | the common codes | `telegram.send` |
+| `telegram/get-file@1` | Downloads a file someone sent the bot, up to 5 MB. `{fileId}` → `{filename, size, contentBase64}` | the common codes | none |
+| `telegram/set-webhook@1` | Points the bot's updates at an https address, or stops them with an empty url. `{url, secretToken?, allowedUpdates?, dropPending?}` → `{set}` | the common codes | `telegram.webhook` |
 
 The codes are the catalog's common ones (`STANDARD.md`); `rate_limited` and `upstream_unavailable` are retryable,
 and a retried step that already started answers `maybe_sent` instead of sending again. It does not declare
@@ -57,8 +64,38 @@ bun run fake         # the fake alone: prints its URL and token, to bind as apiB
 `send-message.test.json` beside the contract holds the cases `blokctl test` runs without network (blank text, an
 unreachable API).
 
+## More steps
+
+With `set-webhook`, Telegram posts each update to a BLOK workflow with an `http` trigger. Its header
+`x-telegram-bot-api-secret-token` is the `secretToken` given: compare it before anything else.
+
+```json
+{ "name": "sendMedia", "node": "telegram/send-media@1", "inputs": { "chatId": "42", "type": "photo", "media": "https://example.com/a.png", "caption": "Hi", "buttons": [ [ { "text": "Open", "url": "https://example.com" } ] ] }, "connect": { "telegram": "telegram" } }
+```
+
+```json
+{ "name": "editMessage", "node": "telegram/edit-message@1", "inputs": { "chatId": "42", "messageId": 7, "text": "Done" }, "connect": { "telegram": "telegram" } }
+```
+
+```json
+{ "name": "deleteMessage", "node": "telegram/delete-message@1", "inputs": { "chatId": "42", "messageId": 7 }, "connect": { "telegram": "telegram" } }
+```
+
+```json
+{ "name": "answerCallback", "node": "telegram/answer-callback@1", "inputs": { "callbackQueryId": "q1", "text": "Saved" }, "connect": { "telegram": "telegram" } }
+```
+
+```json
+{ "name": "getFile", "node": "telegram/get-file@1", "inputs": { "fileId": "f1" }, "connect": { "telegram": "telegram" } }
+```
+
+```json
+{ "name": "setWebhook", "node": "telegram/set-webhook@1", "inputs": { "url": "https://app.example.com/telegram", "secretToken": "s3cret" }, "connect": { "telegram": "telegram" } }
+```
+
 ## Changelog
 
+- 0.3.0: `telegram/send-media@1`, `telegram/edit-message@1`, `telegram/delete-message@1`, `telegram/answer-callback@1`, `telegram/get-file@1`, `telegram/set-webhook@1`; `send-message` takes `buttons` and `replyToMessageId`.
 - 0.2.0: catalog standard v1. Errors are the common codes (`telegram_refused` became `invalid_input`/`unauthorized`/
   `forbidden`/`not_found`/`conflict` by Telegram's status, `telegram_rate_limited` became `rate_limited`,
   `telegram_unreachable` became `upstream_unavailable`, and a request with no answer in time is `timeout`); blank text

@@ -1,0 +1,59 @@
+{
+  "id": "baserow/delete-row@1",
+  "description": "Moves a row to the trash.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "tableId": {
+        "type": "integer"
+      },
+      "rowId": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "tableId",
+      "rowId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "baserow.write"
+  ],
+  "connections": {
+    "baserow": {
+      "provider": "baserow"
+    }
+  },
+  "uses": {
+    "modules": [
+      "baserow/lib@1"
+    ]
+  }
+}

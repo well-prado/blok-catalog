@@ -1,0 +1,31 @@
+{
+  "name": "baserow",
+  "version": "0.1.0",
+  "category": "productivity",
+  "description": "List, create, update and delete rows of a Baserow table through its REST API, in the cloud or self-hosted.",
+  "keywords": [
+    "baserow",
+    "no-code",
+    "table",
+    "rows",
+    "database",
+    "spreadsheet",
+    "self-hosted"
+  ],
+  "nodes": [
+    "baserow/create-row@1",
+    "baserow/delete-row@1",
+    "baserow/list-rows@1",
+    "baserow/update-row@1"
+  ],
+  "connections": {
+    "baserow": {
+      "provider": "baserow",
+      "fields": {
+        "token": "A database token (secret).",
+        "apiBase": "Optional. Your Baserow's URL; default https://api.baserow.io."
+      }
+    }
+  },
+  "dependencies": {}
+}

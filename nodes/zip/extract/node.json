@@ -1,0 +1,26 @@
+{
+  "connections": {},
+  "dependencies": {},
+  "description": "Opens a ZIP archive and answers its files, each as base64, or as text too when text is true. At most 1,000 files and 20 MB unpacked, whatever the archive says of itself; names that climb out of the folder are refused.",
+  "effects": [],
+  "errors": [
+    "invalid_input",
+    "too_large"
+  ],
+  "files": [
+    "extract.contract.json",
+    "extract.test.json",
+    "extract.ts"
+  ],
+  "id": "zip/extract@1",
+  "keywords": [
+    "archive",
+    "decompress",
+    "extract",
+    "files",
+    "unzip",
+    "zip"
+  ],
+  "name": "zip/extract",
+  "version": "1.0.0"
+}

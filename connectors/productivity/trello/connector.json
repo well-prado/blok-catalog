@@ -1,0 +1,32 @@
+{
+  "name": "trello",
+  "version": "0.1.0",
+  "category": "productivity",
+  "description": "Create, change, list and comment on Trello cards through the Trello REST API.",
+  "keywords": [
+    "trello",
+    "cards",
+    "board",
+    "kanban",
+    "tasks",
+    "comment",
+    "productivity"
+  ],
+  "nodes": [
+    "trello/add-comment@1",
+    "trello/create-card@1",
+    "trello/list-cards@1",
+    "trello/update-card@1"
+  ],
+  "connections": {
+    "trello": {
+      "provider": "trello",
+      "fields": {
+        "key": "The Power-Up's API key.",
+        "token": "A token of the user who authorized it (secret).",
+        "apiBase": "Optional. Default https://api.trello.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

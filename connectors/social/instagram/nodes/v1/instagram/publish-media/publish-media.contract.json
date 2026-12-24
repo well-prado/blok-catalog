@@ -1,0 +1,70 @@
+{
+  "id": "instagram/publish-media@1",
+  "description": "Publishes a ready container. the Instagram API takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_posted.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "accountId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "containerId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "From create-media."
+      }
+    },
+    "required": [
+      "accountId",
+      "containerId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "posted",
+          "maybe_posted"
+        ]
+      },
+      "id": {
+        "type": "string",
+        "description": "The published media's id."
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "instagram.post"
+  ],
+  "connections": {
+    "instagram": {
+      "provider": "instagram"
+    }
+  },
+  "uses": {
+    "modules": [
+      "instagram/lib@1"
+    ]
+  }
+}

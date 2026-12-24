@@ -1,0 +1,73 @@
+{
+  "id": "graphql/request@1",
+  "description": "Sends one GraphQL query or mutation and answers its data. GraphQL answers a failure with HTTP 200, so an errors list in the answer fails the step, in the service's words. A mutation is sent once: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_done.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The query or mutation, its values in variables, never written into it."
+      },
+      "variables": {
+        "type": "object",
+        "description": "Values by variable name."
+      },
+      "operationName": {
+        "type": "string",
+        "description": "Which one runs, when query holds several."
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "done",
+          "maybe_done"
+        ]
+      },
+      "data": {
+        "description": "What the query asked for."
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "graphql.request"
+  ],
+  "connections": {
+    "graphql": {
+      "provider": "graphql"
+    }
+  },
+  "reuse": {
+    "checked": [
+      "http/request@1"
+    ],
+    "why": "http/request@1 takes a 200 for a success; GraphQL answers its errors with a 200, so a workflow would go on with a failure."
+  }
+}

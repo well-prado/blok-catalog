@@ -1,0 +1,93 @@
+{
+  "id": "bigquery/insert-rows@1",
+  "description": "Streams up to 500 rows into a table. Rows BigQuery refuses come back one by one; the good ones go in.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "dataset": {
+        "type": "string",
+        "minLength": 1
+      },
+      "table": {
+        "type": "string",
+        "minLength": 1
+      },
+      "rows": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "description": "Values by column name."
+        },
+        "minItems": 1,
+        "maxItems": 500
+      }
+    },
+    "required": [
+      "dataset",
+      "table",
+      "rows"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "inserted": {
+        "type": "integer"
+      },
+      "refused": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "index": {
+              "type": "integer",
+              "description": "The row's position in rows."
+            },
+            "message": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "index",
+            "message"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "inserted",
+      "refused"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "bigquery.write"
+  ],
+  "connections": {
+    "google": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "bigquery/lib@1"
+    ]
+  }
+}

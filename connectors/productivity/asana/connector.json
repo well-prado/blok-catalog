@@ -1,0 +1,29 @@
+{
+  "name": "asana",
+  "version": "0.1.0",
+  "category": "productivity",
+  "description": "Create, update, list and comment on Asana tasks through the Asana REST API.",
+  "keywords": [
+    "asana",
+    "tasks",
+    "project-management",
+    "comment",
+    "productivity"
+  ],
+  "nodes": [
+    "asana/add-comment@1",
+    "asana/create-task@1",
+    "asana/list-tasks@1",
+    "asana/update-task@1"
+  ],
+  "connections": {
+    "asana": {
+      "provider": "asana",
+      "fields": {
+        "token": "A personal access token or an OAuth access token (secret).",
+        "apiBase": "Optional. Default https://app.asana.com/api/1.0; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

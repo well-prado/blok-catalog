@@ -1,0 +1,62 @@
+{
+  "id": "google-sheets/clear-range@1",
+  "description": "Empties a range's values; formats stay.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "spreadsheetId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "range": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A1 notation, e.g. Leads!A2:Z."
+      }
+    },
+    "required": [
+      "spreadsheetId",
+      "range"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "clearedRange": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "clearedRange"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "sheets.update"
+  ],
+  "connections": {
+    "sheets": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "google-sheets/lib@1"
+    ]
+  }
+}

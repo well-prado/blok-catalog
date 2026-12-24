@@ -1,0 +1,93 @@
+{
+  "id": "hunter/find-email@1",
+  "description": "Finds the most likely e-mail of a person at a company's domain.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "domain": {
+        "type": "string",
+        "minLength": 1,
+        "description": "e.g. example.com."
+      },
+      "firstName": {
+        "type": "string",
+        "minLength": 1
+      },
+      "lastName": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "domain",
+      "firstName",
+      "lastName"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "email": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Null when Hunter finds none."
+      },
+      "score": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "0 to 100."
+      },
+      "position": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "verification": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "valid, accept_all or unknown."
+      }
+    },
+    "required": [
+      "email",
+      "score",
+      "position",
+      "verification"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "hunter": {
+      "provider": "hunter"
+    }
+  },
+  "uses": {
+    "modules": [
+      "hunter/lib@1"
+    ]
+  }
+}

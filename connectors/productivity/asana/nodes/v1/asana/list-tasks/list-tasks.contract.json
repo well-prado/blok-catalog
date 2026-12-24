@@ -1,0 +1,107 @@
+{
+  "id": "asana/list-tasks@1",
+  "description": "Lists a project's tasks, a page at a time.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "projectId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "onlyOpen": {
+        "type": "boolean",
+        "description": "Leave completed tasks out."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "How many to return."
+      },
+      "offset": {
+        "type": "string",
+        "description": "The previous answer's offset."
+      }
+    },
+    "required": [
+      "projectId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "tasks": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "completed": {
+              "type": "boolean"
+            },
+            "dueOn": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "url": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "completed",
+            "dueOn",
+            "url"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "offset": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Null on the last page."
+      }
+    },
+    "required": [
+      "tasks",
+      "offset"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "asana": {
+      "provider": "asana"
+    }
+  },
+  "uses": {
+    "modules": [
+      "asana/lib@1"
+    ]
+  }
+}

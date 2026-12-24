@@ -1,0 +1,32 @@
+{
+  "name": "google-docs",
+  "version": "0.1.0",
+  "category": "productivity",
+  "description": "Create Google Docs, read their text, append text and fill a template's {{fields}} through the Docs API v1.",
+  "keywords": [
+    "google",
+    "docs",
+    "google-docs",
+    "document",
+    "template",
+    "text",
+    "contract",
+    "documents"
+  ],
+  "nodes": [
+    "google-docs/append-text@1",
+    "google-docs/create-document@1",
+    "google-docs/fill-template@1",
+    "google-docs/read-document@1"
+  ],
+  "connections": {
+    "google": {
+      "provider": "google",
+      "fields": {
+        "accessToken": "A Google OAuth 2.0 access token with the documents scope (secret). The app mints and refreshes it.",
+        "apiBase": "Optional. Default https://docs.googleapis.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

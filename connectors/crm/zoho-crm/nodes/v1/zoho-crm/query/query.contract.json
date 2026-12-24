@@ -1,0 +1,63 @@
+{
+  "id": "zoho-crm/query@1",
+  "description": "Reads records with a COQL select (up to 200 a page by its limit clause).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "pattern": "^\\s*[sS][eE][lL][eE][cC][tT]\\s",
+        "description": "e.g. select Last_Name, Email from Leads where Created_Time > '2026-12-01T00:00:00-03:00' limit 0, 200"
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "records": {
+        "type": "array",
+        "items": {
+          "description": "The selected fields, as Zoho returns them."
+        }
+      },
+      "more": {
+        "type": "boolean",
+        "description": "There are more records after this page."
+      }
+    },
+    "required": [
+      "records",
+      "more"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "zoho": {
+      "provider": "zoho"
+    }
+  },
+  "uses": {
+    "modules": [
+      "zoho-crm/lib@1"
+    ]
+  }
+}

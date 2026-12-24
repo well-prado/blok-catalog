@@ -1,0 +1,62 @@
+{
+  "id": "telegram/delete-message@1",
+  "description": "Deletes a message. Telegram lets a bot delete within 48 hours, more in groups it runs.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "chatId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Numeric chat id, or @channelusername."
+      },
+      "messageId": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "chatId",
+      "messageId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "deleted": {
+        "type": "boolean",
+        "description": "False when it was already gone."
+      }
+    },
+    "required": [
+      "deleted"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "telegram.delete"
+  ],
+  "connections": {
+    "telegram": {
+      "provider": "telegram"
+    }
+  },
+  "uses": {
+    "modules": [
+      "telegram/lib@1"
+    ]
+  }
+}

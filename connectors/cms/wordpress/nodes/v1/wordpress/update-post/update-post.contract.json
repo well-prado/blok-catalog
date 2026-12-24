@@ -1,0 +1,93 @@
+{
+  "id": "wordpress/update-post@1",
+  "description": "Changes a post or a page. Repeating it writes the same values again.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "postId": {
+        "type": "integer"
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "posts",
+          "pages"
+        ],
+        "description": "Default posts."
+      },
+      "title": {
+        "type": "string"
+      },
+      "content": {
+        "type": "string"
+      },
+      "excerpt": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "draft",
+          "publish",
+          "pending",
+          "private",
+          "future"
+        ]
+      },
+      "featuredMediaId": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "postId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer"
+      },
+      "url": {
+        "type": "string"
+      },
+      "postStatus": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "url",
+      "postStatus"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "wordpress.write"
+  ],
+  "connections": {
+    "wordpress": {
+      "provider": "wordpress"
+    }
+  },
+  "uses": {
+    "modules": [
+      "wordpress/lib@1"
+    ]
+  }
+}

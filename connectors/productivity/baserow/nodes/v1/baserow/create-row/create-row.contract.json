@@ -1,0 +1,70 @@
+{
+  "id": "baserow/create-row@1",
+  "description": "Creates a row. Baserow takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "tableId": {
+        "type": "integer"
+      },
+      "fields": {
+        "type": "object",
+        "description": "Values by field name."
+      }
+    },
+    "required": [
+      "tableId",
+      "fields"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "maybe_created"
+        ]
+      },
+      "id": {
+        "type": "integer"
+      },
+      "row": {
+        "description": "The row: its id, order and values by field name, as Baserow returns them."
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "baserow.write"
+  ],
+  "connections": {
+    "baserow": {
+      "provider": "baserow"
+    }
+  },
+  "uses": {
+    "modules": [
+      "baserow/lib@1"
+    ]
+  }
+}

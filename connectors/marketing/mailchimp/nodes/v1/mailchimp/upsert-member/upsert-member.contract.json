@@ -1,0 +1,93 @@
+{
+  "id": "mailchimp/upsert-member@1",
+  "description": "Adds an address to an audience or updates its fields. An existing member keeps the subscription status it has unless status is given.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "listId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The audience's id."
+      },
+      "email": {
+        "type": "string",
+        "format": "email"
+      },
+      "statusIfNew": {
+        "type": "string",
+        "enum": [
+          "subscribed",
+          "pending",
+          "unsubscribed",
+          "transactional"
+        ],
+        "description": "Default pending: Mailchimp e-mails a confirmation. Use subscribed only for someone who agreed."
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "subscribed",
+          "pending",
+          "unsubscribed",
+          "cleaned"
+        ],
+        "description": "Also changes an existing member."
+      },
+      "mergeFields": {
+        "type": "object",
+        "description": "e.g. {\"FNAME\": \"Ada\"}."
+      },
+      "language": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "listId",
+      "email"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "memberStatus": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "memberStatus"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "mailchimp.write"
+  ],
+  "connections": {
+    "mailchimp": {
+      "provider": "mailchimp"
+    }
+  },
+  "uses": {
+    "modules": [
+      "mailchimp/lib@1"
+    ]
+  }
+}

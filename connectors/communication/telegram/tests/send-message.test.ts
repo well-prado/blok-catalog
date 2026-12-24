@@ -129,3 +129,12 @@ describe("errors", () => {
     expect((await failure(execute({ chatId: "42", text: "hi" }, ctx({ connections: down })))).code).toBe("upstream_unavailable");
   });
 });
+
+test("buttons and the message it answers go along; a button with neither url nor data is refused", async () => {
+  await execute({ chatId: "42", text: "Pay?", replyToMessageId: 5, buttons: [[{ text: "Yes", data: "yes" }]] }, ctx());
+  expect(fake.requests[0]!.body).toMatchObject({
+    reply_parameters: { message_id: 5 },
+    reply_markup: { inline_keyboard: [[{ text: "Yes", callback_data: "yes" }]] },
+  });
+  expect((await failure(execute({ chatId: "42", text: "Pay?", buttons: [[{ text: "Yes" }]] }, ctx()))).code).toBe("invalid_input");
+});

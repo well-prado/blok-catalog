@@ -1,0 +1,60 @@
+{
+  "id": "monday/graphql@1",
+  "description": "Runs any monday.com GraphQL query or mutation, for what the other nodes do not cover. The step's key goes as Idempotency-Key.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The GraphQL document."
+      },
+      "variables": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "description": "The answer's data, as monday.com returns it."
+      }
+    },
+    "required": [
+      "data"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "monday.write"
+  ],
+  "connections": {
+    "monday": {
+      "provider": "monday"
+    }
+  },
+  "uses": {
+    "modules": [
+      "monday/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "node": "mattermost/find-channel@1",
+  "connections": {
+    "mattermost": {
+      "serverUrl": "http://127.0.0.1:9",
+      "token": "fake-token"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "team": "acme",
+        "channel": "deploys"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

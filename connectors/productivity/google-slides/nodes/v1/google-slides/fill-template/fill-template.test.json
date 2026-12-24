@@ -1,0 +1,35 @@
+{
+  "node": "google-slides/fill-template@1",
+  "connections": {
+    "google": {
+      "accessToken": "fake-accesstoken",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing to replace with: invalid_input",
+      "input": {
+        "presentationId": "p1"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "presentationId": "p1",
+        "values": {
+          "nome": "Ada"
+        },
+        "images": {
+          "logo": "https://example.com/l.png"
+        }
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

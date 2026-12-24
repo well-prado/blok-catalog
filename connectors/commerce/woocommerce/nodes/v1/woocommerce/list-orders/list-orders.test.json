@@ -1,0 +1,21 @@
+{
+  "node": "woocommerce/list-orders@1",
+  "connections": {
+    "woocommerce": {
+      "siteUrl": "http://127.0.0.1:9",
+      "consumerKey": "fake-consumerkey",
+      "consumerSecret": "fake-consumersecret"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "status": "processing"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "node": "zoom/verify-webhook@1",
+  "connections": {
+    "zoom": {
+      "accessToken": "fake-accesstoken",
+      "webhookSecret": "fake-hook-secret",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "a changed body: invalid_signature",
+      "input": {
+        "signature": "v0=429546751aa06491a72e274a77dff67031a7eef1ee21fdf73480b0ad27793c57",
+        "timestamp": "1739923528",
+        "body": "{}"
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "signed long ago: invalid_signature",
+      "input": {
+        "signature": "v0=429546751aa06491a72e274a77dff67031a7eef1ee21fdf73480b0ad27793c57",
+        "timestamp": "1739923528",
+        "body": "{\"event\":\"meeting.started\",\"payload\":{\"object\":{\"id\":\"85\"}}}"
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    }
+  ]
+}

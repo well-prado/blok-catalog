@@ -1,0 +1,76 @@
+# shopify
+
+Read Shopify orders and products, change anything through the Admin GraphQL API, and check webhooks.
+
+| Node | What it does | Effects |
+|---|---|---|
+| `shopify/list-orders@1` | Lists orders, newest first, with a Shopify search query, a page at a time. `{query?, limit?, cursor?}` → `{orders, cursor}` | none |
+| `shopify/list-products@1` | Lists products with their variants, with a Shopify search query, a page at a time. `{query?, limit?, cursor?}` → `{products, cursor}` | none |
+| `shopify/graphql-query@1` | Runs any read-only Admin GraphQL query, for what the other nodes do not cover. `{query, variables?}` → `{data}` | none |
+| `shopify/graphql-mutation@1` | Runs any Admin GraphQL mutation (create a draft order, set inventory, tag a customer). The mutation's userErrors come back as provider_rejected. `{mutation, variables?}` → `{status, data?}` | `shopify.write` |
+| `shopify/verify-webhook@1` | Checks a Shopify webhook's X-Shopify-Hmac-Sha256 over the raw body and answers the parsed event. `{signature, body}` → `{event}` | none |
+
+Errors are the catalog's common codes (STANDARD.md), the message in Shopify's words: `invalid_input` (400, 422),
+`unauthorized` (401), `forbidden` (403), `not_found` (404), `conflict` (409), `provider_rejected` (any other 4xx),
+`rate_limited` (429) and `upstream_unavailable` (no answer, a dropped connection, a 5xx). A 429 that asks for 5 seconds
+or less is waited for once inside the node. The Admin API answers most refusals with HTTP 200 and an `errors` list, mapped by its code (`THROTTLED` is `rate_limited`).
+
+## Connection
+
+`shopify`, provider `shopify`:
+
+- `shop`: The store's domain, <store>.myshopify.com.
+- `accessToken`: An Admin API access token (secret).
+- `apiVersion`: Optional. The API version to pin, default 2026-10.
+- `webhookSecret`: The app's client secret, for verify-webhook (secret).
+- `apiBase`: Optional. Default https://<shop>; the tests point it at the fake.
+
+```bash
+blokctl connection add shopify --name shopify --field shop=<shop> --field accessToken=<accessToken>
+```
+
+## Writing twice
+
+Shopify takes no idempotency key. So `graphql-mutation` acts only when `ctx.stepStarts` is 1; a step that has
+started before answers `{"status": "maybe_done"}` and sends nothing, and `upstream_unavailable` says the write may have happened.
+
+## Steps
+
+```json
+{ "name": "listOrders", "node": "shopify/list-orders@1", "inputs": { "query": "financial_status:paid" }, "connect": { "shopify": "shopify" } }
+```
+
+```json
+{ "name": "listProducts", "node": "shopify/list-products@1", "inputs": { "limit": 5 }, "connect": { "shopify": "shopify" } }
+```
+
+```json
+{ "name": "graphqlQuery", "node": "shopify/graphql-query@1", "inputs": { "query": "{ shop { name } }" }, "connect": { "shopify": "shopify" } }
+```
+
+```json
+{ "name": "graphqlMutation", "node": "shopify/graphql-mutation@1", "inputs": { "mutation": "mutation ($id: ID!) { tagsAdd(id: $id, tags: [\"vip\"]) { node { id } userErrors { field message } } }", "variables": { "id": "gid://shopify/Order/1" } }, "connect": { "shopify": "shopify" } }
+```
+
+```json
+{ "name": "verifyWebhook", "node": "shopify/verify-webhook@1", "inputs": { "signature": "${request.headers.x-shopify-hmac-sha256}", "body": "${request.rawBody}" }, "connect": { "shopify": "shopify" } }
+```
+
+## Use it
+
+`examples/shopify-list-orders.json` is ejected as `workflows/v1/shopify-list-orders/shopify-list-orders.json`: `POST /shopify/list-orders` for a
+signed-in caller, with every error code given a status.
+
+## Fake and tests
+
+`fake/server.ts` answers the calls above the way [the public documentation](https://shopify.dev/docs/api/admin-graphql) shows them; a test scripts each refusal, a 5xx
+and a dropped connection. No test reaches the real service.
+
+```bash
+bun test             # from this folder, against the fake
+bun run fake         # the fake alone
+```
+
+## Changelog
+
+- 0.1.0: first release.

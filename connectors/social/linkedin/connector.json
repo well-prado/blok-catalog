@@ -1,0 +1,30 @@
+{
+  "name": "linkedin",
+  "version": "0.1.0",
+  "category": "social",
+  "description": "Publish, delete and identify the author of LinkedIn posts, as a person or a company page, through the Posts API.",
+  "keywords": [
+    "linkedin",
+    "social",
+    "post",
+    "share",
+    "company-page",
+    "marketing"
+  ],
+  "nodes": [
+    "linkedin/create-post@1",
+    "linkedin/delete-post@1",
+    "linkedin/get-profile@1"
+  ],
+  "connections": {
+    "linkedin": {
+      "provider": "linkedin",
+      "fields": {
+        "accessToken": "An OAuth 2.0 access token with w_member_social (a person) or w_organization_social (a page) (secret).",
+        "version": "Optional. The LinkedIn-Version to pin (YYYYMM), default 202611; LinkedIn retires a version after about a year.",
+        "apiBase": "Optional. Default https://api.linkedin.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

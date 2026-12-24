@@ -1,0 +1,58 @@
+{
+  "id": "shopify/graphql-query@1",
+  "description": "Runs any read-only Admin GraphQL query, for what the other nodes do not cover.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "pattern": "^\\s*(query\\b|\\{)",
+        "description": "The GraphQL query."
+      },
+      "variables": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "description": "The answer's data, as Shopify returns it."
+      }
+    },
+    "required": [
+      "data"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "shopify": {
+      "provider": "shopify"
+    }
+  },
+  "uses": {
+    "modules": [
+      "shopify/lib@1"
+    ]
+  }
+}

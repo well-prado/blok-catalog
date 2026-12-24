@@ -1,0 +1,30 @@
+{
+  "name": "google-analytics",
+  "version": "0.1.0",
+  "category": "marketing",
+  "description": "Run Google Analytics 4 reports, by period or in real time, through the Analytics Data API. To send events, see the ga4 connector.",
+  "keywords": [
+    "google-analytics",
+    "ga4",
+    "analytics",
+    "report",
+    "traffic",
+    "metrics",
+    "google",
+    "marketing"
+  ],
+  "nodes": [
+    "google-analytics/run-realtime-report@1",
+    "google-analytics/run-report@1"
+  ],
+  "connections": {
+    "google": {
+      "provider": "google",
+      "fields": {
+        "accessToken": "A Google OAuth 2.0 access token with analytics.readonly (secret). The app mints and refreshes it.",
+        "apiBase": "Optional. Default https://analyticsdata.googleapis.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

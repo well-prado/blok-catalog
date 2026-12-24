@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "JinaReadPage",
+  "description": "Reads a public web page or PDF as Markdown, for a signed-in caller. Ejected as workflows/v1/jina-read-page/jina-read-page.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/jina/read-page",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "quota_exceeded": 503,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "jina/read-page@1",
+      "inputs": {
+        "url": "https://example.com/#/a",
+        "selector": "main",
+        "fresh": true
+      },
+      "connect": {
+        "jina": "jina"
+      }
+    }
+  ]
+}

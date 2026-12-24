@@ -1,0 +1,30 @@
+{
+  "name": "servicenow",
+  "version": "0.1.0",
+  "category": "support",
+  "description": "Create, update and query records of any ServiceNow table (incidents, requests, users) through the Table API.",
+  "keywords": [
+    "servicenow",
+    "incident",
+    "itsm",
+    "ticket",
+    "table",
+    "support"
+  ],
+  "nodes": [
+    "servicenow/create-record@1",
+    "servicenow/query-records@1",
+    "servicenow/update-record@1"
+  ],
+  "connections": {
+    "servicenow": {
+      "provider": "servicenow",
+      "fields": {
+        "instanceUrl": "Your instance's URL, https://<instance>.service-now.com.",
+        "user": "A user with the table's roles.",
+        "password": "Its password (secret)."
+      }
+    }
+  },
+  "dependencies": {}
+}

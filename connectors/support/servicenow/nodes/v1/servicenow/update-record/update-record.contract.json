@@ -1,0 +1,67 @@
+{
+  "id": "servicenow/update-record@1",
+  "description": "Changes a record's columns by sys_id. Repeating it writes the same values again.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "table": {
+        "type": "string",
+        "pattern": "^[a-z0-9_]+$",
+        "description": "Default incident."
+      },
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The record's sys_id."
+      },
+      "fields": {
+        "type": "object",
+        "description": "Values by column name."
+      }
+    },
+    "required": [
+      "id",
+      "fields"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "servicenow.write"
+  ],
+  "connections": {
+    "servicenow": {
+      "provider": "servicenow"
+    }
+  },
+  "uses": {
+    "modules": [
+      "servicenow/lib@1"
+    ]
+  }
+}

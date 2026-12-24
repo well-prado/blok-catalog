@@ -23,6 +23,39 @@
       },
       "disableNotification": {
         "type": "boolean"
+      },
+      "buttons": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1
+              },
+              "url": {
+                "type": "string",
+                "description": "Opens this address."
+              },
+              "data": {
+                "type": "string",
+                "maxLength": 64,
+                "description": "Sent back to the bot as callback data."
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "description": "Rows of inline buttons, each with url or data."
+      },
+      "replyToMessageId": {
+        "type": "integer",
+        "description": "The message it answers, in the same chat."
       }
     },
     "required": [
@@ -78,5 +111,10 @@
     "telegram": {
       "provider": "telegram"
     }
+  },
+  "uses": {
+    "modules": [
+      "telegram/lib@1"
+    ]
   }
 }

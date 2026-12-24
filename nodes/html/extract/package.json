@@ -1,0 +1,8 @@
+{
+  "name": "@blok-catalog/html-extract",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "cheerio": "1.2.0"
+  }
+}

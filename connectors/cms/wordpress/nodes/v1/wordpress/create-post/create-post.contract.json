@@ -1,0 +1,118 @@
+{
+  "id": "wordpress/create-post@1",
+  "description": "Creates a post or a page, as a draft unless status says otherwise. WordPress takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "minLength": 1
+      },
+      "content": {
+        "type": "string",
+        "description": "HTML or block markup."
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "posts",
+          "pages"
+        ],
+        "description": "Default posts."
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "draft",
+          "publish",
+          "pending",
+          "private",
+          "future"
+        ],
+        "description": "Default draft."
+      },
+      "date": {
+        "type": "string",
+        "description": "ISO 8601 in the site's time zone; with status future, when it goes out."
+      },
+      "excerpt": {
+        "type": "string"
+      },
+      "slug": {
+        "type": "string"
+      },
+      "categoryIds": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        }
+      },
+      "tagIds": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        }
+      },
+      "featuredMediaId": {
+        "type": "integer",
+        "description": "From upload-media."
+      }
+    },
+    "required": [
+      "title"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "maybe_created"
+        ]
+      },
+      "id": {
+        "type": "integer"
+      },
+      "url": {
+        "type": "string"
+      },
+      "postStatus": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "wordpress.write"
+  ],
+  "connections": {
+    "wordpress": {
+      "provider": "wordpress"
+    }
+  },
+  "uses": {
+    "modules": [
+      "wordpress/lib@1"
+    ]
+  }
+}

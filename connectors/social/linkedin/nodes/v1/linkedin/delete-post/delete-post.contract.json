@@ -1,0 +1,57 @@
+{
+  "id": "linkedin/delete-post@1",
+  "description": "Deletes a post by its URN. Deleting it again changes nothing.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "postId": {
+        "type": "string",
+        "pattern": "^urn:li:(share|ugcPost):.+$",
+        "description": "The post's URN, from create-post."
+      }
+    },
+    "required": [
+      "postId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "linkedin.post"
+  ],
+  "connections": {
+    "linkedin": {
+      "provider": "linkedin"
+    }
+  },
+  "uses": {
+    "modules": [
+      "linkedin/lib@1"
+    ]
+  }
+}

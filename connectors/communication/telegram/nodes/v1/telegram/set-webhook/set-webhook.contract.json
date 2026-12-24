@@ -1,0 +1,72 @@
+{
+  "id": "telegram/set-webhook@1",
+  "description": "Points the bot's updates at an https address, or stops them with an empty url.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "An https URL, or empty to remove the webhook."
+      },
+      "secretToken": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{1,256}$",
+        "description": "Telegram sends it back as the header x-telegram-bot-api-secret-token."
+      },
+      "allowedUpdates": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "e.g. message, callback_query."
+      },
+      "dropPending": {
+        "type": "boolean",
+        "description": "Forget the updates waiting."
+      }
+    },
+    "required": [
+      "url"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "set": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "set"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "telegram.webhook"
+  ],
+  "connections": {
+    "telegram": {
+      "provider": "telegram"
+    }
+  },
+  "uses": {
+    "modules": [
+      "telegram/lib@1"
+    ]
+  }
+}

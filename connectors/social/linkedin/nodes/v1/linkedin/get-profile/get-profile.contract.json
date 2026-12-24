@@ -1,0 +1,59 @@
+{
+  "id": "linkedin/get-profile@1",
+  "description": "Answers who the access token belongs to, with the author URN create-post takes (needs the openid and profile scopes).",
+  "input": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "author": {
+        "type": "string",
+        "description": "urn:li:person:<id>."
+      },
+      "name": {
+        "type": "string"
+      },
+      "email": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Only with the email scope."
+      }
+    },
+    "required": [
+      "author",
+      "name",
+      "email"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "linkedin": {
+      "provider": "linkedin"
+    }
+  },
+  "uses": {
+    "modules": [
+      "linkedin/lib@1"
+    ]
+  }
+}

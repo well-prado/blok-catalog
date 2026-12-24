@@ -1,0 +1,29 @@
+{
+  "name": "google-tasks",
+  "version": "0.1.0",
+  "category": "productivity",
+  "description": "Create, complete and list Google Tasks through the Tasks API v1.",
+  "keywords": [
+    "google",
+    "tasks",
+    "google-tasks",
+    "to-do",
+    "reminder",
+    "productivity"
+  ],
+  "nodes": [
+    "google-tasks/complete-task@1",
+    "google-tasks/create-task@1",
+    "google-tasks/list-tasks@1"
+  ],
+  "connections": {
+    "google": {
+      "provider": "google",
+      "fields": {
+        "accessToken": "A Google OAuth 2.0 access token with the tasks scope (secret). The app mints and refreshes it.",
+        "apiBase": "Optional. Default https://tasks.googleapis.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

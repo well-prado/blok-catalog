@@ -1,0 +1,32 @@
+{
+  "name": "jina",
+  "version": "0.1.0",
+  "category": "ai",
+  "description": "Read any web page or PDF as clean Markdown for a language model, pages built in JavaScript included, and search the web, through Jina Reader.",
+  "keywords": [
+    "jina",
+    "reader",
+    "scrape",
+    "web",
+    "markdown",
+    "pdf",
+    "search",
+    "web-search",
+    "rag",
+    "ai"
+  ],
+  "nodes": [
+    "jina/read-page@1",
+    "jina/search@1"
+  ],
+  "connections": {
+    "jina": {
+      "provider": "jina",
+      "fields": {
+        "apiKey": "Optional for read-page (without it, few requests a minute); needed by search (secret).",
+        "apiBase": "Optional. Default https://r.jina.ai, and https://s.jina.ai for search; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

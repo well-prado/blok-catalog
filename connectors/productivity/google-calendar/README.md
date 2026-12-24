@@ -1,12 +1,15 @@
 # google-calendar
 
-Creates Google Calendar events, with a Google Meet link when asked, and asks when calendars are busy, through the
+Creates, lists, changes and deletes Google Calendar events, with a Google Meet link when asked, and asks when calendars are busy, through the
 Calendar API v3 over plain `fetch` (no googleapis package).
 
 | Node | What it does | Effects |
 |---|---|---|
 | `google-calendar/create-event@1` | `events.insert` (`conferenceDataVersion=1`): `{calendarId?: "primary", summary, description?, location?, start: {dateTime \| date, timeZone?}, end, attendees?: [{email, displayName?, optional?}], meet?, sendUpdates?: "all" \| "externalOnly" \| "none"}` → `{status: "created" \| "existing", eventId, eventStatus, htmlLink, iCalUID, start, end, meetUrl?, meetStatus?}` | `google-calendar.write` |
 | `google-calendar/freebusy@1` | `freebusy.query`: `{timeMin, timeMax, calendarIds: [..], timeZone?}` → `{timeMin, timeMax, calendars: [{id, busy: [{start, end}], errors: [{domain, reason}]}]}`. A calendar the token cannot see comes back with `errors: [{reason: "notFound"}]`, not as a node error | `google-calendar.read` |
+| `google-calendar/list-events@1` | Lists a calendar's events in a period, by start, repeated ones one by one. `{calendarId?, from, to?, query?, limit?, cursor?}` → `{events, cursor}` | none |
+| `google-calendar/update-event@1` | Changes the fields given of an event; the others stay. `{calendarId?, eventId, summary?, description?, location?, start?, end?, attendees?, sendUpdates?}` → `{id, status, summary, description, location, start, end, allDay, attendees, url, meetUrl}` | `google-calendar.write` |
+| `google-calendar/delete-event@1` | Deletes an event. `{calendarId?, eventId, sendUpdates?}` → `{deleted}` | `google-calendar.write` |
 
 Errors, in Google's words and never with the token (the catalog's common codes):
 
@@ -109,7 +112,25 @@ One step per node, as the `examples/` workflows use them:
 ]
 ```
 
+## More steps
+
+```json
+{ "name": "listEvents", "node": "google-calendar/list-events@1", "inputs": { "from": "2027-01-01T00:00:00Z", "query": "demo" }, "connect": { "calendar": "calendar" } }
+```
+
+```json
+{ "name": "updateEvent", "node": "google-calendar/update-event@1", "inputs": { "eventId": "e1", "location": "Room 1" }, "connect": { "calendar": "calendar" } }
+```
+
+```json
+{ "name": "deleteEvent", "node": "google-calendar/delete-event@1", "inputs": { "eventId": "e1" }, "connect": { "calendar": "calendar" } }
+```
+
 ## Changelog
+
+### 0.2.0 - 2026-12-24
+
+- `google-calendar/list-events@1`, `google-calendar/update-event@1`, `google-calendar/delete-event@1`.
 
 ### 0.1.0 - 2026-12-20
 

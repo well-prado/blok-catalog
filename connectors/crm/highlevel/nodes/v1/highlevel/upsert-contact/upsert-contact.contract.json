@@ -1,0 +1,98 @@
+{
+  "id": "highlevel/upsert-contact@1",
+  "description": "Creates a contact, or updates the one with the same email or phone (by the location's duplicate setting).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "email": {
+        "type": "string"
+      },
+      "phone": {
+        "type": "string",
+        "description": "E.164, e.g. +5511999990000."
+      },
+      "firstName": {
+        "type": "string"
+      },
+      "lastName": {
+        "type": "string"
+      },
+      "companyName": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string"
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Replaces the contact's tags."
+      },
+      "customFields": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "value": {}
+          },
+          "required": [
+            "id",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        "description": "Custom field values by field id."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "created": {
+        "type": "boolean",
+        "description": "False when an existing contact was updated."
+      }
+    },
+    "required": [
+      "id",
+      "created"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "highlevel.write"
+  ],
+  "connections": {
+    "highlevel": {
+      "provider": "highlevel"
+    }
+  },
+  "uses": {
+    "modules": [
+      "highlevel/lib@1"
+    ]
+  }
+}

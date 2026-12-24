@@ -1,0 +1,80 @@
+{
+  "id": "asana/update-task@1",
+  "description": "Changes a task, or completes it. Repeating it writes the same values again.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "taskId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "name": {
+        "type": "string"
+      },
+      "notes": {
+        "type": "string"
+      },
+      "assignee": {
+        "type": "string"
+      },
+      "dueOn": {
+        "type": "string",
+        "description": "YYYY-MM-DD."
+      },
+      "completed": {
+        "type": "boolean"
+      },
+      "customFields": {
+        "type": "object",
+        "description": "Values by custom field gid."
+      }
+    },
+    "required": [
+      "taskId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "completed": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "id",
+      "completed"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "asana.write"
+  ],
+  "connections": {
+    "asana": {
+      "provider": "asana"
+    }
+  },
+  "uses": {
+    "modules": [
+      "asana/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "id": "servicenow/query-records@1",
+  "description": "Reads a table's records that match an encoded query.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "table": {
+        "type": "string",
+        "pattern": "^[a-z0-9_]+$",
+        "description": "Default incident."
+      },
+      "query": {
+        "type": "string",
+        "description": "An encoded query, e.g. active=true^priority=1."
+      },
+      "fields": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Only these columns."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000,
+        "description": "How many to return."
+      },
+      "offset": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "records": {
+        "type": "array",
+        "items": {
+          "description": "The record's columns, as ServiceNow returns them."
+        }
+      },
+      "total": {
+        "type": "integer",
+        "description": "How many match in all."
+      }
+    },
+    "required": [
+      "records",
+      "total"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "servicenow": {
+      "provider": "servicenow"
+    }
+  },
+  "uses": {
+    "modules": [
+      "servicenow/lib@1"
+    ]
+  }
+}

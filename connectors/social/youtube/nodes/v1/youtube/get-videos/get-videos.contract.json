@@ -1,0 +1,108 @@
+{
+  "id": "youtube/get-videos@1",
+  "description": "Reads up to 50 videos' details and counts.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "videoIds": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "maxItems": 50
+      }
+    },
+    "required": [
+      "videoIds"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "videos": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "channelTitle": {
+              "type": "string"
+            },
+            "duration": {
+              "type": "string",
+              "description": "ISO 8601, e.g. PT4M13S."
+            },
+            "views": {
+              "type": "integer"
+            },
+            "likes": {
+              "type": "integer"
+            },
+            "comments": {
+              "type": "integer"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "id",
+            "title",
+            "description",
+            "channelTitle",
+            "duration",
+            "views",
+            "likes",
+            "comments",
+            "tags"
+          ],
+          "additionalProperties": false
+        },
+        "description": "Only the ones that exist and are visible."
+      }
+    },
+    "required": [
+      "videos"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "google": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "youtube/lib@1"
+    ]
+  }
+}

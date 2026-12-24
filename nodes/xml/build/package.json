@@ -1,0 +1,8 @@
+{
+  "name": "@blok-catalog/xml-build",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "fast-xml-parser": "5.12.1"
+  }
+}

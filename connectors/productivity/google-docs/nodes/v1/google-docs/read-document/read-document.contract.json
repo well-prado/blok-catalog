@@ -1,0 +1,64 @@
+{
+  "id": "google-docs/read-document@1",
+  "description": "Reads a document's title and plain text, table cells separated by tabs.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The id in the document's URL."
+      }
+    },
+    "required": [
+      "documentId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string"
+      },
+      "text": {
+        "type": "string"
+      },
+      "url": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "title",
+      "text",
+      "url"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "google": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "google-docs/lib@1"
+    ]
+  }
+}

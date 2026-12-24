@@ -1,0 +1,32 @@
+{
+  "node": "zoho-crm/upsert-records@1",
+  "connections": {
+    "zoho": {
+      "accessToken": "fake-accesstoken",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "module": "Leads",
+        "records": [
+          {
+            "Last_Name": "Lovelace",
+            "Email": "ada@example.com"
+          },
+          {
+            "Email": "x"
+          }
+        ],
+        "duplicateCheckFields": [
+          "Email"
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

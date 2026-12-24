@@ -1,0 +1,95 @@
+{
+  "id": "instagram/create-media@1",
+  "description": "Prepares an image, a reel, a story or a carousel from public URLs, and answers the container publish-media takes. Nothing shows until it is published.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "accountId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The Instagram professional account's id."
+      },
+      "imageUrl": {
+        "type": "string",
+        "description": "A public JPEG URL."
+      },
+      "videoUrl": {
+        "type": "string",
+        "description": "A public video URL; a reel unless type is STORIES."
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "REELS",
+          "STORIES",
+          "CAROUSEL"
+        ]
+      },
+      "children": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 2,
+        "maxItems": 10,
+        "description": "For a CAROUSEL: container ids made with carouselItem."
+      },
+      "caption": {
+        "type": "string",
+        "maxLength": 2200
+      },
+      "altText": {
+        "type": "string",
+        "description": "For an image."
+      },
+      "carouselItem": {
+        "type": "boolean",
+        "description": "This container goes inside a carousel."
+      }
+    },
+    "required": [
+      "accountId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "The container's id."
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "instagram.media"
+  ],
+  "connections": {
+    "instagram": {
+      "provider": "instagram"
+    }
+  },
+  "uses": {
+    "modules": [
+      "instagram/lib@1"
+    ]
+  }
+}

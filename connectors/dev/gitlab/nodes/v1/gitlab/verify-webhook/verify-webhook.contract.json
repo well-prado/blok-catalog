@@ -1,0 +1,54 @@
+{
+  "id": "gitlab/verify-webhook@1",
+  "description": "Checks a GitLab webhook's X-Gitlab-Token against the connection's webhookSecret and answers the parsed event.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "token": {
+        "type": "string",
+        "description": "The X-Gitlab-Token header."
+      },
+      "body": {
+        "type": "string",
+        "description": "The request's raw body."
+      }
+    },
+    "required": [
+      "token",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "kind": {
+        "type": "string",
+        "description": "object_kind: issue, note, push, pipeline, ..."
+      },
+      "event": {
+        "description": "The event, parsed."
+      }
+    },
+    "required": [
+      "kind",
+      "event"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_signature",
+    "invalid_input"
+  ],
+  "effects": [],
+  "connections": {
+    "gitlab": {
+      "provider": "gitlab"
+    }
+  },
+  "uses": {
+    "modules": [
+      "gitlab/lib@1"
+    ]
+  }
+}

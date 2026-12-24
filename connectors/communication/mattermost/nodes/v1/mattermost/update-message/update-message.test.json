@@ -1,0 +1,21 @@
+{
+  "node": "mattermost/update-message@1",
+  "connections": {
+    "mattermost": {
+      "serverUrl": "http://127.0.0.1:9",
+      "token": "fake-token"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "messageId": "p1",
+        "text": "Done"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

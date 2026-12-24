@@ -1,0 +1,29 @@
+{
+  "name": "mattermost",
+  "version": "0.1.0",
+  "category": "communication",
+  "description": "Post, edit and reply to messages on a Mattermost server through its API v4.",
+  "keywords": [
+    "mattermost",
+    "chat",
+    "message",
+    "team",
+    "self-hosted",
+    "communication"
+  ],
+  "nodes": [
+    "mattermost/find-channel@1",
+    "mattermost/post-message@1",
+    "mattermost/update-message@1"
+  ],
+  "connections": {
+    "mattermost": {
+      "provider": "mattermost",
+      "fields": {
+        "serverUrl": "Your Mattermost server's URL.",
+        "token": "A bot's or a personal access token (secret)."
+      }
+    }
+  },
+  "dependencies": {}
+}

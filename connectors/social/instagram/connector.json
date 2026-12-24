@@ -1,0 +1,32 @@
+{
+  "name": "instagram",
+  "version": "0.1.0",
+  "category": "social",
+  "description": "Publish images, reels, stories and carousels on an Instagram professional account and read its media, through Meta's Instagram API.",
+  "keywords": [
+    "instagram",
+    "social",
+    "post",
+    "reels",
+    "stories",
+    "carousel",
+    "meta",
+    "media"
+  ],
+  "nodes": [
+    "instagram/create-media@1",
+    "instagram/get-media-status@1",
+    "instagram/list-media@1",
+    "instagram/publish-media@1"
+  ],
+  "connections": {
+    "instagram": {
+      "provider": "instagram",
+      "fields": {
+        "accessToken": "An access token with instagram_content_publish (Facebook Login) or instagram_business_content_publish (Instagram Login) (secret).",
+        "apiBase": "Optional. Default https://graph.facebook.com/v27.0; with Instagram Login, https://graph.instagram.com/v27.0. The tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

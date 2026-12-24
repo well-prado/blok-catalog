@@ -1,0 +1,69 @@
+{
+  "id": "monday/update-item@1",
+  "description": "Changes an item's column values (change_multiple_column_values). Repeating it writes the same values again.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "boardId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "itemId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "columnValues": {
+        "type": "object",
+        "description": "Values by column id; the column \"name\" renames the item."
+      },
+      "createLabels": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "boardId",
+      "itemId",
+      "columnValues"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "monday.write"
+  ],
+  "connections": {
+    "monday": {
+      "provider": "monday"
+    }
+  },
+  "uses": {
+    "modules": [
+      "monday/lib@1"
+    ]
+  }
+}

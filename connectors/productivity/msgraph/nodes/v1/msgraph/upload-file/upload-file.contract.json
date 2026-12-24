@@ -1,0 +1,92 @@
+{
+  "id": "msgraph/upload-file@1",
+  "description": "Uploads a file of up to 5 MB to OneDrive or SharePoint, over the one at that path if there is one.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "user": {
+        "type": "string",
+        "description": "Whose OneDrive: an address or id. Left out: the signed-in user's."
+      },
+      "siteId": {
+        "type": "string",
+        "description": "A SharePoint site: its default library."
+      },
+      "driveId": {
+        "type": "string",
+        "description": "A drive by id, instead of user or siteId."
+      },
+      "path": {
+        "type": "string",
+        "pattern": "[^/]",
+        "description": "From the drive's root, e.g. /reports/2026.xlsx."
+      },
+      "contentBase64": {
+        "type": "string",
+        "maxLength": 6990508,
+        "description": "5 MB at most."
+      },
+      "contentType": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "path",
+      "contentBase64"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "size": {
+        "type": "integer"
+      },
+      "url": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "name",
+      "size",
+      "url"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "msgraph.files"
+  ],
+  "connections": {
+    "msgraph": {
+      "provider": "microsoft"
+    }
+  },
+  "uses": {
+    "modules": [
+      "msgraph/lib@1"
+    ]
+  }
+}

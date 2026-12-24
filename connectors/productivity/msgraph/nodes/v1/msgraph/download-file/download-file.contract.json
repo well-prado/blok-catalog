@@ -1,0 +1,81 @@
+{
+  "id": "msgraph/download-file@1",
+  "description": "Downloads a file of up to 5 MB from OneDrive or SharePoint.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "user": {
+        "type": "string",
+        "description": "Whose OneDrive: an address or id. Left out: the signed-in user's."
+      },
+      "siteId": {
+        "type": "string",
+        "description": "A SharePoint site: its default library."
+      },
+      "driveId": {
+        "type": "string",
+        "description": "A drive by id, instead of user or siteId."
+      },
+      "path": {
+        "type": "string",
+        "pattern": "[^/]",
+        "description": "From the drive's root, e.g. /reports/2026.xlsx."
+      }
+    },
+    "required": [
+      "path"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "filename": {
+        "type": "string"
+      },
+      "contentType": {
+        "type": "string"
+      },
+      "size": {
+        "type": "integer"
+      },
+      "contentBase64": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "filename",
+      "contentType",
+      "size",
+      "contentBase64"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "msgraph": {
+      "provider": "microsoft"
+    }
+  },
+  "uses": {
+    "modules": [
+      "msgraph/lib@1"
+    ]
+  }
+}

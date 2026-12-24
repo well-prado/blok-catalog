@@ -1,0 +1,87 @@
+{
+  "id": "openweather/find-city@1",
+  "description": "Finds the coordinates of a city by name.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "City, or \"City,BR\" (state codes only for the US: \"Austin,TX,US\")."
+      }
+    },
+    "required": [
+      "name"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "places": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "state": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "country": {
+              "type": "string"
+            },
+            "lat": {
+              "type": "number"
+            },
+            "lon": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "name",
+            "state",
+            "country",
+            "lat",
+            "lon"
+          ],
+          "additionalProperties": false
+        },
+        "description": "Up to 5; empty when none matches."
+      }
+    },
+    "required": [
+      "places"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "openweather": {
+      "provider": "openweather"
+    }
+  },
+  "uses": {
+    "modules": [
+      "openweather/lib@1"
+    ]
+  }
+}

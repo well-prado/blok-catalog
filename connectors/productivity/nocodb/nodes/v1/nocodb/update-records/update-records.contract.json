@@ -1,0 +1,101 @@
+{
+  "id": "nocodb/update-records@1",
+  "description": "Changes up to 10 records by id. Repeating it writes the same values again.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "baseId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "tableId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "records": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "fields": {
+              "type": "object",
+              "description": "Values by field title."
+            }
+          },
+          "required": [
+            "id",
+            "fields"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "maxItems": 10
+      }
+    },
+    "required": [
+      "baseId",
+      "tableId",
+      "records"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "records": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "fields": {
+              "description": "Values by field title."
+            }
+          },
+          "required": [
+            "id",
+            "fields"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "records"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "nocodb.write"
+  ],
+  "connections": {
+    "nocodb": {
+      "provider": "nocodb"
+    }
+  },
+  "uses": {
+    "modules": [
+      "nocodb/lib@1"
+    ]
+  }
+}

@@ -137,6 +137,20 @@ describe("send", () => {
     expect(e.code).toBe("upstream_unavailable");
     expect(e.message).toContain("may have been sent");
   });
+
+  test("attachments go along in a multipart/mixed message", async () => {
+    const attachments = [{ filename: "a.txt", contentBase64: "aGk=", contentType: "text/plain" }];
+    await send({ to: "ana@example.com", subject: "x", text: "t", html: "<p>h</p>", attachments }, ctx());
+    expect(sentRaw().parts.map((p) => p.type)).toEqual(["text/plain", "text/html", "text/plain"]);
+    expect(sentRaw().parts[2]!.text).toBe("hi");
+    expect(sentRaw().headers["content-type"]).toStartWith("multipart/mixed");
+  });
+
+  test("a filename with a quote or a line break is refused: invalid_input", async () => {
+    const attachments = [{ filename: 'a"\r\nBcc: x', contentBase64: "aGk=" }];
+    expect((await failure(send({ to: "ana@example.com", subject: "x", text: "t", attachments }, ctx()), sendContract)).code).toBe("invalid_input");
+    expect(fake.requests).toHaveLength(0);
+  });
 });
 
 describe("list-messages", () => {

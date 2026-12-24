@@ -1,12 +1,18 @@
 # google-sheets
 
-Reads, appends and updates rows in Google Sheets through the Sheets API v4, over plain `fetch` (no googleapis package).
+Reads, finds, appends, updates and upserts rows in Google Sheets, and makes spreadsheets, through the Sheets API v4, over
+plain `fetch` (no googleapis package).
 
 | Node | What it does | Effects |
 |---|---|---|
 | `google-sheets/read-rows@1` | `values.get`: `{spreadsheetId, range, headers?}` → `{range, rows, records?}`. `rows` are the formatted strings Sheets gives (trailing empty cells dropped); `headers: true` adds `records`, one object per row after the first, keyed by the first row | none |
 | `google-sheets/append-rows@1` | `values.append` after the table in `range`: `{spreadsheetId, range, rows, valueInputOption?}` → `{status: "appended", spreadsheetId, updatedRange, updatedRows, updatedCells}` | `sheets.append` |
 | `google-sheets/update-range@1` | `values.update` from the top-left cell of `range`: `{spreadsheetId, range, rows, valueInputOption?}` → `{spreadsheetId, updatedRange, updatedRows, updatedColumns, updatedCells}` | `sheets.update` |
+| `google-sheets/find-rows@1` | Finds the rows of a tab whose columns hold the given values. Row 1 names the columns; no values gives every row. `{spreadsheetId, sheet, where?, limit?}` → `{rows, found}` | none |
+| `google-sheets/upsert-row@1` | Updates the row whose key column holds the value given, or adds one. Row 1 names the columns; columns not given keep what they have. `{spreadsheetId, sheet, key, values}` → `{status, row}` | `sheets.update` |
+| `google-sheets/clear-range@1` | Empties a range's values; formats stay. `{spreadsheetId, range}` → `{clearedRange}` | `sheets.update` |
+| `google-sheets/list-tabs@1` | Lists a spreadsheet's tabs and their size. `{spreadsheetId}` → `{title, url, tabs}` | none |
+| `google-sheets/create-spreadsheet@1` | Creates a spreadsheet, with one tab per name given and its header row. `{title, tabs?}` → `{status, id?, url?}` | `sheets.create` |
 
 `valueInputOption` defaults to `RAW`: values are stored as given. `USER_ENTERED` parses them as if typed, so a cell
 that starts with `=` becomes a formula; never use it with text a user sent.
@@ -77,8 +83,34 @@ bun test             # from this folder, against the fake
 bun run fake         # the fake alone: prints its URL and token, to bind as apiBase and accessToken
 ```
 
+## More steps
+
+`find-rows` and `upsert-row` read a tab as a table: row 1 names the columns. `upsert-row` looks for the row first, so a repeated
+step finds the one it wrote. Two runs at the same moment can still add the same key twice: Sheets has no lock.
+
+```json
+{ "name": "findRows", "node": "google-sheets/find-rows@1", "inputs": { "spreadsheetId": "s1", "sheet": "Leads", "where": { "plan": "pro" } }, "connect": { "sheets": "sheets" } }
+```
+
+```json
+{ "name": "upsertRow", "node": "google-sheets/upsert-row@1", "inputs": { "spreadsheetId": "s1", "sheet": "Leads", "key": "email", "values": { "email": "bob@example.com", "plan": "pro" } }, "connect": { "sheets": "sheets" } }
+```
+
+```json
+{ "name": "clearRange", "node": "google-sheets/clear-range@1", "inputs": { "spreadsheetId": "s1", "range": "Leads!A2:Z" }, "connect": { "sheets": "sheets" } }
+```
+
+```json
+{ "name": "listTabs", "node": "google-sheets/list-tabs@1", "inputs": { "spreadsheetId": "s1" }, "connect": { "sheets": "sheets" } }
+```
+
+```json
+{ "name": "createSpreadsheet", "node": "google-sheets/create-spreadsheet@1", "inputs": { "title": "CRM", "tabs": [ { "title": "Leads", "columns": [ "email" ] } ] }, "connect": { "sheets": "sheets" } }
+```
+
 ## Changelog
 
+- 0.3.0: `google-sheets/find-rows@1`, `google-sheets/upsert-row@1`, `google-sheets/clear-range@1`, `google-sheets/list-tabs@1`, `google-sheets/create-spreadsheet@1`.
 - 0.2.0: catalog standard v1. Common error codes: `google_sheets_refused` is now `invalid_input`, `forbidden`,
   `conflict` or `provider_rejected` by HTTP status; `google_sheets_unauthorized`, `google_sheets_not_found`,
   `google_sheets_rate_limited` and `google_sheets_unreachable` are `unauthorized`, `not_found`, `rate_limited` and

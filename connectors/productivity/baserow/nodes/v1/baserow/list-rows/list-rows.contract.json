@@ -1,0 +1,86 @@
+{
+  "id": "baserow/list-rows@1",
+  "description": "Lists a table's rows, a page at a time.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "tableId": {
+        "type": "integer"
+      },
+      "search": {
+        "type": "string"
+      },
+      "filters": {
+        "type": "object",
+        "description": "Baserow filters, e.g. {\"filter__Name__equal\": \"Ada\"}."
+      },
+      "orderBy": {
+        "type": "string",
+        "description": "Field names; - for descending, e.g. \"-Name\"."
+      },
+      "page": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "From 1."
+      },
+      "size": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 200,
+        "description": "How many to return."
+      }
+    },
+    "required": [
+      "tableId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "rows": {
+        "type": "array",
+        "items": {
+          "description": "The row: its id, order and values by field name, as Baserow returns them."
+        }
+      },
+      "total": {
+        "type": "integer"
+      },
+      "more": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "rows",
+      "total",
+      "more"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "baserow": {
+      "provider": "baserow"
+    }
+  },
+  "uses": {
+    "modules": [
+      "baserow/lib@1"
+    ]
+  }
+}

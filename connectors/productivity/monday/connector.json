@@ -1,0 +1,32 @@
+{
+  "name": "monday",
+  "version": "0.1.0",
+  "category": "productivity",
+  "description": "Create, update and list monday.com items, or run any GraphQL query, through the monday.com API.",
+  "keywords": [
+    "monday",
+    "monday.com",
+    "board",
+    "items",
+    "graphql",
+    "project-management",
+    "productivity"
+  ],
+  "nodes": [
+    "monday/create-item@1",
+    "monday/graphql@1",
+    "monday/list-items@1",
+    "monday/update-item@1"
+  ],
+  "connections": {
+    "monday": {
+      "provider": "monday",
+      "fields": {
+        "token": "An API token or an OAuth access token (secret).",
+        "apiVersion": "Optional. The API-Version to pin, default 2026-10.",
+        "apiBase": "Optional. Default https://api.monday.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

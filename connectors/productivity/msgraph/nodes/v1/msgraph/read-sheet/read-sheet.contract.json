@@ -1,0 +1,98 @@
+{
+  "id": "msgraph/read-sheet@1",
+  "description": "Reads the cells of an Excel worksheet in OneDrive or SharePoint; with headers, each row by column name too.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "user": {
+        "type": "string",
+        "description": "Whose OneDrive: an address or id. Left out: the signed-in user's."
+      },
+      "siteId": {
+        "type": "string",
+        "description": "A SharePoint site: its default library."
+      },
+      "driveId": {
+        "type": "string",
+        "description": "A drive by id, instead of user or siteId."
+      },
+      "path": {
+        "type": "string",
+        "pattern": "[^/]",
+        "description": "From the drive's root, e.g. /reports/2026.xlsx."
+      },
+      "sheet": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The worksheet's name."
+      },
+      "range": {
+        "type": "string",
+        "description": "e.g. A1:D20; default all that is used."
+      },
+      "headers": {
+        "type": "boolean",
+        "description": "Row 1 names the columns: answer records."
+      }
+    },
+    "required": [
+      "path",
+      "sheet"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "address": {
+        "type": "string"
+      },
+      "rows": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": {}
+        },
+        "description": "Text, numbers, booleans; an empty cell is empty text."
+      },
+      "records": {
+        "type": "array",
+        "items": {
+          "description": "Values by column name."
+        }
+      }
+    },
+    "required": [
+      "address",
+      "rows"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "msgraph": {
+      "provider": "microsoft"
+    }
+  },
+  "uses": {
+    "modules": [
+      "msgraph/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "name": "ollama",
+  "version": "0.1.0",
+  "category": "ai",
+  "description": "Chat with models that run on your own machine or server and make embeddings with them through Ollama, as llm/chat@1 and llm/embed@1.",
+  "keywords": [
+    "ollama",
+    "llm",
+    "ai",
+    "chat",
+    "local",
+    "self-hosted",
+    "llama",
+    "embeddings",
+    "privacy",
+    "tools"
+  ],
+  "nodes": [
+    "ollama/chat@1",
+    "ollama/embed@1"
+  ],
+  "connections": {
+    "ollama": {
+      "provider": "ollama",
+      "fields": {
+        "apiBase": "Optional. The Ollama server; default http://localhost:11434.",
+        "apiKey": "Optional. For Ollama's cloud or a proxy that asks for a Bearer token (secret)."
+      }
+    }
+  },
+  "dependencies": {}
+}

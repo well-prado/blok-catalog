@@ -1,0 +1,32 @@
+{
+  "name": "youtube",
+  "version": "0.1.0",
+  "category": "social",
+  "description": "Search YouTube videos, read their details and comments, and answer a comment through the YouTube Data API v3.",
+  "keywords": [
+    "youtube",
+    "video",
+    "search",
+    "channel",
+    "comments",
+    "google",
+    "social"
+  ],
+  "nodes": [
+    "youtube/get-videos@1",
+    "youtube/list-comments@1",
+    "youtube/reply-comment@1",
+    "youtube/search-videos@1"
+  ],
+  "connections": {
+    "google": {
+      "provider": "google",
+      "fields": {
+        "apiKey": "An API key, enough for public reads (secret). Give it or accessToken.",
+        "accessToken": "A Google OAuth 2.0 access token with youtube.force-ssl, needed by reply-comment (secret).",
+        "apiBase": "Optional. Default https://www.googleapis.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

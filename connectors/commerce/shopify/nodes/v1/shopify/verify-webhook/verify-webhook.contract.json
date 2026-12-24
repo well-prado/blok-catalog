@@ -1,0 +1,49 @@
+{
+  "id": "shopify/verify-webhook@1",
+  "description": "Checks a Shopify webhook's X-Shopify-Hmac-Sha256 over the raw body and answers the parsed event.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "signature": {
+        "type": "string",
+        "description": "The X-Shopify-Hmac-Sha256 header."
+      },
+      "body": {
+        "type": "string",
+        "description": "The request's raw body, byte for byte."
+      }
+    },
+    "required": [
+      "signature",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "event": {
+        "description": "The event, parsed."
+      }
+    },
+    "required": [
+      "event"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_signature",
+    "invalid_input"
+  ],
+  "effects": [],
+  "connections": {
+    "shopify": {
+      "provider": "shopify"
+    }
+  },
+  "uses": {
+    "modules": [
+      "shopify/lib@1"
+    ]
+  }
+}

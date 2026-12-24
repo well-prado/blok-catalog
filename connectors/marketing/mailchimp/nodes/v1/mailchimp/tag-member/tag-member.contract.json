@@ -1,0 +1,73 @@
+{
+  "id": "mailchimp/tag-member@1",
+  "description": "Adds and removes a member's tags. Repeating it changes nothing.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "listId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "email": {
+        "type": "string",
+        "format": "email"
+      },
+      "add": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "remove": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "listId",
+      "email"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "email": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "email"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "mailchimp.write"
+  ],
+  "connections": {
+    "mailchimp": {
+      "provider": "mailchimp"
+    }
+  },
+  "uses": {
+    "modules": [
+      "mailchimp/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "node": "zoom/create-meeting@1",
+  "connections": {
+    "zoom": {
+      "accessToken": "fake-accesstoken",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "topic": "Demo",
+        "startsAt": "2027-01-10T14:00:00",
+        "timeZone": "America/Sao_Paulo",
+        "minutes": 30
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

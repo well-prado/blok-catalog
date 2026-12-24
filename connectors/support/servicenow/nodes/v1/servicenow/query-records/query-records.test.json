@@ -1,0 +1,25 @@
+{
+  "node": "servicenow/query-records@1",
+  "connections": {
+    "servicenow": {
+      "instanceUrl": "http://127.0.0.1:9",
+      "user": "fake-user",
+      "password": "fake-password"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "query": "active=true",
+        "fields": [
+          "number"
+        ],
+        "limit": 1
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

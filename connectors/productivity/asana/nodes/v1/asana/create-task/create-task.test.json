@@ -1,0 +1,31 @@
+{
+  "node": "asana/create-task@1",
+  "connections": {
+    "asana": {
+      "token": "fake-token",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "neither project nor workspace: invalid_input",
+      "input": {
+        "name": "x"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "name": "Call Ada",
+        "projectId": "55",
+        "dueOn": "2027-01-10"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

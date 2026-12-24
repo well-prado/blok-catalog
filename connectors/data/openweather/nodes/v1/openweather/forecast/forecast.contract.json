@@ -1,0 +1,113 @@
+{
+  "id": "openweather/forecast@1",
+  "description": "The next 5 days at a point, every 3 hours.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "lat": {
+        "type": "number",
+        "minimum": -90,
+        "maximum": 90
+      },
+      "lon": {
+        "type": "number",
+        "minimum": -180,
+        "maximum": 180
+      },
+      "units": {
+        "type": "string",
+        "enum": [
+          "metric",
+          "imperial",
+          "standard"
+        ],
+        "description": "Default metric (°C, m/s)."
+      },
+      "lang": {
+        "type": "string",
+        "description": "e.g. pt_br."
+      }
+    },
+    "required": [
+      "lat",
+      "lon"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "city": {
+        "type": "string"
+      },
+      "entries": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "at": {
+              "type": "integer",
+              "description": "Unix seconds."
+            },
+            "condition": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "temperature": {
+              "type": "number"
+            },
+            "rainChance": {
+              "type": "number",
+              "description": "0 to 1."
+            },
+            "rainMm": {
+              "type": "number",
+              "description": "In the 3 hours."
+            }
+          },
+          "required": [
+            "at",
+            "condition",
+            "description",
+            "temperature",
+            "rainChance",
+            "rainMm"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "city",
+      "entries"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "openweather": {
+      "provider": "openweather"
+    }
+  },
+  "uses": {
+    "modules": [
+      "openweather/lib@1"
+    ]
+  }
+}

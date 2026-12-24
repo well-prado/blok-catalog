@@ -1,0 +1,86 @@
+{
+  "id": "highlevel/upsert-opportunity@1",
+  "description": "Creates an opportunity for a contact in a pipeline, or updates the one the contact already has there.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "pipelineId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "contactId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "name": {
+        "type": "string",
+        "maxLength": 255
+      },
+      "stageId": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "open",
+          "won",
+          "lost",
+          "abandoned"
+        ]
+      },
+      "value": {
+        "type": "number",
+        "minimum": 0,
+        "description": "The monetary value."
+      }
+    },
+    "required": [
+      "pipelineId",
+      "contactId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "created": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "id",
+      "created"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "highlevel.write"
+  ],
+  "connections": {
+    "highlevel": {
+      "provider": "highlevel"
+    }
+  },
+  "uses": {
+    "modules": [
+      "highlevel/lib@1"
+    ]
+  }
+}

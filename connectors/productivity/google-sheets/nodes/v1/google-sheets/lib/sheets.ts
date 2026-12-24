@@ -8,7 +8,7 @@ export type Cell = string | number | boolean;
 
 const TIMEOUT_MS = 30_000;
 
-const fail = (code: string, message: string) => Object.assign(new Error(message), { code });
+export const fail = (code: string, message: string) => Object.assign(new Error(message), { code });
 
 // A refused request's HTTP status as the catalog's common code (STANDARD.md).
 const refusedCode = (status: number) =>
@@ -54,3 +54,14 @@ export async function sheets(ctx: SheetsCtx, method: string, path: string, body?
 // A range is one path segment: its ":" and spaces are escaped, its "!" and quotes are not.
 export const valuesPath = (spreadsheetId: string, range: string) =>
   `/v4/spreadsheets/${encodeURIComponent(spreadsheetId)}/values/${encodeURIComponent(range)}`;
+
+// A tab's name as a range: quoted, so spaces and "!" in it are the name's.
+export const tab = (name: string) => `'${name.replaceAll("'", "''")}'`;
+
+// A tab read as a table: row 1 names the columns, and each later row that has something comes by those names.
+export function table(got: any): { columns: string[]; rows: { row: number; values: Record<string, string> }[] } {
+  const [head = [], ...rest]: string[][] = got?.values ?? [];
+  const columns = head.map(String);
+  const rows = rest.map((cells, i) => ({ row: i + 2, values: Object.fromEntries(columns.map((c, at) => [c, String(cells[at] ?? "")])), empty: !cells.length }));
+  return { columns, rows: rows.filter((r) => !r.empty).map(({ row, values }) => ({ row, values })) };
+}

@@ -1,0 +1,29 @@
+{
+  "name": "perplexity",
+  "version": "0.1.0",
+  "category": "ai",
+  "description": "Ask Perplexity a question and get an answer written from a live web search, with its sources, through the Agent API.",
+  "keywords": [
+    "perplexity",
+    "ai",
+    "web-search",
+    "research",
+    "answers",
+    "citations",
+    "sources",
+    "llm"
+  ],
+  "nodes": [
+    "perplexity/ask@1"
+  ],
+  "connections": {
+    "perplexity": {
+      "provider": "perplexity",
+      "fields": {
+        "apiKey": "The Perplexity API key (secret).",
+        "apiBase": "Optional. Default https://api.perplexity.ai; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

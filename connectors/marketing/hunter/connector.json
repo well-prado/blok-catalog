@@ -1,0 +1,29 @@
+{
+  "name": "hunter",
+  "version": "0.1.0",
+  "category": "marketing",
+  "description": "Find a person's professional e-mail, list a company's, and check whether an address takes mail, through the Hunter API v2.",
+  "keywords": [
+    "hunter",
+    "email-finder",
+    "email-verifier",
+    "leads",
+    "prospecting",
+    "enrichment"
+  ],
+  "nodes": [
+    "hunter/find-email@1",
+    "hunter/search-domain@1",
+    "hunter/verify-email@1"
+  ],
+  "connections": {
+    "hunter": {
+      "provider": "hunter",
+      "fields": {
+        "apiKey": "The API key (secret), sent in the X-API-KEY header.",
+        "apiBase": "Optional. Default https://api.hunter.io; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

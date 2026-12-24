@@ -1,0 +1,83 @@
+{
+  "id": "clickup/update-task@1",
+  "description": "Changes a task's name, description, status, priority or due date. Repeating it writes the same values again.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "taskId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "name": {
+        "type": "string"
+      },
+      "description": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string"
+      },
+      "priority": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 4
+      },
+      "dueDate": {
+        "type": "integer",
+        "description": "Unix milliseconds."
+      }
+    },
+    "required": [
+      "taskId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "url": {
+        "type": "string"
+      },
+      "taskStatus": {
+        "type": "string",
+        "description": "The task's status after the change."
+      }
+    },
+    "required": [
+      "id",
+      "url",
+      "taskStatus"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "clickup.write"
+  ],
+  "connections": {
+    "clickup": {
+      "provider": "clickup"
+    }
+  },
+  "uses": {
+    "modules": [
+      "clickup/lib@1"
+    ]
+  }
+}

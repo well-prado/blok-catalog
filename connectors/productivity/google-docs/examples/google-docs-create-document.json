@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "GoogleDocsCreateDocument",
+  "description": "Creates a document, with text if given, in the user's My Drive, for a signed-in caller. Ejected as workflows/v1/google-docs-create-document/google-docs-create-document.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/google-docs/create-document",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "quota_exceeded": 503,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "google-docs/create-document@1",
+      "inputs": {
+        "title": "Contrato",
+        "text": "Olá"
+      },
+      "connect": {
+        "google": "google"
+      }
+    }
+  ]
+}

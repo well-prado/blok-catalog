@@ -1,0 +1,29 @@
+{
+  "name": "zoho-crm",
+  "version": "0.1.0",
+  "category": "crm",
+  "description": "Upsert Zoho CRM records of any module and query them with COQL through the Zoho CRM API v8.",
+  "keywords": [
+    "zoho",
+    "zoho-crm",
+    "crm",
+    "leads",
+    "contacts",
+    "deals",
+    "coql"
+  ],
+  "nodes": [
+    "zoho-crm/query@1",
+    "zoho-crm/upsert-records@1"
+  ],
+  "connections": {
+    "zoho": {
+      "provider": "zoho",
+      "fields": {
+        "accessToken": "An OAuth access token with ZohoCRM.modules.ALL and ZohoCRM.coql.READ (secret). It lasts an hour: the app refreshes it.",
+        "apiBase": "Optional. Your data center's API domain, default https://www.zohoapis.com (.eu, .in, .com.au, ...)."
+      }
+    }
+  },
+  "dependencies": {}
+}

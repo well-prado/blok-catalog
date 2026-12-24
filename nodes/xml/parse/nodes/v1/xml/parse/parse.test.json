@@ -1,0 +1,88 @@
+{
+  "node": "xml/parse@1",
+  "cases": [
+    {
+      "name": "attributes, repeated elements and text as it is written",
+      "input": {
+        "xml": "<?xml version=\"1.0\"?><nota id=\"7\"><cliente>Ana &amp; Cia</cliente><item><nome>Caneca</nome><valor>010.50</valor></item><item><nome>Copo</nome><valor>5</valor></item></nota>"
+      },
+      "expect": {
+        "output": {
+          "value": {
+            "nota": {
+              "@id": "7",
+              "cliente": "Ana & Cia",
+              "item": [
+                {
+                  "nome": "Caneca",
+                  "valor": "010.50"
+                },
+                {
+                  "nome": "Copo",
+                  "valor": "5"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "list: one element is a list too, and prefixes go",
+      "input": {
+        "xml": "<s:a xmlns:s=\"urn:x\"><s:item>1</s:item></s:a>",
+        "list": [
+          "item"
+        ]
+      },
+      "expect": {
+        "output": {
+          "value": {
+            "a": {
+              "item": [
+                "1"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "keepPrefix",
+      "input": {
+        "xml": "<s:a><s:b k=\"1\">x</s:b></s:a>",
+        "keepPrefix": true
+      },
+      "expect": {
+        "output": {
+          "value": {
+            "s:a": {
+              "s:b": {
+                "#text": "x",
+                "@k": "1"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "broken XML",
+      "input": {
+        "xml": "<a><b></a>"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "a DOCTYPE (it could declare entities that explode)",
+      "input": {
+        "xml": "<!DOCTYPE a [<!ENTITY x \"y\">]><a>&x;</a>"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "id": "quickbooks/create-invoice@1",
+  "description": "Creates an invoice for a customer.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "customerId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "lines": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "itemId": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The product or service's id."
+            },
+            "amountCents": {
+              "type": "integer",
+              "description": "The line's total, in cents of the company's currency."
+            },
+            "quantity": {
+              "type": "number"
+            },
+            "description": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "itemId",
+            "amountCents"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1
+      },
+      "dueDate": {
+        "type": "string",
+        "description": "YYYY-MM-DD."
+      },
+      "email": {
+        "type": "string",
+        "description": "Where send-invoice sends it."
+      },
+      "memo": {
+        "type": "string",
+        "description": "Shown to the customer."
+      }
+    },
+    "required": [
+      "customerId",
+      "lines"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "number": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "totalCents": {
+        "type": "integer"
+      },
+      "balanceCents": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "id",
+      "number",
+      "totalCents",
+      "balanceCents"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "quickbooks.write"
+  ],
+  "connections": {
+    "quickbooks": {
+      "provider": "quickbooks"
+    }
+  },
+  "uses": {
+    "modules": [
+      "quickbooks/lib@1"
+    ]
+  }
+}

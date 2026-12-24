@@ -1,12 +1,18 @@
 # gmail
 
-Sends email and lists messages in a Gmail account through the Gmail API v1, over plain `fetch` (no googleapis
+Sends, answers, reads, drafts and labels email in a Gmail account through the Gmail API v1, over plain `fetch` (no googleapis
 package).
 
 | Node | What it does | Effects |
 |---|---|---|
-| `gmail/send@1` | `users.messages.send`: `{to, subject, text?, html?, cc?, bcc?, replyTo?, from?}` → `{status: "sent", to, messageId, threadId, id, provider: "gmail"}`; `to`, `cc` and `bcc` are one line of addresses or a list. Builds the RFC 2822 message (text, html, or both as `multipart/alternative`; UTF-8 bodies in base64, a non-ASCII subject as an RFC 2047 word) and sends it base64url-encoded as `raw`. Implements `email/send@1` | `gmail.send` |
+| `gmail/send@1` | `users.messages.send`: `{to, subject, text?, html?, cc?, bcc?, replyTo?, from?, attachments?: [{filename, contentBase64, contentType?}]}` → `{status: "sent", to, messageId, threadId, id, provider: "gmail"}`; `to`, `cc` and `bcc` are one line of addresses or a list. Builds the RFC 2822 message (text, html, or both as `multipart/alternative`; UTF-8 bodies in base64, a non-ASCII subject as an RFC 2047 word) and sends it base64url-encoded as `raw`. Implements `email/send@1` | `gmail.send` |
 | `gmail/list-messages@1` | `users.messages.list`: `{query?, maxResults?, pageToken?}` → `{messages: [{id, threadId}], nextPageToken?, resultSizeEstimate}`, newest first. `query` is Gmail's search box syntax | none |
+| `gmail/get-message@1` | Reads a message: its addresses, subject, text, HTML and what is attached. `{messageId}` → `{id, threadId, from, to, cc, subject, date, receivedAt, text, html, snippet, labelIds, attachments}` | none |
+| `gmail/get-attachment@1` | Downloads an attachment of up to 5 MB. `{messageId, attachmentId}` → `{contentBase64, size}` | none |
+| `gmail/reply@1` | Answers a message in its thread, to whoever it says to answer. `{messageId, text?, html?, to?, cc?, from?}` → `{status, messageId?, threadId?, to?}` | `gmail.send` |
+| `gmail/create-draft@1` | Writes a draft for a person to check and send. `{to, subject, text?, html?, cc?, bcc?, attachments?}` → `{status, draftId?, messageId?}` | `gmail.draft` |
+| `gmail/modify-labels@1` | Adds and removes a message's labels. Removing UNREAD marks it read, removing INBOX archives it. `{messageId, add?, remove?}` → `{id, labelIds}` | `gmail.modify` |
+| `gmail/list-labels@1` | Lists the account's labels and their ids. `{}` → `{labels}` | none |
 
 Errors are the catalog's common codes (`STANDARD.md`), each in Google's words and never with the token:
 
@@ -65,13 +71,13 @@ blokctl connection add google --name google --field accessToken=<access token>
 
 ## Sending twice
 
-Gmail takes no idempotency key. So `send` sends only when `ctx.stepStarts` is 1. A step that has started before (a
+Gmail takes no idempotency key. So `send` and `reply` send, and `create-draft` creates, only when `ctx.stepStarts` is 1. A step that has started before (a
 crash or a timeout after it began) sends nothing and answers `{"status": "maybe_sent", "to"}`: the workflow decides
 whether a possible duplicate is worth a second send (`list-messages` with `in:sent to:<address>` can look first).
 
 ## Limits
 
-No attachments (`email/send@1`'s `attachments` is not taken). Addresses go out as given, so a display name must be ASCII.
+Attachments of up to 5 MB each, as base64 (`storageKey` is not taken). Addresses go out as given, so a display name must be ASCII.
 
 ## Use it
 
@@ -92,8 +98,35 @@ bun run fake         # the fake alone: prints its URL and token, to bind as apiB
 
 Each contract has a `<node>.test.json` beside it with the cases `blokctl test` runs without network.
 
+## More steps
+
+```json
+{ "name": "getMessage", "node": "gmail/get-message@1", "inputs": { "messageId": "m1" }, "connect": { "gmail": "gmail" } }
+```
+
+```json
+{ "name": "getAttachment", "node": "gmail/get-attachment@1", "inputs": { "messageId": "m1", "attachmentId": "att1" }, "connect": { "gmail": "gmail" } }
+```
+
+```json
+{ "name": "reply", "node": "gmail/reply@1", "inputs": { "messageId": "m1", "text": "Thanks" }, "connect": { "gmail": "gmail" } }
+```
+
+```json
+{ "name": "createDraft", "node": "gmail/create-draft@1", "inputs": { "to": "ana@example.com", "subject": "Invoice", "text": "Hi" }, "connect": { "gmail": "gmail" } }
+```
+
+```json
+{ "name": "modifyLabels", "node": "gmail/modify-labels@1", "inputs": { "messageId": "m1", "remove": [ "UNREAD" ] }, "connect": { "gmail": "gmail" } }
+```
+
+```json
+{ "name": "listLabels", "node": "gmail/list-labels@1", "inputs": {}, "connect": { "gmail": "gmail" } }
+```
+
 ## Changelog
 
+- 0.3.0: `gmail/get-message@1`, `gmail/get-attachment@1`, `gmail/reply@1`, `gmail/create-draft@1`, `gmail/modify-labels@1`, `gmail/list-labels@1`; `send` takes `attachments`.
 - 0.2.0: catalog standard v1. Errors are the common codes: `gmail_invalid_message` became `invalid_input`,
   `gmail_unauthorized` `unauthorized`, `gmail_not_found` `not_found`, `gmail_rate_limited` `rate_limited`,
   `gmail_unreachable` `upstream_unavailable`, and `gmail_refused` became `invalid_input`/`forbidden`/`conflict`/

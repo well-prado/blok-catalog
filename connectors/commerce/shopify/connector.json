@@ -1,0 +1,36 @@
+{
+  "name": "shopify",
+  "version": "0.1.0",
+  "category": "commerce",
+  "description": "Read Shopify orders and products, change anything through the Admin GraphQL API, and check webhooks.",
+  "keywords": [
+    "shopify",
+    "ecommerce",
+    "store",
+    "orders",
+    "products",
+    "graphql",
+    "webhook",
+    "commerce"
+  ],
+  "nodes": [
+    "shopify/graphql-mutation@1",
+    "shopify/graphql-query@1",
+    "shopify/list-orders@1",
+    "shopify/list-products@1",
+    "shopify/verify-webhook@1"
+  ],
+  "connections": {
+    "shopify": {
+      "provider": "shopify",
+      "fields": {
+        "shop": "The store's domain, <store>.myshopify.com.",
+        "accessToken": "An Admin API access token (secret).",
+        "apiVersion": "Optional. The API version to pin, default 2026-10.",
+        "webhookSecret": "The app's client secret, for verify-webhook (secret).",
+        "apiBase": "Optional. Default https://<shop>; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,32 @@
+{
+  "name": "dropbox",
+  "version": "0.1.0",
+  "category": "storage",
+  "description": "Upload, download, list, delete and share Dropbox files through the Dropbox API v2.",
+  "keywords": [
+    "dropbox",
+    "files",
+    "storage",
+    "upload",
+    "download",
+    "shared-link",
+    "folder"
+  ],
+  "nodes": [
+    "dropbox/delete-file@1",
+    "dropbox/download-file@1",
+    "dropbox/list-folder@1",
+    "dropbox/share-link@1",
+    "dropbox/upload-file@1"
+  ],
+  "connections": {
+    "dropbox": {
+      "provider": "dropbox",
+      "fields": {
+        "accessToken": "An OAuth 2.0 access token with files.content.write, files.content.read and sharing.write (secret). It lasts four hours: the app refreshes it.",
+        "apiBase": "Optional. Default https://api.dropboxapi.com, and https://content.dropboxapi.com for a file's bytes; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}
