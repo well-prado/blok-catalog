@@ -1,0 +1,88 @@
+{
+  "id": "google-chat/post-message@1",
+  "implements": "chat/post@1",
+  "description": "Posts a message in a space, or in one of its threads. A repeated step posts once.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "channel": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The space: spaces/AAAA or AAAA."
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Google Chat's own light markup."
+      },
+      "threadId": {
+        "type": "string",
+        "description": "A thread's name (spaces/A/threads/B), or any key of your own: messages with the same key share a thread."
+      },
+      "cards": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        },
+        "description": "Cards v2: [{ cardId, card }]; only a Chat app may send them."
+      }
+    },
+    "required": [
+      "channel",
+      "text"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "spaces/A/messages/B."
+      },
+      "provider": {
+        "type": "string"
+      },
+      "threadId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "id",
+      "provider",
+      "threadId"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "chat.send"
+  ],
+  "connections": {
+    "google": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "google-chat/lib@1"
+    ]
+  }
+}

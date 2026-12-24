@@ -1,0 +1,54 @@
+{
+  "id": "phantombuster/get-result@1",
+  "description": "Reads a finished run's result object.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "containerId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "containerId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "result": {
+        "description": "The parsed result; null when the run left none."
+      }
+    },
+    "required": [
+      "result"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "phantombuster": {
+      "provider": "phantombuster"
+    }
+  },
+  "uses": {
+    "modules": [
+      "phantombuster/lib@1"
+    ]
+  }
+}

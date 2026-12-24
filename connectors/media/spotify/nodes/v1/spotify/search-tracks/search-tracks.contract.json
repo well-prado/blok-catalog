@@ -1,0 +1,113 @@
+{
+  "id": "spotify/search-tracks@1",
+  "description": "Searches tracks.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Spotify's search syntax: words, artist:, album:, year:, isrc:."
+      },
+      "market": {
+        "type": "string",
+        "description": "Two-letter country."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50,
+        "description": "How many; Spotify caps it lower for apps in development mode."
+      },
+      "offset": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "tracks": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "uri": {
+              "type": "string",
+              "description": "What add-to-playlist takes."
+            },
+            "name": {
+              "type": "string"
+            },
+            "artists": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "album": {
+              "type": "string"
+            },
+            "durationMs": {
+              "type": "integer"
+            },
+            "url": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "uri",
+            "name",
+            "artists",
+            "album",
+            "durationMs",
+            "url"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "total": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "tracks",
+      "total"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "spotify": {
+      "provider": "spotify"
+    }
+  },
+  "uses": {
+    "modules": [
+      "spotify/lib@1"
+    ]
+  }
+}

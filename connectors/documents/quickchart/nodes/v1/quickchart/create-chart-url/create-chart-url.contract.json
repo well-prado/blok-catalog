@@ -1,0 +1,88 @@
+{
+  "id": "quickchart/create-chart-url@1",
+  "description": "Makes a short URL that shows the chart. It is not checked before the URL is opened, and the free ones expire.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "chart": {
+        "description": "The Chart.js configuration, as an object, or as text when it holds JavaScript functions."
+      },
+      "width": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 3000,
+        "description": "Default 500."
+      },
+      "height": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 3000,
+        "description": "Default 300."
+      },
+      "background": {
+        "type": "string",
+        "description": "A CSS color; transparent when absent."
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "png",
+          "jpg",
+          "webp",
+          "svg",
+          "pdf"
+        ]
+      },
+      "version": {
+        "type": "string",
+        "enum": [
+          "2",
+          "3",
+          "4"
+        ],
+        "description": "The Chart.js version, default 4."
+      }
+    },
+    "required": [
+      "chart"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "url"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "quickchart": {
+      "provider": "quickchart"
+    }
+  },
+  "uses": {
+    "modules": [
+      "quickchart/lib@1"
+    ]
+  }
+}

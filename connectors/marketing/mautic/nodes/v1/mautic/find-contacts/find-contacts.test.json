@@ -1,0 +1,21 @@
+{
+  "node": "mautic/find-contacts@1",
+  "connections": {
+    "mautic": {
+      "url": "http://127.0.0.1:9",
+      "username": "fake-username",
+      "password": "fake-password"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "email": "ada@example.com"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

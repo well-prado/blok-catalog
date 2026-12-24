@@ -1,0 +1,33 @@
+{
+  "node": "reddit/submit-post@1",
+  "connections": {
+    "reddit": {
+      "accessToken": "fake-accesstoken",
+      "userAgent": "fake-useragent",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "neither text nor url: invalid_input",
+      "input": {
+        "subreddit": "test",
+        "title": "x"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "subreddit": "test",
+        "title": "Hello",
+        "text": "First"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

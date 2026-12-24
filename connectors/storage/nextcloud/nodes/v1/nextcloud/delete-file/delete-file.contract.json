@@ -1,0 +1,57 @@
+{
+  "id": "nextcloud/delete-file@1",
+  "description": "Moves a file or a folder to the trash.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "path": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "path"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "deleted": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "deleted"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "nextcloud.write"
+  ],
+  "connections": {
+    "nextcloud": {
+      "provider": "nextcloud"
+    }
+  },
+  "uses": {
+    "modules": [
+      "nextcloud/lib@1"
+    ]
+  }
+}

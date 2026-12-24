@@ -1,0 +1,29 @@
+{
+  "name": "phantombuster",
+  "version": "0.1.0",
+  "category": "marketing",
+  "description": "Launch PhantomBuster agents and read what they found, through the PhantomBuster API v2.",
+  "keywords": [
+    "phantombuster",
+    "scraping",
+    "linkedin",
+    "leads",
+    "automation",
+    "marketing"
+  ],
+  "nodes": [
+    "phantombuster/get-result@1",
+    "phantombuster/get-run@1",
+    "phantombuster/launch-agent@1"
+  ],
+  "connections": {
+    "phantombuster": {
+      "provider": "phantombuster",
+      "fields": {
+        "apiKey": "The workspace's API key (secret).",
+        "apiBase": "Optional. Default https://api.phantombuster.com/api/v2; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

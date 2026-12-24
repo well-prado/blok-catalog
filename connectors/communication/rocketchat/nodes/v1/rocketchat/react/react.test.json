@@ -1,0 +1,22 @@
+{
+  "node": "rocketchat/react@1",
+  "connections": {
+    "rocketchat": {
+      "url": "http://127.0.0.1:9",
+      "authToken": "fake-authtoken",
+      "userId": "fake-userid"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "messageId": "m1",
+        "emoji": ":thumbsup:"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

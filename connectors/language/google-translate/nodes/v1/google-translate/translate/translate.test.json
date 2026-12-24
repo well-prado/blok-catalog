@@ -1,0 +1,23 @@
+{
+  "node": "google-translate/translate@1",
+  "connections": {
+    "google": {
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "texts": [
+          "Good morning"
+        ],
+        "to": "pt"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

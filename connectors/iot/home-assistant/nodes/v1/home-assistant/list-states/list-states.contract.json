@@ -1,0 +1,73 @@
+{
+  "id": "home-assistant/list-states@1",
+  "description": "Lists the states of every entity, or of one domain.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "domain": {
+        "type": "string",
+        "description": "Only light, sensor, switch and so on."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "states": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "entityId": {
+              "type": "string"
+            },
+            "state": {
+              "type": "string"
+            },
+            "attributes": {},
+            "changedAt": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "entityId",
+            "state",
+            "attributes",
+            "changedAt"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "states"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "home-assistant": {
+      "provider": "home-assistant"
+    }
+  },
+  "uses": {
+    "modules": [
+      "home-assistant/lib@1"
+    ]
+  }
+}

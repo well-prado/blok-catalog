@@ -1,0 +1,114 @@
+{
+  "id": "google-contacts/update-contact@1",
+  "description": "Changes a contact. Each list that is given (emails, phones) replaces the whole one it had.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "contactId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "people/..."
+      },
+      "firstName": {
+        "type": "string"
+      },
+      "lastName": {
+        "type": "string"
+      },
+      "emails": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "phones": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "company": {
+        "type": "string"
+      },
+      "jobTitle": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "contactId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "emails": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "phones": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "company": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "jobTitle": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "id",
+      "name",
+      "emails",
+      "phones",
+      "company",
+      "jobTitle"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "google-contacts.write"
+  ],
+  "connections": {
+    "google": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "google-contacts/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "id": "webflow/publish-items@1",
+  "description": "Puts staged items on the live site.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "collectionId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "itemIds": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1,
+        "maxItems": 100
+      }
+    },
+    "required": [
+      "collectionId",
+      "itemIds"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "published": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "problems": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "What Webflow could not publish, in its words."
+      }
+    },
+    "required": [
+      "published",
+      "problems"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "webflow.publish"
+  ],
+  "connections": {
+    "webflow": {
+      "provider": "webflow"
+    }
+  },
+  "uses": {
+    "modules": [
+      "webflow/lib@1"
+    ]
+  }
+}

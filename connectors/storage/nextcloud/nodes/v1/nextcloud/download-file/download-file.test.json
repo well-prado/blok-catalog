@@ -1,0 +1,21 @@
+{
+  "node": "nextcloud/download-file@1",
+  "connections": {
+    "nextcloud": {
+      "url": "http://127.0.0.1:9",
+      "username": "fake-username",
+      "password": "fake-password"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "path": "a.txt"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

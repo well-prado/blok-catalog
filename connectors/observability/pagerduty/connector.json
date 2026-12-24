@@ -1,0 +1,30 @@
+{
+  "name": "pagerduty",
+  "version": "0.1.0",
+  "category": "observability",
+  "description": "Open, acknowledge and resolve PagerDuty alerts through the Events API v2.",
+  "keywords": [
+    "pagerduty",
+    "alert",
+    "incident",
+    "on-call",
+    "oncall",
+    "monitoring",
+    "events"
+  ],
+  "nodes": [
+    "pagerduty/acknowledge-alert@1",
+    "pagerduty/resolve-alert@1",
+    "pagerduty/trigger-alert@1"
+  ],
+  "connections": {
+    "pagerduty": {
+      "provider": "pagerduty",
+      "fields": {
+        "routingKey": "The service's integration key for Events API v2 (secret).",
+        "apiBase": "Optional. Default https://events.pagerduty.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

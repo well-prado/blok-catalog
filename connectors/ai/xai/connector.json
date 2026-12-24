@@ -1,0 +1,30 @@
+{
+  "name": "xai",
+  "version": "0.1.0",
+  "category": "ai",
+  "description": "Chat with xAI's Grok models, as llm/chat@1 with tools and structured output, and make images with them.",
+  "keywords": [
+    "xai",
+    "grok",
+    "llm",
+    "ai",
+    "chat",
+    "tools",
+    "structured-output",
+    "image"
+  ],
+  "nodes": [
+    "xai/chat@1",
+    "xai/generate-image@1"
+  ],
+  "connections": {
+    "xai": {
+      "provider": "xai",
+      "fields": {
+        "apiKey": "The xAI API key (secret).",
+        "apiBase": "Optional. Default https://api.x.ai/v1; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

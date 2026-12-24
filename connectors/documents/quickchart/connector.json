@@ -1,0 +1,28 @@
+{
+  "name": "quickchart",
+  "version": "0.1.0",
+  "category": "documents",
+  "description": "Turn a Chart.js configuration into an image, or into a short URL to put in an e-mail or a chat message, with QuickChart.",
+  "keywords": [
+    "quickchart",
+    "chart",
+    "graph",
+    "image",
+    "chartjs",
+    "report"
+  ],
+  "nodes": [
+    "quickchart/create-chart-url@1",
+    "quickchart/render-chart@1"
+  ],
+  "connections": {
+    "quickchart": {
+      "provider": "quickchart",
+      "fields": {
+        "apiKey": "Optional (secret). Lifts the free limits.",
+        "apiBase": "Optional. Default https://quickchart.io; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

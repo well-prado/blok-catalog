@@ -1,0 +1,33 @@
+{
+  "name": "vertex-ai",
+  "version": "0.1.0",
+  "category": "ai",
+  "description": "Ask Gemini models and make embeddings on Google Cloud's Vertex AI, in your own project and region.",
+  "keywords": [
+    "vertex-ai",
+    "vertex",
+    "google-cloud",
+    "gemini",
+    "llm",
+    "ai",
+    "chat",
+    "embeddings",
+    "structured-output"
+  ],
+  "nodes": [
+    "vertex-ai/embed@1",
+    "vertex-ai/generate@1"
+  ],
+  "connections": {
+    "vertex": {
+      "provider": "vertex-ai",
+      "fields": {
+        "accessToken": "A Google OAuth 2.0 access token with the cloud-platform scope (secret). It lasts an hour: the app mints it from its service account.",
+        "project": "The Google Cloud project's id.",
+        "location": "A region such as us-central1 or southamerica-east1, or global.",
+        "apiBase": "Optional. Default https://<location>-aiplatform.googleapis.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

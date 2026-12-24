@@ -1,0 +1,74 @@
+{
+  "id": "phantombuster/get-run@1",
+  "description": "Reads how a run is going.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "containerId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "containerId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "state": {
+        "type": "string",
+        "description": "starting, running, finished, unknown or launch error."
+      },
+      "done": {
+        "type": "boolean"
+      },
+      "exitCode": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "0 when it went well."
+      },
+      "endReason": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "state",
+      "done",
+      "exitCode",
+      "endReason"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "phantombuster": {
+      "provider": "phantombuster"
+    }
+  },
+  "uses": {
+    "modules": [
+      "phantombuster/lib@1"
+    ]
+  }
+}

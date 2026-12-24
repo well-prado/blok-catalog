@@ -1,0 +1,86 @@
+{
+  "id": "zammad/add-article@1",
+  "description": "Adds a note to a ticket, or answers the customer by e-mail. Zammad takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "ticketId": {
+        "type": "integer"
+      },
+      "body": {
+        "type": "string",
+        "minLength": 1
+      },
+      "subject": {
+        "type": "string"
+      },
+      "html": {
+        "type": "boolean",
+        "description": "The body is HTML."
+      },
+      "emailTo": {
+        "type": "string",
+        "description": "Send it by e-mail to this address; otherwise it is a note."
+      },
+      "internal": {
+        "type": "boolean",
+        "description": "Hidden from the customer; default true for a note, false for an e-mail."
+      }
+    },
+    "required": [
+      "ticketId",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "maybe_created"
+        ]
+      },
+      "id": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "zammad.write",
+    "email.send"
+  ],
+  "connections": {
+    "zammad": {
+      "provider": "zammad"
+    }
+  },
+  "uses": {
+    "modules": [
+      "zammad/lib@1"
+    ]
+  }
+}

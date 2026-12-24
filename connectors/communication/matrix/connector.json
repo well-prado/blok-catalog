@@ -1,0 +1,30 @@
+{
+  "name": "matrix",
+  "version": "0.1.0",
+  "category": "communication",
+  "description": "Post messages to Matrix rooms (Element and any other homeserver), read them and join a room.",
+  "keywords": [
+    "matrix",
+    "element",
+    "synapse",
+    "chat",
+    "message",
+    "self-hosted",
+    "notification"
+  ],
+  "nodes": [
+    "matrix/join-room@1",
+    "matrix/list-messages@1",
+    "matrix/send-message@1"
+  ],
+  "connections": {
+    "matrix": {
+      "provider": "matrix",
+      "fields": {
+        "url": "The homeserver's address, e.g. https://matrix.example.org.",
+        "accessToken": "The access token of the account that posts (secret)."
+      }
+    }
+  },
+  "dependencies": {}
+}

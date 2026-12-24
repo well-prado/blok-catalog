@@ -1,0 +1,81 @@
+{
+  "id": "matrix/send-message@1",
+  "implements": "chat/post@1",
+  "description": "Posts a message to a room, once however often the step is retried.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "channel": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The room's id: !abc:example.org. The account must be in it."
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "What clients without HTML show."
+      },
+      "html": {
+        "type": "string",
+        "description": "The same message with formatting."
+      },
+      "threadId": {
+        "type": "string",
+        "description": "The event id of the message to answer in a thread."
+      },
+      "notice": {
+        "type": "boolean",
+        "description": "A bot's notice: other bots do not answer it."
+      }
+    },
+    "required": [
+      "channel",
+      "text"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "The event's id."
+      },
+      "provider": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "provider"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "matrix.send"
+  ],
+  "connections": {
+    "matrix": {
+      "provider": "matrix"
+    }
+  },
+  "uses": {
+    "modules": [
+      "matrix/lib@1"
+    ]
+  }
+}

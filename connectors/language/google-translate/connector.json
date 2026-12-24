@@ -1,0 +1,28 @@
+{
+  "name": "google-translate",
+  "version": "0.1.0",
+  "category": "language",
+  "description": "Translate texts and detect their language with Google Cloud Translation (Basic, v2).",
+  "keywords": [
+    "google",
+    "translate",
+    "translation",
+    "language",
+    "detect",
+    "i18n"
+  ],
+  "nodes": [
+    "google-translate/detect@1",
+    "google-translate/translate@1"
+  ],
+  "connections": {
+    "google": {
+      "provider": "google",
+      "fields": {
+        "apiKey": "A Google Cloud API key allowed to use Cloud Translation (secret).",
+        "apiBase": "Optional. Default https://translation.googleapis.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,132 @@
+{
+  "id": "bannerbear/create-image@1",
+  "description": "Starts an image from a template, with its layers changed.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "template": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The template's uid."
+      },
+      "objects": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The layer's name."
+            },
+            "text": {
+              "type": "string"
+            },
+            "imageUrl": {
+              "type": "string"
+            },
+            "color": {
+              "type": "string",
+              "description": "#rrggbb"
+            },
+            "hide": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "additionalProperties": false
+        },
+        "description": "The layers to change; the others stay as the template has them."
+      },
+      "metadata": {
+        "type": "string",
+        "description": "Yours; kept with the image."
+      }
+    },
+    "required": [
+      "template",
+      "objects"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "completed",
+          "failed"
+        ]
+      },
+      "png": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "jpg": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "pdf": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "error": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Why it failed."
+      }
+    },
+    "required": [
+      "id",
+      "status",
+      "png",
+      "jpg",
+      "pdf",
+      "error"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "bannerbear.render"
+  ],
+  "connections": {
+    "bannerbear": {
+      "provider": "bannerbear"
+    }
+  },
+  "uses": {
+    "modules": [
+      "bannerbear/lib@1"
+    ]
+  }
+}

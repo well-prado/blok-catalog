@@ -1,0 +1,100 @@
+{
+  "id": "milvus/query@1",
+  "implements": "vector/query@1",
+  "description": "Finds the nearest vectors, only those whose metadata equals the filter (a list value matches any of its values).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "collection": {
+        "type": "string",
+        "minLength": 1
+      },
+      "vector": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 1
+      },
+      "topK": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000
+      },
+      "filter": {
+        "type": "object"
+      },
+      "fields": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "The metadata to answer; default all."
+      }
+    },
+    "required": [
+      "collection",
+      "vector",
+      "topK"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "matches": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "score": {
+              "type": "number"
+            },
+            "metadata": {}
+          },
+          "required": [
+            "id",
+            "score",
+            "metadata"
+          ],
+          "additionalProperties": false
+        },
+        "description": "Best first."
+      }
+    },
+    "required": [
+      "matches"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "milvus": {
+      "provider": "milvus"
+    }
+  },
+  "uses": {
+    "modules": [
+      "milvus/lib@1"
+    ]
+  }
+}

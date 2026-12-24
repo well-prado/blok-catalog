@@ -1,0 +1,116 @@
+{
+  "id": "pushover/send-message@1",
+  "description": "Sends a notification. An emergency one repeats until someone acknowledges it. Pushover takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "message": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1024,
+        "description": "At most 1024 characters."
+      },
+      "title": {
+        "type": "string",
+        "maxLength": 250
+      },
+      "priority": {
+        "type": "integer",
+        "minimum": -2,
+        "maximum": 2,
+        "description": "-2 silent, -1 quiet, 0 normal, 1 high, 2 emergency."
+      },
+      "url": {
+        "type": "string"
+      },
+      "urlTitle": {
+        "type": "string"
+      },
+      "sound": {
+        "type": "string"
+      },
+      "device": {
+        "type": "string",
+        "description": "Only this device."
+      },
+      "html": {
+        "type": "boolean",
+        "description": "The message uses Pushover's HTML tags."
+      },
+      "ttlSeconds": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Delete it after this long."
+      },
+      "retrySeconds": {
+        "type": "integer",
+        "minimum": 30,
+        "description": "Emergency only: how often to repeat (default 60)."
+      },
+      "expireSeconds": {
+        "type": "integer",
+        "minimum": 30,
+        "maximum": 10800,
+        "description": "Emergency only: when to give up (default 3600)."
+      }
+    },
+    "required": [
+      "message"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      },
+      "requestId": {
+        "type": "string"
+      },
+      "receipt": {
+        "type": "string",
+        "description": "Emergency only: what get-receipt takes."
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "push.send"
+  ],
+  "connections": {
+    "pushover": {
+      "provider": "pushover"
+    }
+  },
+  "uses": {
+    "modules": [
+      "pushover/lib@1"
+    ]
+  }
+}

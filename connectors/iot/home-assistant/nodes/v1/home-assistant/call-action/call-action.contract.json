@@ -1,0 +1,98 @@
+{
+  "id": "home-assistant/call-action@1",
+  "description": "Runs an action (the old name is service), such as light.turn_on, and waits until it is done. Home Assistant takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_done.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "pattern": "^[a-z0-9_]+\\.[a-z0-9_]+$",
+        "description": "domain.name, e.g. light.turn_on."
+      },
+      "entityId": {
+        "type": "string",
+        "description": "The entity it acts on."
+      },
+      "data": {
+        "type": "object",
+        "description": "The action's other fields."
+      }
+    },
+    "required": [
+      "action"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "done",
+          "maybe_done"
+        ]
+      },
+      "changed": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "entityId": {
+              "type": "string"
+            },
+            "state": {
+              "type": "string"
+            },
+            "attributes": {},
+            "changedAt": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "entityId",
+            "state",
+            "attributes",
+            "changedAt"
+          ],
+          "additionalProperties": false
+        },
+        "description": "The states that changed."
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "home-assistant.action"
+  ],
+  "connections": {
+    "home-assistant": {
+      "provider": "home-assistant"
+    }
+  },
+  "uses": {
+    "modules": [
+      "home-assistant/lib@1"
+    ]
+  }
+}

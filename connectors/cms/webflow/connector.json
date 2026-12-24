@@ -1,0 +1,30 @@
+{
+  "name": "webflow",
+  "version": "0.1.0",
+  "category": "cms",
+  "description": "Create, change, publish and list the items of a Webflow CMS collection through the Data API v2.",
+  "keywords": [
+    "webflow",
+    "cms",
+    "collection",
+    "items",
+    "website",
+    "publish"
+  ],
+  "nodes": [
+    "webflow/create-item@1",
+    "webflow/list-items@1",
+    "webflow/publish-items@1",
+    "webflow/update-item@1"
+  ],
+  "connections": {
+    "webflow": {
+      "provider": "webflow",
+      "fields": {
+        "token": "A site token or an OAuth access token with cms:read and cms:write (secret).",
+        "apiBase": "Optional. Default https://api.webflow.com/v2; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

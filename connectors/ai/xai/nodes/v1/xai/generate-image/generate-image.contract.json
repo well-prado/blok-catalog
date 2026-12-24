@@ -1,0 +1,87 @@
+{
+  "id": "xai/generate-image@1",
+  "description": "Makes images from a description.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string",
+        "minLength": 1,
+        "description": "An xAI image model's id."
+      },
+      "prompt": {
+        "type": "string",
+        "minLength": 1
+      },
+      "count": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10,
+        "description": "Default 1."
+      },
+      "aspectRatio": {
+        "type": "string",
+        "description": "16:9, 1:1, 9:16, ..."
+      }
+    },
+    "required": [
+      "model",
+      "prompt"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "images": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "Where the image is, for a limited time: store it if it must last."
+            }
+          },
+          "required": [
+            "url"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "images"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "xai.image"
+  ],
+  "connections": {
+    "xai": {
+      "provider": "xai"
+    }
+  },
+  "uses": {
+    "modules": [
+      "xai/lib@1"
+    ]
+  }
+}

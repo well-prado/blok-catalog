@@ -1,0 +1,96 @@
+{
+  "id": "webflow/update-item@1",
+  "description": "Changes some of an item's fields. Repeating it writes the same values again.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "collectionId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "itemId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "fields": {
+        "type": "object",
+        "description": "Only the fields to change, by slug."
+      },
+      "live": {
+        "type": "boolean",
+        "description": "Change it on the live site now."
+      },
+      "draft": {
+        "type": "boolean"
+      },
+      "archived": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "collectionId",
+      "itemId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "fields": {},
+      "draft": {
+        "type": "boolean"
+      },
+      "archived": {
+        "type": "boolean"
+      },
+      "publishedAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "updatedAt": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "fields",
+      "draft",
+      "archived",
+      "publishedAt",
+      "updatedAt"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "webflow.write"
+  ],
+  "connections": {
+    "webflow": {
+      "provider": "webflow"
+    }
+  },
+  "uses": {
+    "modules": [
+      "webflow/lib@1"
+    ]
+  }
+}

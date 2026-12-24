@@ -1,0 +1,66 @@
+{
+  "id": "weaviate/delete-vector@1",
+  "description": "Deletes one vector by id; one that is not there is not_found.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "collection": {
+        "type": "string",
+        "minLength": 1
+      },
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "As upsert took it."
+      },
+      "tenant": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "collection",
+      "id"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "deleted": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "deleted"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "timeout",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "weaviate.write"
+  ],
+  "connections": {
+    "weaviate": {
+      "provider": "weaviate"
+    }
+  },
+  "uses": {
+    "modules": [
+      "weaviate/lib@1"
+    ]
+  }
+}

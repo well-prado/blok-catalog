@@ -1,0 +1,75 @@
+{
+  "id": "pushover/get-receipt@1",
+  "description": "Says whether an emergency notification was acknowledged. Ask at most every 5 seconds.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "receipt": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "receipt"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "acknowledged": {
+        "type": "boolean"
+      },
+      "acknowledgedAt": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "Unix seconds."
+      },
+      "acknowledgedBy": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The user key."
+      },
+      "expired": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "acknowledged",
+      "acknowledgedAt",
+      "acknowledgedBy",
+      "expired"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "pushover": {
+      "provider": "pushover"
+    }
+  },
+  "uses": {
+    "modules": [
+      "pushover/lib@1"
+    ]
+  }
+}

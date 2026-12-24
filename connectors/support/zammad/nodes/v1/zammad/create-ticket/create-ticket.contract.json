@@ -1,0 +1,113 @@
+{
+  "id": "zammad/create-ticket@1",
+  "description": "Opens a ticket with its first message. Zammad takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "minLength": 1
+      },
+      "group": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The group that gets it, e.g. Users."
+      },
+      "customer": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The customer's e-mail or login."
+      },
+      "body": {
+        "type": "string",
+        "minLength": 1
+      },
+      "html": {
+        "type": "boolean",
+        "description": "The body is HTML."
+      },
+      "internal": {
+        "type": "boolean",
+        "description": "Hidden from the customer."
+      },
+      "fromCustomer": {
+        "type": "boolean",
+        "description": "Record the message as written by the customer."
+      },
+      "priority": {
+        "type": "string",
+        "description": "e.g. 2 normal."
+      },
+      "state": {
+        "type": "string",
+        "description": "e.g. new."
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "title",
+      "group",
+      "customer",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "maybe_created"
+        ]
+      },
+      "id": {
+        "type": "integer"
+      },
+      "number": {
+        "type": "string",
+        "description": "The number the customer sees."
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "zammad.write"
+  ],
+  "connections": {
+    "zammad": {
+      "provider": "zammad"
+    }
+  },
+  "uses": {
+    "modules": [
+      "zammad/lib@1"
+    ]
+  }
+}
