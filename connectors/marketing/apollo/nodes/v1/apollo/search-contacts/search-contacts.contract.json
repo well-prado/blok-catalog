@@ -1,0 +1,144 @@
+{
+  "id": "apollo/search-contacts@1",
+  "description": "Finds contacts your team already has.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "keywords": {
+        "type": "string",
+        "description": "A name, a company, an e-mail."
+      },
+      "stageIds": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "page": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 500,
+        "description": "From 1."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "A page. Default 25."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "contacts": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "title": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "email": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "emailStatus": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "verified, unverified..."
+            },
+            "linkedinUrl": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "city": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "country": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "company": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "title",
+            "email",
+            "emailStatus",
+            "linkedinUrl",
+            "city",
+            "country",
+            "company"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "total": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "contacts",
+      "total"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "apollo": {
+      "provider": "apollo"
+    }
+  },
+  "uses": {
+    "modules": [
+      "apollo/lib@1"
+    ]
+  }
+}

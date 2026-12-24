@@ -1,0 +1,232 @@
+{
+  "id": "openrouteservice/plan-visits@1",
+  "description": "Shares visits among vehicles and puts them in the best order.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "vehicles": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "start": {
+              "type": "object",
+              "properties": {
+                "lat": {
+                  "type": "number"
+                },
+                "lng": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "lat",
+                "lng"
+              ],
+              "additionalProperties": false
+            },
+            "end": {
+              "type": "object",
+              "properties": {
+                "lat": {
+                  "type": "number"
+                },
+                "lng": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "lat",
+                "lng"
+              ],
+              "additionalProperties": false
+            },
+            "capacity": {
+              "type": "integer",
+              "description": "What it carries, in the visits' amount."
+            },
+            "hours": {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": "integer",
+                  "description": "Seconds from any instant you choose, the same for all."
+                },
+                "to": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "from",
+                "to"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "id",
+            "start"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1
+      },
+      "visits": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "lat": {
+              "type": "number"
+            },
+            "lng": {
+              "type": "number"
+            },
+            "seconds": {
+              "type": "integer",
+              "description": "Time spent there."
+            },
+            "amount": {
+              "type": "integer",
+              "description": "What it takes of the capacity."
+            },
+            "between": {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": "integer"
+                },
+                "to": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "from",
+                "to"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "id",
+            "lat",
+            "lng"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1
+      },
+      "profile": {
+        "type": "string",
+        "enum": [
+          "driving-car",
+          "driving-hgv",
+          "cycling-regular",
+          "cycling-road",
+          "cycling-mountain",
+          "cycling-electric",
+          "foot-walking",
+          "foot-hiking",
+          "wheelchair"
+        ]
+      }
+    },
+    "required": [
+      "vehicles",
+      "visits"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "routes": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "vehicleId": {
+              "type": "integer"
+            },
+            "seconds": {
+              "type": "number",
+              "description": "Travelling."
+            },
+            "visits": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer"
+                  },
+                  "arrival": {
+                    "type": "integer",
+                    "description": "In the seconds of hours and between."
+                  }
+                },
+                "required": [
+                  "id",
+                  "arrival"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "vehicleId",
+            "seconds",
+            "visits"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "left": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        },
+        "description": "The ids of the visits that did not fit."
+      }
+    },
+    "required": [
+      "routes",
+      "left"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "openrouteservice": {
+      "provider": "openrouteservice"
+    }
+  },
+  "uses": {
+    "modules": [
+      "openrouteservice/lib@1"
+    ]
+  }
+}

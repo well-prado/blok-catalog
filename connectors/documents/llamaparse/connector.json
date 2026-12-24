@@ -1,0 +1,36 @@
+{
+  "name": "llamaparse",
+  "version": "0.1.0",
+  "category": "documents",
+  "description": "Turn PDFs, scans, slides and spreadsheets into clean Markdown for AI, and pull the fields you name out of them, with LlamaParse.",
+  "keywords": [
+    "llamaparse",
+    "llamaindex",
+    "pdf",
+    "ocr",
+    "markdown",
+    "extraction",
+    "rag",
+    "documents",
+    "ai"
+  ],
+  "nodes": [
+    "llamaparse/get-extract@1",
+    "llamaparse/get-parse@1",
+    "llamaparse/start-extract@1",
+    "llamaparse/start-parse@1",
+    "llamaparse/upload-file@1",
+    "llamaparse/verify-webhook@1"
+  ],
+  "connections": {
+    "llamaparse": {
+      "provider": "llamaparse",
+      "fields": {
+        "apiKey": "An API key (secret): llx-...",
+        "webhookSecret": "Words you choose (secret): the start nodes have LlamaParse sign the webhook with them, and verify-webhook checks it.",
+        "apiBase": "Optional. https://api.cloud.eu.llamaindex.ai for an EU account; default https://api.cloud.llamaindex.ai."
+      }
+    }
+  },
+  "dependencies": {}
+}

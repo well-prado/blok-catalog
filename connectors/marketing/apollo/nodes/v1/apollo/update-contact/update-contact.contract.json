@@ -1,0 +1,96 @@
+{
+  "id": "apollo/update-contact@1",
+  "description": "Changes the fields given of a contact. lists replaces the ones it is in.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "contactId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "firstName": {
+        "type": "string"
+      },
+      "lastName": {
+        "type": "string"
+      },
+      "email": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "company": {
+        "type": "string",
+        "description": "The employer's name."
+      },
+      "website": {
+        "type": "string",
+        "description": "The employer's."
+      },
+      "phone": {
+        "type": "string",
+        "description": "Direct."
+      },
+      "lists": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "Names of lists it goes to, made when missing."
+      },
+      "stageId": {
+        "type": "string"
+      },
+      "customFields": {
+        "type": "object",
+        "description": "By the field's id."
+      }
+    },
+    "required": [
+      "contactId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "contactId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "contactId"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "apollo.write"
+  ],
+  "connections": {
+    "apollo": {
+      "provider": "apollo"
+    }
+  },
+  "uses": {
+    "modules": [
+      "apollo/lib@1"
+    ]
+  }
+}

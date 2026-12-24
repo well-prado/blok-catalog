@@ -1,0 +1,130 @@
+{
+  "id": "openrouteservice/get-matrix@1",
+  "description": "Answers the time and distance from each origin to each destination.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "profile": {
+        "type": "string",
+        "enum": [
+          "driving-car",
+          "driving-hgv",
+          "cycling-regular",
+          "cycling-road",
+          "cycling-mountain",
+          "cycling-electric",
+          "foot-walking",
+          "foot-hiking",
+          "wheelchair"
+        ]
+      },
+      "origins": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "lat": {
+              "type": "number"
+            },
+            "lng": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "lat",
+            "lng"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1
+      },
+      "destinations": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "lat": {
+              "type": "number"
+            },
+            "lng": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "lat",
+            "lng"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1
+      }
+    },
+    "required": [
+      "profile",
+      "origins",
+      "destinations"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "seconds": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "description": "seconds[origin][destination]; null when there is no way."
+      },
+      "meters": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "required": [
+      "seconds",
+      "meters"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "openrouteservice": {
+      "provider": "openrouteservice"
+    }
+  },
+  "uses": {
+    "modules": [
+      "openrouteservice/lib@1"
+    ]
+  }
+}

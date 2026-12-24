@@ -1,0 +1,34 @@
+{
+  "node": "openrouteservice/get-route@1",
+  "connections": {
+    "openrouteservice": {
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "profile": "driving-car",
+        "points": [
+          {
+            "lat": -22.9,
+            "lng": -47.06
+          },
+          {
+            "lat": -23.55,
+            "lng": -46.63
+          }
+        ],
+        "language": "pt",
+        "avoid": [
+          "tollways"
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

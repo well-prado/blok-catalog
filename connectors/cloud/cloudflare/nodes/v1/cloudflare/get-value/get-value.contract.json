@@ -1,0 +1,65 @@
+{
+  "id": "cloudflare/get-value@1",
+  "description": "Reads a key of a Workers KV namespace.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "namespaceId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "key": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      }
+    },
+    "required": [
+      "namespaceId",
+      "key"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "value": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "As text; null when there is none."
+      }
+    },
+    "required": [
+      "value"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "cloudflare": {
+      "provider": "cloudflare"
+    }
+  },
+  "uses": {
+    "modules": [
+      "cloudflare/lib@1"
+    ]
+  }
+}

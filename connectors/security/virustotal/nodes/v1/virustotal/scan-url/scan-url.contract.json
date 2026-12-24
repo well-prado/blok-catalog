@@ -1,0 +1,57 @@
+{
+  "id": "virustotal/scan-url@1",
+  "description": "Has an address scanned; get-analysis answers the engines' verdicts. The address becomes public.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "url"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "analysisId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "analysisId"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "virustotal.scan"
+  ],
+  "connections": {
+    "virustotal": {
+      "provider": "virustotal"
+    }
+  },
+  "uses": {
+    "modules": [
+      "virustotal/lib@1"
+    ]
+  }
+}

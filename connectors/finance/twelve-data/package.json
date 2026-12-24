@@ -1,0 +1,10 @@
+{
+  "name": "@blok-catalog/twelve-data",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun test",
+    "fake": "bun fake/server.ts"
+  },
+  "dependencies": {}
+}

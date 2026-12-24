@@ -1,0 +1,46 @@
+{
+  "node": "llamaparse/verify-webhook@1",
+  "connections": {
+    "llamaparse": {
+      "apiKey": "fake-apikey",
+      "webhookSecret": "fake-hook-secret",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "a signed body: the event",
+      "input": {
+        "signature": "sha256=c4560992bcc42aa37bd463c03cc0082b60ca299dc6ee5be4e448d835495c68e1",
+        "body": "{\"event_id\":\"ev1\",\"event_type\":\"parse.success\",\"timestamp\":1753985275.1154444,\"data\":{\"id\":\"pjb-1\",\"job_id\":\"pjb-1\"}}"
+      },
+      "expect": {
+        "output": {
+          "eventId": "ev1",
+          "type": "parse.success",
+          "jobId": "pjb-1"
+        }
+      }
+    },
+    {
+      "name": "a changed body: invalid_signature",
+      "input": {
+        "signature": "sha256=c4560992bcc42aa37bd463c03cc0082b60ca299dc6ee5be4e448d835495c68e1",
+        "body": "{\"event_id\":\"ev1\",\"event_type\":\"parse.success\",\"timestamp\":1753985275.1154444,\"data\":{\"id\":\"pjb-1\",\"job_id\":\"pjb-1\"}} "
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "signed, but not JSON: invalid_input",
+      "input": {
+        "signature": "sha256=7047047aec934d34b494a9a8de2722d9d7388f45c404b16eacb89d928721348f",
+        "body": "x"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

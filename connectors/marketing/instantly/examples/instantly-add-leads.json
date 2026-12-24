@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "InstantlyAddLeads",
+  "description": "Puts up to 1,000 leads in a campaign or a list, for a signed-in caller. Ejected as workflows/v1/instantly-add-leads/instantly-add-leads.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/instantly/add-leads",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "quota_exceeded": 503,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "instantly/add-leads@1",
+      "inputs": {
+        "campaignId": "cp1",
+        "leads": [
+          {
+            "email": "ana@example.com",
+            "firstName": "Ana",
+            "variables": {
+              "city": "Campinas"
+            }
+          }
+        ]
+      },
+      "connect": {
+        "instantly": "instantly"
+      }
+    }
+  ]
+}

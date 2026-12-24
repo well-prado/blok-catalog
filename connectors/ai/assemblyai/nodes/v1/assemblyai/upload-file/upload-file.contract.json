@@ -1,0 +1,58 @@
+{
+  "id": "assemblyai/upload-file@1",
+  "description": "Gives AssemblyAI a file that has no public address; its answer goes to start-transcription.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "contentBase64": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Audio or video."
+      }
+    },
+    "required": [
+      "contentBase64"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "audioUrl": {
+        "type": "string",
+        "description": "Only AssemblyAI can open it."
+      }
+    },
+    "required": [
+      "audioUrl"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "assemblyai.upload"
+  ],
+  "connections": {
+    "assemblyai": {
+      "provider": "assemblyai"
+    }
+  },
+  "uses": {
+    "modules": [
+      "assemblyai/lib@1"
+    ]
+  }
+}

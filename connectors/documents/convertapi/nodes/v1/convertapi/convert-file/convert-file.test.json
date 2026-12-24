@@ -1,0 +1,36 @@
+{
+  "node": "convertapi/convert-file@1",
+  "connections": {
+    "convertapi": {
+      "apiToken": "fake-apitoken",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "a content with no name: invalid_input",
+      "input": {
+        "from": "docx",
+        "to": "pdf",
+        "contentBase64": "b2k="
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "from": "docx",
+        "to": "pdf",
+        "url": "https://example.com/a.docx",
+        "options": {
+          "PageRange": "1-3"
+        }
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

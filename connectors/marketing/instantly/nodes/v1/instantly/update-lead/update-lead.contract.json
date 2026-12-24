@@ -1,0 +1,164 @@
+{
+  "id": "instantly/update-lead@1",
+  "description": "Changes the fields given of a lead.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "leadId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "firstName": {
+        "type": "string"
+      },
+      "lastName": {
+        "type": "string"
+      },
+      "company": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "phone": {
+        "type": "string"
+      },
+      "website": {
+        "type": "string"
+      },
+      "personalization": {
+        "type": "string",
+        "description": "The line your e-mail puts in {{personalization}}."
+      },
+      "variables": {
+        "type": "object",
+        "description": "Your own, for the e-mail's text: { \"city\": \"Campinas\" }."
+      },
+      "interest": {
+        "type": "integer",
+        "description": "1 interested, 2 meeting booked, 3 meeting done, 4 won, 0 out of office, -1 not interested, -2 wrong person, -3 lost."
+      }
+    },
+    "required": [
+      "leadId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "lead": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "firstName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lastName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "company": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "campaignId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "paused",
+              "completed",
+              "bounced",
+              "unsubscribed",
+              "skipped",
+              "unknown"
+            ]
+          },
+          "interest": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "1 interested, 2 meeting booked, 3 meeting done, 4 won, 0 out of office, -1 not interested, -2 wrong person, -3 lost."
+          },
+          "opens": {
+            "type": "integer"
+          },
+          "replies": {
+            "type": "integer"
+          },
+          "clicks": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "firstName",
+          "lastName",
+          "company",
+          "campaignId",
+          "status",
+          "interest",
+          "opens",
+          "replies",
+          "clicks"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "lead"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "instantly.write"
+  ],
+  "connections": {
+    "instantly": {
+      "provider": "instantly"
+    }
+  },
+  "uses": {
+    "modules": [
+      "instantly/lib@1"
+    ]
+  }
+}

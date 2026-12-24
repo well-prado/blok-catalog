@@ -1,0 +1,20 @@
+{
+  "node": "virustotal/get-file-report@1",
+  "connections": {
+    "virustotal": {
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "hash": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

@@ -1,0 +1,156 @@
+{
+  "id": "instantly/list-leads@1",
+  "description": "Lists leads, of a campaign or a list, or those a word finds.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "campaignId": {
+        "type": "string"
+      },
+      "listId": {
+        "type": "string"
+      },
+      "search": {
+        "type": "string",
+        "description": "An e-mail or a name."
+      },
+      "after": {
+        "type": "string",
+        "description": "next of the page before."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Default 10."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "leads": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "email": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "firstName": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "lastName": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "company": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "campaignId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "active",
+                "paused",
+                "completed",
+                "bounced",
+                "unsubscribed",
+                "skipped",
+                "unknown"
+              ]
+            },
+            "interest": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "description": "1 interested, 2 meeting booked, 3 meeting done, 4 won, 0 out of office, -1 not interested, -2 wrong person, -3 lost."
+            },
+            "opens": {
+              "type": "integer"
+            },
+            "replies": {
+              "type": "integer"
+            },
+            "clicks": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "id",
+            "email",
+            "firstName",
+            "lastName",
+            "company",
+            "campaignId",
+            "status",
+            "interest",
+            "opens",
+            "replies",
+            "clicks"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "next": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "For the next page; null on the last."
+      }
+    },
+    "required": [
+      "leads",
+      "next"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "instantly": {
+      "provider": "instantly"
+    }
+  },
+  "uses": {
+    "modules": [
+      "instantly/lib@1"
+    ]
+  }
+}

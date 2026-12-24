@@ -1,0 +1,71 @@
+{
+  "id": "cloudflare/set-value@1",
+  "description": "Writes a key of a Workers KV namespace. The edge sees it within a minute.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "namespaceId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "key": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      },
+      "value": {
+        "type": "string"
+      },
+      "expiresInSeconds": {
+        "type": "integer",
+        "minimum": 60
+      }
+    },
+    "required": [
+      "namespaceId",
+      "key",
+      "value"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "written": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "written"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "cloudflare.kv"
+  ],
+  "connections": {
+    "cloudflare": {
+      "provider": "cloudflare"
+    }
+  },
+  "uses": {
+    "modules": [
+      "cloudflare/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "node": "instantly/reply-email@1",
+  "connections": {
+    "instantly": {
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing to say: invalid_input",
+      "input": {
+        "emailId": "e1",
+        "mailbox": "eu@loja.com",
+        "subject": "Re: Oi"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "emailId": "e1",
+        "mailbox": "eu@loja.com",
+        "subject": "Re: Oi",
+        "html": "Olá<br/>"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

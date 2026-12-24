@@ -1,0 +1,20 @@
+{
+  "node": "instantly/list-campaigns@1",
+  "connections": {
+    "instantly": {
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "search": "Novos"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

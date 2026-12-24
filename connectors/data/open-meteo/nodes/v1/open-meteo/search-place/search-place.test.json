@@ -1,0 +1,22 @@
+{
+  "node": "open-meteo/search-place@1",
+  "connections": {
+    "open-meteo": {
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "name": "Campinas",
+        "country": "BR",
+        "language": "pt",
+        "limit": 1
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

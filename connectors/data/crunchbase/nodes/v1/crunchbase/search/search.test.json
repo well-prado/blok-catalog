@@ -1,0 +1,34 @@
+{
+  "node": "crunchbase/search@1",
+  "connections": {
+    "crunchbase": {
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "kind": "organizations",
+        "fields": [
+          "identifier"
+        ],
+        "filters": [
+          {
+            "field": "categories",
+            "operator": "includes",
+            "values": [
+              "c1"
+            ]
+          }
+        ],
+        "orderBy": "rank_org",
+        "limit": 1
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "name": "virustotal",
+  "version": "0.1.0",
+  "category": "security",
+  "description": "Ask VirusTotal's 70 engines about a file, an address, a domain or an IP: read what is known, or have it scanned.",
+  "keywords": [
+    "virustotal",
+    "malware",
+    "phishing",
+    "threat-intelligence",
+    "url-scan",
+    "security",
+    "antivirus"
+  ],
+  "nodes": [
+    "virustotal/get-analysis@1",
+    "virustotal/get-domain-report@1",
+    "virustotal/get-file-report@1",
+    "virustotal/get-ip-report@1",
+    "virustotal/get-url-report@1",
+    "virustotal/scan-file@1",
+    "virustotal/scan-url@1"
+  ],
+  "connections": {
+    "virustotal": {
+      "provider": "virustotal",
+      "fields": {
+        "apiKey": "Your API key (secret), from your VirusTotal profile.",
+        "apiBase": "Optional. Default https://www.virustotal.com/api/v3; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

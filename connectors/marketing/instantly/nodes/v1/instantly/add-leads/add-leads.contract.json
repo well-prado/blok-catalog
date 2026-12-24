@@ -1,0 +1,147 @@
+{
+  "id": "instantly/add-leads@1",
+  "description": "Puts up to 1,000 leads in a campaign or a list. One already there is not added again.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "campaignId": {
+        "type": "string",
+        "description": "Or listId."
+      },
+      "listId": {
+        "type": "string"
+      },
+      "leads": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "email": {
+              "type": "string",
+              "minLength": 1
+            },
+            "firstName": {
+              "type": "string"
+            },
+            "lastName": {
+              "type": "string"
+            },
+            "company": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "phone": {
+              "type": "string"
+            },
+            "website": {
+              "type": "string"
+            },
+            "personalization": {
+              "type": "string",
+              "description": "The line your e-mail puts in {{personalization}}."
+            },
+            "variables": {
+              "type": "object",
+              "description": "Your own, for the e-mail's text: { \"city\": \"Campinas\" }."
+            }
+          },
+          "required": [
+            "email"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "maxItems": 1000
+      },
+      "skipIfInWorkspace": {
+        "type": "boolean",
+        "description": "Leave out leads any campaign has."
+      }
+    },
+    "required": [
+      "leads"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "added": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "email": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "email"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "duplicated": {
+        "type": "integer",
+        "description": "Already in this campaign or list."
+      },
+      "blocked": {
+        "type": "integer",
+        "description": "In the blocklist."
+      },
+      "invalid": {
+        "type": "integer",
+        "description": "No address, or a broken one."
+      },
+      "skipped": {
+        "type": "integer",
+        "description": "In another campaign."
+      }
+    },
+    "required": [
+      "added",
+      "duplicated",
+      "blocked",
+      "invalid",
+      "skipped"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "instantly.write"
+  ],
+  "connections": {
+    "instantly": {
+      "provider": "instantly"
+    }
+  },
+  "uses": {
+    "modules": [
+      "instantly/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "id": "openrouteservice/get-reachable-area@1",
+  "description": "Draws the area reached from a point in some minutes or meters.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "profile": {
+        "type": "string",
+        "enum": [
+          "driving-car",
+          "driving-hgv",
+          "cycling-regular",
+          "cycling-road",
+          "cycling-mountain",
+          "cycling-electric",
+          "foot-walking",
+          "foot-hiking",
+          "wheelchair"
+        ]
+      },
+      "from": {
+        "type": "object",
+        "properties": {
+          "lat": {
+            "type": "number"
+          },
+          "lng": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "lat",
+          "lng"
+        ],
+        "additionalProperties": false
+      },
+      "minutes": {
+        "type": "array",
+        "items": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "description": "[10, 20]. Or meters."
+      },
+      "meters": {
+        "type": "array",
+        "items": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "arriving": {
+        "type": "boolean",
+        "description": "The area from where the point is reached, instead."
+      }
+    },
+    "required": [
+      "profile",
+      "from"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "areas": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "limit": {
+              "type": "number",
+              "description": "The minutes or meters asked for."
+            },
+            "geometry": {
+              "description": "A GeoJSON polygon."
+            }
+          },
+          "required": [
+            "limit",
+            "geometry"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "areas"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "openrouteservice": {
+      "provider": "openrouteservice"
+    }
+  },
+  "uses": {
+    "modules": [
+      "openrouteservice/lib@1"
+    ]
+  }
+}

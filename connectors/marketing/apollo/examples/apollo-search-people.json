@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "ApolloSearchPeople",
+  "description": "Finds people by role, place and company, without their e-mails: enrich-person gets those, for a signed-in caller. Ejected as workflows/v1/apollo-search-people/apollo-search-people.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/apollo/search-people",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "quota_exceeded": 503,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "apollo/search-people@1",
+      "inputs": {
+        "titles": [
+          "cto"
+        ],
+        "domains": [
+          "loja.com"
+        ],
+        "employees": [
+          "1,10"
+        ],
+        "limit": 2
+      },
+      "connect": {
+        "apollo": "apollo"
+      }
+    }
+  ]
+}
