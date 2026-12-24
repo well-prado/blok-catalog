@@ -1,0 +1,23 @@
+{
+  "node": "imap/get-message@1",
+  "connections": {
+    "imap": {
+      "host": "127.0.0.1",
+      "port": "9",
+      "user": "ana",
+      "password": "fake-pass",
+      "security": "none"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "uid": 1
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "node": "mysql/execute@1",
+  "connections": {
+    "mysql": {
+      "host": "127.0.0.1",
+      "port": "9",
+      "user": "blok",
+      "password": "fake-pass",
+      "database": "app",
+      "tls": "off"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: mysql_not_applied",
+      "input": {
+        "sql": "delete from t"
+      },
+      "expect": {
+        "error": "mysql_not_applied"
+      }
+    },
+    {
+      "name": "once with DDL: invalid_input",
+      "input": {
+        "sql": "create table t (id int)",
+        "once": true
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

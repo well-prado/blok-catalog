@@ -1,0 +1,39 @@
+{
+  "node": "snowflake/query@1",
+  "connections": {
+    "snowflake": {
+      "account": "acme-main",
+      "token": "fake-token",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "sql": "select 1"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    },
+    {
+      "name": "a statement that writes: invalid_input",
+      "input": {
+        "sql": "delete from t"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "a chained statement: invalid_input",
+      "input": {
+        "sql": "show tables ->> drop table t"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "id": "mysql/execute@1",
+  "description": "Runs one writing statement in a transaction of its own on a MySQL or MariaDB database. MySQL takes no idempotency key: a step that has started before changes nothing and answers maybe_applied, unless once is on, which keeps the step's key in the app's blok_once table in the same transaction and makes the write happen exactly once. mysql_not_applied (retryable) means the transaction never committed.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "sql": {
+        "type": "string",
+        "minLength": 1,
+        "description": "One statement with ? parameters; never build values into the text."
+      },
+      "params": {
+        "type": "array",
+        "items": {
+          "description": "Text, number, boolean or null; a list or object is sent as JSON text."
+        },
+        "description": "The values of ?, in order."
+      },
+      "once": {
+        "type": "boolean",
+        "description": "Exactly once in a durable run; needs the blok_once table (README). Only for INSERT, UPDATE, DELETE and REPLACE."
+      },
+      "expectRows": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Roll back with conflict unless the statement touches this many rows (an UPDATE counts the rows it matches)."
+      },
+      "timeoutMs": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 600000,
+        "description": "Milliseconds before the statement is stopped with timeout; default 30000."
+      }
+    },
+    "required": [
+      "sql"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "applied",
+          "maybe_applied"
+        ]
+      },
+      "affectedRows": {
+        "type": "integer",
+        "description": "Rows matched by an UPDATE, or inserted, replaced or deleted."
+      },
+      "insertId": {
+        "type": "string",
+        "description": "The first AUTO_INCREMENT id the statement made."
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "timeout",
+    "upstream_unavailable",
+    "mysql_not_applied"
+  ],
+  "retryable": [
+    "upstream_unavailable",
+    "mysql_not_applied"
+  ],
+  "nothingDone": [
+    "mysql_not_applied"
+  ],
+  "effects": [
+    "mysql.write"
+  ],
+  "connections": {
+    "mysql": {
+      "provider": "mysql"
+    }
+  },
+  "uses": {
+    "modules": [
+      "mysql/lib@1"
+    ]
+  }
+}

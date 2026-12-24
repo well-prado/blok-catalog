@@ -1,0 +1,39 @@
+{
+  "node": "mqtt/publish@1",
+  "connections": {
+    "mqtt": {
+      "url": "mqtt://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: mqtt_not_sent",
+      "input": {
+        "topic": "a/b",
+        "message": "x"
+      },
+      "expect": {
+        "error": "mqtt_not_sent"
+      }
+    },
+    {
+      "name": "a wildcard topic: invalid_input",
+      "input": {
+        "topic": "a/#",
+        "message": "x"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "no message: invalid_input",
+      "input": {
+        "topic": "a"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

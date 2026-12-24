@@ -1,0 +1,32 @@
+{
+  "node": "sftp/delete-file@1",
+  "connections": {
+    "sftp": {
+      "host": "127.0.0.1",
+      "port": "9",
+      "user": "blok",
+      "password": "fake-pass",
+      "hostFingerprint": "SHA256:fake"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "key": "a.csv"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    },
+    {
+      "name": "a key that climbs out of the root: invalid_input",
+      "input": {
+        "key": "../etc/passwd"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

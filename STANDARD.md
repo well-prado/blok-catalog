@@ -53,6 +53,9 @@ never repeats a common meaning (`x_refused`, `x_unreachable`, `x_rate_limited`, 
   path that raises it, means nothing was done: never `upstream_unavailable` or `timeout`, and not when an earlier call of
   the same node already acted. Such a node throws another code there, or is listed with its reason in `NOT_NOTHING_DONE`
   (`scripts/checks.ts`).
+- A node over a connection it opens itself (a database, a broker) knows when nothing left: the connection never opened,
+  or its transaction never committed. It raises a retryable code of its own there, `<connector>_not_sent` or
+  `<connector>_not_applied`, listed in `"nothingDone"`, and keeps `upstream_unavailable` for a lost answer.
 
 ## Binary data
 

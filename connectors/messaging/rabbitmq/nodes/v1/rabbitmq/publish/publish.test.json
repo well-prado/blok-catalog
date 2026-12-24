@@ -1,0 +1,42 @@
+{
+  "node": "rabbitmq/publish@1",
+  "connections": {
+    "rabbitmq": {
+      "url": "amqp://blok:fake-pass@127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: rabbitmq_not_sent",
+      "input": {
+        "queue": "jobs",
+        "message": {
+          "n": 1
+        }
+      },
+      "expect": {
+        "error": "rabbitmq_not_sent"
+      }
+    },
+    {
+      "name": "queue and exchange: invalid_input",
+      "input": {
+        "queue": "a",
+        "exchange": "b",
+        "message": "x"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "no message: invalid_input",
+      "input": {
+        "queue": "a"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

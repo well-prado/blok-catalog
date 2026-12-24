@@ -1,0 +1,38 @@
+{
+  "name": "snowflake",
+  "version": "0.1.0",
+  "category": "data",
+  "description": "Query and change a Snowflake account over its SQL API: a token or a key pair, no driver, and writes a retry cannot repeat.",
+  "keywords": [
+    "snowflake",
+    "data warehouse",
+    "warehouse",
+    "sql",
+    "query",
+    "analytics",
+    "bi"
+  ],
+  "nodes": [
+    "snowflake/execute@1",
+    "snowflake/query@1"
+  ],
+  "connections": {
+    "snowflake": {
+      "provider": "snowflake",
+      "fields": {
+        "account": "The account identifier, <organization>-<account>, as in <organization>-<account>.snowflakecomputing.com.",
+        "token": "A programmatic access token or OAuth token (secret). Leave it out to sign in with a key pair.",
+        "tokenType": "Optional. PROGRAMMATIC_ACCESS_TOKEN or OAUTH; Snowflake reads it from the token otherwise.",
+        "user": "The user of the key pair.",
+        "privateKey": "The user's private key in PEM (secret).",
+        "privateKeyPassphrase": "Optional. The key's passphrase (secret).",
+        "warehouse": "Optional. Default: the user's own. Case matters.",
+        "database": "Optional. Case matters.",
+        "schema": "Optional. Case matters.",
+        "role": "Optional. Case matters.",
+        "apiBase": "Optional. Base URL; default https://<account>.snowflakecomputing.com."
+      }
+    }
+  },
+  "dependencies": {}
+}

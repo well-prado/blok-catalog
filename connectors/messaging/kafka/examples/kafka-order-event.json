@@ -1,0 +1,72 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "KafkaOrderEvent",
+  "description": "Writes an order event to a Kafka topic, keyed by the order. Ejected as workflows/v1/kafka-order-event/kafka-order-event.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/orders/events",
+      "status": 202,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 30,
+        "per": "1m",
+        "by": "subject"
+      },
+      "body": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "status": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "id",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 502,
+        "conflict": 409,
+        "provider_rejected": 503,
+        "upstream_unavailable": 503,
+        "kafka_not_sent": 503
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "event",
+      "node": "kafka/produce@1",
+      "inputs": {
+        "topic": "orders",
+        "records": [
+          {
+            "key": "${request.body.id}",
+            "value": {
+              "id": "${request.body.id}",
+              "status": "${request.body.status}"
+            }
+          }
+        ]
+      },
+      "connect": {
+        "kafka": "kafka"
+      }
+    }
+  ]
+}
