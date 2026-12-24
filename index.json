@@ -114833,6 +114833,49 @@
     },
     {
       "blocks": [],
+      "connectors": [],
+      "description": "Schedules your users create at run time, each with its own cron and time zone: kept in a table, swept every minute, and each time of each schedule queued as one job, never twice and never skipped, also when a server dies in the middle.",
+      "files": [
+        "migrations/schedules.sql",
+        "queries/schedules/claim-due.sql",
+        "queries/schedules/create.sql",
+        "queries/schedules/fired.sql",
+        "queries/schedules/fires.sql",
+        "queries/schedules/list.sql",
+        "queries/schedules/move.sql",
+        "queries/schedules/remove.sql",
+        "queries/schedules/update.sql",
+        "workflows/v1/schedules/create/create.json",
+        "workflows/v1/schedules/fired/fired.json",
+        "workflows/v1/schedules/fires/fires.json",
+        "workflows/v1/schedules/list/list.json",
+        "workflows/v1/schedules/remove/remove.json",
+        "workflows/v1/schedules/sweep/sweep.json",
+        "workflows/v1/schedules/tick/tick.json",
+        "workflows/v1/schedules/update/update.json"
+      ],
+      "keywords": [
+        "schedule",
+        "schedules",
+        "cron",
+        "timezone",
+        "recurring",
+        "reminder",
+        "scheduler",
+        "queue",
+        "jobs",
+        "dynamic"
+      ],
+      "name": "schedules",
+      "path": "recipes/schedules",
+      "setup": [
+        "The sweep and the fires run under blokctl serve --workers (or blokctl dev --workers)",
+        "Put what a fire does in workflows/v1/schedules/fired (it only records the time)"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "blocks": [],
       "connectors": [
         "gotenberg",
         "clicksign"

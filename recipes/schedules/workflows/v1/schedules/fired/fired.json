@@ -1,0 +1,26 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "schedules/fired",
+  "description": "One time of one schedule. Records it: put what your app does here.",
+  "version": "1.0.0",
+  "trigger": {
+    "queue": {
+      "name": "schedule-fired",
+      "concurrency": 8
+    }
+  },
+  "steps": [
+    {
+      "name": "recorded",
+      "node": "db/write@1",
+      "inputs": {
+        "query": "schedules/fired",
+        "params": {
+          "schedule": "${request.body.scheduleId}",
+          "at": "${request.body.atMs}",
+          "data": "${request.body.data}"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "schedules/update",
+  "description": "Changes one of the caller's schedules, pauses it (active: false) or resumes it; its next time counts from now. 404 when it is not theirs.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "PUT",
+      "path": "/schedules/:id",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "body": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "cron": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Five fields: minute, hour, day of month, month, day of week."
+          },
+          "timezone": {
+            "type": "string",
+            "default": "UTC"
+          },
+          "missed": {
+            "type": "string",
+            "enum": [
+              "all",
+              "latest"
+            ],
+            "default": "all",
+            "description": "After the app was down: fire every time missed, or only the latest."
+          },
+          "data": {
+            "type": "object",
+            "default": {},
+            "description": "Comes back with every fire."
+          },
+          "active": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "name",
+          "cron"
+        ],
+        "additionalProperties": false
+      },
+      "errors": {
+        "invalid_schedule": 422,
+        "unknown_timezone": 422,
+        "never_happens": 422,
+        "sql_expect_failed": 404
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "next",
+      "node": "cron/next@1",
+      "inputs": {
+        "cron": "${request.body.cron}",
+        "timezone": "${request.body.timezone}"
+      }
+    },
+    {
+      "name": "data",
+      "node": "json/stringify@1",
+      "inputs": {
+        "value": "${request.body.data}"
+      }
+    },
+    {
+      "name": "changed",
+      "node": "db/write@1",
+      "inputs": {
+        "query": "schedules/update",
+        "params": {
+          "id": "${request.params.id}",
+          "owner": "${auth.subject}",
+          "name": "${request.body.name}",
+          "cron": "${request.body.cron}",
+          "timezone": "${request.body.timezone}",
+          "missed": "${request.body.missed}",
+          "data": "${data.text}",
+          "due": "${next.next.unixMs}",
+          "active": "${request.body.active}"
+        },
+        "expect": 1
+      }
+    }
+  ],
+  "result": "${changed.rows.0}"
+}
