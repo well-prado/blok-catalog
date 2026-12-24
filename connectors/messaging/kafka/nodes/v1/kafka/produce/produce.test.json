@@ -1,0 +1,25 @@
+{
+  "node": "kafka/produce@1",
+  "connections": {
+    "kafka": {
+      "brokers": "127.0.0.1:9",
+      "tls": "off"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: kafka_not_sent",
+      "input": {
+        "topic": "orders",
+        "records": [
+          {
+            "value": "x"
+          }
+        ]
+      },
+      "expect": {
+        "error": "kafka_not_sent"
+      }
+    }
+  ]
+}

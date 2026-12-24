@@ -1,0 +1,38 @@
+{
+  "name": "sqlserver",
+  "version": "0.1.0",
+  "category": "data",
+  "description": "Query and change a Microsoft SQL Server or Azure SQL database with mssql: streamed reads, and writes in a transaction that can be made exactly-once.",
+  "keywords": [
+    "sqlserver",
+    "mssql",
+    "sql server",
+    "microsoft",
+    "azure sql",
+    "database",
+    "sql",
+    "query",
+    "tsql"
+  ],
+  "nodes": [
+    "sqlserver/execute@1",
+    "sqlserver/query@1"
+  ],
+  "connections": {
+    "sqlserver": {
+      "provider": "sqlserver",
+      "fields": {
+        "host": "The server's host name.",
+        "port": "Optional. Default 1433.",
+        "user": "The SQL login.",
+        "password": "The login's password (secret).",
+        "database": "The database the nodes work in.",
+        "tls": "Optional. verify (default), no-verify (TLS, any certificate) or off.",
+        "ca": "Optional. The PEM certificate authority of a server whose certificate is private (RDS, DigitalOcean, Aiven)."
+      }
+    }
+  },
+  "dependencies": {
+    "mssql": "12.8.9"
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "id": "sqlserver/execute@1",
+  "description": "Runs one writing statement in a transaction of its own on a SQL Server or Azure SQL database, and answers the rows of its OUTPUT clause. SQL Server takes no idempotency key: a step that has started before changes nothing and answers maybe_applied, unless once is on, which keeps the step's key in the app's blok_once table in the same transaction and makes the write happen exactly once. sqlserver_not_applied (retryable) means the transaction never committed.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "sql": {
+        "type": "string",
+        "minLength": 1,
+        "description": "T-SQL with @name parameters; never build values into the text."
+      },
+      "params": {
+        "type": "object",
+        "description": "Values by parameter name: text, number, boolean or null; a list or object is sent as JSON text (OPENJSON)."
+      },
+      "once": {
+        "type": "boolean",
+        "description": "Exactly once in a durable run; needs the blok_once table (README)."
+      },
+      "expectRows": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Roll back with conflict unless the last statement touches this many rows."
+      },
+      "timeoutMs": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 600000,
+        "description": "Milliseconds before the statement is stopped with timeout; default 30000."
+      }
+    },
+    "required": [
+      "sql"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "applied",
+          "maybe_applied"
+        ]
+      },
+      "affectedRows": {
+        "type": "integer",
+        "description": "Rows the last statement touched."
+      },
+      "rows": {
+        "type": "array",
+        "items": {
+          "description": "Values by column name."
+        },
+        "description": "The OUTPUT clause's rows, at most 1000."
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "timeout",
+    "upstream_unavailable",
+    "sqlserver_not_applied"
+  ],
+  "retryable": [
+    "upstream_unavailable",
+    "sqlserver_not_applied"
+  ],
+  "nothingDone": [
+    "sqlserver_not_applied"
+  ],
+  "effects": [
+    "sqlserver.write"
+  ],
+  "connections": {
+    "sqlserver": {
+      "provider": "sqlserver"
+    }
+  },
+  "uses": {
+    "modules": [
+      "sqlserver/lib@1"
+    ]
+  }
+}

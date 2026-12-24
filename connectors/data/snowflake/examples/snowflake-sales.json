@@ -1,0 +1,65 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "SnowflakeSales",
+  "description": "Answers the sales of a region by day from Snowflake. Ejected as workflows/v1/snowflake-sales/snowflake-sales.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/reports/sales",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 30,
+        "per": "1m",
+        "by": "subject"
+      },
+      "body": {
+        "type": "object",
+        "properties": {
+          "region": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "region"
+        ],
+        "additionalProperties": false
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "timeout": 504,
+        "upstream_unavailable": 503,
+        "quota_exceeded": 503,
+        "rate_limited": 503
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "sales",
+      "node": "snowflake/query@1",
+      "inputs": {
+        "sql": "SELECT day, SUM(total) AS total FROM sales WHERE region = ? GROUP BY day ORDER BY day",
+        "params": [
+          "${request.body.region}"
+        ],
+        "maxRows": 366
+      },
+      "connect": {
+        "snowflake": "snowflake"
+      }
+    }
+  ],
+  "result": {
+    "rows": "${sales.rows}"
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "MqttLight",
+  "description": "Turns a light on or off through an MQTT broker. Ejected as workflows/v1/mqtt-light/mqtt-light.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/lights",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 30,
+        "per": "1m",
+        "by": "subject"
+      },
+      "body": {
+        "type": "object",
+        "properties": {
+          "room": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{1,40}$"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "on",
+              "off"
+            ]
+          }
+        },
+        "required": [
+          "room",
+          "state"
+        ],
+        "additionalProperties": false
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "quota_exceeded": 503,
+        "upstream_unavailable": 503,
+        "mqtt_not_sent": 503
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "set",
+      "node": "mqtt/publish@1",
+      "inputs": {
+        "topic": "home/${request.body.room}/light/set",
+        "message": "${request.body.state}",
+        "atLeastOnce": true
+      },
+      "connect": {
+        "mqtt": "mqtt"
+      }
+    }
+  ]
+}

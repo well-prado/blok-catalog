@@ -1,0 +1,15 @@
+{
+  "lockfileVersion": 2,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "@blok-catalog/rabbitmq",
+      "dependencies": {
+        "amqplib": "2.4.4",
+      },
+    },
+  },
+  "packages": {
+    "amqplib": ["amqplib@2.4.4", "", {}, "sha512-IY11nvnVG1rGFqWt6Wb6HST5DjEF0lkstjqonhyfVFn4ASsQwcAqPUdgP0lpCxHRYU8w+BaVz8ZCqkxrhrnI4Q=="],
+  }
+}

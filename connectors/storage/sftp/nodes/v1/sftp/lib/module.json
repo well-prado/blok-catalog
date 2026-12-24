@@ -1,0 +1,8 @@
+{
+  "id": "sftp/lib@1",
+  "uses": {
+    "packages": {
+      "ssh2-sftp-client": "13.0.1"
+    }
+  }
+}

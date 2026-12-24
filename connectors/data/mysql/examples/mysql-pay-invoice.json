@@ -1,0 +1,66 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "MysqlPayInvoice",
+  "description": "Marks an invoice of a MySQL database as paid, exactly once, and answers 409 when it already was. Ejected as workflows/v1/mysql-pay-invoice/mysql-pay-invoice.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/invoices/pay",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 30,
+        "per": "1m",
+        "by": "subject"
+      },
+      "body": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "timeout": 504,
+        "upstream_unavailable": 503,
+        "mysql_not_applied": 503
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "pay",
+      "node": "mysql/execute@1",
+      "inputs": {
+        "sql": "UPDATE invoices SET paid_at = NOW() WHERE id = ? AND paid_at IS NULL",
+        "params": [
+          "${request.body.id}"
+        ],
+        "expectRows": 1,
+        "once": true
+      },
+      "connect": {
+        "mysql": "mysql"
+      }
+    }
+  ],
+  "result": {
+    "status": "${pay.status}"
+  }
+}

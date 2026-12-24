@@ -1,0 +1,88 @@
+{
+  "id": "mqtt/publish@1",
+  "description": "Publishes one message to an MQTT topic, with QoS 1 by default. MQTT takes no idempotency key: a step that has started before publishes nothing and answers maybe_sent, unless atLeastOnce is on. mqtt_not_sent (retryable) means the message never left.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "topic": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 65535
+      },
+      "message": {
+        "description": "Text as it is; anything else as JSON."
+      },
+      "contentBase64": {
+        "type": "string",
+        "maxLength": 7000000,
+        "pattern": "^[A-Za-z0-9+/]*={0,2}$",
+        "description": "Bytes instead of message."
+      },
+      "qos": {
+        "type": "integer",
+        "enum": [
+          0,
+          1,
+          2
+        ],
+        "description": "0 at most once, 1 at least once (default), 2 exactly once to the broker."
+      },
+      "retain": {
+        "type": "boolean",
+        "description": "The broker keeps it as the topic's last value."
+      },
+      "atLeastOnce": {
+        "type": "boolean",
+        "description": "Publish again when the step starts again."
+      }
+    },
+    "required": [
+      "topic"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "quota_exceeded",
+    "upstream_unavailable",
+    "mqtt_not_sent"
+  ],
+  "retryable": [
+    "upstream_unavailable",
+    "mqtt_not_sent"
+  ],
+  "nothingDone": [
+    "mqtt_not_sent"
+  ],
+  "effects": [
+    "mqtt.publish"
+  ],
+  "connections": {
+    "mqtt": {
+      "provider": "mqtt"
+    }
+  },
+  "uses": {
+    "modules": [
+      "mqtt/lib@1"
+    ]
+  }
+}

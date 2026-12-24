@@ -1,0 +1,76 @@
+{
+  "id": "sftp/move-file@1",
+  "description": "Moves or renames one file on an SFTP server, such as to a done folder once it is handled. A file already at the new place fails with conflict unless overwrite is on. A replay that finds the move done answers moved.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "key": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1024,
+        "description": "The file's path, below the connection's root when it has one."
+      },
+      "to": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1024,
+        "description": "The new path."
+      },
+      "overwrite": {
+        "type": "boolean"
+      },
+      "createFolders": {
+        "type": "boolean",
+        "description": "Make the folders that are missing."
+      }
+    },
+    "required": [
+      "key",
+      "to"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "key": {
+        "type": "string",
+        "description": "The new path."
+      },
+      "moved": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "key",
+      "moved"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "quota_exceeded",
+    "provider_rejected",
+    "upstream_unavailable",
+    "conflict"
+  ],
+  "retryable": [
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "sftp.write"
+  ],
+  "connections": {
+    "sftp": {
+      "provider": "sftp"
+    }
+  },
+  "uses": {
+    "modules": [
+      "sftp/lib@1"
+    ]
+  }
+}

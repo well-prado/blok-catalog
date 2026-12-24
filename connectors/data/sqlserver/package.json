@@ -1,0 +1,15 @@
+{
+  "name": "@blok-catalog/sqlserver",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun test",
+    "fake": "bun fake/server.ts"
+  },
+  "dependencies": {
+    "mssql": "12.8.9"
+  },
+  "devDependencies": {
+    "@types/mssql": "12.3.2"
+  }
+}

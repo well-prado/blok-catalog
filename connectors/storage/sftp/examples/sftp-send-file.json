@@ -1,0 +1,63 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "SftpSendFile",
+  "description": "Drops a file in a partner's SFTP folder; a replay writes the same file again. Ejected as workflows/v1/sftp-send-file/sftp-send-file.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/partner/files",
+      "status": 201,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 30,
+        "per": "1m",
+        "by": "subject"
+      },
+      "body": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]{1,100}$"
+          },
+          "content": {
+            "type": "string",
+            "maxLength": 1000000
+          }
+        },
+        "required": [
+          "name",
+          "content"
+        ],
+        "additionalProperties": false
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "quota_exceeded": 507,
+        "provider_rejected": 502,
+        "upstream_unavailable": 503,
+        "sftp_too_large": 413
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "send",
+      "node": "sftp/put-file@1",
+      "inputs": {
+        "key": "outgoing/${request.body.name}",
+        "body": "${request.body.content}",
+        "createFolders": true
+      },
+      "connect": {
+        "sftp": "sftp"
+      }
+    }
+  ]
+}

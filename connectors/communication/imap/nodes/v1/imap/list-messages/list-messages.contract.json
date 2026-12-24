@@ -1,0 +1,203 @@
+{
+  "id": "imap/list-messages@1",
+  "description": "Lists the messages of an IMAP mailbox that match a filter, without their bodies, oldest first. Pass the last answer's lastUid as afterUid to get only what arrived since. Marks nothing as seen.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "mailbox": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Default INBOX."
+      },
+      "uidValidity": {
+        "type": "string",
+        "pattern": "^[0-9]+$",
+        "description": "The uidValidity the uid came with: conflict when the server has renumbered the mailbox since."
+      },
+      "afterUid": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Only messages with a larger uid."
+      },
+      "unseen": {
+        "type": "boolean",
+        "description": "Only messages not seen yet."
+      },
+      "from": {
+        "type": "string"
+      },
+      "to": {
+        "type": "string"
+      },
+      "subject": {
+        "type": "string",
+        "description": "Text in the subject."
+      },
+      "text": {
+        "type": "string",
+        "description": "Text in the body."
+      },
+      "since": {
+        "type": "string",
+        "format": "date",
+        "description": "Received on this day or later."
+      },
+      "before": {
+        "type": "string",
+        "format": "date",
+        "description": "Received before this day."
+      },
+      "newest": {
+        "type": "boolean",
+        "description": "The newest ones when there are more than limit; default the oldest."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 500,
+        "description": "Default 50."
+      }
+    },
+    "required": [],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "messages": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "uid": {
+              "type": "integer"
+            },
+            "messageId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "subject": {
+              "type": "string"
+            },
+            "from": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "address": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "address"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "to": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "address": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "address"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "date": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The Date header."
+            },
+            "receivedAt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "size": {
+              "type": "integer"
+            },
+            "flags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "uid",
+            "messageId",
+            "subject",
+            "from",
+            "to",
+            "date",
+            "receivedAt",
+            "size",
+            "flags"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "uidValidity": {
+        "type": "string",
+        "description": "Changes when the server renumbers the mailbox: every uid kept is then void."
+      },
+      "lastUid": {
+        "type": "integer",
+        "description": "The largest uid answered, or afterUid when there is none."
+      },
+      "more": {
+        "type": "boolean",
+        "description": "More messages matched than limit."
+      }
+    },
+    "required": [
+      "messages",
+      "uidValidity",
+      "lastUid",
+      "more"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "quota_exceeded",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "imap": {
+      "provider": "imap"
+    }
+  },
+  "uses": {
+    "modules": [
+      "imap/lib@1"
+    ]
+  }
+}

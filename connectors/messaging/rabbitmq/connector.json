@@ -1,0 +1,32 @@
+{
+  "name": "rabbitmq",
+  "version": "0.1.0",
+  "category": "messaging",
+  "description": "Publish messages to RabbitMQ with the broker's confirm, and read what waits in a queue.",
+  "keywords": [
+    "rabbitmq",
+    "amqp",
+    "queue",
+    "message broker",
+    "publish",
+    "exchange",
+    "cloudamqp",
+    "amazon mq"
+  ],
+  "nodes": [
+    "rabbitmq/get-messages@1",
+    "rabbitmq/publish@1"
+  ],
+  "connections": {
+    "rabbitmq": {
+      "provider": "rabbitmq",
+      "fields": {
+        "url": "The amqp:// or amqps:// URL with its user, password and virtual host (secret).",
+        "ca": "Optional. The PEM certificate authority of a server whose certificate is private (RDS, DigitalOcean, Aiven)."
+      }
+    }
+  },
+  "dependencies": {
+    "amqplib": "2.4.4"
+  }
+}

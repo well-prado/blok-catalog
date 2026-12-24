@@ -1,0 +1,12 @@
+{
+  "name": "@blok-catalog/mqtt",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun test",
+    "fake": "bun fake/server.ts"
+  },
+  "dependencies": {
+    "mqtt": "5.18.1"
+  }
+}
