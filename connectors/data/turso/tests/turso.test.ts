@@ -176,6 +176,9 @@ describe("errors, for every node", () => {
         expect(e.code).toBe("unauthorized");
         expect(e.message).not.toContain("wrong-token-123");
       });
+      test("a token that is no JWT (400, as the real Turso answers): unauthorized", async () => {
+        expect((await failure(contract, call(ctx({ connections: conn({ authToken: "not-a-jwt" }) })))).code).toBe("unauthorized");
+      });
       test("403: forbidden", async () => {
         fake.script({ path: "/v2/pipeline", status: 403, body: { message: "read-only token" } });
         expect((await failure(contract, call(ctx()))).code).toBe("forbidden");

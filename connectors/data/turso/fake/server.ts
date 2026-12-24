@@ -69,6 +69,7 @@ export function startFakeTurso() {
   }
 
   const fake = startFakeHttp((req) => {
+    if (req.headers.get("authorization") === "Bearer not-a-jwt") return Response.json({ error: "JWT error: InvalidToken" }, { status: 400 });
     if (req.headers.get("authorization") !== `Bearer ${FAKE_TOKEN}`) return new Response("Unauthorized: the JWT is invalid", { status: 401 });
     if (req.method !== "POST" || req.path !== "/v2/pipeline") return Response.json({ message: "Not found" }, { status: 404 });
     const results = (req.body?.requests ?? []).map((r: any) => {

@@ -34,6 +34,7 @@ export type Kit = {
 export type Call = (label: string, id: string, input: unknown, expect?: { fails?: string; on?: string }) => Promise<any>;
 export type Service = {
   connector: string;
+  needs?: string[]; // a hosted service: the variables with its test account's keys; it starts no container
   up: (kit: Kit) => Promise<{ connection: Fields; bad?: Fields }>; // bad: the same service, a wrong credential
   cases: (call: Call, kit: Kit) => Promise<void>;
 };
@@ -42,7 +43,7 @@ const NET = `blok-live-${process.pid}`;
 let containers: string[] = [];
 const clean = () => {
   if (containers.length) Bun.spawnSync(["docker", "rm", "-f", "-v", ...containers]);
-  Bun.spawnSync(["docker", "network", "rm", NET]);
+  if (Bun.which("docker")) Bun.spawnSync(["docker", "network", "rm", NET]);
   containers = [];
 };
 for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => (clean(), process.exit(1)));
@@ -100,7 +101,7 @@ async function run(name: string, service: Service): Promise<boolean> {
 
   console.log(name);
   try {
-    await sh(["docker", "network", "create", NET]);
+    if (!service.needs) await sh(["docker", "network", "create", NET]);
     const { connection, bad } = await service.up(kit);
     await sh([BLOKCTL!, "init", "app"], base);
     await sh([BLOKCTL!, "add", "connector", service.connector, "--from", ROOT], app);
@@ -120,6 +121,11 @@ async function run(name: string, service: Service): Promise<boolean> {
 const wanted = process.argv.slice(2);
 for (const n of wanted) if (!SERVICES[n]) throw new Error(`no live service ${n}: ${Object.keys(SERVICES).join(", ")}`);
 const failed: string[] = [];
-for (const [name, service] of Object.entries(SERVICES)) if (!wanted.length || wanted.includes(name)) if (!(await run(name, service))) failed.push(name);
+for (const [name, service] of Object.entries(SERVICES)) {
+  if (wanted.length ? !wanted.includes(name) : service.needs?.some((n) => !Bun.env[n])) continue;
+  const missing = service.needs?.filter((n) => !Bun.env[n]) ?? [];
+  if (missing.length) throw new Error(`${name} needs ${missing.join(", ")} (live/accounts.ts)`);
+  if (!(await run(name, service))) failed.push(name);
+}
 console.log(failed.length ? `\nlive: red (${failed.join(", ")})` : "\nlive: green");
 process.exit(failed.length ? 1 : 0);
