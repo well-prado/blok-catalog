@@ -4238,6 +4238,42 @@ Changes some fields of a thing.
 - Add: `blokctl node add bubble/update-thing@1`
 - Version: 0.1.0 (connector bubble)
 
+## clickhouse/execute@1
+
+Runs one statement that changes data or tables on ClickHouse (INSERT .. SELECT, DELETE, ALTER, CREATE, DROP). A step that has started before does nothing and answers status maybe_done, unless repeatable is true.
+
+- Input: `params` object, `repeatable` boolean, `sql` string (required), `timeoutSeconds` integer
+- Output: `status` string (required), `writtenRows` integer
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `timeout`, `upstream_unavailable`
+- Effects: `clickhouse.write`
+- Connections: `clickhouse`
+- Add: `blokctl node add clickhouse/execute@1`
+- Version: 0.1.0 (connector clickhouse)
+
+## clickhouse/insert@1
+
+Inserts up to 100,000 rows into a ClickHouse table in one INSERT. The step's key is its deduplication token: a repeated step inserts once in a table that keeps those tokens, and in any other sends nothing and answers status maybe_inserted.
+
+- Input: `rows` array (required), `table` string (required), `timeoutSeconds` integer
+- Output: `rows` integer (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `timeout`, `upstream_unavailable`
+- Effects: `clickhouse.write`
+- Connections: `clickhouse`
+- Add: `blokctl node add clickhouse/insert@1`
+- Version: 0.1.0 (connector clickhouse)
+
+## clickhouse/query@1
+
+Runs one reading statement (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN) on ClickHouse in readonly mode and answers its rows by column. 64-bit integers and decimals come as text, so none is rounded.
+
+- Input: `maxRows` integer, `params` object, `sql` string (required), `timeoutSeconds` integer
+- Output: `rows` array (required), `truncated` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `timeout`, `upstream_unavailable`
+- Effects: none
+- Connections: `clickhouse`
+- Add: `blokctl node add clickhouse/query@1`
+- Version: 0.1.0 (connector clickhouse)
+
 ## cratedb/execute@1
 
 Runs one INSERT, UPDATE or DELETE, once or for many rows. CrateDB takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_done.

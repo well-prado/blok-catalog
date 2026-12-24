@@ -1,0 +1,32 @@
+{
+  "name": "clickhouse",
+  "version": "0.1.0",
+  "category": "data",
+  "description": "Query ClickHouse with parameters, insert rows in batches and run statements, over its HTTP interface.",
+  "keywords": [
+    "clickhouse",
+    "sql",
+    "database",
+    "analytics",
+    "olap",
+    "events",
+    "time-series"
+  ],
+  "nodes": [
+    "clickhouse/execute@1",
+    "clickhouse/insert@1",
+    "clickhouse/query@1"
+  ],
+  "connections": {
+    "clickhouse": {
+      "provider": "clickhouse",
+      "fields": {
+        "url": "The HTTP interface's address: https://abc.eu-west-1.aws.clickhouse.cloud:8443, or http://host:8123.",
+        "user": "The user.",
+        "password": "Optional. The user's password (secret).",
+        "database": "Optional. The database the nodes work in; default is ClickHouse's own `default`."
+      }
+    }
+  },
+  "dependencies": {}
+}

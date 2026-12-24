@@ -1,0 +1,85 @@
+{
+  "id": "clickhouse/execute@1",
+  "description": "Runs one statement that changes data or tables on ClickHouse (INSERT .. SELECT, DELETE, ALTER, CREATE, DROP). A step that has started before does nothing and answers status maybe_done, unless repeatable is true.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "sql": {
+        "type": "string",
+        "minLength": 1,
+        "description": "With {name:Type} for each value."
+      },
+      "params": {
+        "type": "object",
+        "additionalProperties": {},
+        "description": "The value of each {name:Type} in the SQL: text, a number, true or false, null, a list or an object (a Map)."
+      },
+      "repeatable": {
+        "type": "boolean",
+        "description": "true when running the statement twice does no harm (CREATE TABLE IF NOT EXISTS, a DELETE by id): a step that starts again runs it again."
+      },
+      "timeoutSeconds": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 600,
+        "description": "The server stops the statement after this long. Default 60."
+      }
+    },
+    "required": [
+      "sql"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "done",
+          "maybe_done"
+        ]
+      },
+      "writtenRows": {
+        "type": "integer",
+        "description": "What an INSERT wrote; 0 for the rest."
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "timeout",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "clickhouse.write"
+  ],
+  "connections": {
+    "clickhouse": {
+      "provider": "clickhouse"
+    }
+  },
+  "uses": {
+    "modules": [
+      "clickhouse/lib@1"
+    ]
+  }
+}

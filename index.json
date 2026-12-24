@@ -36543,6 +36543,256 @@
     {
       "category": "data",
       "connections": {
+        "clickhouse": {
+          "fields": {
+            "database": "Optional. The database the nodes work in; default is ClickHouse's own `default`.",
+            "password": "Optional. The user's password (secret).",
+            "url": "The HTTP interface's address: https://abc.eu-west-1.aws.clickhouse.cloud:8443, or http://host:8123.",
+            "user": "The user."
+          },
+          "provider": "clickhouse"
+        }
+      },
+      "dependencies": {},
+      "description": "Query ClickHouse with parameters, insert rows in batches and run statements, over its HTTP interface.",
+      "keywords": [
+        "clickhouse",
+        "sql",
+        "database",
+        "analytics",
+        "olap",
+        "events",
+        "time-series"
+      ],
+      "name": "clickhouse",
+      "nodes": [
+        {
+          "connections": {
+            "clickhouse": {
+              "provider": "clickhouse"
+            }
+          },
+          "description": "Runs one statement that changes data or tables on ClickHouse (INSERT .. SELECT, DELETE, ALTER, CREATE, DROP). A step that has started before does nothing and answers status maybe_done, unless repeatable is true.",
+          "effects": [
+            "clickhouse.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "timeout",
+            "upstream_unavailable"
+          ],
+          "id": "clickhouse/execute@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "params": {
+                "additionalProperties": {},
+                "description": "The value of each {name:Type} in the SQL: text, a number, true or false, null, a list or an object (a Map).",
+                "type": "object"
+              },
+              "repeatable": {
+                "description": "true when running the statement twice does no harm (CREATE TABLE IF NOT EXISTS, a DELETE by id): a step that starts again runs it again.",
+                "type": "boolean"
+              },
+              "sql": {
+                "description": "With {name:Type} for each value.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "timeoutSeconds": {
+                "description": "The server stops the statement after this long. Default 60.",
+                "maximum": 600,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "sql"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "done",
+                  "maybe_done"
+                ],
+                "type": "string"
+              },
+              "writtenRows": {
+                "description": "What an INSERT wrote; 0 for the rest.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "clickhouse": {
+              "provider": "clickhouse"
+            }
+          },
+          "description": "Inserts up to 100,000 rows into a ClickHouse table in one INSERT. The step's key is its deduplication token: a repeated step inserts once in a table that keeps those tokens, and in any other sends nothing and answers status maybe_inserted.",
+          "effects": [
+            "clickhouse.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "timeout",
+            "upstream_unavailable"
+          ],
+          "id": "clickhouse/insert@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "rows": {
+                "description": "By column. A column left out gets its default; one the table does not have is refused.",
+                "items": {
+                  "additionalProperties": {},
+                  "type": "object"
+                },
+                "maxItems": 100000,
+                "minItems": 1,
+                "type": "array"
+              },
+              "table": {
+                "description": "table, or database.table.",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)?$",
+                "type": "string"
+              },
+              "timeoutSeconds": {
+                "description": "The server stops the statement after this long. Default 60.",
+                "maximum": 600,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "table",
+              "rows"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "rows": {
+                "type": "integer"
+              },
+              "status": {
+                "enum": [
+                  "inserted",
+                  "maybe_inserted"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "rows"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "clickhouse": {
+              "provider": "clickhouse"
+            }
+          },
+          "description": "Runs one reading statement (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN) on ClickHouse in readonly mode and answers its rows by column. 64-bit integers and decimals come as text, so none is rounded.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "timeout",
+            "upstream_unavailable"
+          ],
+          "id": "clickhouse/query@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "maxRows": {
+                "description": "Default 1000. More rows than this are cut and truncated is true.",
+                "maximum": 100000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "params": {
+                "additionalProperties": {},
+                "description": "The value of each {name:Type} in the SQL: text, a number, true or false, null, a list or an object (a Map).",
+                "type": "object"
+              },
+              "sql": {
+                "description": "With {name:Type} for each value, such as {since:DateTime}. No FORMAT at the end.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "timeoutSeconds": {
+                "description": "The server stops the statement after this long. Default 30.",
+                "maximum": 600,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "sql"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "rows": {
+                "items": {
+                  "description": "By column."
+                },
+                "type": "array"
+              },
+              "truncated": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "rows",
+              "truncated"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/data/clickhouse",
+      "version": "0.1.0"
+    },
+    {
+      "category": "data",
+      "connections": {
         "cratedb": {
           "fields": {
             "password": "Their password (secret).",
