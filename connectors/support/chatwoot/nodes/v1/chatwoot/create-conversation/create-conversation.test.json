@@ -1,0 +1,23 @@
+{
+  "node": "chatwoot/create-conversation@1",
+  "connections": {
+    "chatwoot": {
+      "url": "http://127.0.0.1:9",
+      "accessToken": "fake-accesstoken",
+      "accountId": "fake-accountid"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "contactId": 1,
+        "inboxId": 1,
+        "message": "Olá"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

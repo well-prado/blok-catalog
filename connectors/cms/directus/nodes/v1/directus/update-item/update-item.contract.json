@@ -1,0 +1,65 @@
+{
+  "id": "directus/update-item@1",
+  "description": "Changes the fields given of one item.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "collection": {
+        "type": "string",
+        "minLength": 1,
+        "description": "e.g. articles"
+      },
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The item's primary key."
+      },
+      "data": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "collection",
+      "id",
+      "data"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "item": {}
+    },
+    "required": [
+      "item"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "directus.write"
+  ],
+  "connections": {
+    "directus": {
+      "provider": "directus"
+    }
+  },
+  "uses": {
+    "modules": [
+      "directus/lib@1"
+    ]
+  }
+}

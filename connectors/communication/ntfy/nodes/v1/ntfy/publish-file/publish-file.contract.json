@@ -1,0 +1,113 @@
+{
+  "id": "ntfy/publish-file@1",
+  "description": "Sends a notification with a file you hold, 15 MB at most on ntfy.sh. ntfy takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "topic": {
+        "type": "string",
+        "pattern": "^[-_A-Za-z0-9]{1,64}$",
+        "description": "The topic's name; whoever knows it can subscribe, unless the server protects it."
+      },
+      "filename": {
+        "type": "string",
+        "minLength": 1
+      },
+      "contentBase64": {
+        "type": "string",
+        "minLength": 1
+      },
+      "message": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "priority": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 5,
+        "description": "1 (no sound) to 5 (urgent); 3 is the default."
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "Emoji names (tada, warning) or plain tags."
+      },
+      "sequenceId": {
+        "type": "string",
+        "pattern": "^[-_A-Za-z0-9]{1,64}$",
+        "description": "Your name for this notification: a later message with the same one replaces it on the phone."
+      }
+    },
+    "required": [
+      "topic",
+      "filename",
+      "contentBase64"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      },
+      "id": {
+        "type": "string"
+      },
+      "sequenceId": {
+        "type": "string"
+      },
+      "fileUrl": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Where the file is until the server deletes it, a few hours."
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "ntfy.send"
+  ],
+  "connections": {
+    "ntfy": {
+      "provider": "ntfy",
+      "optional": true
+    }
+  },
+  "uses": {
+    "modules": [
+      "ntfy/lib@1"
+    ]
+  }
+}

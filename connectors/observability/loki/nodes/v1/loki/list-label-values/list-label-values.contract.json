@@ -1,0 +1,69 @@
+{
+  "id": "loki/list-label-values@1",
+  "description": "Lists the values a label has, e.g. every app that logs.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "label": {
+        "type": "string",
+        "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+      },
+      "from": {
+        "type": "string",
+        "description": "An ISO time; default an hour ago."
+      },
+      "to": {
+        "type": "string",
+        "description": "An ISO time; default now."
+      },
+      "query": {
+        "type": "string",
+        "description": "Only of the streams this selects."
+      }
+    },
+    "required": [
+      "label"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "values": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "values"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "loki": {
+      "provider": "loki"
+    }
+  },
+  "uses": {
+    "modules": [
+      "loki/lib@1"
+    ]
+  }
+}

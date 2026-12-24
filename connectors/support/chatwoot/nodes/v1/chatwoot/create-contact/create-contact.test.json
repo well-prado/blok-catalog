@@ -1,0 +1,28 @@
+{
+  "node": "chatwoot/create-contact@1",
+  "connections": {
+    "chatwoot": {
+      "url": "http://127.0.0.1:9",
+      "accessToken": "fake-accesstoken",
+      "accountId": "fake-accountid"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "name": "Ana",
+        "email": "ana@example.com",
+        "phone": "+5511999999999",
+        "identifier": "u1",
+        "customAttributes": {
+          "plan": "pro"
+        },
+        "inboxId": 1
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

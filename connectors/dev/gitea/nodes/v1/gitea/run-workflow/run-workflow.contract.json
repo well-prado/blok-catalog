@@ -1,0 +1,82 @@
+{
+  "id": "gitea/run-workflow@1",
+  "description": "Starts a Gitea Actions workflow that has the workflow_dispatch trigger. Gitea takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "repo": {
+        "type": "string",
+        "pattern": "^[^/\\s]+/[^/\\s]+$",
+        "description": "owner/name."
+      },
+      "workflow": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Its file's name, e.g. deploy.yml."
+      },
+      "ref": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A branch or tag."
+      },
+      "inputs": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "repo",
+      "workflow",
+      "ref"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "started",
+          "maybe_started"
+        ]
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "gitea.write"
+  ],
+  "connections": {
+    "gitea": {
+      "provider": "gitea"
+    }
+  },
+  "uses": {
+    "modules": [
+      "gitea/lib@1"
+    ]
+  }
+}

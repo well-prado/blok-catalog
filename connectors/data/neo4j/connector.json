@@ -1,0 +1,33 @@
+{
+  "name": "neo4j",
+  "version": "0.1.0",
+  "category": "data",
+  "description": "A Neo4j graph (5.19 and newer, or Aura) over its Query API: read and write Cypher, and upsert nodes and relationships in bulk.",
+  "keywords": [
+    "neo4j",
+    "graph",
+    "cypher",
+    "database",
+    "aura",
+    "rag",
+    "knowledge-graph"
+  ],
+  "nodes": [
+    "neo4j/query@1",
+    "neo4j/upsert-nodes@1",
+    "neo4j/upsert-relationships@1",
+    "neo4j/write@1"
+  ],
+  "connections": {
+    "neo4j": {
+      "provider": "neo4j",
+      "fields": {
+        "url": "The HTTP address: http://neo4j:7474, or https://<id>.databases.neo4j.io of Aura.",
+        "username": "e.g. neo4j",
+        "password": "Its password (secret).",
+        "database": "Default neo4j."
+      }
+    }
+  },
+  "dependencies": {}
+}

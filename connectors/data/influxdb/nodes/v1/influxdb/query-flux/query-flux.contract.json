@@ -1,0 +1,57 @@
+{
+  "id": "influxdb/query-flux@1",
+  "description": "Runs a Flux query, on InfluxDB 2 and Cloud.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "flux": {
+        "type": "string",
+        "minLength": 1,
+        "description": "from(bucket: \"metrics\") |> range(start: -1h). Flux takes no parameters: never build it from a caller's text."
+      }
+    },
+    "required": [
+      "flux"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "rows": {
+        "type": "array",
+        "items": {},
+        "description": "One object a row, of every table; `table` is its number."
+      }
+    },
+    "required": [
+      "rows"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "influxdb": {
+      "provider": "influxdb"
+    }
+  },
+  "uses": {
+    "modules": [
+      "influxdb/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "id": "couchdb/list-changes@1",
+  "description": "Lists what changed in a database since a point; keep `since` for the next time.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "database": {
+        "type": "string",
+        "minLength": 1
+      },
+      "since": {
+        "type": "string",
+        "description": "From the call before; default everything, \"now\" only what comes next."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000,
+        "description": "Default 100."
+      },
+      "withDocuments": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "database"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "changes": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "rev": {
+              "type": "string"
+            },
+            "deleted": {
+              "type": "boolean"
+            },
+            "document": {}
+          },
+          "required": [
+            "id",
+            "rev",
+            "deleted",
+            "document"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "since": {
+        "type": "string",
+        "description": "Where to go on from."
+      },
+      "pending": {
+        "type": "integer",
+        "description": "How many are left."
+      }
+    },
+    "required": [
+      "changes",
+      "since",
+      "pending"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "couchdb": {
+      "provider": "couchdb"
+    }
+  },
+  "uses": {
+    "modules": [
+      "couchdb/lib@1"
+    ]
+  }
+}

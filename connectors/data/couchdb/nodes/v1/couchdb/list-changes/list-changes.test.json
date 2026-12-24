@@ -1,0 +1,23 @@
+{
+  "node": "couchdb/list-changes@1",
+  "connections": {
+    "couchdb": {
+      "url": "http://127.0.0.1:9",
+      "username": "fake-username",
+      "password": "fake-password"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "database": "loja",
+        "since": "1-x",
+        "withDocuments": true
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

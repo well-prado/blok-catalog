@@ -1,0 +1,63 @@
+{
+  "id": "couchdb/get-document@1",
+  "description": "Reads a document.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "database": {
+        "type": "string",
+        "minLength": 1
+      },
+      "id": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "database",
+      "id"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "document": {
+        "description": "Without _id and _rev."
+      },
+      "rev": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "document",
+      "rev"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "couchdb": {
+      "provider": "couchdb"
+    }
+  },
+  "uses": {
+    "modules": [
+      "couchdb/lib@1"
+    ]
+  }
+}

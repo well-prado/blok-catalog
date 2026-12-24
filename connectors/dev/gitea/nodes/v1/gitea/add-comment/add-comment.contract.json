@@ -1,0 +1,81 @@
+{
+  "id": "gitea/add-comment@1",
+  "description": "Comments on an issue or a pull request. Gitea takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "repo": {
+        "type": "string",
+        "pattern": "^[^/\\s]+/[^/\\s]+$",
+        "description": "owner/name."
+      },
+      "number": {
+        "type": "integer",
+        "description": "The number after #."
+      },
+      "body": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Markdown."
+      }
+    },
+    "required": [
+      "repo",
+      "number",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "maybe_created"
+        ]
+      },
+      "id": {
+        "type": "integer"
+      },
+      "url": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "gitea.write"
+  ],
+  "connections": {
+    "gitea": {
+      "provider": "gitea"
+    }
+  },
+  "uses": {
+    "modules": [
+      "gitea/lib@1"
+    ]
+  }
+}

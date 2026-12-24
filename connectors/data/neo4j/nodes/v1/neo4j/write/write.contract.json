@@ -1,0 +1,104 @@
+{
+  "id": "neo4j/write@1",
+  "description": "Runs a Cypher statement that writes, in one transaction. A step that has started before (a crash or a lost answer) does nothing and answers status maybe_done, unless atLeastOnce is on.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "statement": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Prefer MERGE to CREATE."
+      },
+      "params": {
+        "type": "object",
+        "description": "The statement's $parameters: values go here, never into its text."
+      },
+      "atLeastOnce": {
+        "type": "boolean",
+        "description": "True: a repeated step runs it again, right for a statement that may run twice (MERGE, SET)."
+      }
+    },
+    "required": [
+      "statement"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "done",
+          "maybe_done"
+        ]
+      },
+      "rows": {
+        "type": "array",
+        "items": {}
+      },
+      "changes": {
+        "type": "object",
+        "properties": {
+          "nodesCreated": {
+            "type": "integer"
+          },
+          "nodesDeleted": {
+            "type": "integer"
+          },
+          "relationshipsCreated": {
+            "type": "integer"
+          },
+          "relationshipsDeleted": {
+            "type": "integer"
+          },
+          "propertiesSet": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "nodesCreated",
+          "nodesDeleted",
+          "relationshipsCreated",
+          "relationshipsDeleted",
+          "propertiesSet"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "neo4j.write"
+  ],
+  "connections": {
+    "neo4j": {
+      "provider": "neo4j"
+    }
+  },
+  "uses": {
+    "modules": [
+      "neo4j/lib@1"
+    ]
+  }
+}

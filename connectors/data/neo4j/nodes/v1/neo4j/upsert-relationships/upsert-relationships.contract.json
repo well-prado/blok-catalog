@@ -1,0 +1,125 @@
+{
+  "id": "neo4j/upsert-relationships@1",
+  "description": "Creates or updates up to 1,000 relationships between nodes that exist. Repeating it writes the same.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string",
+        "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+        "description": "e.g. BOUGHT"
+      },
+      "from": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+          },
+          "key": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+          }
+        },
+        "required": [
+          "label",
+          "key"
+        ],
+        "additionalProperties": false
+      },
+      "to": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+          },
+          "key": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+          }
+        },
+        "required": [
+          "label",
+          "key"
+        ],
+        "additionalProperties": false
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "description": "The key's value of the node it leaves."
+            },
+            "to": {
+              "description": "Of the node it reaches."
+            },
+            "properties": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "from",
+            "to"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "maxItems": 1000
+      }
+    },
+    "required": [
+      "type",
+      "from",
+      "to",
+      "items"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "count": {
+        "type": "integer",
+        "description": "How many found both nodes: fewer than the items means that some node does not exist."
+      },
+      "created": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "count",
+      "created"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "neo4j.write"
+  ],
+  "connections": {
+    "neo4j": {
+      "provider": "neo4j"
+    }
+  },
+  "uses": {
+    "modules": [
+      "neo4j/lib@1"
+    ]
+  }
+}

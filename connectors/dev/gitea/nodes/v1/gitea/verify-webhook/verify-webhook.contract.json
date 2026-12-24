@@ -1,0 +1,95 @@
+{
+  "id": "gitea/verify-webhook@1",
+  "description": "Checks a Gitea or Forgejo webhook's signature and answers its event.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "signature": {
+        "type": "string",
+        "description": "The X-Gitea-Signature header."
+      },
+      "event": {
+        "type": "string",
+        "description": "The X-Gitea-Event header."
+      },
+      "body": {
+        "type": "string",
+        "description": "The request's raw body, byte for byte: ${request.rawBody}."
+      }
+    },
+    "required": [
+      "signature",
+      "event",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "event": {
+        "type": "string",
+        "description": "push, issues, pull_request, release, ..."
+      },
+      "action": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "opened, closed, synchronized, ..."
+      },
+      "repo": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "number": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "Of the issue or pull request."
+      },
+      "sender": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "ref": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Of a push."
+      },
+      "data": {}
+    },
+    "required": [
+      "event",
+      "action",
+      "repo",
+      "number",
+      "sender",
+      "ref",
+      "data"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_signature",
+    "invalid_input"
+  ],
+  "effects": [],
+  "connections": {
+    "gitea": {
+      "provider": "gitea"
+    }
+  },
+  "uses": {
+    "modules": [
+      "gitea/lib@1"
+    ]
+  }
+}

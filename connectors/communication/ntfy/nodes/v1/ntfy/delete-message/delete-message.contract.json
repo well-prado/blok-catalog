@@ -1,0 +1,64 @@
+{
+  "id": "ntfy/delete-message@1",
+  "description": "Removes a notification from the phones that got it, or cancels one that is scheduled.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "topic": {
+        "type": "string",
+        "pattern": "^[-_A-Za-z0-9]{1,64}$",
+        "description": "The topic's name; whoever knows it can subscribe, unless the server protects it."
+      },
+      "sequenceId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "From publish-message."
+      }
+    },
+    "required": [
+      "topic",
+      "sequenceId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "deleted": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "deleted"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "ntfy.send"
+  ],
+  "connections": {
+    "ntfy": {
+      "provider": "ntfy",
+      "optional": true
+    }
+  },
+  "uses": {
+    "modules": [
+      "ntfy/lib@1"
+    ]
+  }
+}

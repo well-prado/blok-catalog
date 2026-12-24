@@ -1,0 +1,54 @@
+{
+  "node": "loki/push-logs@1",
+  "connections": {
+    "loki": {
+      "url": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "a time that is none: invalid_input",
+      "input": {
+        "labels": {
+          "app": "loja"
+        },
+        "lines": [
+          {
+            "time": "ontem",
+            "line": "x"
+          }
+        ]
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "labels": {
+          "app": "loja"
+        },
+        "lines": [
+          {
+            "time": "2026-01-01T00:00:00.1234567Z",
+            "line": "oi",
+            "metadata": {
+              "trace": "1"
+            }
+          },
+          {
+            "time": "2026-01-01T00:00:00Z",
+            "line": "erro",
+            "labels": {
+              "level": "error"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

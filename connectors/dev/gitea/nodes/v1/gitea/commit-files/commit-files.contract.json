@@ -1,0 +1,112 @@
+{
+  "id": "gitea/commit-files@1",
+  "description": "Writes and deletes files in one commit. Gitea takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_committed.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "repo": {
+        "type": "string",
+        "pattern": "^[^/\\s]+/[^/\\s]+$",
+        "description": "owner/name."
+      },
+      "message": {
+        "type": "string",
+        "minLength": 1
+      },
+      "files": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "text": {
+              "type": "string"
+            },
+            "contentBase64": {
+              "type": "string"
+            },
+            "delete": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "path"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "maxItems": 100,
+        "description": "Each one: text or contentBase64, over what was there, or delete."
+      },
+      "branch": {
+        "type": "string",
+        "description": "Default the main one."
+      },
+      "newBranch": {
+        "type": "string",
+        "description": "Commits to this new branch, made from branch."
+      }
+    },
+    "required": [
+      "repo",
+      "message",
+      "files"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "committed",
+          "maybe_committed"
+        ]
+      },
+      "commit": {
+        "type": "string"
+      },
+      "url": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "gitea.write"
+  ],
+  "connections": {
+    "gitea": {
+      "provider": "gitea"
+    }
+  },
+  "uses": {
+    "modules": [
+      "gitea/lib@1"
+    ]
+  }
+}

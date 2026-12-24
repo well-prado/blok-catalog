@@ -1,0 +1,65 @@
+{
+  "node": "gitea/verify-webhook@1",
+  "connections": {
+    "gitea": {
+      "url": "http://127.0.0.1:9",
+      "token": "fake-token",
+      "webhookSecret": "fake-hook-secret"
+    }
+  },
+  "cases": [
+    {
+      "name": "a signed body: the event",
+      "input": {
+        "signature": "091b1c4aacf21eb0e26f162b8a80c08111fd9a0a20752cf19a104b56d43b2c93",
+        "event": "issues",
+        "body": "{\"action\":\"opened\",\"issue\":{\"number\":1,\"title\":\"Bug\"},\"repository\":{\"full_name\":\"live/loja\"},\"sender\":{\"login\":\"ana\"}}"
+      },
+      "expect": {
+        "output": {
+          "event": "issues",
+          "action": "opened",
+          "repo": "live/loja",
+          "number": 1,
+          "sender": "ana",
+          "ref": null,
+          "data": {
+            "action": "opened",
+            "issue": {
+              "number": 1,
+              "title": "Bug"
+            },
+            "repository": {
+              "full_name": "live/loja"
+            },
+            "sender": {
+              "login": "ana"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a changed body: invalid_signature",
+      "input": {
+        "signature": "091b1c4aacf21eb0e26f162b8a80c08111fd9a0a20752cf19a104b56d43b2c93",
+        "event": "issues",
+        "body": "{\"action\":\"opened\",\"issue\":{\"number\":1,\"title\":\"Bug\"},\"repository\":{\"full_name\":\"live/loja\"},\"sender\":{\"login\":\"ana\"}} "
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "signed, but not JSON: invalid_input",
+      "input": {
+        "signature": "7047047aec934d34b494a9a8de2722d9d7388f45c404b16eacb89d928721348f",
+        "event": "issues",
+        "body": "x"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

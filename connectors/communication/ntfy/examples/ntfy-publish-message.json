@@ -1,0 +1,58 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "NtfyPublishMessage",
+  "description": "Sends a notification to whoever follows a topic, now or later, for a signed-in caller. Ejected as workflows/v1/ntfy-publish-message/ntfy-publish-message.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/ntfy/publish-message",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "ntfy/publish-message@1",
+      "inputs": {
+        "topic": "loja",
+        "message": "oi",
+        "title": "Pedido",
+        "priority": 4,
+        "tags": [
+          "tada"
+        ],
+        "sequenceId": "s1",
+        "openUrl": "https://example.com/42",
+        "sendAt": "2026-02-02T02:40:00Z",
+        "buttons": [
+          {
+            "label": "Ver",
+            "url": "https://example.com/42"
+          }
+        ]
+      },
+      "connect": {
+        "ntfy": "ntfy"
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "influxdb",
+  "version": "0.1.0",
+  "category": "data",
+  "description": "Time series in InfluxDB 2, 3 or Cloud: write points and query them with InfluxQL, SQL (3) or Flux (2).",
+  "keywords": [
+    "influxdb",
+    "influx",
+    "time-series",
+    "metrics",
+    "iot",
+    "flux",
+    "database"
+  ],
+  "nodes": [
+    "influxdb/query-flux@1",
+    "influxdb/query-sql@1",
+    "influxdb/query@1",
+    "influxdb/write-points@1"
+  ],
+  "connections": {
+    "influxdb": {
+      "provider": "influxdb",
+      "fields": {
+        "url": "The server's address, e.g. http://influxdb:8086 (3: port 8181).",
+        "token": "An API token (secret).",
+        "org": "The organization's name: InfluxDB 2 and Cloud need it, 3 does not."
+      }
+    }
+  },
+  "dependencies": {}
+}

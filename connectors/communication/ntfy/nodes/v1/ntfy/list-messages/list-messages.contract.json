@@ -1,0 +1,124 @@
+{
+  "id": "ntfy/list-messages@1",
+  "description": "Reads the messages a topic still keeps (12 hours on ntfy.sh), oldest first.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "topic": {
+        "type": "string",
+        "pattern": "^[-_A-Za-z0-9]{1,64}$",
+        "description": "The topic's name; whoever knows it can subscribe, unless the server protects it."
+      },
+      "since": {
+        "type": "string",
+        "description": "After this message id, or an ISO time. Default: all."
+      },
+      "scheduled": {
+        "type": "boolean",
+        "description": "Also those not delivered yet."
+      }
+    },
+    "required": [
+      "topic"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "messages": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "sequenceId": {
+              "type": "string"
+            },
+            "topic": {
+              "type": "string"
+            },
+            "title": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "message": {
+              "type": "string"
+            },
+            "priority": {
+              "type": "integer"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "openUrl": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "fileUrl": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "at": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "sequenceId",
+            "topic",
+            "title",
+            "message",
+            "priority",
+            "tags",
+            "openUrl",
+            "fileUrl",
+            "at"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "messages"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "ntfy": {
+      "provider": "ntfy",
+      "optional": true
+    }
+  },
+  "uses": {
+    "modules": [
+      "ntfy/lib@1"
+    ]
+  }
+}

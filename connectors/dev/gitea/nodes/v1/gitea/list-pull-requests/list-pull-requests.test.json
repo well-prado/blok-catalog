@@ -1,0 +1,21 @@
+{
+  "node": "gitea/list-pull-requests@1",
+  "connections": {
+    "gitea": {
+      "url": "http://127.0.0.1:9",
+      "token": "fake-token"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "repo": "live/loja",
+        "state": "all"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}
