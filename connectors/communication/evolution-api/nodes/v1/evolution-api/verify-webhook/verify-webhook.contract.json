@@ -1,0 +1,96 @@
+{
+  "id": "evolution-api/verify-webhook@1",
+  "description": "Checks that an event comes from your server (the secret set-webhook gave it) and answers it, without the server's key.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "secret": {
+        "type": "string",
+        "description": "The X-Webhook-Secret header."
+      },
+      "body": {
+        "type": "string",
+        "description": "The request's raw body: ${request.rawBody}."
+      }
+    },
+    "required": [
+      "secret",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string",
+        "description": "messages.upsert, messages.update, connection.update, ..."
+      },
+      "instance": {
+        "type": "string"
+      },
+      "chatId": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Where send-text answers."
+      },
+      "messageId": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The same when it comes again: key the work by it."
+      },
+      "fromMe": {
+        "type": [
+          "boolean",
+          "null"
+        ],
+        "description": "True: the account itself wrote it. Answer only the others, or it talks to itself."
+      },
+      "name": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "text": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "data": {
+        "description": "The event's own data."
+      }
+    },
+    "required": [
+      "type",
+      "instance",
+      "chatId",
+      "messageId",
+      "fromMe",
+      "name",
+      "text",
+      "data"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_signature",
+    "invalid_input"
+  ],
+  "effects": [],
+  "connections": {
+    "evolution-api": {
+      "provider": "evolution-api"
+    }
+  },
+  "uses": {
+    "modules": [
+      "evolution-api/lib@1"
+    ]
+  }
+}

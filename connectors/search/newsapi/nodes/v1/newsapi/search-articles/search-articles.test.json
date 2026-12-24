@@ -1,0 +1,34 @@
+{
+  "node": "newsapi/search-articles@1",
+  "connections": {
+    "newsapi": {
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing to search by: invalid_input",
+      "input": {
+        "language": "pt"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "query": "blok",
+        "language": "pt",
+        "domains": [
+          "bbc.co.uk",
+          "g1.globo.com"
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

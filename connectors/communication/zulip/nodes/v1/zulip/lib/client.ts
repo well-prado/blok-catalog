@@ -88,7 +88,7 @@ export async function call(ctx: Ctx, method: string, path: string, send: Send = 
       continue;
     }
     const data = parse(bytes);
-    const code = res.ok ? null : refusedCode(res.status);
+    const code = res.ok ? null : data?.code === "STREAM_DOES_NOT_EXIST" ? "not_found" : refusedCode(res.status);
     if (!code) return { status: res.status, headers: res.headers, bytes, data };
     let said = String((data?.msg) ?? `HTTP ${res.status}`).slice(0, 500);
     for (const secret of [conn.apiKey]) if (secret) said = said.replaceAll(secret, "***");

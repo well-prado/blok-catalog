@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "RetellStartCall",
+  "description": "Has an agent call a phone, for a signed-in caller. Ejected as workflows/v1/retell-start-call/retell-start-call.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/retell/start-call",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "quota_exceeded": 503,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "retell/start-call@1",
+      "inputs": {
+        "from": "+15551230000",
+        "to": "+5511999999999",
+        "variables": {
+          "nome": "Ana"
+        },
+        "metadata": {
+          "order": "1"
+        }
+      },
+      "connect": {
+        "retell": "retell"
+      }
+    }
+  ]
+}

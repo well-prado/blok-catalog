@@ -1,0 +1,64 @@
+{
+  "id": "waha/mark-seen@1",
+  "description": "Marks a chat's messages as read.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "session": {
+        "type": "string",
+        "description": "Default \"default\"."
+      },
+      "chatId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "5511999999999@c.us for a person, ...@g.us for a group."
+      }
+    },
+    "required": [
+      "chatId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "seen"
+        ]
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "whatsapp.send"
+  ],
+  "connections": {
+    "waha": {
+      "provider": "waha"
+    }
+  },
+  "uses": {
+    "modules": [
+      "waha/lib@1"
+    ]
+  }
+}

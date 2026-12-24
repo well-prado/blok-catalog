@@ -1,0 +1,28 @@
+{
+  "node": "apify/run-actor@1",
+  "connections": {
+    "apify": {
+      "token": "fake-token",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "actor": "apify/website-content-crawler",
+        "input": {
+          "startUrls": [
+            {
+              "url": "https://example.com"
+            }
+          ]
+        },
+        "waitSeconds": 30
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

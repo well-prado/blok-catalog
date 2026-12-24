@@ -1,0 +1,85 @@
+{
+  "id": "blotato/get-post@1",
+  "description": "Tells whether a post went out, and where it is.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "postId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "postId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "postId": {
+        "type": "string"
+      },
+      "state": {
+        "type": "string",
+        "enum": [
+          "in_progress",
+          "scheduled",
+          "published",
+          "failed"
+        ]
+      },
+      "url": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "scheduledAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "error": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "postId",
+      "state",
+      "url",
+      "scheduledAt",
+      "error"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "blotato": {
+      "provider": "blotato"
+    }
+  },
+  "uses": {
+    "modules": [
+      "blotato/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "node": "evolution-api/verify-webhook@1",
+  "connections": {
+    "evolution-api": {
+      "serverUrl": "http://127.0.0.1:9",
+      "apiKey": "fake-apikey",
+      "webhookSecret": "fake-hook-secret"
+    }
+  },
+  "cases": [
+    {
+      "name": "the right secret: the event",
+      "input": {
+        "secret": "fake-hook-secret",
+        "body": "{\"event\":\"messages.upsert\",\"instance\":\"loja\",\"data\":{\"key\":{\"remoteJid\":\"5511999999999@s.whatsapp.net\",\"fromMe\":false,\"id\":\"M1\"},\"pushName\":\"Ana\",\"message\":{\"conversation\":\"Oi\"},\"messageType\":\"conversation\",\"messageTimestamp\":1770000000},\"date_time\":\"2026-01-01T00:00:00Z\",\"server_url\":\"https://evo.example.com\",\"apikey\":\"never-shown\"}"
+      },
+      "expect": {
+        "output": {
+          "type": "messages.upsert",
+          "instance": "loja",
+          "chatId": "5511999999999@s.whatsapp.net",
+          "messageId": "M1",
+          "fromMe": false,
+          "name": "Ana",
+          "text": "Oi",
+          "data": {
+            "key": {
+              "remoteJid": "5511999999999@s.whatsapp.net",
+              "fromMe": false,
+              "id": "M1"
+            },
+            "pushName": "Ana",
+            "message": {
+              "conversation": "Oi"
+            },
+            "messageType": "conversation",
+            "messageTimestamp": 1770000000
+          }
+        }
+      }
+    },
+    {
+      "name": "another secret: invalid_signature",
+      "input": {
+        "secret": "guess",
+        "body": "{\"event\":\"messages.upsert\",\"instance\":\"loja\",\"data\":{\"key\":{\"remoteJid\":\"5511999999999@s.whatsapp.net\",\"fromMe\":false,\"id\":\"M1\"},\"pushName\":\"Ana\",\"message\":{\"conversation\":\"Oi\"},\"messageType\":\"conversation\",\"messageTimestamp\":1770000000},\"date_time\":\"2026-01-01T00:00:00Z\",\"server_url\":\"https://evo.example.com\",\"apikey\":\"never-shown\"}"
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "not JSON: invalid_input",
+      "input": {
+        "secret": "fake-hook-secret",
+        "body": "x"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

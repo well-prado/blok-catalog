@@ -1,0 +1,77 @@
+{
+  "id": "fal/start-run@1",
+  "description": "Puts a model's run in fal's queue; get-run answers its result, or a webhook brings it. fal takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string",
+        "minLength": 3,
+        "description": "fal-ai/flux/schnell"
+      },
+      "input": {
+        "type": "object",
+        "description": "What the model's page asks for: { \"prompt\": \"a cat\" }."
+      },
+      "webhookUrl": {
+        "type": "string",
+        "description": "fal posts the result to it: verify-webhook checks it."
+      }
+    },
+    "required": [
+      "model",
+      "input"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "started",
+          "maybe_started"
+        ]
+      },
+      "runId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "fal.run"
+  ],
+  "connections": {
+    "fal": {
+      "provider": "fal"
+    }
+  },
+  "uses": {
+    "modules": [
+      "fal/lib@1"
+    ]
+  }
+}

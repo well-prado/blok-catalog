@@ -1,0 +1,90 @@
+{
+  "id": "brightdata/start-collection@1",
+  "description": "Starts a ready scraper on a list of inputs; get-collection tells when it is done. Bright Data takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "datasetId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The scraper: gd_..."
+      },
+      "inputs": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        },
+        "minItems": 1,
+        "description": "What each row takes depends on the scraper: { \"url\": ... } for most."
+      },
+      "discoverBy": {
+        "type": "string",
+        "description": "For a scraper that finds pages: keyword, category_url, user_name, ..."
+      },
+      "limitPerInput": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "The most rows for each input."
+      },
+      "webhookUrl": {
+        "type": "string",
+        "description": "Bright Data posts the rows to it, as a JSON list, when they are ready."
+      }
+    },
+    "required": [
+      "datasetId",
+      "inputs"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "started",
+          "maybe_started"
+        ]
+      },
+      "collectionId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "brightdata.run"
+  ],
+  "connections": {
+    "brightdata": {
+      "provider": "brightdata"
+    }
+  },
+  "uses": {
+    "modules": [
+      "brightdata/lib@1"
+    ]
+  }
+}

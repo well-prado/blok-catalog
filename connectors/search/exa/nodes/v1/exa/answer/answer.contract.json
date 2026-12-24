@@ -1,0 +1,87 @@
+{
+  "id": "exa/answer@1",
+  "description": "Answers a question from the web, with the pages it used.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "question": {
+        "type": "string",
+        "minLength": 1
+      },
+      "instructions": {
+        "type": "string",
+        "description": "How to answer, which sources to prefer."
+      },
+      "schema": {
+        "type": "object",
+        "description": "A JSON Schema: the answer comes as an object that fits it."
+      }
+    },
+    "required": [
+      "question"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "answer": {
+        "type": [
+          "string",
+          "object"
+        ],
+        "description": "Text, or an object when schema was given."
+      },
+      "sources": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "title",
+            "url"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "answer",
+      "sources"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "exa": {
+      "provider": "exa"
+    }
+  },
+  "uses": {
+    "modules": [
+      "exa/lib@1"
+    ]
+  }
+}

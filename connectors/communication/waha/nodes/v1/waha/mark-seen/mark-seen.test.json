@@ -1,0 +1,20 @@
+{
+  "node": "waha/mark-seen@1",
+  "connections": {
+    "waha": {
+      "serverUrl": "http://127.0.0.1:9",
+      "apiKey": "fake-apikey"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "chatId": "5511999999999@c.us"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

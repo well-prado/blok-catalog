@@ -1,0 +1,38 @@
+{
+  "node": "evolution-api/send-media@1",
+  "connections": {
+    "evolution-api": {
+      "serverUrl": "http://127.0.0.1:9",
+      "apiKey": "fake-apikey"
+    }
+  },
+  "cases": [
+    {
+      "name": "no file: invalid_input",
+      "input": {
+        "instance": "loja",
+        "number": "5511999999999",
+        "kind": "image",
+        "contentType": "image/png"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "instance": "loja",
+        "number": "5511999999999",
+        "kind": "document",
+        "contentBase64": "data:application/pdf;base64,aGk=",
+        "contentType": "application/pdf",
+        "fileName": "nota.pdf",
+        "caption": "Sua nota"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "waha/get-qr-code@1",
+  "description": "Answers the QR code a session's phone reads; conflict when the session does not wait for one.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "session": {
+        "type": "string",
+        "description": "Default \"default\"."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "qrText": {
+        "type": "string",
+        "description": "The code's content: qr/generate@1 draws it."
+      }
+    },
+    "required": [
+      "qrText"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "waha": {
+      "provider": "waha"
+    }
+  },
+  "uses": {
+    "modules": [
+      "waha/lib@1"
+    ]
+  }
+}

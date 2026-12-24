@@ -1,0 +1,35 @@
+{
+  "name": "blotato",
+  "version": "0.1.0",
+  "category": "social",
+  "description": "Publish and schedule posts on the social accounts connected to Blotato, and make its videos and images from templates.",
+  "keywords": [
+    "blotato",
+    "social-media",
+    "schedule",
+    "instagram",
+    "tiktok",
+    "x",
+    "linkedin",
+    "video"
+  ],
+  "nodes": [
+    "blotato/cancel-scheduled@1",
+    "blotato/get-post@1",
+    "blotato/list-accounts@1",
+    "blotato/list-scheduled@1",
+    "blotato/list-subaccounts@1",
+    "blotato/publish-post@1",
+    "blotato/upload-media@1"
+  ],
+  "connections": {
+    "blotato": {
+      "provider": "blotato",
+      "fields": {
+        "apiKey": "An API key (secret), from Settings > API.",
+        "apiBase": "Optional. Default https://backend.blotato.com/v2; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

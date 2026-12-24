@@ -1,0 +1,27 @@
+{
+  "node": "upload-post/publish-video@1",
+  "connections": {
+    "upload-post": {
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "profile": "loja",
+        "platforms": [
+          "tiktok",
+          "youtube"
+        ],
+        "videoUrl": "https://example.com/a.mp4",
+        "title": "Novo",
+        "firstComment": "Link na bio"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

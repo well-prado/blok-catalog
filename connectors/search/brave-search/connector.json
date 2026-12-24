@@ -1,0 +1,28 @@
+{
+  "name": "brave-search",
+  "version": "0.1.0",
+  "category": "search",
+  "description": "Search the web and the news on Brave's own index, and get passages ready for an AI model.",
+  "keywords": [
+    "brave",
+    "search",
+    "news",
+    "agent-tool",
+    "rag"
+  ],
+  "nodes": [
+    "brave-search/get-context@1",
+    "brave-search/search-news@1",
+    "brave-search/search-web@1"
+  ],
+  "connections": {
+    "brave-search": {
+      "provider": "brave-search",
+      "fields": {
+        "apiKey": "A subscription token (secret).",
+        "apiBase": "Optional. Default https://api.search.brave.com/res/v1; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

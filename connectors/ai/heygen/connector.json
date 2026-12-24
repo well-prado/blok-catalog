@@ -1,0 +1,35 @@
+{
+  "name": "heygen",
+  "version": "0.1.0",
+  "category": "ai",
+  "description": "Videos of a talking avatar or photo from a script, and videos translated with the speaker's own voice.",
+  "keywords": [
+    "heygen",
+    "avatar",
+    "video-generation",
+    "talking-photo",
+    "translation",
+    "lip-sync",
+    "ai"
+  ],
+  "nodes": [
+    "heygen/create-video@1",
+    "heygen/get-translation@1",
+    "heygen/get-video@1",
+    "heygen/list-avatars@1",
+    "heygen/list-voices@1",
+    "heygen/translate-video@1",
+    "heygen/verify-webhook@1"
+  ],
+  "connections": {
+    "heygen": {
+      "provider": "heygen",
+      "fields": {
+        "apiKey": "An API key (secret), from Settings, API.",
+        "webhookSecret": "The secret HeyGen answers when the webhook endpoint is created, for verify-webhook.",
+        "apiBase": "Optional. Default https://api.heygen.com/v3; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

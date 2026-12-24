@@ -1,0 +1,108 @@
+{
+  "id": "firecrawl/get-crawl@1",
+  "description": "Reads a crawl's state and its pages, a part at a time.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "crawlId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "cursor": {
+        "type": "string",
+        "description": "The previous answer's cursor."
+      }
+    },
+    "required": [
+      "crawlId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "state": {
+        "type": "string",
+        "enum": [
+          "running",
+          "completed",
+          "failed",
+          "cancelled"
+        ]
+      },
+      "done": {
+        "type": "integer"
+      },
+      "total": {
+        "type": "integer"
+      },
+      "pages": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string"
+            },
+            "title": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "markdown": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "url",
+            "title",
+            "markdown"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "cursor": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Null when there is no more for now."
+      }
+    },
+    "required": [
+      "state",
+      "done",
+      "total",
+      "pages",
+      "cursor"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "firecrawl": {
+      "provider": "firecrawl"
+    }
+  },
+  "uses": {
+    "modules": [
+      "firecrawl/lib@1"
+    ]
+  }
+}

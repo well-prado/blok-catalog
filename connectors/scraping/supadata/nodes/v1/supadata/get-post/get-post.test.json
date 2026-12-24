@@ -1,0 +1,20 @@
+{
+  "node": "supadata/get-post@1",
+  "connections": {
+    "supadata": {
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "url": "https://youtu.be/x"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

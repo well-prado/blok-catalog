@@ -1,0 +1,88 @@
+{
+  "id": "evolution-api/check-numbers@1",
+  "description": "Tells which numbers have WhatsApp.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "instance": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The instance's name: one WhatsApp number."
+      },
+      "numbers": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 5
+        },
+        "minItems": 1,
+        "maxItems": 100
+      }
+    },
+    "required": [
+      "instance",
+      "numbers"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "numbers": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "number": {
+              "type": "string"
+            },
+            "exists": {
+              "type": "boolean"
+            },
+            "chatId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "number",
+            "exists",
+            "chatId"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "numbers"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "evolution-api": {
+      "provider": "evolution-api"
+    }
+  },
+  "uses": {
+    "modules": [
+      "evolution-api/lib@1"
+    ]
+  }
+}

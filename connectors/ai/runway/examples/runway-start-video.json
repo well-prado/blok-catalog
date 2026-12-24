@@ -1,0 +1,50 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "RunwayStartVideo",
+  "description": "Starts a video from a text, or from a picture that becomes its first frame; get-task answers it, for a signed-in caller. Ejected as workflows/v1/runway-start-video/runway-start-video.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/runway/start-video",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "quota_exceeded": 503,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "runway/start-video@1",
+      "inputs": {
+        "model": "gen4.5",
+        "prompt": "a cat jumps",
+        "ratio": "1280:720",
+        "durationSeconds": 5,
+        "options": {
+          "seed": 7
+        }
+      },
+      "connect": {
+        "runway": "runway"
+      }
+    }
+  ]
+}

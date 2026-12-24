@@ -1,0 +1,92 @@
+{
+  "id": "creatomate/create-render@1",
+  "description": "Starts a video or image from a template, or from a RenderScript of your own; get-render answers the file. Creatomate takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "templateId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Give it or source."
+      },
+      "modifications": {
+        "type": "object",
+        "description": "By element: { \"Title\": \"Hi\", \"Photo.source\": \"https://...\" }."
+      },
+      "source": {
+        "type": "object",
+        "description": "A whole RenderScript, in place of a template."
+      },
+      "scale": {
+        "type": "number",
+        "description": "0.5 makes it at half the size, and costs less."
+      },
+      "webhookUrl": {
+        "type": "string",
+        "description": "Creatomate calls it when the render ends."
+      },
+      "reference": {
+        "type": "string",
+        "description": "Yours, sent back as metadata."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "started",
+          "maybe_started"
+        ]
+      },
+      "renderId": {
+        "type": "string"
+      },
+      "problems": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "What will make it fail, or was ignored, in Creatomate's words."
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "creatomate.run"
+  ],
+  "connections": {
+    "creatomate": {
+      "provider": "creatomate"
+    }
+  },
+  "uses": {
+    "modules": [
+      "creatomate/lib@1"
+    ]
+  }
+}

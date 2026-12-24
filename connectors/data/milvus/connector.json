@@ -1,6 +1,6 @@
 {
   "name": "milvus",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "data",
   "description": "Write, search and delete vectors in Milvus or Zilliz Cloud, as vector/upsert@1 and vector/query@1.",
   "keywords": [

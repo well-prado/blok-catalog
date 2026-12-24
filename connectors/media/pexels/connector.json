@@ -1,0 +1,29 @@
+{
+  "name": "pexels",
+  "version": "0.1.0",
+  "category": "media",
+  "description": "Free stock photos and videos, found by what they show.",
+  "keywords": [
+    "pexels",
+    "stock",
+    "photos",
+    "videos",
+    "images",
+    "social-media"
+  ],
+  "nodes": [
+    "pexels/list-curated@1",
+    "pexels/search-photos@1",
+    "pexels/search-videos@1"
+  ],
+  "connections": {
+    "pexels": {
+      "provider": "pexels",
+      "fields": {
+        "apiKey": "An API key (secret), from pexels.com/api.",
+        "apiBase": "Optional. Default https://api.pexels.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

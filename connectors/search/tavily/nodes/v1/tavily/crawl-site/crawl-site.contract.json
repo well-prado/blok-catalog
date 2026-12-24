@@ -1,0 +1,99 @@
+{
+  "id": "tavily/crawl-site@1",
+  "description": "Follows a site's links and reads the pages, in one call of up to 150 seconds.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "minLength": 4
+      },
+      "instructions": {
+        "type": "string",
+        "description": "Which pages to keep, in words."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 500,
+        "description": "Pages. Default 50."
+      },
+      "maxDepth": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 5
+      },
+      "selectPaths": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Regular expressions: /docs/.*"
+      },
+      "excludePaths": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "url"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "pages": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string"
+            },
+            "markdown": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "url",
+            "markdown"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "pages"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "tavily": {
+      "provider": "tavily"
+    }
+  },
+  "uses": {
+    "modules": [
+      "tavily/lib@1"
+    ]
+  }
+}

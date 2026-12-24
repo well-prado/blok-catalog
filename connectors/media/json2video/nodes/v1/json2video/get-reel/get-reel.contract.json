@@ -1,0 +1,87 @@
+{
+  "id": "json2video/get-reel@1",
+  "description": "Tells whether a reel is ready, and where its file is.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "reelId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "reelId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "reelId": {
+        "type": "string"
+      },
+      "state": {
+        "type": "string",
+        "enum": [
+          "running",
+          "waiting",
+          "succeeded",
+          "failed"
+        ],
+        "description": "waiting: it stopped for you to go on in JSON2Video."
+      },
+      "title": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "url": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "error": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "reelId",
+      "state",
+      "title",
+      "url",
+      "error"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "json2video": {
+      "provider": "json2video"
+    }
+  },
+  "uses": {
+    "modules": [
+      "json2video/lib@1"
+    ]
+  }
+}

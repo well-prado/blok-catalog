@@ -1,0 +1,60 @@
+{
+  "id": "retell/stop-call@1",
+  "description": "Hangs up a call that is under way.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "callId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "callId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "stopped"
+        ]
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "phone.call"
+  ],
+  "connections": {
+    "retell": {
+      "provider": "retell"
+    }
+  },
+  "uses": {
+    "modules": [
+      "retell/lib@1"
+    ]
+  }
+}

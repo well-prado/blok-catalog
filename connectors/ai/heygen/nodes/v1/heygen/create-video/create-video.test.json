@@ -1,0 +1,44 @@
+{
+  "node": "heygen/create-video@1",
+  "connections": {
+    "heygen": {
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "an avatar and a photo: invalid_input",
+      "input": {
+        "avatarId": "l",
+        "imageUrl": "https://a/b.png",
+        "script": "Hi"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing to say: invalid_input",
+      "input": {
+        "avatarId": "l"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "avatarId": "look_1",
+        "script": "Hi, Ana!",
+        "voiceId": "voice_1",
+        "aspectRatio": "9:16",
+        "backgroundColor": "#ffffff"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

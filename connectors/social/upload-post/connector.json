@@ -1,0 +1,35 @@
+{
+  "name": "upload-post",
+  "version": "0.1.0",
+  "category": "social",
+  "description": "One post to TikTok, Instagram, YouTube, LinkedIn, Facebook, X, Threads, Pinterest and more: text, photos or a video, now or later.",
+  "keywords": [
+    "upload-post",
+    "social-media",
+    "tiktok",
+    "instagram",
+    "youtube",
+    "schedule",
+    "video"
+  ],
+  "nodes": [
+    "upload-post/cancel-scheduled@1",
+    "upload-post/get-status@1",
+    "upload-post/list-profiles@1",
+    "upload-post/publish-photos@1",
+    "upload-post/publish-text@1",
+    "upload-post/publish-video@1",
+    "upload-post/verify-webhook@1"
+  ],
+  "connections": {
+    "upload-post": {
+      "provider": "upload-post",
+      "fields": {
+        "apiKey": "An API key (secret).",
+        "webhookSecret": "The signing secret, whsec_..., of the notifications page, for verify-webhook.",
+        "apiBase": "Optional. Default https://api.upload-post.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

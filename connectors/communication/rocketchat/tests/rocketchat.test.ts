@@ -51,6 +51,13 @@ describe("rocketchat/send-message@1", () => {
     fake.script({ path: "/api/v1/chat.postMessage", status: 400, body: { success: false, error: "no such room", errorType: "error-room-not-found" } });
     expect((await failure(sendMessage(input, ctx()), sendMessageContract, conn)).code).toBe("not_found");
   });
+
+  test("the refusals a real server sends with no errorType", async () => {
+    for (const [error, code] of [["[invalid-channel]", "not_found"], ["restricted-workspace", "forbidden"]] as const) {
+      fake.script({ path: "/api/v1/chat.postMessage", status: 400, body: { success: false, error } });
+      expect((await failure(sendMessage(input, ctx()), sendMessageContract, conn)).code).toBe(code);
+    }
+  });
 });
 
 describe("rocketchat/react@1", () => {

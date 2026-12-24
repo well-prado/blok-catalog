@@ -1,0 +1,47 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "EvolutionApiSendText",
+  "description": "Sends a WhatsApp text, for a signed-in caller. Ejected as workflows/v1/evolution-api-send-text/evolution-api-send-text.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/evolution-api/send-text",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "evolution-api/send-text@1",
+      "inputs": {
+        "instance": "loja",
+        "number": "5511999999999",
+        "text": "Oi",
+        "replyTo": "M0",
+        "typingMs": 500
+      },
+      "connect": {
+        "evolution-api": "evolution-api"
+      }
+    }
+  ]
+}

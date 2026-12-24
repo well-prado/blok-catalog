@@ -1,0 +1,32 @@
+{
+  "name": "supadata",
+  "version": "0.1.0",
+  "category": "scraping",
+  "description": "The transcript and the numbers of any video on YouTube, TikTok, Instagram, X or Facebook, and a channel's newest videos.",
+  "keywords": [
+    "supadata",
+    "transcript",
+    "youtube",
+    "tiktok",
+    "instagram",
+    "video",
+    "subtitles",
+    "agent-tool"
+  ],
+  "nodes": [
+    "supadata/get-post@1",
+    "supadata/get-transcript-job@1",
+    "supadata/get-transcript@1",
+    "supadata/list-channel-videos@1"
+  ],
+  "connections": {
+    "supadata": {
+      "provider": "supadata",
+      "fields": {
+        "apiKey": "An API key (secret).",
+        "apiBase": "Optional. Default https://api.supadata.ai/v1; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

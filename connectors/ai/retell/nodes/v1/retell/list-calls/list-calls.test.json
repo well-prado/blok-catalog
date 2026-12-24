@@ -1,0 +1,25 @@
+{
+  "node": "retell/list-calls@1",
+  "connections": {
+    "retell": {
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "agentId": "ag1",
+        "states": [
+          "ended"
+        ],
+        "startedAfter": "2026-01-01T00:00:00Z",
+        "limit": 5
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

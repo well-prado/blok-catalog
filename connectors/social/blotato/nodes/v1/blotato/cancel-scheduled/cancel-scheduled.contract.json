@@ -1,0 +1,60 @@
+{
+  "id": "blotato/cancel-scheduled@1",
+  "description": "Cancels a scheduled post.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "scheduleId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "From list-scheduled."
+      }
+    },
+    "required": [
+      "scheduleId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "canceled"
+        ]
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "social.publish"
+  ],
+  "connections": {
+    "blotato": {
+      "provider": "blotato"
+    }
+  },
+  "uses": {
+    "modules": [
+      "blotato/lib@1"
+    ]
+  }
+}

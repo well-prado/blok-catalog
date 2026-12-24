@@ -1,0 +1,88 @@
+{
+  "id": "supadata/list-channel-videos@1",
+  "description": "Lists a YouTube channel's newest videos, Shorts and lives by id.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "channel": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Its address, @handle or id."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 5000,
+        "description": "Default 30."
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "all",
+          "video",
+          "short",
+          "live"
+        ]
+      }
+    },
+    "required": [
+      "channel"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "videoIds": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "shortIds": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "liveIds": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "videoIds",
+      "shortIds",
+      "liveIds"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "supadata": {
+      "provider": "supadata"
+    }
+  },
+  "uses": {
+    "modules": [
+      "supadata/lib@1"
+    ]
+  }
+}

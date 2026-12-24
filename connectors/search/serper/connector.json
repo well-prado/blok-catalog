@@ -1,0 +1,30 @@
+{
+  "name": "serper",
+  "version": "0.1.0",
+  "category": "search",
+  "description": "Google results as data: the web, the news and places on the map.",
+  "keywords": [
+    "serper",
+    "google",
+    "search",
+    "serp",
+    "news",
+    "maps",
+    "agent-tool"
+  ],
+  "nodes": [
+    "serper/search-news@1",
+    "serper/search-places@1",
+    "serper/search@1"
+  ],
+  "connections": {
+    "serper": {
+      "provider": "serper",
+      "fields": {
+        "apiKey": "An API key (secret).",
+        "apiBase": "Optional. Default https://google.serper.dev; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

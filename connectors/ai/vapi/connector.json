@@ -1,0 +1,33 @@
+{
+  "name": "vapi",
+  "version": "0.1.0",
+  "category": "ai",
+  "description": "Phone calls made by Vapi's voice assistants: start or schedule one, read what was said, and answer the tools it calls.",
+  "keywords": [
+    "vapi",
+    "voice",
+    "phone",
+    "call",
+    "ai-agent",
+    "assistant",
+    "telephony"
+  ],
+  "nodes": [
+    "vapi/get-call@1",
+    "vapi/list-assistants@1",
+    "vapi/list-calls@1",
+    "vapi/start-call@1",
+    "vapi/verify-webhook@1"
+  ],
+  "connections": {
+    "vapi": {
+      "provider": "vapi",
+      "fields": {
+        "apiKey": "A private API key (secret).",
+        "webhookSecret": "The text of the server's X-Vapi-Secret credential, for verify-webhook.",
+        "apiBase": "Optional. Default https://api.vapi.ai; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

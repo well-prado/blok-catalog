@@ -1,0 +1,39 @@
+{
+  "node": "fal/verify-webhook@1",
+  "connections": {
+    "fal": {
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "signed long ago: invalid_signature",
+      "now": "2026-06-01T00:00:00Z",
+      "input": {
+        "requestId": "r1",
+        "userId": "u1",
+        "timestamp": "1770000000",
+        "signature": "c9ed55c3f3177cf01725f5d581ef38e47f780f0caa4b5f109fc1ee928c7e91084bc1f292a074559509f69081cb34e2919608cf108246c4b5c680dba7fb6c7c03",
+        "body": "{\"request_id\":\"r1\",\"gateway_request_id\":\"r1\",\"status\":\"OK\",\"payload\":{\"images\":[{\"url\":\"https://fal.media/a.png\"}]}}"
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "fal's keys out of reach: upstream_unavailable",
+      "now": "2026-02-02T02:40:05Z",
+      "input": {
+        "requestId": "r1",
+        "userId": "u1",
+        "timestamp": "1770000000",
+        "signature": "c9ed55c3f3177cf01725f5d581ef38e47f780f0caa4b5f109fc1ee928c7e91084bc1f292a074559509f69081cb34e2919608cf108246c4b5c680dba7fb6c7c03",
+        "body": "{\"request_id\":\"r1\",\"gateway_request_id\":\"r1\",\"status\":\"OK\",\"payload\":{\"images\":[{\"url\":\"https://fal.media/a.png\"}]}}"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

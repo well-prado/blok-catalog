@@ -14,6 +14,7 @@ type Output = {
   results: { title: string; url: string; content: string; engine: string; publishedAt: string | null }[];
   suggestions: string[];
   answers: string[];
+  unresponsive: string[];
 };
 
 export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
@@ -25,5 +26,6 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
   return {
     results: data.results.map((r: any) => ({ title: r.title ?? "", url: r.url, content: r.content ?? "", engine: r.engine ?? "", publishedAt: r.publishedDate ?? null })),
     suggestions: data.suggestions ?? [], answers: (data.answers ?? []).map((x: any) => (typeof x === "string" ? x : (x.answer ?? ""))),
+    unresponsive: (data.unresponsive_engines ?? []).map((x: any) => x.join(": ")),
   };
 }

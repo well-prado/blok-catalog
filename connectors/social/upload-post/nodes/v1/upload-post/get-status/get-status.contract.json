@@ -1,0 +1,110 @@
+{
+  "id": "upload-post/get-status@1",
+  "description": "Tells how a post went, platform by platform.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "requestId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Give it or jobId."
+      },
+      "jobId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Of a scheduled one."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "state": {
+        "type": "string",
+        "description": "pending, queued, processing, in_progress, completed, failed, retryable, ..."
+      },
+      "finished": {
+        "type": "boolean",
+        "description": "True: nothing more will change. Read each result's success."
+      },
+      "reference": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "results": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "platform": {
+              "type": "string"
+            },
+            "success": {
+              "type": "boolean"
+            },
+            "url": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "skipped": {
+              "type": "boolean",
+              "description": "The profile has no account there."
+            },
+            "message": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "platform",
+            "success",
+            "url",
+            "skipped",
+            "message"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "state",
+      "finished",
+      "reference",
+      "results"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "upload-post": {
+      "provider": "upload-post"
+    }
+  },
+  "uses": {
+    "modules": [
+      "upload-post/lib@1"
+    ]
+  }
+}

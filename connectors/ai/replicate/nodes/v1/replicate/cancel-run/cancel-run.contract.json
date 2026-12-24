@@ -1,0 +1,79 @@
+{
+  "id": "replicate/cancel-run@1",
+  "description": "Stops a run; one that has ended stays as it is.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "runId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "runId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "runId": {
+        "type": "string"
+      },
+      "state": {
+        "type": "string",
+        "enum": [
+          "running",
+          "succeeded",
+          "failed",
+          "canceled"
+        ],
+        "description": "running until it ends."
+      },
+      "output": {
+        "description": "What the model made: often a list of file addresses, which Replicate deletes after an hour. Null until it ends."
+      },
+      "error": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "runId",
+      "state",
+      "output",
+      "error"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "replicate.run"
+  ],
+  "connections": {
+    "replicate": {
+      "provider": "replicate"
+    }
+  },
+  "uses": {
+    "modules": [
+      "replicate/lib@1"
+    ]
+  }
+}

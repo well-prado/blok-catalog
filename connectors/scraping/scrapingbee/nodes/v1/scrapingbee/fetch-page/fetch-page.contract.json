@@ -1,0 +1,112 @@
+{
+  "id": "scrapingbee/fetch-page@1",
+  "description": "Opens a page and answers its Markdown or HTML, or the data its rules or a question ask for.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "minLength": 8
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "markdown",
+          "text",
+          "html"
+        ],
+        "description": "Default markdown."
+      },
+      "extractRules": {
+        "type": "object",
+        "description": "Names and CSS selectors: { \"title\": \"h1\" }. It fills data."
+      },
+      "question": {
+        "type": "string",
+        "description": "Asked of the page, for a model to answer in data."
+      },
+      "renderJs": {
+        "type": "boolean",
+        "description": "Default true, 5 credits; false costs 1."
+      },
+      "premiumProxy": {
+        "type": "boolean",
+        "description": "For a site that blocks; 10 to 25 credits."
+      },
+      "country": {
+        "type": "string",
+        "description": "br. Needs premiumProxy."
+      },
+      "waitFor": {
+        "type": "string",
+        "description": "A CSS selector to wait for."
+      },
+      "waitMs": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 35000
+      }
+    },
+    "required": [
+      "url"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "integer",
+        "description": "The page's own HTTP status."
+      },
+      "url": {
+        "type": "string",
+        "description": "After redirects."
+      },
+      "content": {
+        "type": "string",
+        "description": "Empty when data was asked for."
+      },
+      "data": {
+        "description": "What extractRules or question asked for; null without them."
+      },
+      "credits": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "status",
+      "url",
+      "content",
+      "data",
+      "credits"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "scrapingbee": {
+      "provider": "scrapingbee"
+    }
+  },
+  "uses": {
+    "modules": [
+      "scrapingbee/lib@1"
+    ]
+  }
+}

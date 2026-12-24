@@ -1,0 +1,100 @@
+{
+  "node": "line/verify-webhook@1",
+  "connections": {
+    "line": {
+      "accessToken": "fake-accesstoken",
+      "channelSecret": "fake-hook-secret",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "a signed body: the event",
+      "input": {
+        "signature": "1Z/Q8TBsZlbFlf000DzOMvd7x5k93u9FHob2X4UMi+4=",
+        "body": "{\"destination\":\"Ubot\",\"events\":[{\"type\":\"message\",\"webhookEventId\":\"01H\",\"deliveryContext\":{\"isRedelivery\":false},\"timestamp\":1770000000000,\"source\":{\"type\":\"user\",\"userId\":\"U1\"},\"replyToken\":\"r1\",\"message\":{\"id\":\"m1\",\"type\":\"text\",\"text\":\"Oi\"}},{\"type\":\"follow\",\"webhookEventId\":\"01J\",\"deliveryContext\":{\"isRedelivery\":true},\"timestamp\":1770000000001,\"source\":{\"type\":\"user\",\"userId\":\"U2\"},\"replyToken\":\"r2\"}]}"
+      },
+      "expect": {
+        "output": {
+          "events": [
+            {
+              "eventId": "01H",
+              "type": "message",
+              "redelivered": false,
+              "at": "2026-02-02T02:40:00.000Z",
+              "userId": "U1",
+              "chatId": "U1",
+              "replyToken": "r1",
+              "messageId": "m1",
+              "messageType": "text",
+              "text": "Oi",
+              "event": {
+                "type": "message",
+                "webhookEventId": "01H",
+                "deliveryContext": {
+                  "isRedelivery": false
+                },
+                "timestamp": 1770000000000,
+                "source": {
+                  "type": "user",
+                  "userId": "U1"
+                },
+                "replyToken": "r1",
+                "message": {
+                  "id": "m1",
+                  "type": "text",
+                  "text": "Oi"
+                }
+              }
+            },
+            {
+              "eventId": "01J",
+              "type": "follow",
+              "redelivered": true,
+              "at": "2026-02-02T02:40:00.001Z",
+              "userId": "U2",
+              "chatId": "U2",
+              "replyToken": "r2",
+              "messageId": null,
+              "messageType": null,
+              "text": null,
+              "event": {
+                "type": "follow",
+                "webhookEventId": "01J",
+                "deliveryContext": {
+                  "isRedelivery": true
+                },
+                "timestamp": 1770000000001,
+                "source": {
+                  "type": "user",
+                  "userId": "U2"
+                },
+                "replyToken": "r2"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a changed body: invalid_signature",
+      "input": {
+        "signature": "1Z/Q8TBsZlbFlf000DzOMvd7x5k93u9FHob2X4UMi+4=",
+        "body": "{\"destination\":\"Ubot\",\"events\":[{\"type\":\"message\",\"webhookEventId\":\"01H\",\"deliveryContext\":{\"isRedelivery\":false},\"timestamp\":1770000000000,\"source\":{\"type\":\"user\",\"userId\":\"U1\"},\"replyToken\":\"r1\",\"message\":{\"id\":\"m1\",\"type\":\"text\",\"text\":\"Oi\"}},{\"type\":\"follow\",\"webhookEventId\":\"01J\",\"deliveryContext\":{\"isRedelivery\":true},\"timestamp\":1770000000001,\"source\":{\"type\":\"user\",\"userId\":\"U2\"},\"replyToken\":\"r2\"}]} "
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "signed, but not JSON: invalid_input",
+      "input": {
+        "signature": "cEcEeuyTTTS0lKmo3ici2dc4j0XEBLFurLidkochNI8=",
+        "body": "x"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

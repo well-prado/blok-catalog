@@ -1,0 +1,77 @@
+{
+  "id": "retell/create-web-call@1",
+  "description": "Opens a call for a browser, and answers the token its SDK joins with.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "agentId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "variables": {
+        "type": "object",
+        "description": "For the {{name}} places of the agent's prompt."
+      },
+      "metadata": {
+        "type": "object",
+        "description": "Yours, sent back with the call."
+      }
+    },
+    "required": [
+      "agentId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "callId": {
+        "type": "string"
+      },
+      "accessToken": {
+        "type": "string",
+        "description": "For the browser; it expires."
+      },
+      "expiresAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "callId",
+      "accessToken",
+      "expiresAt"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "phone.call"
+  ],
+  "connections": {
+    "retell": {
+      "provider": "retell"
+    }
+  },
+  "uses": {
+    "modules": [
+      "retell/lib@1"
+    ]
+  }
+}

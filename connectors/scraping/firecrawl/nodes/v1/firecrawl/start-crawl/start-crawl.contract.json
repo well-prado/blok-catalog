@@ -1,0 +1,99 @@
+{
+  "id": "firecrawl/start-crawl@1",
+  "description": "Starts reading a whole site; get-crawl reads the pages, or a webhook gets them. Firecrawl takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "minLength": 4
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100000,
+        "description": "The most pages. Default 100: each one costs a credit."
+      },
+      "includePaths": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Regular expressions of paths to keep: ^/blog/.*"
+      },
+      "excludePaths": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "maxDepth": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Links to follow from the first page."
+      },
+      "wholeDomain": {
+        "type": "boolean",
+        "description": "Pages above the first one too."
+      },
+      "webhookUrl": {
+        "type": "string",
+        "description": "Firecrawl calls it for each page and at the end: verify-webhook checks it."
+      }
+    },
+    "required": [
+      "url"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "started",
+          "maybe_started"
+        ]
+      },
+      "crawlId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "firecrawl.run"
+  ],
+  "connections": {
+    "firecrawl": {
+      "provider": "firecrawl"
+    }
+  },
+  "uses": {
+    "modules": [
+      "firecrawl/lib@1"
+    ]
+  }
+}

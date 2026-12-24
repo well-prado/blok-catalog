@@ -93,12 +93,20 @@
         "items": {
           "type": "string"
         }
+      },
+      "unresponsive": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "The engines that failed and why, as in \"google: CAPTCHA\". With no results, the search may have failed rather than found nothing."
       }
     },
     "required": [
       "results",
       "suggestions",
-      "answers"
+      "answers",
+      "unresponsive"
     ],
     "additionalProperties": false
   },

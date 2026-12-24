@@ -1,0 +1,115 @@
+{
+  "id": "heygen/create-video@1",
+  "description": "Makes a video of an avatar, or of a person in a photo, saying a script or an audio; get-video answers it when ready.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "avatarId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A look of list-avatars. Give it or imageUrl."
+      },
+      "imageUrl": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A photo with a clear face."
+      },
+      "script": {
+        "type": "string",
+        "minLength": 1,
+        "description": "What it says. Give it or audioUrl."
+      },
+      "audioUrl": {
+        "type": "string",
+        "minLength": 1
+      },
+      "voiceId": {
+        "type": "string",
+        "description": "Of list-voices. Default the avatar's own; a photo needs one."
+      },
+      "title": {
+        "type": "string"
+      },
+      "aspectRatio": {
+        "type": "string",
+        "enum": [
+          "16:9",
+          "9:16",
+          "4:5",
+          "5:4",
+          "1:1",
+          "auto"
+        ]
+      },
+      "resolution": {
+        "type": "string",
+        "enum": [
+          "720p",
+          "1080p",
+          "4k"
+        ]
+      },
+      "backgroundColor": {
+        "type": "string",
+        "description": "#ffffff"
+      },
+      "engine": {
+        "type": "string",
+        "description": "avatar_iii, avatar_iv, avatar_v, heygen-avatar-6, ... Default HeyGen's."
+      },
+      "captions": {
+        "type": "boolean",
+        "description": "Also makes a subtitle file."
+      },
+      "webhookUrl": {
+        "type": "string",
+        "description": "HeyGen calls it when the video is ready or fails."
+      },
+      "reference": {
+        "type": "string",
+        "description": "Yours, sent back in the webhook."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "videoId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "videoId"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "heygen.run"
+  ],
+  "connections": {
+    "heygen": {
+      "provider": "heygen"
+    }
+  },
+  "uses": {
+    "modules": [
+      "heygen/lib@1"
+    ]
+  }
+}

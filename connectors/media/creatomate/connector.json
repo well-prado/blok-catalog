@@ -1,0 +1,29 @@
+{
+  "name": "creatomate",
+  "version": "0.1.0",
+  "category": "media",
+  "description": "Videos and images from a template, with your texts, pictures and clips in place of its own.",
+  "keywords": [
+    "creatomate",
+    "video",
+    "template",
+    "render",
+    "social-media",
+    "image"
+  ],
+  "nodes": [
+    "creatomate/create-render@1",
+    "creatomate/get-render@1",
+    "creatomate/list-templates@1"
+  ],
+  "connections": {
+    "creatomate": {
+      "provider": "creatomate",
+      "fields": {
+        "apiKey": "A project's API key (secret), from Project Settings.",
+        "apiBase": "Optional. Default https://api.creatomate.com/v2; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

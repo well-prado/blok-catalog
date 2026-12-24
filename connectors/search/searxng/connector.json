@@ -1,6 +1,6 @@
 {
   "name": "searxng",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "category": "search",
   "description": "Search the web through your own SearXNG server.",
   "keywords": [

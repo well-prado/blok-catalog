@@ -1,0 +1,29 @@
+{
+  "node": "json2video/create-reel@1",
+  "connections": {
+    "json2video": {
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "neither an idea nor a script: invalid_input",
+      "input": {},
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "idea": "Why octopuses are smart",
+        "lengthSeconds": 30,
+        "language": "en"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

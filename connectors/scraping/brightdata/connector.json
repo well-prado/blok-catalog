@@ -1,0 +1,35 @@
+{
+  "name": "brightdata",
+  "version": "0.1.0",
+  "category": "scraping",
+  "description": "Open pages that block bots, get search results as data, and run Bright Data's ready scrapers (LinkedIn, Amazon, Instagram, ...).",
+  "keywords": [
+    "brightdata",
+    "scraping",
+    "proxy",
+    "unlocker",
+    "serp",
+    "linkedin",
+    "amazon",
+    "dataset"
+  ],
+  "nodes": [
+    "brightdata/fetch-page@1",
+    "brightdata/get-collection@1",
+    "brightdata/list-records@1",
+    "brightdata/search@1",
+    "brightdata/start-collection@1"
+  ],
+  "connections": {
+    "brightdata": {
+      "provider": "brightdata",
+      "fields": {
+        "apiKey": "An API key (secret).",
+        "unlockerZone": "The name of a Web Unlocker zone, for fetch-page.",
+        "serpZone": "The name of a SERP API zone, for search.",
+        "apiBase": "Optional. Default https://api.brightdata.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

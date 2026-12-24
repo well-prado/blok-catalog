@@ -1,0 +1,86 @@
+{
+  "id": "fal/get-run@1",
+  "description": "Reads a run: its place in the queue, and what the model made once it ends.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string",
+        "minLength": 3,
+        "description": "The model given to start-run."
+      },
+      "runId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "model",
+      "runId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "state": {
+        "type": "string",
+        "enum": [
+          "queued",
+          "running",
+          "succeeded",
+          "failed"
+        ]
+      },
+      "position": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "Runs ahead of it in the queue."
+      },
+      "output": {
+        "description": "What the model made, with the addresses of its files. Null until it ends."
+      },
+      "error": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "state",
+      "position",
+      "output",
+      "error"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "fal": {
+      "provider": "fal"
+    }
+  },
+  "uses": {
+    "modules": [
+      "fal/lib@1"
+    ]
+  }
+}

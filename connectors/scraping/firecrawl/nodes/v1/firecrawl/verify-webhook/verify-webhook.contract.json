@@ -1,0 +1,92 @@
+{
+  "id": "firecrawl/verify-webhook@1",
+  "description": "Checks a crawl webhook's signature over the raw body and answers its pages.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "signature": {
+        "type": "string",
+        "description": "The X-Firecrawl-Signature header."
+      },
+      "body": {
+        "type": "string",
+        "description": "The request's raw body, byte for byte: ${request.rawBody}."
+      }
+    },
+    "required": [
+      "signature",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string",
+        "description": "crawl.started, crawl.page, crawl.completed or crawl.failed."
+      },
+      "crawlId": {
+        "type": "string"
+      },
+      "pages": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string"
+            },
+            "title": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "markdown": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "url",
+            "title",
+            "markdown"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "error": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "event": {
+        "description": "The whole event."
+      }
+    },
+    "required": [
+      "type",
+      "crawlId",
+      "pages",
+      "error",
+      "event"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_signature",
+    "invalid_input"
+  ],
+  "effects": [],
+  "connections": {
+    "firecrawl": {
+      "provider": "firecrawl"
+    }
+  },
+  "uses": {
+    "modules": [
+      "firecrawl/lib@1"
+    ]
+  }
+}

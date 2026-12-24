@@ -1,0 +1,98 @@
+{
+  "id": "runway/start-video@1",
+  "description": "Starts a video from a text, or from a picture that becomes its first frame; get-task answers it. Runway takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string",
+        "minLength": 1,
+        "description": "gen4.5, veo3.1, kling_4, seedance2_6, ..."
+      },
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "description": "What happens in it. Most models need it."
+      },
+      "imageUrl": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The first frame: an https address or a data: URI."
+      },
+      "ratio": {
+        "type": "string",
+        "description": "1280:720, 720:1280. Most models need it."
+      },
+      "durationSeconds": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "gen4.5 needs it."
+      },
+      "options": {
+        "type": "object",
+        "description": "The model's other fields: { \"audio\": true, \"seed\": 7 }."
+      }
+    },
+    "required": [
+      "model"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "started",
+          "maybe_started"
+        ]
+      },
+      "taskId": {
+        "type": "string"
+      },
+      "credits": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "description": "What it should cost."
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "runway.run"
+  ],
+  "connections": {
+    "runway": {
+      "provider": "runway"
+    }
+  },
+  "uses": {
+    "modules": [
+      "runway/lib@1"
+    ]
+  }
+}

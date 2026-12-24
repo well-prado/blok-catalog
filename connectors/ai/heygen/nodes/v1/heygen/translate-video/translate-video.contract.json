@@ -1,0 +1,95 @@
+{
+  "id": "heygen/translate-video@1",
+  "description": "Translates a video, with the speaker's voice and lips; get-translation answers each language.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "videoUrl": {
+        "type": "string",
+        "minLength": 4,
+        "description": "A public address HeyGen can download."
+      },
+      "languages": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "description": "In English: Portuguese (Brazil), Spanish."
+        },
+        "minItems": 1
+      },
+      "title": {
+        "type": "string"
+      },
+      "mode": {
+        "type": "string",
+        "enum": [
+          "speed",
+          "precision"
+        ],
+        "description": "Default speed."
+      },
+      "audioOnly": {
+        "type": "boolean",
+        "description": "Keeps the lips as they are."
+      },
+      "webhookUrl": {
+        "type": "string",
+        "description": "HeyGen calls it when each one ends."
+      },
+      "reference": {
+        "type": "string",
+        "description": "Yours, sent back in the webhook."
+      }
+    },
+    "required": [
+      "videoUrl",
+      "languages"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "translationIds": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "One for each language, in order."
+      }
+    },
+    "required": [
+      "translationIds"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "heygen.run"
+  ],
+  "connections": {
+    "heygen": {
+      "provider": "heygen"
+    }
+  },
+  "uses": {
+    "modules": [
+      "heygen/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "id": "supadata/get-transcript@1",
+  "description": "Gets a video's transcript. A long video answers status processing and a jobId for get-transcript-job.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "minLength": 8,
+        "description": "A video's address, or a media file's."
+      },
+      "language": {
+        "type": "string",
+        "description": "en, pt. Default: the first there is."
+      },
+      "mode": {
+        "type": "string",
+        "enum": [
+          "native",
+          "generate",
+          "auto"
+        ],
+        "description": "native takes only a transcript that exists; generate listens to the video (costs more). Default auto."
+      }
+    },
+    "required": [
+      "url"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "done",
+          "processing"
+        ]
+      },
+      "jobId": {
+        "type": "string"
+      },
+      "language": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "text": {
+        "type": "string",
+        "description": "The whole transcript."
+      },
+      "segments": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "startMs": {
+              "type": "number"
+            },
+            "ms": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "text",
+            "startMs",
+            "ms"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "supadata": {
+      "provider": "supadata"
+    }
+  },
+  "uses": {
+    "modules": [
+      "supadata/lib@1"
+    ]
+  }
+}

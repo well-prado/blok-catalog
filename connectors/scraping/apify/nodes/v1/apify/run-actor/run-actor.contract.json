@@ -1,0 +1,136 @@
+{
+  "id": "apify/run-actor@1",
+  "description": "Starts an Actor and waits for it up to 60 seconds; a longer run goes on, and get-run or a webhook tells when it ends. Apify takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "actor": {
+        "type": "string",
+        "minLength": 1,
+        "description": "owner/name, or the Actor's id."
+      },
+      "input": {
+        "type": "object",
+        "description": "The Actor's own input."
+      },
+      "waitSeconds": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 60,
+        "description": "Default 0: answers at once."
+      },
+      "maxItems": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "The most results to pay for, on an Actor that charges by result."
+      },
+      "maxCostUsd": {
+        "type": "number",
+        "description": "The most the run may cost."
+      },
+      "timeoutSeconds": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Stops the run after this long."
+      },
+      "memoryMb": {
+        "type": "integer",
+        "description": "A power of 2 from 128."
+      },
+      "build": {
+        "type": "string",
+        "description": "A tag or number. Default: the Actor's own."
+      },
+      "webhookUrl": {
+        "type": "string",
+        "description": "Apify calls it when the run ends, in any way."
+      }
+    },
+    "required": [
+      "actor"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "started",
+          "maybe_started"
+        ]
+      },
+      "runId": {
+        "type": "string"
+      },
+      "state": {
+        "type": "string",
+        "enum": [
+          "running",
+          "succeeded",
+          "failed",
+          "timed_out",
+          "aborted"
+        ],
+        "description": "running until it ends."
+      },
+      "message": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The Actor's own words."
+      },
+      "datasetId": {
+        "type": "string",
+        "description": "Where its results are: list-items reads them."
+      },
+      "storeId": {
+        "type": "string",
+        "description": "Its key-value store."
+      },
+      "costUsd": {
+        "type": [
+          "number",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "apify.run"
+  ],
+  "connections": {
+    "apify": {
+      "provider": "apify"
+    }
+  },
+  "uses": {
+    "modules": [
+      "apify/lib@1"
+    ]
+  }
+}

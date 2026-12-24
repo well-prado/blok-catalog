@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "ImgbbUploadImage",
+  "description": "Uploads an image, or copies one from an address, and answers its public address, for a signed-in caller. Ejected as workflows/v1/imgbb-upload-image/imgbb-upload-image.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/imgbb/upload-image",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "imgbb/upload-image@1",
+      "inputs": {
+        "contentBase64": "data:image/gif;base64,R0lGOD",
+        "name": "cat",
+        "expiresInSeconds": 600
+      },
+      "connect": {
+        "imgbb": "imgbb"
+      }
+    }
+  ]
+}

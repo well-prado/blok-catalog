@@ -1,0 +1,107 @@
+{
+  "id": "creatomate/get-render@1",
+  "description": "Tells whether a render is ready, and where its file is.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "renderId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "renderId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "renderId": {
+        "type": "string"
+      },
+      "state": {
+        "type": "string",
+        "enum": [
+          "running",
+          "succeeded",
+          "failed"
+        ]
+      },
+      "url": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Null until it is ready."
+      },
+      "width": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "height": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "durationSeconds": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "error": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "reference": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "renderId",
+      "state",
+      "url",
+      "width",
+      "height",
+      "durationSeconds",
+      "error",
+      "reference"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "creatomate": {
+      "provider": "creatomate"
+    }
+  },
+  "uses": {
+    "modules": [
+      "creatomate/lib@1"
+    ]
+  }
+}

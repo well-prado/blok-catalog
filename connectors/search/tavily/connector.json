@@ -1,0 +1,31 @@
+{
+  "name": "tavily",
+  "version": "0.1.0",
+  "category": "search",
+  "description": "Web search made for AI: results with their text, an answer with sources, and pages, sites and site maps as text.",
+  "keywords": [
+    "tavily",
+    "search",
+    "agent-tool",
+    "rag",
+    "news",
+    "extract",
+    "crawl"
+  ],
+  "nodes": [
+    "tavily/crawl-site@1",
+    "tavily/extract-pages@1",
+    "tavily/map-site@1",
+    "tavily/search@1"
+  ],
+  "connections": {
+    "tavily": {
+      "provider": "tavily",
+      "fields": {
+        "apiKey": "An API key (secret).",
+        "apiBase": "Optional. Default https://api.tavily.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

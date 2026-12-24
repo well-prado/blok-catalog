@@ -1,0 +1,111 @@
+{
+  "id": "postiz/list-posts@1",
+  "description": "Lists the posts of a period, and whether each one went out.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "from": {
+        "type": "string",
+        "description": "ISO time."
+      },
+      "to": {
+        "type": "string",
+        "description": "ISO time."
+      }
+    },
+    "required": [
+      "from",
+      "to"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "posts": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "postId": {
+              "type": "string"
+            },
+            "state": {
+              "type": "string",
+              "enum": [
+                "queued",
+                "published",
+                "error",
+                "draft"
+              ]
+            },
+            "at": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            },
+            "url": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "error": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "channelId": {
+              "type": "string"
+            },
+            "provider": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "postId",
+            "state",
+            "at",
+            "text",
+            "url",
+            "error",
+            "channelId",
+            "provider"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "posts"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "postiz": {
+      "provider": "postiz"
+    }
+  },
+  "uses": {
+    "modules": [
+      "postiz/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "ReplicateStartRun",
+  "description": "Runs a model, waiting up to 60 seconds for its result if asked; get-run or a webhook brings a longer one, for a signed-in caller. Ejected as workflows/v1/replicate-start-run/replicate-start-run.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/replicate/start-run",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "quota_exceeded": 503,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "replicate/start-run@1",
+      "inputs": {
+        "model": "black-forest-labs/flux-schnell",
+        "input": {
+          "prompt": "a cat"
+        },
+        "waitSeconds": 30,
+        "maxSeconds": 120,
+        "webhookUrl": "https://app.example.com/replicate"
+      },
+      "connect": {
+        "replicate": "replicate"
+      }
+    }
+  ]
+}

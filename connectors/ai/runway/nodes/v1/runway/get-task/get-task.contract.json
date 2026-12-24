@@ -1,0 +1,97 @@
+{
+  "id": "runway/get-task@1",
+  "description": "Tells how far a video or image is, and where its files are when it ends.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "taskId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "taskId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "taskId": {
+        "type": "string"
+      },
+      "state": {
+        "type": "string",
+        "enum": [
+          "running",
+          "succeeded",
+          "failed",
+          "canceled"
+        ],
+        "description": "running until it ends."
+      },
+      "progress": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "description": "0 to 1, while it runs."
+      },
+      "files": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "description": "Expires: copy the file."
+        }
+      },
+      "error": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "errorCode": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "SAFETY..., INTERNAL..., INPUT_PREPROCESSING..., ASSET.INVALID"
+      }
+    },
+    "required": [
+      "taskId",
+      "state",
+      "progress",
+      "files",
+      "error",
+      "errorCode"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "runway": {
+      "provider": "runway"
+    }
+  },
+  "uses": {
+    "modules": [
+      "runway/lib@1"
+    ]
+  }
+}

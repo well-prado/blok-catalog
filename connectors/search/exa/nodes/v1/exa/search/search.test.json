@@ -1,0 +1,24 @@
+{
+  "node": "exa/search@1",
+  "connections": {
+    "exa": {
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "query": "how BLOK runs a workflow",
+        "limit": 3,
+        "text": true,
+        "maxCharacters": 500,
+        "summary": "what it is"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}
