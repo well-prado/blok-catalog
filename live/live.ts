@@ -34,6 +34,7 @@ export type Kit = {
 export type Call = (label: string, id: string, input: unknown, expect?: { fails?: string; on?: string }) => Promise<any>;
 export type Service = {
   connector: string;
+  docker?: false; // a hosted service: it starts no container
   up: (kit: Kit) => Promise<{ connection: Fields; bad?: Fields }>; // bad: the same service, a wrong credential
   cases: (call: Call, kit: Kit) => Promise<void>;
 };
@@ -42,7 +43,7 @@ const NET = `blok-live-${process.pid}`;
 let containers: string[] = [];
 const clean = () => {
   if (containers.length) Bun.spawnSync(["docker", "rm", "-f", "-v", ...containers]);
-  Bun.spawnSync(["docker", "network", "rm", NET]);
+  if (Bun.which("docker")) Bun.spawnSync(["docker", "network", "rm", NET]);
   containers = [];
 };
 for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => (clean(), process.exit(1)));
@@ -100,7 +101,7 @@ async function run(name: string, service: Service): Promise<boolean> {
 
   console.log(name);
   try {
-    await sh(["docker", "network", "create", NET]);
+    if (service.docker !== false) await sh(["docker", "network", "create", NET]);
     const { connection, bad } = await service.up(kit);
     await sh([BLOKCTL!, "init", "app"], base);
     await sh([BLOKCTL!, "add", "connector", service.connector, "--from", ROOT], app);

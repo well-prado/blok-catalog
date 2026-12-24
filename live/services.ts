@@ -1,11 +1,9 @@
 // The real services: how each starts in Docker, and the calls every node of its connector makes on it.
 import type { Fields, Kit, Service } from "./live";
+import { SANDBOXES } from "./sandboxes";
+import { PNG, same } from "./values";
 
-const PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
 const PASSWORD = `Live-${crypto.randomUUID()}`;
-const same = (what: string, got: unknown, want: unknown) => {
-  if (JSON.stringify(got) !== JSON.stringify(want)) throw new Error(`${what}: wanted ${JSON.stringify(want)}, got ${JSON.stringify(got)}`);
-};
 
 // A server on this machine that keeps the webhooks a container delivers.
 function inbox() {
@@ -42,6 +40,7 @@ const php = (kit: Kit, code: string, installing = false) =>
   kit.exec("wp", ["php"], `<?php ${installing ? "define('WP_INSTALLING', true); " : ""}$_SERVER['HTTP_HOST'] = 'localhost:18081'; require '/var/www/html/wp-load.php'; global $wp_rewrite, $wpdb; ${code}`);
 
 export const SERVICES: Record<string, Service> = {
+  ...SANDBOXES,
   wordpress: {
     connector: "wordpress",
     async up(kit) {
