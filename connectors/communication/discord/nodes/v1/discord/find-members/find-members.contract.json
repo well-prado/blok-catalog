@@ -1,0 +1,105 @@
+{
+  "id": "discord/find-members@1",
+  "description": "Finds a server's members whose name or nickname starts with a text.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "guildId": {
+        "type": "string",
+        "pattern": "^[0-9]+$",
+        "description": "The server's id."
+      },
+      "query": {
+        "type": "string",
+        "minLength": 1
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000,
+        "description": "Default 1."
+      }
+    },
+    "required": [
+      "guildId",
+      "query"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "members": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "userId": {
+              "type": "string"
+            },
+            "username": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string",
+              "description": "Nickname, or name."
+            },
+            "isBot": {
+              "type": "boolean"
+            },
+            "roleIds": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "joinedAt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "userId",
+            "username",
+            "name",
+            "isBot",
+            "roleIds",
+            "joinedAt"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "members"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "discord": {
+      "provider": "discord"
+    }
+  },
+  "uses": {
+    "modules": [
+      "discord/lib@1"
+    ]
+  }
+}

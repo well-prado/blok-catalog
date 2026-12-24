@@ -1,0 +1,69 @@
+{
+  "id": "supabase/storage-delete@1",
+  "description": "Deletes files from a bucket. Those that were not there are left out of the answer.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "bucket": {
+        "type": "string",
+        "minLength": 1
+      },
+      "paths": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1,
+        "maxItems": 1000
+      }
+    },
+    "required": [
+      "bucket",
+      "paths"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "deleted": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "deleted"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "supabase.storage.delete"
+  ],
+  "connections": {
+    "supabase": {
+      "provider": "supabase"
+    }
+  },
+  "uses": {
+    "modules": [
+      "supabase/lib@1"
+    ]
+  }
+}

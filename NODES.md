@@ -1226,6 +1226,114 @@ Sends an alert push notification to iOS/macOS devices through Apple Push Notific
 - Add: `blokctl node add apns/send@1`
 - Version: 0.1.2 (connector apns)
 
+## discord/add-reaction@1
+
+Reacts to a message. Repeating it leaves one reaction.
+
+- Input: `channelId` string (required), `emoji` string (required), `messageId` string (required)
+- Output: `added` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `discord.write`
+- Connections: `discord`
+- Add: `blokctl node add discord/add-reaction@1`
+- Version: 0.3.0 (connector discord)
+
+## discord/create-channel@1
+
+Creates a channel in a server. Discord takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `guildId` string (required), `name` string (required), `parentId` string, `topic` string, `type` string
+- Output: `channelId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `discord.write`
+- Connections: `discord`
+- Add: `blokctl node add discord/create-channel@1`
+- Version: 0.3.0 (connector discord)
+
+## discord/create-thread@1
+
+Opens a thread, from a message or on its own in the channel. Discord takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `channelId` string (required), `messageId` string, `name` string (required)
+- Output: `status` string (required), `threadId` string
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `discord.write`
+- Connections: `discord`
+- Add: `blokctl node add discord/create-thread@1`
+- Version: 0.3.0 (connector discord)
+
+## discord/delete-message@1
+
+Deletes a message.
+
+- Input: `channelId` string (required), `messageId` string (required)
+- Output: `deleted` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `discord.delete`
+- Connections: `discord`
+- Add: `blokctl node add discord/delete-message@1`
+- Version: 0.3.0 (connector discord)
+
+## discord/edit-message@1
+
+Changes a message the bot posted. Repeating it leaves the message as it is.
+
+- Input: `channelId` string (required), `content` string, `embeds` array, `messageId` string (required)
+- Output: `messageId` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `discord.send`
+- Connections: `discord`
+- Add: `blokctl node add discord/edit-message@1`
+- Version: 0.3.0 (connector discord)
+
+## discord/find-members@1
+
+Finds a server's members whose name or nickname starts with a text.
+
+- Input: `guildId` string (required), `limit` integer, `query` string (required)
+- Output: `members` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `discord`
+- Add: `blokctl node add discord/find-members@1`
+- Version: 0.3.0 (connector discord)
+
+## discord/list-channels@1
+
+Lists a server's channels, in the order of its sidebar.
+
+- Input: `guildId` string (required)
+- Output: `channels` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `discord`
+- Add: `blokctl node add discord/list-channels@1`
+- Version: 0.3.0 (connector discord)
+
+## discord/list-messages@1
+
+Lists a channel's messages, newest first.
+
+- Input: `after` string, `before` string, `channelId` string (required), `limit` integer
+- Output: `messages` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `discord`
+- Add: `blokctl node add discord/list-messages@1`
+- Version: 0.3.0 (connector discord)
+
+## discord/list-roles@1
+
+Lists a server's roles.
+
+- Input: `guildId` string (required)
+- Output: `roles` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `discord`
+- Add: `blokctl node add discord/list-roles@1`
+- Version: 0.3.0 (connector discord)
+
 ## discord/send-message@1
 
 Posts a message to a Discord channel with a bot (Create Message, POST /channels/{id}/messages). The bot token comes from the discord connection (field botToken; optional apiBase). Discord keeps no idempotency key past a few minutes: a step that has started before posts nothing and answers status maybe_sent. Give content, embeds or both. Not chat/post@1: it requires channelId, which that interface does not have. Errors (by Discord's HTTP status): invalid_input (400, e.g. Invalid Form Body 50035; nothing to send), unauthorized (401: a wrong token), forbidden (403: Missing Permissions/Access), not_found (404: Unknown Channel, Unknown Webhook), conflict (409), rate_limited (429, with Discord's retry_after), upstream_unavailable (5xx, connection refused), timeout (no answer in time: the message may have been sent).
@@ -1236,7 +1344,31 @@ Posts a message to a Discord channel with a bot (Create Message, POST /channels/
 - Effects: `discord.send`
 - Connections: `discord`
 - Add: `blokctl node add discord/send-message@1`
-- Version: 0.2.3 (connector discord)
+- Version: 0.3.0 (connector discord)
+
+## discord/set-role@1
+
+Gives a member a role, or takes it away. Repeating it changes nothing.
+
+- Input: `guildId` string (required), `has` boolean (required), `reason` string, `roleId` string (required), `userId` string (required)
+- Output: `has` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `discord.write`
+- Connections: `discord`
+- Add: `blokctl node add discord/set-role@1`
+- Version: 0.3.0 (connector discord)
+
+## discord/verify-interaction@1
+
+Checks that a slash command, button or form comes from Discord (Ed25519 signature over the raw body, 5 minutes at most) and answers it, parsed.
+
+- Input: `body` string (required), `signature` string (required), `timestamp` string (required)
+- Output: `interaction` any (required), `isPing` boolean (required), `type` string (required)
+- Errors: `invalid_signature`, `invalid_input`
+- Effects: none
+- Connections: `discord`
+- Add: `blokctl node add discord/verify-interaction@1`
+- Version: 0.3.0 (connector discord)
 
 ## discord/webhook-send@1
 
@@ -1248,7 +1380,7 @@ Posts a message through a Discord webhook (Execute Webhook with wait=true, so it
 - Effects: `discord.send`
 - Connections: `discord`
 - Add: `blokctl node add discord/webhook-send@1`
-- Version: 0.2.3 (connector discord)
+- Version: 0.3.0 (connector discord)
 
 ## expo/send@1
 
@@ -1850,6 +1982,114 @@ Sends an SMS. seven takes no idempotency key: a step that has started before (a 
 - Add: `blokctl node add seven/send-sms@1`
 - Version: 0.1.1 (connector seven)
 
+## slack/add-reaction@1
+
+Adds an emoji reaction to a message. Repeating it leaves one reaction.
+
+- Input: `channel` string (required), `emoji` string (required), `ts` string (required)
+- Output: `added` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `slack.write`
+- Connections: `slack`
+- Add: `blokctl node add slack/add-reaction@1`
+- Version: 0.3.0 (connector slack)
+
+## slack/create-channel@1
+
+Creates a channel. A name already taken is conflict. Slack takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `isPrivate` boolean, `name` string (required)
+- Output: `channelId` string, `name` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `slack.write`
+- Connections: `slack`
+- Add: `blokctl node add slack/create-channel@1`
+- Version: 0.3.0 (connector slack)
+
+## slack/delete-message@1
+
+Deletes a message the bot posted.
+
+- Input: `channel` string (required), `ts` string (required)
+- Output: `deleted` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `slack.delete`
+- Connections: `slack`
+- Add: `blokctl node add slack/delete-message@1`
+- Version: 0.3.0 (connector slack)
+
+## slack/get-user@1
+
+Reads a person by id or by email: use their id as the channel of send-message to write to them.
+
+- Input: `email` string, `userId` string
+- Output: `user` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `slack`
+- Add: `blokctl node add slack/get-user@1`
+- Version: 0.3.0 (connector slack)
+
+## slack/invite-user@1
+
+Adds a person to a channel. Someone already in it stays, with no error.
+
+- Input: `channel` string (required), `userId` string (required)
+- Output: `invited` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `slack.write`
+- Connections: `slack`
+- Add: `blokctl node add slack/invite-user@1`
+- Version: 0.3.0 (connector slack)
+
+## slack/list-channels@1
+
+Lists the workspace's channels, one page at a time.
+
+- Input: `cursor` string, `includeArchived` boolean, `limit` integer, `types` array
+- Output: `channels` array (required), `nextCursor` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `slack`
+- Add: `blokctl node add slack/list-channels@1`
+- Version: 0.3.0 (connector slack)
+
+## slack/list-messages@1
+
+Lists a channel's messages, newest first, one page at a time.
+
+- Input: `channel` string (required), `cursor` string, `latest` string, `limit` integer, `oldest` string
+- Output: `messages` array (required), `nextCursor` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `slack`
+- Add: `blokctl node add slack/list-messages@1`
+- Version: 0.3.0 (connector slack)
+
+## slack/list-replies@1
+
+Lists the messages of a thread, the first one included, oldest first.
+
+- Input: `channel` string (required), `cursor` string, `limit` integer, `threadTs` string (required)
+- Output: `messages` array (required), `nextCursor` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `slack`
+- Add: `blokctl node add slack/list-replies@1`
+- Version: 0.3.0 (connector slack)
+
+## slack/list-users@1
+
+Lists the workspace's people and bots, one page at a time.
+
+- Input: `cursor` string, `limit` integer
+- Output: `nextCursor` ["string","null"] (required), `users` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `slack`
+- Add: `blokctl node add slack/list-users@1`
+- Version: 0.3.0 (connector slack)
+
 ## slack/send-message@1
 
 Posts a message to a Slack channel, DM or thread with a bot (Web API chat.postMessage). The bot token comes from the slack connection (field botToken; optional apiBase). Slack takes no idempotency key: a step that has started before (a crash or timeout after it began) posts nothing and answers status maybe_sent. It implements chat/post@1. Errors (Slack's error word decides): invalid_input (no_text, msg_too_long, invalid_blocks, invalid_payload), unauthorized (not_authed, invalid_auth, token_revoked; a webhook's no_service), forbidden (missing_scope, not_in_channel, restricted_action, action_prohibited), not_found (channel_not_found, message_not_found), conflict (is_archived, channel_is_archived, edit_window_closed), provider_rejected (any other refusal), rate_limited (429 or rate_limited), upstream_unavailable (5xx, internal_error, connection refused), timeout (no answer in time).
@@ -1860,7 +2100,7 @@ Posts a message to a Slack channel, DM or thread with a bot (Web API chat.postMe
 - Effects: `slack.send`
 - Connections: `slack`
 - Add: `blokctl node add slack/send-message@1`
-- Version: 0.2.3 (connector slack)
+- Version: 0.3.0 (connector slack)
 
 ## slack/update-message@1
 
@@ -1872,7 +2112,31 @@ Replaces the text (and blocks) of a message the bot posted (Web API chat.update)
 - Effects: `slack.update`
 - Connections: `slack`
 - Add: `blokctl node add slack/update-message@1`
-- Version: 0.2.3 (connector slack)
+- Version: 0.3.0 (connector slack)
+
+## slack/upload-file@1
+
+Shares a file, 10 MB at most, in a channel, with an optional message or inside a thread. Slack takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.
+
+- Input: `channel` string (required), `comment` string, `contentBase64` string (required), `filename` string (required), `threadTs` string, `title` string
+- Output: `fileId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `slack.send`
+- Connections: `slack`
+- Add: `blokctl node add slack/upload-file@1`
+- Version: 0.3.0 (connector slack)
+
+## slack/verify-webhook@1
+
+Checks that a request comes from Slack (X-Slack-Signature over the raw body, 5 minutes at most) and answers the event, slash command or button click, parsed.
+
+- Input: `body` string (required), `signature` string (required), `timestamp` string (required)
+- Output: `challenge` ["string","null"] (required), `event` any (required), `type` string (required)
+- Errors: `invalid_signature`, `invalid_input`
+- Effects: none
+- Connections: `slack`
+- Add: `blokctl node add slack/verify-webhook@1`
+- Version: 0.3.0 (connector slack)
 
 ## slack/webhook-send@1
 
@@ -1884,7 +2148,7 @@ Posts a message through a Slack incoming webhook (the channel is fixed by the we
 - Effects: `slack.send`
 - Connections: `slack`
 - Add: `blokctl node add slack/webhook-send@1`
-- Version: 0.2.3 (connector slack)
+- Version: 0.3.0 (connector slack)
 
 ## smtp/send-email@1
 
@@ -1920,7 +2184,7 @@ Answers a tap on a button, so the app stops its spinner; with text, as a notice 
 - Effects: `telegram.send`
 - Connections: `telegram`
 - Add: `blokctl node add telegram/answer-callback@1`
-- Version: 0.3.3 (connector telegram)
+- Version: 0.4.0 (connector telegram)
 
 ## telegram/delete-message@1
 
@@ -1932,7 +2196,7 @@ Deletes a message. Telegram lets a bot delete within 48 hours, more in groups it
 - Effects: `telegram.delete`
 - Connections: `telegram`
 - Add: `blokctl node add telegram/delete-message@1`
-- Version: 0.3.3 (connector telegram)
+- Version: 0.4.0 (connector telegram)
 
 ## telegram/edit-message@1
 
@@ -1944,7 +2208,19 @@ Changes the text and buttons of a message the bot sent. Repeating it leaves the 
 - Effects: `telegram.send`
 - Connections: `telegram`
 - Add: `blokctl node add telegram/edit-message@1`
-- Version: 0.3.3 (connector telegram)
+- Version: 0.4.0 (connector telegram)
+
+## telegram/get-chat-member@1
+
+Says whether a person is in a group or channel, and as what. The bot must run it to see others.
+
+- Input: `chatId` string (required), `userId` integer (required)
+- Output: `firstName` string (required), `isMember` boolean (required), `status` string (required), `username` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `telegram`
+- Add: `blokctl node add telegram/get-chat-member@1`
+- Version: 0.4.0 (connector telegram)
 
 ## telegram/get-file@1
 
@@ -1956,7 +2232,43 @@ Downloads a file someone sent the bot, up to 5 MB.
 - Effects: none
 - Connections: `telegram`
 - Add: `blokctl node add telegram/get-file@1`
-- Version: 0.3.3 (connector telegram)
+- Version: 0.4.0 (connector telegram)
+
+## telegram/pin-message@1
+
+Pins a message at the top of a chat, or takes the pin off.
+
+- Input: `chatId` string (required), `messageId` integer (required), `pinned` boolean, `silent` boolean
+- Output: `pinned` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `telegram.send`
+- Connections: `telegram`
+- Add: `blokctl node add telegram/pin-message@1`
+- Version: 0.4.0 (connector telegram)
+
+## telegram/send-chat-action@1
+
+Shows "typing..." or the like in a chat for 5 seconds, or until the bot's next message.
+
+- Input: `action` string, `chatId` string (required)
+- Output: `shown` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `telegram.send`
+- Connections: `telegram`
+- Add: `blokctl node add telegram/send-chat-action@1`
+- Version: 0.4.0 (connector telegram)
+
+## telegram/send-location@1
+
+Sends a point on the map. Telegram takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.
+
+- Input: `chatId` string (required), `latitude` number (required), `longitude` number (required)
+- Output: `messageId` integer, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `telegram.send`
+- Connections: `telegram`
+- Add: `blokctl node add telegram/send-location@1`
+- Version: 0.4.0 (connector telegram)
 
 ## telegram/send-media@1
 
@@ -1968,7 +2280,7 @@ Sends a photo, document, audio, video or voice message, by public URL, Telegram 
 - Effects: `telegram.send`
 - Connections: `telegram`
 - Add: `blokctl node add telegram/send-media@1`
-- Version: 0.3.3 (connector telegram)
+- Version: 0.4.0 (connector telegram)
 
 ## telegram/send-message@1
 
@@ -1980,7 +2292,19 @@ Sends a text message with a Telegram bot (Bot API sendMessage). The bot token co
 - Effects: `telegram.send`
 - Connections: `telegram`
 - Add: `blokctl node add telegram/send-message@1`
-- Version: 0.3.3 (connector telegram)
+- Version: 0.4.0 (connector telegram)
+
+## telegram/send-poll@1
+
+Sends a poll, or a quiz with one right answer. The votes come by webhook. Telegram takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.
+
+- Input: `anonymous` boolean, `chatId` string (required), `correctOption` integer, `multiple` boolean, `openSeconds` integer, `options` array (required), `question` string (required)
+- Output: `messageId` integer, `pollId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `telegram.send`
+- Connections: `telegram`
+- Add: `blokctl node add telegram/send-poll@1`
+- Version: 0.4.0 (connector telegram)
 
 ## telegram/set-webhook@1
 
@@ -1992,7 +2316,19 @@ Points the bot's updates at an https address, or stops them with an empty url.
 - Effects: `telegram.webhook`
 - Connections: `telegram`
 - Add: `blokctl node add telegram/set-webhook@1`
-- Version: 0.3.3 (connector telegram)
+- Version: 0.4.0 (connector telegram)
+
+## telegram/verify-webhook@1
+
+Checks that an update comes from Telegram (the secret set-webhook gave it, compared in constant time) and answers it, parsed.
+
+- Input: `body` string (required), `secretToken` string (required)
+- Output: `chatId` ["string","null"] (required), `text` ["string","null"] (required), `type` string (required), `update` any (required), `updateId` integer (required)
+- Errors: `invalid_signature`, `invalid_input`
+- Effects: none
+- Connections: `telegram`
+- Add: `blokctl node add telegram/verify-webhook@1`
+- Version: 0.4.0 (connector telegram)
 
 ## twilio/send-sms@1
 
@@ -2078,6 +2414,18 @@ Sends a notification to browser push subscriptions with the Web Push protocol: t
 - Add: `blokctl node add webpush/send@1`
 - Version: 0.1.2 (connector webpush)
 
+## whatsapp-cloud/get-media@1
+
+Downloads a file somebody sent, 10 MB at most, by the id in the webhook.
+
+- Input: `mediaId` string (required)
+- Output: `contentBase64` string (required), `mimeType` string (required), `size` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `timeout`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `whatsapp`
+- Add: `blokctl node add whatsapp-cloud/get-media@1`
+- Version: 0.3.0 (connector whatsapp-cloud)
+
 ## whatsapp-cloud/mark-read@1
 
 Marks an incoming WhatsApp message (and the ones before it) as read, so the sender sees blue ticks (Cloud API POST /<phoneNumberId>/messages with status read). The access token and phone number id come from the whatsapp connection. Marking a message read twice changes nothing, so a step that runs again simply marks it again. A read receipt is idempotent, so timeout is retryable. Errors (by Graph's HTTP status and error code): invalid_input (#100, #131008, #131009 and other 4xx: a bad parameter), unauthorized (401, #190: a wrong or expired token), forbidden (403, #10, #200-#299: a permission missing), not_found (404, #132001 template not found, an unknown phone number id), provider_rejected (Meta's rules: #131030 recipient not allowed, #131047 the 24-hour window closed, #131026 undeliverable, #368 blocked, #131042 billing), conflict (409), rate_limited (429, or a throttling code: #4, #80007, #130429, #131048, #131056), upstream_unavailable (5xx, #131000, #131016, connection refused), timeout (no answer in time).
@@ -2088,7 +2436,55 @@ Marks an incoming WhatsApp message (and the ones before it) as read, so the send
 - Effects: `whatsapp.read`
 - Connections: `whatsapp`
 - Add: `blokctl node add whatsapp-cloud/mark-read@1`
-- Version: 0.2.2 (connector whatsapp-cloud)
+- Version: 0.3.0 (connector whatsapp-cloud)
+
+## whatsapp-cloud/send-interactive@1
+
+Sends a text with up to 3 buttons, or with a list of up to 10 choices. WhatsApp takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.
+
+- Input: `body` string (required), `buttons` array, `footer` string, `header` string, `list` object, `replyTo` string, `to` string (required)
+- Output: `messageId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `timeout`, `rate_limited`, `upstream_unavailable`
+- Effects: `whatsapp-cloud.send`
+- Connections: `whatsapp`
+- Add: `blokctl node add whatsapp-cloud/send-interactive@1`
+- Version: 0.3.0 (connector whatsapp-cloud)
+
+## whatsapp-cloud/send-location@1
+
+Sends a point on the map, with a name and an address. WhatsApp takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.
+
+- Input: `address` string, `latitude` number (required), `longitude` number (required), `name` string, `to` string (required)
+- Output: `messageId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `timeout`, `rate_limited`, `upstream_unavailable`
+- Effects: `whatsapp-cloud.send`
+- Connections: `whatsapp`
+- Add: `blokctl node add whatsapp-cloud/send-location@1`
+- Version: 0.3.0 (connector whatsapp-cloud)
+
+## whatsapp-cloud/send-media@1
+
+Sends an image, video, audio, document or sticker, by public URL or by the id of upload-media. WhatsApp takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.
+
+- Input: `caption` string, `filename` string, `mediaId` string, `replyTo` string, `to` string (required), `type` string (required), `url` string
+- Output: `messageId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `timeout`, `rate_limited`, `upstream_unavailable`
+- Effects: `whatsapp-cloud.send`
+- Connections: `whatsapp`
+- Add: `blokctl node add whatsapp-cloud/send-media@1`
+- Version: 0.3.0 (connector whatsapp-cloud)
+
+## whatsapp-cloud/send-reaction@1
+
+Reacts to a message with an emoji. An empty one takes the reaction off.
+
+- Input: `emoji` string (required), `messageId` string (required), `to` string (required)
+- Output: `messageId` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `timeout`, `rate_limited`, `upstream_unavailable`
+- Effects: `whatsapp-cloud.send`
+- Connections: `whatsapp`
+- Add: `blokctl node add whatsapp-cloud/send-reaction@1`
+- Version: 0.3.0 (connector whatsapp-cloud)
 
 ## whatsapp-cloud/send-template@1
 
@@ -2100,7 +2496,7 @@ Sends an approved WhatsApp message template through the WhatsApp Business Cloud 
 - Effects: `whatsapp.send`
 - Connections: `whatsapp`
 - Add: `blokctl node add whatsapp-cloud/send-template@1`
-- Version: 0.2.2 (connector whatsapp-cloud)
+- Version: 0.3.0 (connector whatsapp-cloud)
 
 ## whatsapp-cloud/send-text@1
 
@@ -2112,7 +2508,19 @@ Sends a WhatsApp text message through the WhatsApp Business Cloud API (POST /<ph
 - Effects: `whatsapp.send`
 - Connections: `whatsapp`
 - Add: `blokctl node add whatsapp-cloud/send-text@1`
-- Version: 0.2.2 (connector whatsapp-cloud)
+- Version: 0.3.0 (connector whatsapp-cloud)
+
+## whatsapp-cloud/upload-media@1
+
+Uploads a file, 10 MB at most, and answers the id send-media takes. WhatsApp keeps it 30 days.
+
+- Input: `contentBase64` string (required), `filename` string, `mimeType` string (required)
+- Output: `mediaId` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `timeout`, `rate_limited`, `upstream_unavailable`
+- Effects: `whatsapp-cloud.write`
+- Connections: `whatsapp`
+- Add: `blokctl node add whatsapp-cloud/upload-media@1`
+- Version: 0.3.0 (connector whatsapp-cloud)
 
 ## whatsapp-cloud/verify-webhook@1
 
@@ -2124,7 +2532,7 @@ Checks that a webhook really comes from Meta: the X-Hub-Signature-256 header mus
 - Effects: none
 - Connections: `whatsapp`
 - Add: `blokctl node add whatsapp-cloud/verify-webhook@1`
-- Version: 0.2.2 (connector whatsapp-cloud)
+- Version: 0.3.0 (connector whatsapp-cloud)
 
 ## zenvia/send-sms@1
 
@@ -2426,6 +2834,30 @@ Creates an opportunity for a contact in a pipeline, or updates the one the conta
 - Add: `blokctl node add highlevel/upsert-opportunity@1`
 - Version: 0.1.3 (connector highlevel)
 
+## hubspot/add-note@1
+
+Writes a note in the timeline of a contact, company, deal or ticket. HubSpot takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `at` string, `body` string (required), `linkTo` array (required), `ownerId` string
+- Output: `id` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `hubspot.write`
+- Connections: `hubspot`
+- Add: `blokctl node add hubspot/add-note@1`
+- Version: 0.3.0 (connector hubspot)
+
+## hubspot/archive-object@1
+
+Moves an object to HubSpot's recycle bin, where it can be restored for 90 days.
+
+- Input: `objectId` string (required), `objectType` string (required)
+- Output: `archived` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `hubspot.delete`
+- Connections: `hubspot`
+- Add: `blokctl node add hubspot/archive-object@1`
+- Version: 0.3.0 (connector hubspot)
+
 ## hubspot/create-deal@1
 
 Creates a deal, optionally associated with a contact (POST /crm/v3/objects/deals). HubSpot takes no idempotency key: a step that has started before (a crash or timeout after it began) creates nothing and answers status maybe_created.
@@ -2436,7 +2868,19 @@ Creates a deal, optionally associated with a contact (POST /crm/v3/objects/deals
 - Effects: `hubspot.write`
 - Connections: `hubspot`
 - Add: `blokctl node add hubspot/create-deal@1`
-- Version: 0.2.2 (connector hubspot)
+- Version: 0.3.0 (connector hubspot)
+
+## hubspot/create-object@1
+
+Creates an object, linked to others when asked. HubSpot takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `linkTo` array, `objectType` string (required), `properties` object (required)
+- Output: `id` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `hubspot.write`
+- Connections: `hubspot`
+- Add: `blokctl node add hubspot/create-object@1`
+- Version: 0.3.0 (connector hubspot)
 
 ## hubspot/get-contact@1
 
@@ -2448,7 +2892,55 @@ Reads one contact by its id or by email (GET /crm/v3/objects/contacts/{id}, idPr
 - Effects: none
 - Connections: `hubspot`
 - Add: `blokctl node add hubspot/get-contact@1`
-- Version: 0.2.2 (connector hubspot)
+- Version: 0.3.0 (connector hubspot)
+
+## hubspot/get-object@1
+
+Reads one object by id, or by a unique property such as a contact's email.
+
+- Input: `associations` array, `idProperty` string, `objectId` string (required), `objectType` string (required), `properties` array
+- Output: `links` array (required), `object` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `hubspot`
+- Add: `blokctl node add hubspot/get-object@1`
+- Version: 0.3.0 (connector hubspot)
+
+## hubspot/link-objects@1
+
+Links two objects with HubSpot's usual label. Repeating it leaves one link.
+
+- Input: `fromId` string (required), `fromType` string (required), `toId` string (required), `toType` string (required)
+- Output: `linked` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `hubspot.write`
+- Connections: `hubspot`
+- Add: `blokctl node add hubspot/link-objects@1`
+- Version: 0.3.0 (connector hubspot)
+
+## hubspot/search-objects@1
+
+Finds objects by text or by their properties, one page at a time.
+
+- Input: `after` string, `descending` boolean, `filters` array, `limit` integer, `objectType` string (required), `properties` array, `query` string, `sortBy` string
+- Output: `nextAfter` ["string","null"] (required), `objects` array (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `hubspot`
+- Add: `blokctl node add hubspot/search-objects@1`
+- Version: 0.3.0 (connector hubspot)
+
+## hubspot/update-object@1
+
+Changes an object's properties. Only those given change.
+
+- Input: `idProperty` string, `objectId` string (required), `objectType` string (required), `properties` object (required)
+- Output: `object` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `hubspot.write`
+- Connections: `hubspot`
+- Add: `blokctl node add hubspot/update-object@1`
+- Version: 0.3.0 (connector hubspot)
 
 ## hubspot/upsert-contact@1
 
@@ -2460,7 +2952,19 @@ Creates or updates the contact with this email (POST /crm/v3/objects/contacts/ba
 - Effects: `hubspot.write`
 - Connections: `hubspot`
 - Add: `blokctl node add hubspot/upsert-contact@1`
-- Version: 0.2.2 (connector hubspot)
+- Version: 0.3.0 (connector hubspot)
+
+## hubspot/verify-webhook@1
+
+Checks the X-HubSpot-Signature-v3 of a webhook (5 minutes at most) and answers its events, parsed.
+
+- Input: `body` string (required), `method` string, `signature` string (required), `timestamp` string (required), `url` string (required)
+- Output: `events` array (required)
+- Errors: `invalid_signature`, `invalid_input`
+- Effects: none
+- Connections: `hubspot`
+- Add: `blokctl node add hubspot/verify-webhook@1`
+- Version: 0.3.0 (connector hubspot)
 
 ## keap/add-note@1
 
@@ -3290,6 +3794,18 @@ Runs one query on a SQL Server or Azure SQL database and answers the rows of its
 - Add: `blokctl node add sqlserver/query@1`
 - Version: 0.1.0 (connector sqlserver)
 
+## supabase/delete@1
+
+Deletes the rows that match the filters.
+
+- Input: `filters` array (required), `table` string (required)
+- Output: `rows` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `supabase.delete`
+- Connections: `supabase`
+- Add: `blokctl node add supabase/delete@1`
+- Version: 0.3.0 (connector supabase)
+
 ## supabase/insert@1
 
 Inserts rows into a Supabase table through PostgREST (POST /rest/v1/<table>), in one statement: all land or none do. PostgREST takes no idempotency key, so a step that has started before (a crash or timeout after it began) inserts nothing and answers status maybe_inserted; use supabase/upsert@1 with a key for a write that must land exactly once. The project URL and key come from the supabase connection (fields url, serviceKey).
@@ -3300,7 +3816,31 @@ Inserts rows into a Supabase table through PostgREST (POST /rest/v1/<table>), in
 - Effects: `supabase.write`
 - Connections: `supabase`
 - Add: `blokctl node add supabase/insert@1`
-- Version: 0.2.3 (connector supabase)
+- Version: 0.3.0 (connector supabase)
+
+## supabase/invoke-function@1
+
+Calls an Edge Function with a JSON body. Supabase takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_called.
+
+- Input: `body` object, `function` string (required), `repeatable` boolean
+- Output: `result` any, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `supabase.write`
+- Connections: `supabase`
+- Add: `blokctl node add supabase/invoke-function@1`
+- Version: 0.3.0 (connector supabase)
+
+## supabase/rpc@1
+
+Calls a Postgres function. Supabase takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_called.
+
+- Input: `args` object, `function` string (required), `repeatable` boolean
+- Output: `result` any, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `supabase.write`
+- Connections: `supabase`
+- Add: `blokctl node add supabase/rpc@1`
+- Version: 0.3.0 (connector supabase)
 
 ## supabase/select@1
 
@@ -3312,7 +3852,55 @@ Reads rows from a Supabase table through PostgREST (GET /rest/v1/<table>). Filte
 - Effects: none
 - Connections: `supabase`
 - Add: `blokctl node add supabase/select@1`
-- Version: 0.2.3 (connector supabase)
+- Version: 0.3.0 (connector supabase)
+
+## supabase/storage-delete@1
+
+Deletes files from a bucket. Those that were not there are left out of the answer.
+
+- Input: `bucket` string (required), `paths` array (required)
+- Output: `deleted` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `supabase.storage.delete`
+- Connections: `supabase`
+- Add: `blokctl node add supabase/storage-delete@1`
+- Version: 0.3.0 (connector supabase)
+
+## supabase/storage-download@1
+
+Downloads a file, 10 MB at most.
+
+- Input: `bucket` string (required), `path` string (required)
+- Output: `contentBase64` string (required), `contentType` string (required), `size` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `supabase`
+- Add: `blokctl node add supabase/storage-download@1`
+- Version: 0.3.0 (connector supabase)
+
+## supabase/storage-list@1
+
+Lists the files and folders inside a folder of a bucket.
+
+- Input: `bucket` string (required), `folder` string, `limit` integer, `offset` integer, `search` string
+- Output: `files` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `supabase`
+- Add: `blokctl node add supabase/storage-list@1`
+- Version: 0.3.0 (connector supabase)
+
+## supabase/storage-signed-url@1
+
+Makes a link that opens a private file for a while.
+
+- Input: `bucket` string (required), `expiresIn` integer (required), `path` string (required)
+- Output: `url` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `supabase`
+- Add: `blokctl node add supabase/storage-signed-url@1`
+- Version: 0.3.0 (connector supabase)
 
 ## supabase/storage-upload@1
 
@@ -3324,7 +3912,19 @@ Uploads a file to Supabase Storage (POST /storage/v1/object/<bucket>/<path>) fro
 - Effects: `supabase.storage.write`
 - Connections: `supabase`
 - Add: `blokctl node add supabase/storage-upload@1`
-- Version: 0.2.3 (connector supabase)
+- Version: 0.3.0 (connector supabase)
+
+## supabase/update@1
+
+Changes the rows that match the filters.
+
+- Input: `filters` array (required), `table` string (required), `values` object (required)
+- Output: `rows` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `supabase.write`
+- Connections: `supabase`
+- Add: `blokctl node add supabase/update@1`
+- Version: 0.3.0 (connector supabase)
 
 ## supabase/upsert@1
 
@@ -3336,7 +3936,7 @@ Inserts rows into a Supabase table or updates the ones whose conflict columns ma
 - Effects: `supabase.write`
 - Connections: `supabase`
 - Add: `blokctl node add supabase/upsert@1`
-- Version: 0.2.3 (connector supabase)
+- Version: 0.3.0 (connector supabase)
 
 ## turso/batch@1
 
@@ -3492,7 +4092,7 @@ Comments on an issue or pull request (POST /repos/{owner}/{repo}/issues/{number}
 - Effects: `github.write`
 - Connections: `github`
 - Add: `blokctl node add github/add-comment@1`
-- Version: 0.2.3 (connector github)
+- Version: 0.3.0 (connector github)
 
 ## github/create-issue@1
 
@@ -3504,7 +4104,43 @@ Opens an issue in a repository (POST /repos/{owner}/{repo}/issues). The token co
 - Effects: `github.write`
 - Connections: `github`
 - Add: `blokctl node add github/create-issue@1`
-- Version: 0.2.3 (connector github)
+- Version: 0.3.0 (connector github)
+
+## github/create-pull-request@1
+
+Opens a pull request. One already open for the same branches is conflict. GitHub takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `base` string (required), `body` string, `draft` boolean, `head` string (required), `owner` string (required), `repo` string (required), `title` string (required)
+- Output: `number` integer, `status` string (required), `url` string
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `github.write`
+- Connections: `github`
+- Add: `blokctl node add github/create-pull-request@1`
+- Version: 0.3.0 (connector github)
+
+## github/create-release@1
+
+Publishes a release, making its tag when it does not exist. A tag that already has one is conflict. GitHub takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `body` string, `draft` boolean, `generateNotes` boolean, `name` string, `owner` string (required), `prerelease` boolean, `repo` string (required), `tag` string (required), `target` string
+- Output: `releaseId` integer, `status` string (required), `url` string
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `github.write`
+- Connections: `github`
+- Add: `blokctl node add github/create-release@1`
+- Version: 0.3.0 (connector github)
+
+## github/delete-file@1
+
+Deletes a file with one commit.
+
+- Input: `branch` string, `message` string (required), `owner` string (required), `path` string (required), `repo` string (required), `sha` string
+- Output: `commit` ["string","null"] (required), `deleted` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `github.write`
+- Connections: `github`
+- Add: `blokctl node add github/delete-file@1`
+- Version: 0.3.0 (connector github)
 
 ## github/dispatch-workflow@1
 
@@ -3516,7 +4152,127 @@ Starts a GitHub Actions workflow that has a workflow_dispatch trigger (POST /rep
 - Effects: `github.dispatch`
 - Connections: `github`
 - Add: `blokctl node add github/dispatch-workflow@1`
-- Version: 0.2.3 (connector github)
+- Version: 0.3.0 (connector github)
+
+## github/get-file@1
+
+Reads a file of a repository, 1 MB at most, as text or base64.
+
+- Input: `owner` string (required), `path` string (required), `ref` string, `repo` string (required)
+- Output: `content` string (required), `encoding` string (required), `path` string (required), `sha` string (required), `size` integer (required), `url` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `github`
+- Add: `blokctl node add github/get-file@1`
+- Version: 0.3.0 (connector github)
+
+## github/get-issue@1
+
+Reads an issue or pull request by number.
+
+- Input: `number` integer (required), `owner` string (required), `repo` string (required)
+- Output: `issue` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `github`
+- Add: `blokctl node add github/get-issue@1`
+- Version: 0.3.0 (connector github)
+
+## github/get-repo@1
+
+Reads a repository: its main branch, stars, open issues and visibility.
+
+- Input: `owner` string (required), `repo` string (required)
+- Output: `archived` boolean (required), `defaultBranch` string (required), `description` ["string","null"] (required), `forks` integer (required), `fullName` string (required), `language` ["string","null"] (required), `openIssues` integer (required), `private` boolean (required), `pushedAt` ["string","null"] (required), `stars` integer (required), `topics` array (required), `url` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `github`
+- Add: `blokctl node add github/get-repo@1`
+- Version: 0.3.0 (connector github)
+
+## github/list-commits@1
+
+Lists a branch's commits, newest first.
+
+- Input: `owner` string (required), `page` integer, `path` string, `perPage` integer, `ref` string, `repo` string (required), `since` string, `until` string
+- Output: `commits` array (required), `hasMore` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `github`
+- Add: `blokctl node add github/list-commits@1`
+- Version: 0.3.0 (connector github)
+
+## github/list-issues@1
+
+Lists a repository's issues, newest first; pull requests are left out unless asked for.
+
+- Input: `assignee` string, `includePullRequests` boolean, `labels` array, `owner` string (required), `page` integer, `perPage` integer, `repo` string (required), `since` string, `state` string
+- Output: `hasMore` boolean (required), `issues` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `github`
+- Add: `blokctl node add github/list-issues@1`
+- Version: 0.3.0 (connector github)
+
+## github/list-pull-requests@1
+
+Lists a repository's pull requests, newest first.
+
+- Input: `base` string, `head` string, `owner` string (required), `page` integer, `perPage` integer, `repo` string (required), `state` string
+- Output: `hasMore` boolean (required), `pullRequests` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `github`
+- Add: `blokctl node add github/list-pull-requests@1`
+- Version: 0.3.0 (connector github)
+
+## github/list-releases@1
+
+Lists a repository's releases, newest first.
+
+- Input: `owner` string (required), `page` integer, `perPage` integer, `repo` string (required)
+- Output: `hasMore` boolean (required), `releases` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `github`
+- Add: `blokctl node add github/list-releases@1`
+- Version: 0.3.0 (connector github)
+
+## github/put-file@1
+
+Creates or replaces a file with one commit. The same content again makes no commit.
+
+- Input: `branch` string, `content` string (required), `encoding` string, `message` string (required), `owner` string (required), `path` string (required), `repo` string (required), `sha` string
+- Output: `changed` boolean (required), `commit` ["string","null"] (required), `sha` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `github.write`
+- Connections: `github`
+- Add: `blokctl node add github/put-file@1`
+- Version: 0.3.0 (connector github)
+
+## github/search-issues@1
+
+Finds issues and pull requests with GitHub's search, for example repo:ada/shop is:open label:bug.
+
+- Input: `order` string, `page` integer, `perPage` integer, `query` string (required), `sort` string
+- Output: `issues` array (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `github`
+- Add: `blokctl node add github/search-issues@1`
+- Version: 0.3.0 (connector github)
+
+## github/update-issue@1
+
+Changes an issue's title, text, state, labels or people. Only what is given changes; labels and assignees replace the old ones.
+
+- Input: `assignees` array, `body` string, `labels` array, `number` integer (required), `owner` string (required), `repo` string (required), `state` string, `stateReason` string, `title` string
+- Output: `issue` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `github.write`
+- Connections: `github`
+- Add: `blokctl node add github/update-issue@1`
+- Version: 0.3.0 (connector github)
 
 ## github/verify-webhook@1
 
@@ -3528,7 +4284,7 @@ Checks a GitHub webhook delivery's X-Hub-Signature-256 (HMAC-SHA256 of the raw b
 - Effects: none
 - Connections: `github`
 - Add: `blokctl node add github/verify-webhook@1`
-- Version: 0.2.3 (connector github)
+- Version: 0.3.0 (connector github)
 
 ## gitlab/add-comment@1
 
@@ -3578,6 +4334,30 @@ Checks a GitLab webhook's X-Gitlab-Token against the connection's webhookSecret 
 - Add: `blokctl node add gitlab/verify-webhook@1`
 - Version: 0.1.3 (connector gitlab)
 
+## jira/add-attachment@1
+
+Attaches a file, 10 MB at most, to an issue. Jira takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `contentBase64` string (required), `filename` string (required), `issueKey` string (required)
+- Output: `attachmentId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `jira.write`
+- Connections: `jira`
+- Add: `blokctl node add jira/add-attachment@1`
+- Version: 0.2.0 (connector jira)
+
+## jira/add-comment@1
+
+Comments on an issue, in plain text. Jira takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `body` string (required), `issueKey` string (required)
+- Output: `commentId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `jira.write`
+- Connections: `jira`
+- Add: `blokctl node add jira/add-comment@1`
+- Version: 0.2.0 (connector jira)
+
 ## jira/create-issue@1
 
 Creates a Jira Cloud issue (POST /rest/api/3/issue): project key, issue type (default Task), summary, a plain-text description sent as Atlassian Document Format, labels, priority, assignee and parent. Authenticates with the jira connection (site, email and apiToken, Basic auth). Jira takes no idempotency key: a step that has started before (a crash or timeout after it began) creates nothing and answers status maybe_created.
@@ -3588,7 +4368,79 @@ Creates a Jira Cloud issue (POST /rest/api/3/issue): project key, issue type (de
 - Effects: `jira.write`
 - Connections: `jira`
 - Add: `blokctl node add jira/create-issue@1`
-- Version: 0.1.3 (connector jira)
+- Version: 0.2.0 (connector jira)
+
+## jira/find-users@1
+
+Finds people by name or email, for their accountId.
+
+- Input: `limit` integer, `query` string (required)
+- Output: `users` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `jira`
+- Add: `blokctl node add jira/find-users@1`
+- Version: 0.2.0 (connector jira)
+
+## jira/get-issue@1
+
+Reads an issue.
+
+- Input: `fields` array, `issueKey` string (required)
+- Output: `issue` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `jira`
+- Add: `blokctl node add jira/get-issue@1`
+- Version: 0.2.0 (connector jira)
+
+## jira/search-issues@1
+
+Finds issues with JQL, one page at a time.
+
+- Input: `fields` array, `jql` string (required), `limit` integer, `pageToken` string
+- Output: `issues` array (required), `nextPageToken` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `jira`
+- Add: `blokctl node add jira/search-issues@1`
+- Version: 0.2.0 (connector jira)
+
+## jira/transition-issue@1
+
+Moves an issue to another status, by the status's or the transition's name. An issue already there stays, with no error.
+
+- Input: `issueKey` string (required), `to` string (required)
+- Output: `moved` boolean (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `jira.write`
+- Connections: `jira`
+- Add: `blokctl node add jira/transition-issue@1`
+- Version: 0.2.0 (connector jira)
+
+## jira/update-issue@1
+
+Changes an issue's fields. Only what is given changes; the status moves with transition-issue.
+
+- Input: `assigneeAccountId` ["string","null"], `description` string, `dueDate` ["string","null"], `fields` object, `issueKey` string (required), `labels` array, `priority` string, `summary` string
+- Output: `updated` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `jira.write`
+- Connections: `jira`
+- Add: `blokctl node add jira/update-issue@1`
+- Version: 0.2.0 (connector jira)
+
+## jira/verify-webhook@1
+
+Checks the X-Hub-Signature of a webhook Jira sends (HMAC-SHA256 of the raw body under the webhook's secret) and answers the event, parsed.
+
+- Input: `body` string (required), `signature` string (required)
+- Output: `event` any (required), `issueKey` ["string","null"] (required), `type` string (required)
+- Errors: `invalid_signature`, `invalid_input`
+- Effects: none
+- Connections: `jira`
+- Add: `blokctl node add jira/verify-webhook@1`
+- Version: 0.2.0 (connector jira)
 
 ## linear/create-issue@1
 
@@ -6276,7 +7128,55 @@ Creates up to 10 records in one call (POST /v0/{baseId}/{table}). Airtable takes
 - Effects: `airtable.write`
 - Connections: `airtable`
 - Add: `blokctl node add airtable/create-records@1`
-- Version: 0.2.3 (connector airtable)
+- Version: 0.3.0 (connector airtable)
+
+## airtable/delete-records@1
+
+Deletes up to 10 records. When one is not there, Airtable deletes none and says so.
+
+- Input: `baseId` string (required), `recordIds` array (required), `table` string (required)
+- Output: `deletedIds` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `airtable.delete`
+- Connections: `airtable`
+- Add: `blokctl node add airtable/delete-records@1`
+- Version: 0.3.0 (connector airtable)
+
+## airtable/get-record@1
+
+Reads one record.
+
+- Input: `baseId` string (required), `recordId` string (required), `table` string (required)
+- Output: `createdTime` string (required), `fields` any (required), `id` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `airtable`
+- Add: `blokctl node add airtable/get-record@1`
+- Version: 0.3.0 (connector airtable)
+
+## airtable/get-schema@1
+
+Lists a base's tables, with their fields and views.
+
+- Input: `baseId` string (required)
+- Output: `tables` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `airtable`
+- Add: `blokctl node add airtable/get-schema@1`
+- Version: 0.3.0 (connector airtable)
+
+## airtable/list-bases@1
+
+Lists the bases the token can see.
+
+- Input: `offset` string
+- Output: `bases` array (required), `offset` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `airtable`
+- Add: `blokctl node add airtable/list-bases@1`
+- Version: 0.3.0 (connector airtable)
 
 ## airtable/list-records@1
 
@@ -6288,7 +7188,7 @@ Lists one page of a table's records (GET /v0/{baseId}/{table}), optionally throu
 - Effects: none
 - Connections: `airtable`
 - Add: `blokctl node add airtable/list-records@1`
-- Version: 0.2.3 (connector airtable)
+- Version: 0.3.0 (connector airtable)
 
 ## airtable/update-records@1
 
@@ -6300,7 +7200,7 @@ Updates up to 10 records in one call (PATCH /v0/{baseId}/{table}): by record id,
 - Effects: `airtable.write`
 - Connections: `airtable`
 - Add: `blokctl node add airtable/update-records@1`
-- Version: 0.2.3 (connector airtable)
+- Version: 0.3.0 (connector airtable)
 
 ## asana/add-comment@1
 
@@ -7322,6 +8222,54 @@ Creates up to 10 records, or updates the ones whose merge fields match.
 - Add: `blokctl node add nocodb/upsert-records@1`
 - Version: 0.1.2 (connector nocodb)
 
+## notion/add-comment@1
+
+Comments on a page, or answers a comment thread. Notion takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `discussionId` string, `pageId` string, `text` string (required)
+- Output: `commentId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `notion.write`
+- Connections: `notion`
+- Add: `blokctl node add notion/add-comment@1`
+- Version: 0.3.0 (connector notion)
+
+## notion/append-blocks@1
+
+Adds content to the end of a page or block. Notion takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_appended.
+
+- Input: `after` string, `blockId` string (required), `blocks` array, `text` string
+- Output: `blockIds` array, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `notion.write`
+- Connections: `notion`
+- Add: `blokctl node add notion/append-blocks@1`
+- Version: 0.3.0 (connector notion)
+
+## notion/create-child-page@1
+
+Creates a page inside another page. For a row of a database, use create-page. Notion takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `blocks` array, `emoji` string, `parentPageId` string (required), `text` string, `title` string (required)
+- Output: `id` string, `status` string (required), `url` string
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `notion.write`
+- Connections: `notion`
+- Add: `blokctl node add notion/create-child-page@1`
+- Version: 0.3.0 (connector notion)
+
+## notion/create-database@1
+
+Creates a database inside a page. Notion takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `parentPageId` string (required), `properties` object (required), `title` string (required)
+- Output: `id` string, `status` string (required), `url` string
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `notion.write`
+- Connections: `notion`
+- Add: `blokctl node add notion/create-database@1`
+- Version: 0.3.0 (connector notion)
+
 ## notion/create-page@1
 
 Creates a page in a Notion database (POST /v1/pages, Notion-Version 2022-06-28). The token comes from the notion connection (field token; optional apiBase). Notion takes no idempotency key: a step that has started before (a crash or timeout after it began) creates nothing and answers status maybe_created.
@@ -7332,7 +8280,55 @@ Creates a page in a Notion database (POST /v1/pages, Notion-Version 2022-06-28).
 - Effects: `notion.write`
 - Connections: `notion`
 - Add: `blokctl node add notion/create-page@1`
-- Version: 0.2.3 (connector notion)
+- Version: 0.3.0 (connector notion)
+
+## notion/get-blocks@1
+
+Reads the content of a page or block, one level deep, as plain text and as Notion's blocks.
+
+- Input: `blockId` string (required), `pageSize` integer, `startCursor` string
+- Output: `blocks` array (required), `nextCursor` ["string","null"] (required), `text` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `notion`
+- Add: `blokctl node add notion/get-blocks@1`
+- Version: 0.3.0 (connector notion)
+
+## notion/get-database@1
+
+Reads a database's title and columns.
+
+- Input: `databaseId` string (required)
+- Output: `columns` array (required), `id` string (required), `title` string (required), `url` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `notion`
+- Add: `blokctl node add notion/get-database@1`
+- Version: 0.3.0 (connector notion)
+
+## notion/get-page@1
+
+Reads a page's title and properties. Its text comes from get-blocks.
+
+- Input: `pageId` string (required)
+- Output: `page` object (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `notion`
+- Add: `blokctl node add notion/get-page@1`
+- Version: 0.3.0 (connector notion)
+
+## notion/list-users@1
+
+Lists the workspace's people and bots.
+
+- Input: `pageSize` integer, `startCursor` string
+- Output: `nextCursor` ["string","null"] (required), `users` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `notion`
+- Add: `blokctl node add notion/list-users@1`
+- Version: 0.3.0 (connector notion)
 
 ## notion/query-database@1
 
@@ -7344,7 +8340,19 @@ Lists the pages of a Notion database, one page of results at a time (POST /v1/da
 - Effects: none
 - Connections: `notion`
 - Add: `blokctl node add notion/query-database@1`
-- Version: 0.2.3 (connector notion)
+- Version: 0.3.0 (connector notion)
+
+## notion/search@1
+
+Finds pages and databases by title, among those shared with the integration.
+
+- Input: `newestFirst` boolean, `pageSize` integer, `query` string, `startCursor` string, `type` string
+- Output: `nextCursor` ["string","null"] (required), `results` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `notion`
+- Add: `blokctl node add notion/search@1`
+- Version: 0.3.0 (connector notion)
 
 ## notion/update-page@1
 
@@ -7356,7 +8364,19 @@ Sets property values of a Notion page, or archives and restores it (PATCH /v1/pa
 - Effects: `notion.write`
 - Connections: `notion`
 - Add: `blokctl node add notion/update-page@1`
-- Version: 0.2.3 (connector notion)
+- Version: 0.3.0 (connector notion)
+
+## notion/verify-webhook@1
+
+Checks the X-Notion-Signature of a webhook (HMAC-SHA256 of the raw body under the webhook's verification token) and answers the event, parsed.
+
+- Input: `body` string (required), `signature` string (required)
+- Output: `entityId` ["string","null"] (required), `event` any (required), `type` string (required)
+- Errors: `invalid_signature`, `invalid_input`
+- Effects: none
+- Connections: `notion`
+- Add: `blokctl node add notion/verify-webhook@1`
+- Version: 0.3.0 (connector notion)
 
 ## raindrop/list-collections@1
 

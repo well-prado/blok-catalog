@@ -1,10 +1,28 @@
 {
   "name": "github",
-  "version": "0.2.3",
+  "version": "0.3.0",
   "category": "dev",
-  "description": "Open issues, comment, start GitHub Actions workflows and verify webhook signatures through the GitHub REST API.",
-  "keywords": ["github", "git", "issue", "comment", "actions", "workflow", "ci", "webhook", "devops", "repository"],
-  "nodes": ["github/add-comment@1", "github/create-issue@1", "github/dispatch-workflow@1", "github/verify-webhook@1"],
+  "description": "Read, open and change GitHub issues, files, pull requests and releases, start GitHub Actions workflows and verify webhook signatures through the GitHub REST API.",
+  "keywords": ["github", "git", "issue", "comment", "actions", "workflow", "ci", "webhook", "devops", "repository", "pull request", "release", "file", "commit", "search"],
+  "nodes": [
+    "github/add-comment@1",
+    "github/create-issue@1",
+    "github/create-pull-request@1",
+    "github/create-release@1",
+    "github/delete-file@1",
+    "github/dispatch-workflow@1",
+    "github/get-file@1",
+    "github/get-issue@1",
+    "github/get-repo@1",
+    "github/list-commits@1",
+    "github/list-issues@1",
+    "github/list-pull-requests@1",
+    "github/list-releases@1",
+    "github/put-file@1",
+    "github/search-issues@1",
+    "github/update-issue@1",
+    "github/verify-webhook@1"
+  ],
   "connections": {
     "github": {
       "provider": "github",

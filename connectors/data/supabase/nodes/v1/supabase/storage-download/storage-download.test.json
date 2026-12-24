@@ -1,0 +1,21 @@
+{
+  "node": "supabase/storage-download@1",
+  "connections": {
+    "supabase": {
+      "url": "http://127.0.0.1:9",
+      "serviceKey": "fake-servicekey"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "bucket": "docs",
+        "path": "a/b c.txt"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

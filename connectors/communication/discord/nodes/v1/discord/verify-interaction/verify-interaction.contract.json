@@ -1,0 +1,71 @@
+{
+  "id": "discord/verify-interaction@1",
+  "description": "Checks that a slash command, button or form comes from Discord (Ed25519 signature over the raw body, 5 minutes at most) and answers it, parsed.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "signature": {
+        "type": "string",
+        "description": "The X-Signature-Ed25519 header."
+      },
+      "timestamp": {
+        "type": "string",
+        "description": "The X-Signature-Timestamp header."
+      },
+      "body": {
+        "type": "string",
+        "description": "The request's raw body, byte for byte: ${request.rawBody}."
+      }
+    },
+    "required": [
+      "signature",
+      "timestamp",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string",
+        "enum": [
+          "ping",
+          "command",
+          "component",
+          "autocomplete",
+          "modal",
+          "other"
+        ]
+      },
+      "isPing": {
+        "type": "boolean",
+        "description": "Discord is checking the address: answer { \"type\": 1 }."
+      },
+      "interaction": {
+        "description": "The whole interaction, parsed."
+      }
+    },
+    "required": [
+      "type",
+      "isPing",
+      "interaction"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_signature",
+    "invalid_input"
+  ],
+  "effects": [],
+  "connections": {
+    "discord": {
+      "provider": "discord"
+    }
+  },
+  "uses": {
+    "modules": [
+      "discord/lib@1"
+    ]
+  }
+}

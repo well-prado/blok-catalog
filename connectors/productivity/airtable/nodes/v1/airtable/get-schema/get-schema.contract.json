@@ -1,0 +1,122 @@
+{
+  "id": "airtable/get-schema@1",
+  "description": "Lists a base's tables, with their fields and views.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "baseId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "baseId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "tables": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "fields": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string"
+                  },
+                  "options": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Of a select."
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "type",
+                  "options"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "views": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "fields",
+            "views"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "tables"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "airtable": {
+      "provider": "airtable"
+    }
+  },
+  "uses": {
+    "modules": [
+      "airtable/lib@1"
+    ]
+  }
+}

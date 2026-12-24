@@ -1,0 +1,27 @@
+{
+  "node": "hubspot/add-note@1",
+  "connections": {
+    "hubspot": {
+      "token": "fake-token",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "body": "Called",
+        "linkTo": [
+          {
+            "objectType": "contacts",
+            "objectId": "42"
+          }
+        ],
+        "at": "2026-12-01T00:00:00Z"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

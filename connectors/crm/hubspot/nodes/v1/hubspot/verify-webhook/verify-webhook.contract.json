@@ -1,0 +1,66 @@
+{
+  "id": "hubspot/verify-webhook@1",
+  "description": "Checks the X-HubSpot-Signature-v3 of a webhook (5 minutes at most) and answers its events, parsed.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "signature": {
+        "type": "string",
+        "description": "The X-HubSpot-Signature-v3 header."
+      },
+      "timestamp": {
+        "type": "string",
+        "description": "The X-HubSpot-Request-Timestamp header."
+      },
+      "url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The full public address HubSpot calls, query string included."
+      },
+      "method": {
+        "type": "string",
+        "description": "Default POST."
+      },
+      "body": {
+        "type": "string",
+        "description": "The request's raw body, byte for byte: ${request.rawBody}."
+      }
+    },
+    "required": [
+      "signature",
+      "timestamp",
+      "url",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "events": {
+        "type": "array",
+        "items": {},
+        "description": "One or more, each with subscriptionType and objectId."
+      }
+    },
+    "required": [
+      "events"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_signature",
+    "invalid_input"
+  ],
+  "effects": [],
+  "connections": {
+    "hubspot": {
+      "provider": "hubspot"
+    }
+  },
+  "uses": {
+    "modules": [
+      "hubspot/lib@1"
+    ]
+  }
+}

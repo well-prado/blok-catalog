@@ -1,0 +1,69 @@
+{
+  "id": "slack/add-reaction@1",
+  "description": "Adds an emoji reaction to a message. Repeating it leaves one reaction.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "channel": {
+        "type": "string",
+        "minLength": 1
+      },
+      "ts": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The message's ts."
+      },
+      "emoji": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The emoji's name, with or without colons: thumbsup."
+      }
+    },
+    "required": [
+      "channel",
+      "ts",
+      "emoji"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "added": {
+        "type": "boolean",
+        "description": "False when the bot had already reacted so."
+      }
+    },
+    "required": [
+      "added"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "slack.write"
+  ],
+  "connections": {
+    "slack": {
+      "provider": "slack"
+    }
+  },
+  "uses": {
+    "modules": [
+      "slack/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "node": "telegram/send-location@1",
+  "connections": {
+    "telegram": {
+      "token": "fake-token",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "chatId": "42",
+        "latitude": -23.55,
+        "longitude": -46.63
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

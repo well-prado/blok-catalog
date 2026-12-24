@@ -1,0 +1,80 @@
+{
+  "id": "discord/list-roles@1",
+  "description": "Lists a server's roles.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "guildId": {
+        "type": "string",
+        "pattern": "^[0-9]+$",
+        "description": "The server's id."
+      }
+    },
+    "required": [
+      "guildId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "roles": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "managed": {
+              "type": "boolean",
+              "description": "Belongs to a bot or integration: nobody can be given it."
+            },
+            "position": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "managed",
+            "position"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "roles"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "discord": {
+      "provider": "discord"
+    }
+  },
+  "uses": {
+    "modules": [
+      "discord/lib@1"
+    ]
+  }
+}

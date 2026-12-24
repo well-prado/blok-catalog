@@ -1,0 +1,39 @@
+{
+  "node": "whatsapp-cloud/send-interactive@1",
+  "connections": {
+    "whatsapp": {
+      "accessToken": "fake-accesstoken",
+      "phoneNumberId": "fake-phonenumberid",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "neither buttons nor list: invalid_input",
+      "input": {
+        "to": "5511999990000",
+        "body": "Hi"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "to": "5511999990000",
+        "body": "Confirm?",
+        "buttons": [
+          {
+            "id": "yes",
+            "title": "Yes"
+          }
+        ],
+        "footer": "Shop"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "node": "supabase/invoke-function@1",
+  "connections": {
+    "supabase": {
+      "url": "http://127.0.0.1:9",
+      "serviceKey": "fake-servicekey"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "function": "hello",
+        "body": {
+          "name": "Ada"
+        }
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

@@ -1,12 +1,24 @@
 # slack
 
-Posts and updates Slack messages with a bot through the Web API, or posts through an incoming webhook.
+Posts, updates, deletes and reads Slack messages with a bot through the Web API, finds channels and people, reacts, shares
+files, checks the requests Slack sends, or posts through an incoming webhook.
 
 | Node | What it does | Effects |
 |---|---|---|
 | `slack/send-message@1` | `chat.postMessage`: `{channel, text, blocks?, threadTs?, threadId?}` → `{status: "sent", channel, ts, id, provider: "slack"}`; implements `chat/post@1` | `slack.send` |
 | `slack/update-message@1` | `chat.update` of a bot message: `{channel, ts, text, blocks?}` → `{channel, ts}` | `slack.update` |
 | `slack/webhook-send@1` | an incoming webhook (the channel is the webhook's): `{text, blocks?}` → `{status: "sent"}` | `slack.send` |
+| `slack/list-messages@1` | Lists a channel's messages, newest first, one page at a time. `{channel, oldest?, latest?, limit?, cursor?}` → `{messages, nextCursor}` | none |
+| `slack/list-replies@1` | Lists the messages of a thread, the first one included, oldest first. `{channel, threadTs, limit?, cursor?}` → `{messages, nextCursor}` | none |
+| `slack/delete-message@1` | Deletes a message the bot posted. `{channel, ts}` → `{deleted}` | `slack.delete` |
+| `slack/add-reaction@1` | Adds an emoji reaction to a message. Repeating it leaves one reaction. `{channel, ts, emoji}` → `{added}` | `slack.write` |
+| `slack/list-channels@1` | Lists the workspace's channels, one page at a time. `{types?, includeArchived?, limit?, cursor?}` → `{channels, nextCursor}` | none |
+| `slack/create-channel@1` | Creates a channel. A name already taken is conflict. `{name, isPrivate?}` → `{status, channelId?, name?}` | `slack.write` |
+| `slack/invite-user@1` | Adds a person to a channel. Someone already in it stays, with no error. `{channel, userId}` → `{invited}` | `slack.write` |
+| `slack/get-user@1` | Reads a person by id or by email: use their id as the channel of send-message to write to them. `{userId?, email?}` → `{user}` | none |
+| `slack/list-users@1` | Lists the workspace's people and bots, one page at a time. `{limit?, cursor?}` → `{users, nextCursor}` | none |
+| `slack/upload-file@1` | Shares a file, 10 MB at most, in a channel, with an optional message or inside a thread. `{channel, filename, contentBase64, title?, comment?, threadTs?}` → `{status, fileId?}` | `slack.send` |
+| `slack/verify-webhook@1` | Checks that a request comes from Slack (X-Slack-Signature over the raw body, 5 minutes at most) and answers the event, slash command or button click, parsed. `{signature, timestamp, body}` → `{type, event, challenge}` | none |
 
 Every node answers the catalog's common error codes (`STANDARD.md`), picked by Slack's own error word (the Web API
 answers most refusals with HTTP 200 and `{"ok": false, "error"}`; a webhook answers the word as text):
@@ -59,6 +71,7 @@ message id.
   never appears in an error. Needed by `send-message` and `update-message`.
 - `webhookUrl` (optional): an incoming-webhook URL. It is a secret too (whoever holds it can post), and never appears
   in an error. Needed by `webhook-send`.
+- `signingSecret` (optional): the app's signing secret (Basic Information). Needed by `verify-webhook`.
 - `apiBase` (optional): the Web API base, or the fake. Default `https://slack.com/api`.
 
 ```bash
@@ -93,8 +106,64 @@ bun run fake         # the fake alone: prints its URL, token and webhook URL, to
 
 Each contract has a `<node>.test.json` beside it with the cases `blokctl test` runs without network.
 
+## More steps
+
+Bot scopes: `channels:history` and `groups:history` to read, `channels:read`, `channels:manage`, `users:read`,
+`users:read.email`, `reactions:write`, `files:write`. The bot must be in a channel to read it. Slack gives apps sold
+outside its Marketplace one `list-messages` or `list-replies` call a minute, 15 messages each; an app made for your own
+workspace keeps the normal limits.
+
+`verify-webhook` is the first step of a route Slack calls (events, slash commands, buttons). When `challenge` is not null,
+answer `{ "challenge": "${check.challenge}" }`: that is how Slack confirms the address. Slack sends an event again when
+the route takes over 3 seconds: answer first, work in a queue, and key it by the event's `event_id`.
+
+```json
+{ "name": "listMessages", "node": "slack/list-messages@1", "inputs": { "channel": "C1", "oldest": "1699999999" }, "connect": { "slack": "slack" } }
+```
+
+```json
+{ "name": "listReplies", "node": "slack/list-replies@1", "inputs": { "channel": "C1", "threadTs": "1700000000.000100" }, "connect": { "slack": "slack" } }
+```
+
+```json
+{ "name": "deleteMessage", "node": "slack/delete-message@1", "inputs": { "channel": "C1", "ts": "1700000000.000100" }, "connect": { "slack": "slack" } }
+```
+
+```json
+{ "name": "addReaction", "node": "slack/add-reaction@1", "inputs": { "channel": "C1", "ts": "1700000000.000100", "emoji": ":eyes:" }, "connect": { "slack": "slack" } }
+```
+
+```json
+{ "name": "listChannels", "node": "slack/list-channels@1", "inputs": { "types": [ "public_channel", "private_channel" ] }, "connect": { "slack": "slack" } }
+```
+
+```json
+{ "name": "createChannel", "node": "slack/create-channel@1", "inputs": { "name": "launch-2027" }, "connect": { "slack": "slack" } }
+```
+
+```json
+{ "name": "inviteUser", "node": "slack/invite-user@1", "inputs": { "channel": "C1", "userId": "U1" }, "connect": { "slack": "slack" } }
+```
+
+```json
+{ "name": "getUser", "node": "slack/get-user@1", "inputs": { "email": "ada@example.com" }, "connect": { "slack": "slack" } }
+```
+
+```json
+{ "name": "listUsers", "node": "slack/list-users@1", "inputs": { "limit": 50 }, "connect": { "slack": "slack" } }
+```
+
+```json
+{ "name": "uploadFile", "node": "slack/upload-file@1", "inputs": { "channel": "C1", "filename": "a.txt", "contentBase64": "aGk=", "comment": "The report" }, "connect": { "slack": "slack" } }
+```
+
+```json
+{ "name": "verifyWebhook", "node": "slack/verify-webhook@1", "inputs": { "signature": "${request.headers.x-slack-signature}", "timestamp": "${request.headers.x-slack-request-timestamp}", "body": "${request.rawBody}" }, "connect": { "slack": "slack" } }
+```
+
 ## Changelog
 
+- 0.3.0: `slack/list-messages@1`, `slack/list-replies@1`, `slack/delete-message@1`, `slack/add-reaction@1`, `slack/list-channels@1`, `slack/create-channel@1`, `slack/invite-user@1`, `slack/get-user@1`, `slack/list-users@1`, `slack/upload-file@1` and `slack/verify-webhook@1` (new connection field `signingSecret`).
 - 0.2.0: catalog standard v1. Errors are the common codes (`slack_refused` became `invalid_input`/`unauthorized`/
   `forbidden`/`not_found`/`conflict`/`provider_rejected` by Slack's error word, `slack_rate_limited` became
   `rate_limited`, `slack_unreachable` became `upstream_unavailable`, and no answer in time is `timeout`).

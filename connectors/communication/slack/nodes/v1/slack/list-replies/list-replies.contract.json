@@ -1,0 +1,126 @@
+{
+  "id": "slack/list-replies@1",
+  "description": "Lists the messages of a thread, the first one included, oldest first.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "channel": {
+        "type": "string",
+        "minLength": 1
+      },
+      "threadTs": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The thread's first message."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000,
+        "description": "Default 100."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "nextCursor of the page before."
+      }
+    },
+    "required": [
+      "channel",
+      "threadTs"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "messages": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "ts": {
+              "type": "string",
+              "description": "The message's id in its channel."
+            },
+            "user": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Who wrote it; null for some bots."
+            },
+            "text": {
+              "type": "string"
+            },
+            "threadTs": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The thread's first message, when it is in one."
+            },
+            "replyCount": {
+              "type": "integer"
+            },
+            "botId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "type": {
+              "type": "string",
+              "description": "message, or its subtype: channel_join, bot_message, ..."
+            }
+          },
+          "required": [
+            "ts",
+            "user",
+            "text",
+            "threadTs",
+            "replyCount",
+            "botId",
+            "type"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "nextCursor": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "messages",
+      "nextCursor"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "slack": {
+      "provider": "slack"
+    }
+  },
+  "uses": {
+    "modules": [
+      "slack/lib@1"
+    ]
+  }
+}

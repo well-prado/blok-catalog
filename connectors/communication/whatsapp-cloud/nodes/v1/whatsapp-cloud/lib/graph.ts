@@ -15,7 +15,7 @@ const REJECTED = new Set([368, 130472, 131026, 131030, 131031, 131042, 131045, 1
 const NOT_FOUND = new Set([132001, 133010]); // a template or a phone number that does not exist
 const TRANSIENT = new Set([1, 2, 131000, 131016, 133004]); // "unknown error", "service unavailable"
 
-function refusal(status: number, err: any, said: string, maybe: string) {
+export function refusal(status: number, err: any, said: string, maybe: string) {
   const code = Number(err?.code) || 0;
   if (status === 429 || THROTTLED.has(code)) return fail("rate_limited", said);
   if (status >= 500 || TRANSIENT.has(code)) return fail("upstream_unavailable", `${said}${maybe}`);

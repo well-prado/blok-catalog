@@ -1,0 +1,95 @@
+{
+  "id": "hubspot/update-object@1",
+  "description": "Changes an object's properties. Only those given change.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "objectType": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "contacts, companies, deals, tickets, notes, tasks, calls, emails, meetings, products, line_items, or a custom object's id (2-123)."
+      },
+      "objectId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "idProperty": {
+        "type": "string"
+      },
+      "properties": {
+        "type": "object",
+        "description": "Name to value; an empty text clears it."
+      }
+    },
+    "required": [
+      "objectType",
+      "objectId",
+      "properties"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "object": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "properties": {
+            "description": "Name to value; HubSpot writes every value as text."
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          },
+          "archived": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "properties",
+          "createdAt",
+          "updatedAt",
+          "archived"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "object"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "hubspot.write"
+  ],
+  "connections": {
+    "hubspot": {
+      "provider": "hubspot"
+    }
+  },
+  "uses": {
+    "modules": [
+      "hubspot/lib@1"
+    ]
+  }
+}

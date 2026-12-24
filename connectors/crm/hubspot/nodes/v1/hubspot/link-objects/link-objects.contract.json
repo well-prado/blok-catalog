@@ -1,0 +1,71 @@
+{
+  "id": "hubspot/link-objects@1",
+  "description": "Links two objects with HubSpot's usual label. Repeating it leaves one link.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "fromType": {
+        "type": "string",
+        "minLength": 1
+      },
+      "fromId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "toType": {
+        "type": "string",
+        "minLength": 1
+      },
+      "toId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "fromType",
+      "fromId",
+      "toType",
+      "toId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "linked": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "linked"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "hubspot.write"
+  ],
+  "connections": {
+    "hubspot": {
+      "provider": "hubspot"
+    }
+  },
+  "uses": {
+    "modules": [
+      "hubspot/lib@1"
+    ]
+  }
+}

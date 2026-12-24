@@ -1,0 +1,172 @@
+{
+  "id": "hubspot/search-objects@1",
+  "description": "Finds objects by text or by their properties, one page at a time.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "objectType": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "contacts, companies, deals, tickets, notes, tasks, calls, emails, meetings, products, line_items, or a custom object's id (2-123)."
+      },
+      "query": {
+        "type": "string",
+        "description": "Text in the main properties."
+      },
+      "filters": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "property": {
+              "type": "string",
+              "minLength": 1
+            },
+            "operator": {
+              "type": "string",
+              "enum": [
+                "EQ",
+                "NEQ",
+                "LT",
+                "LTE",
+                "GT",
+                "GTE",
+                "BETWEEN",
+                "IN",
+                "NOT_IN",
+                "HAS_PROPERTY",
+                "NOT_HAS_PROPERTY",
+                "CONTAINS_TOKEN",
+                "NOT_CONTAINS_TOKEN"
+              ]
+            },
+            "value": {
+              "type": "string"
+            },
+            "highValue": {
+              "type": "string",
+              "description": "The end of BETWEEN."
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "For IN and NOT_IN."
+            }
+          },
+          "required": [
+            "property",
+            "operator"
+          ],
+          "additionalProperties": false
+        },
+        "maxItems": 6,
+        "description": "All of them must hold."
+      },
+      "properties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Which to answer."
+      },
+      "sortBy": {
+        "type": "string"
+      },
+      "descending": {
+        "type": "boolean"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 200,
+        "description": "Default 100."
+      },
+      "after": {
+        "type": "string",
+        "description": "nextAfter of the page before."
+      }
+    },
+    "required": [
+      "objectType"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "total": {
+        "type": "integer"
+      },
+      "objects": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "properties": {
+              "description": "Name to value; HubSpot writes every value as text."
+            },
+            "createdAt": {
+              "type": "string"
+            },
+            "updatedAt": {
+              "type": "string"
+            },
+            "archived": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "id",
+            "properties",
+            "createdAt",
+            "updatedAt",
+            "archived"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "nextAfter": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "total",
+      "objects",
+      "nextAfter"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "hubspot": {
+      "provider": "hubspot"
+    }
+  },
+  "uses": {
+    "modules": [
+      "hubspot/lib@1"
+    ]
+  }
+}

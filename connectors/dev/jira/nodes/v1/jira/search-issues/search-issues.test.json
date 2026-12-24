@@ -1,0 +1,32 @@
+{
+  "node": "jira/search-issues@1",
+  "connections": {
+    "jira": {
+      "site": "acme",
+      "email": "ada@example.com",
+      "apiToken": "fake-apitoken",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "blank JQL: invalid_input",
+      "input": {
+        "jql": " "
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "jql": "project = ENG",
+        "limit": 10
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

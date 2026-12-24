@@ -1,7 +1,7 @@
 # supabase
 
-Reads and writes a Supabase project's tables through PostgREST, and uploads files to its Storage, over plain HTTP
-(no SDK).
+Reads, writes, changes and deletes a Supabase project's rows through PostgREST, calls its Postgres and Edge functions, and
+keeps files in its Storage, over plain HTTP (no SDK).
 
 | Node | What it does | Errors | Effects |
 |---|---|---|---|
@@ -9,6 +9,14 @@ Reads and writes a Supabase project's tables through PostgREST, and uploads file
 | `supabase/insert@1` | `POST /rest/v1/<table>`, one statement: `{table, rows, returning?}` → `{status: "inserted", count, rows?}`. `returning` asks for the rows as stored (`Prefer: return=representation`) | the eight above; a duplicate key is `conflict` (409, `23505`) and no row of the batch lands | `supabase.write` |
 | `supabase/upsert@1` | `POST /rest/v1/<table>` with `Prefer: resolution=merge-duplicates`: `{table, rows, onConflict?, returning?}` → `{count, rows?}`. Rows whose `onConflict` columns (default the primary key) match are updated, the rest inserted | the eight above; `onConflict` on columns with no unique constraint is `invalid_input` | `supabase.write` |
 | `supabase/storage-upload@1` | `POST /storage/v1/object/<bucket>/<path>`: `{bucket, path, content, encoding?: "text" \| "base64", contentType?, upsert?}` → `{status: "uploaded", bucket, path, id}` | the eight above: `not_found` (unknown bucket), `conflict` (an object already at the path without `upsert`), `invalid_input` (content that is not base64), … | `supabase.storage.write` |
+| `supabase/update@1` | Changes the rows that match the filters. `{table, filters, values}` → `{rows}` | the common codes | `supabase.write` |
+| `supabase/delete@1` | Deletes the rows that match the filters. `{table, filters}` → `{rows}` | the common codes | `supabase.delete` |
+| `supabase/rpc@1` | Calls a Postgres function. `{function, args?, repeatable?}` → `{status, result?}` | the common codes | `supabase.write` |
+| `supabase/invoke-function@1` | Calls an Edge Function with a JSON body. `{function, body?, repeatable?}` → `{status, result?}` | the common codes | `supabase.write` |
+| `supabase/storage-download@1` | Downloads a file, 10 MB at most. `{bucket, path}` → `{contentBase64, contentType, size}` | the common codes | none |
+| `supabase/storage-list@1` | Lists the files and folders inside a folder of a bucket. `{bucket, folder?, search?, limit?, offset?}` → `{files}` | the common codes | none |
+| `supabase/storage-delete@1` | Deletes files from a bucket. Those that were not there are left out of the answer. `{bucket, paths}` → `{deleted}` | the common codes | `supabase.storage.delete` |
+| `supabase/storage-signed-url@1` | Makes a link that opens a private file for a while. `{bucket, path, expiresIn}` → `{url}` | the common codes | none |
 
 A row's columns are the app's own, so `rows` is the one part of an output whose shape the contract leaves open.
 
@@ -82,8 +90,46 @@ bun test             # from this folder, against the fake
 bun run fake         # the fake alone: prints its URL and key, to bind as url and serviceKey
 ```
 
+## More steps
+
+`update` and `delete` need at least one filter, so a forgotten one never touches a whole table. `rpc` and
+`invoke-function` run code of yours that may not be safe to repeat: they run once unless `repeatable` says otherwise.
+
+```json
+{ "name": "update", "node": "supabase/update@1", "inputs": { "table": "leads", "filters": [ "id=eq.7", "stage=neq.won" ], "values": { "stage": "won" } }, "connect": { "supabase": "supabase" } }
+```
+
+```json
+{ "name": "remove", "node": "supabase/delete@1", "inputs": { "table": "leads", "filters": [ "id=eq.7" ] }, "connect": { "supabase": "supabase" } }
+```
+
+```json
+{ "name": "rpc", "node": "supabase/rpc@1", "inputs": { "function": "match_docs", "args": { "k": 3 } }, "connect": { "supabase": "supabase" } }
+```
+
+```json
+{ "name": "invokeFunction", "node": "supabase/invoke-function@1", "inputs": { "function": "hello", "body": { "name": "Ada" } }, "connect": { "supabase": "supabase" } }
+```
+
+```json
+{ "name": "storageDownload", "node": "supabase/storage-download@1", "inputs": { "bucket": "docs", "path": "a/b c.txt" }, "connect": { "supabase": "supabase" } }
+```
+
+```json
+{ "name": "storageList", "node": "supabase/storage-list@1", "inputs": { "bucket": "docs", "folder": "a" }, "connect": { "supabase": "supabase" } }
+```
+
+```json
+{ "name": "storageDelete", "node": "supabase/storage-delete@1", "inputs": { "bucket": "docs", "paths": [ "a/b.txt" ] }, "connect": { "supabase": "supabase" } }
+```
+
+```json
+{ "name": "storageSignedUrl", "node": "supabase/storage-signed-url@1", "inputs": { "bucket": "docs", "path": "a.txt", "expiresIn": 60 }, "connect": { "supabase": "supabase" } }
+```
+
 ## Changelog
 
+- 0.3.0: `supabase/update@1`, `supabase/delete@1`, `supabase/rpc@1`, `supabase/invoke-function@1`, `supabase/storage-download@1`, `supabase/storage-list@1`, `supabase/storage-delete@1` and `supabase/storage-signed-url@1`.
 - 0.2.0: catalog standard v1. Common error codes: `supabase_refused` is now `invalid_input`, `unauthorized`,
   `forbidden`, `conflict` or `provider_rejected` by HTTP status (a duplicate key is `conflict`);
   `supabase_not_found` is `not_found`, `supabase_rate_limited` is `rate_limited`, `supabase_unreachable` is

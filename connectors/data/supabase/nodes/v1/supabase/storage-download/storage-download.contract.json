@@ -1,0 +1,68 @@
+{
+  "id": "supabase/storage-download@1",
+  "description": "Downloads a file, 10 MB at most.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "bucket": {
+        "type": "string",
+        "minLength": 1
+      },
+      "path": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The file's path in the bucket."
+      }
+    },
+    "required": [
+      "bucket",
+      "path"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "contentBase64": {
+        "type": "string"
+      },
+      "contentType": {
+        "type": "string"
+      },
+      "size": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "contentBase64",
+      "contentType",
+      "size"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "supabase": {
+      "provider": "supabase"
+    }
+  },
+  "uses": {
+    "modules": [
+      "supabase/lib@1"
+    ]
+  }
+}

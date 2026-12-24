@@ -1,0 +1,82 @@
+{
+  "id": "telegram/get-chat-member@1",
+  "description": "Says whether a person is in a group or channel, and as what. The bot must run it to see others.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "chatId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Numeric chat id, or @channelusername."
+      },
+      "userId": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "chatId",
+      "userId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "creator",
+          "administrator",
+          "member",
+          "restricted",
+          "left",
+          "kicked"
+        ]
+      },
+      "isMember": {
+        "type": "boolean"
+      },
+      "firstName": {
+        "type": "string"
+      },
+      "username": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "status",
+      "isMember",
+      "firstName",
+      "username"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "telegram": {
+      "provider": "telegram"
+    }
+  },
+  "uses": {
+    "modules": [
+      "telegram/lib@1"
+    ]
+  }
+}
