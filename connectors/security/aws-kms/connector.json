@@ -1,6 +1,6 @@
 {
   "name": "aws-kms",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "security",
   "description": "Encrypt and decrypt with AWS KMS keys through the KMS JSON API, signed with a hand-written SigV4 (no SDK).",
   "keywords": ["aws", "kms", "key management", "encryption", "decrypt", "envelope encryption", "data key", "sigv4", "security", "secrets"],

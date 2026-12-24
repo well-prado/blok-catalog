@@ -65,5 +65,5 @@ bun run fake         # the fake alone
 
 ## Changelog
 
-- 0.1.1: the contracts say that a field the table does not have is ignored (CAT-59).
+- 0.1.2: the contracts say that a field the table does not have is ignored (CAT-59).
 - 0.1.0: first release.

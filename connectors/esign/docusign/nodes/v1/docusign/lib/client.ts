@@ -67,7 +67,7 @@ export async function docusign(ctx: DocusignCtx, method: string, path: string, s
   } catch (e: any) {
     if (e?.name === "TimeoutError") throw fail("timeout", `DocuSign did not answer in ${limits.timeoutMs / 1000} s${maybe}`);
     if (NEVER_LEFT.has(e?.code)) throw fail("upstream_unavailable", `DocuSign could not be reached (${e.code}); nothing was sent`);
-    throw fail("upstream_unavailable", `DocuSign did not answer (${e?.code ?? e?.name})${maybe}`);
+    throw fail("upstream_unavailable", `DocuSign did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})${maybe}`);
   }
   let body: any = null;
   try {

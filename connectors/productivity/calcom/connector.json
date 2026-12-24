@@ -1,6 +1,6 @@
 {
   "name": "calcom",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "productivity",
   "description": "List Cal.com bookings through the API v2 and verify Cal.com webhooks (X-Cal-Signature-256).",
   "keywords": ["calcom", "cal.com", "cal", "booking", "bookings", "scheduling", "calendar", "agenda", "meeting", "webhook", "appointment"],

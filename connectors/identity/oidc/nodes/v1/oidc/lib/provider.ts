@@ -63,7 +63,7 @@ async function getJson(url: string, what: string): Promise<any> {
   try {
     res = await fetch(url, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(TIMEOUT_MS) });
   } catch (e: any) {
-    throw fail("upstream_unavailable", `${what} did not answer (${e?.code ?? e?.name})`);
+    throw fail("upstream_unavailable", `${what} did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})`);
   }
   if (res.status === 429) throw fail("rate_limited", `${what} answered 429 (retry after ${res.headers.get("retry-after") ?? "?"} s)`);
   if (res.status >= 500) throw fail("upstream_unavailable", `${what} answered HTTP ${res.status}`);
@@ -182,7 +182,7 @@ export async function tokenRequest(p: Provider, endpoint: string, params: Record
     });
   } catch (e: any) {
     if (e?.name === "TimeoutError") throw fail("timeout", "the token endpoint did not answer in time; the grant may have been used");
-    throw fail("upstream_unavailable", `the token endpoint did not answer (${e?.code ?? e?.name})`);
+    throw fail("upstream_unavailable", `the token endpoint did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})`);
   }
   const text = await res.text();
   let json: any = null;

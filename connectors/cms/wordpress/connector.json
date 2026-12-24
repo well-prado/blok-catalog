@@ -1,6 +1,6 @@
 {
   "name": "wordpress",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "category": "cms",
   "description": "Create, update and list WordPress posts and pages, and upload media, through the WordPress REST API.",
   "keywords": [

@@ -115,7 +115,7 @@ export default async function execute(raw: Input, ctx: Ctx): Promise<Output> {
     text = await res.text();
   } catch (e: any) {
     if (e?.name === "TimeoutError") throw fail("timeout", "Meta did not answer in time; sending again is safe (event_id dedupe)");
-    throw fail("upstream_unavailable", `Meta could not be reached (${e?.code ?? e?.name})`);
+    throw fail("upstream_unavailable", `Meta could not be reached (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})`);
   }
   let body: any = null;
   try {

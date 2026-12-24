@@ -69,7 +69,7 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
     );
     text = await res.text();
   } catch (e: any) {
-    throw fail("upstream_unavailable", `Firestore did not answer (${e?.code ?? e?.name}); the write may have landed`);
+    throw fail("upstream_unavailable", `Firestore did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name}); the write may have landed`);
   }
   let body: any = null;
   try {

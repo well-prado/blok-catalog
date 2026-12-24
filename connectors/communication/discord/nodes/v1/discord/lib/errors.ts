@@ -24,5 +24,5 @@ export function refusal(status: number, body: any, retryAfterHeader: string | nu
 // A fetch that threw. Never the error's own message: it can carry the URL, and a webhook URL carries its token.
 export function unanswered(e: any) {
   if (e?.name === "TimeoutError") return fail("timeout", `Discord did not answer in time${MAYBE}`);
-  return fail("upstream_unavailable", `Discord did not answer (${e?.code ?? e?.name})${MAYBE}`);
+  return fail("upstream_unavailable", `Discord did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})${MAYBE}`);
 }

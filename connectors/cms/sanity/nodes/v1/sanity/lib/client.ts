@@ -64,7 +64,7 @@ export function sanity(ctx: Ctx, opts: { needToken?: boolean } = {}) {
       text = await res.text();
     } catch (e: any) {
       if (e?.name === "TimeoutError") throw fail("timeout", `Sanity did not answer in ${TIMEOUT_MS / 1000} s`);
-      throw fail("upstream_unavailable", `Sanity did not answer (${e?.code ?? e?.name ?? "network error"})`);
+      throw fail("upstream_unavailable", `Sanity did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name ?? "network error"})`);
     }
     let json: any = null;
     try {

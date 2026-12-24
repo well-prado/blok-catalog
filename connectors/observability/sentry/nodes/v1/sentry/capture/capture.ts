@@ -108,7 +108,7 @@ async function send(url: string, key: string, envelope: string) {
     return { status: res.status, headers: res.headers, body };
   } catch (e: any) {
     if (e?.name === "TimeoutError") throw fail("timeout", "Sentry did not answer in time; the event may have been stored");
-    throw fail("upstream_unavailable", `Sentry could not be reached (${e?.code ?? e?.name})`);
+    throw fail("upstream_unavailable", `Sentry could not be reached (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})`);
   }
 }
 

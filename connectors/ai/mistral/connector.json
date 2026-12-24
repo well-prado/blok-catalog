@@ -1,6 +1,6 @@
 {
   "name": "mistral",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "ai",
   "description": "Chat with Mistral's models and make embeddings with them, as llm/chat@1 and llm/embed@1.",
   "keywords": [

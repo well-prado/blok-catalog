@@ -83,7 +83,7 @@ export function efi(ctx: Ctx) {
       text = await res.text();
     } catch (e: any) {
       if (e?.name === "TimeoutError") throw fail("timeout", `Efí did not answer within ${TIMEOUT_MS / 1000} s`);
-      throw fail("upstream_unavailable", `Efí could not be reached or dropped the connection (${String(e?.code ?? e?.name ?? "error")})`);
+      throw fail("upstream_unavailable", `Efí could not be reached or dropped the connection (${String(e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name ?? "error")})`);
     }
     let parsed: any = null;
     try {

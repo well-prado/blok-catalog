@@ -35,7 +35,7 @@ export async function flags(ctx: Ctx): Promise<Record<string, any>> {
     text = await res.text();
   } catch (e: any) {
     if (e?.name === "TimeoutError") throw fail("timeout", `LaunchDarkly did not answer in ${TIMEOUT_MS / 1000} s`);
-    throw fail("upstream_unavailable", `LaunchDarkly did not answer (${e?.code ?? e?.name ?? "network error"})`);
+    throw fail("upstream_unavailable", `LaunchDarkly did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name ?? "network error"})`);
   }
   let body: any = null;
   try {

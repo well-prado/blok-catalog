@@ -1,6 +1,6 @@
 {
   "name": "bigquery",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "data",
   "description": "Run parameterized SQL on Google BigQuery and stream rows into a table through the BigQuery API v2.",
   "keywords": [

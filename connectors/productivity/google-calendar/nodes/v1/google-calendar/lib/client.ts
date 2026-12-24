@@ -53,7 +53,7 @@ export async function calendar(
   } catch (e: any) {
     if (e?.name === "TimeoutError") throw fail("timeout", `Google Calendar did not answer in ${limits.timeoutMs / 1000} s${maybe}`);
     if (NEVER_LEFT.has(e?.code)) throw fail("upstream_unavailable", `Google Calendar could not be reached (${e.code}); nothing was sent`);
-    throw fail("upstream_unavailable", `Google Calendar did not answer (${e?.code ?? e?.name})${maybe}`);
+    throw fail("upstream_unavailable", `Google Calendar did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})${maybe}`);
   }
   let body: any = null;
   try {

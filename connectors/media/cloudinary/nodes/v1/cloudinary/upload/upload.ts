@@ -98,7 +98,7 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
   } catch (e: any) {
     const again = publicId ? "retrying finds the image if it was stored" : "the image may have been stored";
     if (e?.name === "TimeoutError") throw fail("timeout", `Cloudinary did not answer in ${TIMEOUT_MS / 1000} s; ${again}`);
-    throw fail("upstream_unavailable", `Cloudinary could not be reached (${e?.code ?? e?.name ?? "network error"}); ${again}`);
+    throw fail("upstream_unavailable", `Cloudinary could not be reached (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name ?? "network error"}); ${again}`);
   }
   let r: any = null;
   try {

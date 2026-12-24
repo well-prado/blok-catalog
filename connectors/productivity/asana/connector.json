@@ -1,6 +1,6 @@
 {
   "name": "asana",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "category": "productivity",
   "description": "Create, update, list and comment on Asana tasks through the Asana REST API.",
   "keywords": [

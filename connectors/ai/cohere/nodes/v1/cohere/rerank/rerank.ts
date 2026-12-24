@@ -49,7 +49,7 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
     text = await res.text();
   } catch (e: any) {
     if (e?.name === "TimeoutError") throw fail("timeout", `Cohere did not answer within ${settings.timeoutMs} ms`);
-    throw fail("upstream_unavailable", `Cohere could not be reached (${e?.code ?? e?.name})`);
+    throw fail("upstream_unavailable", `Cohere could not be reached (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})`);
   }
   let json: any = null;
   try {

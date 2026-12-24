@@ -1,6 +1,6 @@
 {
   "name": "elevenlabs",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "ai",
   "description": "Turn text into speech with ElevenLabs text-to-speech: an answer read aloud, e.g. a WhatsApp voice reply.",
   "keywords": ["elevenlabs", "text-to-speech", "tts", "speech", "voice", "audio", "synthesize", "whatsapp", "ai"],

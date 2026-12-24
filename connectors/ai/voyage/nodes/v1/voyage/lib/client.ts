@@ -42,7 +42,7 @@ export function voyage(ctx: Ctx) {
       text = await res.text();
     } catch (e: any) {
       if (e?.name === "TimeoutError") throw fail("timeout", `Voyage AI did not answer within ${settings.timeoutMs} ms`);
-      throw fail("upstream_unavailable", `Voyage AI could not be reached (${e?.code ?? e?.name})`);
+      throw fail("upstream_unavailable", `Voyage AI could not be reached (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})`);
     }
     let json: any = null;
     try {

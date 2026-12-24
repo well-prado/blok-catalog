@@ -1,6 +1,6 @@
 {
   "name": "zendesk",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "support",
   "description": "Open Zendesk Support tickets, safe to retry with Zendesk's Idempotency-Key.",
   "keywords": ["zendesk", "support", "ticket", "helpdesk", "customer service", "atendimento", "chamado"],

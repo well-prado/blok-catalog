@@ -57,7 +57,7 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
   } catch (e: any) {
     if (e?.name === "TimeoutError") throw fail("timeout", `Crisp did not answer in ${TIMEOUT_MS / 1000} s; the message may have been sent`);
     const why = NEVER_LEFT.has(e?.code) ? "nothing was sent" : "the message may have been sent";
-    throw fail("upstream_unavailable", `Crisp could not be reached (${e?.code ?? e?.name}); ${why}`);
+    throw fail("upstream_unavailable", `Crisp could not be reached (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name}); ${why}`);
   }
   let data: any = null;
   try {

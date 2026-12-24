@@ -12,7 +12,7 @@ Sends one GraphQL query or mutation and answers its data. GraphQL answers a fail
 - Effects: `graphql.request`
 - Connections: `graphql`
 - Add: `blokctl node add graphql/request@1`
-- Version: 1.0.1 (published alone)
+- Version: 1.0.2 (published alone)
 
 ## html/extract@1
 
@@ -108,7 +108,7 @@ Reads an RSS 2.0, RSS 1.0 (RDF) or Atom feed from an http or https URL and answe
 - Effects: `web.read`
 - Connections: none
 - Add: `blokctl node add rss/read@1`
-- Version: 1.0.1 (published alone)
+- Version: 1.0.2 (published alone)
 
 ## text/slugify@1
 
@@ -132,7 +132,7 @@ Fetches a web page (http or https) and answers its title and main content (the a
 - Effects: `web.read`
 - Connections: none
 - Add: `blokctl node add web/fetch-readable@1`
-- Version: 1.0.1 (published alone)
+- Version: 1.0.2 (published alone)
 
 ## xml/build@1
 
@@ -180,7 +180,7 @@ Counts the input tokens a Claude Messages request would use (POST {apiBase}/v1/m
 - Effects: none
 - Connections: `anthropic`
 - Add: `blokctl node add anthropic/count-tokens@1`
-- Version: 0.3.1 (connector anthropic)
+- Version: 0.3.2 (connector anthropic)
 
 ## anthropic/message@1
 
@@ -192,7 +192,7 @@ One Claude Messages API call (POST {apiBase}/v1/messages, anthropic-version 2026
 - Effects: `network`
 - Connections: `anthropic`
 - Add: `blokctl node add anthropic/message@1`
-- Version: 0.3.1 (connector anthropic)
+- Version: 0.3.2 (connector anthropic)
 
 ## anthropic/message@2
 
@@ -204,7 +204,7 @@ One Claude Messages API call (POST {apiBase}/v1/messages, anthropic-version 2023
 - Effects: none
 - Connections: `anthropic`
 - Add: `blokctl node add anthropic/message@2`
-- Version: 0.3.1 (connector anthropic)
+- Version: 0.3.2 (connector anthropic)
 
 ## azure-openai/chat@1
 
@@ -216,7 +216,7 @@ One Azure OpenAI Chat Completions call (POST {endpoint}/openai/deployments/{depl
 - Effects: none
 - Connections: `azure-openai`
 - Add: `blokctl node add azure-openai/chat@1`
-- Version: 0.1.1 (connector azure-openai)
+- Version: 0.1.2 (connector azure-openai)
 
 ## azure-openai/embed@1
 
@@ -228,7 +228,7 @@ Azure OpenAI Embeddings (POST {endpoint}/openai/deployments/{deployment}/embeddi
 - Effects: none
 - Connections: `azure-openai`
 - Add: `blokctl node add azure-openai/embed@1`
-- Version: 0.1.1 (connector azure-openai)
+- Version: 0.1.2 (connector azure-openai)
 
 ## cohere/rerank@1
 
@@ -240,7 +240,7 @@ Ranks documents by relevance to a query with a Cohere Rerank model (API v2, POST
 - Effects: `network`
 - Connections: `cohere`
 - Add: `blokctl node add cohere/rerank@1`
-- Version: 0.1.1 (connector cohere)
+- Version: 0.1.2 (connector cohere)
 
 ## deepgram/transcribe@1
 
@@ -252,7 +252,7 @@ Transcribes recorded audio to text with Deepgram's pre-recorded API (POST /v1/li
 - Effects: `deepgram.transcribe`
 - Connections: `deepgram`
 - Add: `blokctl node add deepgram/transcribe@1`
-- Version: 0.1.0 (connector deepgram)
+- Version: 0.1.1 (connector deepgram)
 
 ## deepseek/chat@1
 
@@ -264,7 +264,7 @@ Asks a DeepSeek model for the next message. A schema goes in words with JSON mod
 - Effects: none
 - Connections: `deepseek`
 - Add: `blokctl node add deepseek/chat@1`
-- Version: 0.1.1 (connector deepseek)
+- Version: 0.1.2 (connector deepseek)
 
 ## elevenlabs/speak@1
 
@@ -276,7 +276,7 @@ Reads text aloud with ElevenLabs text-to-speech (POST /v1/text-to-speech/:voice)
 - Effects: `elevenlabs.synthesize`
 - Connections: `elevenlabs`
 - Add: `blokctl node add elevenlabs/speak@1`
-- Version: 0.1.0 (connector elevenlabs)
+- Version: 0.1.1 (connector elevenlabs)
 
 ## gemini/embed@1
 
@@ -288,7 +288,7 @@ Gemini embeddings; implements llm/embed@1. One text is one embedContent call (PO
 - Effects: `network`
 - Connections: `gemini`
 - Add: `blokctl node add gemini/embed@1`
-- Version: 0.2.1 (connector gemini)
+- Version: 0.2.2 (connector gemini)
 
 ## gemini/generate@1
 
@@ -300,7 +300,7 @@ One Gemini generateContent call (POST {apiBase}/models/{model}:generateContent);
 - Effects: `network`
 - Connections: `gemini`
 - Add: `blokctl node add gemini/generate@1`
-- Version: 0.2.1 (connector gemini)
+- Version: 0.2.2 (connector gemini)
 
 ## groq/chat@1
 
@@ -312,7 +312,7 @@ Asks a model Groq serves for the next message. A schema is sent as a best-effort
 - Effects: none
 - Connections: `groq`
 - Add: `blokctl node add groq/chat@1`
-- Version: 0.1.1 (connector groq)
+- Version: 0.1.2 (connector groq)
 
 ## jina/read-page@1
 
@@ -324,7 +324,7 @@ Reads a public web page or PDF as Markdown.
 - Effects: none
 - Connections: `jina`
 - Add: `blokctl node add jina/read-page@1`
-- Version: 0.1.1 (connector jina)
+- Version: 0.1.2 (connector jina)
 
 ## jina/search@1
 
@@ -336,7 +336,7 @@ Searches the web and answers the top pages with their text as Markdown.
 - Effects: none
 - Connections: `jina`
 - Add: `blokctl node add jina/search@1`
-- Version: 0.1.1 (connector jina)
+- Version: 0.1.2 (connector jina)
 
 ## mcp/call-tool@1
 
@@ -348,7 +348,7 @@ Calls one tool on an MCP server over Streamable HTTP (initialize, notifications/
 - Effects: `mcp.call`
 - Connections: `mcp`
 - Add: `blokctl node add mcp/call-tool@1`
-- Version: 0.1.1 (connector mcp)
+- Version: 0.1.2 (connector mcp)
 
 ## mcp/list-tools@1
 
@@ -360,7 +360,7 @@ Lists the tools an MCP server offers, over Streamable HTTP (JSON-RPC 2.0 by POST
 - Effects: none
 - Connections: `mcp`
 - Add: `blokctl node add mcp/list-tools@1`
-- Version: 0.1.1 (connector mcp)
+- Version: 0.1.2 (connector mcp)
 
 ## mistral/chat@1
 
@@ -372,7 +372,7 @@ Asks a Mistral model for the next message.
 - Effects: none
 - Connections: `mistral`
 - Add: `blokctl node add mistral/chat@1`
-- Version: 0.1.1 (connector mistral)
+- Version: 0.1.2 (connector mistral)
 
 ## mistral/embed@1
 
@@ -384,7 +384,7 @@ Turns texts into embedding vectors.
 - Effects: none
 - Connections: `mistral`
 - Add: `blokctl node add mistral/embed@1`
-- Version: 0.1.1 (connector mistral)
+- Version: 0.1.2 (connector mistral)
 
 ## ollama/chat@1
 
@@ -396,7 +396,7 @@ Asks a model on an Ollama server for the next message. A schema constrains the r
 - Effects: none
 - Connections: `ollama`
 - Add: `blokctl node add ollama/chat@1`
-- Version: 0.1.1 (connector ollama)
+- Version: 0.1.2 (connector ollama)
 
 ## ollama/embed@1
 
@@ -408,7 +408,7 @@ Turns texts into embedding vectors on an Ollama server.
 - Effects: none
 - Connections: `ollama`
 - Add: `blokctl node add ollama/embed@1`
-- Version: 0.1.1 (connector ollama)
+- Version: 0.1.2 (connector ollama)
 
 ## openai/chat@1
 
@@ -420,7 +420,7 @@ One OpenAI Chat Completions call (POST {apiBase}/chat/completions), or the same 
 - Effects: `network`
 - Connections: `openai`
 - Add: `blokctl node add openai/chat@1`
-- Version: 0.3.2 (connector openai)
+- Version: 0.3.3 (connector openai)
 
 ## openai/embed@1
 
@@ -432,7 +432,7 @@ OpenAI Embeddings (POST {apiBase}/embeddings) for one text or a list, or the sam
 - Effects: `network`
 - Connections: `openai`
 - Add: `blokctl node add openai/embed@1`
-- Version: 0.3.2 (connector openai)
+- Version: 0.3.3 (connector openai)
 
 ## openai/generate-image@1
 
@@ -444,7 +444,7 @@ Makes images from a prompt with OpenAI (POST {apiBase}/images/generations). mode
 - Effects: `network`
 - Connections: `openai`
 - Add: `blokctl node add openai/generate-image@1`
-- Version: 0.3.2 (connector openai)
+- Version: 0.3.3 (connector openai)
 
 ## openai/moderate@1
 
@@ -456,7 +456,7 @@ Says whether a text, an image or both are harmful, with OpenAI Moderation (POST 
 - Effects: `network`
 - Connections: `openai`
 - Add: `blokctl node add openai/moderate@1`
-- Version: 0.3.2 (connector openai)
+- Version: 0.3.3 (connector openai)
 
 ## openai/speak@1
 
@@ -468,7 +468,7 @@ Deprecated: OpenAI shuts down tts-1, tts-1-hd and gpt-4o-mini-tts on 2027-01-06 
 - Effects: `network`
 - Connections: `openai`
 - Add: `blokctl node add openai/speak@1`
-- Version: 0.3.2 (connector openai)
+- Version: 0.3.3 (connector openai)
 
 ## openai/transcribe@1
 
@@ -480,7 +480,7 @@ Transcribes recorded audio to text with OpenAI (POST {apiBase}/audio/transcripti
 - Effects: `network`
 - Connections: `openai`
 - Add: `blokctl node add openai/transcribe@1`
-- Version: 0.3.2 (connector openai)
+- Version: 0.3.3 (connector openai)
 
 ## openrouter/chat@1
 
@@ -492,7 +492,7 @@ One OpenRouter Chat Completions call (POST {apiBase}/chat/completions, default h
 - Effects: none
 - Connections: `openrouter`
 - Add: `blokctl node add openrouter/chat@1`
-- Version: 0.1.1 (connector openrouter)
+- Version: 0.1.2 (connector openrouter)
 
 ## perplexity/ask@1
 
@@ -504,7 +504,7 @@ Answers a question from a web search, with the pages it found.
 - Effects: none
 - Connections: `perplexity`
 - Add: `blokctl node add perplexity/ask@1`
-- Version: 0.1.1 (connector perplexity)
+- Version: 0.1.2 (connector perplexity)
 
 ## voyage/embed@1
 
@@ -516,7 +516,7 @@ Voyage AI embeddings (POST /v1/embeddings) for a list of texts: one vector per t
 - Effects: `network`
 - Connections: `voyage`
 - Add: `blokctl node add voyage/embed@1`
-- Version: 0.1.1 (connector voyage)
+- Version: 0.1.2 (connector voyage)
 
 ## voyage/rerank@1
 
@@ -528,7 +528,7 @@ Ranks documents by relevance to a query with a Voyage AI reranker (POST /v1/rera
 - Effects: `network`
 - Connections: `voyage`
 - Add: `blokctl node add voyage/rerank@1`
-- Version: 0.1.1 (connector voyage)
+- Version: 0.1.2 (connector voyage)
 
 ## contentful/get-entries@1
 
@@ -540,7 +540,7 @@ Lists entries from Contentful's Content Delivery API (GET /spaces/{spaceId}/envi
 - Effects: none
 - Connections: `contentful`
 - Add: `blokctl node add contentful/get-entries@1`
-- Version: 0.1.0 (connector contentful)
+- Version: 0.1.1 (connector contentful)
 
 ## contentful/get-entry@1
 
@@ -552,7 +552,7 @@ Reads one entry by id from Contentful's Content Delivery API with the entries an
 - Effects: none
 - Connections: `contentful`
 - Add: `blokctl node add contentful/get-entry@1`
-- Version: 0.1.0 (connector contentful)
+- Version: 0.1.1 (connector contentful)
 
 ## sanity/mutate@1
 
@@ -564,7 +564,7 @@ Applies mutations to a Sanity dataset in one transaction (POST /v{apiVersion}/da
 - Effects: `sanity.write`
 - Connections: `sanity`
 - Add: `blokctl node add sanity/mutate@1`
-- Version: 0.1.0 (connector sanity)
+- Version: 0.1.1 (connector sanity)
 
 ## sanity/query@1
 
@@ -576,7 +576,7 @@ Runs a GROQ query on a Sanity dataset (GET https://{projectId}.api.sanity.io/v{a
 - Effects: none
 - Connections: `sanity`
 - Add: `blokctl node add sanity/query@1`
-- Version: 0.1.0 (connector sanity)
+- Version: 0.1.1 (connector sanity)
 
 ## wordpress/create-post@1
 
@@ -588,7 +588,7 @@ Creates a post or a page, as a draft unless status says otherwise. WordPress tak
 - Effects: `wordpress.write`
 - Connections: `wordpress`
 - Add: `blokctl node add wordpress/create-post@1`
-- Version: 0.1.2 (connector wordpress)
+- Version: 0.1.3 (connector wordpress)
 
 ## wordpress/list-posts@1
 
@@ -600,7 +600,7 @@ Lists posts or pages, newest first, a page at a time.
 - Effects: none
 - Connections: `wordpress`
 - Add: `blokctl node add wordpress/list-posts@1`
-- Version: 0.1.2 (connector wordpress)
+- Version: 0.1.3 (connector wordpress)
 
 ## wordpress/update-post@1
 
@@ -612,7 +612,7 @@ Changes a post or a page. Repeating it writes the same values again.
 - Effects: `wordpress.write`
 - Connections: `wordpress`
 - Add: `blokctl node add wordpress/update-post@1`
-- Version: 0.1.2 (connector wordpress)
+- Version: 0.1.3 (connector wordpress)
 
 ## wordpress/upload-media@1
 
@@ -624,7 +624,7 @@ Uploads a file to the media library. WordPress takes no idempotency key: a step 
 - Effects: `wordpress.write`
 - Connections: `wordpress`
 - Add: `blokctl node add wordpress/upload-media@1`
-- Version: 0.1.2 (connector wordpress)
+- Version: 0.1.3 (connector wordpress)
 
 ## shopify/graphql-mutation@1
 
@@ -636,7 +636,7 @@ Runs any Admin GraphQL mutation (create a draft order, set inventory, tag a cust
 - Effects: `shopify.write`
 - Connections: `shopify`
 - Add: `blokctl node add shopify/graphql-mutation@1`
-- Version: 0.1.2 (connector shopify)
+- Version: 0.1.3 (connector shopify)
 
 ## shopify/graphql-query@1
 
@@ -648,7 +648,7 @@ Runs any read-only Admin GraphQL query, for what the other nodes do not cover.
 - Effects: none
 - Connections: `shopify`
 - Add: `blokctl node add shopify/graphql-query@1`
-- Version: 0.1.2 (connector shopify)
+- Version: 0.1.3 (connector shopify)
 
 ## shopify/list-orders@1
 
@@ -660,7 +660,7 @@ Lists orders, newest first, with a Shopify search query, a page at a time.
 - Effects: none
 - Connections: `shopify`
 - Add: `blokctl node add shopify/list-orders@1`
-- Version: 0.1.2 (connector shopify)
+- Version: 0.1.3 (connector shopify)
 
 ## shopify/list-products@1
 
@@ -672,7 +672,7 @@ Lists products with their variants, with a Shopify search query, a page at a tim
 - Effects: none
 - Connections: `shopify`
 - Add: `blokctl node add shopify/list-products@1`
-- Version: 0.1.2 (connector shopify)
+- Version: 0.1.3 (connector shopify)
 
 ## shopify/verify-webhook@1
 
@@ -684,7 +684,7 @@ Checks a Shopify webhook's X-Shopify-Hmac-Sha256 over the raw body and answers t
 - Effects: none
 - Connections: `shopify`
 - Add: `blokctl node add shopify/verify-webhook@1`
-- Version: 0.1.2 (connector shopify)
+- Version: 0.1.3 (connector shopify)
 
 ## woocommerce/create-product@1
 
@@ -696,7 +696,7 @@ Creates a simple product. With a sku, WooCommerce refuses a second one with the 
 - Effects: `woocommerce.write`
 - Connections: `woocommerce`
 - Add: `blokctl node add woocommerce/create-product@1`
-- Version: 0.1.2 (connector woocommerce)
+- Version: 0.1.3 (connector woocommerce)
 
 ## woocommerce/list-orders@1
 
@@ -708,7 +708,7 @@ Lists orders, newest first, a page at a time.
 - Effects: none
 - Connections: `woocommerce`
 - Add: `blokctl node add woocommerce/list-orders@1`
-- Version: 0.1.2 (connector woocommerce)
+- Version: 0.1.3 (connector woocommerce)
 
 ## woocommerce/update-order@1
 
@@ -720,7 +720,7 @@ Moves an order to another status, or writes its meta data. Repeating it writes t
 - Effects: `woocommerce.write`
 - Connections: `woocommerce`
 - Add: `blokctl node add woocommerce/update-order@1`
-- Version: 0.1.2 (connector woocommerce)
+- Version: 0.1.3 (connector woocommerce)
 
 ## woocommerce/update-product@1
 
@@ -732,7 +732,7 @@ Changes a product's price, stock, name or status. Repeating it writes the same v
 - Effects: `woocommerce.write`
 - Connections: `woocommerce`
 - Add: `blokctl node add woocommerce/update-product@1`
-- Version: 0.1.2 (connector woocommerce)
+- Version: 0.1.3 (connector woocommerce)
 
 ## woocommerce/verify-webhook@1
 
@@ -744,7 +744,7 @@ Checks a WooCommerce webhook's X-WC-Webhook-Signature over the raw body and answ
 - Effects: none
 - Connections: `woocommerce`
 - Add: `blokctl node add woocommerce/verify-webhook@1`
-- Version: 0.1.2 (connector woocommerce)
+- Version: 0.1.3 (connector woocommerce)
 
 ## apns/send@1
 
@@ -756,7 +756,7 @@ Sends an alert push notification to iOS/macOS devices through Apple Push Notific
 - Effects: `apns.send`
 - Connections: `apns`
 - Add: `blokctl node add apns/send@1`
-- Version: 0.1.1 (connector apns)
+- Version: 0.1.2 (connector apns)
 
 ## discord/send-message@1
 
@@ -768,7 +768,7 @@ Posts a message to a Discord channel with a bot (Create Message, POST /channels/
 - Effects: `discord.send`
 - Connections: `discord`
 - Add: `blokctl node add discord/send-message@1`
-- Version: 0.2.2 (connector discord)
+- Version: 0.2.3 (connector discord)
 
 ## discord/webhook-send@1
 
@@ -780,7 +780,7 @@ Posts a message through a Discord webhook (Execute Webhook with wait=true, so it
 - Effects: `discord.send`
 - Connections: `discord`
 - Add: `blokctl node add discord/webhook-send@1`
-- Version: 0.2.2 (connector discord)
+- Version: 0.2.3 (connector discord)
 
 ## expo/send@1
 
@@ -792,7 +792,7 @@ Sends a push notification to Expo push tokens (ExponentPushToken[..]) through th
 - Effects: `expo.send`
 - Connections: `expo`
 - Add: `blokctl node add expo/send@1`
-- Version: 0.1.1 (connector expo)
+- Version: 0.1.2 (connector expo)
 
 ## gmail/create-draft@1
 
@@ -804,7 +804,7 @@ Writes a draft for a person to check and send. Gmail takes no idempotency key: a
 - Effects: `gmail.draft`
 - Connections: `gmail`
 - Add: `blokctl node add gmail/create-draft@1`
-- Version: 0.3.1 (connector gmail)
+- Version: 0.3.2 (connector gmail)
 
 ## gmail/get-attachment@1
 
@@ -816,7 +816,7 @@ Downloads an attachment of up to 5 MB.
 - Effects: none
 - Connections: `gmail`
 - Add: `blokctl node add gmail/get-attachment@1`
-- Version: 0.3.1 (connector gmail)
+- Version: 0.3.2 (connector gmail)
 
 ## gmail/get-message@1
 
@@ -828,7 +828,7 @@ Reads a message: its addresses, subject, text, HTML and what is attached.
 - Effects: none
 - Connections: `gmail`
 - Add: `blokctl node add gmail/get-message@1`
-- Version: 0.3.1 (connector gmail)
+- Version: 0.3.2 (connector gmail)
 
 ## gmail/list-labels@1
 
@@ -840,7 +840,7 @@ Lists the account's labels and their ids.
 - Effects: none
 - Connections: `gmail`
 - Add: `blokctl node add gmail/list-labels@1`
-- Version: 0.3.1 (connector gmail)
+- Version: 0.3.2 (connector gmail)
 
 ## gmail/list-messages@1
 
@@ -852,7 +852,7 @@ Lists the ids of the messages in the connected Gmail account that a Gmail search
 - Effects: none
 - Connections: `gmail`
 - Add: `blokctl node add gmail/list-messages@1`
-- Version: 0.3.1 (connector gmail)
+- Version: 0.3.2 (connector gmail)
 
 ## gmail/modify-labels@1
 
@@ -864,7 +864,7 @@ Adds and removes a message's labels. Removing UNREAD marks it read, removing INB
 - Effects: `gmail.modify`
 - Connections: `gmail`
 - Add: `blokctl node add gmail/modify-labels@1`
-- Version: 0.3.1 (connector gmail)
+- Version: 0.3.2 (connector gmail)
 
 ## gmail/reply@1
 
@@ -876,7 +876,7 @@ Answers a message in its thread, to whoever it says to answer. Gmail takes no id
 - Effects: `gmail.send`
 - Connections: `gmail`
 - Add: `blokctl node add gmail/reply@1`
-- Version: 0.3.1 (connector gmail)
+- Version: 0.3.2 (connector gmail)
 
 ## gmail/send@1
 
@@ -888,7 +888,7 @@ Sends an email from the connected Gmail account (Gmail API users.messages.send):
 - Effects: `gmail.send`
 - Connections: `gmail`
 - Add: `blokctl node add gmail/send@1`
-- Version: 0.3.1 (connector gmail)
+- Version: 0.3.2 (connector gmail)
 
 ## mailgun/send-email@1
 
@@ -900,7 +900,7 @@ Sends one e-mail through Mailgun (POST /v3/<domain>/messages, multipart form, ba
 - Effects: `email.send`
 - Connections: `mailgun`
 - Add: `blokctl node add mailgun/send-email@1`
-- Version: 0.1.1 (connector mailgun)
+- Version: 0.1.2 (connector mailgun)
 
 ## mattermost/find-channel@1
 
@@ -912,7 +912,7 @@ Finds a channel's id by its team's and its own name.
 - Effects: none
 - Connections: `mattermost`
 - Add: `blokctl node add mattermost/find-channel@1`
-- Version: 0.1.2 (connector mattermost)
+- Version: 0.1.3 (connector mattermost)
 
 ## mattermost/post-message@1
 
@@ -924,7 +924,7 @@ Posts a Markdown message to a channel, or as a reply in a thread. Mattermost tak
 - Effects: `mattermost.send`
 - Connections: `mattermost`
 - Add: `blokctl node add mattermost/post-message@1`
-- Version: 0.1.2 (connector mattermost)
+- Version: 0.1.3 (connector mattermost)
 
 ## mattermost/update-message@1
 
@@ -936,7 +936,7 @@ Rewrites a message. Repeating it writes the same text again.
 - Effects: `mattermost.send`
 - Connections: `mattermost`
 - Add: `blokctl node add mattermost/update-message@1`
-- Version: 0.1.2 (connector mattermost)
+- Version: 0.1.3 (connector mattermost)
 
 ## msteams/webhook-send@1
 
@@ -948,7 +948,7 @@ Posts a message into a Microsoft Teams channel through its webhook URL: a Teams 
 - Effects: `msteams.send`
 - Connections: `msteams`
 - Add: `blokctl node add msteams/webhook-send@1`
-- Version: 0.1.1 (connector msteams)
+- Version: 0.1.2 (connector msteams)
 
 ## onesignal/send@1
 
@@ -960,7 +960,7 @@ Sends a push notification through OneSignal (POST /notifications, channel push) 
 - Effects: `onesignal.send`
 - Connections: `onesignal`
 - Add: `blokctl node add onesignal/send@1`
-- Version: 0.1.1 (connector onesignal)
+- Version: 0.1.2 (connector onesignal)
 
 ## postmark/send-email@1
 
@@ -972,7 +972,7 @@ Sends one e-mail through Postmark (POST /email) with the server token in X-Postm
 - Effects: `email.send`
 - Connections: `postmark`
 - Add: `blokctl node add postmark/send-email@1`
-- Version: 0.1.1 (connector postmark)
+- Version: 0.1.2 (connector postmark)
 
 ## resend/send-email@1
 
@@ -984,7 +984,7 @@ Sends an email through the Resend API (POST /emails). The API key comes from the
 - Effects: `resend.send`
 - Connections: `resend`
 - Add: `blokctl node add resend/send-email@1`
-- Version: 0.2.0 (connector resend)
+- Version: 0.2.1 (connector resend)
 
 ## sendgrid/send-email@1
 
@@ -996,7 +996,7 @@ Sends one e-mail through SendGrid v3 (POST /v3/mail/send); SendGrid answers 202 
 - Effects: `email.send`
 - Connections: `sendgrid`
 - Add: `blokctl node add sendgrid/send-email@1`
-- Version: 0.1.1 (connector sendgrid)
+- Version: 0.1.2 (connector sendgrid)
 
 ## ses/send-email@1
 
@@ -1008,7 +1008,7 @@ Sends one e-mail through Amazon SES v2 (POST /v2/email/outbound-emails), signed 
 - Effects: `email.send`
 - Connections: `ses`
 - Add: `blokctl node add ses/send-email@1`
-- Version: 0.1.1 (connector ses)
+- Version: 0.1.2 (connector ses)
 
 ## slack/send-message@1
 
@@ -1020,7 +1020,7 @@ Posts a message to a Slack channel, DM or thread with a bot (Web API chat.postMe
 - Effects: `slack.send`
 - Connections: `slack`
 - Add: `blokctl node add slack/send-message@1`
-- Version: 0.2.2 (connector slack)
+- Version: 0.2.3 (connector slack)
 
 ## slack/update-message@1
 
@@ -1032,7 +1032,7 @@ Replaces the text (and blocks) of a message the bot posted (Web API chat.update)
 - Effects: `slack.update`
 - Connections: `slack`
 - Add: `blokctl node add slack/update-message@1`
-- Version: 0.2.2 (connector slack)
+- Version: 0.2.3 (connector slack)
 
 ## slack/webhook-send@1
 
@@ -1044,7 +1044,7 @@ Posts a message through a Slack incoming webhook (the channel is fixed by the we
 - Effects: `slack.send`
 - Connections: `slack`
 - Add: `blokctl node add slack/webhook-send@1`
-- Version: 0.2.2 (connector slack)
+- Version: 0.2.3 (connector slack)
 
 ## smtp/send-email@1
 
@@ -1068,7 +1068,7 @@ Sends an SMS through Amazon SNS (Query API Action=Publish with PhoneNumber, POST
 - Effects: `sns.send`
 - Connections: `sns`
 - Add: `blokctl node add sns/send-sms@1`
-- Version: 0.1.1 (connector sns)
+- Version: 0.1.2 (connector sns)
 
 ## telegram/answer-callback@1
 
@@ -1080,7 +1080,7 @@ Answers a tap on a button, so the app stops its spinner; with text, as a notice 
 - Effects: `telegram.send`
 - Connections: `telegram`
 - Add: `blokctl node add telegram/answer-callback@1`
-- Version: 0.3.2 (connector telegram)
+- Version: 0.3.3 (connector telegram)
 
 ## telegram/delete-message@1
 
@@ -1092,7 +1092,7 @@ Deletes a message. Telegram lets a bot delete within 48 hours, more in groups it
 - Effects: `telegram.delete`
 - Connections: `telegram`
 - Add: `blokctl node add telegram/delete-message@1`
-- Version: 0.3.2 (connector telegram)
+- Version: 0.3.3 (connector telegram)
 
 ## telegram/edit-message@1
 
@@ -1104,7 +1104,7 @@ Changes the text and buttons of a message the bot sent. Repeating it leaves the 
 - Effects: `telegram.send`
 - Connections: `telegram`
 - Add: `blokctl node add telegram/edit-message@1`
-- Version: 0.3.2 (connector telegram)
+- Version: 0.3.3 (connector telegram)
 
 ## telegram/get-file@1
 
@@ -1116,7 +1116,7 @@ Downloads a file someone sent the bot, up to 5 MB.
 - Effects: none
 - Connections: `telegram`
 - Add: `blokctl node add telegram/get-file@1`
-- Version: 0.3.2 (connector telegram)
+- Version: 0.3.3 (connector telegram)
 
 ## telegram/send-media@1
 
@@ -1128,7 +1128,7 @@ Sends a photo, document, audio, video or voice message, by public URL, Telegram 
 - Effects: `telegram.send`
 - Connections: `telegram`
 - Add: `blokctl node add telegram/send-media@1`
-- Version: 0.3.2 (connector telegram)
+- Version: 0.3.3 (connector telegram)
 
 ## telegram/send-message@1
 
@@ -1140,7 +1140,7 @@ Sends a text message with a Telegram bot (Bot API sendMessage). The bot token co
 - Effects: `telegram.send`
 - Connections: `telegram`
 - Add: `blokctl node add telegram/send-message@1`
-- Version: 0.3.2 (connector telegram)
+- Version: 0.3.3 (connector telegram)
 
 ## telegram/set-webhook@1
 
@@ -1152,7 +1152,7 @@ Points the bot's updates at an https address, or stops them with an empty url.
 - Effects: `telegram.webhook`
 - Connections: `telegram`
 - Add: `blokctl node add telegram/set-webhook@1`
-- Version: 0.3.2 (connector telegram)
+- Version: 0.3.3 (connector telegram)
 
 ## twilio/send-sms@1
 
@@ -1164,7 +1164,7 @@ Sends an SMS through Twilio's Programmable Messaging REST API (POST /2010-04-01/
 - Effects: `twilio.send`
 - Connections: `twilio`
 - Add: `blokctl node add twilio/send-sms@1`
-- Version: 0.2.1 (connector twilio)
+- Version: 0.2.2 (connector twilio)
 
 ## twilio/verify-webhook@1
 
@@ -1176,7 +1176,7 @@ Checks that a webhook really comes from Twilio: X-Twilio-Signature must be the b
 - Effects: none
 - Connections: `twilio`
 - Add: `blokctl node add twilio/verify-webhook@1`
-- Version: 0.2.1 (connector twilio)
+- Version: 0.2.2 (connector twilio)
 
 ## vonage/send-sms@1
 
@@ -1188,7 +1188,7 @@ Sends an SMS through Vonage's SMS API (POST https://rest.nexmo.com/sms/json, for
 - Effects: `vonage.send`
 - Connections: `vonage`
 - Add: `blokctl node add vonage/send-sms@1`
-- Version: 0.1.1 (connector vonage)
+- Version: 0.1.2 (connector vonage)
 
 ## webpush/send@1
 
@@ -1200,7 +1200,7 @@ Sends a notification to browser push subscriptions with the Web Push protocol: t
 - Effects: `webpush.send`
 - Connections: `webpush`
 - Add: `blokctl node add webpush/send@1`
-- Version: 0.1.1 (connector webpush)
+- Version: 0.1.2 (connector webpush)
 
 ## whatsapp-cloud/mark-read@1
 
@@ -1212,7 +1212,7 @@ Marks an incoming WhatsApp message (and the ones before it) as read, so the send
 - Effects: `whatsapp.read`
 - Connections: `whatsapp`
 - Add: `blokctl node add whatsapp-cloud/mark-read@1`
-- Version: 0.2.1 (connector whatsapp-cloud)
+- Version: 0.2.2 (connector whatsapp-cloud)
 
 ## whatsapp-cloud/send-template@1
 
@@ -1224,7 +1224,7 @@ Sends an approved WhatsApp message template through the WhatsApp Business Cloud 
 - Effects: `whatsapp.send`
 - Connections: `whatsapp`
 - Add: `blokctl node add whatsapp-cloud/send-template@1`
-- Version: 0.2.1 (connector whatsapp-cloud)
+- Version: 0.2.2 (connector whatsapp-cloud)
 
 ## whatsapp-cloud/send-text@1
 
@@ -1236,7 +1236,7 @@ Sends a WhatsApp text message through the WhatsApp Business Cloud API (POST /<ph
 - Effects: `whatsapp.send`
 - Connections: `whatsapp`
 - Add: `blokctl node add whatsapp-cloud/send-text@1`
-- Version: 0.2.1 (connector whatsapp-cloud)
+- Version: 0.2.2 (connector whatsapp-cloud)
 
 ## whatsapp-cloud/verify-webhook@1
 
@@ -1248,7 +1248,7 @@ Checks that a webhook really comes from Meta: the X-Hub-Signature-256 header mus
 - Effects: none
 - Connections: `whatsapp`
 - Add: `blokctl node add whatsapp-cloud/verify-webhook@1`
-- Version: 0.2.1 (connector whatsapp-cloud)
+- Version: 0.2.2 (connector whatsapp-cloud)
 
 ## zenvia/send-sms@1
 
@@ -1260,7 +1260,7 @@ Sends an SMS through Zenvia API v2 (POST /v2/channels/sms/messages, X-API-TOKEN 
 - Effects: `zenvia.send`
 - Connections: `zenvia`
 - Add: `blokctl node add zenvia/send-sms@1`
-- Version: 0.1.1 (connector zenvia)
+- Version: 0.1.2 (connector zenvia)
 
 ## zenvia/send-whatsapp@1
 
@@ -1272,7 +1272,7 @@ Sends an approved WhatsApp template message through Zenvia API v2 (POST /v2/chan
 - Effects: `zenvia.send`
 - Connections: `zenvia`
 - Add: `blokctl node add zenvia/send-whatsapp@1`
-- Version: 0.1.1 (connector zenvia)
+- Version: 0.1.2 (connector zenvia)
 
 ## zoom/create-meeting@1
 
@@ -1284,7 +1284,7 @@ Schedules a meeting and answers its join link. Zoom takes no idempotency key: a 
 - Effects: `zoom.meeting`
 - Connections: `zoom`
 - Add: `blokctl node add zoom/create-meeting@1`
-- Version: 0.1.2 (connector zoom)
+- Version: 0.1.3 (connector zoom)
 
 ## zoom/delete-meeting@1
 
@@ -1296,7 +1296,7 @@ Cancels a meeting, telling the registrants if asked.
 - Effects: `zoom.meeting`
 - Connections: `zoom`
 - Add: `blokctl node add zoom/delete-meeting@1`
-- Version: 0.1.2 (connector zoom)
+- Version: 0.1.3 (connector zoom)
 
 ## zoom/list-meetings@1
 
@@ -1308,7 +1308,7 @@ Lists a user's meetings, a page at a time.
 - Effects: none
 - Connections: `zoom`
 - Add: `blokctl node add zoom/list-meetings@1`
-- Version: 0.1.2 (connector zoom)
+- Version: 0.1.3 (connector zoom)
 
 ## zoom/verify-webhook@1
 
@@ -1320,7 +1320,7 @@ Checks a Zoom webhook's x-zm-signature over the raw body, refuses one older than
 - Effects: none
 - Connections: `zoom`
 - Add: `blokctl node add zoom/verify-webhook@1`
-- Version: 0.1.2 (connector zoom)
+- Version: 0.1.3 (connector zoom)
 
 ## brevo/add-contact@1
 
@@ -1332,7 +1332,7 @@ Creates a Brevo contact and adds it to lists (POST /v3/contacts), or updates the
 - Effects: `brevo.write`
 - Connections: `brevo`
 - Add: `blokctl node add brevo/add-contact@1`
-- Version: 0.1.1 (connector brevo)
+- Version: 0.1.2 (connector brevo)
 
 ## brevo/send-email@1
 
@@ -1344,7 +1344,7 @@ Sends a transactional e-mail through Brevo (POST /v3/smtp/email). The API key co
 - Effects: `brevo.send`
 - Connections: `brevo`
 - Add: `blokctl node add brevo/send-email@1`
-- Version: 0.1.1 (connector brevo)
+- Version: 0.1.2 (connector brevo)
 
 ## highlevel/send-message@1
 
@@ -1356,7 +1356,7 @@ Sends a contact an SMS, a WhatsApp, an Instagram, a Facebook or an e-mail messag
 - Effects: `highlevel.send`
 - Connections: `highlevel`
 - Add: `blokctl node add highlevel/send-message@1`
-- Version: 0.1.2 (connector highlevel)
+- Version: 0.1.3 (connector highlevel)
 
 ## highlevel/upsert-contact@1
 
@@ -1368,7 +1368,7 @@ Creates a contact, or updates the one with the same email or phone (by the locat
 - Effects: `highlevel.write`
 - Connections: `highlevel`
 - Add: `blokctl node add highlevel/upsert-contact@1`
-- Version: 0.1.2 (connector highlevel)
+- Version: 0.1.3 (connector highlevel)
 
 ## highlevel/upsert-opportunity@1
 
@@ -1380,7 +1380,7 @@ Creates an opportunity for a contact in a pipeline, or updates the one the conta
 - Effects: `highlevel.write`
 - Connections: `highlevel`
 - Add: `blokctl node add highlevel/upsert-opportunity@1`
-- Version: 0.1.2 (connector highlevel)
+- Version: 0.1.3 (connector highlevel)
 
 ## hubspot/create-deal@1
 
@@ -1392,7 +1392,7 @@ Creates a deal, optionally associated with a contact (POST /crm/v3/objects/deals
 - Effects: `hubspot.write`
 - Connections: `hubspot`
 - Add: `blokctl node add hubspot/create-deal@1`
-- Version: 0.2.1 (connector hubspot)
+- Version: 0.2.2 (connector hubspot)
 
 ## hubspot/get-contact@1
 
@@ -1404,7 +1404,7 @@ Reads one contact by its id or by email (GET /crm/v3/objects/contacts/{id}, idPr
 - Effects: none
 - Connections: `hubspot`
 - Add: `blokctl node add hubspot/get-contact@1`
-- Version: 0.2.1 (connector hubspot)
+- Version: 0.2.2 (connector hubspot)
 
 ## hubspot/upsert-contact@1
 
@@ -1416,7 +1416,7 @@ Creates or updates the contact with this email (POST /crm/v3/objects/contacts/ba
 - Effects: `hubspot.write`
 - Connections: `hubspot`
 - Add: `blokctl node add hubspot/upsert-contact@1`
-- Version: 0.2.1 (connector hubspot)
+- Version: 0.2.2 (connector hubspot)
 
 ## odoo/create-records@1
 
@@ -1428,7 +1428,7 @@ Creates records of a model. Odoo takes no idempotency key: a step that has start
 - Effects: `odoo.write`
 - Connections: `odoo`
 - Add: `blokctl node add odoo/create-records@1`
-- Version: 0.1.2 (connector odoo)
+- Version: 0.1.3 (connector odoo)
 
 ## odoo/search-records@1
 
@@ -1440,7 +1440,7 @@ Finds a model's records by an Odoo domain and reads their fields.
 - Effects: none
 - Connections: `odoo`
 - Add: `blokctl node add odoo/search-records@1`
-- Version: 0.1.2 (connector odoo)
+- Version: 0.1.3 (connector odoo)
 
 ## odoo/update-records@1
 
@@ -1452,7 +1452,7 @@ Writes the same values on records by id. Repeating it writes them again.
 - Effects: `odoo.write`
 - Connections: `odoo`
 - Add: `blokctl node add odoo/update-records@1`
-- Version: 0.1.2 (connector odoo)
+- Version: 0.1.3 (connector odoo)
 
 ## pipedrive/create-deal@1
 
@@ -1464,7 +1464,7 @@ Creates a Pipedrive deal (POST /api/v1/deals), optionally linked to a person and
 - Effects: `pipedrive.write`
 - Connections: `pipedrive`
 - Add: `blokctl node add pipedrive/create-deal@1`
-- Version: 0.1.2 (connector pipedrive)
+- Version: 0.1.3 (connector pipedrive)
 
 ## pipedrive/upsert-person@1
 
@@ -1476,7 +1476,7 @@ Finds a Pipedrive person by exact e-mail (GET /api/v1/persons/search) and update
 - Effects: `pipedrive.write`
 - Connections: `pipedrive`
 - Add: `blokctl node add pipedrive/upsert-person@1`
-- Version: 0.1.2 (connector pipedrive)
+- Version: 0.1.3 (connector pipedrive)
 
 ## rdstation/conversion@1
 
@@ -1488,7 +1488,7 @@ Records a lead's conversion in RD Station Marketing (POST /platform/conversions,
 - Effects: `rdstation.write`
 - Connections: `rdstation`
 - Add: `blokctl node add rdstation/conversion@1`
-- Version: 0.1.2 (connector rdstation)
+- Version: 0.1.3 (connector rdstation)
 
 ## rdstation/upsert-contact@1
 
@@ -1500,7 +1500,7 @@ Creates or updates an RD Station Marketing contact by e-mail (PATCH /platform/co
 - Effects: `rdstation.write`
 - Connections: `rdstation`
 - Add: `blokctl node add rdstation/upsert-contact@1`
-- Version: 0.1.2 (connector rdstation)
+- Version: 0.1.3 (connector rdstation)
 
 ## salesforce/query@1
 
@@ -1512,7 +1512,7 @@ Runs a SOQL query in Salesforce (GET /services/data/vXX.X/query?q=, or queryAll 
 - Effects: `salesforce.read`
 - Connections: `salesforce`
 - Add: `blokctl node add salesforce/query@1`
-- Version: 0.1.1 (connector salesforce)
+- Version: 0.1.2 (connector salesforce)
 
 ## salesforce/upsert@1
 
@@ -1524,7 +1524,7 @@ Creates or updates one Salesforce record by an external id field (PATCH /service
 - Effects: `salesforce.write`
 - Connections: `salesforce`
 - Add: `blokctl node add salesforce/upsert@1`
-- Version: 0.1.1 (connector salesforce)
+- Version: 0.1.2 (connector salesforce)
 
 ## zoho-crm/query@1
 
@@ -1536,7 +1536,7 @@ Reads records with a COQL select (up to 200 a page by its limit clause).
 - Effects: none
 - Connections: `zoho`
 - Add: `blokctl node add zoho-crm/query@1`
-- Version: 0.1.1 (connector zoho-crm)
+- Version: 0.1.2 (connector zoho-crm)
 
 ## zoho-crm/upsert-records@1
 
@@ -1548,7 +1548,7 @@ Inserts or updates up to 100 records of a module, matched by its unique fields (
 - Effects: `zoho.write`
 - Connections: `zoho`
 - Add: `blokctl node add zoho-crm/upsert-records@1`
-- Version: 0.1.1 (connector zoho-crm)
+- Version: 0.1.2 (connector zoho-crm)
 
 ## bigquery/insert-rows@1
 
@@ -1560,7 +1560,7 @@ Streams up to 500 rows into a table. Rows BigQuery refuses come back one by one;
 - Effects: `bigquery.write`
 - Connections: `google`
 - Add: `blokctl node add bigquery/insert-rows@1`
-- Version: 0.1.1 (connector bigquery)
+- Version: 0.1.2 (connector bigquery)
 
 ## bigquery/query@1
 
@@ -1572,7 +1572,7 @@ Runs one GoogleSQL statement with named parameters (@name) and answers its rows,
 - Effects: `bigquery.query`
 - Connections: `google`
 - Add: `blokctl node add bigquery/query@1`
-- Version: 0.1.1 (connector bigquery)
+- Version: 0.1.2 (connector bigquery)
 
 ## brasilapi/banks@1
 
@@ -1632,7 +1632,7 @@ Sends a push notification through Firebase Cloud Messaging (HTTP v1 messages:sen
 - Effects: `firebase.fcm.send`
 - Connections: `firebase`
 - Add: `blokctl node add firebase/fcm-send@1`
-- Version: 0.2.2 (connector firebase)
+- Version: 0.2.3 (connector firebase)
 
 ## firebase/firestore-get@1
 
@@ -1644,7 +1644,7 @@ Reads one Cloud Firestore document by its path (REST v1 documents.get on the (de
 - Effects: none
 - Connections: `firebase`
 - Add: `blokctl node add firebase/firestore-get@1`
-- Version: 0.2.2 (connector firebase)
+- Version: 0.2.3 (connector firebase)
 
 ## firebase/firestore-set@1
 
@@ -1656,7 +1656,7 @@ Writes one Cloud Firestore document by its path (REST v1 documents.patch on the 
 - Effects: `firebase.firestore.write`
 - Connections: `firebase`
 - Add: `blokctl node add firebase/firestore-set@1`
-- Version: 0.2.2 (connector firebase)
+- Version: 0.2.3 (connector firebase)
 
 ## mongodb/find@1
 
@@ -1704,7 +1704,7 @@ The weather at a point now.
 - Effects: none
 - Connections: `openweather`
 - Add: `blokctl node add openweather/current@1`
-- Version: 0.1.1 (connector openweather)
+- Version: 0.1.2 (connector openweather)
 
 ## openweather/find-city@1
 
@@ -1716,7 +1716,7 @@ Finds the coordinates of a city by name.
 - Effects: none
 - Connections: `openweather`
 - Add: `blokctl node add openweather/find-city@1`
-- Version: 0.1.1 (connector openweather)
+- Version: 0.1.2 (connector openweather)
 
 ## openweather/forecast@1
 
@@ -1728,7 +1728,7 @@ The next 5 days at a point, every 3 hours.
 - Effects: none
 - Connections: `openweather`
 - Add: `blokctl node add openweather/forecast@1`
-- Version: 0.1.1 (connector openweather)
+- Version: 0.1.2 (connector openweather)
 
 ## pinecone/query@1
 
@@ -1740,7 +1740,7 @@ Finds the topK vectors nearest a vector in a Pinecone index (POST {indexHost}/qu
 - Effects: none
 - Connections: `pinecone`
 - Add: `blokctl node add pinecone/query@1`
-- Version: 0.1.1 (connector pinecone)
+- Version: 0.1.2 (connector pinecone)
 
 ## pinecone/upsert@1
 
@@ -1752,7 +1752,7 @@ Writes items (id, vector, metadata) into a Pinecone index (POST {indexHost}/vect
 - Effects: `pinecone.write`
 - Connections: `pinecone`
 - Add: `blokctl node add pinecone/upsert@1`
-- Version: 0.1.1 (connector pinecone)
+- Version: 0.1.2 (connector pinecone)
 
 ## qdrant/query@1
 
@@ -1764,7 +1764,7 @@ Finds the topK points nearest a vector in a Qdrant collection (REST POST /collec
 - Effects: none
 - Connections: `qdrant`
 - Add: `blokctl node add qdrant/query@1`
-- Version: 0.1.1 (connector qdrant)
+- Version: 0.1.2 (connector qdrant)
 
 ## qdrant/upsert@1
 
@@ -1776,7 +1776,7 @@ Writes items (string id, vector, metadata) as points into a Qdrant collection (R
 - Effects: `qdrant.write`
 - Connections: `qdrant`
 - Add: `blokctl node add qdrant/upsert@1`
-- Version: 0.1.1 (connector qdrant)
+- Version: 0.1.2 (connector qdrant)
 
 ## redis/get@1
 
@@ -1824,7 +1824,7 @@ Inserts rows into a Supabase table through PostgREST (POST /rest/v1/<table>), in
 - Effects: `supabase.write`
 - Connections: `supabase`
 - Add: `blokctl node add supabase/insert@1`
-- Version: 0.2.2 (connector supabase)
+- Version: 0.2.3 (connector supabase)
 
 ## supabase/select@1
 
@@ -1836,7 +1836,7 @@ Reads rows from a Supabase table through PostgREST (GET /rest/v1/<table>). Filte
 - Effects: none
 - Connections: `supabase`
 - Add: `blokctl node add supabase/select@1`
-- Version: 0.2.2 (connector supabase)
+- Version: 0.2.3 (connector supabase)
 
 ## supabase/storage-upload@1
 
@@ -1848,7 +1848,7 @@ Uploads a file to Supabase Storage (POST /storage/v1/object/<bucket>/<path>) fro
 - Effects: `supabase.storage.write`
 - Connections: `supabase`
 - Add: `blokctl node add supabase/storage-upload@1`
-- Version: 0.2.2 (connector supabase)
+- Version: 0.2.3 (connector supabase)
 
 ## supabase/upsert@1
 
@@ -1860,7 +1860,7 @@ Inserts rows into a Supabase table or updates the ones whose conflict columns ma
 - Effects: `supabase.write`
 - Connections: `supabase`
 - Add: `blokctl node add supabase/upsert@1`
-- Version: 0.2.2 (connector supabase)
+- Version: 0.2.3 (connector supabase)
 
 ## turso/batch@1
 
@@ -1872,7 +1872,7 @@ Runs several SQL statements on a Turso (libSQL) database in one transaction and 
 - Effects: `turso.write`
 - Connections: `turso`
 - Add: `blokctl node add turso/batch@1`
-- Version: 0.1.0 (connector turso)
+- Version: 0.1.1 (connector turso)
 
 ## turso/execute@1
 
@@ -1884,7 +1884,7 @@ Runs one SQL statement on a Turso (libSQL) database over its HTTP API (POST /v2/
 - Effects: `turso.write`
 - Connections: `turso`
 - Add: `blokctl node add turso/execute@1`
-- Version: 0.1.0 (connector turso)
+- Version: 0.1.1 (connector turso)
 
 ## upstash/get@1
 
@@ -1896,7 +1896,7 @@ Reads a string key from Upstash Redis over its REST API (GET). A missing key ans
 - Effects: none
 - Connections: `upstash`
 - Add: `blokctl node add upstash/get@1`
-- Version: 0.1.0 (connector upstash)
+- Version: 0.1.1 (connector upstash)
 
 ## upstash/incr@1
 
@@ -1908,7 +1908,7 @@ Adds by (default 1) to an integer key in Upstash Redis over its REST API (INCRBY
 - Effects: `upstash.write`
 - Connections: `upstash`
 - Add: `blokctl node add upstash/incr@1`
-- Version: 0.1.0 (connector upstash)
+- Version: 0.1.1 (connector upstash)
 
 ## upstash/set@1
 
@@ -1920,7 +1920,7 @@ Sets a string key in Upstash Redis over its REST API (SET), with an expiry (EX) 
 - Effects: `upstash.write`
 - Connections: `upstash`
 - Add: `blokctl node add upstash/set@1`
-- Version: 0.1.0 (connector upstash)
+- Version: 0.1.1 (connector upstash)
 
 ## viacep/lookup@1
 
@@ -1944,7 +1944,7 @@ Comments on an issue or pull request (POST /repos/{owner}/{repo}/issues/{number}
 - Effects: `github.write`
 - Connections: `github`
 - Add: `blokctl node add github/add-comment@1`
-- Version: 0.2.2 (connector github)
+- Version: 0.2.3 (connector github)
 
 ## github/create-issue@1
 
@@ -1956,7 +1956,7 @@ Opens an issue in a repository (POST /repos/{owner}/{repo}/issues). The token co
 - Effects: `github.write`
 - Connections: `github`
 - Add: `blokctl node add github/create-issue@1`
-- Version: 0.2.2 (connector github)
+- Version: 0.2.3 (connector github)
 
 ## github/dispatch-workflow@1
 
@@ -1968,7 +1968,7 @@ Starts a GitHub Actions workflow that has a workflow_dispatch trigger (POST /rep
 - Effects: `github.dispatch`
 - Connections: `github`
 - Add: `blokctl node add github/dispatch-workflow@1`
-- Version: 0.2.2 (connector github)
+- Version: 0.2.3 (connector github)
 
 ## github/verify-webhook@1
 
@@ -1980,7 +1980,7 @@ Checks a GitHub webhook delivery's X-Hub-Signature-256 (HMAC-SHA256 of the raw b
 - Effects: none
 - Connections: `github`
 - Add: `blokctl node add github/verify-webhook@1`
-- Version: 0.2.2 (connector github)
+- Version: 0.2.3 (connector github)
 
 ## gitlab/add-comment@1
 
@@ -1992,7 +1992,7 @@ Comments on an issue or a merge request. GitLab takes no idempotency key: a step
 - Effects: `gitlab.write`
 - Connections: `gitlab`
 - Add: `blokctl node add gitlab/add-comment@1`
-- Version: 0.1.2 (connector gitlab)
+- Version: 0.1.3 (connector gitlab)
 
 ## gitlab/create-issue@1
 
@@ -2004,7 +2004,7 @@ Opens an issue in a project. GitLab takes no idempotency key: a step that has st
 - Effects: `gitlab.write`
 - Connections: `gitlab`
 - Add: `blokctl node add gitlab/create-issue@1`
-- Version: 0.1.2 (connector gitlab)
+- Version: 0.1.3 (connector gitlab)
 
 ## gitlab/run-pipeline@1
 
@@ -2016,7 +2016,7 @@ Starts a pipeline on a branch or tag, with variables. GitLab takes no idempotenc
 - Effects: `gitlab.pipeline`
 - Connections: `gitlab`
 - Add: `blokctl node add gitlab/run-pipeline@1`
-- Version: 0.1.2 (connector gitlab)
+- Version: 0.1.3 (connector gitlab)
 
 ## gitlab/verify-webhook@1
 
@@ -2028,7 +2028,7 @@ Checks a GitLab webhook's X-Gitlab-Token against the connection's webhookSecret 
 - Effects: none
 - Connections: `gitlab`
 - Add: `blokctl node add gitlab/verify-webhook@1`
-- Version: 0.1.2 (connector gitlab)
+- Version: 0.1.3 (connector gitlab)
 
 ## jira/create-issue@1
 
@@ -2040,7 +2040,7 @@ Creates a Jira Cloud issue (POST /rest/api/3/issue): project key, issue type (de
 - Effects: `jira.write`
 - Connections: `jira`
 - Add: `blokctl node add jira/create-issue@1`
-- Version: 0.1.2 (connector jira)
+- Version: 0.1.3 (connector jira)
 
 ## linear/create-issue@1
 
@@ -2052,7 +2052,7 @@ Creates an issue in a Linear team through the GraphQL API (mutation issueCreate)
 - Effects: `linear.write`
 - Connections: `linear`
 - Add: `blokctl node add linear/create-issue@1`
-- Version: 0.1.2 (connector linear)
+- Version: 0.1.3 (connector linear)
 
 ## plane/comment@1
 
@@ -2064,7 +2064,7 @@ Comments on a Plane work item through the public API v1 (POST /api/v1/workspaces
 - Effects: `plane.write`
 - Connections: `plane`
 - Add: `blokctl node add plane/comment@1`
-- Version: 0.1.1 (connector plane)
+- Version: 0.1.2 (connector plane)
 
 ## plane/create-issue@1
 
@@ -2076,7 +2076,7 @@ Creates a work item (issue) in a Plane project through the public API v1 (POST /
 - Effects: `plane.write`
 - Connections: `plane`
 - Add: `blokctl node add plane/create-issue@1`
-- Version: 0.1.1 (connector plane)
+- Version: 0.1.2 (connector plane)
 
 ## gotenberg/html-to-pdf@1
 
@@ -2088,7 +2088,7 @@ Renders an HTML page to PDF with a self-hosted Gotenberg (Chromium): POST /forms
 - Effects: none
 - Connections: `gotenberg`
 - Add: `blokctl node add gotenberg/html-to-pdf@1`
-- Version: 0.1.1 (connector gotenberg)
+- Version: 0.1.2 (connector gotenberg)
 
 ## clicksign/send@1
 
@@ -2100,7 +2100,7 @@ Sends a document for signature with Clicksign (API v3 envelopes): creates an env
 - Effects: `clicksign.send`
 - Connections: `clicksign`
 - Add: `blokctl node add clicksign/send@1`
-- Version: 0.1.1 (connector clicksign)
+- Version: 0.1.2 (connector clicksign)
 
 ## clicksign/status@1
 
@@ -2112,7 +2112,7 @@ Reads a Clicksign envelope's status (API v3 GET /api/v3/envelopes/{id}) and maps
 - Effects: `clicksign.read`
 - Connections: `clicksign`
 - Add: `blokctl node add clicksign/status@1`
-- Version: 0.1.1 (connector clicksign)
+- Version: 0.1.2 (connector clicksign)
 
 ## clicksign/verify-webhook@1
 
@@ -2124,7 +2124,7 @@ Checks that a Clicksign webhook really comes from Clicksign: the Content-Hmac he
 - Effects: none
 - Connections: `clicksign`
 - Add: `blokctl node add clicksign/verify-webhook@1`
-- Version: 0.1.1 (connector clicksign)
+- Version: 0.1.2 (connector clicksign)
 
 ## docusign/send@1
 
@@ -2136,7 +2136,7 @@ Sends a document for signature with DocuSign (eSignature REST API v2.1, POST /re
 - Effects: `docusign.send`
 - Connections: `docusign`
 - Add: `blokctl node add docusign/send@1`
-- Version: 0.1.1 (connector docusign)
+- Version: 0.1.2 (connector docusign)
 
 ## docusign/status@1
 
@@ -2148,7 +2148,7 @@ Reads a DocuSign envelope's status (GET /restapi/v2.1/accounts/{accountId}/envel
 - Effects: `docusign.read`
 - Connections: `docusign`
 - Add: `blokctl node add docusign/status@1`
-- Version: 0.1.1 (connector docusign)
+- Version: 0.1.2 (connector docusign)
 
 ## zapsign/send@1
 
@@ -2160,7 +2160,7 @@ Sends a PDF for signature with ZapSign (POST /api/v1/docs/ with base64_pdf and t
 - Effects: `zapsign.send`
 - Connections: `zapsign`
 - Add: `blokctl node add zapsign/send@1`
-- Version: 0.1.2 (connector zapsign)
+- Version: 0.1.3 (connector zapsign)
 
 ## zapsign/status@1
 
@@ -2172,7 +2172,7 @@ Reads a ZapSign document's status (GET /api/v1/docs/{token}/) and maps it to the
 - Effects: `zapsign.read`
 - Connections: `zapsign`
 - Add: `blokctl node add zapsign/status@1`
-- Version: 0.1.2 (connector zapsign)
+- Version: 0.1.3 (connector zapsign)
 
 ## openexchangerates/rates@1
 
@@ -2184,7 +2184,7 @@ The latest exchange rates from Open Exchange Rates (GET /api/latest.json): how m
 - Effects: `openexchangerates.read`
 - Connections: `openexchangerates`
 - Add: `blokctl node add openexchangerates/rates@1`
-- Version: 0.1.1 (connector openexchangerates)
+- Version: 0.1.2 (connector openexchangerates)
 
 ## quickbooks/create-customer@1
 
@@ -2196,7 +2196,7 @@ Creates a customer. The display name is unique among customers, vendors and empl
 - Effects: `quickbooks.write`
 - Connections: `quickbooks`
 - Add: `blokctl node add quickbooks/create-customer@1`
-- Version: 0.1.1 (connector quickbooks)
+- Version: 0.1.2 (connector quickbooks)
 
 ## quickbooks/create-invoice@1
 
@@ -2208,7 +2208,7 @@ Creates an invoice for a customer.
 - Effects: `quickbooks.write`
 - Connections: `quickbooks`
 - Add: `blokctl node add quickbooks/create-invoice@1`
-- Version: 0.1.1 (connector quickbooks)
+- Version: 0.1.2 (connector quickbooks)
 
 ## quickbooks/query@1
 
@@ -2220,7 +2220,7 @@ Reads any entity with QuickBooks' query language, up to 1000 rows.
 - Effects: none
 - Connections: `quickbooks`
 - Add: `blokctl node add quickbooks/query@1`
-- Version: 0.1.1 (connector quickbooks)
+- Version: 0.1.2 (connector quickbooks)
 
 ## xero/create-invoice@1
 
@@ -2232,7 +2232,7 @@ Creates a sales invoice (or a bill to pay), as a draft unless authorise is true.
 - Effects: `xero.write`
 - Connections: `xero`
 - Add: `blokctl node add xero/create-invoice@1`
-- Version: 0.1.1 (connector xero)
+- Version: 0.1.2 (connector xero)
 
 ## xero/list-invoices@1
 
@@ -2244,7 +2244,7 @@ Lists invoices, 100 a page.
 - Effects: none
 - Connections: `xero`
 - Add: `blokctl node add xero/list-invoices@1`
-- Version: 0.1.1 (connector xero)
+- Version: 0.1.2 (connector xero)
 
 ## xero/upsert-contact@1
 
@@ -2256,7 +2256,7 @@ Creates a contact, or updates the one with the same name, number or id.
 - Effects: `xero.write`
 - Connections: `xero`
 - Add: `blokctl node add xero/upsert-contact@1`
-- Version: 0.1.1 (connector xero)
+- Version: 0.1.2 (connector xero)
 
 ## focusnfe/cancel@1
 
@@ -2268,7 +2268,7 @@ Cancels an authorized note at Focus NFe (DELETE /v2/nfse/:ref or /v2/nfe/:ref wi
 - Effects: `focusnfe.cancel`
 - Connections: `focusnfe`
 - Add: `blokctl node add focusnfe/cancel@1`
-- Version: 0.1.0 (connector focusnfe)
+- Version: 0.1.1 (connector focusnfe)
 
 ## focusnfe/get@1
 
@@ -2280,7 +2280,7 @@ Reads a note from Focus NFe (GET /v2/nfse/:ref or /v2/nfe/:ref): its status, num
 - Effects: none
 - Connections: `focusnfe`
 - Add: `blokctl node add focusnfe/get@1`
-- Version: 0.1.0 (connector focusnfe)
+- Version: 0.1.1 (connector focusnfe)
 
 ## focusnfe/issue-nfe@1
 
@@ -2292,7 +2292,7 @@ Issues an NF-e (products) with Focus NFe (POST /v2/nfe?ref=). amountCents must e
 - Effects: `focusnfe.invoice`
 - Connections: `focusnfe`
 - Add: `blokctl node add focusnfe/issue-nfe@1`
-- Version: 0.1.0 (connector focusnfe)
+- Version: 0.1.1 (connector focusnfe)
 
 ## focusnfe/issue-nfse@1
 
@@ -2304,7 +2304,7 @@ Issues an NFS-e with Focus NFe (POST /v2/nfse?ref=). Issuing is queued: the outp
 - Effects: `focusnfe.invoice`
 - Connections: `focusnfe`
 - Add: `blokctl node add focusnfe/issue-nfse@1`
-- Version: 0.1.0 (connector focusnfe)
+- Version: 0.1.1 (connector focusnfe)
 
 ## nfeio/cancel@1
 
@@ -2316,7 +2316,7 @@ Asks NFE.io to cancel an issued NFS-e (DELETE /v1/companies/:companyId/servicein
 - Effects: `nfeio.cancel`
 - Connections: `nfeio`
 - Add: `blokctl node add nfeio/cancel@1`
-- Version: 0.1.0 (connector nfeio)
+- Version: 0.1.1 (connector nfeio)
 
 ## nfeio/get@1
 
@@ -2328,7 +2328,7 @@ Reads an NFS-e from NFE.io (GET /v1/companies/:companyId/serviceinvoices/:id, or
 - Effects: none
 - Connections: `nfeio`
 - Add: `blokctl node add nfeio/get@1`
-- Version: 0.1.0 (connector nfeio)
+- Version: 0.1.1 (connector nfeio)
 
 ## nfeio/issue-nfse@1
 
@@ -2340,7 +2340,7 @@ Issues an NFS-e with NFE.io (POST /v1/companies/:companyId/serviceinvoices). Iss
 - Effects: `nfeio.invoice`
 - Connections: `nfeio`
 - Add: `blokctl node add nfeio/issue-nfse@1`
-- Version: 0.1.0 (connector nfeio)
+- Version: 0.1.1 (connector nfeio)
 
 ## nfeio/verify-webhook@1
 
@@ -2352,7 +2352,7 @@ Checks an NFE.io webhook's X-Hub-Signature header (read from headers in any case
 - Effects: none
 - Connections: `nfeio`
 - Add: `blokctl node add nfeio/verify-webhook@1`
-- Version: 0.1.0 (connector nfeio)
+- Version: 0.1.1 (connector nfeio)
 
 ## growthbook/evaluate@1
 
@@ -2364,7 +2364,7 @@ Evaluates one GrowthBook feature flag server-side for the given attributes: fetc
 - Effects: none
 - Connections: `growthbook`
 - Add: `blokctl node add growthbook/evaluate@1`
-- Version: 0.1.0 (connector growthbook)
+- Version: 0.1.1 (connector growthbook)
 
 ## launchdarkly/evaluate@1
 
@@ -2376,7 +2376,7 @@ Evaluates one LaunchDarkly flag server-side for one single-kind context: fetches
 - Effects: none
 - Connections: `launchdarkly`
 - Add: `blokctl node add launchdarkly/evaluate@1`
-- Version: 0.1.0 (connector launchdarkly)
+- Version: 0.1.1 (connector launchdarkly)
 
 ## google-maps/distance@1
 
@@ -2388,7 +2388,7 @@ Distance in metres and travel time in seconds from each origin to each destinati
 - Effects: `google-maps.read`
 - Connections: `googleMaps`
 - Add: `blokctl node add google-maps/distance@1`
-- Version: 0.1.1 (connector google-maps)
+- Version: 0.1.2 (connector google-maps)
 
 ## google-maps/geocode@1
 
@@ -2400,7 +2400,7 @@ Turns an address into coordinates, or coordinates into an address, with the Goog
 - Effects: `google-maps.read`
 - Connections: `googleMaps`
 - Add: `blokctl node add google-maps/geocode@1`
-- Version: 0.1.1 (connector google-maps)
+- Version: 0.1.2 (connector google-maps)
 
 ## ipinfo/lookup@1
 
@@ -2412,7 +2412,7 @@ Where an IP address is: country, region, city, coordinates, network (org) and ti
 - Effects: `ipinfo.read`
 - Connections: `ipinfo`
 - Add: `blokctl node add ipinfo/lookup@1`
-- Version: 0.1.1 (connector ipinfo)
+- Version: 0.1.2 (connector ipinfo)
 
 ## mapbox/geocode@1
 
@@ -2424,7 +2424,7 @@ Turns an address into coordinates, or coordinates into an address, with the Mapb
 - Effects: `mapbox.read`
 - Connections: `mapbox`
 - Add: `blokctl node add mapbox/geocode@1`
-- Version: 0.1.1 (connector mapbox)
+- Version: 0.1.2 (connector mapbox)
 
 ## auth0/get-user@1
 
@@ -2436,7 +2436,7 @@ Reads one user from Auth0's Management API (GET /api/v2/users/{userId}) with a c
 - Effects: none
 - Connections: `auth0`
 - Add: `blokctl node add auth0/get-user@1`
-- Version: 0.1.0 (connector auth0)
+- Version: 0.1.1 (connector auth0)
 
 ## auth0/update-user-metadata@1
 
@@ -2448,7 +2448,7 @@ Merges userMetadata and/or appMetadata into an Auth0 user through the Management
 - Effects: `auth0.write`
 - Connections: `auth0`
 - Add: `blokctl node add auth0/update-user-metadata@1`
-- Version: 0.1.0 (connector auth0)
+- Version: 0.1.1 (connector auth0)
 
 ## clerk/get-user@1
 
@@ -2460,7 +2460,7 @@ Reads one Clerk user from the Backend API (GET /v1/users/{userId}): names, usern
 - Effects: none
 - Connections: `clerk`
 - Add: `blokctl node add clerk/get-user@1`
-- Version: 0.1.0 (connector clerk)
+- Version: 0.1.1 (connector clerk)
 
 ## clerk/verify-session@1
 
@@ -2472,7 +2472,7 @@ Verifies a Clerk session token (the __session cookie, or a Bearer token from the
 - Effects: none
 - Connections: `clerk`
 - Add: `blokctl node add clerk/verify-session@1`
-- Version: 0.1.0 (connector clerk)
+- Version: 0.1.1 (connector clerk)
 
 ## github-oauth/authorize-url@1
 
@@ -2484,7 +2484,7 @@ Makes the URL that sends a user to sign in with GitHub (an OAuth App, or a GitHu
 - Effects: none
 - Connections: `github-oauth`
 - Add: `blokctl node add github-oauth/authorize-url@1`
-- Version: 0.1.1 (connector github-oauth)
+- Version: 0.1.2 (connector github-oauth)
 
 ## github-oauth/exchange-code@1
 
@@ -2496,7 +2496,7 @@ Trades the code from GitHub's sign-in redirect for a user token (login/oauth/acc
 - Effects: `github-oauth.token`
 - Connections: `github-oauth`
 - Add: `blokctl node add github-oauth/exchange-code@1`
-- Version: 0.1.1 (connector github-oauth)
+- Version: 0.1.2 (connector github-oauth)
 
 ## oidc/authorize-url@1
 
@@ -2508,7 +2508,7 @@ Makes the URL that sends a user to sign in with an OpenID Connect provider (Goog
 - Effects: none
 - Connections: `oidc`
 - Add: `blokctl node add oidc/authorize-url@1`
-- Version: 0.1.1 (connector oidc)
+- Version: 0.1.2 (connector oidc)
 
 ## oidc/exchange-code@1
 
@@ -2520,7 +2520,7 @@ Trades the code from an OpenID Connect sign-in redirect for tokens, checks the i
 - Effects: `oidc.token`
 - Connections: `oidc`
 - Add: `blokctl node add oidc/exchange-code@1`
-- Version: 0.1.1 (connector oidc)
+- Version: 0.1.2 (connector oidc)
 
 ## oidc/refresh@1
 
@@ -2532,7 +2532,7 @@ Renews an OpenID Connect provider's tokens with a refresh_token. An id_token in 
 - Effects: `oidc.token`
 - Connections: `oidc`
 - Add: `blokctl node add oidc/refresh@1`
-- Version: 0.1.1 (connector oidc)
+- Version: 0.1.2 (connector oidc)
 
 ## deepl/translate@1
 
@@ -2544,7 +2544,7 @@ Translates up to 50 texts into one target language with DeepL (POST /v2/translat
 - Effects: `deepl.read`
 - Connections: `deepl`
 - Add: `blokctl node add deepl/translate@1`
-- Version: 0.1.1 (connector deepl)
+- Version: 0.1.2 (connector deepl)
 
 ## ga4/send-event@1
 
@@ -2556,7 +2556,7 @@ Sends an event (a purchase) to Google Analytics 4 from the server through the Me
 - Effects: `ga4.event`
 - Connections: `ga4`
 - Add: `blokctl node add ga4/send-event@1`
-- Version: 0.1.1 (connector ga4)
+- Version: 0.1.2 (connector ga4)
 
 ## google-ads/upload-conversion@1
 
@@ -2580,7 +2580,7 @@ Reports the last 30 minutes.
 - Effects: none
 - Connections: `google`
 - Add: `blokctl node add google-analytics/run-realtime-report@1`
-- Version: 0.1.1 (connector google-analytics)
+- Version: 0.1.2 (connector google-analytics)
 
 ## google-analytics/run-report@1
 
@@ -2592,7 +2592,7 @@ Runs a report over a period.
 - Effects: none
 - Connections: `google`
 - Add: `blokctl node add google-analytics/run-report@1`
-- Version: 0.1.1 (connector google-analytics)
+- Version: 0.1.2 (connector google-analytics)
 
 ## hunter/find-email@1
 
@@ -2604,7 +2604,7 @@ Finds the most likely e-mail of a person at a company's domain.
 - Effects: none
 - Connections: `hunter`
 - Add: `blokctl node add hunter/find-email@1`
-- Version: 0.1.1 (connector hunter)
+- Version: 0.1.2 (connector hunter)
 
 ## hunter/search-domain@1
 
@@ -2616,7 +2616,7 @@ Lists the e-mails Hunter knows at a company's domain, a page at a time.
 - Effects: none
 - Connections: `hunter`
 - Add: `blokctl node add hunter/search-domain@1`
-- Version: 0.1.1 (connector hunter)
+- Version: 0.1.2 (connector hunter)
 
 ## hunter/verify-email@1
 
@@ -2628,7 +2628,7 @@ Checks whether an address takes mail. A check still running answers done false: 
 - Effects: none
 - Connections: `hunter`
 - Add: `blokctl node add hunter/verify-email@1`
-- Version: 0.1.1 (connector hunter)
+- Version: 0.1.2 (connector hunter)
 
 ## mailchimp/get-member@1
 
@@ -2640,7 +2640,7 @@ Reads a member's status, fields and tags by address.
 - Effects: none
 - Connections: `mailchimp`
 - Add: `blokctl node add mailchimp/get-member@1`
-- Version: 0.1.1 (connector mailchimp)
+- Version: 0.1.2 (connector mailchimp)
 
 ## mailchimp/tag-member@1
 
@@ -2652,7 +2652,7 @@ Adds and removes a member's tags. Repeating it changes nothing.
 - Effects: `mailchimp.write`
 - Connections: `mailchimp`
 - Add: `blokctl node add mailchimp/tag-member@1`
-- Version: 0.1.1 (connector mailchimp)
+- Version: 0.1.2 (connector mailchimp)
 
 ## mailchimp/upsert-member@1
 
@@ -2664,7 +2664,7 @@ Adds an address to an audience or updates its fields. An existing member keeps t
 - Effects: `mailchimp.write`
 - Connections: `mailchimp`
 - Add: `blokctl node add mailchimp/upsert-member@1`
-- Version: 0.1.1 (connector mailchimp)
+- Version: 0.1.2 (connector mailchimp)
 
 ## meta-capi/send-event@1
 
@@ -2676,7 +2676,7 @@ Reports a conversion (a sale, a lead) to Meta from the server through the Conver
 - Effects: `meta.conversion`
 - Connections: `metaCapi`
 - Add: `blokctl node add meta-capi/send-event@1`
-- Version: 0.1.0 (connector meta-capi)
+- Version: 0.1.1 (connector meta-capi)
 
 ## tiktok/send-event@1
 
@@ -2688,7 +2688,7 @@ Reports a conversion to TikTok from the server through Events API 2.0 (POST busi
 - Effects: `tiktok.conversion`
 - Connections: `tiktok`
 - Add: `blokctl node add tiktok/send-event@1`
-- Version: 0.1.0 (connector tiktok)
+- Version: 0.1.1 (connector tiktok)
 
 ## azure-vision/ocr@1
 
@@ -2700,7 +2700,7 @@ Reads the printed and handwritten text in an image with Azure AI Vision Image An
 - Effects: `azure-vision.read`
 - Connections: `azureVision`
 - Add: `blokctl node add azure-vision/ocr@1`
-- Version: 0.1.1 (connector azure-vision)
+- Version: 0.1.2 (connector azure-vision)
 
 ## cloudinary/upload@1
 
@@ -2712,7 +2712,7 @@ Uploads an image to Cloudinary (POST /v1_1/{cloud}/image/upload, signed with SHA
 - Effects: `cloudinary.write`
 - Connections: `cloudinary`
 - Add: `blokctl node add cloudinary/upload@1`
-- Version: 0.1.1 (connector cloudinary)
+- Version: 0.1.2 (connector cloudinary)
 
 ## posthog/capture@1
 
@@ -2724,7 +2724,7 @@ Records one product event in PostHog (POST {apiBase}/i/v0/e/ with the project ke
 - Effects: `analytics.track`
 - Connections: `posthog`
 - Add: `blokctl node add posthog/capture@1`
-- Version: 0.1.1 (connector posthog)
+- Version: 0.1.2 (connector posthog)
 
 ## posthog/flag@1
 
@@ -2736,7 +2736,7 @@ Evaluates one PostHog feature flag for a distinctId (POST {apiBase}/flags?v=2, a
 - Effects: none
 - Connections: `posthog`
 - Add: `blokctl node add posthog/flag@1`
-- Version: 0.1.1 (connector posthog)
+- Version: 0.1.2 (connector posthog)
 
 ## posthog/identify@1
 
@@ -2748,7 +2748,7 @@ Sets a person's properties in PostHog with an $identify event (set as $set, setO
 - Effects: `analytics.identify`
 - Connections: `posthog`
 - Add: `blokctl node add posthog/identify@1`
-- Version: 0.1.1 (connector posthog)
+- Version: 0.1.2 (connector posthog)
 
 ## sentry/capture@1
 
@@ -2760,7 +2760,7 @@ Reports an error to Sentry as one event through the envelope endpoint (POST {api
 - Effects: `sentry.event`
 - Connections: `sentry`
 - Add: `blokctl node add sentry/capture@1`
-- Version: 0.1.1 (connector sentry)
+- Version: 0.1.2 (connector sentry)
 
 ## asaas/create-charge@1
 
@@ -2844,7 +2844,7 @@ Creates an immediate Pix charge with Efí (PUT /v2/cob/:txid, valor.original con
 - Effects: `efi.charge`
 - Connections: `efi`
 - Add: `blokctl node add efi/pix-create-charge@1`
-- Version: 0.1.0 (connector efi)
+- Version: 0.1.1 (connector efi)
 
 ## efi/pix-get@1
 
@@ -2856,7 +2856,7 @@ Reads an immediate Pix charge from Efí by its txid (GET /v2/cob/:txid) and answ
 - Effects: none
 - Connections: `efi`
 - Add: `blokctl node add efi/pix-get@1`
-- Version: 0.1.0 (connector efi)
+- Version: 0.1.1 (connector efi)
 
 ## efi/pix-refund@1
 
@@ -2868,7 +2868,7 @@ Refunds a received Pix with Efí (a devolução: PUT /v2/pix/:e2eId/devolucao/:i
 - Effects: `efi.refund`
 - Connections: `efi`
 - Add: `blokctl node add efi/pix-refund@1`
-- Version: 0.1.0 (connector efi)
+- Version: 0.1.1 (connector efi)
 
 ## efi/verify-webhook@1
 
@@ -2880,7 +2880,7 @@ Verifies an Efí Pix webhook call: the hmac registered with the webhook URL (the
 - Effects: none
 - Connections: `efi`
 - Add: `blokctl node add efi/verify-webhook@1`
-- Version: 0.1.0 (connector efi)
+- Version: 0.1.1 (connector efi)
 
 ## mercadopago/create-payment@1
 
@@ -2952,7 +2952,7 @@ Cancels a Paddle Billing subscription (POST /subscriptions/{id}/cancel): effecti
 - Effects: `paddle.subscription`
 - Connections: `paddle`
 - Add: `blokctl node add paddle/cancel-subscription@1`
-- Version: 0.1.1 (connector paddle)
+- Version: 0.1.2 (connector paddle)
 
 ## paddle/create-transaction@1
 
@@ -2964,7 +2964,7 @@ Creates a Paddle Billing transaction (POST /transactions) for catalog prices, Pa
 - Effects: `paddle.transaction`
 - Connections: `paddle`
 - Add: `blokctl node add paddle/create-transaction@1`
-- Version: 0.1.1 (connector paddle)
+- Version: 0.1.2 (connector paddle)
 
 ## paddle/get-subscription@1
 
@@ -2976,7 +2976,7 @@ Reads a Paddle Billing subscription (GET /subscriptions/{id}): its status, custo
 - Effects: none
 - Connections: `paddle`
 - Add: `blokctl node add paddle/get-subscription@1`
-- Version: 0.1.1 (connector paddle)
+- Version: 0.1.2 (connector paddle)
 
 ## paddle/verify-webhook@1
 
@@ -2988,7 +2988,7 @@ Checks a Paddle Billing webhook's Paddle-Signature header (ts=<unix>;h1=<hex>, r
 - Effects: none
 - Connections: `paddle`
 - Add: `blokctl node add paddle/verify-webhook@1`
-- Version: 0.1.1 (connector paddle)
+- Version: 0.1.2 (connector paddle)
 
 ## pagarme/create-order@1
 
@@ -3000,7 +3000,7 @@ Creates a Pagar.me order (POST /core/v5/orders) with one charge by Pix, boleto o
 - Effects: `pagarme.charge`
 - Connections: `pagarme`
 - Add: `blokctl node add pagarme/create-order@1`
-- Version: 0.1.0 (connector pagarme)
+- Version: 0.1.1 (connector pagarme)
 
 ## pagarme/get-charge@1
 
@@ -3012,7 +3012,7 @@ Reads a Pagar.me charge (GET /core/v5/charges/{id}) and answers it in the paymen
 - Effects: none
 - Connections: `pagarme`
 - Add: `blokctl node add pagarme/get-charge@1`
-- Version: 0.1.0 (connector pagarme)
+- Version: 0.1.1 (connector pagarme)
 
 ## pagarme/refund@1
 
@@ -3024,7 +3024,7 @@ Refunds (estorno) a paid Pagar.me charge, or cancels an unpaid one: DELETE /core
 - Effects: `pagarme.refund`
 - Connections: `pagarme`
 - Add: `blokctl node add pagarme/refund@1`
-- Version: 0.1.0 (connector pagarme)
+- Version: 0.1.1 (connector pagarme)
 
 ## pagarme/verify-webhook@1
 
@@ -3036,7 +3036,7 @@ Verifies a Pagar.me v5 webhook, which carries no signature: headers.authorizatio
 - Effects: none
 - Connections: `pagarme`
 - Add: `blokctl node add pagarme/verify-webhook@1`
-- Version: 0.1.0 (connector pagarme)
+- Version: 0.1.1 (connector pagarme)
 
 ## paypal/capture-order@1
 
@@ -3048,7 +3048,7 @@ Captures the payment of a PayPal order the buyer approved (Orders v2, POST /v2/c
 - Effects: `paypal.capture`
 - Connections: `paypal`
 - Add: `blokctl node add paypal/capture-order@1`
-- Version: 0.1.0 (connector paypal)
+- Version: 0.1.1 (connector paypal)
 
 ## paypal/create-order@1
 
@@ -3060,7 +3060,7 @@ Creates a PayPal checkout order (Orders v2, POST /v2/checkout/orders) with inten
 - Effects: `paypal.order`
 - Connections: `paypal`
 - Add: `blokctl node add paypal/create-order@1`
-- Version: 0.1.0 (connector paypal)
+- Version: 0.1.1 (connector paypal)
 
 ## paypal/refund@1
 
@@ -3072,7 +3072,7 @@ Refunds a captured PayPal payment (Payments v2, POST /v2/payments/captures/{id}/
 - Effects: `paypal.refund`
 - Connections: `paypal`
 - Add: `blokctl node add paypal/refund@1`
-- Version: 0.1.0 (connector paypal)
+- Version: 0.1.1 (connector paypal)
 
 ## paypal/verify-webhook@1
 
@@ -3084,7 +3084,7 @@ Checks that a webhook came from PayPal: asks PayPal (POST /v1/notifications/veri
 - Effects: none
 - Connections: `paypal`
 - Add: `blokctl node add paypal/verify-webhook@1`
-- Version: 0.1.0 (connector paypal)
+- Version: 0.1.1 (connector paypal)
 
 ## stripe/create-customer@1
 
@@ -3144,7 +3144,7 @@ Creates up to 10 records in one call (POST /v0/{baseId}/{table}). Airtable takes
 - Effects: `airtable.write`
 - Connections: `airtable`
 - Add: `blokctl node add airtable/create-records@1`
-- Version: 0.2.2 (connector airtable)
+- Version: 0.2.3 (connector airtable)
 
 ## airtable/list-records@1
 
@@ -3156,7 +3156,7 @@ Lists one page of a table's records (GET /v0/{baseId}/{table}), optionally throu
 - Effects: none
 - Connections: `airtable`
 - Add: `blokctl node add airtable/list-records@1`
-- Version: 0.2.2 (connector airtable)
+- Version: 0.2.3 (connector airtable)
 
 ## airtable/update-records@1
 
@@ -3168,7 +3168,7 @@ Updates up to 10 records in one call (PATCH /v0/{baseId}/{table}): by record id,
 - Effects: `airtable.write`
 - Connections: `airtable`
 - Add: `blokctl node add airtable/update-records@1`
-- Version: 0.2.2 (connector airtable)
+- Version: 0.2.3 (connector airtable)
 
 ## asana/add-comment@1
 
@@ -3180,7 +3180,7 @@ Comments on a task. Asana takes no idempotency key: a step that has started befo
 - Effects: `asana.write`
 - Connections: `asana`
 - Add: `blokctl node add asana/add-comment@1`
-- Version: 0.1.2 (connector asana)
+- Version: 0.1.3 (connector asana)
 
 ## asana/create-task@1
 
@@ -3192,7 +3192,7 @@ Creates a task in a project, or in a workspace. Asana takes no idempotency key: 
 - Effects: `asana.write`
 - Connections: `asana`
 - Add: `blokctl node add asana/create-task@1`
-- Version: 0.1.2 (connector asana)
+- Version: 0.1.3 (connector asana)
 
 ## asana/list-tasks@1
 
@@ -3204,7 +3204,7 @@ Lists a project's tasks, a page at a time.
 - Effects: none
 - Connections: `asana`
 - Add: `blokctl node add asana/list-tasks@1`
-- Version: 0.1.2 (connector asana)
+- Version: 0.1.3 (connector asana)
 
 ## asana/update-task@1
 
@@ -3216,7 +3216,7 @@ Changes a task, or completes it. Repeating it writes the same values again.
 - Effects: `asana.write`
 - Connections: `asana`
 - Add: `blokctl node add asana/update-task@1`
-- Version: 0.1.2 (connector asana)
+- Version: 0.1.3 (connector asana)
 
 ## baserow/create-row@1
 
@@ -3228,7 +3228,7 @@ Creates a row. Baserow takes no idempotency key: a step that has started before 
 - Effects: `baserow.write`
 - Connections: `baserow`
 - Add: `blokctl node add baserow/create-row@1`
-- Version: 0.1.2 (connector baserow)
+- Version: 0.1.3 (connector baserow)
 
 ## baserow/delete-row@1
 
@@ -3240,7 +3240,7 @@ Moves a row to the trash.
 - Effects: `baserow.write`
 - Connections: `baserow`
 - Add: `blokctl node add baserow/delete-row@1`
-- Version: 0.1.2 (connector baserow)
+- Version: 0.1.3 (connector baserow)
 
 ## baserow/list-rows@1
 
@@ -3252,7 +3252,7 @@ Lists a table's rows, a page at a time.
 - Effects: none
 - Connections: `baserow`
 - Add: `blokctl node add baserow/list-rows@1`
-- Version: 0.1.2 (connector baserow)
+- Version: 0.1.3 (connector baserow)
 
 ## baserow/update-row@1
 
@@ -3264,7 +3264,7 @@ Changes a row's fields. Repeating it writes the same values again.
 - Effects: `baserow.write`
 - Connections: `baserow`
 - Add: `blokctl node add baserow/update-row@1`
-- Version: 0.1.2 (connector baserow)
+- Version: 0.1.3 (connector baserow)
 
 ## calcom/list-bookings@1
 
@@ -3276,7 +3276,7 @@ Lists Cal.com bookings (API v2 GET /v2/bookings, cal-api-version 2024-08-13), fi
 - Effects: `calcom.read`
 - Connections: `calcom`
 - Add: `blokctl node add calcom/list-bookings@1`
-- Version: 0.1.1 (connector calcom)
+- Version: 0.1.2 (connector calcom)
 
 ## calcom/verify-webhook@1
 
@@ -3288,7 +3288,7 @@ Checks that a Cal.com webhook really comes from Cal.com: the X-Cal-Signature-256
 - Effects: none
 - Connections: `calcom`
 - Add: `blokctl node add calcom/verify-webhook@1`
-- Version: 0.1.1 (connector calcom)
+- Version: 0.1.2 (connector calcom)
 
 ## clickup/add-comment@1
 
@@ -3300,7 +3300,7 @@ Comments on a task. ClickUp takes no idempotency key: a step that has started be
 - Effects: `clickup.write`
 - Connections: `clickup`
 - Add: `blokctl node add clickup/add-comment@1`
-- Version: 0.1.2 (connector clickup)
+- Version: 0.1.3 (connector clickup)
 
 ## clickup/create-task@1
 
@@ -3312,7 +3312,7 @@ Creates a task in a list. ClickUp takes no idempotency key: a step that has star
 - Effects: `clickup.write`
 - Connections: `clickup`
 - Add: `blokctl node add clickup/create-task@1`
-- Version: 0.1.2 (connector clickup)
+- Version: 0.1.3 (connector clickup)
 
 ## clickup/list-tasks@1
 
@@ -3324,7 +3324,7 @@ Lists a list's tasks, 100 a page.
 - Effects: none
 - Connections: `clickup`
 - Add: `blokctl node add clickup/list-tasks@1`
-- Version: 0.1.2 (connector clickup)
+- Version: 0.1.3 (connector clickup)
 
 ## clickup/update-task@1
 
@@ -3336,7 +3336,7 @@ Changes a task's name, description, status, priority or due date. Repeating it w
 - Effects: `clickup.write`
 - Connections: `clickup`
 - Add: `blokctl node add clickup/update-task@1`
-- Version: 0.1.2 (connector clickup)
+- Version: 0.1.3 (connector clickup)
 
 ## google-calendar/create-event@1
 
@@ -3348,7 +3348,7 @@ Creates a Google Calendar event (Calendar API v3 events.insert), optionally with
 - Effects: `google-calendar.write`
 - Connections: `calendar`
 - Add: `blokctl node add google-calendar/create-event@1`
-- Version: 0.2.1 (connector google-calendar)
+- Version: 0.2.2 (connector google-calendar)
 
 ## google-calendar/delete-event@1
 
@@ -3360,7 +3360,7 @@ Deletes an event.
 - Effects: `google-calendar.write`
 - Connections: `calendar`
 - Add: `blokctl node add google-calendar/delete-event@1`
-- Version: 0.2.1 (connector google-calendar)
+- Version: 0.2.2 (connector google-calendar)
 
 ## google-calendar/freebusy@1
 
@@ -3372,7 +3372,7 @@ Asks Google Calendar when calendars are busy between timeMin and timeMax (Calend
 - Effects: `google-calendar.read`
 - Connections: `calendar`
 - Add: `blokctl node add google-calendar/freebusy@1`
-- Version: 0.2.1 (connector google-calendar)
+- Version: 0.2.2 (connector google-calendar)
 
 ## google-calendar/list-events@1
 
@@ -3384,7 +3384,7 @@ Lists a calendar's events in a period, by start, repeated ones one by one.
 - Effects: none
 - Connections: `calendar`
 - Add: `blokctl node add google-calendar/list-events@1`
-- Version: 0.2.1 (connector google-calendar)
+- Version: 0.2.2 (connector google-calendar)
 
 ## google-calendar/update-event@1
 
@@ -3396,7 +3396,7 @@ Changes the fields given of an event; the others stay.
 - Effects: `google-calendar.write`
 - Connections: `calendar`
 - Add: `blokctl node add google-calendar/update-event@1`
-- Version: 0.2.1 (connector google-calendar)
+- Version: 0.2.2 (connector google-calendar)
 
 ## google-docs/append-text@1
 
@@ -3408,7 +3408,7 @@ Adds plain text at the end of a document. the Google Docs API takes no idempoten
 - Effects: `google-docs.write`
 - Connections: `google`
 - Add: `blokctl node add google-docs/append-text@1`
-- Version: 0.1.2 (connector google-docs)
+- Version: 0.1.3 (connector google-docs)
 
 ## google-docs/create-document@1
 
@@ -3420,7 +3420,7 @@ Creates a document, with text if given, in the user's My Drive. the Google Docs 
 - Effects: `google-docs.write`
 - Connections: `google`
 - Add: `blokctl node add google-docs/create-document@1`
-- Version: 0.1.2 (connector google-docs)
+- Version: 0.1.3 (connector google-docs)
 
 ## google-docs/fill-template@1
 
@@ -3432,7 +3432,7 @@ Replaces {{name}} fields all over a document with their values. Repeating it fin
 - Effects: `google-docs.write`
 - Connections: `google`
 - Add: `blokctl node add google-docs/fill-template@1`
-- Version: 0.1.2 (connector google-docs)
+- Version: 0.1.3 (connector google-docs)
 
 ## google-docs/read-document@1
 
@@ -3444,7 +3444,7 @@ Reads a document's title and plain text, table cells separated by tabs.
 - Effects: none
 - Connections: `google`
 - Add: `blokctl node add google-docs/read-document@1`
-- Version: 0.1.2 (connector google-docs)
+- Version: 0.1.3 (connector google-docs)
 
 ## google-drive/download-file@1
 
@@ -3456,7 +3456,7 @@ Downloads a Google Drive file's content (Drive API v3 files.get with alt=media) 
 - Effects: none
 - Connections: `drive`
 - Add: `blokctl node add google-drive/download-file@1`
-- Version: 0.2.1 (connector google-drive)
+- Version: 0.2.2 (connector google-drive)
 
 ## google-drive/list-files@1
 
@@ -3468,7 +3468,7 @@ Lists Google Drive files that match a Drive search query (Drive API v3 files.lis
 - Effects: none
 - Connections: `drive`
 - Add: `blokctl node add google-drive/list-files@1`
-- Version: 0.2.1 (connector google-drive)
+- Version: 0.2.2 (connector google-drive)
 
 ## google-drive/upload-file@1
 
@@ -3480,7 +3480,7 @@ Uploads a file to Google Drive (Drive API v3 files.create, multipart upload, up 
 - Effects: `drive.upload`
 - Connections: `drive`
 - Add: `blokctl node add google-drive/upload-file@1`
-- Version: 0.2.1 (connector google-drive)
+- Version: 0.2.2 (connector google-drive)
 
 ## google-sheets/append-rows@1
 
@@ -3492,7 +3492,7 @@ Appends rows after the table in a Google Sheet range (Sheets API spreadsheets.va
 - Effects: `sheets.append`
 - Connections: `sheets`
 - Add: `blokctl node add google-sheets/append-rows@1`
-- Version: 0.3.1 (connector google-sheets)
+- Version: 0.3.2 (connector google-sheets)
 
 ## google-sheets/clear-range@1
 
@@ -3504,7 +3504,7 @@ Empties a range's values; formats stay.
 - Effects: `sheets.update`
 - Connections: `sheets`
 - Add: `blokctl node add google-sheets/clear-range@1`
-- Version: 0.3.1 (connector google-sheets)
+- Version: 0.3.2 (connector google-sheets)
 
 ## google-sheets/create-spreadsheet@1
 
@@ -3516,7 +3516,7 @@ Creates a spreadsheet, with one tab per name given and its header row. Google Sh
 - Effects: `sheets.create`
 - Connections: `sheets`
 - Add: `blokctl node add google-sheets/create-spreadsheet@1`
-- Version: 0.3.1 (connector google-sheets)
+- Version: 0.3.2 (connector google-sheets)
 
 ## google-sheets/find-rows@1
 
@@ -3528,7 +3528,7 @@ Finds the rows of a tab whose columns hold the given values. Row 1 names the col
 - Effects: none
 - Connections: `sheets`
 - Add: `blokctl node add google-sheets/find-rows@1`
-- Version: 0.3.1 (connector google-sheets)
+- Version: 0.3.2 (connector google-sheets)
 
 ## google-sheets/list-tabs@1
 
@@ -3540,7 +3540,7 @@ Lists a spreadsheet's tabs and their size.
 - Effects: none
 - Connections: `sheets`
 - Add: `blokctl node add google-sheets/list-tabs@1`
-- Version: 0.3.1 (connector google-sheets)
+- Version: 0.3.2 (connector google-sheets)
 
 ## google-sheets/read-rows@1
 
@@ -3552,7 +3552,7 @@ Reads a range of a Google Sheet (Sheets API spreadsheets.values.get) as rows of 
 - Effects: none
 - Connections: `sheets`
 - Add: `blokctl node add google-sheets/read-rows@1`
-- Version: 0.3.1 (connector google-sheets)
+- Version: 0.3.2 (connector google-sheets)
 
 ## google-sheets/update-range@1
 
@@ -3564,7 +3564,7 @@ Writes values into a range of a Google Sheet (Sheets API spreadsheets.values.upd
 - Effects: `sheets.update`
 - Connections: `sheets`
 - Add: `blokctl node add google-sheets/update-range@1`
-- Version: 0.3.1 (connector google-sheets)
+- Version: 0.3.2 (connector google-sheets)
 
 ## google-sheets/upsert-row@1
 
@@ -3576,7 +3576,7 @@ Updates the row whose key column holds the value given, or adds one. Row 1 names
 - Effects: `sheets.update`
 - Connections: `sheets`
 - Add: `blokctl node add google-sheets/upsert-row@1`
-- Version: 0.3.1 (connector google-sheets)
+- Version: 0.3.2 (connector google-sheets)
 
 ## google-slides/fill-template@1
 
@@ -3588,7 +3588,7 @@ Replaces {{name}} fields all over a presentation with text, and shapes holding {
 - Effects: `google-slides.write`
 - Connections: `google`
 - Add: `blokctl node add google-slides/fill-template@1`
-- Version: 0.1.1 (connector google-slides)
+- Version: 0.1.2 (connector google-slides)
 
 ## google-slides/read-presentation@1
 
@@ -3600,7 +3600,7 @@ Reads a presentation's title and the text of each slide.
 - Effects: none
 - Connections: `google`
 - Add: `blokctl node add google-slides/read-presentation@1`
-- Version: 0.1.1 (connector google-slides)
+- Version: 0.1.2 (connector google-slides)
 
 ## google-tasks/complete-task@1
 
@@ -3612,7 +3612,7 @@ Marks a task as done.
 - Effects: `google-tasks.write`
 - Connections: `google`
 - Add: `blokctl node add google-tasks/complete-task@1`
-- Version: 0.1.2 (connector google-tasks)
+- Version: 0.1.3 (connector google-tasks)
 
 ## google-tasks/create-task@1
 
@@ -3624,7 +3624,7 @@ Creates a task in a list. the Google Tasks API takes no idempotency key: a step 
 - Effects: `google-tasks.write`
 - Connections: `google`
 - Add: `blokctl node add google-tasks/create-task@1`
-- Version: 0.1.2 (connector google-tasks)
+- Version: 0.1.3 (connector google-tasks)
 
 ## google-tasks/list-tasks@1
 
@@ -3636,7 +3636,7 @@ Lists a list's tasks, a page at a time.
 - Effects: none
 - Connections: `google`
 - Add: `blokctl node add google-tasks/list-tasks@1`
-- Version: 0.1.2 (connector google-tasks)
+- Version: 0.1.3 (connector google-tasks)
 
 ## monday/create-item@1
 
@@ -3648,7 +3648,7 @@ Creates an item on a board (create_item), idempotent for 30 minutes on the step'
 - Effects: `monday.write`
 - Connections: `monday`
 - Add: `blokctl node add monday/create-item@1`
-- Version: 0.1.1 (connector monday)
+- Version: 0.1.2 (connector monday)
 
 ## monday/graphql@1
 
@@ -3660,7 +3660,7 @@ Runs any monday.com GraphQL query or mutation, for what the other nodes do not c
 - Effects: `monday.write`
 - Connections: `monday`
 - Add: `blokctl node add monday/graphql@1`
-- Version: 0.1.1 (connector monday)
+- Version: 0.1.2 (connector monday)
 
 ## monday/list-items@1
 
@@ -3672,7 +3672,7 @@ Lists a board's items with their column values, a page at a time (items_page, ne
 - Effects: none
 - Connections: `monday`
 - Add: `blokctl node add monday/list-items@1`
-- Version: 0.1.1 (connector monday)
+- Version: 0.1.2 (connector monday)
 
 ## monday/update-item@1
 
@@ -3684,7 +3684,7 @@ Changes an item's column values (change_multiple_column_values). Repeating it wr
 - Effects: `monday.write`
 - Connections: `monday`
 - Add: `blokctl node add monday/update-item@1`
-- Version: 0.1.1 (connector monday)
+- Version: 0.1.2 (connector monday)
 
 ## msgraph/append-table-rows@1
 
@@ -3696,7 +3696,7 @@ Adds rows at the end of a table in an Excel file. Microsoft Graph takes no idemp
 - Effects: `msgraph.files`
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/append-table-rows@1`
-- Version: 0.2.2 (connector msgraph)
+- Version: 0.2.3 (connector msgraph)
 
 ## msgraph/create-event@1
 
@@ -3708,7 +3708,7 @@ Creates an Outlook calendar event through Microsoft Graph (POST /v1.0/users/{use
 - Effects: `msgraph.write`
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/create-event@1`
-- Version: 0.2.2 (connector msgraph)
+- Version: 0.2.3 (connector msgraph)
 
 ## msgraph/create-list-item@1
 
@@ -3720,7 +3720,7 @@ Adds an item to a SharePoint list. Microsoft Graph takes no idempotency key: a s
 - Effects: `msgraph.write`
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/create-list-item@1`
-- Version: 0.2.2 (connector msgraph)
+- Version: 0.2.3 (connector msgraph)
 
 ## msgraph/download-file@1
 
@@ -3732,7 +3732,7 @@ Downloads a file of up to 5 MB from OneDrive or SharePoint.
 - Effects: none
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/download-file@1`
-- Version: 0.2.2 (connector msgraph)
+- Version: 0.2.3 (connector msgraph)
 
 ## msgraph/get-message@1
 
@@ -3744,7 +3744,7 @@ Reads a message with its body and, up to 5 MB in all, its attached files.
 - Effects: none
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/get-message@1`
-- Version: 0.2.2 (connector msgraph)
+- Version: 0.2.3 (connector msgraph)
 
 ## msgraph/list-files@1
 
@@ -3756,7 +3756,7 @@ Lists a folder's files and folders in OneDrive or SharePoint, a page at a time.
 - Effects: none
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/list-files@1`
-- Version: 0.2.2 (connector msgraph)
+- Version: 0.2.3 (connector msgraph)
 
 ## msgraph/list-items@1
 
@@ -3768,7 +3768,7 @@ Lists a SharePoint list's items with their columns, a page at a time.
 - Effects: none
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/list-items@1`
-- Version: 0.2.2 (connector msgraph)
+- Version: 0.2.3 (connector msgraph)
 
 ## msgraph/list-messages@1
 
@@ -3780,7 +3780,7 @@ Lists a mailbox folder's messages, newest first, a page at a time.
 - Effects: none
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/list-messages@1`
-- Version: 0.2.2 (connector msgraph)
+- Version: 0.2.3 (connector msgraph)
 
 ## msgraph/read-sheet@1
 
@@ -3792,7 +3792,7 @@ Reads the cells of an Excel worksheet in OneDrive or SharePoint; with headers, e
 - Effects: none
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/read-sheet@1`
-- Version: 0.2.2 (connector msgraph)
+- Version: 0.2.3 (connector msgraph)
 
 ## msgraph/send-mail@1
 
@@ -3804,7 +3804,7 @@ Sends an email from a Microsoft 365 / Outlook mailbox through Microsoft Graph (P
 - Effects: `msgraph.send`
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/send-mail@1`
-- Version: 0.2.2 (connector msgraph)
+- Version: 0.2.3 (connector msgraph)
 
 ## msgraph/upload-file@1
 
@@ -3816,7 +3816,7 @@ Uploads a file of up to 5 MB to OneDrive or SharePoint, over the one at that pat
 - Effects: `msgraph.files`
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/upload-file@1`
-- Version: 0.2.2 (connector msgraph)
+- Version: 0.2.3 (connector msgraph)
 
 ## nocodb/create-records@1
 
@@ -3828,7 +3828,7 @@ Creates up to 10 records.
 - Effects: `nocodb.write`
 - Connections: `nocodb`
 - Add: `blokctl node add nocodb/create-records@1`
-- Version: 0.1.1 (connector nocodb)
+- Version: 0.1.2 (connector nocodb)
 
 ## nocodb/list-records@1
 
@@ -3840,7 +3840,7 @@ Lists a table's records, a page at a time.
 - Effects: none
 - Connections: `nocodb`
 - Add: `blokctl node add nocodb/list-records@1`
-- Version: 0.1.1 (connector nocodb)
+- Version: 0.1.2 (connector nocodb)
 
 ## nocodb/update-records@1
 
@@ -3852,7 +3852,7 @@ Changes up to 10 records by id. Repeating it writes the same values again.
 - Effects: `nocodb.write`
 - Connections: `nocodb`
 - Add: `blokctl node add nocodb/update-records@1`
-- Version: 0.1.1 (connector nocodb)
+- Version: 0.1.2 (connector nocodb)
 
 ## nocodb/upsert-records@1
 
@@ -3864,7 +3864,7 @@ Creates up to 10 records, or updates the ones whose merge fields match.
 - Effects: `nocodb.write`
 - Connections: `nocodb`
 - Add: `blokctl node add nocodb/upsert-records@1`
-- Version: 0.1.1 (connector nocodb)
+- Version: 0.1.2 (connector nocodb)
 
 ## notion/create-page@1
 
@@ -3876,7 +3876,7 @@ Creates a page in a Notion database (POST /v1/pages, Notion-Version 2022-06-28).
 - Effects: `notion.write`
 - Connections: `notion`
 - Add: `blokctl node add notion/create-page@1`
-- Version: 0.2.2 (connector notion)
+- Version: 0.2.3 (connector notion)
 
 ## notion/query-database@1
 
@@ -3888,7 +3888,7 @@ Lists the pages of a Notion database, one page of results at a time (POST /v1/da
 - Effects: none
 - Connections: `notion`
 - Add: `blokctl node add notion/query-database@1`
-- Version: 0.2.2 (connector notion)
+- Version: 0.2.3 (connector notion)
 
 ## notion/update-page@1
 
@@ -3900,7 +3900,7 @@ Sets property values of a Notion page, or archives and restores it (PATCH /v1/pa
 - Effects: `notion.write`
 - Connections: `notion`
 - Add: `blokctl node add notion/update-page@1`
-- Version: 0.2.2 (connector notion)
+- Version: 0.2.3 (connector notion)
 
 ## todoist/close-task@1
 
@@ -3912,7 +3912,7 @@ Completes a task.
 - Effects: `todoist.write`
 - Connections: `todoist`
 - Add: `blokctl node add todoist/close-task@1`
-- Version: 0.1.2 (connector todoist)
+- Version: 0.1.3 (connector todoist)
 
 ## todoist/create-task@1
 
@@ -3924,7 +3924,7 @@ Creates a task; dueString takes a date in words ("tomorrow at 12:00"). Todoist t
 - Effects: `todoist.write`
 - Connections: `todoist`
 - Add: `blokctl node add todoist/create-task@1`
-- Version: 0.1.2 (connector todoist)
+- Version: 0.1.3 (connector todoist)
 
 ## todoist/list-tasks@1
 
@@ -3936,7 +3936,7 @@ Lists active tasks, a page at a time, of a project, a section or a label.
 - Effects: none
 - Connections: `todoist`
 - Add: `blokctl node add todoist/list-tasks@1`
-- Version: 0.1.2 (connector todoist)
+- Version: 0.1.3 (connector todoist)
 
 ## trello/add-comment@1
 
@@ -3948,7 +3948,7 @@ Comments on a card. Trello takes no idempotency key: a step that has started bef
 - Effects: `trello.write`
 - Connections: `trello`
 - Add: `blokctl node add trello/add-comment@1`
-- Version: 0.1.2 (connector trello)
+- Version: 0.1.3 (connector trello)
 
 ## trello/create-card@1
 
@@ -3960,7 +3960,7 @@ Creates a card in a list. Trello takes no idempotency key: a step that has start
 - Effects: `trello.write`
 - Connections: `trello`
 - Add: `blokctl node add trello/create-card@1`
-- Version: 0.1.2 (connector trello)
+- Version: 0.1.3 (connector trello)
 
 ## trello/list-cards@1
 
@@ -3972,7 +3972,7 @@ Lists the open cards of a board or of one list.
 - Effects: none
 - Connections: `trello`
 - Add: `blokctl node add trello/list-cards@1`
-- Version: 0.1.2 (connector trello)
+- Version: 0.1.3 (connector trello)
 
 ## trello/update-card@1
 
@@ -3984,7 +3984,7 @@ Changes a card, moves it to another list, or archives it. Repeating it writes th
 - Effects: `trello.write`
 - Connections: `trello`
 - Add: `blokctl node add trello/update-card@1`
-- Version: 0.1.2 (connector trello)
+- Version: 0.1.3 (connector trello)
 
 ## algolia/delete@1
 
@@ -3996,7 +3996,7 @@ Deletes records from an Algolia index by objectID with one batch of deleteObject
 - Effects: `algolia.write`
 - Connections: `algolia`
 - Add: `blokctl node add algolia/delete@1`
-- Version: 0.1.0 (connector algolia)
+- Version: 0.1.1 (connector algolia)
 
 ## algolia/index@1
 
@@ -4008,7 +4008,7 @@ Saves records in an Algolia index with one batch of updateObject (POST /1/indexe
 - Effects: `algolia.write`
 - Connections: `algolia`
 - Add: `blokctl node add algolia/index@1`
-- Version: 0.1.0 (connector algolia)
+- Version: 0.1.1 (connector algolia)
 
 ## algolia/search@1
 
@@ -4020,7 +4020,7 @@ Searches an Algolia index (POST /1/indexes/{index}/query) with a query, filters 
 - Effects: none
 - Connections: `algolia`
 - Add: `blokctl node add algolia/search@1`
-- Version: 0.1.0 (connector algolia)
+- Version: 0.1.1 (connector algolia)
 
 ## meilisearch/delete@1
 
@@ -4032,7 +4032,7 @@ Deletes documents from a Meilisearch index by id (POST /indexes/{index}/document
 - Effects: `meilisearch.write`
 - Connections: `meilisearch`
 - Add: `blokctl node add meilisearch/delete@1`
-- Version: 0.1.0 (connector meilisearch)
+- Version: 0.1.1 (connector meilisearch)
 
 ## meilisearch/index@1
 
@@ -4044,7 +4044,7 @@ Adds or replaces documents in a Meilisearch index (POST /indexes/{index}/documen
 - Effects: `meilisearch.write`
 - Connections: `meilisearch`
 - Add: `blokctl node add meilisearch/index@1`
-- Version: 0.1.0 (connector meilisearch)
+- Version: 0.1.1 (connector meilisearch)
 
 ## meilisearch/search@1
 
@@ -4056,7 +4056,7 @@ Searches a Meilisearch index (POST /indexes/{index}/search) with a query, a filt
 - Effects: none
 - Connections: `meilisearch`
 - Add: `blokctl node add meilisearch/search@1`
-- Version: 0.1.0 (connector meilisearch)
+- Version: 0.1.1 (connector meilisearch)
 
 ## typesense/delete@1
 
@@ -4068,7 +4068,7 @@ Deletes documents from a Typesense collection by id (DELETE /collections/{index}
 - Effects: `typesense.write`
 - Connections: `typesense`
 - Add: `blokctl node add typesense/delete@1`
-- Version: 0.1.0 (connector typesense)
+- Version: 0.1.1 (connector typesense)
 
 ## typesense/index@1
 
@@ -4080,7 +4080,7 @@ Imports documents into a Typesense collection (POST /collections/{index}/documen
 - Effects: `typesense.write`
 - Connections: `typesense`
 - Add: `blokctl node add typesense/index@1`
-- Version: 0.1.0 (connector typesense)
+- Version: 0.1.1 (connector typesense)
 
 ## typesense/search@1
 
@@ -4092,7 +4092,7 @@ Searches a Typesense collection (GET /collections/{index}/documents/search) with
 - Effects: none
 - Connections: `typesense`
 - Add: `blokctl node add typesense/search@1`
-- Version: 0.1.0 (connector typesense)
+- Version: 0.1.1 (connector typesense)
 
 ## aws-kms/decrypt@1
 
@@ -4104,7 +4104,7 @@ Decrypts a ciphertext AWS KMS made (TrentService.Decrypt on the KMS JSON API, si
 - Effects: `aws-kms.read`
 - Connections: `kms`
 - Add: `blokctl node add aws-kms/decrypt@1`
-- Version: 0.1.1 (connector aws-kms)
+- Version: 0.1.2 (connector aws-kms)
 
 ## aws-kms/encrypt@1
 
@@ -4116,7 +4116,7 @@ Encrypts up to 4 KB (a data key, a document number) with an AWS KMS key (TrentSe
 - Effects: `aws-kms.read`
 - Connections: `kms`
 - Add: `blokctl node add aws-kms/encrypt@1`
-- Version: 0.1.1 (connector aws-kms)
+- Version: 0.1.2 (connector aws-kms)
 
 ## azure-keyvault/decrypt@1
 
@@ -4128,7 +4128,7 @@ Decrypts with an Azure Key Vault RSA key what azure-keyvault/encrypt@1 produced 
 - Effects: `azure-keyvault.read`
 - Connections: `keyvault`
 - Add: `blokctl node add azure-keyvault/decrypt@1`
-- Version: 0.1.1 (connector azure-keyvault)
+- Version: 0.1.2 (connector azure-keyvault)
 
 ## azure-keyvault/encrypt@1
 
@@ -4140,7 +4140,7 @@ Encrypts a small payload (a data key, a document number) with an Azure Key Vault
 - Effects: `azure-keyvault.read`
 - Connections: `keyvault`
 - Add: `blokctl node add azure-keyvault/encrypt@1`
-- Version: 0.1.1 (connector azure-keyvault)
+- Version: 0.1.2 (connector azure-keyvault)
 
 ## azure-keyvault/get-secret@1
 
@@ -4152,7 +4152,7 @@ Reads a secret from Azure Key Vault (GET {vaultUrl}/secrets/{name}/{version?}?ap
 - Effects: `azure-keyvault.read`
 - Connections: `keyvault`
 - Add: `blokctl node add azure-keyvault/get-secret@1`
-- Version: 0.1.1 (connector azure-keyvault)
+- Version: 0.1.2 (connector azure-keyvault)
 
 ## doppler/download@1
 
@@ -4164,7 +4164,7 @@ Reads every secret of a Doppler config at once (GET /v3/configs/config/secrets/d
 - Effects: none
 - Connections: `doppler`
 - Add: `blokctl node add doppler/download@1`
-- Version: 0.1.0 (connector doppler)
+- Version: 0.1.1 (connector doppler)
 
 ## doppler/get-secret@1
 
@@ -4176,7 +4176,7 @@ Reads one secret's value from Doppler (GET https://api.doppler.com/v3/configs/co
 - Effects: none
 - Connections: `doppler`
 - Add: `blokctl node add doppler/get-secret@1`
-- Version: 0.1.0 (connector doppler)
+- Version: 0.1.1 (connector doppler)
 
 ## hcaptcha/verify@1
 
@@ -4188,7 +4188,7 @@ Checks an hCaptcha token from a form with siteverify (POST {apiBase}/siteverify)
 - Effects: none
 - Connections: `hcaptcha`
 - Add: `blokctl node add hcaptcha/verify@1`
-- Version: 0.1.0 (connector hcaptcha)
+- Version: 0.1.1 (connector hcaptcha)
 
 ## recaptcha/verify@1
 
@@ -4200,7 +4200,7 @@ Checks a Google reCAPTCHA token from a form (v3 with score and action, or v2) wi
 - Effects: none
 - Connections: `recaptcha`
 - Add: `blokctl node add recaptcha/verify@1`
-- Version: 0.1.0 (connector recaptcha)
+- Version: 0.1.1 (connector recaptcha)
 
 ## turnstile/verify@1
 
@@ -4212,7 +4212,7 @@ Checks a Cloudflare Turnstile token from a form (POST {apiBase}/turnstile/v0/sit
 - Effects: none
 - Connections: `turnstile`
 - Add: `blokctl node add turnstile/verify@1`
-- Version: 0.1.0 (connector turnstile)
+- Version: 0.1.1 (connector turnstile)
 
 ## correios/quote@1
 
@@ -4224,7 +4224,7 @@ Price and delivery time of Correios services (SEDEX 03220 and PAC 03298 by defau
 - Effects: `correios.read`
 - Connections: `correios`
 - Add: `blokctl node add correios/quote@1`
-- Version: 0.1.1 (connector correios)
+- Version: 0.1.2 (connector correios)
 
 ## correios/track@1
 
@@ -4236,7 +4236,7 @@ The tracking events of a Correios object (GET /srorastro/v1/objetos/{codigo}?res
 - Effects: `correios.read`
 - Connections: `correios`
 - Add: `blokctl node add correios/track@1`
-- Version: 0.1.1 (connector correios)
+- Version: 0.1.2 (connector correios)
 
 ## melhorenvio/buy-label@1
 
@@ -4308,7 +4308,7 @@ Publishes a photo from a public URL on the Page. the Facebook Graph API takes no
 - Effects: `facebook.post`
 - Connections: `facebook-pages`
 - Add: `blokctl node add facebook-pages/create-photo-post@1`
-- Version: 0.1.2 (connector facebook-pages)
+- Version: 0.1.3 (connector facebook-pages)
 
 ## facebook-pages/create-post@1
 
@@ -4320,7 +4320,7 @@ Publishes a text post on the Page, with a link if given, now or at a scheduled t
 - Effects: `facebook.post`
 - Connections: `facebook-pages`
 - Add: `blokctl node add facebook-pages/create-post@1`
-- Version: 0.1.2 (connector facebook-pages)
+- Version: 0.1.3 (connector facebook-pages)
 
 ## facebook-pages/list-posts@1
 
@@ -4332,7 +4332,7 @@ Lists the Page's posts, newest first, a page at a time.
 - Effects: none
 - Connections: `facebook-pages`
 - Add: `blokctl node add facebook-pages/list-posts@1`
-- Version: 0.1.2 (connector facebook-pages)
+- Version: 0.1.3 (connector facebook-pages)
 
 ## facebook-pages/reply-comment@1
 
@@ -4344,7 +4344,7 @@ Answers a comment, or comments on a post, as the Page. the Facebook Graph API ta
 - Effects: `facebook.post`
 - Connections: `facebook-pages`
 - Add: `blokctl node add facebook-pages/reply-comment@1`
-- Version: 0.1.2 (connector facebook-pages)
+- Version: 0.1.3 (connector facebook-pages)
 
 ## instagram/create-media@1
 
@@ -4356,7 +4356,7 @@ Prepares an image, a reel, a story or a carousel from public URLs, and answers t
 - Effects: `instagram.media`
 - Connections: `instagram`
 - Add: `blokctl node add instagram/create-media@1`
-- Version: 0.1.2 (connector instagram)
+- Version: 0.1.3 (connector instagram)
 
 ## instagram/get-media-status@1
 
@@ -4368,7 +4368,7 @@ Says whether a container is ready to publish.
 - Effects: none
 - Connections: `instagram`
 - Add: `blokctl node add instagram/get-media-status@1`
-- Version: 0.1.2 (connector instagram)
+- Version: 0.1.3 (connector instagram)
 
 ## instagram/list-media@1
 
@@ -4380,7 +4380,7 @@ Lists the account's published media, newest first, a page at a time.
 - Effects: none
 - Connections: `instagram`
 - Add: `blokctl node add instagram/list-media@1`
-- Version: 0.1.2 (connector instagram)
+- Version: 0.1.3 (connector instagram)
 
 ## instagram/publish-media@1
 
@@ -4392,7 +4392,7 @@ Publishes a ready container. the Instagram API takes no idempotency key: a step 
 - Effects: `instagram.post`
 - Connections: `instagram`
 - Add: `blokctl node add instagram/publish-media@1`
-- Version: 0.1.2 (connector instagram)
+- Version: 0.1.3 (connector instagram)
 
 ## linkedin/create-post@1
 
@@ -4404,7 +4404,7 @@ Publishes a text post, with an article link if given, as a person or a company p
 - Effects: `linkedin.post`
 - Connections: `linkedin`
 - Add: `blokctl node add linkedin/create-post@1`
-- Version: 0.1.2 (connector linkedin)
+- Version: 0.1.3 (connector linkedin)
 
 ## linkedin/delete-post@1
 
@@ -4416,7 +4416,7 @@ Deletes a post by its URN. Deleting it again changes nothing.
 - Effects: `linkedin.post`
 - Connections: `linkedin`
 - Add: `blokctl node add linkedin/delete-post@1`
-- Version: 0.1.2 (connector linkedin)
+- Version: 0.1.3 (connector linkedin)
 
 ## linkedin/get-profile@1
 
@@ -4428,7 +4428,7 @@ Answers who the access token belongs to, with the author URN create-post takes (
 - Effects: none
 - Connections: `linkedin`
 - Add: `blokctl node add linkedin/get-profile@1`
-- Version: 0.1.2 (connector linkedin)
+- Version: 0.1.3 (connector linkedin)
 
 ## x/create-post@1
 
@@ -4440,7 +4440,7 @@ Publishes a post, a reply or a quote as the token's user. X takes no idempotency
 - Effects: `x.post`
 - Connections: `x`
 - Add: `blokctl node add x/create-post@1`
-- Version: 0.1.2 (connector x)
+- Version: 0.1.3 (connector x)
 
 ## x/delete-post@1
 
@@ -4452,7 +4452,7 @@ Deletes one of the user's posts.
 - Effects: `x.post`
 - Connections: `x`
 - Add: `blokctl node add x/delete-post@1`
-- Version: 0.1.2 (connector x)
+- Version: 0.1.3 (connector x)
 
 ## x/search-posts@1
 
@@ -4464,7 +4464,7 @@ Searches the posts of the last 7 days, newest first, a page at a time.
 - Effects: none
 - Connections: `x`
 - Add: `blokctl node add x/search-posts@1`
-- Version: 0.1.2 (connector x)
+- Version: 0.1.3 (connector x)
 
 ## youtube/get-videos@1
 
@@ -4476,7 +4476,7 @@ Reads up to 50 videos' details and counts.
 - Effects: none
 - Connections: `google`
 - Add: `blokctl node add youtube/get-videos@1`
-- Version: 0.1.2 (connector youtube)
+- Version: 0.1.3 (connector youtube)
 
 ## youtube/list-comments@1
 
@@ -4488,7 +4488,7 @@ Lists a video's top comments, newest first, a page at a time.
 - Effects: none
 - Connections: `google`
 - Add: `blokctl node add youtube/list-comments@1`
-- Version: 0.1.2 (connector youtube)
+- Version: 0.1.3 (connector youtube)
 
 ## youtube/reply-comment@1
 
@@ -4500,7 +4500,7 @@ Answers a comment as the connection's channel. the YouTube Data API takes no ide
 - Effects: `youtube.comment`
 - Connections: `google`
 - Add: `blokctl node add youtube/reply-comment@1`
-- Version: 0.1.2 (connector youtube)
+- Version: 0.1.3 (connector youtube)
 
 ## youtube/search-videos@1
 
@@ -4512,7 +4512,7 @@ Searches public videos by words or lists a channel's, a page at a time. A search
 - Effects: none
 - Connections: `google`
 - Add: `blokctl node add youtube/search-videos@1`
-- Version: 0.1.2 (connector youtube)
+- Version: 0.1.3 (connector youtube)
 
 ## azure-blob/delete@1
 
@@ -4524,7 +4524,7 @@ Deletes a blob of the azure-blob connection's container (Delete Blob, its snapsh
 - Effects: `storage.delete`
 - Connections: `azure-blob`
 - Add: `blokctl node add azure-blob/delete@1`
-- Version: 0.1.0 (connector azure-blob)
+- Version: 0.1.1 (connector azure-blob)
 
 ## azure-blob/get@1
 
@@ -4536,7 +4536,7 @@ Downloads a blob of the azure-blob connection's container (Get Blob) as base64, 
 - Effects: none
 - Connections: `azure-blob`
 - Add: `blokctl node add azure-blob/get@1`
-- Version: 0.1.0 (connector azure-blob)
+- Version: 0.1.1 (connector azure-blob)
 
 ## azure-blob/presign@1
 
@@ -4548,7 +4548,7 @@ Makes a time-limited URL to read (GET) or write (PUT) one blob of the azure-blob
 - Effects: none
 - Connections: `azure-blob`
 - Add: `blokctl node add azure-blob/presign@1`
-- Version: 0.1.0 (connector azure-blob)
+- Version: 0.1.1 (connector azure-blob)
 
 ## azure-blob/put@1
 
@@ -4560,7 +4560,7 @@ Uploads an object as a block blob (Put Blob) into the azure-blob connection's co
 - Effects: `storage.write`
 - Connections: `azure-blob`
 - Add: `blokctl node add azure-blob/put@1`
-- Version: 0.1.0 (connector azure-blob)
+- Version: 0.1.1 (connector azure-blob)
 
 ## dropbox/delete-file@1
 
@@ -4572,7 +4572,7 @@ Moves a file or a folder to Dropbox's trash.
 - Effects: `dropbox.write`
 - Connections: `dropbox`
 - Add: `blokctl node add dropbox/delete-file@1`
-- Version: 0.1.1 (connector dropbox)
+- Version: 0.1.2 (connector dropbox)
 
 ## dropbox/download-file@1
 
@@ -4584,7 +4584,7 @@ Downloads a file of up to 5 MB.
 - Effects: none
 - Connections: `dropbox`
 - Add: `blokctl node add dropbox/download-file@1`
-- Version: 0.1.1 (connector dropbox)
+- Version: 0.1.2 (connector dropbox)
 
 ## dropbox/list-folder@1
 
@@ -4596,7 +4596,7 @@ Lists a folder's files and folders, a page at a time.
 - Effects: none
 - Connections: `dropbox`
 - Add: `blokctl node add dropbox/list-folder@1`
-- Version: 0.1.1 (connector dropbox)
+- Version: 0.1.2 (connector dropbox)
 
 ## dropbox/share-link@1
 
@@ -4608,7 +4608,7 @@ Makes a public link to a file or a folder, or answers the one it already has.
 - Effects: `dropbox.share`
 - Connections: `dropbox`
 - Add: `blokctl node add dropbox/share-link@1`
-- Version: 0.1.1 (connector dropbox)
+- Version: 0.1.2 (connector dropbox)
 
 ## dropbox/upload-file@1
 
@@ -4620,7 +4620,7 @@ Uploads a file of up to 5 MB. Overwriting (the default) makes a repeated upload 
 - Effects: `dropbox.write`
 - Connections: `dropbox`
 - Add: `blokctl node add dropbox/upload-file@1`
-- Version: 0.1.1 (connector dropbox)
+- Version: 0.1.2 (connector dropbox)
 
 ## gcs/delete@1
 
@@ -4632,7 +4632,7 @@ Deletes an object of the gcs connection's bucket (JSON API). An object that is n
 - Effects: `storage.delete`
 - Connections: `gcs`
 - Add: `blokctl node add gcs/delete@1`
-- Version: 0.1.0 (connector gcs)
+- Version: 0.1.1 (connector gcs)
 
 ## gcs/get@1
 
@@ -4644,7 +4644,7 @@ Downloads an object of the gcs connection's bucket (JSON API, alt=media) as base
 - Effects: none
 - Connections: `gcs`
 - Add: `blokctl node add gcs/get@1`
-- Version: 0.1.0 (connector gcs)
+- Version: 0.1.1 (connector gcs)
 
 ## gcs/presign@1
 
@@ -4656,7 +4656,7 @@ Makes a V4 signed URL to read (GET) or write (PUT) one object of the gcs connect
 - Effects: none
 - Connections: `gcs`
 - Add: `blokctl node add gcs/presign@1`
-- Version: 0.1.0 (connector gcs)
+- Version: 0.1.1 (connector gcs)
 
 ## gcs/put@1
 
@@ -4668,7 +4668,7 @@ Uploads an object into the gcs connection's bucket (JSON API, uploadType=media),
 - Effects: `storage.write`
 - Connections: `gcs`
 - Add: `blokctl node add gcs/put@1`
-- Version: 0.1.0 (connector gcs)
+- Version: 0.1.1 (connector gcs)
 
 ## s3/delete-object@1
 
@@ -4728,7 +4728,7 @@ Sends a message into a Crisp conversation (POST /v1/website/{website_id}/convers
 - Effects: `crisp.send`
 - Connections: `crisp`
 - Add: `blokctl node add crisp/send-message@1`
-- Version: 0.1.2 (connector crisp)
+- Version: 0.1.3 (connector crisp)
 
 ## intercom/create-conversation@1
 
@@ -4740,7 +4740,7 @@ Starts an Intercom conversation as a user or lead (POST /conversations): the mes
 - Effects: `intercom.send`
 - Connections: `intercom`
 - Add: `blokctl node add intercom/create-conversation@1`
-- Version: 0.1.2 (connector intercom)
+- Version: 0.1.3 (connector intercom)
 
 ## servicenow/create-record@1
 
@@ -4752,7 +4752,7 @@ Creates a record in a table (incident by default). ServiceNow takes no idempoten
 - Effects: `servicenow.write`
 - Connections: `servicenow`
 - Add: `blokctl node add servicenow/create-record@1`
-- Version: 0.1.2 (connector servicenow)
+- Version: 0.1.3 (connector servicenow)
 
 ## servicenow/query-records@1
 
@@ -4764,7 +4764,7 @@ Reads a table's records that match an encoded query.
 - Effects: none
 - Connections: `servicenow`
 - Add: `blokctl node add servicenow/query-records@1`
-- Version: 0.1.2 (connector servicenow)
+- Version: 0.1.3 (connector servicenow)
 
 ## servicenow/update-record@1
 
@@ -4776,7 +4776,7 @@ Changes a record's columns by sys_id. Repeating it writes the same values again.
 - Effects: `servicenow.write`
 - Connections: `servicenow`
 - Add: `blokctl node add servicenow/update-record@1`
-- Version: 0.1.2 (connector servicenow)
+- Version: 0.1.3 (connector servicenow)
 
 ## zendesk/create-ticket@1
 
@@ -4788,4 +4788,4 @@ Opens a Zendesk Support ticket (POST /api/v2/tickets.json) with its first commen
 - Effects: `zendesk.write`
 - Connections: `zendesk`
 - Add: `blokctl node add zendesk/create-ticket@1`
-- Version: 0.1.1 (connector zendesk)
+- Version: 0.1.2 (connector zendesk)

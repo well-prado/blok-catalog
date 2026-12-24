@@ -34,7 +34,7 @@ export async function calcom(ctx: CalcomCtx, method: string, path: string, apiVe
   } catch (e: any) {
     if (e?.name === "TimeoutError") throw fail("timeout", `Cal.com did not answer in ${limits.timeoutMs / 1000} s`);
     if (NEVER_LEFT.has(e?.code)) throw fail("upstream_unavailable", `Cal.com could not be reached (${e.code})`);
-    throw fail("upstream_unavailable", `Cal.com did not answer (${e?.code ?? e?.name})`);
+    throw fail("upstream_unavailable", `Cal.com did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})`);
   }
   let body: any = null;
   try {

@@ -70,7 +70,7 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
     } catch {}
   } catch (e: any) {
     if (e?.name === "TimeoutError") throw fail("timeout", `OneSignal did not answer in ${TIMEOUT_MS / 1000} s; retrying is safe (idempotency key)`);
-    throw fail("upstream_unavailable", `OneSignal did not answer (${e?.code ?? e?.name}); retrying is safe (idempotency key)`);
+    throw fail("upstream_unavailable", `OneSignal did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name}); retrying is safe (idempotency key)`);
   }
   const list = Array.isArray(body?.errors) ? body.errors.map(String) : [];
   const said = list.length ? list.join("; ") : `HTTP ${res.status}`;

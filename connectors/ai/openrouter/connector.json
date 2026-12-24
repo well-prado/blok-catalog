@@ -1,6 +1,6 @@
 {
   "name": "openrouter",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "ai",
   "description": "Chat with any model OpenRouter routes (Claude, GPT, Llama, Gemini, ...) through one key, as llm/chat@1 with tools and structured output.",
   "keywords": ["openrouter", "llm", "ai", "chat", "router", "models", "tools", "structured-output", "fallback"],

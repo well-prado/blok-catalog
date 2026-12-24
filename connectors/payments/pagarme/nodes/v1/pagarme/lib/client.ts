@@ -35,7 +35,7 @@ export function pagarme(ctx: Ctx) {
       text = await res.text();
     } catch (e: any) {
       if (e?.name === "TimeoutError") throw fail("timeout", `Pagar.me did not answer within ${timeoutMs / 1000} s`);
-      throw fail("upstream_unavailable", `Pagar.me could not be reached or dropped the connection (${String(e?.code ?? e?.name ?? "error")})`);
+      throw fail("upstream_unavailable", `Pagar.me could not be reached or dropped the connection (${String(e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name ?? "error")})`);
     }
     let parsed: any = null;
     try {

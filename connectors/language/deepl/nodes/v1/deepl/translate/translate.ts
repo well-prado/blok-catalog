@@ -58,7 +58,7 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
     text = await res.text();
   } catch (e: any) {
     if (e?.name === "TimeoutError") throw fail("timeout", `DeepL did not answer in ${TIMEOUT_MS / 1000} s`);
-    throw fail("upstream_unavailable", `DeepL could not be reached (${e?.code ?? e?.name ?? "network error"})`);
+    throw fail("upstream_unavailable", `DeepL could not be reached (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name ?? "network error"})`);
   }
   let parsed: any = null;
   try {

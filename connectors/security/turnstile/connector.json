@@ -1,6 +1,6 @@
 {
   "name": "turnstile",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "security",
   "description": "Check Cloudflare Turnstile captcha tokens from forms with Siteverify (implements captcha/verify@1).",
   "keywords": ["turnstile", "cloudflare", "captcha", "bot", "spam", "form", "siteverify", "security"],

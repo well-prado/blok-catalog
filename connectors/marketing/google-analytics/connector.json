@@ -1,6 +1,6 @@
 {
   "name": "google-analytics",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "marketing",
   "description": "Run Google Analytics 4 reports, by period or in real time, through the Analytics Data API. To send events, see the ga4 connector.",
   "keywords": [

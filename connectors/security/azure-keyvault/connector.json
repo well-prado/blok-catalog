@@ -1,6 +1,6 @@
 {
   "name": "azure-keyvault",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "security",
   "description": "Read secrets and encrypt or decrypt with RSA keys in Azure Key Vault, signed in by a service principal's client credentials.",
   "keywords": ["azure", "key vault", "keyvault", "secret", "secrets", "encryption", "decrypt", "kms", "envelope encryption", "rsa", "security"],

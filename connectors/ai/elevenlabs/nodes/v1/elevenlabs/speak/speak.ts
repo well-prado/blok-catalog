@@ -100,7 +100,7 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
   } catch (e: any) {
     if (OWN.has(e)) throw e; // already one of the declared errors
     if (e?.name === "TimeoutError") throw fail("timeout", `ElevenLabs did not answer in ${TIMEOUT_MS / 1000} s`);
-    throw fail("upstream_unavailable", `ElevenLabs did not answer (${e?.code ?? e?.name})`);
+    throw fail("upstream_unavailable", `ElevenLabs did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})`);
   }
   const header = res.headers.get("content-type") ?? "";
   const cost = Number(res.headers.get("character-cost"));

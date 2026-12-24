@@ -1,6 +1,6 @@
 {
   "name": "ga4",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "marketing",
   "description": "Send sales and other events to Google Analytics 4 from the server through the Measurement Protocol, so ad blockers cannot drop them; a validate mode checks an event against GA4's debug endpoint.",
   "keywords": ["ga4", "google-analytics", "analytics", "measurement-protocol", "conversions", "conversion", "purchase", "server-side", "tracking", "marketing", "events"],

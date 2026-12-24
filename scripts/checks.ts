@@ -114,6 +114,10 @@ function checkContract(root: string, c: Found, file: string, k: any, add: (r: Ru
 const WAIT_HIDDEN = 'tells "retry after N s" only in the message: its fail() must set retryAfterMs (STANDARD.md, Errors)';
 const hidesWait = (text: string) => /const fail = /.test(text) && /retry after \$\{/.test(text) && !text.includes("retryAfterMs");
 
+// An AbortSignal.timeout's error has the number 23 for a code, which tells nobody that the time ran out (CAT-61).
+const TIMEOUT_NUMBERED = 'writes e.code ?? e.name, "23" on a timeout: e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name';
+const numbersTimeout = (text: string) => text.split("\n").some((l) => /\be\?\.code \?\? e\?\.name/.test(l) && !l.includes('"TimeoutError"'));
+
 function checkSources(root: string, c: Found, add: (r: Rule, at: string, m: string) => void) {
   const pkgPath = join(root, c.dir, "package.json");
   const pkg = existsSync(pkgPath) ? readJson(pkgPath) : {};
@@ -125,6 +129,7 @@ function checkSources(root: string, c: Found, add: (r: Rule, at: string, m: stri
     if (!CODE.test(file)) continue;
     if (inNodes && ENV.test(text)) add("env", file, "reads the environment: take secrets from ctx.connections");
     if (inNodes && hidesWait(text)) add("standard", file, WAIT_HIDDEN);
+    if (inNodes && numbersTimeout(text)) add("standard", file, TIMEOUT_NUMBERED);
     const deps = { ...pkg.dependencies, ...(inNodes ? {} : pkg.devDependencies) };
     for (const [, spec] of text.matchAll(IMPORT)) {
       const problem = importProblem(c.dir, file, spec!, inNodes, deps);
@@ -185,6 +190,7 @@ function checkNodeSources(root: string, p: NodePack, add: (r: Rule, at: string, 
     if (SECRET_LITERAL.test(text)) add("secret", file, "a long literal assigned to a secret-sounding name");
     if (ENV.test(text)) add("env", file, "reads the environment: take secrets from ctx.connections");
     if (hidesWait(text)) add("standard", file, WAIT_HIDDEN);
+    if (numbersTimeout(text)) add("standard", file, TIMEOUT_NUMBERED);
     for (const [, spec] of text.matchAll(IMPORT)) {
       let problem: string | null = null;
       if (spec!.startsWith("/")) problem = "an absolute path";

@@ -59,7 +59,7 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
   } catch (e: any) {
     // Never the error's own message: it can carry the URL, and the URL carries the token.
     if (e?.name === "TimeoutError") throw fail("timeout", "Telegram did not answer in time; the message may have been sent");
-    throw fail("upstream_unavailable", `Telegram did not answer (${e?.code ?? e?.name}); the message may have been sent`);
+    throw fail("upstream_unavailable", `Telegram did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name}); the message may have been sent`);
   }
 
   let body: any = null;

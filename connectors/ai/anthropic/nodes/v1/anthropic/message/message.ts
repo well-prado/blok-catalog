@@ -52,7 +52,7 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
     text = await res.text();
   } catch (e: any) {
     if (e?.name === "TimeoutError") throw fail("timeout", `The Claude API did not answer in ${TIMEOUT_MS / 1000} s`);
-    throw fail("upstream_unavailable", `The Claude API did not answer (${e?.code ?? e?.name})`);
+    throw fail("upstream_unavailable", `The Claude API did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})`);
   }
   let body: any = null;
   try {

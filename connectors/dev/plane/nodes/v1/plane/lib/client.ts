@@ -57,7 +57,7 @@ export function plane(ctx: Ctx) {
     } catch (e: any) {
       if (e?.name === "TimeoutError") throw fail("timeout", `Plane did not answer in ${TIMEOUT_MS / 1000} s; a retry finds the ${what} if it was made`);
       const why = NEVER_LEFT.has(e?.code) ? "nothing was sent" : `a retry finds the ${what} if it was made`;
-      throw fail("upstream_unavailable", `Plane could not be reached (${e?.code ?? e?.name}); ${why}`);
+      throw fail("upstream_unavailable", `Plane could not be reached (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name}); ${why}`);
     }
     let data: any = null;
     try {

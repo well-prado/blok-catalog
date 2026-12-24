@@ -1,6 +1,6 @@
 {
   "name": "zoom",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "category": "communication",
   "description": "Create, delete and list Zoom meetings, and check Zoom webhooks, through the Zoom API v2.",
   "keywords": [

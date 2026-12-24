@@ -1,6 +1,6 @@
 {
   "name": "doppler",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "security",
   "description": "Read secrets from Doppler at run time with a service token: one secret's computed value, or a whole config as an object. Outputs hold secrets: redact them.",
   "keywords": [

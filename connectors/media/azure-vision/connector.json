@@ -1,6 +1,6 @@
 {
   "name": "azure-vision",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "media",
   "description": "Read the text in images (OCR) with Azure AI Vision Image Analysis 4.0.",
   "keywords": ["azure", "azure ai vision", "computer vision", "ocr", "text recognition", "read", "image", "receipt", "document", "handwriting"],

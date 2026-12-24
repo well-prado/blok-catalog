@@ -1,6 +1,6 @@
 {
   "name": "growthbook",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "flags",
   "description": "Evaluate GrowthBook feature flags server-side: fetches an SDK connection's features (cached 60 s, decrypted when encrypted) and walks force rules, percentage rollouts and experiments with GrowthBook's own hashing.",
   "keywords": [

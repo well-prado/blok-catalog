@@ -1,6 +1,6 @@
 {
   "name": "correios",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "shipping",
   "description": "Quote Correios freight (price and delivery time per service, contract prices) and track objects through the Correios CWS API.",
   "keywords": ["correios", "frete", "shipping", "freight", "sedex", "pac", "rastreio", "tracking", "cep", "brasil"],

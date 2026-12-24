@@ -49,7 +49,7 @@ async function airtable(conn: Conn, method: string, path: string, body?: unknown
     });
     text = await res.text();
   } catch (e: any) {
-    throw fail("upstream_unavailable", `Airtable did not answer (${e?.code ?? e?.name})${maybe}`);
+    throw fail("upstream_unavailable", `Airtable did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})${maybe}`);
   }
   let data: any = null;
   try {

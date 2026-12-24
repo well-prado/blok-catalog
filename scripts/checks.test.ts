@@ -213,6 +213,14 @@ test("standard: a handler that tells the wait only in its message is red", () =>
   expect(rulesRed(dir)).toEqual([]);
 });
 
+test("standard: a timeout told as its number, 23", () => {
+  const dir = fixture();
+  edit(dir, HANDLER, (text) => `${text}\nexport const why = (e: any) => e?.code ?? e?.name;\n`);
+  expect(rulesRed(dir)).toEqual(["standard"]);
+  edit(dir, HANDLER, (text) => text.replace("=> e?.code", '=> e?.name === "TimeoutError" ? "timeout" : e?.code'));
+  expect(rulesRed(dir)).toEqual([]);
+});
+
 test.each([
   ["a Telegram bot token", `const t = "${"1234567890"}:${"A".repeat(35)}";`],
   ["an AWS access key", `const k = "AKIA${"Q".repeat(16)}";`],

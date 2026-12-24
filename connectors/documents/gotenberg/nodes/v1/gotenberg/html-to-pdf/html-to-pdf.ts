@@ -109,7 +109,7 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
   } catch (e: any) {
     // Never the error's own message: it may carry the url, and a url may carry a credential.
     if (e?.name === "TimeoutError") throw fail("timeout", `Gotenberg did not answer in ${TIMEOUT_MS / 1000} s`);
-    throw fail("upstream_unavailable", `Gotenberg did not answer (${e?.code ?? e?.name})`);
+    throw fail("upstream_unavailable", `Gotenberg did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})`);
   }
   if (!res.ok) throw failure(res.status, Buffer.from(bytes).toString("utf8"));
   if (Buffer.from(bytes.subarray(0, 5)).toString("latin1") !== "%PDF-")

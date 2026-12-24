@@ -1,6 +1,6 @@
 {
   "name": "deepl",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "language",
   "description": "Translate texts with DeepL (Free or Pro API, chosen by the key).",
   "keywords": ["deepl", "translate", "translation", "language", "localization", "i18n", "machine translation"],

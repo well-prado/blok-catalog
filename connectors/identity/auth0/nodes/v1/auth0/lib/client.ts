@@ -30,7 +30,7 @@ async function send(url: string, init: RequestInit): Promise<{ status: number; b
     text = await res.text();
   } catch (e: any) {
     if (e?.name === "TimeoutError") throw fail("timeout", `Auth0 did not answer in ${TIMEOUT_MS / 1000} s`);
-    throw fail("upstream_unavailable", `Auth0 did not answer (${e?.code ?? e?.name ?? "network error"})`);
+    throw fail("upstream_unavailable", `Auth0 did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name ?? "network error"})`);
   }
   let body: any = null;
   try {

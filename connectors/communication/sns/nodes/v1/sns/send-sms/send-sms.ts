@@ -32,7 +32,7 @@ const INVALID = ["InvalidParameter", "InvalidParameterValue", "InvalidParameterC
 // A fetch that got no answer: a timeout, or no connection at all. Either way the message may have gone out.
 export function networkError(e: any) {
   if (e?.name === "TimeoutError") return fail("timeout", "SNS did not answer in time; the message may have been sent");
-  return fail("upstream_unavailable", `SNS did not answer (${e?.code ?? e?.name}); the message may have been sent`);
+  return fail("upstream_unavailable", `SNS did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name}); the message may have been sent`);
 }
 
 const tag = (xml: string, name: string) => {

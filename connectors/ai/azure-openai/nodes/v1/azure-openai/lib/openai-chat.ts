@@ -161,7 +161,7 @@ export async function postJson(
   } catch (e: any) {
     // Never the error's own message: it can carry the URL.
     if (e?.name === "TimeoutError") throw fail("timeout", `${opts.service} did not answer in ${opts.timeoutMs ?? DEFAULT_TIMEOUT_MS} ms`);
-    throw fail("upstream_unavailable", `${opts.service} did not answer (${e?.code ?? e?.name})`);
+    throw fail("upstream_unavailable", `${opts.service} did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})`);
   }
   let json: any = null;
   try {

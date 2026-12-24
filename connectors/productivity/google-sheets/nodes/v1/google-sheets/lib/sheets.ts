@@ -36,7 +36,7 @@ export async function sheets(ctx: SheetsCtx, method: string, path: string, body?
     status = res.status;
     text = await res.text();
   } catch (e: any) {
-    throw fail("upstream_unavailable", `Google Sheets did not answer (${e?.code ?? e?.name})${maybe}`);
+    throw fail("upstream_unavailable", `Google Sheets did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})${maybe}`);
   }
   let json: any = null;
   try {

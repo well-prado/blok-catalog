@@ -1,6 +1,6 @@
 {
   "name": "openweather",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "data",
   "description": "Current weather and the 5-day forecast of a place, and the coordinates of a city, through the OpenWeather API.",
   "keywords": [

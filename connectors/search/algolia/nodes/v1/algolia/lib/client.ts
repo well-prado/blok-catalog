@@ -40,7 +40,7 @@ export function algolia(ctx: Ctx, use: "read" | "write") {
       text = await res.text();
     } catch (e: any) {
       if (e?.name === "TimeoutError") throw fail("timeout", `Algolia did not answer in ${TIMEOUT_MS / 1000} s`);
-      throw fail("upstream_unavailable", `Algolia did not answer (${e?.code ?? e?.name ?? "network error"})`);
+      throw fail("upstream_unavailable", `Algolia did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name ?? "network error"})`);
     }
     let parsed: any = null;
     try {

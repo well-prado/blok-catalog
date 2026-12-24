@@ -1,6 +1,6 @@
 {
   "name": "recaptcha",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "security",
   "description": "Check Google reCAPTCHA tokens (v3 score and action, or v2) from forms with siteverify (implements captcha/verify@1).",
   "keywords": ["recaptcha", "google", "captcha", "bot", "spam", "score", "form", "siteverify", "security"],

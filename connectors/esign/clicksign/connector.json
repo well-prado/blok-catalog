@@ -1,6 +1,6 @@
 {
   "name": "clicksign",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "esign",
   "description": "Send documents for electronic signature with Clicksign (API v3 envelopes), read an envelope's status, and verify Clicksign webhooks. Implements esign/send@1 and esign/status@1.",
   "keywords": ["clicksign", "esign", "e-signature", "assinatura", "assinatura-eletronica", "signature", "sign", "contract", "contrato", "envelope", "document", "webhook", "brasil"],

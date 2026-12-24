@@ -1,6 +1,6 @@
 {
   "name": "linear",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "category": "dev",
   "description": "Create Linear issues through the GraphQL API.",
   "keywords": ["linear", "issue", "ticket", "bug", "task", "project management", "graphql", "tarefa"],

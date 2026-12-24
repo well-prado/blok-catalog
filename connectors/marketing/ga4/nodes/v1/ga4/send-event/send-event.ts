@@ -126,7 +126,7 @@ export default async function execute(raw: Input, ctx: Ctx): Promise<Output> {
     text = await res.text();
   } catch (e: any) {
     if (e?.name === "TimeoutError") throw fail("timeout", "GA4 did not answer in time");
-    throw fail("upstream_unavailable", `GA4 could not be reached (${e?.code ?? e?.name})`);
+    throw fail("upstream_unavailable", `GA4 could not be reached (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})`);
   }
   if (status < 200 || status >= 300) raise(status);
   if (!input.validate) return { accepted: true, provider: "ga4", status: "sent", eventName: name };

@@ -36,7 +36,7 @@ function codeFor(status: number, err: any): string {
 function wire(e: any, timeoutMs: number): Error {
   if (OWN.has(e)) return e;
   if (e?.name === "TimeoutError") return fail("timeout", `OpenAI did not answer in ${timeoutMs / 1000} s`);
-  return fail("upstream_unavailable", `OpenAI did not answer (${e?.code ?? e?.name})`);
+  return fail("upstream_unavailable", `OpenAI did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})`);
 }
 
 function refusal(res: Response, text: string, apiKey: string): Error {

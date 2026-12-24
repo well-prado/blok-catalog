@@ -1,6 +1,6 @@
 {
   "name": "webpush",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "communication",
   "description": "Send browser push notifications with the Web Push protocol: VAPID-signed, aes128gcm-encrypted, no packages.",
   "keywords": ["webpush", "web-push", "push", "notification", "push-notification", "browser", "vapid", "pwa", "service-worker", "alert"],

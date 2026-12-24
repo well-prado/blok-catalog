@@ -157,7 +157,7 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
       return judge(res.status, await res.text().catch(() => ""));
     } catch (e: any) {
       const code: Code = e?.name === "TimeoutError" ? "timeout" : "upstream_unavailable";
-      return { ok: false, reason: code, code, detail: code === "timeout" ? `no answer in ${TIMEOUT_MS / 1000} s` : String(e?.code ?? e?.name) };
+      return { ok: false, reason: code, code, detail: code === "timeout" ? `no answer in ${TIMEOUT_MS / 1000} s` : String(e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name) };
     }
   });
 

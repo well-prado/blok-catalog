@@ -1,6 +1,6 @@
 {
   "name": "mattermost",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "category": "communication",
   "description": "Post, edit and reply to messages on a Mattermost server through its API v4.",
   "keywords": [

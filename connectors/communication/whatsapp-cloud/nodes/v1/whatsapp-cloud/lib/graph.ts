@@ -43,7 +43,7 @@ export async function post(conn: Required<Conn>, payload: object, maybe = ""): P
     text = await res.text();
   } catch (e: any) {
     if (e?.name === "TimeoutError") throw fail("timeout", `WhatsApp did not answer in time${maybe}`);
-    throw fail("upstream_unavailable", `WhatsApp did not answer (${e?.code ?? e?.name})${maybe}`);
+    throw fail("upstream_unavailable", `WhatsApp did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})${maybe}`);
   }
   let body: any = null;
   try {

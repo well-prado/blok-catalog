@@ -1,6 +1,6 @@
 {
   "name": "deepgram",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "ai",
   "description": "Transcribe recorded audio (a WhatsApp voice note, a call, a meeting) to text with Deepgram's pre-recorded speech-to-text API.",
   "keywords": ["deepgram", "speech-to-text", "stt", "transcribe", "transcription", "audio", "voice", "whatsapp", "ai"],

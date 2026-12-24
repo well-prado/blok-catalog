@@ -1,6 +1,6 @@
 {
   "name": "groq",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "ai",
   "description": "Chat with open models on Groq's fast inference (Llama, gpt-oss, Qwen, ...), as llm/chat@1 with tools and structured output.",
   "keywords": [

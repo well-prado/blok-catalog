@@ -54,7 +54,7 @@ async function call(url: string, init: RequestInit, what: string, maybe: string)
   } catch (e: any) {
     if (e?.name === "TimeoutError") throw fail("timeout", `${what} did not answer in ${limits.timeoutMs / 1000} s${maybe}`);
     if (NEVER_LEFT.has(e?.code)) throw fail("upstream_unavailable", `${what} could not be reached (${e.code}); nothing was sent`);
-    throw fail("upstream_unavailable", `${what} did not answer (${e?.code ?? e?.name})${maybe}`);
+    throw fail("upstream_unavailable", `${what} did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})${maybe}`);
   }
 }
 

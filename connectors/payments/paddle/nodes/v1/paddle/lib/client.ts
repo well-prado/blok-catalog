@@ -34,7 +34,7 @@ export async function call(ctx: Ctx, method: "GET" | "POST", path: string, body?
     text = await res.text();
   } catch (e: any) {
     if (e?.name === "TimeoutError") throw fail("timeout", `Paddle did not answer within ${timeoutMs} ms`);
-    throw fail("upstream_unavailable", `Paddle could not be reached or dropped the connection (${String(e?.code ?? e?.name)})`);
+    throw fail("upstream_unavailable", `Paddle could not be reached or dropped the connection (${String(e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name)})`);
   }
   let parsed: any = null;
   try {

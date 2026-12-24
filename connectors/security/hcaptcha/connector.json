@@ -1,6 +1,6 @@
 {
   "name": "hcaptcha",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "security",
   "description": "Check hCaptcha tokens from forms with siteverify, with the Enterprise risk score (implements captcha/verify@1).",
   "keywords": ["hcaptcha", "captcha", "bot", "spam", "form", "siteverify", "privacy", "security"],

@@ -1,6 +1,6 @@
 {
   "name": "perplexity",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "ai",
   "description": "Ask Perplexity a question and get an answer written from a live web search, with its sources, through the Agent API.",
   "keywords": [

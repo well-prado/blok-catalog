@@ -54,7 +54,7 @@ export default async function execute(input: { ip: string }, ctx: Ctx): Promise<
     text = await res.text();
   } catch (e: any) {
     if (e?.name === "TimeoutError") throw fail("timeout", `IPinfo did not answer in ${TIMEOUT_MS / 1000} s`);
-    throw fail("upstream_unavailable", `IPinfo could not be reached (${e?.code ?? e?.name ?? "network error"})`);
+    throw fail("upstream_unavailable", `IPinfo could not be reached (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name ?? "network error"})`);
   }
   let body: any = null;
   try {

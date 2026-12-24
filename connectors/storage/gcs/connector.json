@@ -1,6 +1,6 @@
 {
   "name": "gcs",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "storage",
   "description": "Put, get, delete and presign (V4 signed URL) objects in a Google Cloud Storage bucket, over the JSON API with a service account or an access token. Implements storage/put, get, delete and presign.",
   "keywords": ["gcs", "google cloud storage", "google cloud", "gcp", "object storage", "storage", "bucket", "file", "upload", "download", "signed url", "presigned url"],

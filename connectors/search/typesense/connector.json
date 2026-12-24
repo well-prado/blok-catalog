@@ -1,6 +1,6 @@
 {
   "name": "typesense",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "search",
   "description": "Import (upsert), search (filters, facets, sort) and delete documents in Typesense, self-hosted or Typesense Cloud.",
   "keywords": ["typesense", "search", "full-text", "index", "facets", "filter", "typo-tolerant", "search-engine"],

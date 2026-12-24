@@ -1,6 +1,6 @@
 {
   "name": "xero",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "finance",
   "description": "Create Xero invoices, upsert contacts and list invoices through the Accounting API.",
   "keywords": [

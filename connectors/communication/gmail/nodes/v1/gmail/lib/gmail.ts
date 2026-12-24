@@ -40,7 +40,7 @@ export async function gmail(ctx: GmailCtx, method: string, path: string, body?: 
     text = await res.text();
   } catch (e: any) {
     if (e?.name === "TimeoutError") throw fail("timeout", `Gmail did not answer in time${maybe}`);
-    throw fail("upstream_unavailable", `Gmail did not answer (${e?.code ?? e?.name})${maybe}`);
+    throw fail("upstream_unavailable", `Gmail did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})${maybe}`);
   }
   let json: any = null;
   try {

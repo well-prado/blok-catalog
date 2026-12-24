@@ -1,6 +1,6 @@
 {
   "name": "mapbox",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "geo",
   "description": "Geocode addresses and reverse-geocode coordinates with the Mapbox Geocoding API v6.",
   "keywords": ["mapbox", "maps", "geocode", "geocoding", "reverse geocoding", "address", "coordinates", "latitude", "longitude", "geo"],

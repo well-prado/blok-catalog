@@ -47,7 +47,7 @@ async function siteverify(base: string, form: URLSearchParams) {
     return { status: res.status, body };
   } catch (e: any) {
     if (e?.name === "TimeoutError") throw fail("timeout", "Turnstile did not answer in time; the token may be spent");
-    throw fail("upstream_unavailable", `Turnstile could not be reached (${e?.code ?? e?.name})`);
+    throw fail("upstream_unavailable", `Turnstile could not be reached (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})`);
   }
 }
 

@@ -1,6 +1,6 @@
 {
   "name": "focusnfe",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "fiscal",
   "description": "Issue Brazilian invoices with Focus NFe (API v2): NFS-e and NF-e issued by ref (Focus's idempotency key, derived from the step key), read and cancelled, behind the shared fiscal/issue, fiscal/get and fiscal/cancel interfaces.",
   "keywords": ["focusnfe", "focus", "nfse", "nfe", "nota fiscal", "nota-fiscal", "invoice", "fiscal", "danfe", "brazil", "imposto"],

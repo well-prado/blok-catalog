@@ -80,7 +80,7 @@ export async function call(r: Ready, method: string, blob: string, what: string,
     return await fetch(url, { method, headers, body, signal: AbortSignal.timeout(r.timeoutMs) });
   } catch (e: any) {
     if (e?.name === "TimeoutError") throw fail("timeout", `Azure Blob Storage did not answer ${what} in ${r.timeoutMs} ms`);
-    throw fail("upstream_unavailable", `Azure Blob Storage did not answer ${what} (${e?.code ?? e?.name})`);
+    throw fail("upstream_unavailable", `Azure Blob Storage did not answer ${what} (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})`);
   }
 }
 

@@ -45,7 +45,7 @@ export async function call(ctx: Ctx, model: string, method: string, body: unknow
     text = await res.text();
   } catch (e: any) {
     if (e?.name === "TimeoutError") throw fail("timeout", `Gemini did not answer in ${timeoutMs / 1000} s`);
-    throw fail("upstream_unavailable", `Gemini did not answer (${e?.code ?? e?.name})`);
+    throw fail("upstream_unavailable", `Gemini did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})`);
   }
   let json: any = null;
   try {

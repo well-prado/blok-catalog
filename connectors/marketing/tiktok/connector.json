@@ -1,6 +1,6 @@
 {
   "name": "tiktok",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "marketing",
   "description": "Report sales and leads to TikTok ads from the server through Events API 2.0, so ad blockers cannot drop them; hashed user data, ttclid, event_id dedupe with the pixel.",
   "keywords": ["tiktok", "events-api", "conversions", "conversion", "pixel", "ads", "attribution", "server-side", "tracking", "marketing", "purchase", "ttclid"],

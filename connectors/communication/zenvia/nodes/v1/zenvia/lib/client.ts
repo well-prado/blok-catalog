@@ -32,7 +32,7 @@ export const digits = (n: string) => (E164.test(n) ? n.slice(1) : n);
 // A fetch that did not get an answer: a timeout, or no connection at all. Either way the message may have gone out.
 export function networkError(e: any) {
   if (e?.name === "TimeoutError") return fail("timeout", "Zenvia did not answer in time; the message may have been sent");
-  return fail("upstream_unavailable", `Zenvia did not answer (${e?.code ?? e?.name}); the message may have been sent`);
+  return fail("upstream_unavailable", `Zenvia did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name}); the message may have been sent`);
 }
 
 export function statusError(status: number, body: any) {

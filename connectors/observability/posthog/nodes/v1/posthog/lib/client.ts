@@ -49,7 +49,7 @@ export async function post(url: string, body: unknown, onTimeout: "timeout" | "u
     text = await res.text();
   } catch (e: any) {
     if (e?.name === "TimeoutError") throw fail(onTimeout, "PostHog did not answer in time");
-    throw fail("upstream_unavailable", `PostHog could not be reached (${e?.code ?? e?.name})`);
+    throw fail("upstream_unavailable", `PostHog could not be reached (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})`);
   }
   let parsed: any = null;
   try {

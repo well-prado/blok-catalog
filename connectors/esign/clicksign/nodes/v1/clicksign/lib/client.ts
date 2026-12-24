@@ -47,7 +47,7 @@ export async function clicksign(ctx: ClicksignCtx, method: string, path: string,
   } catch (e: any) {
     if (e?.name === "TimeoutError") throw fail("timeout", `Clicksign did not answer in ${limits.timeoutMs / 1000} s${maybe}`);
     if (NEVER_LEFT.has(e?.code)) throw fail("upstream_unavailable", `Clicksign could not be reached (${e.code}); nothing was sent`);
-    throw fail("upstream_unavailable", `Clicksign did not answer (${e?.code ?? e?.name})${maybe}`);
+    throw fail("upstream_unavailable", `Clicksign did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})${maybe}`);
   }
   let body: any = null;
   try {

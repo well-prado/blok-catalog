@@ -1,6 +1,6 @@
 {
   "name": "servicenow",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "category": "support",
   "description": "Create, update and query records of any ServiceNow table (incidents, requests, users) through the Table API.",
   "keywords": [

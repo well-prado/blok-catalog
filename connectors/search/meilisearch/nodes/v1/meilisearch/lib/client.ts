@@ -44,7 +44,7 @@ export function meili(ctx: Ctx) {
     } catch (e: any) {
       if (e?.name === "TimeoutError") throw fail("timeout", `Meilisearch did not answer in ${TIMEOUT_MS / 1000} s`);
       // Never the error's own message: it may name the URL.
-      throw fail("upstream_unavailable", `Meilisearch did not answer (${e?.code ?? e?.name ?? "network error"})`);
+      throw fail("upstream_unavailable", `Meilisearch did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name ?? "network error"})`);
     }
     let parsed: any = null;
     try {

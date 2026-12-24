@@ -92,7 +92,7 @@ export async function postClaude(path: string, conn: Conn, body: unknown, timeou
     text = await res.text();
   } catch (e: any) {
     if (e?.name === "TimeoutError") throw fail("timeout", `The Claude API did not answer in ${timeoutMs ?? DEFAULT_TIMEOUT_MS} ms`);
-    throw fail("upstream_unavailable", `The Claude API did not answer (${e?.code ?? e?.name})`);
+    throw fail("upstream_unavailable", `The Claude API did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})`);
   }
   let json: any = null;
   try {

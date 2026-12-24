@@ -20,7 +20,7 @@ export async function send(url: string, init: RequestInit): Promise<Answer> {
     res = await fetch(url, { ...init, redirect: "manual", signal: AbortSignal.timeout(TIMEOUT_MS) });
   } catch (e: any) {
     if (e?.name === "TimeoutError") throw fail("timeout", `${SERVICE} did not answer within ${TIMEOUT_MS / 1000} s`);
-    throw fail("upstream_unavailable", `${SERVICE} could not be reached (${e?.code ?? e?.name ?? "network error"})`);
+    throw fail("upstream_unavailable", `${SERVICE} could not be reached (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name ?? "network error"})`);
   }
   let text: string;
   try {

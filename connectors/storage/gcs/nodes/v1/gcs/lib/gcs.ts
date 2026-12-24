@@ -64,7 +64,7 @@ async function fetching(url: string, init: RequestInit, what: string, timeoutMs:
     return await fetch(url, { ...init, signal: AbortSignal.timeout(timeoutMs) });
   } catch (e: any) {
     if (e?.name === "TimeoutError") throw fail("timeout", `Google did not answer ${what} in ${timeoutMs} ms`);
-    throw fail("upstream_unavailable", `Google did not answer ${what} (${e?.code ?? e?.name})`);
+    throw fail("upstream_unavailable", `Google did not answer ${what} (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})`);
   }
 }
 
