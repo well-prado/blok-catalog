@@ -1,0 +1,61 @@
+{
+  "node": "postiz/create-post@1",
+  "connections": {
+    "postiz": {
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "a schedule without a time: invalid_input",
+      "input": {
+        "mode": "schedule",
+        "channels": [
+          {
+            "channelId": "c",
+            "provider": "x",
+            "posts": [
+              {
+                "text": "Oi"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "mode": "schedule",
+        "at": "2026-02-01T10:00:00-03:00",
+        "channels": [
+          {
+            "channelId": "ch1",
+            "provider": "x",
+            "posts": [
+              {
+                "text": "Oi",
+                "images": [
+                  {
+                    "id": "f1",
+                    "url": "https://uploads.postiz.com/a.png"
+                  }
+                ]
+              }
+            ],
+            "settings": {
+              "who_can_reply_post": "everyone"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

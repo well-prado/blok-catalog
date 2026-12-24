@@ -1,0 +1,58 @@
+{
+  "node": "waha/verify-webhook@1",
+  "connections": {
+    "waha": {
+      "serverUrl": "http://127.0.0.1:9",
+      "apiKey": "fake-apikey",
+      "webhookSecret": "fake-hook-secret"
+    }
+  },
+  "cases": [
+    {
+      "name": "a signed body: the event",
+      "input": {
+        "signature": "23732e5fe06aa18b6af75a221115ec9ef25075ddc3c8c8671c140f9b2fd60917d08ac5910281ced0a54e79e00e3eda11f225949f19ac5d4710ac35a5648e8865",
+        "body": "{\"id\":\"evt_1\",\"timestamp\":1770000000000,\"event\":\"message\",\"session\":\"default\",\"me\":{\"id\":\"5511888888888@c.us\",\"pushName\":\"Loja\"},\"payload\":{\"id\":\"false_5511999999999@c.us_AAA\",\"timestamp\":1770000000,\"from\":\"5511999999999@c.us\",\"fromMe\":false,\"body\":\"Oi\",\"hasMedia\":false},\"engine\":\"NOWEB\"}"
+      },
+      "expect": {
+        "output": {
+          "eventId": "evt_1",
+          "type": "message",
+          "session": "default",
+          "chatId": "5511999999999@c.us",
+          "messageId": "false_5511999999999@c.us_AAA",
+          "fromMe": false,
+          "text": "Oi",
+          "payload": {
+            "id": "false_5511999999999@c.us_AAA",
+            "timestamp": 1770000000,
+            "from": "5511999999999@c.us",
+            "fromMe": false,
+            "body": "Oi",
+            "hasMedia": false
+          }
+        }
+      }
+    },
+    {
+      "name": "a changed body: invalid_signature",
+      "input": {
+        "signature": "23732e5fe06aa18b6af75a221115ec9ef25075ddc3c8c8671c140f9b2fd60917d08ac5910281ced0a54e79e00e3eda11f225949f19ac5d4710ac35a5648e8865",
+        "body": "{\"id\":\"evt_1\",\"timestamp\":1770000000000,\"event\":\"message\",\"session\":\"default\",\"me\":{\"id\":\"5511888888888@c.us\",\"pushName\":\"Loja\"},\"payload\":{\"id\":\"false_5511999999999@c.us_AAA\",\"timestamp\":1770000000,\"from\":\"5511999999999@c.us\",\"fromMe\":false,\"body\":\"Oi\",\"hasMedia\":false},\"engine\":\"NOWEB\"} "
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "signed, but not JSON: invalid_input",
+      "input": {
+        "signature": "9da3aa626ad4fb7cd02ce314a432c7da6a36e5a4f4761696491d3d904c3bbf86f7df09d634cb722e77f523715383627ee4a0a9edf53e8d119f731706333cef8b",
+        "body": "x"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

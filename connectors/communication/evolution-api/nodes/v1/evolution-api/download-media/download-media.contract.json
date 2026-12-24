@@ -1,0 +1,71 @@
+{
+  "id": "evolution-api/download-media@1",
+  "description": "Downloads the file of a message the server keeps, 10 MB at most.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "instance": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The instance's name: one WhatsApp number."
+      },
+      "messageId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "instance",
+      "messageId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "fileName": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "contentType": {
+        "type": "string"
+      },
+      "contentBase64": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "fileName",
+      "contentType",
+      "contentBase64"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "evolution-api": {
+      "provider": "evolution-api"
+    }
+  },
+  "uses": {
+    "modules": [
+      "evolution-api/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,162 @@
+{
+  "id": "vapi/list-calls@1",
+  "description": "Lists calls, the newest first.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "assistantId": {
+        "type": "string"
+      },
+      "phoneNumberId": {
+        "type": "string"
+      },
+      "createdAfter": {
+        "type": "string",
+        "description": "ISO time."
+      },
+      "createdBefore": {
+        "type": "string",
+        "description": "ISO time: the oldest one's, for the next page."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "How many to return."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "calls": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "callId": {
+              "type": "string"
+            },
+            "state": {
+              "type": "string",
+              "description": "scheduled, queued, ringing, in-progress, forwarding or ended."
+            },
+            "ended": {
+              "type": "boolean"
+            },
+            "endedReason": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "e.g. customer-ended-call, customer-did-not-answer."
+            },
+            "customerNumber": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "startedAt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "endedAt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "costUsd": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "summary": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "success": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The assistant's own evaluation, as its plan writes it."
+            },
+            "transcript": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "recordingUrl": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "structuredData": {
+              "description": "What the assistant's analysis drew from the call."
+            },
+            "createdAt": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "callId",
+            "state",
+            "ended",
+            "endedReason",
+            "customerNumber",
+            "startedAt",
+            "endedAt",
+            "costUsd",
+            "summary",
+            "success",
+            "transcript",
+            "recordingUrl",
+            "structuredData",
+            "createdAt"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "calls"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "vapi": {
+      "provider": "vapi"
+    }
+  },
+  "uses": {
+    "modules": [
+      "vapi/lib@1"
+    ]
+  }
+}

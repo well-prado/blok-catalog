@@ -1,0 +1,39 @@
+{
+  "name": "evolution-api",
+  "version": "0.1.0",
+  "category": "communication",
+  "description": "WhatsApp through your own Evolution API server: text and files, numbers, groups, the messages it keeps, and its webhook.",
+  "keywords": [
+    "evolution-api",
+    "whatsapp",
+    "baileys",
+    "self-hosted",
+    "chat",
+    "message",
+    "communication"
+  ],
+  "nodes": [
+    "evolution-api/check-numbers@1",
+    "evolution-api/create-instance@1",
+    "evolution-api/download-media@1",
+    "evolution-api/get-instance@1",
+    "evolution-api/get-qr-code@1",
+    "evolution-api/list-groups@1",
+    "evolution-api/list-messages@1",
+    "evolution-api/send-media@1",
+    "evolution-api/send-text@1",
+    "evolution-api/set-webhook@1",
+    "evolution-api/verify-webhook@1"
+  ],
+  "connections": {
+    "evolution-api": {
+      "provider": "evolution-api",
+      "fields": {
+        "serverUrl": "Your server's URL.",
+        "apiKey": "The server's AUTHENTICATION_API_KEY, or an instance's own token (secret).",
+        "webhookSecret": "A text you choose: set-webhook has the server send it, and verify-webhook wants it."
+      }
+    }
+  },
+  "dependencies": {}
+}

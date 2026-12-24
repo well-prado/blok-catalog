@@ -1,0 +1,75 @@
+{
+  "id": "evolution-api/list-groups@1",
+  "description": "Lists the groups the number is in.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "instance": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The instance's name: one WhatsApp number."
+      }
+    },
+    "required": [
+      "instance"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "groups": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "chatId": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "members": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "chatId",
+            "name",
+            "members"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "groups"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "evolution-api": {
+      "provider": "evolution-api"
+    }
+  },
+  "uses": {
+    "modules": [
+      "evolution-api/lib@1"
+    ]
+  }
+}

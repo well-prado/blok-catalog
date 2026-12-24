@@ -1,0 +1,88 @@
+{
+  "node": "vapi/verify-webhook@1",
+  "connections": {
+    "vapi": {
+      "apiKey": "fake-apikey",
+      "webhookSecret": "fake-hook-secret",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "the right secret: the event",
+      "input": {
+        "secret": "fake-hook-secret",
+        "body": "{\"message\":{\"type\":\"end-of-call-report\",\"timestamp\":1770000000000,\"endedReason\":\"customer-ended-call\",\"startedAt\":\"2026-01-01T00:00:00Z\",\"endedAt\":\"2026-01-01T00:01:00Z\",\"cost\":0.05,\"call\":{\"id\":\"c1\",\"status\":\"ended\",\"customer\":{\"number\":\"+5511999999999\"}},\"analysis\":{\"summary\":\"Quer comprar\",\"successEvaluation\":\"true\",\"structuredData\":{\"interested\":true}},\"artifact\":{\"transcript\":\"AI: Oi\",\"recordingUrl\":\"https://storage.vapi.ai/c1.wav\"}}}"
+      },
+      "expect": {
+        "output": {
+          "type": "end-of-call-report",
+          "call": {
+            "callId": "c1",
+            "state": "ended",
+            "ended": true,
+            "endedReason": "customer-ended-call",
+            "customerNumber": "+5511999999999",
+            "startedAt": "2026-01-01T00:00:00Z",
+            "endedAt": "2026-01-01T00:01:00Z",
+            "costUsd": 0.05,
+            "summary": "Quer comprar",
+            "success": "true",
+            "transcript": "AI: Oi",
+            "recordingUrl": "https://storage.vapi.ai/c1.wav",
+            "structuredData": {
+              "interested": true
+            }
+          },
+          "toolCalls": [],
+          "message": {
+            "type": "end-of-call-report",
+            "timestamp": 1770000000000,
+            "endedReason": "customer-ended-call",
+            "startedAt": "2026-01-01T00:00:00Z",
+            "endedAt": "2026-01-01T00:01:00Z",
+            "cost": 0.05,
+            "call": {
+              "id": "c1",
+              "status": "ended",
+              "customer": {
+                "number": "+5511999999999"
+              }
+            },
+            "analysis": {
+              "summary": "Quer comprar",
+              "successEvaluation": "true",
+              "structuredData": {
+                "interested": true
+              }
+            },
+            "artifact": {
+              "transcript": "AI: Oi",
+              "recordingUrl": "https://storage.vapi.ai/c1.wav"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "another secret: invalid_signature",
+      "input": {
+        "secret": "guess",
+        "body": "{\"message\":{\"type\":\"end-of-call-report\",\"timestamp\":1770000000000,\"endedReason\":\"customer-ended-call\",\"startedAt\":\"2026-01-01T00:00:00Z\",\"endedAt\":\"2026-01-01T00:01:00Z\",\"cost\":0.05,\"call\":{\"id\":\"c1\",\"status\":\"ended\",\"customer\":{\"number\":\"+5511999999999\"}},\"analysis\":{\"summary\":\"Quer comprar\",\"successEvaluation\":\"true\",\"structuredData\":{\"interested\":true}},\"artifact\":{\"transcript\":\"AI: Oi\",\"recordingUrl\":\"https://storage.vapi.ai/c1.wav\"}}}"
+      },
+      "expect": {
+        "error": "invalid_signature"
+      }
+    },
+    {
+      "name": "not JSON: invalid_input",
+      "input": {
+        "secret": "fake-hook-secret",
+        "body": "x"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "id": "bluesky/get-profile@1",
+  "description": "Reads an account's public profile.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "actor": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A handle or a did."
+      }
+    },
+    "required": [
+      "actor"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "did": {
+        "type": "string"
+      },
+      "handle": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "description": {
+        "type": "string"
+      },
+      "followers": {
+        "type": "integer"
+      },
+      "follows": {
+        "type": "integer"
+      },
+      "posts": {
+        "type": "integer"
+      },
+      "avatarUrl": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "did",
+      "handle",
+      "name",
+      "description",
+      "followers",
+      "follows",
+      "posts",
+      "avatarUrl"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "bluesky": {
+      "provider": "bluesky"
+    }
+  },
+  "uses": {
+    "modules": [
+      "bluesky/lib@1"
+    ]
+  }
+}

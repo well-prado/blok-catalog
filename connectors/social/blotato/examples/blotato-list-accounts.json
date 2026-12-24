@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "BlotatoListAccounts",
+  "description": "Lists the connected social accounts, whose ids publish-post takes, for a signed-in caller. Ejected as workflows/v1/blotato-list-accounts/blotato-list-accounts.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/blotato/list-accounts",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "blotato/list-accounts@1",
+      "inputs": {
+        "platform": "twitter"
+      },
+      "connect": {
+        "blotato": "blotato"
+      }
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "id": "upload-post/verify-webhook@1",
+  "description": "Checks Upload-Post's signature over the raw body and answers how a post went on one platform.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "signature": {
+        "type": "string",
+        "description": "The X-Upload-Post-Signature header."
+      },
+      "timestamp": {
+        "type": "string",
+        "description": "The X-Upload-Post-Timestamp header."
+      },
+      "body": {
+        "type": "string",
+        "description": "The request's raw body, byte for byte: ${request.rawBody}."
+      }
+    },
+    "required": [
+      "signature",
+      "timestamp",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string",
+        "description": "upload_completed, social_account_connected, ..."
+      },
+      "requestId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "jobId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "reference": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "profile": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "platform": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "success": {
+        "type": [
+          "boolean",
+          "null"
+        ],
+        "description": "Null for an event that is not about a post."
+      },
+      "url": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "error": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "event": {
+        "description": "The whole event."
+      }
+    },
+    "required": [
+      "type",
+      "requestId",
+      "jobId",
+      "reference",
+      "profile",
+      "platform",
+      "success",
+      "url",
+      "error",
+      "event"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_signature",
+    "invalid_input"
+  ],
+  "effects": [],
+  "connections": {
+    "upload-post": {
+      "provider": "upload-post"
+    }
+  },
+  "uses": {
+    "modules": [
+      "upload-post/lib@1"
+    ]
+  }
+}

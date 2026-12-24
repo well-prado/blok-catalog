@@ -56,7 +56,7 @@ const PING_FILES: Record<string, unknown> = {
 };
 
 const temps: string[] = [];
-afterAll(() => temps.forEach((dir) => rmSync(dir, { recursive: true, force: true })));
+afterAll(() => temps.forEach((dir) => rmSync(dir, { recursive: true, force: true })), 60_000); // copies of the whole catalog: slow on a busy disk
 const tempDir = () => {
   const dir = mkdtempSync(join(tmpdir(), "blok-catalog-"));
   temps.push(dir);

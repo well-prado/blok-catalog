@@ -1,0 +1,54 @@
+{
+  "id": "postiz/find-slot@1",
+  "description": "Tells the next free time of a channel's calendar.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "channelId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "channelId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "at": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "at"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "postiz": {
+      "provider": "postiz"
+    }
+  },
+  "uses": {
+    "modules": [
+      "postiz/lib@1"
+    ]
+  }
+}

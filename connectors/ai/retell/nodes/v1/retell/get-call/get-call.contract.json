@@ -1,0 +1,169 @@
+{
+  "id": "retell/get-call@1",
+  "description": "Reads a call: its state and, once it ended, what was said and what came of it.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "callId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "callId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "callId": {
+        "type": "string"
+      },
+      "agentId": {
+        "type": "string"
+      },
+      "kind": {
+        "type": "string",
+        "description": "phone_call or web_call."
+      },
+      "state": {
+        "type": "string",
+        "description": "registered, not_connected, ongoing, ended or error."
+      },
+      "ended": {
+        "type": "boolean"
+      },
+      "direction": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "inbound or outbound."
+      },
+      "from": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "to": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "startedAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "durationMs": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "endedReason": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "e.g. user_hangup, dial_no_answer, voicemail_reached."
+      },
+      "transcript": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "recordingUrl": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "summary": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "After the analysis, some seconds after the end."
+      },
+      "sentiment": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Positive, Neutral, Negative or Unknown."
+      },
+      "successful": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "voicemail": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "extracted": {
+        "description": "What the agent's analysis drew from the call."
+      },
+      "metadata": {
+        "description": "Yours, from start-call."
+      }
+    },
+    "required": [
+      "callId",
+      "agentId",
+      "kind",
+      "state",
+      "ended",
+      "direction",
+      "from",
+      "to",
+      "startedAt",
+      "durationMs",
+      "endedReason",
+      "transcript",
+      "recordingUrl",
+      "summary",
+      "sentiment",
+      "successful",
+      "voicemail",
+      "extracted",
+      "metadata"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "retell": {
+      "provider": "retell"
+    }
+  },
+  "uses": {
+    "modules": [
+      "retell/lib@1"
+    ]
+  }
+}

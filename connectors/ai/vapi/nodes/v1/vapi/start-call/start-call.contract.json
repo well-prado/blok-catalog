@@ -1,0 +1,96 @@
+{
+  "id": "vapi/start-call@1",
+  "description": "Has an assistant call a phone, now or later. Vapi takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "assistantId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "phoneNumberId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The Vapi number that calls."
+      },
+      "to": {
+        "type": "string",
+        "pattern": "^\\+[0-9]{8,15}$",
+        "description": "With + and the country code."
+      },
+      "customerName": {
+        "type": "string",
+        "maxLength": 40
+      },
+      "variables": {
+        "type": "object",
+        "description": "For the {{name}} places of the assistant's prompt."
+      },
+      "scheduledAt": {
+        "type": "string",
+        "description": "ISO time."
+      },
+      "name": {
+        "type": "string",
+        "maxLength": 40,
+        "description": "For your own reference."
+      }
+    },
+    "required": [
+      "assistantId",
+      "phoneNumberId",
+      "to"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "started",
+          "maybe_started"
+        ]
+      },
+      "callId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "phone.call"
+  ],
+  "connections": {
+    "vapi": {
+      "provider": "vapi"
+    }
+  },
+  "uses": {
+    "modules": [
+      "vapi/lib@1"
+    ]
+  }
+}

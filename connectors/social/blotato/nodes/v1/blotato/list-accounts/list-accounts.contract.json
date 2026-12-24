@@ -1,0 +1,75 @@
+{
+  "id": "blotato/list-accounts@1",
+  "description": "Lists the connected social accounts, whose ids publish-post takes.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "platform": {
+        "type": "string",
+        "description": "Only this one: twitter, instagram, ..."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "accounts": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "accountId": {
+              "type": "string"
+            },
+            "platform": {
+              "type": "string"
+            },
+            "username": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "accountId",
+            "platform",
+            "username",
+            "name"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "accounts"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "blotato": {
+      "provider": "blotato"
+    }
+  },
+  "uses": {
+    "modules": [
+      "blotato/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "id": "retell/start-call@1",
+  "description": "Has an agent call a phone. A repeated step calls once.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "from": {
+        "type": "string",
+        "pattern": "^\\+[0-9]{8,15}$",
+        "description": "A number of your Retell account."
+      },
+      "to": {
+        "type": "string",
+        "pattern": "^\\+[0-9]{8,15}$",
+        "description": "With + and the country code."
+      },
+      "agentId": {
+        "type": "string",
+        "description": "Default the number's own agent."
+      },
+      "variables": {
+        "type": "object",
+        "description": "For the {{name}} places of the agent's prompt."
+      },
+      "metadata": {
+        "type": "object",
+        "description": "Yours, sent back with the call."
+      }
+    },
+    "required": [
+      "from",
+      "to"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "started"
+        ]
+      },
+      "callId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status",
+      "callId"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "phone.call"
+  ],
+  "connections": {
+    "retell": {
+      "provider": "retell"
+    }
+  },
+  "uses": {
+    "modules": [
+      "retell/lib@1"
+    ]
+  }
+}

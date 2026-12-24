@@ -9067,6 +9067,838 @@
     {
       "category": "ai",
       "connections": {
+        "retell": {
+          "fields": {
+            "apiBase": "Optional. Default https://api.retellai.com; the tests point it at the fake.",
+            "apiKey": "An API key (secret).",
+            "webhookSecret": "The API key marked in Retell to sign webhooks, for verify-webhook (secret)."
+          },
+          "provider": "retell"
+        }
+      },
+      "dependencies": {},
+      "description": "Calls made by Retell AI's voice agents, by phone or in the browser: start one, read what was said, and check the webhook.",
+      "keywords": [
+        "retell",
+        "voice",
+        "phone",
+        "call",
+        "ai-agent",
+        "telephony"
+      ],
+      "name": "retell",
+      "nodes": [
+        {
+          "connections": {
+            "retell": {
+              "provider": "retell"
+            }
+          },
+          "description": "Opens a call for a browser, and answers the token its SDK joins with.",
+          "effects": [
+            "phone.call"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "retell/create-web-call@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "agentId": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "metadata": {
+                "description": "Yours, sent back with the call.",
+                "type": "object"
+              },
+              "variables": {
+                "description": "For the {{name}} places of the agent's prompt.",
+                "type": "object"
+              }
+            },
+            "required": [
+              "agentId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "accessToken": {
+                "description": "For the browser; it expires.",
+                "type": "string"
+              },
+              "callId": {
+                "type": "string"
+              },
+              "expiresAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "callId",
+              "accessToken",
+              "expiresAt"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "retell": {
+              "provider": "retell"
+            }
+          },
+          "description": "Reads a call: its state and, once it ended, what was said and what came of it.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "retell/get-call@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "callId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "callId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "agentId": {
+                "type": "string"
+              },
+              "callId": {
+                "type": "string"
+              },
+              "direction": {
+                "description": "inbound or outbound.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "durationMs": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "ended": {
+                "type": "boolean"
+              },
+              "endedReason": {
+                "description": "e.g. user_hangup, dial_no_answer, voicemail_reached.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "extracted": {
+                "description": "What the agent's analysis drew from the call."
+              },
+              "from": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "kind": {
+                "description": "phone_call or web_call.",
+                "type": "string"
+              },
+              "metadata": {
+                "description": "Yours, from start-call."
+              },
+              "recordingUrl": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "sentiment": {
+                "description": "Positive, Neutral, Negative or Unknown.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "startedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "state": {
+                "description": "registered, not_connected, ongoing, ended or error.",
+                "type": "string"
+              },
+              "successful": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "summary": {
+                "description": "After the analysis, some seconds after the end.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "to": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "transcript": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "voicemail": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "callId",
+              "agentId",
+              "kind",
+              "state",
+              "ended",
+              "direction",
+              "from",
+              "to",
+              "startedAt",
+              "durationMs",
+              "endedReason",
+              "transcript",
+              "recordingUrl",
+              "summary",
+              "sentiment",
+              "successful",
+              "voicemail",
+              "extracted",
+              "metadata"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "retell": {
+              "provider": "retell"
+            }
+          },
+          "description": "Lists the voice and chat agents.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "retell/list-agents@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "cursor": {
+                "description": "The nextCursor of the page before.",
+                "type": "string"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "agents": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "agentId": {
+                      "type": "string"
+                    },
+                    "channel": {
+                      "description": "voice or chat.",
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "agentId",
+                    "name",
+                    "channel"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "nextCursor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "agents",
+              "nextCursor"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "retell": {
+              "provider": "retell"
+            }
+          },
+          "description": "Lists calls, the newest first.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "retell/list-calls@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "agentId": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "cursor": {
+                "description": "The nextCursor of the page before.",
+                "type": "string"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "startedAfter": {
+                "description": "ISO time.",
+                "type": "string"
+              },
+              "states": {
+                "items": {
+                  "enum": [
+                    "not_connected",
+                    "ongoing",
+                    "ended",
+                    "error"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "calls": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "agentId": {
+                      "type": "string"
+                    },
+                    "callId": {
+                      "type": "string"
+                    },
+                    "direction": {
+                      "description": "inbound or outbound.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "durationMs": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "ended": {
+                      "type": "boolean"
+                    },
+                    "endedReason": {
+                      "description": "e.g. user_hangup, dial_no_answer, voicemail_reached.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "extracted": {
+                      "description": "What the agent's analysis drew from the call."
+                    },
+                    "from": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "kind": {
+                      "description": "phone_call or web_call.",
+                      "type": "string"
+                    },
+                    "metadata": {
+                      "description": "Yours, from start-call."
+                    },
+                    "recordingUrl": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "sentiment": {
+                      "description": "Positive, Neutral, Negative or Unknown.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "startedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "state": {
+                      "description": "registered, not_connected, ongoing, ended or error.",
+                      "type": "string"
+                    },
+                    "successful": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "summary": {
+                      "description": "After the analysis, some seconds after the end.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "to": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "transcript": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "voicemail": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "callId",
+                    "agentId",
+                    "kind",
+                    "state",
+                    "ended",
+                    "direction",
+                    "from",
+                    "to",
+                    "startedAt",
+                    "durationMs",
+                    "endedReason",
+                    "transcript",
+                    "recordingUrl",
+                    "summary",
+                    "sentiment",
+                    "successful",
+                    "voicemail",
+                    "extracted",
+                    "metadata"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "nextCursor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "calls",
+              "nextCursor"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "retell": {
+              "provider": "retell"
+            }
+          },
+          "description": "Has an agent call a phone. A repeated step calls once.",
+          "effects": [
+            "phone.call"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "retell/start-call@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "agentId": {
+                "description": "Default the number's own agent.",
+                "type": "string"
+              },
+              "from": {
+                "description": "A number of your Retell account.",
+                "pattern": "^\\+[0-9]{8,15}$",
+                "type": "string"
+              },
+              "metadata": {
+                "description": "Yours, sent back with the call.",
+                "type": "object"
+              },
+              "to": {
+                "description": "With + and the country code.",
+                "pattern": "^\\+[0-9]{8,15}$",
+                "type": "string"
+              },
+              "variables": {
+                "description": "For the {{name}} places of the agent's prompt.",
+                "type": "object"
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "callId": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "started"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "callId"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "retell": {
+              "provider": "retell"
+            }
+          },
+          "description": "Hangs up a call that is under way.",
+          "effects": [
+            "phone.call"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "retell/stop-call@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "callId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "callId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "stopped"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "retell": {
+              "provider": "retell"
+            }
+          },
+          "description": "Checks Retell's signature over the raw body and answers the call it is about.",
+          "effects": [],
+          "errors": [
+            "invalid_signature",
+            "invalid_input"
+          ],
+          "id": "retell/verify-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "body": {
+                "description": "The request's raw body, byte for byte: ${request.rawBody}.",
+                "type": "string"
+              },
+              "signature": {
+                "description": "The X-Retell-Signature header.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "signature",
+              "body"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "call": {
+                "additionalProperties": false,
+                "properties": {
+                  "agentId": {
+                    "type": "string"
+                  },
+                  "callId": {
+                    "type": "string"
+                  },
+                  "direction": {
+                    "description": "inbound or outbound.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "durationMs": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "ended": {
+                    "type": "boolean"
+                  },
+                  "endedReason": {
+                    "description": "e.g. user_hangup, dial_no_answer, voicemail_reached.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "extracted": {
+                    "description": "What the agent's analysis drew from the call."
+                  },
+                  "from": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "kind": {
+                    "description": "phone_call or web_call.",
+                    "type": "string"
+                  },
+                  "metadata": {
+                    "description": "Yours, from start-call."
+                  },
+                  "recordingUrl": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "sentiment": {
+                    "description": "Positive, Neutral, Negative or Unknown.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "startedAt": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "state": {
+                    "description": "registered, not_connected, ongoing, ended or error.",
+                    "type": "string"
+                  },
+                  "successful": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "summary": {
+                    "description": "After the analysis, some seconds after the end.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "to": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "transcript": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "voicemail": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "callId",
+                  "agentId",
+                  "kind",
+                  "state",
+                  "ended",
+                  "direction",
+                  "from",
+                  "to",
+                  "startedAt",
+                  "durationMs",
+                  "endedReason",
+                  "transcript",
+                  "recordingUrl",
+                  "summary",
+                  "sentiment",
+                  "successful",
+                  "voicemail",
+                  "extracted",
+                  "metadata"
+                ],
+                "type": "object"
+              },
+              "type": {
+                "description": "call_started, call_ended, call_analyzed, ...",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "call"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/ai/retell",
+      "version": "0.1.0"
+    },
+    {
+      "category": "ai",
+      "connections": {
         "runway": {
           "fields": {
             "apiBase": "Optional. Default https://api.dev.runwayml.com; the tests point it at the fake.",
@@ -9537,6 +10369,620 @@
         }
       ],
       "path": "connectors/ai/transcribe",
+      "version": "0.1.0"
+    },
+    {
+      "category": "ai",
+      "connections": {
+        "vapi": {
+          "fields": {
+            "apiBase": "Optional. Default https://api.vapi.ai; the tests point it at the fake.",
+            "apiKey": "A private API key (secret).",
+            "webhookSecret": "The text of the server's X-Vapi-Secret credential, for verify-webhook."
+          },
+          "provider": "vapi"
+        }
+      },
+      "dependencies": {},
+      "description": "Phone calls made by Vapi's voice assistants: start or schedule one, read what was said, and answer the tools it calls.",
+      "keywords": [
+        "vapi",
+        "voice",
+        "phone",
+        "call",
+        "ai-agent",
+        "assistant",
+        "telephony"
+      ],
+      "name": "vapi",
+      "nodes": [
+        {
+          "connections": {
+            "vapi": {
+              "provider": "vapi"
+            }
+          },
+          "description": "Reads a call: its state and, once it ended, what was said and what came of it.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "vapi/get-call@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "callId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "callId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "callId": {
+                "type": "string"
+              },
+              "costUsd": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "customerNumber": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "ended": {
+                "type": "boolean"
+              },
+              "endedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "endedReason": {
+                "description": "e.g. customer-ended-call, customer-did-not-answer.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "recordingUrl": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "startedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "state": {
+                "description": "scheduled, queued, ringing, in-progress, forwarding or ended.",
+                "type": "string"
+              },
+              "structuredData": {
+                "description": "What the assistant's analysis drew from the call."
+              },
+              "success": {
+                "description": "The assistant's own evaluation, as its plan writes it.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "summary": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "transcript": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "callId",
+              "state",
+              "ended",
+              "endedReason",
+              "customerNumber",
+              "startedAt",
+              "endedAt",
+              "costUsd",
+              "summary",
+              "success",
+              "transcript",
+              "recordingUrl",
+              "structuredData"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "vapi": {
+              "provider": "vapi"
+            }
+          },
+          "description": "Lists the assistants.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "vapi/list-assistants@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "assistants": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "assistantId": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "assistantId",
+                    "name"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "assistants"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "vapi": {
+              "provider": "vapi"
+            }
+          },
+          "description": "Lists calls, the newest first.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "vapi/list-calls@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "assistantId": {
+                "type": "string"
+              },
+              "createdAfter": {
+                "description": "ISO time.",
+                "type": "string"
+              },
+              "createdBefore": {
+                "description": "ISO time: the oldest one's, for the next page.",
+                "type": "string"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "phoneNumberId": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "calls": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "callId": {
+                      "type": "string"
+                    },
+                    "costUsd": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "customerNumber": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "ended": {
+                      "type": "boolean"
+                    },
+                    "endedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "endedReason": {
+                      "description": "e.g. customer-ended-call, customer-did-not-answer.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "recordingUrl": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "startedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "state": {
+                      "description": "scheduled, queued, ringing, in-progress, forwarding or ended.",
+                      "type": "string"
+                    },
+                    "structuredData": {
+                      "description": "What the assistant's analysis drew from the call."
+                    },
+                    "success": {
+                      "description": "The assistant's own evaluation, as its plan writes it.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "summary": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "transcript": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "callId",
+                    "state",
+                    "ended",
+                    "endedReason",
+                    "customerNumber",
+                    "startedAt",
+                    "endedAt",
+                    "costUsd",
+                    "summary",
+                    "success",
+                    "transcript",
+                    "recordingUrl",
+                    "structuredData",
+                    "createdAt"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "calls"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "vapi": {
+              "provider": "vapi"
+            }
+          },
+          "description": "Has an assistant call a phone, now or later. Vapi takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.",
+          "effects": [
+            "phone.call"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "vapi/start-call@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "assistantId": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "customerName": {
+                "maxLength": 40,
+                "type": "string"
+              },
+              "name": {
+                "description": "For your own reference.",
+                "maxLength": 40,
+                "type": "string"
+              },
+              "phoneNumberId": {
+                "description": "The Vapi number that calls.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "scheduledAt": {
+                "description": "ISO time.",
+                "type": "string"
+              },
+              "to": {
+                "description": "With + and the country code.",
+                "pattern": "^\\+[0-9]{8,15}$",
+                "type": "string"
+              },
+              "variables": {
+                "description": "For the {{name}} places of the assistant's prompt.",
+                "type": "object"
+              }
+            },
+            "required": [
+              "assistantId",
+              "phoneNumberId",
+              "to"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "callId": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "started",
+                  "maybe_started"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "vapi": {
+              "provider": "vapi"
+            }
+          },
+          "description": "Checks that an event comes from your Vapi server credential and answers it: a call's end, a new state, or the tools the assistant calls.",
+          "effects": [],
+          "errors": [
+            "invalid_signature",
+            "invalid_input"
+          ],
+          "id": "vapi/verify-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "body": {
+                "description": "The request's raw body: ${request.rawBody}.",
+                "type": "string"
+              },
+              "secret": {
+                "description": "The X-Vapi-Secret header.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "secret",
+              "body"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "call": {
+                "additionalProperties": false,
+                "properties": {
+                  "callId": {
+                    "type": "string"
+                  },
+                  "costUsd": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "customerNumber": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "ended": {
+                    "type": "boolean"
+                  },
+                  "endedAt": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "endedReason": {
+                    "description": "e.g. customer-ended-call, customer-did-not-answer.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "recordingUrl": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "startedAt": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "state": {
+                    "description": "scheduled, queued, ringing, in-progress, forwarding or ended.",
+                    "type": "string"
+                  },
+                  "structuredData": {
+                    "description": "What the assistant's analysis drew from the call."
+                  },
+                  "success": {
+                    "description": "The assistant's own evaluation, as its plan writes it.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "summary": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "transcript": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "callId",
+                  "state",
+                  "ended",
+                  "endedReason",
+                  "customerNumber",
+                  "startedAt",
+                  "endedAt",
+                  "costUsd",
+                  "summary",
+                  "success",
+                  "transcript",
+                  "recordingUrl",
+                  "structuredData"
+                ],
+                "type": "object"
+              },
+              "message": {
+                "description": "The whole message."
+              },
+              "toolCalls": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "arguments": {},
+                    "id": {
+                      "description": "The toolCallId of your answer.",
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "arguments"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "type": {
+                "description": "end-of-call-report, status-update, tool-calls, assistant-request, ...",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "call",
+              "toolCalls",
+              "message"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/ai/vapi",
       "version": "0.1.0"
     },
     {
@@ -18276,6 +19722,890 @@
     {
       "category": "communication",
       "connections": {
+        "evolution-api": {
+          "fields": {
+            "apiKey": "The server's AUTHENTICATION_API_KEY, or an instance's own token (secret).",
+            "serverUrl": "Your server's URL.",
+            "webhookSecret": "A text you choose: set-webhook has the server send it, and verify-webhook wants it."
+          },
+          "provider": "evolution-api"
+        }
+      },
+      "dependencies": {},
+      "description": "WhatsApp through your own Evolution API server: text and files, numbers, groups, the messages it keeps, and its webhook.",
+      "keywords": [
+        "evolution-api",
+        "whatsapp",
+        "baileys",
+        "self-hosted",
+        "chat",
+        "message",
+        "communication"
+      ],
+      "name": "evolution-api",
+      "nodes": [
+        {
+          "connections": {
+            "evolution-api": {
+              "provider": "evolution-api"
+            }
+          },
+          "description": "Tells which numbers have WhatsApp.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "evolution-api/check-numbers@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "instance": {
+                "description": "The instance's name: one WhatsApp number.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "numbers": {
+                "items": {
+                  "minLength": 5,
+                  "type": "string"
+                },
+                "maxItems": 100,
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "instance",
+              "numbers"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "numbers": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "chatId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "exists": {
+                      "type": "boolean"
+                    },
+                    "number": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "number",
+                    "exists",
+                    "chatId"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "numbers"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "evolution-api": {
+              "provider": "evolution-api"
+            }
+          },
+          "description": "Creates an instance, for one more WhatsApp number; get-qr-code connects its phone.",
+          "effects": [
+            "whatsapp.instance"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "evolution-api/create-instance@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "alwaysOnline": {
+                "type": "boolean"
+              },
+              "ignoreGroups": {
+                "type": "boolean"
+              },
+              "instance": {
+                "description": "The instance's name: one WhatsApp number.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "instance"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "instance": {
+                "type": "string"
+              },
+              "instanceId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "instance",
+              "instanceId"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "evolution-api": {
+              "provider": "evolution-api"
+            }
+          },
+          "description": "Downloads the file of a message the server keeps, 10 MB at most.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "evolution-api/download-media@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "instance": {
+                "description": "The instance's name: one WhatsApp number.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "messageId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "instance",
+              "messageId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "contentBase64": {
+                "type": "string"
+              },
+              "contentType": {
+                "type": "string"
+              },
+              "fileName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "fileName",
+              "contentType",
+              "contentBase64"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "evolution-api": {
+              "provider": "evolution-api"
+            }
+          },
+          "description": "Tells whether an instance is connected to its phone.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "evolution-api/get-instance@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "instance": {
+                "description": "The instance's name: one WhatsApp number.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "instance"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "connected": {
+                "type": "boolean"
+              },
+              "instance": {
+                "type": "string"
+              },
+              "state": {
+                "description": "open, connecting or close.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "instance",
+              "connected",
+              "state"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "evolution-api": {
+              "provider": "evolution-api"
+            }
+          },
+          "description": "Starts an instance's connection and answers the QR code its phone reads, or a code to type.",
+          "effects": [
+            "whatsapp.instance"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "evolution-api/get-qr-code@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "instance": {
+                "description": "The instance's name: one WhatsApp number.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "number": {
+                "description": "The phone's: asks for a code to type instead.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "instance"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "connected": {
+                "description": "True: nothing to read.",
+                "type": "boolean"
+              },
+              "pairingCode": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "qrDataUrl": {
+                "description": "An image, as a data: URI; null while the server prepares it: ask again in a few seconds.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "qrText": {
+                "description": "The code's content.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "connected",
+              "qrDataUrl",
+              "qrText",
+              "pairingCode"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "evolution-api": {
+              "provider": "evolution-api"
+            }
+          },
+          "description": "Lists the groups the number is in.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "evolution-api/list-groups@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "instance": {
+                "description": "The instance's name: one WhatsApp number.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "instance"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "groups": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "chatId": {
+                      "type": "string"
+                    },
+                    "members": {
+                      "type": "integer"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "chatId",
+                    "name",
+                    "members"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "groups"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "evolution-api": {
+              "provider": "evolution-api"
+            }
+          },
+          "description": "Lists the messages the server keeps of a chat, the newest first.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "evolution-api/list-messages@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "chatId": {
+                "description": "e.g. 5511999999999@s.whatsapp.net, or a group's ...@g.us.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "instance": {
+                "description": "The instance's name: one WhatsApp number.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "page": {
+                "description": "From 1.",
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "instance",
+              "chatId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "messages": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "at": {
+                      "type": "string"
+                    },
+                    "author": {
+                      "description": "In a group: who wrote it.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "fromMe": {
+                      "type": "boolean"
+                    },
+                    "messageId": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "text": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "type": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "messageId",
+                    "fromMe",
+                    "author",
+                    "name",
+                    "type",
+                    "text",
+                    "at"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "pages": {
+                "type": "integer"
+              },
+              "total": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "messages",
+              "total",
+              "pages"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "evolution-api": {
+              "provider": "evolution-api"
+            }
+          },
+          "description": "Sends an image, a video, a document or a voice message. Evolution API takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+          "effects": [
+            "whatsapp.send"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "evolution-api/send-media@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "caption": {
+                "type": "string"
+              },
+              "contentBase64": {
+                "description": "The file, 10 MB at most: base64, or a data: URI.",
+                "maxLength": 13981016,
+                "minLength": 1,
+                "type": "string"
+              },
+              "contentType": {
+                "description": "e.g. image/png, application/pdf.",
+                "minLength": 3,
+                "type": "string"
+              },
+              "fileName": {
+                "description": "Shown on a document.",
+                "type": "string"
+              },
+              "instance": {
+                "description": "The instance's name: one WhatsApp number.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "kind": {
+                "description": "audio goes as a voice message.",
+                "enum": [
+                  "image",
+                  "video",
+                  "document",
+                  "audio"
+                ],
+                "type": "string"
+              },
+              "number": {
+                "description": "With country and area code, digits only; or a group's id, ...@g.us.",
+                "minLength": 5,
+                "type": "string"
+              },
+              "url": {
+                "description": "A public address; or give contentBase64.",
+                "pattern": "^https?://.+",
+                "type": "string"
+              }
+            },
+            "required": [
+              "instance",
+              "number",
+              "kind",
+              "contentType"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "chatId": {
+                "type": "string"
+              },
+              "messageId": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "sent",
+                  "maybe_sent"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "evolution-api": {
+              "provider": "evolution-api"
+            }
+          },
+          "description": "Sends a WhatsApp text. Evolution API takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+          "effects": [
+            "whatsapp.send"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "evolution-api/send-text@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "instance": {
+                "description": "The instance's name: one WhatsApp number.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "linkPreview": {
+                "type": "boolean"
+              },
+              "number": {
+                "description": "With country and area code, digits only; or a group's id, ...@g.us.",
+                "minLength": 5,
+                "type": "string"
+              },
+              "replyTo": {
+                "description": "The id of the message to quote.",
+                "type": "string"
+              },
+              "text": {
+                "description": "*bold*, _italic_, ~strike~.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "typingMs": {
+                "description": "Shows \"typing...\" for this long first.",
+                "maximum": 30000,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "instance",
+              "number",
+              "text"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "chatId": {
+                "type": "string"
+              },
+              "messageId": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "sent",
+                  "maybe_sent"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "evolution-api": {
+              "provider": "evolution-api"
+            }
+          },
+          "description": "Says where the server sends an instance's events, with the connection's webhookSecret in a header.",
+          "effects": [
+            "whatsapp.instance"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "evolution-api/set-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "events": {
+                "description": "Default MESSAGES_UPSERT: the messages received and sent.",
+                "items": {
+                  "description": "MESSAGES_UPSERT, MESSAGES_UPDATE, CONNECTION_UPDATE, ...",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "instance": {
+                "description": "The instance's name: one WhatsApp number.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "url": {
+                "description": "Your route's address.",
+                "pattern": "^https?://.+",
+                "type": "string"
+              },
+              "withFiles": {
+                "description": "Sends the files in the event, in base64.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "instance",
+              "url"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "set"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "evolution-api": {
+              "provider": "evolution-api"
+            }
+          },
+          "description": "Checks that an event comes from your server (the secret set-webhook gave it) and answers it, without the server's key.",
+          "effects": [],
+          "errors": [
+            "invalid_signature",
+            "invalid_input"
+          ],
+          "id": "evolution-api/verify-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "body": {
+                "description": "The request's raw body: ${request.rawBody}.",
+                "type": "string"
+              },
+              "secret": {
+                "description": "The X-Webhook-Secret header.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "secret",
+              "body"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "chatId": {
+                "description": "Where send-text answers.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "data": {
+                "description": "The event's own data."
+              },
+              "fromMe": {
+                "description": "True: the account itself wrote it. Answer only the others, or it talks to itself.",
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "instance": {
+                "type": "string"
+              },
+              "messageId": {
+                "description": "The same when it comes again: key the work by it.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "text": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "type": {
+                "description": "messages.upsert, messages.update, connection.update, ...",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "instance",
+              "chatId",
+              "messageId",
+              "fromMe",
+              "name",
+              "text",
+              "data"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/communication/evolution-api",
+      "version": "0.1.0"
+    },
+    {
+      "category": "communication",
+      "connections": {
         "expo": {
           "fields": {
             "accessToken": "Optional. An Expo access token, needed when the project turns on enhanced push security (secret).",
@@ -21258,6 +23588,613 @@
         }
       ],
       "path": "connectors/communication/imap",
+      "version": "0.1.0"
+    },
+    {
+      "category": "communication",
+      "connections": {
+        "line": {
+          "fields": {
+            "accessToken": "A channel access token of the Messaging API channel (secret).",
+            "apiBase": "Optional. Default https://api.line.me (files: https://api-data.line.me); the tests point it at the fake.",
+            "channelSecret": "The channel's secret, for verify-webhook."
+          },
+          "provider": "line"
+        }
+      },
+      "dependencies": {},
+      "description": "Messages of a LINE Official Account: send to one, to many or to all, reply, read profiles and files, and check the webhook.",
+      "keywords": [
+        "line",
+        "chat",
+        "message",
+        "messaging-api",
+        "japan",
+        "thailand",
+        "taiwan",
+        "communication"
+      ],
+      "name": "line",
+      "nodes": [
+        {
+          "connections": {
+            "line": {
+              "provider": "line"
+            }
+          },
+          "description": "Sends up to 5 messages to every friend of the account. A repeated step sends once.",
+          "effects": [
+            "line.send"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "line/broadcast-message@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "messages": {
+                "description": "LINE's own message objects (image, sticker, template, flex, ...); at most 5 in all, the text included.",
+                "items": {
+                  "type": "object"
+                },
+                "maxItems": 5,
+                "type": "array"
+              },
+              "silent": {
+                "description": "No sound or notification on the phone.",
+                "type": "boolean"
+              },
+              "text": {
+                "description": "A text message, sent before messages.",
+                "maxLength": 5000,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "sent"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "line": {
+              "provider": "line"
+            }
+          },
+          "description": "Downloads the image, video, audio or file a user sent, 10 MB at most.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "line/download-content@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "messageId": {
+                "description": "Of the webhook's message.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "messageId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "contentBase64": {
+                "type": "string"
+              },
+              "contentType": {
+                "type": "string"
+              },
+              "size": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "contentType",
+              "size",
+              "contentBase64"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "line": {
+              "provider": "line"
+            }
+          },
+          "description": "Reads the name and picture of a user who is a friend of the account.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "line/get-profile@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "userId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "userId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "language": {
+                "description": "e.g. ja; only with the user's consent.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "name": {
+                "type": "string"
+              },
+              "pictureUrl": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "statusMessage": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "userId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "userId",
+              "name",
+              "pictureUrl",
+              "statusMessage",
+              "language"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "line": {
+              "provider": "line"
+            }
+          },
+          "description": "Tells how many messages the account may send this month, and how many it has sent.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "line/get-quota@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "limit": {
+                "description": "Null: no limit.",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "used": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "limit",
+              "used"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "line": {
+              "provider": "line"
+            }
+          },
+          "description": "Sends up to 5 messages to up to 500 users at once. A repeated step sends once.",
+          "effects": [
+            "line.send"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "line/multicast-message@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "messages": {
+                "description": "LINE's own message objects (image, sticker, template, flex, ...); at most 5 in all, the text included.",
+                "items": {
+                  "type": "object"
+                },
+                "maxItems": 5,
+                "type": "array"
+              },
+              "silent": {
+                "description": "No sound or notification on the phone.",
+                "type": "boolean"
+              },
+              "text": {
+                "description": "A text message, sent before messages.",
+                "maxLength": 5000,
+                "minLength": 1,
+                "type": "string"
+              },
+              "to": {
+                "description": "User ids; no groups or rooms.",
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 500,
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "to"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "sent"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "line": {
+              "provider": "line"
+            }
+          },
+          "description": "Sends up to 5 messages to a user, a group or a room. A repeated step sends once.",
+          "effects": [
+            "line.send"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "line/push-message@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "messages": {
+                "description": "LINE's own message objects (image, sticker, template, flex, ...); at most 5 in all, the text included.",
+                "items": {
+                  "type": "object"
+                },
+                "maxItems": 5,
+                "type": "array"
+              },
+              "silent": {
+                "description": "No sound or notification on the phone.",
+                "type": "boolean"
+              },
+              "text": {
+                "description": "A text message, sent before messages.",
+                "maxLength": 5000,
+                "minLength": 1,
+                "type": "string"
+              },
+              "to": {
+                "description": "The id of a user, group or room, from a webhook.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "to"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "messageIds": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "status": {
+                "enum": [
+                  "sent"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "messageIds"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "line": {
+              "provider": "line"
+            }
+          },
+          "description": "Answers a webhook's event, free of charge, within about a minute of it. LINE takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+          "effects": [
+            "line.send"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "line/reply-message@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "messages": {
+                "description": "LINE's own message objects (image, sticker, template, flex, ...); at most 5 in all, the text included.",
+                "items": {
+                  "type": "object"
+                },
+                "maxItems": 5,
+                "type": "array"
+              },
+              "replyToken": {
+                "description": "Of the event; it works once.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "silent": {
+                "description": "No sound or notification on the phone.",
+                "type": "boolean"
+              },
+              "text": {
+                "description": "A text message, sent before messages.",
+                "maxLength": 5000,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "replyToken"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "messageIds": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "status": {
+                "enum": [
+                  "sent",
+                  "maybe_sent"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "line": {
+              "provider": "line"
+            }
+          },
+          "description": "Checks LINE's signature over the raw body and answers its events: messages, new friends, button taps.",
+          "effects": [],
+          "errors": [
+            "invalid_signature",
+            "invalid_input"
+          ],
+          "id": "line/verify-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "body": {
+                "description": "The request's raw body, byte for byte: ${request.rawBody}.",
+                "type": "string"
+              },
+              "signature": {
+                "description": "The X-Line-Signature header.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "signature",
+              "body"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "events": {
+                "description": "Empty when LINE only checks the address.",
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "at": {
+                      "type": "string"
+                    },
+                    "chatId": {
+                      "description": "Where push-message answers: the group, the room, or the user.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "event": {
+                      "description": "The whole event."
+                    },
+                    "eventId": {
+                      "description": "The same when LINE sends it again: key the work by it.",
+                      "type": "string"
+                    },
+                    "messageId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "messageType": {
+                      "description": "text, image, video, audio, file, location, sticker.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "redelivered": {
+                      "type": "boolean"
+                    },
+                    "replyToken": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "text": {
+                      "description": "The text, or a postback's data.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "type": {
+                      "description": "message, follow, unfollow, join, postback, ...",
+                      "type": "string"
+                    },
+                    "userId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "eventId",
+                    "type",
+                    "redelivered",
+                    "at",
+                    "userId",
+                    "chatId",
+                    "replyToken",
+                    "messageId",
+                    "messageType",
+                    "text",
+                    "event"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "events"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/communication/line",
       "version": "0.1.0"
     },
     {
@@ -28845,6 +31782,672 @@
       ],
       "path": "connectors/communication/vonage",
       "version": "0.1.2"
+    },
+    {
+      "category": "communication",
+      "connections": {
+        "waha": {
+          "fields": {
+            "apiKey": "The server's WAHA_API_KEY (secret).",
+            "serverUrl": "Your server's URL.",
+            "webhookSecret": "A text you choose: start-session has the server sign its webhook with it, and verify-webhook checks it."
+          },
+          "provider": "waha"
+        }
+      },
+      "dependencies": {},
+      "description": "WhatsApp through your own WAHA server: text and files, numbers, chats and groups, its session, and its signed webhook.",
+      "keywords": [
+        "waha",
+        "whatsapp",
+        "self-hosted",
+        "chat",
+        "message",
+        "communication"
+      ],
+      "name": "waha",
+      "nodes": [
+        {
+          "connections": {
+            "waha": {
+              "provider": "waha"
+            }
+          },
+          "description": "Tells whether a number has WhatsApp, and its chat's id.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "waha/check-number@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "number": {
+                "description": "With country and area code, digits only.",
+                "minLength": 5,
+                "type": "string"
+              },
+              "session": {
+                "description": "Default \"default\".",
+                "type": "string"
+              }
+            },
+            "required": [
+              "number"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "chatId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "exists": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "exists",
+              "chatId"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "waha": {
+              "provider": "waha"
+            }
+          },
+          "description": "Answers the QR code a session's phone reads; conflict when the session does not wait for one.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "waha/get-qr-code@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "session": {
+                "description": "Default \"default\".",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "qrText": {
+                "description": "The code's content: qr/generate@1 draws it.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "qrText"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "waha": {
+              "provider": "waha"
+            }
+          },
+          "description": "Tells whether a session is connected, and to which number.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "waha/get-session@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "session": {
+                "description": "Default \"default\".",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "chatId": {
+                "description": "The account's own.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "connected": {
+                "type": "boolean"
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "session": {
+                "type": "string"
+              },
+              "state": {
+                "description": "STARTING, SCAN_QR_CODE, WORKING, FAILED or STOPPED.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "session",
+              "state",
+              "connected",
+              "chatId",
+              "name"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "waha": {
+              "provider": "waha"
+            }
+          },
+          "description": "Lists a chat's messages, the newest first.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "waha/list-messages@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "chatId": {
+                "description": "5511999999999@c.us for a person, ...@g.us for a group.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "session": {
+                "description": "Default \"default\".",
+                "type": "string"
+              }
+            },
+            "required": [
+              "chatId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "messages": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "at": {
+                      "type": "string"
+                    },
+                    "author": {
+                      "description": "In a group: who wrote it.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "fromMe": {
+                      "type": "boolean"
+                    },
+                    "hasFile": {
+                      "type": "boolean"
+                    },
+                    "messageId": {
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "messageId",
+                    "fromMe",
+                    "author",
+                    "text",
+                    "hasFile",
+                    "at"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "messages"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "waha": {
+              "provider": "waha"
+            }
+          },
+          "description": "Marks a chat's messages as read.",
+          "effects": [
+            "whatsapp.send"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "waha/mark-seen@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "chatId": {
+                "description": "5511999999999@c.us for a person, ...@g.us for a group.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "session": {
+                "description": "Default \"default\".",
+                "type": "string"
+              }
+            },
+            "required": [
+              "chatId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "seen"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "waha": {
+              "provider": "waha"
+            }
+          },
+          "description": "Sends an image, a video, a voice message or a document. WAHA takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+          "effects": [
+            "whatsapp.send"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "waha/send-media@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "caption": {
+                "type": "string"
+              },
+              "chatId": {
+                "description": "5511999999999@c.us for a person, ...@g.us for a group.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "contentBase64": {
+                "description": "The file, 10 MB at most: base64, or a data: URI.",
+                "maxLength": 13981016,
+                "minLength": 1,
+                "type": "string"
+              },
+              "contentType": {
+                "description": "e.g. image/png, application/pdf.",
+                "minLength": 3,
+                "type": "string"
+              },
+              "convert": {
+                "description": "Has the server convert a voice (to OGG Opus) or a video (to MP4) that is in another format.",
+                "type": "boolean"
+              },
+              "fileName": {
+                "description": "Shown on a document.",
+                "type": "string"
+              },
+              "kind": {
+                "enum": [
+                  "image",
+                  "video",
+                  "voice",
+                  "document"
+                ],
+                "type": "string"
+              },
+              "session": {
+                "description": "Default \"default\".",
+                "type": "string"
+              },
+              "url": {
+                "description": "A public address; or give contentBase64.",
+                "pattern": "^https?://.+",
+                "type": "string"
+              }
+            },
+            "required": [
+              "chatId",
+              "kind",
+              "contentType"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "messageId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "sent",
+                  "maybe_sent"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "waha": {
+              "provider": "waha"
+            }
+          },
+          "description": "Sends a WhatsApp text. WAHA takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+          "effects": [
+            "whatsapp.send"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "waha/send-text@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "chatId": {
+                "description": "5511999999999@c.us for a person, ...@g.us for a group.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "linkPreview": {
+                "description": "Default true.",
+                "type": "boolean"
+              },
+              "replyTo": {
+                "description": "The id of the message to quote.",
+                "type": "string"
+              },
+              "session": {
+                "description": "Default \"default\".",
+                "type": "string"
+              },
+              "text": {
+                "description": "*bold*, _italic_, ~strike~.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "chatId",
+              "text"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "messageId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "sent",
+                  "maybe_sent"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "waha": {
+              "provider": "waha"
+            }
+          },
+          "description": "Starts a session, creating it if needed, with the address that gets its events, signed.",
+          "effects": [
+            "whatsapp.session"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "waha/start-session@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "events": {
+                "description": "Default message and session.status.",
+                "items": {
+                  "description": "message, message.any, message.ack, session.status, ...",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "session": {
+                "description": "Default \"default\".",
+                "type": "string"
+              },
+              "webhookUrl": {
+                "description": "Your route's address; needs webhookSecret in the connection.",
+                "pattern": "^https?://.+",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "session": {
+                "type": "string"
+              },
+              "state": {
+                "description": "STARTING, SCAN_QR_CODE, WORKING, FAILED or STOPPED.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "session",
+              "state"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "waha": {
+              "provider": "waha"
+            }
+          },
+          "description": "Checks WAHA's signature over the raw body and answers the message or event it brings.",
+          "effects": [],
+          "errors": [
+            "invalid_signature",
+            "invalid_input"
+          ],
+          "id": "waha/verify-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "body": {
+                "description": "The request's raw body, byte for byte: ${request.rawBody}.",
+                "type": "string"
+              },
+              "signature": {
+                "description": "The X-Webhook-Hmac header.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "signature",
+              "body"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "chatId": {
+                "description": "Where send-text answers.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "eventId": {
+                "description": "The same when WAHA sends it again: key the work by it.",
+                "type": "string"
+              },
+              "fromMe": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "messageId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "payload": {
+                "description": "The event's own data."
+              },
+              "session": {
+                "type": "string"
+              },
+              "text": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "type": {
+                "description": "message, session.status, message.ack, ...",
+                "type": "string"
+              }
+            },
+            "required": [
+              "eventId",
+              "type",
+              "session",
+              "chatId",
+              "messageId",
+              "fromMe",
+              "text",
+              "payload"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/communication/waha",
+      "version": "0.1.0"
     },
     {
       "category": "communication",
@@ -108440,6 +112043,1175 @@
     {
       "category": "social",
       "connections": {
+        "blotato": {
+          "fields": {
+            "apiBase": "Optional. Default https://backend.blotato.com/v2; the tests point it at the fake.",
+            "apiKey": "An API key (secret), from Settings > API."
+          },
+          "provider": "blotato"
+        }
+      },
+      "dependencies": {},
+      "description": "Publish and schedule posts on the social accounts connected to Blotato, and make its videos and images from templates.",
+      "keywords": [
+        "blotato",
+        "social-media",
+        "schedule",
+        "instagram",
+        "tiktok",
+        "x",
+        "linkedin",
+        "video"
+      ],
+      "name": "blotato",
+      "nodes": [
+        {
+          "connections": {
+            "blotato": {
+              "provider": "blotato"
+            }
+          },
+          "description": "Cancels a scheduled post.",
+          "effects": [
+            "social.publish"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "blotato/cancel-scheduled@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "scheduleId": {
+                "description": "From list-scheduled.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "scheduleId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "canceled"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "blotato": {
+              "provider": "blotato"
+            }
+          },
+          "description": "Tells whether a post went out, and where it is.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "blotato/get-post@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "postId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "postId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "error": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "postId": {
+                "type": "string"
+              },
+              "scheduledAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "state": {
+                "enum": [
+                  "in_progress",
+                  "scheduled",
+                  "published",
+                  "failed"
+                ],
+                "type": "string"
+              },
+              "url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "postId",
+              "state",
+              "url",
+              "scheduledAt",
+              "error"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "blotato": {
+              "provider": "blotato"
+            }
+          },
+          "description": "Lists the connected social accounts, whose ids publish-post takes.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "blotato/list-accounts@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "platform": {
+                "description": "Only this one: twitter, instagram, ...",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "accounts": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "accountId": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "platform": {
+                      "type": "string"
+                    },
+                    "username": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "accountId",
+                    "platform",
+                    "username",
+                    "name"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "accounts"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "blotato": {
+              "provider": "blotato"
+            }
+          },
+          "description": "Lists the posts still to go out, the soonest first.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "blotato/list-scheduled@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "cursor": {
+                "description": "The nextCursor of the page before.",
+                "type": "string"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 50,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "nextCursor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "posts": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "accountId": {
+                      "type": "string"
+                    },
+                    "at": {
+                      "type": "string"
+                    },
+                    "platform": {
+                      "type": "string"
+                    },
+                    "scheduleId": {
+                      "description": "For cancel-scheduled.",
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "scheduleId",
+                    "at",
+                    "accountId",
+                    "platform",
+                    "text"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "posts",
+              "nextCursor"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "blotato": {
+              "provider": "blotato"
+            }
+          },
+          "description": "Lists the pages, playlists or channels of an account: a Facebook page's id goes in publish-post's target.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "blotato/list-subaccounts@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "accountId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "accountId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "subaccounts": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "subaccounts"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "blotato": {
+              "provider": "blotato"
+            }
+          },
+          "description": "Publishes a post on one account, now, at a time, or in the calendar's next free slot. Blotato takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+          "effects": [
+            "social.publish"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "blotato/publish-post@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "accountId": {
+                "description": "From list-accounts.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "mediaUrls": {
+                "description": "Public addresses, or upload-media's.",
+                "items": {
+                  "pattern": "^https?://.+",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "nextFreeSlot": {
+                "description": "The next free slot of the calendar.",
+                "type": "boolean"
+              },
+              "platform": {
+                "enum": [
+                  "twitter",
+                  "instagram",
+                  "facebook",
+                  "linkedin",
+                  "tiktok",
+                  "threads",
+                  "bluesky",
+                  "pinterest",
+                  "youtube",
+                  "slack",
+                  "discord",
+                  "googlebusiness",
+                  "telegram"
+                ],
+                "type": "string"
+              },
+              "scheduledAt": {
+                "description": "An ISO time with its offset.",
+                "type": "string"
+              },
+              "target": {
+                "description": "The platform's own fields: { \"pageId\": \"123\" }, { \"boardId\": \"9\" }, { \"title\": \"...\", \"privacyStatus\": \"public\" }.",
+                "type": "object"
+              },
+              "text": {
+                "type": "string"
+              },
+              "thread": {
+                "description": "The posts that follow, on twitter, bluesky, threads, discord and telegram.",
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "mediaUrls": {
+                      "items": {
+                        "pattern": "^https?://.+",
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "text"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "accountId",
+              "platform",
+              "text"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "postId": {
+                "description": "For get-post.",
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "created",
+                  "maybe_created"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "blotato": {
+              "provider": "blotato"
+            }
+          },
+          "description": "Uploads a photo or video, 10 MB at most, and answers the address publish-post takes. A file with a public address needs no upload.",
+          "effects": [
+            "blotato.upload"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "blotato/upload-media@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "contentBase64": {
+                "description": "base64, or a data: URI.",
+                "maxLength": 13981020,
+                "minLength": 1,
+                "type": "string"
+              },
+              "contentType": {
+                "description": "e.g. image/jpeg.",
+                "minLength": 3,
+                "type": "string"
+              },
+              "filename": {
+                "description": "With its extension.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "filename",
+              "contentType",
+              "contentBase64"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "url"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/social/blotato",
+      "version": "0.1.0"
+    },
+    {
+      "category": "social",
+      "connections": {
+        "bluesky": {
+          "fields": {
+            "apiBase": "Your own PDS; default https://bsky.social.",
+            "appPassword": "An app password (secret), from Settings > Privacy and security > App passwords.",
+            "identifier": "The account's handle (loja.bsky.social) or e-mail."
+          },
+          "provider": "bluesky"
+        }
+      },
+      "dependencies": {},
+      "description": "Post on Bluesky with images, links, mentions and hashtags; reply, delete, and read posts, profiles and notifications.",
+      "keywords": [
+        "bluesky",
+        "atproto",
+        "social-media",
+        "post",
+        "at-protocol"
+      ],
+      "name": "bluesky",
+      "nodes": [
+        {
+          "connections": {
+            "bluesky": {
+              "provider": "bluesky"
+            }
+          },
+          "description": "Publishes a post, or a reply, with images or a link's card. Bluesky takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+          "effects": [
+            "bluesky.post"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "bluesky/create-post@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "createdAt": {
+                "description": "Default now.",
+                "type": "string"
+              },
+              "images": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "alt": {
+                      "description": "What it shows, for who cannot see it.",
+                      "type": "string"
+                    },
+                    "contentBase64": {
+                      "description": "2 MB at most: base64, or a data: URI.",
+                      "maxLength": 2796204,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "contentType": {
+                      "description": "Default image/jpeg.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "contentBase64",
+                    "alt"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 4,
+                "minItems": 1,
+                "type": "array"
+              },
+              "langs": {
+                "items": {
+                  "description": "e.g. pt-BR.",
+                  "type": "string"
+                },
+                "maxItems": 3,
+                "type": "array"
+              },
+              "link": {
+                "additionalProperties": false,
+                "description": "A card under the text; not with images.",
+                "properties": {
+                  "description": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "url": {
+                    "pattern": "^https?://.+",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "url",
+                  "title"
+                ],
+                "type": "object"
+              },
+              "replyTo": {
+                "description": "The at:// address of the post to answer.",
+                "type": "string"
+              },
+              "text": {
+                "description": "300 characters at most; may be empty with images.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "cid": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "sent",
+                  "maybe_sent"
+                ],
+                "type": "string"
+              },
+              "uri": {
+                "description": "For delete-post or a reply.",
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "bluesky": {
+              "provider": "bluesky"
+            }
+          },
+          "description": "Deletes a post of the account; one that is not there is fine.",
+          "effects": [
+            "bluesky.post"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "bluesky/delete-post@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "uri": {
+                "description": "create-post's.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "uri"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "deleted"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "bluesky": {
+              "provider": "bluesky"
+            }
+          },
+          "description": "Reads an account's public profile.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "bluesky/get-profile@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "actor": {
+                "description": "A handle or a did.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "actor"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "avatarUrl": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "description": {
+                "type": "string"
+              },
+              "did": {
+                "type": "string"
+              },
+              "followers": {
+                "type": "integer"
+              },
+              "follows": {
+                "type": "integer"
+              },
+              "handle": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "posts": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "did",
+              "handle",
+              "name",
+              "description",
+              "followers",
+              "follows",
+              "posts",
+              "avatarUrl"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "bluesky": {
+              "provider": "bluesky"
+            }
+          },
+          "description": "Lists what others did with the account: replies, mentions, quotes, likes, new followers.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "bluesky/list-notifications@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "cursor": {
+                "description": "The nextCursor of the page before.",
+                "type": "string"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "reasons": {
+                "description": "Only these.",
+                "items": {
+                  "description": "reply, mention, quote, like, repost, follow, ...",
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "nextCursor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "notifications": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "about": {
+                      "description": "The at:// address of your post.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "at": {
+                      "type": "string"
+                    },
+                    "author": {
+                      "description": "The handle.",
+                      "type": "string"
+                    },
+                    "read": {
+                      "type": "boolean"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "text": {
+                      "description": "Of a post.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "uri": {
+                      "description": "Of the reply, mention, like, ...: key the work by it.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "uri",
+                    "reason",
+                    "author",
+                    "text",
+                    "about",
+                    "at",
+                    "read"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "notifications",
+              "nextCursor"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "bluesky": {
+              "provider": "bluesky"
+            }
+          },
+          "description": "Lists an account's posts, the newest first, without what it reposted.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "bluesky/list-posts@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "actor": {
+                "description": "A handle or a did.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "cursor": {
+                "description": "The nextCursor of the page before.",
+                "type": "string"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "replies": {
+                "description": "Its replies to others too.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "actor"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "nextCursor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "posts": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "author": {
+                      "description": "The handle.",
+                      "type": "string"
+                    },
+                    "cid": {
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "likes": {
+                      "type": "integer"
+                    },
+                    "replies": {
+                      "type": "integer"
+                    },
+                    "reposts": {
+                      "type": "integer"
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "uri": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "uri",
+                    "cid",
+                    "url",
+                    "author",
+                    "text",
+                    "createdAt",
+                    "likes",
+                    "reposts",
+                    "replies"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "posts",
+              "nextCursor"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "bluesky": {
+              "provider": "bluesky"
+            }
+          },
+          "description": "Finds public posts by their words.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "bluesky/search-posts@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "cursor": {
+                "description": "The nextCursor of the page before.",
+                "type": "string"
+              },
+              "limit": {
+                "description": "How many to return.",
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "query": {
+                "description": "Words, \"a phrase\", #tag, from:handle.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "sort": {
+                "description": "Default latest.",
+                "enum": [
+                  "latest",
+                  "top"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "query"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "nextCursor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "posts": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "author": {
+                      "description": "The handle.",
+                      "type": "string"
+                    },
+                    "cid": {
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "likes": {
+                      "type": "integer"
+                    },
+                    "replies": {
+                      "type": "integer"
+                    },
+                    "reposts": {
+                      "type": "integer"
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "uri": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "uri",
+                    "cid",
+                    "url",
+                    "author",
+                    "text",
+                    "createdAt",
+                    "likes",
+                    "reposts",
+                    "replies"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "posts",
+              "nextCursor"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/social/bluesky",
+      "version": "0.1.0"
+    },
+    {
+      "category": "social",
+      "connections": {
         "discourse": {
           "fields": {
             "apiKey": "An API key (secret): Admin, API.",
@@ -111139,6 +115911,501 @@
     {
       "category": "social",
       "connections": {
+        "postiz": {
+          "fields": {
+            "apiBase": "Your own server's, https://<host>/api/public/v1; default Postiz's cloud, https://api.postiz.com/public/v1.",
+            "apiKey": "The organization's API key (secret), from Settings > Public API."
+          },
+          "provider": "postiz"
+        }
+      },
+      "dependencies": {},
+      "description": "Schedule and publish posts on the channels of Postiz, in its cloud or on your own server.",
+      "keywords": [
+        "postiz",
+        "social-media",
+        "schedule",
+        "open-source",
+        "self-hosted",
+        "instagram",
+        "x",
+        "linkedin"
+      ],
+      "name": "postiz",
+      "nodes": [
+        {
+          "connections": {
+            "postiz": {
+              "provider": "postiz"
+            }
+          },
+          "description": "Publishes now, schedules or saves as a draft one post on one or more channels. Postiz takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+          "effects": [
+            "social.publish"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "postiz/create-post@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "at": {
+                "description": "The time to publish, ISO; schedule needs it.",
+                "type": "string"
+              },
+              "channels": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "channelId": {
+                      "description": "From list-channels.",
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "posts": {
+                      "description": "One, or a thread.",
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "images": {
+                            "items": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "alt": {
+                                  "type": "string"
+                                },
+                                "id": {
+                                  "type": "string"
+                                },
+                                "url": {
+                                  "description": "The address upload-from-url answered.",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "url"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "text"
+                        ],
+                        "type": "object"
+                      },
+                      "minItems": 1,
+                      "type": "array"
+                    },
+                    "provider": {
+                      "description": "The channel's, e.g. x.",
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "settings": {
+                      "description": "The platform's own fields.",
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "channelId",
+                    "provider",
+                    "posts"
+                  ],
+                  "type": "object"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "mode": {
+                "enum": [
+                  "now",
+                  "schedule",
+                  "draft"
+                ],
+                "type": "string"
+              },
+              "shortLink": {
+                "description": "Shortens the links; default false.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "mode",
+              "channels"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "posts": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "channelId": {
+                      "type": "string"
+                    },
+                    "postId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "postId",
+                    "channelId"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "status": {
+                "enum": [
+                  "created",
+                  "maybe_created"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "postiz": {
+              "provider": "postiz"
+            }
+          },
+          "description": "Deletes a post from Postiz, with those created with it; one already published stays on the platform.",
+          "effects": [
+            "social.publish"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "postiz/delete-post@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "postId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "postId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "deleted"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "postiz": {
+              "provider": "postiz"
+            }
+          },
+          "description": "Tells the next free time of a channel's calendar.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "postiz/find-slot@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "channelId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "channelId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "at": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "at"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "postiz": {
+              "provider": "postiz"
+            }
+          },
+          "description": "Lists the connected channels, whose ids create-post takes.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "postiz/list-channels@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "channels": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "channelId": {
+                      "type": "string"
+                    },
+                    "disabled": {
+                      "type": "boolean"
+                    },
+                    "handle": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "provider": {
+                      "description": "x, linkedin, instagram, ...",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "channelId",
+                    "provider",
+                    "name",
+                    "handle",
+                    "disabled"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "channels"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "postiz": {
+              "provider": "postiz"
+            }
+          },
+          "description": "Lists the posts of a period, and whether each one went out.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "postiz/list-posts@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "from": {
+                "description": "ISO time.",
+                "type": "string"
+              },
+              "to": {
+                "description": "ISO time.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "posts": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "at": {
+                      "type": "string"
+                    },
+                    "channelId": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "postId": {
+                      "type": "string"
+                    },
+                    "provider": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "enum": [
+                        "queued",
+                        "published",
+                        "error",
+                        "draft"
+                      ],
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "postId",
+                    "state",
+                    "at",
+                    "text",
+                    "url",
+                    "error",
+                    "channelId",
+                    "provider"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "posts"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "postiz": {
+              "provider": "postiz"
+            }
+          },
+          "description": "Copies a file with a public address to Postiz, for a post's images. A repeated step may copy it twice.",
+          "effects": [
+            "postiz.upload"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "postiz/upload-from-url@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "url": {
+                "pattern": "^https?://.+",
+                "type": "string"
+              }
+            },
+            "required": [
+              "url"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "url"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/social/postiz",
+      "version": "0.1.0"
+    },
+    {
+      "category": "social",
+      "connections": {
         "reddit": {
           "fields": {
             "accessToken": "An OAuth 2.0 access token (secret) with the read scope, and submit to post or comment. It lasts an hour: the app mints it.",
@@ -111976,6 +117243,705 @@
       ],
       "path": "connectors/social/strava",
       "version": "0.1.1"
+    },
+    {
+      "category": "social",
+      "connections": {
+        "upload-post": {
+          "fields": {
+            "apiBase": "Optional. Default https://api.upload-post.com; the tests point it at the fake.",
+            "apiKey": "An API key (secret).",
+            "webhookSecret": "The signing secret, whsec_..., of the notifications page, for verify-webhook."
+          },
+          "provider": "upload-post"
+        }
+      },
+      "dependencies": {},
+      "description": "One post to TikTok, Instagram, YouTube, LinkedIn, Facebook, X, Threads, Pinterest and more: text, photos or a video, now or later.",
+      "keywords": [
+        "upload-post",
+        "social-media",
+        "tiktok",
+        "instagram",
+        "youtube",
+        "schedule",
+        "video"
+      ],
+      "name": "upload-post",
+      "nodes": [
+        {
+          "connections": {
+            "upload-post": {
+              "provider": "upload-post"
+            }
+          },
+          "description": "Cancels a post that is still scheduled.",
+          "effects": [
+            "social.publish"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "upload-post/cancel-scheduled@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "jobId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "jobId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "canceled"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "upload-post": {
+              "provider": "upload-post"
+            }
+          },
+          "description": "Tells how a post went, platform by platform.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "upload-post/get-status@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "jobId": {
+                "description": "Of a scheduled one.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "requestId": {
+                "description": "Give it or jobId.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "finished": {
+                "description": "True: nothing more will change. Read each result's success.",
+                "type": "boolean"
+              },
+              "reference": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "results": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "platform": {
+                      "type": "string"
+                    },
+                    "skipped": {
+                      "description": "The profile has no account there.",
+                      "type": "boolean"
+                    },
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "url": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "platform",
+                    "success",
+                    "url",
+                    "skipped",
+                    "message"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "state": {
+                "description": "pending, queued, processing, in_progress, completed, failed, retryable, ...",
+                "type": "string"
+              }
+            },
+            "required": [
+              "state",
+              "finished",
+              "reference",
+              "results"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "upload-post": {
+              "provider": "upload-post"
+            }
+          },
+          "description": "Lists the profiles and the social accounts connected to each.",
+          "effects": [],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "upload-post/list-profiles@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "profiles": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "accounts": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "platform": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "platform",
+                          "name"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "profile": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "profile",
+                    "accounts"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "profiles"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "upload-post": {
+              "provider": "upload-post"
+            }
+          },
+          "description": "Posts photos from public addresses, a carousel when there are many. A repeated step posts once.",
+          "effects": [
+            "social.publish"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "upload-post/publish-photos@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "description": {
+                "description": "The longer text of the platforms that have one.",
+                "type": "string"
+              },
+              "firstComment": {
+                "description": "Posted under the publication.",
+                "type": "string"
+              },
+              "options": {
+                "description": "The platforms' own fields, as the documentation names them: { \"privacy_level\": \"SELF_ONLY\", \"instagram_title\": \"...\" }.",
+                "type": "object"
+              },
+              "photoUrls": {
+                "description": "Public, https.",
+                "items": {
+                  "pattern": "^https?://.+",
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "platforms": {
+                "items": {
+                  "description": "tiktok, instagram, youtube, linkedin, facebook, x, threads, pinterest, bluesky, telegram, ...",
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "profile": {
+                "description": "The profile's username at Upload-Post, whose accounts are used.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "reference": {
+                "description": "Yours, sent back in the status and the webhook.",
+                "maxLength": 255,
+                "type": "string"
+              },
+              "scheduledAt": {
+                "description": "Publishes then, up to a year ahead: an ISO time, UTC unless timezone is given.",
+                "type": "string"
+              },
+              "timezone": {
+                "description": "e.g. America/Sao_Paulo.",
+                "type": "string"
+              },
+              "title": {
+                "description": "The caption.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "profile",
+              "platforms",
+              "photoUrls"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "jobId": {
+                "description": "Of a scheduled one: for get-status and cancel-scheduled.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "requestId": {
+                "description": "For get-status.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "started",
+                  "scheduled"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "requestId",
+              "jobId"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "upload-post": {
+              "provider": "upload-post"
+            }
+          },
+          "description": "Posts a text to the platforms that take one. A repeated step posts once.",
+          "effects": [
+            "social.publish"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "upload-post/publish-text@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "firstComment": {
+                "description": "Posted under the publication.",
+                "type": "string"
+              },
+              "options": {
+                "description": "The platforms' own fields, as the documentation names them: { \"privacy_level\": \"SELF_ONLY\", \"instagram_title\": \"...\" }.",
+                "type": "object"
+              },
+              "platforms": {
+                "items": {
+                  "description": "tiktok, instagram, youtube, linkedin, facebook, x, threads, pinterest, bluesky, telegram, ...",
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "profile": {
+                "description": "The profile's username at Upload-Post, whose accounts are used.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "reference": {
+                "description": "Yours, sent back in the status and the webhook.",
+                "maxLength": 255,
+                "type": "string"
+              },
+              "scheduledAt": {
+                "description": "Publishes then, up to a year ahead: an ISO time, UTC unless timezone is given.",
+                "type": "string"
+              },
+              "text": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "timezone": {
+                "description": "e.g. America/Sao_Paulo.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "profile",
+              "platforms",
+              "text"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "jobId": {
+                "description": "Of a scheduled one: for get-status and cancel-scheduled.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "requestId": {
+                "description": "For get-status.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "started",
+                  "scheduled"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "requestId",
+              "jobId"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "upload-post": {
+              "provider": "upload-post"
+            }
+          },
+          "description": "Posts a video from a public address. A repeated step posts once.",
+          "effects": [
+            "social.publish"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "upload-post/publish-video@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "description": {
+                "description": "The longer text of the platforms that have one.",
+                "type": "string"
+              },
+              "firstComment": {
+                "description": "Posted under the publication.",
+                "type": "string"
+              },
+              "options": {
+                "description": "The platforms' own fields, as the documentation names them: { \"privacy_level\": \"SELF_ONLY\", \"instagram_title\": \"...\" }.",
+                "type": "object"
+              },
+              "platforms": {
+                "items": {
+                  "description": "tiktok, instagram, youtube, linkedin, facebook, x, threads, pinterest, bluesky, telegram, ...",
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "profile": {
+                "description": "The profile's username at Upload-Post, whose accounts are used.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "reference": {
+                "description": "Yours, sent back in the status and the webhook.",
+                "maxLength": 255,
+                "type": "string"
+              },
+              "scheduledAt": {
+                "description": "Publishes then, up to a year ahead: an ISO time, UTC unless timezone is given.",
+                "type": "string"
+              },
+              "timezone": {
+                "description": "e.g. America/Sao_Paulo.",
+                "type": "string"
+              },
+              "title": {
+                "description": "YouTube needs it; the caption elsewhere.",
+                "type": "string"
+              },
+              "videoUrl": {
+                "description": "Public, and good for more than one download.",
+                "pattern": "^https?://.+",
+                "type": "string"
+              }
+            },
+            "required": [
+              "profile",
+              "platforms",
+              "videoUrl"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "jobId": {
+                "description": "Of a scheduled one: for get-status and cancel-scheduled.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "requestId": {
+                "description": "For get-status.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "started",
+                  "scheduled"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "requestId",
+              "jobId"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "upload-post": {
+              "provider": "upload-post"
+            }
+          },
+          "description": "Checks Upload-Post's signature over the raw body and answers how a post went on one platform.",
+          "effects": [],
+          "errors": [
+            "invalid_signature",
+            "invalid_input"
+          ],
+          "id": "upload-post/verify-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "body": {
+                "description": "The request's raw body, byte for byte: ${request.rawBody}.",
+                "type": "string"
+              },
+              "signature": {
+                "description": "The X-Upload-Post-Signature header.",
+                "type": "string"
+              },
+              "timestamp": {
+                "description": "The X-Upload-Post-Timestamp header.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "signature",
+              "timestamp",
+              "body"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "error": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "event": {
+                "description": "The whole event."
+              },
+              "jobId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "platform": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "profile": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "reference": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "requestId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "success": {
+                "description": "Null for an event that is not about a post.",
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "type": {
+                "description": "upload_completed, social_account_connected, ...",
+                "type": "string"
+              },
+              "url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "requestId",
+              "jobId",
+              "reference",
+              "profile",
+              "platform",
+              "success",
+              "url",
+              "error",
+              "event"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/social/upload-post",
+      "version": "0.1.0"
     },
     {
       "category": "social",

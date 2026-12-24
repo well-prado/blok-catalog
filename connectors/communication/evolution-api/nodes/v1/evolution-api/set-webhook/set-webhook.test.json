@@ -1,0 +1,22 @@
+{
+  "node": "evolution-api/set-webhook@1",
+  "connections": {
+    "evolution-api": {
+      "serverUrl": "http://127.0.0.1:9",
+      "apiKey": "fake-apikey",
+      "webhookSecret": "fake-hook-secret"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "instance": "loja",
+        "url": "https://app.example.com/whatsapp"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

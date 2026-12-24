@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "LinePushMessage",
+  "description": "Sends up to 5 messages to a user, a group or a room, for a signed-in caller. Ejected as workflows/v1/line-push-message/line-push-message.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/line/push-message",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "line/push-message@1",
+      "inputs": {
+        "to": "U1",
+        "text": "Oi",
+        "messages": [
+          {
+            "type": "sticker",
+            "packageId": "446",
+            "stickerId": "1988"
+          }
+        ],
+        "silent": true
+      },
+      "connect": {
+        "line": "line"
+      }
+    }
+  ]
+}

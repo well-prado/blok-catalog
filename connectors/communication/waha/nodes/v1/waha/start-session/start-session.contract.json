@@ -1,0 +1,71 @@
+{
+  "id": "waha/start-session@1",
+  "description": "Starts a session, creating it if needed, with the address that gets its events, signed.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "session": {
+        "type": "string",
+        "description": "Default \"default\"."
+      },
+      "webhookUrl": {
+        "type": "string",
+        "pattern": "^https?://.+",
+        "description": "Your route's address; needs webhookSecret in the connection."
+      },
+      "events": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "description": "message, message.any, message.ack, session.status, ..."
+        },
+        "description": "Default message and session.status."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "session": {
+        "type": "string"
+      },
+      "state": {
+        "type": "string",
+        "description": "STARTING, SCAN_QR_CODE, WORKING, FAILED or STOPPED."
+      }
+    },
+    "required": [
+      "session",
+      "state"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "whatsapp.session"
+  ],
+  "connections": {
+    "waha": {
+      "provider": "waha"
+    }
+  },
+  "uses": {
+    "modules": [
+      "waha/lib@1"
+    ]
+  }
+}

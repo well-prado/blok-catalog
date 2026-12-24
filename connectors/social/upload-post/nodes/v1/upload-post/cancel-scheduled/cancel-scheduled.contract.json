@@ -1,0 +1,60 @@
+{
+  "id": "upload-post/cancel-scheduled@1",
+  "description": "Cancels a post that is still scheduled.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "jobId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "jobId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "canceled"
+        ]
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "social.publish"
+  ],
+  "connections": {
+    "upload-post": {
+      "provider": "upload-post"
+    }
+  },
+  "uses": {
+    "modules": [
+      "upload-post/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,139 @@
+{
+  "id": "bluesky/create-post@1",
+  "description": "Publishes a post, or a reply, with images or a link's card. Bluesky takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "description": "300 characters at most; may be empty with images."
+      },
+      "images": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "contentBase64": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2796204,
+              "description": "2 MB at most: base64, or a data: URI."
+            },
+            "alt": {
+              "type": "string",
+              "description": "What it shows, for who cannot see it."
+            },
+            "contentType": {
+              "type": "string",
+              "description": "Default image/jpeg."
+            }
+          },
+          "required": [
+            "contentBase64",
+            "alt"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "maxItems": 4
+      },
+      "link": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "pattern": "^https?://.+"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "title"
+        ],
+        "additionalProperties": false,
+        "description": "A card under the text; not with images."
+      },
+      "replyTo": {
+        "type": "string",
+        "description": "The at:// address of the post to answer."
+      },
+      "langs": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "description": "e.g. pt-BR."
+        },
+        "maxItems": 3
+      },
+      "createdAt": {
+        "type": "string",
+        "description": "Default now."
+      }
+    },
+    "required": [
+      "text"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      },
+      "uri": {
+        "type": "string",
+        "description": "For delete-post or a reply."
+      },
+      "cid": {
+        "type": "string"
+      },
+      "url": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "bluesky.post"
+  ],
+  "connections": {
+    "bluesky": {
+      "provider": "bluesky"
+    }
+  },
+  "uses": {
+    "modules": [
+      "bluesky/lib@1"
+    ]
+  }
+}

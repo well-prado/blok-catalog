@@ -1,0 +1,25 @@
+{
+  "node": "bluesky/list-notifications@1",
+  "connections": {
+    "bluesky": {
+      "identifier": "fake-identifier",
+      "appPassword": "fake-apppassword",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "reasons": [
+          "reply",
+          "mention"
+        ],
+        "limit": 5
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

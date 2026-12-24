@@ -1,0 +1,126 @@
+{
+  "id": "evolution-api/list-messages@1",
+  "description": "Lists the messages the server keeps of a chat, the newest first.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "instance": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The instance's name: one WhatsApp number."
+      },
+      "chatId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "e.g. 5511999999999@s.whatsapp.net, or a group's ...@g.us."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "How many to return."
+      },
+      "page": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "From 1."
+      }
+    },
+    "required": [
+      "instance",
+      "chatId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "messages": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "messageId": {
+              "type": "string"
+            },
+            "fromMe": {
+              "type": "boolean"
+            },
+            "author": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "In a group: who wrote it."
+            },
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "type": {
+              "type": "string"
+            },
+            "text": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "at": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "messageId",
+            "fromMe",
+            "author",
+            "name",
+            "type",
+            "text",
+            "at"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "total": {
+        "type": "integer"
+      },
+      "pages": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "messages",
+      "total",
+      "pages"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "evolution-api": {
+      "provider": "evolution-api"
+    }
+  },
+  "uses": {
+    "modules": [
+      "evolution-api/lib@1"
+    ]
+  }
+}

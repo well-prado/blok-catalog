@@ -1,0 +1,95 @@
+{
+  "id": "evolution-api/send-text@1",
+  "description": "Sends a WhatsApp text. Evolution API takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "instance": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The instance's name: one WhatsApp number."
+      },
+      "number": {
+        "type": "string",
+        "minLength": 5,
+        "description": "With country and area code, digits only; or a group's id, ...@g.us."
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "*bold*, _italic_, ~strike~."
+      },
+      "replyTo": {
+        "type": "string",
+        "description": "The id of the message to quote."
+      },
+      "linkPreview": {
+        "type": "boolean"
+      },
+      "typingMs": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 30000,
+        "description": "Shows \"typing...\" for this long first."
+      }
+    },
+    "required": [
+      "instance",
+      "number",
+      "text"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      },
+      "messageId": {
+        "type": "string"
+      },
+      "chatId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "whatsapp.send"
+  ],
+  "connections": {
+    "evolution-api": {
+      "provider": "evolution-api"
+    }
+  },
+  "uses": {
+    "modules": [
+      "evolution-api/lib@1"
+    ]
+  }
+}

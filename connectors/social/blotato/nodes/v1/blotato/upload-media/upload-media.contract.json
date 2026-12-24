@@ -1,0 +1,70 @@
+{
+  "id": "blotato/upload-media@1",
+  "description": "Uploads a photo or video, 10 MB at most, and answers the address publish-post takes. A file with a public address needs no upload.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "filename": {
+        "type": "string",
+        "minLength": 1,
+        "description": "With its extension."
+      },
+      "contentType": {
+        "type": "string",
+        "minLength": 3,
+        "description": "e.g. image/jpeg."
+      },
+      "contentBase64": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 13981020,
+        "description": "base64, or a data: URI."
+      }
+    },
+    "required": [
+      "filename",
+      "contentType",
+      "contentBase64"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "url"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "blotato.upload"
+  ],
+  "connections": {
+    "blotato": {
+      "provider": "blotato"
+    }
+  },
+  "uses": {
+    "modules": [
+      "blotato/lib@1"
+    ]
+  }
+}

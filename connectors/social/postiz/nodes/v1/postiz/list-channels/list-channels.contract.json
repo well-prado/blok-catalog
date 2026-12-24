@@ -1,0 +1,75 @@
+{
+  "id": "postiz/list-channels@1",
+  "description": "Lists the connected channels, whose ids create-post takes.",
+  "input": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "channels": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "channelId": {
+              "type": "string"
+            },
+            "provider": {
+              "type": "string",
+              "description": "x, linkedin, instagram, ..."
+            },
+            "name": {
+              "type": "string"
+            },
+            "handle": {
+              "type": "string"
+            },
+            "disabled": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "channelId",
+            "provider",
+            "name",
+            "handle",
+            "disabled"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "channels"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "postiz": {
+      "provider": "postiz"
+    }
+  },
+  "uses": {
+    "modules": [
+      "postiz/lib@1"
+    ]
+  }
+}

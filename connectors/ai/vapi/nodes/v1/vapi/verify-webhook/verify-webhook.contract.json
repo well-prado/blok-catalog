@@ -1,0 +1,168 @@
+{
+  "id": "vapi/verify-webhook@1",
+  "description": "Checks that an event comes from your Vapi server credential and answers it: a call's end, a new state, or the tools the assistant calls.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "secret": {
+        "type": "string",
+        "description": "The X-Vapi-Secret header."
+      },
+      "body": {
+        "type": "string",
+        "description": "The request's raw body: ${request.rawBody}."
+      }
+    },
+    "required": [
+      "secret",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string",
+        "description": "end-of-call-report, status-update, tool-calls, assistant-request, ..."
+      },
+      "call": {
+        "type": "object",
+        "properties": {
+          "callId": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "description": "scheduled, queued, ringing, in-progress, forwarding or ended."
+          },
+          "ended": {
+            "type": "boolean"
+          },
+          "endedReason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "e.g. customer-ended-call, customer-did-not-answer."
+          },
+          "customerNumber": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "startedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "endedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "costUsd": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "summary": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "success": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The assistant's own evaluation, as its plan writes it."
+          },
+          "transcript": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "recordingUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "structuredData": {
+            "description": "What the assistant's analysis drew from the call."
+          }
+        },
+        "required": [
+          "callId",
+          "state",
+          "ended",
+          "endedReason",
+          "customerNumber",
+          "startedAt",
+          "endedAt",
+          "costUsd",
+          "summary",
+          "success",
+          "transcript",
+          "recordingUrl",
+          "structuredData"
+        ],
+        "additionalProperties": false
+      },
+      "toolCalls": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "The toolCallId of your answer."
+            },
+            "name": {
+              "type": "string"
+            },
+            "arguments": {}
+          },
+          "required": [
+            "id",
+            "name",
+            "arguments"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "message": {
+        "description": "The whole message."
+      }
+    },
+    "required": [
+      "type",
+      "call",
+      "toolCalls",
+      "message"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_signature",
+    "invalid_input"
+  ],
+  "effects": [],
+  "connections": {
+    "vapi": {
+      "provider": "vapi"
+    }
+  },
+  "uses": {
+    "modules": [
+      "vapi/lib@1"
+    ]
+  }
+}

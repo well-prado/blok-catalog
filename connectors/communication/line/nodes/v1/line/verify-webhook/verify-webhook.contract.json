@@ -1,0 +1,125 @@
+{
+  "id": "line/verify-webhook@1",
+  "description": "Checks LINE's signature over the raw body and answers its events: messages, new friends, button taps.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "signature": {
+        "type": "string",
+        "description": "The X-Line-Signature header."
+      },
+      "body": {
+        "type": "string",
+        "description": "The request's raw body, byte for byte: ${request.rawBody}."
+      }
+    },
+    "required": [
+      "signature",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "events": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "eventId": {
+              "type": "string",
+              "description": "The same when LINE sends it again: key the work by it."
+            },
+            "type": {
+              "type": "string",
+              "description": "message, follow, unfollow, join, postback, ..."
+            },
+            "redelivered": {
+              "type": "boolean"
+            },
+            "at": {
+              "type": "string"
+            },
+            "userId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "chatId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Where push-message answers: the group, the room, or the user."
+            },
+            "replyToken": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "messageId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "messageType": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "text, image, video, audio, file, location, sticker."
+            },
+            "text": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The text, or a postback's data."
+            },
+            "event": {
+              "description": "The whole event."
+            }
+          },
+          "required": [
+            "eventId",
+            "type",
+            "redelivered",
+            "at",
+            "userId",
+            "chatId",
+            "replyToken",
+            "messageId",
+            "messageType",
+            "text",
+            "event"
+          ],
+          "additionalProperties": false
+        },
+        "description": "Empty when LINE only checks the address."
+      }
+    },
+    "required": [
+      "events"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_signature",
+    "invalid_input"
+  ],
+  "effects": [],
+  "connections": {
+    "line": {
+      "provider": "line"
+    }
+  },
+  "uses": {
+    "modules": [
+      "line/lib@1"
+    ]
+  }
+}

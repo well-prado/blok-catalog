@@ -902,6 +902,90 @@ Checks Replicate's signature over the raw body and answers the run it is about.
 - Add: `blokctl node add replicate/verify-webhook@1`
 - Version: 0.1.0 (connector replicate)
 
+## retell/create-web-call@1
+
+Opens a call for a browser, and answers the token its SDK joins with.
+
+- Input: `agentId` string (required), `metadata` object, `variables` object
+- Output: `accessToken` string (required), `callId` string (required), `expiresAt` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `phone.call`
+- Connections: `retell`
+- Add: `blokctl node add retell/create-web-call@1`
+- Version: 0.1.0 (connector retell)
+
+## retell/get-call@1
+
+Reads a call: its state and, once it ended, what was said and what came of it.
+
+- Input: `callId` string (required)
+- Output: `agentId` string (required), `callId` string (required), `direction` ["string","null"] (required), `durationMs` ["integer","null"] (required), `ended` boolean (required), `endedReason` ["string","null"] (required), `extracted` any (required), `from` ["string","null"] (required), `kind` string (required), `metadata` any (required), `recordingUrl` ["string","null"] (required), `sentiment` ["string","null"] (required), `startedAt` ["string","null"] (required), `state` string (required), `successful` ["boolean","null"] (required), `summary` ["string","null"] (required), `to` ["string","null"] (required), `transcript` ["string","null"] (required), `voicemail` ["boolean","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `retell`
+- Add: `blokctl node add retell/get-call@1`
+- Version: 0.1.0 (connector retell)
+
+## retell/list-agents@1
+
+Lists the voice and chat agents.
+
+- Input: `cursor` string, `limit` integer
+- Output: `agents` array (required), `nextCursor` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `retell`
+- Add: `blokctl node add retell/list-agents@1`
+- Version: 0.1.0 (connector retell)
+
+## retell/list-calls@1
+
+Lists calls, the newest first.
+
+- Input: `agentId` string, `cursor` string, `limit` integer, `startedAfter` string, `states` array
+- Output: `calls` array (required), `nextCursor` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `retell`
+- Add: `blokctl node add retell/list-calls@1`
+- Version: 0.1.0 (connector retell)
+
+## retell/start-call@1
+
+Has an agent call a phone. A repeated step calls once.
+
+- Input: `agentId` string, `from` string (required), `metadata` object, `to` string (required), `variables` object
+- Output: `callId` string (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `phone.call`
+- Connections: `retell`
+- Add: `blokctl node add retell/start-call@1`
+- Version: 0.1.0 (connector retell)
+
+## retell/stop-call@1
+
+Hangs up a call that is under way.
+
+- Input: `callId` string (required)
+- Output: `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `phone.call`
+- Connections: `retell`
+- Add: `blokctl node add retell/stop-call@1`
+- Version: 0.1.0 (connector retell)
+
+## retell/verify-webhook@1
+
+Checks Retell's signature over the raw body and answers the call it is about.
+
+- Input: `body` string (required), `signature` string (required)
+- Output: `call` object (required), `type` string (required)
+- Errors: `invalid_signature`, `invalid_input`
+- Effects: none
+- Connections: `retell`
+- Add: `blokctl node add retell/verify-webhook@1`
+- Version: 0.1.0 (connector retell)
+
 ## runway/get-task@1
 
 Tells how far a video or image is, and where its files are when it ends.
@@ -961,6 +1045,66 @@ Starts to transcribe a file; a name that was used is a conflict.
 - Connections: `transcribe`
 - Add: `blokctl node add transcribe/start-transcription@1`
 - Version: 0.1.0 (connector transcribe)
+
+## vapi/get-call@1
+
+Reads a call: its state and, once it ended, what was said and what came of it.
+
+- Input: `callId` string (required)
+- Output: `callId` string (required), `costUsd` ["number","null"] (required), `customerNumber` ["string","null"] (required), `ended` boolean (required), `endedAt` ["string","null"] (required), `endedReason` ["string","null"] (required), `recordingUrl` ["string","null"] (required), `startedAt` ["string","null"] (required), `state` string (required), `structuredData` any (required), `success` ["string","null"] (required), `summary` ["string","null"] (required), `transcript` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `vapi`
+- Add: `blokctl node add vapi/get-call@1`
+- Version: 0.1.0 (connector vapi)
+
+## vapi/list-assistants@1
+
+Lists the assistants.
+
+- Input: `limit` integer
+- Output: `assistants` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `vapi`
+- Add: `blokctl node add vapi/list-assistants@1`
+- Version: 0.1.0 (connector vapi)
+
+## vapi/list-calls@1
+
+Lists calls, the newest first.
+
+- Input: `assistantId` string, `createdAfter` string, `createdBefore` string, `limit` integer, `phoneNumberId` string
+- Output: `calls` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `vapi`
+- Add: `blokctl node add vapi/list-calls@1`
+- Version: 0.1.0 (connector vapi)
+
+## vapi/start-call@1
+
+Has an assistant call a phone, now or later. Vapi takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.
+
+- Input: `assistantId` string (required), `customerName` string, `name` string, `phoneNumberId` string (required), `scheduledAt` string, `to` string (required), `variables` object
+- Output: `callId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `phone.call`
+- Connections: `vapi`
+- Add: `blokctl node add vapi/start-call@1`
+- Version: 0.1.0 (connector vapi)
+
+## vapi/verify-webhook@1
+
+Checks that an event comes from your Vapi server credential and answers it: a call's end, a new state, or the tools the assistant calls.
+
+- Input: `body` string (required), `secret` string (required)
+- Output: `call` object (required), `message` any (required), `toolCalls` array (required), `type` string (required)
+- Errors: `invalid_signature`, `invalid_input`
+- Effects: none
+- Connections: `vapi`
+- Add: `blokctl node add vapi/verify-webhook@1`
+- Version: 0.1.0 (connector vapi)
 
 ## vercel-ai-gateway/chat@1
 
@@ -1934,6 +2078,138 @@ Posts a message through a Discord webhook (Execute Webhook with wait=true, so it
 - Add: `blokctl node add discord/webhook-send@1`
 - Version: 0.3.0 (connector discord)
 
+## evolution-api/check-numbers@1
+
+Tells which numbers have WhatsApp.
+
+- Input: `instance` string (required), `numbers` array (required)
+- Output: `numbers` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `evolution-api`
+- Add: `blokctl node add evolution-api/check-numbers@1`
+- Version: 0.1.0 (connector evolution-api)
+
+## evolution-api/create-instance@1
+
+Creates an instance, for one more WhatsApp number; get-qr-code connects its phone.
+
+- Input: `alwaysOnline` boolean, `ignoreGroups` boolean, `instance` string (required)
+- Output: `instance` string (required), `instanceId` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `whatsapp.instance`
+- Connections: `evolution-api`
+- Add: `blokctl node add evolution-api/create-instance@1`
+- Version: 0.1.0 (connector evolution-api)
+
+## evolution-api/download-media@1
+
+Downloads the file of a message the server keeps, 10 MB at most.
+
+- Input: `instance` string (required), `messageId` string (required)
+- Output: `contentBase64` string (required), `contentType` string (required), `fileName` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `evolution-api`
+- Add: `blokctl node add evolution-api/download-media@1`
+- Version: 0.1.0 (connector evolution-api)
+
+## evolution-api/get-instance@1
+
+Tells whether an instance is connected to its phone.
+
+- Input: `instance` string (required)
+- Output: `connected` boolean (required), `instance` string (required), `state` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `evolution-api`
+- Add: `blokctl node add evolution-api/get-instance@1`
+- Version: 0.1.0 (connector evolution-api)
+
+## evolution-api/get-qr-code@1
+
+Starts an instance's connection and answers the QR code its phone reads, or a code to type.
+
+- Input: `instance` string (required), `number` string
+- Output: `connected` boolean (required), `pairingCode` ["string","null"] (required), `qrDataUrl` ["string","null"] (required), `qrText` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `whatsapp.instance`
+- Connections: `evolution-api`
+- Add: `blokctl node add evolution-api/get-qr-code@1`
+- Version: 0.1.0 (connector evolution-api)
+
+## evolution-api/list-groups@1
+
+Lists the groups the number is in.
+
+- Input: `instance` string (required)
+- Output: `groups` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `evolution-api`
+- Add: `blokctl node add evolution-api/list-groups@1`
+- Version: 0.1.0 (connector evolution-api)
+
+## evolution-api/list-messages@1
+
+Lists the messages the server keeps of a chat, the newest first.
+
+- Input: `chatId` string (required), `instance` string (required), `limit` integer, `page` integer
+- Output: `messages` array (required), `pages` integer (required), `total` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `evolution-api`
+- Add: `blokctl node add evolution-api/list-messages@1`
+- Version: 0.1.0 (connector evolution-api)
+
+## evolution-api/send-media@1
+
+Sends an image, a video, a document or a voice message. Evolution API takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.
+
+- Input: `caption` string, `contentBase64` string, `contentType` string (required), `fileName` string, `instance` string (required), `kind` string (required), `number` string (required), `url` string
+- Output: `chatId` string, `messageId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `whatsapp.send`
+- Connections: `evolution-api`
+- Add: `blokctl node add evolution-api/send-media@1`
+- Version: 0.1.0 (connector evolution-api)
+
+## evolution-api/send-text@1
+
+Sends a WhatsApp text. Evolution API takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.
+
+- Input: `instance` string (required), `linkPreview` boolean, `number` string (required), `replyTo` string, `text` string (required), `typingMs` integer
+- Output: `chatId` string, `messageId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `whatsapp.send`
+- Connections: `evolution-api`
+- Add: `blokctl node add evolution-api/send-text@1`
+- Version: 0.1.0 (connector evolution-api)
+
+## evolution-api/set-webhook@1
+
+Says where the server sends an instance's events, with the connection's webhookSecret in a header.
+
+- Input: `events` array, `instance` string (required), `url` string (required), `withFiles` boolean
+- Output: `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `whatsapp.instance`
+- Connections: `evolution-api`
+- Add: `blokctl node add evolution-api/set-webhook@1`
+- Version: 0.1.0 (connector evolution-api)
+
+## evolution-api/verify-webhook@1
+
+Checks that an event comes from your server (the secret set-webhook gave it) and answers it, without the server's key.
+
+- Input: `body` string (required), `secret` string (required)
+- Output: `chatId` ["string","null"] (required), `data` any (required), `fromMe` ["boolean","null"] (required), `instance` string (required), `messageId` ["string","null"] (required), `name` ["string","null"] (required), `text` ["string","null"] (required), `type` string (required)
+- Errors: `invalid_signature`, `invalid_input`
+- Effects: none
+- Connections: `evolution-api`
+- Add: `blokctl node add evolution-api/verify-webhook@1`
+- Version: 0.1.0 (connector evolution-api)
+
 ## expo/send@1
 
 Sends a push notification to Expo push tokens (ExponentPushToken[..]) through the Expo push API, in batches of 100. The expo connection holds an optional accessToken (when the project turns on enhanced push security) and an optional apiBase. Answers how many Expo accepted, the ticket id per accepted token (to read its receipt later) and, per failed token, a reason: expired (DeviceNotRegistered: forget the token), invalid_token (not an Expo push token), Expo's ticket error (MessageTooBig, MessageRateExceeded, MismatchSenderId, InvalidCredentials) or the error code that stopped its batch. Throws only when nothing was sent and no failure was the token's own. Expo takes no idempotency key: a step that has started before sends nothing and answers status maybe_sent.
@@ -2293,6 +2569,102 @@ Marks a message of an IMAP mailbox as seen, flagged or answered, or takes the ma
 - Connections: `imap`
 - Add: `blokctl node add imap/set-flags@1`
 - Version: 0.1.0 (connector imap)
+
+## line/broadcast-message@1
+
+Sends up to 5 messages to every friend of the account. A repeated step sends once.
+
+- Input: `messages` array, `silent` boolean, `text` string
+- Output: `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `line.send`
+- Connections: `line`
+- Add: `blokctl node add line/broadcast-message@1`
+- Version: 0.1.0 (connector line)
+
+## line/download-content@1
+
+Downloads the image, video, audio or file a user sent, 10 MB at most.
+
+- Input: `messageId` string (required)
+- Output: `contentBase64` string (required), `contentType` string (required), `size` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `line`
+- Add: `blokctl node add line/download-content@1`
+- Version: 0.1.0 (connector line)
+
+## line/get-profile@1
+
+Reads the name and picture of a user who is a friend of the account.
+
+- Input: `userId` string (required)
+- Output: `language` ["string","null"] (required), `name` string (required), `pictureUrl` ["string","null"] (required), `statusMessage` ["string","null"] (required), `userId` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `line`
+- Add: `blokctl node add line/get-profile@1`
+- Version: 0.1.0 (connector line)
+
+## line/get-quota@1
+
+Tells how many messages the account may send this month, and how many it has sent.
+
+- Input: none
+- Output: `limit` ["integer","null"] (required), `used` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `line`
+- Add: `blokctl node add line/get-quota@1`
+- Version: 0.1.0 (connector line)
+
+## line/multicast-message@1
+
+Sends up to 5 messages to up to 500 users at once. A repeated step sends once.
+
+- Input: `messages` array, `silent` boolean, `text` string, `to` array (required)
+- Output: `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `line.send`
+- Connections: `line`
+- Add: `blokctl node add line/multicast-message@1`
+- Version: 0.1.0 (connector line)
+
+## line/push-message@1
+
+Sends up to 5 messages to a user, a group or a room. A repeated step sends once.
+
+- Input: `messages` array, `silent` boolean, `text` string, `to` string (required)
+- Output: `messageIds` array (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `line.send`
+- Connections: `line`
+- Add: `blokctl node add line/push-message@1`
+- Version: 0.1.0 (connector line)
+
+## line/reply-message@1
+
+Answers a webhook's event, free of charge, within about a minute of it. LINE takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.
+
+- Input: `messages` array, `replyToken` string (required), `silent` boolean, `text` string
+- Output: `messageIds` array, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `line.send`
+- Connections: `line`
+- Add: `blokctl node add line/reply-message@1`
+- Version: 0.1.0 (connector line)
+
+## line/verify-webhook@1
+
+Checks LINE's signature over the raw body and answers its events: messages, new friends, button taps.
+
+- Input: `body` string (required), `signature` string (required)
+- Output: `events` array (required)
+- Errors: `invalid_signature`, `invalid_input`
+- Effects: none
+- Connections: `line`
+- Add: `blokctl node add line/verify-webhook@1`
+- Version: 0.1.0 (connector line)
 
 ## mailgun/send-email@1
 
@@ -3301,6 +3673,114 @@ Sends an SMS through Vonage's SMS API (POST https://rest.nexmo.com/sms/json, for
 - Connections: `vonage`
 - Add: `blokctl node add vonage/send-sms@1`
 - Version: 0.1.2 (connector vonage)
+
+## waha/check-number@1
+
+Tells whether a number has WhatsApp, and its chat's id.
+
+- Input: `number` string (required), `session` string
+- Output: `chatId` ["string","null"] (required), `exists` boolean (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `waha`
+- Add: `blokctl node add waha/check-number@1`
+- Version: 0.1.0 (connector waha)
+
+## waha/get-qr-code@1
+
+Answers the QR code a session's phone reads; conflict when the session does not wait for one.
+
+- Input: `session` string
+- Output: `qrText` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `waha`
+- Add: `blokctl node add waha/get-qr-code@1`
+- Version: 0.1.0 (connector waha)
+
+## waha/get-session@1
+
+Tells whether a session is connected, and to which number.
+
+- Input: `session` string
+- Output: `chatId` ["string","null"] (required), `connected` boolean (required), `name` ["string","null"] (required), `session` string (required), `state` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `waha`
+- Add: `blokctl node add waha/get-session@1`
+- Version: 0.1.0 (connector waha)
+
+## waha/list-messages@1
+
+Lists a chat's messages, the newest first.
+
+- Input: `chatId` string (required), `limit` integer, `session` string
+- Output: `messages` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `waha`
+- Add: `blokctl node add waha/list-messages@1`
+- Version: 0.1.0 (connector waha)
+
+## waha/mark-seen@1
+
+Marks a chat's messages as read.
+
+- Input: `chatId` string (required), `session` string
+- Output: `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `whatsapp.send`
+- Connections: `waha`
+- Add: `blokctl node add waha/mark-seen@1`
+- Version: 0.1.0 (connector waha)
+
+## waha/send-media@1
+
+Sends an image, a video, a voice message or a document. WAHA takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.
+
+- Input: `caption` string, `chatId` string (required), `contentBase64` string, `contentType` string (required), `convert` boolean, `fileName` string, `kind` string (required), `session` string, `url` string
+- Output: `messageId` ["string","null"], `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `whatsapp.send`
+- Connections: `waha`
+- Add: `blokctl node add waha/send-media@1`
+- Version: 0.1.0 (connector waha)
+
+## waha/send-text@1
+
+Sends a WhatsApp text. WAHA takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.
+
+- Input: `chatId` string (required), `linkPreview` boolean, `replyTo` string, `session` string, `text` string (required)
+- Output: `messageId` ["string","null"], `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `whatsapp.send`
+- Connections: `waha`
+- Add: `blokctl node add waha/send-text@1`
+- Version: 0.1.0 (connector waha)
+
+## waha/start-session@1
+
+Starts a session, creating it if needed, with the address that gets its events, signed.
+
+- Input: `events` array, `session` string, `webhookUrl` string
+- Output: `session` string (required), `state` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `whatsapp.session`
+- Connections: `waha`
+- Add: `blokctl node add waha/start-session@1`
+- Version: 0.1.0 (connector waha)
+
+## waha/verify-webhook@1
+
+Checks WAHA's signature over the raw body and answers the message or event it brings.
+
+- Input: `body` string (required), `signature` string (required)
+- Output: `chatId` ["string","null"] (required), `eventId` string (required), `fromMe` ["boolean","null"] (required), `messageId` ["string","null"] (required), `payload` any (required), `session` string (required), `text` ["string","null"] (required), `type` string (required)
+- Errors: `invalid_signature`, `invalid_input`
+- Effects: none
+- Connections: `waha`
+- Add: `blokctl node add waha/verify-webhook@1`
+- Version: 0.1.0 (connector waha)
 
 ## webpush/send@1
 
@@ -12854,6 +13334,162 @@ Rates of every carrier on the Shippo account for one shipment (POST /shipments w
 - Add: `blokctl node add shippo/quote@1`
 - Version: 0.1.2 (connector shippo)
 
+## blotato/cancel-scheduled@1
+
+Cancels a scheduled post.
+
+- Input: `scheduleId` string (required)
+- Output: `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `social.publish`
+- Connections: `blotato`
+- Add: `blokctl node add blotato/cancel-scheduled@1`
+- Version: 0.1.0 (connector blotato)
+
+## blotato/get-post@1
+
+Tells whether a post went out, and where it is.
+
+- Input: `postId` string (required)
+- Output: `error` ["string","null"] (required), `postId` string (required), `scheduledAt` ["string","null"] (required), `state` string (required), `url` ["string","null"] (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `blotato`
+- Add: `blokctl node add blotato/get-post@1`
+- Version: 0.1.0 (connector blotato)
+
+## blotato/list-accounts@1
+
+Lists the connected social accounts, whose ids publish-post takes.
+
+- Input: `platform` string
+- Output: `accounts` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `blotato`
+- Add: `blokctl node add blotato/list-accounts@1`
+- Version: 0.1.0 (connector blotato)
+
+## blotato/list-scheduled@1
+
+Lists the posts still to go out, the soonest first.
+
+- Input: `cursor` string, `limit` integer
+- Output: `nextCursor` ["string","null"] (required), `posts` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `blotato`
+- Add: `blokctl node add blotato/list-scheduled@1`
+- Version: 0.1.0 (connector blotato)
+
+## blotato/list-subaccounts@1
+
+Lists the pages, playlists or channels of an account: a Facebook page's id goes in publish-post's target.
+
+- Input: `accountId` string (required)
+- Output: `subaccounts` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `blotato`
+- Add: `blokctl node add blotato/list-subaccounts@1`
+- Version: 0.1.0 (connector blotato)
+
+## blotato/publish-post@1
+
+Publishes a post on one account, now, at a time, or in the calendar's next free slot. Blotato takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `accountId` string (required), `mediaUrls` array, `nextFreeSlot` boolean, `platform` string (required), `scheduledAt` string, `target` object, `text` string (required), `thread` array
+- Output: `postId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `social.publish`
+- Connections: `blotato`
+- Add: `blokctl node add blotato/publish-post@1`
+- Version: 0.1.0 (connector blotato)
+
+## blotato/upload-media@1
+
+Uploads a photo or video, 10 MB at most, and answers the address publish-post takes. A file with a public address needs no upload.
+
+- Input: `contentBase64` string (required), `contentType` string (required), `filename` string (required)
+- Output: `url` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `blotato.upload`
+- Connections: `blotato`
+- Add: `blokctl node add blotato/upload-media@1`
+- Version: 0.1.0 (connector blotato)
+
+## bluesky/create-post@1
+
+Publishes a post, or a reply, with images or a link's card. Bluesky takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.
+
+- Input: `createdAt` string, `images` array, `langs` array, `link` object, `replyTo` string, `text` string (required)
+- Output: `cid` string, `status` string (required), `uri` string, `url` string
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `bluesky.post`
+- Connections: `bluesky`
+- Add: `blokctl node add bluesky/create-post@1`
+- Version: 0.1.0 (connector bluesky)
+
+## bluesky/delete-post@1
+
+Deletes a post of the account; one that is not there is fine.
+
+- Input: `uri` string (required)
+- Output: `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `bluesky.post`
+- Connections: `bluesky`
+- Add: `blokctl node add bluesky/delete-post@1`
+- Version: 0.1.0 (connector bluesky)
+
+## bluesky/get-profile@1
+
+Reads an account's public profile.
+
+- Input: `actor` string (required)
+- Output: `avatarUrl` ["string","null"] (required), `description` string (required), `did` string (required), `followers` integer (required), `follows` integer (required), `handle` string (required), `name` string (required), `posts` integer (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `bluesky`
+- Add: `blokctl node add bluesky/get-profile@1`
+- Version: 0.1.0 (connector bluesky)
+
+## bluesky/list-notifications@1
+
+Lists what others did with the account: replies, mentions, quotes, likes, new followers.
+
+- Input: `cursor` string, `limit` integer, `reasons` array
+- Output: `nextCursor` ["string","null"] (required), `notifications` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `bluesky`
+- Add: `blokctl node add bluesky/list-notifications@1`
+- Version: 0.1.0 (connector bluesky)
+
+## bluesky/list-posts@1
+
+Lists an account's posts, the newest first, without what it reposted.
+
+- Input: `actor` string (required), `cursor` string, `limit` integer, `replies` boolean
+- Output: `nextCursor` ["string","null"] (required), `posts` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `bluesky`
+- Add: `blokctl node add bluesky/list-posts@1`
+- Version: 0.1.0 (connector bluesky)
+
+## bluesky/search-posts@1
+
+Finds public posts by their words.
+
+- Input: `cursor` string, `limit` integer, `query` string (required), `sort` string
+- Output: `nextCursor` ["string","null"] (required), `posts` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `bluesky`
+- Add: `blokctl node add bluesky/search-posts@1`
+- Version: 0.1.0 (connector bluesky)
+
 ## discourse/create-topic@1
 
 Opens a topic. Discourse takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
@@ -13238,6 +13874,78 @@ Answers who the access token belongs to, with the author URN create-post takes (
 - Add: `blokctl node add linkedin/get-profile@1`
 - Version: 0.1.3 (connector linkedin)
 
+## postiz/create-post@1
+
+Publishes now, schedules or saves as a draft one post on one or more channels. Postiz takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+
+- Input: `at` string, `channels` array (required), `mode` string (required), `shortLink` boolean
+- Output: `posts` array, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `social.publish`
+- Connections: `postiz`
+- Add: `blokctl node add postiz/create-post@1`
+- Version: 0.1.0 (connector postiz)
+
+## postiz/delete-post@1
+
+Deletes a post from Postiz, with those created with it; one already published stays on the platform.
+
+- Input: `postId` string (required)
+- Output: `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `social.publish`
+- Connections: `postiz`
+- Add: `blokctl node add postiz/delete-post@1`
+- Version: 0.1.0 (connector postiz)
+
+## postiz/find-slot@1
+
+Tells the next free time of a channel's calendar.
+
+- Input: `channelId` string (required)
+- Output: `at` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `postiz`
+- Add: `blokctl node add postiz/find-slot@1`
+- Version: 0.1.0 (connector postiz)
+
+## postiz/list-channels@1
+
+Lists the connected channels, whose ids create-post takes.
+
+- Input: none
+- Output: `channels` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `postiz`
+- Add: `blokctl node add postiz/list-channels@1`
+- Version: 0.1.0 (connector postiz)
+
+## postiz/list-posts@1
+
+Lists the posts of a period, and whether each one went out.
+
+- Input: `from` string (required), `to` string (required)
+- Output: `posts` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `postiz`
+- Add: `blokctl node add postiz/list-posts@1`
+- Version: 0.1.0 (connector postiz)
+
+## postiz/upload-from-url@1
+
+Copies a file with a public address to Postiz, for a post's images. A repeated step may copy it twice.
+
+- Input: `url` string (required)
+- Output: `id` string (required), `url` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `postiz.upload`
+- Connections: `postiz`
+- Add: `blokctl node add postiz/upload-from-url@1`
+- Version: 0.1.0 (connector postiz)
+
 ## reddit/comment@1
 
 Comments on a post, or replies to a comment. Reddit takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
@@ -13321,6 +14029,90 @@ Lists the athlete's activities, a page at a time.
 - Connections: `strava`
 - Add: `blokctl node add strava/list-activities@1`
 - Version: 0.1.1 (connector strava)
+
+## upload-post/cancel-scheduled@1
+
+Cancels a post that is still scheduled.
+
+- Input: `jobId` string (required)
+- Output: `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `social.publish`
+- Connections: `upload-post`
+- Add: `blokctl node add upload-post/cancel-scheduled@1`
+- Version: 0.1.0 (connector upload-post)
+
+## upload-post/get-status@1
+
+Tells how a post went, platform by platform.
+
+- Input: `jobId` string, `requestId` string
+- Output: `finished` boolean (required), `reference` ["string","null"] (required), `results` array (required), `state` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `upload-post`
+- Add: `blokctl node add upload-post/get-status@1`
+- Version: 0.1.0 (connector upload-post)
+
+## upload-post/list-profiles@1
+
+Lists the profiles and the social accounts connected to each.
+
+- Input: none
+- Output: `profiles` array (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: none
+- Connections: `upload-post`
+- Add: `blokctl node add upload-post/list-profiles@1`
+- Version: 0.1.0 (connector upload-post)
+
+## upload-post/publish-photos@1
+
+Posts photos from public addresses, a carousel when there are many. A repeated step posts once.
+
+- Input: `description` string, `firstComment` string, `options` object, `photoUrls` array (required), `platforms` array (required), `profile` string (required), `reference` string, `scheduledAt` string, `timezone` string, `title` string
+- Output: `jobId` ["string","null"] (required), `requestId` ["string","null"] (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `social.publish`
+- Connections: `upload-post`
+- Add: `blokctl node add upload-post/publish-photos@1`
+- Version: 0.1.0 (connector upload-post)
+
+## upload-post/publish-text@1
+
+Posts a text to the platforms that take one. A repeated step posts once.
+
+- Input: `firstComment` string, `options` object, `platforms` array (required), `profile` string (required), `reference` string, `scheduledAt` string, `text` string (required), `timezone` string
+- Output: `jobId` ["string","null"] (required), `requestId` ["string","null"] (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `social.publish`
+- Connections: `upload-post`
+- Add: `blokctl node add upload-post/publish-text@1`
+- Version: 0.1.0 (connector upload-post)
+
+## upload-post/publish-video@1
+
+Posts a video from a public address. A repeated step posts once.
+
+- Input: `description` string, `firstComment` string, `options` object, `platforms` array (required), `profile` string (required), `reference` string, `scheduledAt` string, `timezone` string, `title` string, `videoUrl` string (required)
+- Output: `jobId` ["string","null"] (required), `requestId` ["string","null"] (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `social.publish`
+- Connections: `upload-post`
+- Add: `blokctl node add upload-post/publish-video@1`
+- Version: 0.1.0 (connector upload-post)
+
+## upload-post/verify-webhook@1
+
+Checks Upload-Post's signature over the raw body and answers how a post went on one platform.
+
+- Input: `body` string (required), `signature` string (required), `timestamp` string (required)
+- Output: `error` ["string","null"] (required), `event` any (required), `jobId` ["string","null"] (required), `platform` ["string","null"] (required), `profile` ["string","null"] (required), `reference` ["string","null"] (required), `requestId` ["string","null"] (required), `success` ["boolean","null"] (required), `type` string (required), `url` ["string","null"] (required)
+- Errors: `invalid_signature`, `invalid_input`
+- Effects: none
+- Connections: `upload-post`
+- Add: `blokctl node add upload-post/verify-webhook@1`
+- Version: 0.1.0 (connector upload-post)
 
 ## x/create-post@1
 

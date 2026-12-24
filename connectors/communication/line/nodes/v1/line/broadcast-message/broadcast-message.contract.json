@@ -1,0 +1,70 @@
+{
+  "id": "line/broadcast-message@1",
+  "description": "Sends up to 5 messages to every friend of the account. A repeated step sends once.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 5000,
+        "description": "A text message, sent before messages."
+      },
+      "messages": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        },
+        "maxItems": 5,
+        "description": "LINE's own message objects (image, sticker, template, flex, ...); at most 5 in all, the text included."
+      },
+      "silent": {
+        "type": "boolean",
+        "description": "No sound or notification on the phone."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent"
+        ]
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "line.send"
+  ],
+  "connections": {
+    "line": {
+      "provider": "line"
+    }
+  },
+  "uses": {
+    "modules": [
+      "line/lib@1"
+    ]
+  }
+}
