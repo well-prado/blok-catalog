@@ -9,6 +9,7 @@ webhooks through Meta's WhatsApp Business Cloud API (Graph API), over plain `fet
 | `whatsapp-cloud/send-template@1` | An approved template: `{to, name, language, components?}` → `{status: "sent", to, waId, messageId}`. The only way to open a conversation | `whatsapp.send` |
 | `whatsapp-cloud/mark-read@1` | Marks an incoming message read: `{messageId}` → `{status: "read", messageId}` | `whatsapp.read` |
 | `whatsapp-cloud/verify-webhook@1` | Checks `X-Hub-Signature-256` against the raw body: `{body, signature}` → `{status: "valid"}`; else `invalid_signature` | none |
+| `whatsapp-cloud/read-webhook@1` | The same check, and answers what the webhook carries as flat lists: `{body, signature}` → `{messages, statuses}` | none |
 | `whatsapp-cloud/send-media@1` | Sends an image, video, audio, document or sticker, by public URL or by the id of upload-media. `{to, type, url?, mediaId?, caption?, filename?, replyTo?}` → `{status, messageId?}` | `whatsapp-cloud.send` |
 | `whatsapp-cloud/send-interactive@1` | Sends a text with up to 3 buttons, or with a list of up to 10 choices. `{to, body, buttons?, list?, header?, footer?, replyTo?}` → `{status, messageId?}` | `whatsapp-cloud.send` |
 | `whatsapp-cloud/send-reaction@1` | Reacts to a message with an emoji. An empty one takes the reaction off. `{to, messageId, emoji}` → `{messageId}` | `whatsapp-cloud.send` |
@@ -169,8 +170,16 @@ Connection fields added in this version:
 { "name": "confirmWebhook", "node": "whatsapp-cloud/confirm-webhook@1", "inputs": { "query": "${request.query}" }, "connect": { "whatsapp": "whatsapp" } }
 ```
 
+```json
+{ "name": "hook", "node": "whatsapp-cloud/read-webhook@1", "inputs": { "body": "${request.rawBody}", "signature": "${request.headers.x-hub-signature-256}" }, "connect": { "whatsapp": "whatsapp" } }
+```
+
+`read-webhook` is what most apps want in the `POST` route: queue one job per item of `${hook.messages}` with the message's `id` as
+the job's. The recipe `whatsapp-assistant` does it.
+
 ## Changelog
 
+- 0.5.0: `whatsapp-cloud/read-webhook@1`.
 - 0.4.0: `whatsapp-cloud/confirm-webhook@1`: the GET Meta makes before it uses a webhook's address.
 - 0.3.0: `whatsapp-cloud/send-media@1`, `whatsapp-cloud/send-interactive@1`, `whatsapp-cloud/send-reaction@1`, `whatsapp-cloud/send-location@1`, `whatsapp-cloud/upload-media@1` and `whatsapp-cloud/get-media@1`.
 - 0.2.0: catalog standard v1. Errors are the common codes: `whatsapp_refused` became `invalid_input`/`unauthorized`/

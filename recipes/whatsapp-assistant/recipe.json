@@ -1,0 +1,36 @@
+{
+  "name": "whatsapp-assistant",
+  "version": "1.0.0",
+  "description": "An AI assistant on WhatsApp: people write or send a voice message, it is transcribed, and the model answers with the conversation in mind, from what you wrote about your business. Each message is a durable job, answered once.",
+  "keywords": [
+    "ai",
+    "assistant",
+    "assistente",
+    "chatbot",
+    "bot",
+    "atendimento",
+    "agent",
+    "voice",
+    "audio",
+    "transcribe",
+    "memory",
+    "openai",
+    "customer support",
+    "ia",
+    "whatsapp",
+    "meta"
+  ],
+  "connectors": [
+    "whatsapp-cloud",
+    "openai"
+  ],
+  "blocks": [],
+  "setup": [
+    "blokctl connection add whatsapp-cloud --name whatsapp --field accessToken=<system user token> --field phoneNumberId=<id> --field appSecret=<the Meta app's secret> --field verifyToken=<words you choose>",
+    "blokctl connection add openai --name openai --field apiKey=<sk-...>",
+    "Set BLOK_PUBLIC_ASSISTANT_MODEL to the model that answers",
+    "Say who the assistant is and what it knows in templates/whatsapp-assistant.txt",
+    "In the Meta app, WhatsApp > Configuration: the callback URL is https://<your app>/webhooks/whatsapp, with the same verify token; subscribe to the field messages",
+    "It answers from a queue: run blokctl serve --workers (or blokctl dev --workers)"
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "TelegramAssistantReceive",
+  "description": "Telegram's webhook: checks the secret token (401 otherwise) and queues each message with text or voice once. A chat that sends more than 30 messages in 10 minutes is not answered until the window passes.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/webhooks/telegram",
+      "errors": {
+        "invalid_signature": 401,
+        "invalid_input": 400
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "hook",
+      "node": "telegram/verify-webhook@1",
+      "inputs": {
+        "secretToken": "${request.headers.x-telegram-bot-api-secret-token}",
+        "body": "${request.rawBody}"
+      },
+      "connect": {
+        "telegram": "telegram"
+      }
+    },
+    {
+      "conditions": [
+        {
+          "if": "${hook.type} == message && ${hook.chatId} != null",
+          "steps": [
+            {
+              "name": "limit",
+              "node": "limit/check@1",
+              "inputs": {
+                "key": "telegram-assistant:${hook.chatId}",
+                "limit": 30,
+                "windowMs": 600000
+              }
+            },
+            {
+              "name": "queued",
+              "node": "queue/enqueue@1",
+              "inputs": {
+                "queue": "telegram-assistant",
+                "id": "telegram:${hook.chatId}:${hook.updateId}",
+                "payload": {
+                  "id": "telegram:${hook.chatId}:${hook.updateId}",
+                  "chat": "${hook.chatId}",
+                  "text": "${hook.text}",
+                  "message": "${hook.update.message}"
+                }
+              },
+              "if": "${limit.allowed} == true"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "result": {
+    "received": true
+  }
+}

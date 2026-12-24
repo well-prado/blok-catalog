@@ -1,6 +1,6 @@
 {
   "name": "whatsapp-cloud",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "category": "communication",
   "description": "Send WhatsApp texts, templates, media, buttons and lists, download what people send, mark messages read and verify webhooks through Meta's WhatsApp Business Cloud API.",
   "keywords": ["whatsapp", "meta", "cloud api", "business", "chat", "message", "template", "webhook", "notification", "messaging", "image", "audio", "document", "button", "list", "interactive", "reaction", "media"],
@@ -8,6 +8,7 @@
     "whatsapp-cloud/confirm-webhook@1",
     "whatsapp-cloud/get-media@1",
     "whatsapp-cloud/mark-read@1",
+    "whatsapp-cloud/read-webhook@1",
     "whatsapp-cloud/send-interactive@1",
     "whatsapp-cloud/send-location@1",
     "whatsapp-cloud/send-media@1",

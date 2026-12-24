@@ -1,0 +1,58 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "NewsDigestRead",
+  "description": "Reads one feed and keeps the items it has not seen, by their link.",
+  "version": "1.0.0",
+  "trigger": {
+    "queue": {
+      "name": "news-digest",
+      "concurrency": 4
+    }
+  },
+  "steps": [
+    {
+      "name": "feed",
+      "node": "rss/read@1",
+      "inputs": {
+        "url": "${request.body.url}",
+        "limit": 30
+      }
+    },
+    {
+      "name": "now",
+      "node": "time/now@1",
+      "inputs": {}
+    },
+    {
+      "name": "known",
+      "node": "data/filter@1",
+      "inputs": {
+        "items": "${feed.items}",
+        "where": {
+          "field": "link",
+          "op": "ne",
+          "value": null
+        }
+      }
+    },
+    {
+      "name": "kept",
+      "node": "db/write@1",
+      "inputs": {
+        "query": "news-digest/keep",
+        "params": {
+          "id": "${item.link}",
+          "feed": "${feed.title}",
+          "title": "${item.title}",
+          "link": "${item.link}",
+          "summary": "${item.summary}",
+          "now": "${now.iso}"
+        }
+      },
+      "each": "${known.items}"
+    }
+  ],
+  "result": {
+    "read": "${known.count}"
+  }
+}

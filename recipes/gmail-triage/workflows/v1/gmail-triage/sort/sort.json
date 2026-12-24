@@ -1,0 +1,137 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "GmailTriageSort",
+  "description": "One message, a durable job: the model reads it and picks a label, which is made when missing; one that expects an answer gets a draft in its thread. Never sends.",
+  "version": "1.0.0",
+  "trigger": {
+    "queue": {
+      "name": "gmail-triage",
+      "concurrency": 2
+    }
+  },
+  "steps": [
+    {
+      "name": "mail",
+      "node": "gmail/get-message@1",
+      "inputs": {
+        "messageId": "${request.body.id}"
+      },
+      "connect": {
+        "gmail": "gmail"
+      }
+    },
+    {
+      "name": "text",
+      "node": "text/truncate@1",
+      "inputs": {
+        "text": "${mail.text}",
+        "max": 12000
+      }
+    },
+    {
+      "name": "system",
+      "node": "render/template@1",
+      "inputs": {
+        "template": "gmail-triage.txt",
+        "data": {}
+      }
+    },
+    {
+      "name": "message",
+      "node": "render/template@1",
+      "inputs": {
+        "template": "gmail-triage-message.txt",
+        "data": {
+          "mail": "${mail}",
+          "text": "${text.text}"
+        }
+      }
+    },
+    {
+      "name": "sorted",
+      "node": "openai/chat@1",
+      "inputs": {
+        "model": "${env.BLOK_PUBLIC_AI_MODEL}",
+        "system": "${system.text}",
+        "messages": [
+          {
+            "role": "user",
+            "content": "${message.text}"
+          }
+        ],
+        "maxTokens": 2000,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "category": {
+              "type": "string",
+              "enum": [
+                "To reply",
+                "To read",
+                "Bills",
+                "Newsletters"
+              ]
+            },
+            "draft": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "category",
+            "draft"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "connect": {
+        "openai": "openai"
+      }
+    },
+    {
+      "fail": "no_answer",
+      "message": "The model gave no answer to read.",
+      "if": "${sorted.json.category} == null"
+    },
+    {
+      "name": "label",
+      "node": "gmail/create-label@1",
+      "inputs": {
+        "name": "${sorted.json.category}"
+      },
+      "connect": {
+        "gmail": "gmail"
+      }
+    },
+    {
+      "name": "labeled",
+      "node": "gmail/modify-labels@1",
+      "inputs": {
+        "messageId": "${mail.id}",
+        "add": [
+          "${label.labelId}"
+        ]
+      },
+      "connect": {
+        "gmail": "gmail"
+      }
+    },
+    {
+      "name": "draft",
+      "node": "gmail/create-draft@1",
+      "inputs": {
+        "replyToMessageId": "${mail.id}",
+        "text": "${sorted.json.draft}"
+      },
+      "connect": {
+        "gmail": "gmail"
+      },
+      "if": "${sorted.json.category} == \"To reply\" && ${sorted.json.draft} != null"
+    }
+  ],
+  "result": {
+    "category": "${sorted.json.category}"
+  }
+}

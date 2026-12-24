@@ -1,0 +1,99 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "GmailTriagePoll",
+  "description": "Every five minutes: lists the inbox's messages since the last look, then in one transaction queues one job for each and moves the cursor, so a crash in between neither loses a message nor sorts one twice. The first run only notes where to start. When Gmail no longer has the history (a stop of a week or more) it starts from now.",
+  "version": "1.0.0",
+  "trigger": {
+    "cron": {
+      "schedule": "*/5 * * * *"
+    }
+  },
+  "steps": [
+    {
+      "name": "last",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "gmail-triage/cursor",
+        "expect": 1
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "cursor": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "cursor"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "rowsAffected": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rows"
+        ],
+        "additionalProperties": true
+      }
+    },
+    {
+      "name": "fresh",
+      "node": "gmail/list-new-messages@1",
+      "inputs": {
+        "historyId": "${last.rows.0.cursor}"
+      },
+      "connect": {
+        "gmail": "gmail"
+      },
+      "onError": [
+        {
+          "name": "restart",
+          "node": "db/write@1",
+          "inputs": {
+            "query": "gmail-triage/save",
+            "params": {
+              "cursor": ""
+            }
+          },
+          "if": "${error.code} == not_found"
+        }
+      ]
+    },
+    {
+      "transaction": "keep",
+      "steps": [
+        {
+          "name": "queued",
+          "node": "queue/enqueue@1",
+          "inputs": {
+            "queue": "gmail-triage",
+            "id": "gmail:${item.id}",
+            "payload": "${item}"
+          },
+          "each": "${fresh.messages}"
+        },
+        {
+          "name": "saved",
+          "node": "db/write@1",
+          "inputs": {
+            "query": "gmail-triage/save",
+            "params": {
+              "cursor": "${fresh.historyId}"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "result": {
+    "cursor": "${fresh.historyId}"
+  }
+}

@@ -21217,7 +21217,7 @@
               "provider": "google"
             }
           },
-          "description": "Writes a draft for a person to check and send. Gmail takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
+          "description": "Writes a draft for a person to check and send: a new message, or with replyToMessageId an answer in that message's thread. Gmail takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.",
           "effects": [
             "gmail.draft"
           ],
@@ -21272,7 +21272,13 @@
               "html": {
                 "type": "string"
               },
+              "replyToMessageId": {
+                "description": "The message this draft answers, in its thread.",
+                "minLength": 1,
+                "type": "string"
+              },
               "subject": {
+                "description": "Needed unless replyToMessageId is given: then it is that message's, with Re:.",
                 "type": "string"
               },
               "text": {
@@ -21280,15 +21286,11 @@
                 "type": "string"
               },
               "to": {
-                "description": "One address, or several separated by commas.",
+                "description": "One address, or several separated by commas. Needed unless replyToMessageId is given: then the default is who that message says to answer.",
                 "minLength": 1,
                 "type": "string"
               }
             },
-            "required": [
-              "to",
-              "subject"
-            ],
             "type": "object"
           },
           "output": {
@@ -22398,7 +22400,7 @@
         }
       ],
       "path": "connectors/communication/gmail",
-      "version": "0.4.0"
+      "version": "0.5.0"
     },
     {
       "category": "communication",
@@ -33655,6 +33657,180 @@
               "provider": "whatsapp-cloud"
             }
           },
+          "description": "Checks a webhook's X-Hub-Signature-256 like whatsapp-cloud/verify-webhook@1 and answers what it carries as flat lists: Meta may put several messages and delivery statuses in one request. A webhook about something else answers empty lists.",
+          "effects": [],
+          "errors": [
+            "invalid_signature",
+            "invalid_input"
+          ],
+          "id": "whatsapp-cloud/read-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "body": {
+                "description": "The raw body, byte for byte: ${request.rawBody}.",
+                "type": "string"
+              },
+              "signature": {
+                "description": "The X-Hub-Signature-256 header.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "body",
+              "signature"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "messages": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "at": {
+                      "description": "ISO 8601.",
+                      "type": "string"
+                    },
+                    "buttonId": {
+                      "description": "The id of the button or row picked.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "filename": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "from": {
+                      "description": "Who to answer: the phone number, or Meta's user id when the person hides it.",
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "mediaId": {
+                      "description": "For whatsapp-cloud/get-media@1.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "message": {
+                      "description": "As Meta sent it."
+                    },
+                    "mimeType": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "name": {
+                      "description": "The name on the person's profile.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "phoneNumberId": {
+                      "description": "The business number it came to.",
+                      "type": "string"
+                    },
+                    "replyTo": {
+                      "description": "The id of the message this one answers.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "text": {
+                      "description": "The text, a file's caption, or the title of the button or row picked.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "type": {
+                      "description": "text, image, audio, video, document, sticker, location, contacts, interactive, button, reaction or unsupported.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "phoneNumberId",
+                    "from",
+                    "name",
+                    "at",
+                    "type",
+                    "text",
+                    "buttonId",
+                    "mediaId",
+                    "mimeType",
+                    "filename",
+                    "replyTo",
+                    "message"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "statuses": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "at": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "description": "Why a failed one failed.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "messageId": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "sent, delivered, read or failed.",
+                      "type": "string"
+                    },
+                    "to": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "messageId",
+                    "to",
+                    "status",
+                    "at",
+                    "error"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "messages",
+              "statuses"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "whatsapp": {
+              "provider": "whatsapp-cloud"
+            }
+          },
           "description": "Sends a text with up to 3 buttons, or with a list of up to 10 choices. WhatsApp takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
           "effects": [
             "whatsapp-cloud.send"
@@ -34301,7 +34477,7 @@
         }
       ],
       "path": "connectors/communication/whatsapp-cloud",
-      "version": "0.4.0"
+      "version": "0.5.0"
     },
     {
       "category": "communication",
@@ -132964,6 +133140,107 @@
     {
       "blocks": [],
       "connectors": [
+        "fal",
+        "blotato"
+      ],
+      "description": "Makes a video with AI and posts it to your networks: a prompt goes to a model on fal (Veo, Seedance, Kling, any other), and when the video is ready it is published on each TikTok, Instagram, YouTube or other account you named, through Blotato.",
+      "files": [
+        "migrations/ai_video.sql",
+        "queries/ai-video/add.sql",
+        "queries/ai-video/fail.sql",
+        "queries/ai-video/finish.sql",
+        "queries/ai-video/give-up.sql",
+        "queries/ai-video/one.sql",
+        "queries/ai-video/posted.sql",
+        "queries/ai-video/posts.sql",
+        "workflows/v1/ai-video/ask/ask.json",
+        "workflows/v1/ai-video/fan-out/fan-out.json",
+        "workflows/v1/ai-video/publish/publish.json",
+        "workflows/v1/ai-video/ready/ready.json",
+        "workflows/v1/ai-video/start/start.json",
+        "workflows/v1/ai-video/status/status.json"
+      ],
+      "keywords": [
+        "video",
+        "ai",
+        "ia",
+        "fal",
+        "veo",
+        "seedance",
+        "kling",
+        "blotato",
+        "tiktok",
+        "instagram",
+        "youtube",
+        "reels",
+        "shorts",
+        "social",
+        "publish"
+      ],
+      "name": "ai-video",
+      "path": "recipes/ai-video",
+      "setup": [
+        "blokctl connection add fal --name fal --field apiKey=<key>",
+        "blokctl connection add blotato --name blotato --field apiKey=<key>",
+        "Set BLOK_PUBLIC_APP_URL to the app's public https address (fal posts the result to it) and BLOK_PUBLIC_VIDEO_MODEL to a text-to-video model of fal.ai/models",
+        "The ids of your accounts come from Blotato: Settings, or a step with blotato/list-accounts@1",
+        "It works from queues: run blokctl serve --workers (or blokctl dev --workers)"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "blocks": [],
+      "connectors": [
+        "openai",
+        "wordpress",
+        "resend"
+      ],
+      "description": "Articles for your WordPress blog, written with AI and published by a person: you give a subject, a job writes the article and draws its cover, leaves it in WordPress as a draft and e-mails you the link to read, change and publish it.",
+      "files": [
+        "migrations/article_writer.sql",
+        "queries/article-writer/ask.sql",
+        "queries/article-writer/cover.sql",
+        "queries/article-writer/done.sql",
+        "queries/article-writer/failed.sql",
+        "queries/article-writer/keep-cover.sql",
+        "queries/article-writer/one.sql",
+        "templates/article-writer-ready.html",
+        "templates/article-writer.txt",
+        "workflows/v1/article-writer/ask/ask.json",
+        "workflows/v1/article-writer/status/status.json",
+        "workflows/v1/article-writer/tell/tell.json",
+        "workflows/v1/article-writer/write/write.json"
+      ],
+      "keywords": [
+        "blog",
+        "wordpress",
+        "seo",
+        "article",
+        "artigo",
+        "content",
+        "conteudo",
+        "writer",
+        "ai",
+        "ia",
+        "openai",
+        "image",
+        "draft"
+      ],
+      "name": "article-writer",
+      "path": "recipes/article-writer",
+      "setup": [
+        "blokctl connection add wordpress --name wordpress --field siteUrl=https://<your site> --field user=<user> --field appPassword=<application password>",
+        "blokctl connection add openai --name openai --field apiKey=<sk-...>",
+        "blokctl connection add resend --name resend --field apiKey=<re_...>",
+        "Set BLOK_PUBLIC_AI_MODEL, BLOK_PUBLIC_WORDPRESS_URL (the site's address, for the link in the e-mail), BLOK_PUBLIC_MAIL_FROM (a sender of a domain verified in Resend) and BLOK_PUBLIC_MAIL_TO",
+        "Say how your blog writes in templates/article-writer.txt",
+        "It writes from a queue: run blokctl serve --workers (or blokctl dev --workers)"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "blocks": [],
+      "connectors": [
         "google-calendar",
         "resend"
       ],
@@ -133203,6 +133480,49 @@
     {
       "blocks": [],
       "connectors": [
+        "gmail",
+        "openai"
+      ],
+      "description": "Sorts your Gmail with AI: every five minutes each new message in the inbox is read, gets a label (to reply, to read, bills, newsletters) and, when somebody expects an answer, a draft of it in the same thread. Nothing is sent: a person checks the draft and sends it.",
+      "files": [
+        "migrations/gmail_triage.sql",
+        "queries/gmail-triage/cursor.sql",
+        "queries/gmail-triage/save.sql",
+        "templates/gmail-triage-message.txt",
+        "templates/gmail-triage.txt",
+        "workflows/v1/gmail-triage/poll/poll.json",
+        "workflows/v1/gmail-triage/sort/sort.json"
+      ],
+      "keywords": [
+        "gmail",
+        "email",
+        "e-mail",
+        "inbox",
+        "triage",
+        "label",
+        "classify",
+        "draft",
+        "reply",
+        "ai",
+        "ia",
+        "openai",
+        "assistant",
+        "cron"
+      ],
+      "name": "gmail-triage",
+      "path": "recipes/gmail-triage",
+      "setup": [
+        "blokctl connection add google --name gmail --field accessToken=<OAuth token with gmail.modify and gmail.compose>",
+        "blokctl connection add openai --name openai --field apiKey=<sk-...>",
+        "Set BLOK_PUBLIC_AI_MODEL to the model that reads the messages",
+        "Say who you are and how you write in templates/gmail-triage.txt; the labels are the enum in workflows/v1/gmail-triage/sort",
+        "It runs on a schedule: run blokctl serve --workers (or blokctl dev --workers)"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "blocks": [],
+      "connectors": [
         "instagram"
       ],
       "description": "Someone comments the keyword on an Instagram post and gets the link in a direct message, plus an answer under the comment. Takes Meta's webhook (the confirmation and the signed events), answers it at once and works from a queue, one message per comment.",
@@ -133373,6 +133693,57 @@
         "blokctl serve binds auth/issue-session@1's jwt connection to BLOK_JWT_SECRET; under blokctl dev set BLOK_JWT_SECRET and blokctl connection add jwt --name jwt --field secret=<the same value> (without it dev answers dev: tokens)"
       ],
       "version": "1.1.0"
+    },
+    {
+      "blocks": [],
+      "connectors": [
+        "openai",
+        "resend"
+      ],
+      "description": "A daily e-mail with the news that matters to you, written by AI: it reads the RSS feeds you follow every hour, keeps each item once, and every morning the model picks and sums up what is new, with links. Feeds are added and taken off by routes.",
+      "files": [
+        "migrations/news_digest.sql",
+        "queries/news-digest/feeds.sql",
+        "queries/news-digest/follow.sql",
+        "queries/news-digest/keep.sql",
+        "queries/news-digest/sent.sql",
+        "queries/news-digest/unfollow.sql",
+        "queries/news-digest/waiting.sql",
+        "templates/news-digest.txt",
+        "workflows/v1/news-digest/collect/collect.json",
+        "workflows/v1/news-digest/feeds/feeds.json",
+        "workflows/v1/news-digest/follow/follow.json",
+        "workflows/v1/news-digest/read/read.json",
+        "workflows/v1/news-digest/send/send.json",
+        "workflows/v1/news-digest/unfollow/unfollow.json"
+      ],
+      "keywords": [
+        "news",
+        "rss",
+        "feed",
+        "digest",
+        "newsletter",
+        "email",
+        "summary",
+        "resumo",
+        "noticias",
+        "ai",
+        "ia",
+        "openai",
+        "cron",
+        "daily"
+      ],
+      "name": "news-digest",
+      "path": "recipes/news-digest",
+      "setup": [
+        "blokctl node add rss/read@1 (a single node of the catalog, which a recipe does not add)",
+        "blokctl connection add openai --name openai --field apiKey=<sk-...>",
+        "blokctl connection add resend --name resend --field apiKey=<re_...>",
+        "Set BLOK_PUBLIC_AI_MODEL, BLOK_PUBLIC_DIGEST_FROM (a sender of a domain verified in Resend) and BLOK_PUBLIC_DIGEST_TO",
+        "Say what interests you in templates/news-digest.txt; the time of the e-mail is the cron of workflows/v1/news-digest/send (UTC)",
+        "It runs on a schedule: run blokctl serve --workers (or blokctl dev --workers), then add a feed: POST /digest/feeds {\"url\": \"https://...\"}"
+      ],
+      "version": "1.0.0"
     },
     {
       "blocks": [],
@@ -133569,6 +133940,51 @@
     {
       "blocks": [],
       "connectors": [
+        "openai",
+        "google-sheets"
+      ],
+      "description": "Reads photos of receipts and invoices with AI: a signed-in user sends a picture, the model reads who, when, how much and what for, the amount is kept in cents, and a line goes to a Google Sheet. The same picture twice counts once.",
+      "files": [
+        "migrations/receipt_reader.sql",
+        "queries/receipt-reader/keep.sql",
+        "queries/receipt-reader/mine.sql",
+        "queries/receipt-reader/row.sql",
+        "queries/receipt-reader/seen.sql",
+        "templates/receipt-reader.txt",
+        "workflows/v1/receipt-reader/list/list.json",
+        "workflows/v1/receipt-reader/read/read.json",
+        "workflows/v1/receipt-reader/to-sheet/to-sheet.json"
+      ],
+      "keywords": [
+        "receipt",
+        "invoice",
+        "recibo",
+        "nota",
+        "expense",
+        "despesa",
+        "ocr",
+        "vision",
+        "ai",
+        "ia",
+        "openai",
+        "google sheets",
+        "planilha",
+        "finance"
+      ],
+      "name": "receipt-reader",
+      "path": "recipes/receipt-reader",
+      "setup": [
+        "blokctl connection add openai --name openai --field apiKey=<sk-...>",
+        "blokctl connection add google --name sheets --field accessToken=<OAuth token with the spreadsheets scope>",
+        "Set BLOK_PUBLIC_AI_MODEL to a model that sees images, BLOK_PUBLIC_RECEIPTS_SHEET to the spreadsheet's id and BLOK_PUBLIC_RECEIPTS_RANGE to its tab and columns (Receipts!A:G)",
+        "The columns are: date, merchant, tax id, category, total, currency, who sent it",
+        "Lines go to the sheet from a queue: run blokctl serve --workers (or blokctl dev --workers)"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "blocks": [],
+      "connectors": [
         "asaas"
       ],
       "description": "Monthly Pix or boleto subscriptions on Asaas: an hourly sweep claims the due ones and queues one charge job each, the job creates the Asaas charge once however often it is retried, and Asaas's webhook keeps each charge's status.",
@@ -133691,6 +134107,51 @@
     {
       "blocks": [],
       "connectors": [
+        "telegram",
+        "openai"
+      ],
+      "description": "An AI assistant on Telegram: people write or send a voice message, it is transcribed, and the model answers with the conversation in mind, from what you wrote about your business. Each message is a durable job, answered once.",
+      "files": [
+        "migrations/telegram_assistant.sql",
+        "queries/telegram-assistant/forget.sql",
+        "queries/telegram-assistant/memory.sql",
+        "queries/telegram-assistant/remember.sql",
+        "templates/telegram-assistant.txt",
+        "workflows/v1/telegram-assistant/answer/answer.json",
+        "workflows/v1/telegram-assistant/receive/receive.json",
+        "workflows/v1/telegram-assistant/turn/turn.json"
+      ],
+      "keywords": [
+        "ai",
+        "assistant",
+        "assistente",
+        "chatbot",
+        "bot",
+        "atendimento",
+        "agent",
+        "voice",
+        "audio",
+        "transcribe",
+        "memory",
+        "openai",
+        "customer support",
+        "ia",
+        "telegram"
+      ],
+      "name": "telegram-assistant",
+      "path": "recipes/telegram-assistant",
+      "setup": [
+        "Make a bot with @BotFather, then: blokctl connection add telegram --name telegram --field token=<the bot's token> --field webhookSecret=<a long random text>",
+        "blokctl connection add openai --name openai --field apiKey=<sk-...>",
+        "Set BLOK_PUBLIC_ASSISTANT_MODEL to the model that answers and BLOK_PUBLIC_ASSISTANT_HELLO to what the bot says on /start",
+        "Say who the assistant is and what it knows in templates/telegram-assistant.txt",
+        "It answers from a queue: run blokctl serve --workers (or blokctl dev --workers), then point the bot at the app once, with the curl in the README"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "blocks": [],
+      "connectors": [
         "typeform",
         "slack"
       ],
@@ -133749,6 +134210,54 @@
       "name": "webhook-to-slack",
       "path": "recipes/webhook-to-slack",
       "setup": [],
+      "version": "1.0.0"
+    },
+    {
+      "blocks": [],
+      "connectors": [
+        "whatsapp-cloud",
+        "openai"
+      ],
+      "description": "An AI assistant on WhatsApp: people write or send a voice message, it is transcribed, and the model answers with the conversation in mind, from what you wrote about your business. Each message is a durable job, answered once.",
+      "files": [
+        "migrations/whatsapp_assistant.sql",
+        "queries/whatsapp-assistant/forget.sql",
+        "queries/whatsapp-assistant/memory.sql",
+        "queries/whatsapp-assistant/remember.sql",
+        "templates/whatsapp-assistant.txt",
+        "workflows/v1/whatsapp-assistant/answer/answer.json",
+        "workflows/v1/whatsapp-assistant/confirm/confirm.json",
+        "workflows/v1/whatsapp-assistant/receive/receive.json",
+        "workflows/v1/whatsapp-assistant/turn/turn.json"
+      ],
+      "keywords": [
+        "ai",
+        "assistant",
+        "assistente",
+        "chatbot",
+        "bot",
+        "atendimento",
+        "agent",
+        "voice",
+        "audio",
+        "transcribe",
+        "memory",
+        "openai",
+        "customer support",
+        "ia",
+        "whatsapp",
+        "meta"
+      ],
+      "name": "whatsapp-assistant",
+      "path": "recipes/whatsapp-assistant",
+      "setup": [
+        "blokctl connection add whatsapp-cloud --name whatsapp --field accessToken=<system user token> --field phoneNumberId=<id> --field appSecret=<the Meta app's secret> --field verifyToken=<words you choose>",
+        "blokctl connection add openai --name openai --field apiKey=<sk-...>",
+        "Set BLOK_PUBLIC_ASSISTANT_MODEL to the model that answers",
+        "Say who the assistant is and what it knows in templates/whatsapp-assistant.txt",
+        "In the Meta app, WhatsApp > Configuration: the callback URL is https://<your app>/webhooks/whatsapp, with the same verify token; subscribe to the field messages",
+        "It answers from a queue: run blokctl serve --workers (or blokctl dev --workers)"
+      ],
       "version": "1.0.0"
     }
   ]

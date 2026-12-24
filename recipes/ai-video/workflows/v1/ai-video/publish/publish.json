@@ -1,0 +1,93 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "AiVideoPublish",
+  "description": "Posts one video to one account, once, and keeps what Blotato said.",
+  "version": "1.0.0",
+  "trigger": {
+    "queue": {
+      "name": "ai-video-publish",
+      "concurrency": 4
+    }
+  },
+  "steps": [
+    {
+      "name": "post",
+      "node": "blotato/publish-post@1",
+      "inputs": {
+        "accountId": "${request.body.post.accountId}",
+        "platform": "${request.body.post.platform}",
+        "text": "${request.body.caption}",
+        "mediaUrls": [
+          "${request.body.url}"
+        ],
+        "target": "${request.body.post.target}"
+      },
+      "connect": {
+        "blotato": "blotato"
+      },
+      "onError": [
+        {
+          "name": "refused",
+          "node": "db/write@1",
+          "inputs": {
+            "query": "ai-video/posted",
+            "params": {
+              "video": "${request.body.video}",
+              "account": "${request.body.post.accountId}",
+              "platform": "${request.body.post.platform}",
+              "status": "failed",
+              "post": null,
+              "error": "${error.code}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "conditions": [
+        {
+          "if": "${post.postId} != null",
+          "steps": [
+            {
+              "name": "posted",
+              "node": "db/write@1",
+              "inputs": {
+                "query": "ai-video/posted",
+                "params": {
+                  "video": "${request.body.video}",
+                  "account": "${request.body.post.accountId}",
+                  "platform": "${request.body.post.platform}",
+                  "status": "${post.status}",
+                  "post": "${post.postId}",
+                  "error": null
+                }
+              }
+            }
+          ]
+        },
+        {
+          "else": [
+            {
+              "name": "unsure",
+              "node": "db/write@1",
+              "inputs": {
+                "query": "ai-video/posted",
+                "params": {
+                  "video": "${request.body.video}",
+                  "account": "${request.body.post.accountId}",
+                  "platform": "${request.body.post.platform}",
+                  "status": "${post.status}",
+                  "post": null,
+                  "error": null
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "result": {
+    "status": "${post.status}"
+  }
+}

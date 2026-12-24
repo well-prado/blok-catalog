@@ -1,0 +1,33 @@
+{
+  "name": "receipt-reader",
+  "version": "1.0.0",
+  "description": "Reads photos of receipts and invoices with AI: a signed-in user sends a picture, the model reads who, when, how much and what for, the amount is kept in cents, and a line goes to a Google Sheet. The same picture twice counts once.",
+  "keywords": [
+    "receipt",
+    "invoice",
+    "recibo",
+    "nota",
+    "expense",
+    "despesa",
+    "ocr",
+    "vision",
+    "ai",
+    "ia",
+    "openai",
+    "google sheets",
+    "planilha",
+    "finance"
+  ],
+  "connectors": [
+    "openai",
+    "google-sheets"
+  ],
+  "blocks": [],
+  "setup": [
+    "blokctl connection add openai --name openai --field apiKey=<sk-...>",
+    "blokctl connection add google --name sheets --field accessToken=<OAuth token with the spreadsheets scope>",
+    "Set BLOK_PUBLIC_AI_MODEL to a model that sees images, BLOK_PUBLIC_RECEIPTS_SHEET to the spreadsheet's id and BLOK_PUBLIC_RECEIPTS_RANGE to its tab and columns (Receipts!A:G)",
+    "The columns are: date, merchant, tax id, category, total, currency, who sent it",
+    "Lines go to the sheet from a queue: run blokctl serve --workers (or blokctl dev --workers)"
+  ]
+}

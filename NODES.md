@@ -2296,15 +2296,15 @@ Sends a push notification to Expo push tokens (ExponentPushToken[..]) through th
 
 ## gmail/create-draft@1
 
-Writes a draft for a person to check and send. Gmail takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
+Writes a draft for a person to check and send: a new message, or with replyToMessageId an answer in that message's thread. Gmail takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
 
-- Input: `attachments` array, `bcc` string, `cc` string, `html` string, `subject` string (required), `text` string, `to` string (required)
+- Input: `attachments` array, `bcc` string, `cc` string, `html` string, `replyToMessageId` string, `subject` string, `text` string, `to` string
 - Output: `draftId` string, `messageId` string, `status` string (required)
 - Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `timeout`, `rate_limited`, `upstream_unavailable`
 - Effects: `gmail.draft`
 - Connections: `gmail`
 - Add: `blokctl node add gmail/create-draft@1`
-- Version: 0.4.0 (connector gmail)
+- Version: 0.5.0 (connector gmail)
 
 ## gmail/create-label@1
 
@@ -2316,7 +2316,7 @@ Creates a label. One that is there already is answered, not repeated.
 - Effects: `gmail.write`
 - Connections: `gmail`
 - Add: `blokctl node add gmail/create-label@1`
-- Version: 0.4.0 (connector gmail)
+- Version: 0.5.0 (connector gmail)
 
 ## gmail/get-attachment@1
 
@@ -2328,7 +2328,7 @@ Downloads an attachment of up to 5 MB.
 - Effects: none
 - Connections: `gmail`
 - Add: `blokctl node add gmail/get-attachment@1`
-- Version: 0.4.0 (connector gmail)
+- Version: 0.5.0 (connector gmail)
 
 ## gmail/get-message@1
 
@@ -2340,7 +2340,7 @@ Reads a message: its addresses, subject, text, HTML and what is attached.
 - Effects: none
 - Connections: `gmail`
 - Add: `blokctl node add gmail/get-message@1`
-- Version: 0.4.0 (connector gmail)
+- Version: 0.5.0 (connector gmail)
 
 ## gmail/get-thread@1
 
@@ -2352,7 +2352,7 @@ Reads a whole conversation, each message as plain text, oldest first.
 - Effects: none
 - Connections: `gmail`
 - Add: `blokctl node add gmail/get-thread@1`
-- Version: 0.4.0 (connector gmail)
+- Version: 0.5.0 (connector gmail)
 
 ## gmail/list-labels@1
 
@@ -2364,7 +2364,7 @@ Lists the account's labels and their ids.
 - Effects: none
 - Connections: `gmail`
 - Add: `blokctl node add gmail/list-labels@1`
-- Version: 0.4.0 (connector gmail)
+- Version: 0.5.0 (connector gmail)
 
 ## gmail/list-messages@1
 
@@ -2376,7 +2376,7 @@ Lists the ids of the messages in the connected Gmail account that a Gmail search
 - Effects: none
 - Connections: `gmail`
 - Add: `blokctl node add gmail/list-messages@1`
-- Version: 0.4.0 (connector gmail)
+- Version: 0.5.0 (connector gmail)
 
 ## gmail/list-new-messages@1
 
@@ -2388,7 +2388,7 @@ Lists the messages that arrived since a point in the mailbox's history, for a wo
 - Effects: none
 - Connections: `gmail`
 - Add: `blokctl node add gmail/list-new-messages@1`
-- Version: 0.4.0 (connector gmail)
+- Version: 0.5.0 (connector gmail)
 
 ## gmail/list-threads@1
 
@@ -2400,7 +2400,7 @@ Lists conversations a Gmail search finds, newest first.
 - Effects: none
 - Connections: `gmail`
 - Add: `blokctl node add gmail/list-threads@1`
-- Version: 0.4.0 (connector gmail)
+- Version: 0.5.0 (connector gmail)
 
 ## gmail/modify-labels@1
 
@@ -2412,7 +2412,7 @@ Adds and removes a message's labels. Removing UNREAD marks it read, removing INB
 - Effects: `gmail.modify`
 - Connections: `gmail`
 - Add: `blokctl node add gmail/modify-labels@1`
-- Version: 0.4.0 (connector gmail)
+- Version: 0.5.0 (connector gmail)
 
 ## gmail/reply@1
 
@@ -2424,7 +2424,7 @@ Answers a message in its thread, to whoever it says to answer. Gmail takes no id
 - Effects: `gmail.send`
 - Connections: `gmail`
 - Add: `blokctl node add gmail/reply@1`
-- Version: 0.4.0 (connector gmail)
+- Version: 0.5.0 (connector gmail)
 
 ## gmail/send-draft@1
 
@@ -2436,7 +2436,7 @@ Sends a draft, for example one a person has read and approved. Gmail takes no id
 - Effects: `gmail.send`
 - Connections: `gmail`
 - Add: `blokctl node add gmail/send-draft@1`
-- Version: 0.4.0 (connector gmail)
+- Version: 0.5.0 (connector gmail)
 
 ## gmail/send@1
 
@@ -2448,7 +2448,7 @@ Sends an email from the connected Gmail account (Gmail API users.messages.send):
 - Effects: `gmail.send`
 - Connections: `gmail`
 - Add: `blokctl node add gmail/send@1`
-- Version: 0.4.0 (connector gmail)
+- Version: 0.5.0 (connector gmail)
 
 ## gmail/trash-message@1
 
@@ -2460,7 +2460,7 @@ Moves a message or a whole conversation to the trash, or back. Gmail empties the
 - Effects: `gmail.write`
 - Connections: `gmail`
 - Add: `blokctl node add gmail/trash-message@1`
-- Version: 0.4.0 (connector gmail)
+- Version: 0.5.0 (connector gmail)
 
 ## google-chat/list-messages@1
 
@@ -3924,7 +3924,7 @@ Answers the request Meta makes to a webhook's address before it uses it: checks 
 - Effects: none
 - Connections: `whatsapp`
 - Add: `blokctl node add whatsapp-cloud/confirm-webhook@1`
-- Version: 0.4.0 (connector whatsapp-cloud)
+- Version: 0.5.0 (connector whatsapp-cloud)
 
 ## whatsapp-cloud/get-media@1
 
@@ -3936,7 +3936,7 @@ Downloads a file somebody sent, 10 MB at most, by the id in the webhook.
 - Effects: none
 - Connections: `whatsapp`
 - Add: `blokctl node add whatsapp-cloud/get-media@1`
-- Version: 0.4.0 (connector whatsapp-cloud)
+- Version: 0.5.0 (connector whatsapp-cloud)
 
 ## whatsapp-cloud/mark-read@1
 
@@ -3948,7 +3948,19 @@ Marks an incoming WhatsApp message (and the ones before it) as read, so the send
 - Effects: `whatsapp.read`
 - Connections: `whatsapp`
 - Add: `blokctl node add whatsapp-cloud/mark-read@1`
-- Version: 0.4.0 (connector whatsapp-cloud)
+- Version: 0.5.0 (connector whatsapp-cloud)
+
+## whatsapp-cloud/read-webhook@1
+
+Checks a webhook's X-Hub-Signature-256 like whatsapp-cloud/verify-webhook@1 and answers what it carries as flat lists: Meta may put several messages and delivery statuses in one request. A webhook about something else answers empty lists.
+
+- Input: `body` string (required), `signature` string (required)
+- Output: `messages` array (required), `statuses` array (required)
+- Errors: `invalid_signature`, `invalid_input`
+- Effects: none
+- Connections: `whatsapp`
+- Add: `blokctl node add whatsapp-cloud/read-webhook@1`
+- Version: 0.5.0 (connector whatsapp-cloud)
 
 ## whatsapp-cloud/send-interactive@1
 
@@ -3960,7 +3972,7 @@ Sends a text with up to 3 buttons, or with a list of up to 10 choices. WhatsApp 
 - Effects: `whatsapp-cloud.send`
 - Connections: `whatsapp`
 - Add: `blokctl node add whatsapp-cloud/send-interactive@1`
-- Version: 0.4.0 (connector whatsapp-cloud)
+- Version: 0.5.0 (connector whatsapp-cloud)
 
 ## whatsapp-cloud/send-location@1
 
@@ -3972,7 +3984,7 @@ Sends a point on the map, with a name and an address. WhatsApp takes no idempote
 - Effects: `whatsapp-cloud.send`
 - Connections: `whatsapp`
 - Add: `blokctl node add whatsapp-cloud/send-location@1`
-- Version: 0.4.0 (connector whatsapp-cloud)
+- Version: 0.5.0 (connector whatsapp-cloud)
 
 ## whatsapp-cloud/send-media@1
 
@@ -3984,7 +3996,7 @@ Sends an image, video, audio, document or sticker, by public URL or by the id of
 - Effects: `whatsapp-cloud.send`
 - Connections: `whatsapp`
 - Add: `blokctl node add whatsapp-cloud/send-media@1`
-- Version: 0.4.0 (connector whatsapp-cloud)
+- Version: 0.5.0 (connector whatsapp-cloud)
 
 ## whatsapp-cloud/send-reaction@1
 
@@ -3996,7 +4008,7 @@ Reacts to a message with an emoji. An empty one takes the reaction off.
 - Effects: `whatsapp-cloud.send`
 - Connections: `whatsapp`
 - Add: `blokctl node add whatsapp-cloud/send-reaction@1`
-- Version: 0.4.0 (connector whatsapp-cloud)
+- Version: 0.5.0 (connector whatsapp-cloud)
 
 ## whatsapp-cloud/send-template@1
 
@@ -4008,7 +4020,7 @@ Sends an approved WhatsApp message template through the WhatsApp Business Cloud 
 - Effects: `whatsapp.send`
 - Connections: `whatsapp`
 - Add: `blokctl node add whatsapp-cloud/send-template@1`
-- Version: 0.4.0 (connector whatsapp-cloud)
+- Version: 0.5.0 (connector whatsapp-cloud)
 
 ## whatsapp-cloud/send-text@1
 
@@ -4020,7 +4032,7 @@ Sends a WhatsApp text message through the WhatsApp Business Cloud API (POST /<ph
 - Effects: `whatsapp.send`
 - Connections: `whatsapp`
 - Add: `blokctl node add whatsapp-cloud/send-text@1`
-- Version: 0.4.0 (connector whatsapp-cloud)
+- Version: 0.5.0 (connector whatsapp-cloud)
 
 ## whatsapp-cloud/upload-media@1
 
@@ -4032,7 +4044,7 @@ Uploads a file, 10 MB at most, and answers the id send-media takes. WhatsApp kee
 - Effects: `whatsapp-cloud.write`
 - Connections: `whatsapp`
 - Add: `blokctl node add whatsapp-cloud/upload-media@1`
-- Version: 0.4.0 (connector whatsapp-cloud)
+- Version: 0.5.0 (connector whatsapp-cloud)
 
 ## whatsapp-cloud/verify-webhook@1
 
@@ -4044,7 +4056,7 @@ Checks that a webhook really comes from Meta: the X-Hub-Signature-256 header mus
 - Effects: none
 - Connections: `whatsapp`
 - Add: `blokctl node add whatsapp-cloud/verify-webhook@1`
-- Version: 0.4.0 (connector whatsapp-cloud)
+- Version: 0.5.0 (connector whatsapp-cloud)
 
 ## zenvia/send-sms@1
 
