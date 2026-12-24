@@ -245,7 +245,7 @@ test.each([
 
 test("imports: the word from in a string is not an import", () => {
   const dir = fixture();
-  edit(dir, HANDLER, (text) => `${text}\nconst fields = ["from", "to"];\n`);
+  edit(dir, HANDLER, (text) => `${text}\nconst fields = ["from", "to"];\nconst named = { "x-from": "a", "x-to": "b" };\n`);
   expect(rulesRed(dir)).toEqual([]);
 });
 

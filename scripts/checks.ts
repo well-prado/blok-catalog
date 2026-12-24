@@ -34,8 +34,8 @@ const SECRETS: [string, RegExp][] = [
 const SECRET_LITERAL = /\b(?:api[_-]?key|secret|token|password|passwd)\b["']?\s*[:=]\s*["'`][^"'`\s]{20,}["'`]/i;
 const ENV = /\b(?:process|Bun)\s*\.\s*env\b|\bprocess\s*\[\s*["']env["']\s*\]|\bimport\.meta\.env\b/;
 // shortcut: a regex, not a parser; a computed specifier (import(name)) is not seen. Upgrade to Bun.Transpiler's scanImports if one slips by.
-// `from` right after a quote is a word in a string ("from", "to"), not an import.
-const IMPORT = /(?:(?<!["'])\bfrom\s*|\bimport\s*\(\s*|\bimport\s+|\brequire\s*\(\s*)["']([^"']+)["']/g;
+// `from` right after a quote or a hyphen is a word in a string ("from", "x-from"), not an import.
+const IMPORT = /(?:(?<!["'-])\bfrom\s*|\bimport\s*\(\s*|\bimport\s+|\brequire\s*\(\s*)["']([^"']+)["']/g;
 const CODE = /\.(?:[cm]?[jt]sx?)$/;
 
 // Every object in an output schema says additionalProperties: false, nested ones and array items included.

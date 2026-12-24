@@ -89,7 +89,7 @@
     {
       "name": "a key",
       "input": {
-        "text": "key=sk-a1b2c3d4a1b2c3d4a1b2c3d4"
+        "text": "key=sk-a1b2c3d4a1b2c3d4"
       },
       "expect": {
         "output": {
