@@ -180,7 +180,7 @@ Counts the input tokens a Claude Messages request would use (POST {apiBase}/v1/m
 - Effects: none
 - Connections: `anthropic`
 - Add: `blokctl node add anthropic/count-tokens@1`
-- Version: 0.3.2 (connector anthropic)
+- Version: 0.3.3 (connector anthropic)
 
 ## anthropic/message@1
 
@@ -189,10 +189,10 @@ One Claude Messages API call (POST {apiBase}/v1/messages, anthropic-version 2026
 - Input: `maxTokens` integer (required), `messages` array (required), `model` string (required), `system` string
 - Output: `stopReason` string (required), `text` string (required), `usage` object (required)
 - Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
-- Effects: `network`
+- Effects: `network.read`
 - Connections: `anthropic`
 - Add: `blokctl node add anthropic/message@1`
-- Version: 0.3.2 (connector anthropic)
+- Version: 0.3.3 (connector anthropic)
 
 ## anthropic/message@2
 
@@ -204,7 +204,7 @@ One Claude Messages API call (POST {apiBase}/v1/messages, anthropic-version 2023
 - Effects: none
 - Connections: `anthropic`
 - Add: `blokctl node add anthropic/message@2`
-- Version: 0.3.2 (connector anthropic)
+- Version: 0.3.3 (connector anthropic)
 
 ## azure-openai/chat@1
 
@@ -261,10 +261,10 @@ Ranks documents by relevance to a query with a Cohere Rerank model (API v2, POST
 - Input: `documents` array (required), `maxTokensPerDoc` integer, `model` string (required), `query` string (required), `topN` integer
 - Output: `results` array (required), `usage` object (required)
 - Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
-- Effects: `network`
+- Effects: `network.read`
 - Connections: `cohere`
 - Add: `blokctl node add cohere/rerank@1`
-- Version: 0.1.2 (connector cohere)
+- Version: 0.1.3 (connector cohere)
 
 ## deepgram/transcribe@1
 
@@ -309,7 +309,7 @@ Gemini embeddings; implements llm/embed@1. One text is one embedContent call (PO
 - Input: `dimensions` integer, `inputs` array, `model` string (required), `text` string
 - Output: `usage` object (required), `vector` array (required), `vectors` array (required)
 - Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `rate_limited`, `upstream_unavailable`, `timeout`
-- Effects: `network`
+- Effects: `network.read`
 - Connections: `gemini`
 - Add: `blokctl node add gemini/embed@1`
 - Version: 0.3.0 (connector gemini)
@@ -321,7 +321,7 @@ One Gemini generateContent call (POST {apiBase}/models/{model}:generateContent);
 - Input: `contents` array, `jsonSchema` object, `maxTokens` integer, `messages` array, `model` string (required), `prompt` string, `schema` object, `system` string, `systemInstruction` string, `temperature` number, `toolChoice` any, `tools` array
 - Output: `finishReason` string (required), `json` any, `message` object (required), `stopReason` string (required), `text` string (required), `toolCalls` array, `usage` object (required)
 - Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
-- Effects: `network`
+- Effects: `network.read`
 - Connections: `gemini`
 - Add: `blokctl node add gemini/generate@1`
 - Version: 0.3.0 (connector gemini)
@@ -489,7 +489,7 @@ One OpenAI Chat Completions call (POST {apiBase}/chat/completions), or the same 
 - Input: `jsonSchema` object, `maxTokens` integer, `messages` array (required), `model` string (required), `schema` object, `system` string, `temperature` number, `toolChoice` any, `tools` array
 - Output: `finishReason` string (required), `json` any, `message` object (required), `refusal` string, `stopReason` string (required), `text` string (required), `toolCalls` array, `usage` object (required)
 - Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
-- Effects: `network`
+- Effects: `network.read`
 - Connections: `openai`
 - Add: `blokctl node add openai/chat@1`
 - Version: 0.5.0 (connector openai)
@@ -501,7 +501,7 @@ Answers a question about images, or reads what is written in them, as text or as
 - Input: `detail` string, `images` array (required), `jsonSchema` object, `maxTokens` integer, `model` string (required), `prompt` string
 - Output: `finishReason` string (required), `json` any, `text` string (required), `usage` object (required)
 - Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `timeout`, `rate_limited`, `upstream_unavailable`
-- Effects: `network`
+- Effects: `network.read`
 - Connections: `openai`
 - Add: `blokctl node add openai/describe-image@1`
 - Version: 0.5.0 (connector openai)
@@ -513,7 +513,7 @@ Changes an image, or makes one out of several, as a prompt says.
 - Input: `background` string, `format` string, `images` array (required), `maskBase64` string, `model` string, `prompt` string (required), `quality` string, `size` string
 - Output: `contentBase64` string (required), `contentType` string (required), `usage` object (required)
 - Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `timeout`, `rate_limited`, `upstream_unavailable`
-- Effects: `network`
+- Effects: `network.read`
 - Connections: `openai`
 - Add: `blokctl node add openai/edit-image@1`
 - Version: 0.5.0 (connector openai)
@@ -525,7 +525,7 @@ OpenAI Embeddings (POST {apiBase}/embeddings) for one text or a list, or the sam
 - Input: `dimensions` integer, `input` ["string","array"], `inputs` array, `model` string (required)
 - Output: `usage` object (required), `vectors` array (required)
 - Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
-- Effects: `network`
+- Effects: `network.read`
 - Connections: `openai`
 - Add: `blokctl node add openai/embed@1`
 - Version: 0.5.0 (connector openai)
@@ -537,7 +537,7 @@ Makes images from a prompt with OpenAI (POST {apiBase}/images/generations). mode
 - Input: `background` string, `compression` integer, `format` string, `model` string, `n` integer, `prompt` string (required), `quality` string, `size` string
 - Output: `images` array (required), `usage` object
 - Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
-- Effects: `network`
+- Effects: `network.read`
 - Connections: `openai`
 - Add: `blokctl node add openai/generate-image@1`
 - Version: 0.5.0 (connector openai)
@@ -549,7 +549,7 @@ Says whether a text, an image or both are harmful, with OpenAI Moderation (POST 
 - Input: `imageBase64` string, `imageContentType` string, `model` string, `text` string
 - Output: `categories` array (required), `flagged` boolean (required), `scores` object (required)
 - Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
-- Effects: `network`
+- Effects: `network.read`
 - Connections: `openai`
 - Add: `blokctl node add openai/moderate@1`
 - Version: 0.5.0 (connector openai)
@@ -561,7 +561,7 @@ Deprecated: OpenAI shuts down tts-1, tts-1-hd and gpt-4o-mini-tts on 2027-01-06 
 - Input: `format` string, `instructions` string, `model` string, `speed` number, `text` string (required), `voice` string (required)
 - Output: `characters` integer (required), `contentBase64` string (required), `contentType` string (required)
 - Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
-- Effects: `network`
+- Effects: `network.read`
 - Connections: `openai`
 - Add: `blokctl node add openai/speak@1`
 - Version: 0.5.0 (connector openai)
@@ -573,7 +573,7 @@ Transcribes recorded audio to text with OpenAI (POST {apiBase}/audio/transcripti
 - Input: `contentBase64` string (required), `contentType` string, `filename` string, `language` string, `model` string, `prompt` string, `temperature` number
 - Output: `durationSeconds` number, `language` string, `segments` array, `text` string (required)
 - Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
-- Effects: `network`
+- Effects: `network.read`
 - Connections: `openai`
 - Add: `blokctl node add openai/transcribe@1`
 - Version: 0.5.0 (connector openai)
@@ -705,10 +705,10 @@ Voyage AI embeddings (POST /v1/embeddings) for a list of texts: one vector per t
 - Input: `dimensions` integer, `inputType` string, `inputs` array (required), `model` string (required), `truncation` boolean
 - Output: `usage` object (required), `vectors` array (required)
 - Errors: `invalid_input`, `unauthorized`, `forbidden`, `rate_limited`, `upstream_unavailable`, `timeout`
-- Effects: `network`
+- Effects: `network.read`
 - Connections: `voyage`
 - Add: `blokctl node add voyage/embed@1`
-- Version: 0.1.2 (connector voyage)
+- Version: 0.1.3 (connector voyage)
 
 ## voyage/rerank@1
 
@@ -717,10 +717,10 @@ Ranks documents by relevance to a query with a Voyage AI reranker (POST /v1/rera
 - Input: `documents` array (required), `model` string (required), `query` string (required), `topN` integer, `truncation` boolean
 - Output: `results` array (required), `usage` object (required)
 - Errors: `invalid_input`, `unauthorized`, `forbidden`, `rate_limited`, `upstream_unavailable`, `timeout`
-- Effects: `network`
+- Effects: `network.read`
 - Connections: `voyage`
 - Add: `blokctl node add voyage/rerank@1`
-- Version: 0.1.2 (connector voyage)
+- Version: 0.1.3 (connector voyage)
 
 ## xai/chat@1
 

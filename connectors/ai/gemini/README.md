@@ -4,8 +4,8 @@ Generates text or JSON-schema structured output, and embeds text, with Google's 
 
 | Node | What it does | Implements | Effects |
 |---|---|---|---|
-| `gemini/generate@1` | `models/{model}:generateContent`: `{model, prompt \| messages \| contents, systemInstruction? \| system?, maxTokens?, temperature?, jsonSchema? \| schema?, tools?, toolChoice?}` → `{text, json?, toolCalls?, message, finishReason, stopReason, usage: {inputTokens, outputTokens, input, output}}` | `llm/chat@1` | `network` |
-| `gemini/embed@1` | `models/{model}:embedContent` for `{model, text}`, `:batchEmbedContents` for `{model, inputs: [texts]}`, `dimensions?` → `{vector, vectors, usage: {inputTokens, input}}` | `llm/embed@1` | `network` |
+| `gemini/generate@1` | `models/{model}:generateContent`: `{model, prompt \| messages \| contents, systemInstruction? \| system?, maxTokens?, temperature?, jsonSchema? \| schema?, tools?, toolChoice?}` → `{text, json?, toolCalls?, message, finishReason, stopReason, usage: {inputTokens, outputTokens, input, output}}` | `llm/chat@1` | `network.read` |
+| `gemini/embed@1` | `models/{model}:embedContent` for `{model, text}`, `:batchEmbedContents` for `{model, inputs: [texts]}`, `dimensions?` → `{vector, vectors, usage: {inputTokens, input}}` | `llm/embed@1` | `network.read` |
 
 ```json
 {

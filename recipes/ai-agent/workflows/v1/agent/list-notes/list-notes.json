@@ -1,0 +1,34 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "AgentListNotes",
+  "description": "The agent's tool list_notes, called by its turn and never by a route: reads the notes of the conversation's owner and answers the message the model reads.",
+  "version": "1.0.0",
+  "steps": [
+    {
+      "name": "notes",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "agent/notes",
+        "params": {
+          "owner": "${request.body.owner}"
+        }
+      }
+    },
+    {
+      "name": "answer",
+      "node": "json/stringify@1",
+      "inputs": {
+        "value": {
+          "role": "tool",
+          "toolCallId": "${request.body.call.id}",
+          "content": {
+            "notes": "${notes.rows}"
+          }
+        }
+      }
+    }
+  ],
+  "result": {
+    "message": "${answer.text}"
+  }
+}

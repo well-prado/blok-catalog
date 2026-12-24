@@ -5,14 +5,14 @@ editing and understanding, and moderation on OpenAI, over plain `fetch`. Through
 
 | Node | What it does | Implements | Effects |
 |---|---|---|---|
-| `openai/chat@1` | `POST /chat/completions`: `{model, system?, messages, temperature?, maxTokens?, jsonSchema? \| schema?, tools?, toolChoice?}` → `{text, json?, toolCalls?, message, refusal?, finishReason, stopReason, usage: {inputTokens, outputTokens, input, output}}` | `llm/chat@1` | `network` |
-| `openai/embed@1` | `POST /embeddings`: `{model, input: text \| [texts] \| inputs: [texts], dimensions?}` → `{vectors (input order), usage: {inputTokens, input}}` | `llm/embed@1` | `network` |
-| `openai/transcribe@1` | `POST /audio/transcriptions` (multipart): `{contentBase64 (≤ 5 MB), contentType?, filename?, model? (gpt-transcribe), language?, prompt?, temperature?}` → `{text, segments?: [{start, end, text, speaker?}], language?, durationSeconds?}` | `audio/transcribe@1` | `network` |
-| `openai/speak@1` | **Deprecated: stops working on 2027-01-06; use `elevenlabs/speak@1`.** `POST /audio/speech`: `{text (≤ 4096), voice, model? (gpt-4o-mini-tts), format? (mp3), instructions?, speed?}` → `{contentBase64 (≤ 5 MB), contentType, characters}` | `speech/synthesize@1` | `network` |
-| `openai/generate-image@1` | `POST /images/generations`: `{prompt, model? (gpt-image-2.6-sunburst), size?, quality?, n? (1-4), format? (png), background?, compression?}` → `{images: [{contentBase64, contentType, revisedPrompt?}] (≤ 5 MB together), usage?: {inputTokens, outputTokens, totalTokens}}` | | `network` |
-| `openai/moderate@1` | `POST /moderations`: `{text? and/or imageBase64?, imageContentType?, model? (omni-moderation-latest)}` → `{flagged, categories: [flagged names], scores: {harassment, …, violenceGraphic}}` | | `network` |
-| `openai/describe-image@1` | Answers a question about images, or reads what is written in them, as text or as JSON of a given shape. `{model, prompt?, images, detail?, maxTokens?, jsonSchema?}` → `{text, json?, finishReason, usage}` |  | `network` |
-| `openai/edit-image@1` | Changes an image, or makes one out of several, as a prompt says. `{prompt, images, maskBase64?, model?, size?, quality?, format?, background?}` → `{contentBase64, contentType, usage}` |  | `network` |
+| `openai/chat@1` | `POST /chat/completions`: `{model, system?, messages, temperature?, maxTokens?, jsonSchema? \| schema?, tools?, toolChoice?}` → `{text, json?, toolCalls?, message, refusal?, finishReason, stopReason, usage: {inputTokens, outputTokens, input, output}}` | `llm/chat@1` | `network.read` |
+| `openai/embed@1` | `POST /embeddings`: `{model, input: text \| [texts] \| inputs: [texts], dimensions?}` → `{vectors (input order), usage: {inputTokens, input}}` | `llm/embed@1` | `network.read` |
+| `openai/transcribe@1` | `POST /audio/transcriptions` (multipart): `{contentBase64 (≤ 5 MB), contentType?, filename?, model? (gpt-transcribe), language?, prompt?, temperature?}` → `{text, segments?: [{start, end, text, speaker?}], language?, durationSeconds?}` | `audio/transcribe@1` | `network.read` |
+| `openai/speak@1` | **Deprecated: stops working on 2027-01-06; use `elevenlabs/speak@1`.** `POST /audio/speech`: `{text (≤ 4096), voice, model? (gpt-4o-mini-tts), format? (mp3), instructions?, speed?}` → `{contentBase64 (≤ 5 MB), contentType, characters}` | `speech/synthesize@1` | `network.read` |
+| `openai/generate-image@1` | `POST /images/generations`: `{prompt, model? (gpt-image-2.6-sunburst), size?, quality?, n? (1-4), format? (png), background?, compression?}` → `{images: [{contentBase64, contentType, revisedPrompt?}] (≤ 5 MB together), usage?: {inputTokens, outputTokens, totalTokens}}` | | `network.read` |
+| `openai/moderate@1` | `POST /moderations`: `{text? and/or imageBase64?, imageContentType?, model? (omni-moderation-latest)}` → `{flagged, categories: [flagged names], scores: {harassment, …, violenceGraphic}}` | | `network.read` |
+| `openai/describe-image@1` | Answers a question about images, or reads what is written in them, as text or as JSON of a given shape. `{model, prompt?, images, detail?, maxTokens?, jsonSchema?}` → `{text, json?, finishReason, usage}` |  | `network.read` |
+| `openai/edit-image@1` | Changes an image, or makes one out of several, as a prompt says. `{prompt, images, maskBase64?, model?, size?, quality?, format?, background?}` → `{contentBase64, contentType, usage}` |  | `network.read` |
 
 ```json
 {

@@ -167,7 +167,7 @@
           },
           "description": "One Claude Messages API call (POST {apiBase}/v1/messages, anthropic-version 2026-10-21); implements llm/chat@1. The app names the model and maxTokens. Answers the reply's text blocks joined, the stop reason and token usage. A reply cut by maxTokens (stopReason max_tokens) or declined (stopReason refusal) is an answer, not an error. The key comes from the anthropic connection (apiKey; optional apiBase). Errors are the common codes: rate_limited and upstream_unavailable (429, 5xx, 529 overloaded, no answer) are retryable.",
           "effects": [
-            "network"
+            "network.read"
           ],
           "errors": [
             "invalid_input",
@@ -562,7 +562,7 @@
         }
       ],
       "path": "connectors/ai/anthropic",
-      "version": "0.3.2"
+      "version": "0.3.3"
     },
     {
       "category": "ai",
@@ -1375,7 +1375,7 @@
           },
           "description": "Ranks documents by relevance to a query with a Cohere Rerank model (API v2, POST /v2/rerank). Answers each kept document's index in the input list and its relevance score, best first: all of them, or the topN best. The app names the model (e.g. rerank-v3.5). The key comes from the cohere connection (apiKey; optional apiBase).",
           "effects": [
-            "network"
+            "network.read"
           ],
           "errors": [
             "invalid_input",
@@ -1475,7 +1475,7 @@
         }
       ],
       "path": "connectors/ai/cohere",
-      "version": "0.1.2"
+      "version": "0.1.3"
     },
     {
       "category": "ai",
@@ -2104,7 +2104,7 @@
           },
           "description": "Gemini embeddings; implements llm/embed@1. One text is one embedContent call (POST {apiBase}/models/{model}:embedContent); a list of inputs is one batchEmbedContents call. The app names the model; dimensions is sent as outputDimensionality. Answers the vectors in input order, vector (the first), and the tokens it cost when Gemini reports them (0 otherwise). The key comes from the gemini connection (apiKey, sent in the x-goog-api-key header; optional apiBase). Errors are the common codes; rate_limited and upstream_unavailable are retryable.",
           "effects": [
-            "network"
+            "network.read"
           ],
           "errors": [
             "invalid_input",
@@ -2218,7 +2218,7 @@
           },
           "description": "One Gemini generateContent call (POST {apiBase}/models/{model}:generateContent); implements llm/chat@1. Give a prompt, messages ({role, content}, as llm/chat@1 takes them), or contents in the API's shape (contents wins, then messages, then prompt). The app names the model. With jsonSchema (or schema) the answer is constrained to that schema (responseJsonSchema) and returned parsed as json. With tools the reply may ask for some of them: toolCalls, and stopReason tool_use; append message and one {role: tool, toolCallId, content} per call, and ask again. A reply cut by maxTokens (finishReason MAX_TOKENS) or stopped for safety is an answer, not an error; a prompt Gemini blocks outright is provider_rejected. The key comes from the gemini connection (apiKey, sent in the x-goog-api-key header; optional apiBase). Errors are the common codes; rate_limited and upstream_unavailable are retryable.",
           "effects": [
-            "network"
+            "network.read"
           ],
           "errors": [
             "invalid_input",
@@ -5001,7 +5001,7 @@
           },
           "description": "One OpenAI Chat Completions call (POST {apiBase}/chat/completions), or the same call on any OpenAI-compatible provider through apiBase; implements llm/chat@1. The app names the model. system, when given, goes first as a system message. With jsonSchema (or schema) the answer is constrained to that schema (strict structured output) and returned parsed as json. With tools the reply may ask for some of them: toolCalls, and stopReason tool_use; append message and one {role: tool, toolCallId, content} per call, and ask again. A reply cut by maxTokens is an answer with finishReason (and stopReason) length, not an error. The key comes from the openai connection (apiKey; optional apiBase and organization). Errors are the common codes; rate_limited and upstream_unavailable are retryable.",
           "effects": [
-            "network"
+            "network.read"
           ],
           "errors": [
             "invalid_input",
@@ -5286,7 +5286,7 @@
           },
           "description": "Answers a question about images, or reads what is written in them, as text or as JSON of a given shape.",
           "effects": [
-            "network"
+            "network.read"
           ],
           "errors": [
             "invalid_input",
@@ -5404,7 +5404,7 @@
           },
           "description": "Changes an image, or makes one out of several, as a prompt says.",
           "effects": [
-            "network"
+            "network.read"
           ],
           "errors": [
             "invalid_input",
@@ -5535,7 +5535,7 @@
           },
           "description": "OpenAI Embeddings (POST {apiBase}/embeddings) for one text or a list, or the same call on an OpenAI-compatible provider through apiBase; implements llm/embed@1. The app names the model. Give input (a text or a list) or inputs (a list); dimensions shortens the vectors on models that allow it. Answers one vector per text, in the order given. The key comes from the openai connection (apiKey; optional apiBase and organization). Errors are the common codes; rate_limited and upstream_unavailable are retryable.",
           "effects": [
-            "network"
+            "network.read"
           ],
           "errors": [
             "invalid_input",
@@ -5648,7 +5648,7 @@
           },
           "description": "Makes images from a prompt with OpenAI (POST {apiBase}/images/generations). model defaults to gpt-image-2.6-sunburst; n is 1 to 4. Answers each image as contentBase64 with its contentType, and the tokens billed when OpenAI says them. The images together are at most 5 MB: more is refused (ask for fewer, smaller, jpeg or webp ones, or a lower compression). The key comes from the openai connection (apiKey; optional apiBase and organization). Errors are the common codes (a prompt the safety system refuses is invalid_input); rate_limited and upstream_unavailable are retryable. Changes nothing: a retry only costs other images.",
           "effects": [
-            "network"
+            "network.read"
           ],
           "errors": [
             "invalid_input",
@@ -5794,7 +5794,7 @@
           },
           "description": "Says whether a text, an image or both are harmful, with OpenAI Moderation (POST {apiBase}/moderations; free on OpenAI). model defaults to omni-moderation-latest, which reads text and images. Answers flagged, the flagged categories and a score (0-1) per category, named as OpenAI does in camelCase (hate/threatening is hateThreatening, self-harm/intent is selfHarmIntent). The key comes from the openai connection (apiKey; optional apiBase and organization). Errors are the common codes; rate_limited and upstream_unavailable are retryable. Changes nothing.",
           "effects": [
-            "network"
+            "network.read"
           ],
           "errors": [
             "invalid_input",
@@ -5946,7 +5946,7 @@
           },
           "description": "Deprecated: OpenAI shuts down tts-1, tts-1-hd and gpt-4o-mini-tts on 2027-01-06 with no successor on /audio/speech; use elevenlabs/speak@1 (same speech/synthesize@1). Reads text aloud with OpenAI text-to-speech (POST {apiBase}/audio/speech): an answer in voice, e.g. a WhatsApp voice reply (format opus). model defaults to gpt-4o-mini-tts, which takes instructions on tone. Answers the audio as contentBase64 (at most 5 MB; longer audio is refused) with its contentType and the characters sent. The key comes from the openai connection (apiKey; optional apiBase and organization). Errors are the common codes; rate_limited and upstream_unavailable are retryable. Changes nothing: a retry only costs another synthesis.",
           "effects": [
-            "network"
+            "network.read"
           ],
           "errors": [
             "invalid_input",
@@ -6045,7 +6045,7 @@
           },
           "description": "Transcribes recorded audio to text with OpenAI (POST {apiBase}/audio/transcriptions, multipart): a WhatsApp voice note, a call, a meeting. Give the audio as contentBase64 (at most 5 MB) with its contentType (audio/ogg, audio/mpeg, audio/wav, audio/webm, audio/mp4, audio/flac) or a filename with its extension. model defaults to gpt-transcribe; whisper-1 answers segments, gpt-4o-transcribe-diarize answers segments with a speaker. Answers the transcript, and the segments, language and duration when the model gives them. The key comes from the openai connection (apiKey; optional apiBase and organization). Errors are the common codes; rate_limited and upstream_unavailable are retryable. Changes nothing: a retry only costs another transcription.",
           "effects": [
-            "network"
+            "network.read"
           ],
           "errors": [
             "invalid_input",
@@ -8049,7 +8049,7 @@
           },
           "description": "Voyage AI embeddings (POST /v1/embeddings) for a list of texts: one vector per text, in input order. inputType query or document makes Voyage add its retrieval prompt (embed chunks as document, questions as query); dimensions sets output_dimension on models that take it. The app names the model (e.g. voyage-3.5). The key comes from the voyage connection (apiKey; optional apiBase).",
           "effects": [
-            "network"
+            "network.read"
           ],
           "errors": [
             "invalid_input",
@@ -8144,7 +8144,7 @@
           },
           "description": "Ranks documents by relevance to a query with a Voyage AI reranker (POST /v1/rerank). Answers each kept document's index in the input list and its relevance score, best first: all of them, or the topN best. The app names the model (e.g. rerank-2.5). The key comes from the voyage connection (apiKey; optional apiBase).",
           "effects": [
-            "network"
+            "network.read"
           ],
           "errors": [
             "invalid_input",
@@ -8241,7 +8241,7 @@
         }
       ],
       "path": "connectors/ai/voyage",
-      "version": "0.1.2"
+      "version": "0.1.3"
     },
     {
       "category": "ai",
@@ -107579,6 +107579,57 @@
         "blokctl connection add ga4 --name ga4 --field measurementId=G-XXXXXXX --field apiSecret=<secret> and BLOK_PUBLIC_ADS_GA4=on",
         "blokctl connection add tiktok --name tiktok --field pixelCode=<pixel code> --field accessToken=<token> and BLOK_PUBLIC_ADS_TIKTOK=on",
         "The sends run from queues: blokctl serve --workers (or blokctl dev --workers)"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "blocks": [],
+      "connectors": [
+        "openai"
+      ],
+      "description": "An AI agent that remembers the conversation and uses tools: a signed-in user writes, the model answers, asks for tools and gets their answers, each turn in a durable job of its own. The memory is in the app's own database, and a tool is a workflow step; OpenAI, or any llm/chat@1 node with tools.",
+      "files": [
+        "migrations/agent.sql",
+        "queries/agent/close.sql",
+        "queries/agent/conversation.sql",
+        "queries/agent/memory.sql",
+        "queries/agent/note-add.sql",
+        "queries/agent/notes.sql",
+        "queries/agent/open.sql",
+        "queries/agent/say.sql",
+        "queries/agent/transcript.sql",
+        "templates/agent-prompt.txt",
+        "workflows/v1/agent/conversation/conversation.json",
+        "workflows/v1/agent/list-notes/list-notes.json",
+        "workflows/v1/agent/save-note/save-note.json",
+        "workflows/v1/agent/send/send.json",
+        "workflows/v1/agent/turn/turn.json"
+      ],
+      "keywords": [
+        "ai",
+        "agent",
+        "agente",
+        "ia",
+        "llm",
+        "openai",
+        "chat",
+        "chatbot",
+        "assistant",
+        "assistente",
+        "tools",
+        "function-calling",
+        "memory",
+        "conversation",
+        "claude",
+        "gemini"
+      ],
+      "name": "ai-agent",
+      "path": "recipes/ai-agent",
+      "setup": [
+        "blokctl connection add openai --name openai --field apiKey=<sk-...>",
+        "Set BLOK_PUBLIC_AGENT_MODEL to the model that answers (one that takes tools)",
+        "Say who the agent is in templates/agent-prompt.txt, and give it your own tools in workflows/v1/agent/turn, one workflow each like workflows/v1/agent/save-note",
+        "The agent works from a queue: run blokctl serve --workers (or blokctl dev --workers)"
       ],
       "version": "1.0.0"
     },
