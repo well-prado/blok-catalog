@@ -1,6 +1,6 @@
 {
   "name": "zenvia",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "communication",
   "description": "Send SMS and WhatsApp template messages in Brazil and Latin America through Zenvia's API v2.",
   "keywords": ["zenvia", "sms", "whatsapp", "template", "text message", "phone", "brazil", "notification", "messaging", "otp"],

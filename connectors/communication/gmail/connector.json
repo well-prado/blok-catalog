@@ -1,6 +1,6 @@
 {
   "name": "gmail",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "category": "communication",
   "description": "Send, answer, read, draft and label email in a Gmail account through the Gmail API, with an OAuth access token the app obtains.",
   "keywords": ["gmail", "google", "email", "mail", "send", "inbox", "smtp", "message", "notification", "reply", "draft", "label", "attachment"],

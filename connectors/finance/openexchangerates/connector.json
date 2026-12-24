@@ -1,6 +1,6 @@
 {
   "name": "openexchangerates",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "finance",
   "description": "Read the latest currency exchange rates from Open Exchange Rates, as exact decimal strings for money conversion.",
   "keywords": ["open exchange rates", "openexchangerates", "exchange rate", "currency", "fx", "forex", "money", "conversion", "cotação", "câmbio", "finance"],

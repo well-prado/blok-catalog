@@ -1,6 +1,6 @@
 {
   "name": "deepseek",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "ai",
   "description": "Chat with DeepSeek's models, as llm/chat@1 with tools and JSON answers.",
   "keywords": [

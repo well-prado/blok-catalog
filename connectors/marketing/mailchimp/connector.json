@@ -1,6 +1,6 @@
 {
   "name": "mailchimp",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "marketing",
   "description": "Add, update, tag and look up Mailchimp audience members through the Marketing API.",
   "keywords": [

@@ -1,6 +1,6 @@
 {
   "name": "vonage",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "communication",
   "description": "Send SMS through Vonage's (Nexmo) SMS API.",
   "keywords": ["vonage", "nexmo", "sms", "text message", "phone", "notification", "messaging", "otp"],

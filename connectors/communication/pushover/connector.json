@@ -1,6 +1,6 @@
 {
   "name": "pushover",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "communication",
   "description": "Send Pushover notifications to a person's or a group's phones, and see whether an emergency one was acknowledged.",
   "keywords": [

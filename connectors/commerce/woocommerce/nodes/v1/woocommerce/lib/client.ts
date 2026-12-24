@@ -79,7 +79,7 @@ export async function call(ctx: Ctx, method: string, path: string, send: Send = 
       bytes = new Uint8Array(await res.arrayBuffer());
     } catch (e: any) {
       // Never the error's own message: it can carry the URL.
-      throw fail("upstream_unavailable", `WooCommerce did not answer (${e?.code ?? e?.name})${maybe}`);
+      throw fail("upstream_unavailable", `WooCommerce did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})${maybe}`);
     }
     // A 429 did nothing, so one short wait is safe even for a write that may not be sent twice.
     const wait = Number(res.headers.get("retry-after") ?? NaN);
@@ -88,7 +88,8 @@ export async function call(ctx: Ctx, method: string, path: string, send: Send = 
       continue;
     }
     const data = parse(bytes);
-    const code = res.ok ? null : refusedCode(res.status);
+    // An order or a product that isn't there is a 400 with a code such as woocommerce_rest_shop_order_invalid_id.
+    const code = res.ok ? null : res.status === 400 && /^woocommerce_rest_\w+_invalid_id$/.test(data?.code) ? "not_found" : refusedCode(res.status);
     if (!code) return { status: res.status, headers: res.headers, bytes, data };
     let said = String((data?.message) ?? `HTTP ${res.status}`).slice(0, 500);
     for (const secret of [conn.consumerKey, conn.consumerSecret, conn.webhookSecret]) if (secret) said = said.replaceAll(secret, "***");

@@ -98,7 +98,7 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
   } catch (e: any) {
     if (e?.name === "TimeoutError")
       throw fail("timeout", "Postmark did not answer in time: the e-mail may have been sent, and a retry of this step will not send it again");
-    throw fail("upstream_unavailable", `Postmark did not answer (${e?.code ?? e?.name})`);
+    throw fail("upstream_unavailable", `Postmark did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})`);
   }
   if (res.status === 200) {
     let b: any = null;

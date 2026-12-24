@@ -1,6 +1,6 @@
 {
   "name": "strapi",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "cms",
   "description": "Read, create, update and delete the content of a Strapi 5 server.",
   "keywords": [

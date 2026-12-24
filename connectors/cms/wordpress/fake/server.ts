@@ -12,7 +12,10 @@ const ROUTES: [string, string, (req: Recorded) => Response][] = [
   ["POST", "/wp-json/wp/v2/posts", () => Response.json(POST, { status: 201 })],
   ["POST", "/wp-json/wp/v2/posts/12", () => Response.json(POST)],
   ["GET", "/wp-json/wp/v2/posts", () => Response.json([POST], { headers: { "x-wp-total": "1", "x-wp-totalpages": "1" } })],
-  ["POST", "/wp-json/wp/v2/media", () => Response.json({ id: 30, source_url: "https://blog.example.com/a.png" }, { status: 201 })],
+  ["POST", "/wp-json/wp/v2/media", (req) =>
+    /^multipart\/form-data/.test(req.headers.get("content-type") ?? "") && / name="file"; filename="[^"]+"/.test(req.body)
+      ? Response.json({ id: 30, source_url: "https://blog.example.com/a.png" }, { status: 201 })
+      : Response.json(refusal(400, "Invalid Content-Disposition supplied."), { status: 400 })],
 ];
 
 const matches = (pattern: string, path: string) => {

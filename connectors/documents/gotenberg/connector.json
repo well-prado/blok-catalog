@@ -1,6 +1,6 @@
 {
   "name": "gotenberg",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "documents",
   "description": "HTML to PDF with a self-hosted Gotenberg (Chromium): invoices, reports and contracts designed in HTML and CSS.",
   "keywords": ["gotenberg", "pdf", "html", "chromium", "document", "render", "convert", "invoice", "report"],

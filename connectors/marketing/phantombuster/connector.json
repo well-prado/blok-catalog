@@ -1,6 +1,6 @@
 {
   "name": "phantombuster",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "marketing",
   "description": "Launch PhantomBuster agents and read what they found, through the PhantomBuster API v2.",
   "keywords": [

@@ -74,7 +74,7 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
   } catch (e: any) {
     if (e?.name === "TimeoutError") throw fail("timeout", `Linear did not answer in ${TIMEOUT_MS / 1000} s; the issue may have been created`);
     const why = NEVER_LEFT.has(e?.code) ? "nothing was sent" : "the issue may have been created";
-    throw fail("upstream_unavailable", `Linear could not be reached (${e?.code ?? e?.name}); ${why}`);
+    throw fail("upstream_unavailable", `Linear could not be reached (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name}); ${why}`);
   }
   let data: any = null;
   try {

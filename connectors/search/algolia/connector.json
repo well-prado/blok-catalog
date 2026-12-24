@@ -1,6 +1,6 @@
 {
   "name": "algolia",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "search",
   "description": "Save, search (filters, facets) and delete records in an Algolia index through the Search REST API.",
   "keywords": ["algolia", "search", "full-text", "index", "facets", "filter", "instant-search", "search-engine"],

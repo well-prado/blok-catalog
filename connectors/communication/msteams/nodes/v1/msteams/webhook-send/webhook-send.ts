@@ -27,7 +27,7 @@ const fail = (code: string, message: string) => Object.assign(new Error(message)
 // A fetch that got no answer: a timeout, or no connection at all. Either way the message may have been posted.
 export function networkError(e: any) {
   if (e?.name === "TimeoutError") return fail("timeout", "Teams did not answer in time; the message may have been posted");
-  return fail("upstream_unavailable", `Teams did not answer (${e?.code ?? e?.name}); the message may have been posted`);
+  return fail("upstream_unavailable", `Teams did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name}); the message may have been posted`);
 }
 
 function webhook(raw: string | undefined) {

@@ -54,7 +54,7 @@ async function github(conn: Conn, path: string, body: unknown, maybe: string): P
     });
     text = await res.text();
   } catch (e: any) {
-    throw fail("upstream_unavailable", `GitHub did not answer (${e?.code ?? e?.name})${maybe}`);
+    throw fail("upstream_unavailable", `GitHub did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})${maybe}`);
   }
   let data: any = null;
   try {

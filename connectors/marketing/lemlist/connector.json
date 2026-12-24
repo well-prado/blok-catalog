@@ -1,6 +1,6 @@
 {
   "name": "lemlist",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "marketing",
   "description": "Add leads to lemlist campaigns, look leads up and list campaigns through the lemlist API.",
   "keywords": [

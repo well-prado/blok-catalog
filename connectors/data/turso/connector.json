@@ -1,6 +1,6 @@
 {
   "name": "turso",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "data",
   "description": "Run SQL on a Turso (libSQL) database over its HTTP API: one statement with its rows as objects, or several in one transaction. Edge SQLite with no driver or connection to hold.",
   "keywords": ["turso", "libsql", "sqlite", "sql", "database", "edge", "serverless", "hrana", "transaction", "batch"],

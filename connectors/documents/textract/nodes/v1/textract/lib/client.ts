@@ -106,7 +106,7 @@ export async function call(ctx: Ctx, method: string, path: string, send: Send = 
     } catch (e: any) {
       // Never the error's own message: it can carry the URL.
       if (e?.name === "TimeoutError") throw fail("timeout", "Amazon Textract did not answer in time");
-      throw fail("upstream_unavailable", `Amazon Textract did not answer (${e?.code ?? e?.name})${maybe}`);
+      throw fail("upstream_unavailable", `Amazon Textract did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})${maybe}`);
     }
     // A 429 did nothing, so one short wait is safe even for a write that may not be sent twice.
     const wait = Number(res.headers.get("retry-after") ?? NaN);

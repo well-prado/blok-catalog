@@ -38,7 +38,7 @@ async function sendBatch(url: string, headers: Record<string, string>, tokens: s
     } catch {}
   } catch (e: any) {
     if (e?.name === "TimeoutError") return all("timeout", `no answer in ${TIMEOUT_MS / 1000} s`);
-    return all("upstream_unavailable", String(e?.code ?? e?.name));
+    return all("upstream_unavailable", String(e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name));
   }
   const said = Array.isArray(body?.errors) ? body.errors.map((x: any) => `${x?.code}: ${x?.message}`).join("; ") : `HTTP ${res.status}`;
   if (res.status !== 200) return all(codeFor(res.status), said);

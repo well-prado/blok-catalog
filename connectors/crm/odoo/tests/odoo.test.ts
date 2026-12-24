@@ -94,6 +94,13 @@ describe.each(NODES)("failures of %p", (run, input, contract, path) => {
     expect(e.message).toContain("the reason given");
   });
 
+  test("a Python error behind a 500: invalid_input, not a retry", async () => {
+    fake.script({ path, status: 500, body: { name: "builtins.ValueError", message: "Invalid field 'nope' in 'crm.lead'" } });
+    const e = await failure(run(input, ctx()), contract, conn);
+    expect(e.code).toBe("invalid_input");
+    expect(e.message).toBe("Invalid field 'nope' in 'crm.lead'");
+  });
+
   test("a dropped connection: upstream_unavailable", async () => {
     fake.script({ path, drop: true, times: 3 });
     expect((await failure(run(input, ctx()), contract, conn)).code).toBe("upstream_unavailable");

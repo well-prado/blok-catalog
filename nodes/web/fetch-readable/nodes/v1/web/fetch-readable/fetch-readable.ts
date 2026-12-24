@@ -124,7 +124,7 @@ export async function fetchPage(raw: string, maxBytes: number, timeoutMs: number
   } catch (e: any) {
     if (e?.code && typeof e.code === "string" && /^[a-z_]+$/.test(e.code)) throw e;
     if (e?.name === "TimeoutError" || signal.aborted) throw fail("timeout", `no answer in ${timeoutMs / 1000} s`);
-    throw fail("upstream_unavailable", `${url.host} could not be reached (${e?.code ?? e?.name ?? "network error"})`);
+    throw fail("upstream_unavailable", `${url.host} could not be reached (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name ?? "network error"})`);
   }
 }
 

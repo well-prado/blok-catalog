@@ -37,6 +37,7 @@ nodes/<family>/<name>/                    one folder per single node, written by
   README.md, CHANGELOG.md
   nodes/v<major>/<family>/<name>/        what `blokctl node add` ejects: contract, handler, <name>.test.json
 interfaces/<family>/<verb>@<major>.json  a family interface (email/send@1) that provider nodes implement
+live/                                    connectors against the real services in Docker: bun live/live.ts [service...]
 kit/fake-http.ts                         the shared fake-server helper (free port, scripted answers, recorded requests)
 kit/docker.ts                            starts a real server in Docker for a service that is not HTTP (MySQL, Kafka, SFTP)
 kit/blok-app.ts                          a recipe's test app: blokctl init, add recipe, connections, check, dev
@@ -132,6 +133,14 @@ A connector is in the catalog only when `bun run gate` passes with it:
   packages in its `package.json`; its fake and tests may also import `kit/`. Never another connector's files.
 
 The gate also fails on `tsc --noEmit` and on any test, and when `index.json` no longer matches the folders.
+
+## Against the real service
+
+A fake only knows what the documentation says. `bun live/live.ts wordpress odoo` starts the real services in Docker,
+ejects each connector into a new app and runs its nodes through `blokctl run`: every call has to answer, or fail with
+the code it should. With no name it runs them all (`live/services.ts`): wordpress, woocommerce, nocodb, baserow,
+mattermost, odoo, gitlab and ollama. It needs Docker, `blokctl` and several GB of images, so it is not part of the
+gate: run it after a change to one of those connectors.
 
 ## The n8n rule
 

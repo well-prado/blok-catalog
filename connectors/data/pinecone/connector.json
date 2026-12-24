@@ -1,6 +1,6 @@
 {
   "name": "pinecone",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "data",
   "description": "Store and search embeddings in a Pinecone index through its data-plane REST API: upsert vectors with metadata, query the nearest with a filter.",
   "keywords": ["pinecone", "vector", "embedding", "rag", "semantic", "search", "similarity", "database"],

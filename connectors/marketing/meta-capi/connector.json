@@ -1,6 +1,6 @@
 {
   "name": "meta-capi",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "marketing",
   "description": "Report sales and leads to Meta (Facebook/Instagram ads) from the server through the Conversions API, so ad blockers cannot drop them; hashed user data, fbc from fbclid, event_id dedupe with the pixel.",
   "keywords": ["meta", "facebook", "instagram", "capi", "conversions", "conversion", "pixel", "ads", "attribution", "server-side", "tracking", "marketing", "purchase"],

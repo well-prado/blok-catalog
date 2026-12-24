@@ -114,7 +114,7 @@ async function call(conn: Conn, method: string, path: string, body?: unknown): P
     }
   } catch (e: any) {
     if (!e?.code && !["TimeoutError", "AbortError", "TypeError"].includes(e?.name)) throw e; // a bad key: our own error
-    throw fail("upstream_unavailable", `Snowflake did not answer (${e?.code ?? e?.name})`);
+    throw fail("upstream_unavailable", `Snowflake did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})`);
   }
   if (status === 200 || status === 202) return { status, data };
   const said = String(data?.message ?? `HTTP ${status}`).slice(0, 500);

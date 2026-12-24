@@ -1,6 +1,6 @@
 {
   "name": "snowflake",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "data",
   "description": "Query and change a Snowflake account over its SQL API: a token or a key pair, no driver, and writes a retry cannot repeat.",
   "keywords": [

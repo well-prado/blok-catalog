@@ -63,7 +63,7 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
     text = await res.text();
   } catch (e: any) {
     if (e?.name === "TimeoutError") throw fail("timeout", "Resend did not answer in time; retrying the step sends at most once");
-    throw fail("upstream_unavailable", `Resend did not answer (${e?.code ?? e?.name}); retrying the step sends at most once`);
+    throw fail("upstream_unavailable", `Resend did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name}); retrying the step sends at most once`);
   }
 
   let body: any = null;

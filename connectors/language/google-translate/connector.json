@@ -1,6 +1,6 @@
 {
   "name": "google-translate",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "language",
   "description": "Translate texts and detect their language with Google Cloud Translation (Basic, v2).",
   "keywords": [

@@ -1,6 +1,6 @@
 {
   "name": "matrix",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "communication",
   "description": "Post messages to Matrix rooms (Element and any other homeserver), read them and join a room.",
   "keywords": [

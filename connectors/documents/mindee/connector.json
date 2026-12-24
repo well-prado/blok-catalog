@@ -1,6 +1,6 @@
 {
   "name": "mindee",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "documents",
   "description": "Read invoices, receipts, IDs and any other document into fields with a Mindee extraction model.",
   "keywords": [

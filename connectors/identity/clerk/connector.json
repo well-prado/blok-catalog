@@ -1,6 +1,6 @@
 {
   "name": "clerk",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "identity",
   "description": "Check Clerk session tokens on the server (RS256 against the instance's JWKS, exp, nbf, iss, azp, organization claims) and read Clerk users from the Backend API.",
   "keywords": ["clerk", "auth", "authentication", "session", "jwt", "jwks", "login", "user", "identity", "organization"],

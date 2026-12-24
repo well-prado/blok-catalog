@@ -39,7 +39,7 @@ async function siteverify(base: string, form: URLSearchParams) {
     return { status: res.status, body };
   } catch (e: any) {
     if (NEVER_LEFT.has(e?.code)) throw fail("upstream_unavailable", `hCaptcha could not be reached (${e.code})`);
-    throw fail("timeout", `hCaptcha did not answer (${e?.code ?? e?.name}); the token may be spent`);
+    throw fail("timeout", `hCaptcha did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name}); the token may be spent`);
   }
 }
 

@@ -1,6 +1,6 @@
 {
   "name": "upstash",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "data",
   "description": "Get, set (with expiry) and increment keys in Upstash Redis over its REST API: serverless key-value storage with no connection to hold.",
   "keywords": ["upstash", "redis", "kv", "key-value", "cache", "counter", "rate-limit", "ttl", "serverless", "rest"],

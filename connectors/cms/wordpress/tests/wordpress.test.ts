@@ -83,9 +83,9 @@ describe("wordpress/upload-media@1", () => {
     const req = fake.requests.at(-1)!;
     expect(req.method).toBe("POST");
     expect(req.path).toBe("/wp-json/wp/v2/media");
-    expect(Object.fromEntries(req.query)).toEqual({ alt_text: "Hi" });
-    expect(req.headers.get("content-type")).toBe("image/png");
-    expect(req.headers.get("content-disposition")).toBe("attachment; filename*=UTF-8''a%C3%A7%C3%A3o.png");
+    expect(req.headers.get("content-type")).toStartWith("multipart/form-data; boundary=");
+    expect(req.body).toContain('name="file"; filename="ação.png"\r\nContent-Type: image/png');
+    expect(req.body).toMatch(/name="alt_text"\r\n\r\nHi\r\n/);
   });
 
   test("a step that has started before sends nothing: maybe_created", async () => {
@@ -95,9 +95,9 @@ describe("wordpress/upload-media@1", () => {
     expect(fake.requests).toHaveLength(0);
   });
 
-  test("the file's bytes are the body", async () => {
+  test("the file's bytes are in the form", async () => {
     await uploadMedia(input, ctx());
-    expect(fake.requests[0]!.body).toBe("hello");
+    expect(fake.requests[0]!.body).toContain("\r\n\r\nhello\r\n");
   });
 });
 

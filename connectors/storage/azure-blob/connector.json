@@ -1,6 +1,6 @@
 {
   "name": "azure-blob",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "storage",
   "description": "Put, get, delete and presign (service SAS) blobs in an Azure Blob Storage container, over the REST API with Shared Key or a SAS token. Implements storage/put, get, delete and presign.",
   "keywords": ["azure", "blob", "azure blob storage", "object storage", "storage", "container", "file", "upload", "download", "sas", "presigned url", "microsoft"],

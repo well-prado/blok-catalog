@@ -1,6 +1,6 @@
 {
   "name": "spotify",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "media",
   "description": "Search Spotify, create playlists, fill them and read what an account played, through the Spotify Web API.",
   "keywords": [

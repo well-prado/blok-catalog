@@ -15,7 +15,7 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
   const orders = data.map((x: any) => ({
     id: x.id, number: x.number, orderStatus: x.status, currency: x.currency, total: x.total,
     createdAt: x.date_created_gmt, email: x.billing?.email ?? "",
-    items: x.line_items.map((l: any) => ({ name: l.name, quantity: l.quantity, sku: l.sku ?? null, total: l.total })),
+    items: x.line_items.map((l: any) => ({ name: l.name, quantity: l.quantity, sku: l.sku || null, total: l.total })),
   }));
   return { orders, total: Number(headers.get("x-wp-total") ?? orders.length), pages: Number(headers.get("x-wp-totalpages") ?? 1) };
 }

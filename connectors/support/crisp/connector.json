@@ -1,6 +1,6 @@
 {
   "name": "crisp",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "category": "support",
   "description": "Send messages and private notes into Crisp chat conversations with a plugin token.",
   "keywords": ["crisp", "support", "chat", "live chat", "message", "conversation", "atendimento"],

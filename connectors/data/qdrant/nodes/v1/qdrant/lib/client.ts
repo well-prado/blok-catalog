@@ -81,7 +81,7 @@ export function qdrant(ctx: Ctx) {
     } catch (e: any) {
       // Never the error's own message: it can carry the URL.
       if (e?.name === "TimeoutError") throw fail("timeout", `Qdrant did not answer within ${settings.timeoutMs} ms`);
-      throw fail("upstream_unavailable", `Qdrant could not be reached (${e?.code ?? e?.name})`);
+      throw fail("upstream_unavailable", `Qdrant could not be reached (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})`);
     }
     let json: any = null;
     try {

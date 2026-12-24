@@ -1,6 +1,6 @@
 {
   "name": "launchdarkly",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "flags",
   "description": "Evaluate LaunchDarkly feature flags server-side from the SDK polling endpoint (cached 30 s): on/off, prerequisites, individual targets, 'in' rules and a fixed fallthrough. Rollouts and other operators answer the default with a reason.",
   "keywords": [

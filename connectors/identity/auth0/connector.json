@@ -1,6 +1,6 @@
 {
   "name": "auth0",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "identity",
   "description": "Read Auth0 users and merge their user_metadata and app_metadata through the Management API, with a cached client-credentials token. Sign-in with Auth0 goes through the oidc connector.",
   "keywords": ["auth0", "okta", "identity", "user", "management-api", "metadata", "app_metadata", "roles", "auth"],

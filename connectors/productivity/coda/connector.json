@@ -1,6 +1,6 @@
 {
   "name": "coda",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "productivity",
   "description": "Read, add, update and delete the rows of Coda tables.",
   "keywords": [

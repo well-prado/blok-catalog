@@ -98,7 +98,7 @@ async function send(url: string, init: RequestInit, timeoutMs: number): Promise<
   } catch (e: any) {
     // Never the error's own message: it can carry the URL.
     if (e?.name === "TimeoutError") throw fail("timeout", `PayPal did not answer within ${timeoutMs} ms`);
-    throw fail("upstream_unavailable", `PayPal could not be reached or dropped the connection (${String(e?.code ?? e?.name)})`);
+    throw fail("upstream_unavailable", `PayPal could not be reached or dropped the connection (${String(e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name)})`);
   }
   let body: any = null;
   try {

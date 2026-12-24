@@ -66,4 +66,5 @@ bun run fake         # the fake alone
 
 ## Changelog
 
+- 0.1.3: upload-media sends the file as a form: WordPress refused every upload before (CAT-56).
 - 0.1.0: first release.

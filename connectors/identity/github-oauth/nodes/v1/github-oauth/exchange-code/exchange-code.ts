@@ -43,7 +43,7 @@ async function exchange(c: ReturnType<typeof connOf>, input: Input) {
     });
   } catch (e: any) {
     if (e?.name === "TimeoutError") throw fail("timeout", "GitHub did not answer in time; the code may have been used");
-    throw fail("upstream_unavailable", `GitHub did not answer (${e?.code ?? e?.name})`);
+    throw fail("upstream_unavailable", `GitHub did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})`);
   }
   let json: any = null;
   try {
@@ -71,7 +71,7 @@ async function api(c: ReturnType<typeof connOf>, token: string, path: string): P
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
   } catch (e: any) {
-    throw fail("upstream_unavailable", `GitHub's API did not answer ${path} (${e?.code ?? e?.name})`);
+    throw fail("upstream_unavailable", `GitHub's API did not answer ${path} (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})`);
   }
   let json: any = null;
   try {

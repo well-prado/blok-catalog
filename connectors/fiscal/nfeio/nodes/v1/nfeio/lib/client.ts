@@ -49,7 +49,7 @@ export function nfeio(ctx: Ctx) {
     } catch (e: any) {
       // Never the error's own message: only its name or code.
       if (e?.name === "TimeoutError") throw fail("timeout", `NFE.io did not answer in ${TIMEOUT_MS / 1000} s`);
-      throw fail("upstream_unavailable", `NFE.io could not be reached (${e?.code ?? e?.name ?? "network error"})`);
+      throw fail("upstream_unavailable", `NFE.io could not be reached (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name ?? "network error"})`);
     }
     let parsed: any = null;
     try {

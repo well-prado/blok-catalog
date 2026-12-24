@@ -1,6 +1,6 @@
 {
   "name": "google-slides",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "productivity",
   "description": "Read a Google Slides presentation's text and fill a template's {{fields}} and images through the Slides API v1.",
   "keywords": [

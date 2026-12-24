@@ -1,6 +1,6 @@
 {
   "name": "home-assistant",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "iot",
   "description": "Read a home's sensors and devices and control them through Home Assistant's REST API.",
   "keywords": [

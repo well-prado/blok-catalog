@@ -1,6 +1,6 @@
 {
   "name": "contentful",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "cms",
   "description": "Read Contentful entries and their linked entries and assets through the Content Delivery API (or the Preview API): a list by content type and search parameters, or one entry by id.",
   "keywords": [

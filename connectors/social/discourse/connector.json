@@ -1,6 +1,6 @@
 {
   "name": "discourse",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "social",
   "description": "Open topics, reply and search on a Discourse forum.",
   "keywords": [

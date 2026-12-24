@@ -77,7 +77,7 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
   } catch (e: any) {
     if (e?.name === "TimeoutError") throw fail("timeout", `Zendesk did not answer in ${TIMEOUT_MS / 1000} s`);
     const why = NEVER_LEFT.has(e?.code) ? "nothing was sent" : "the ticket may have been created; a retry with the same step key returns it";
-    throw fail("upstream_unavailable", `Zendesk could not be reached (${e?.code ?? e?.name}); ${why}`);
+    throw fail("upstream_unavailable", `Zendesk could not be reached (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name}); ${why}`);
   }
   let data: any = null;
   try {

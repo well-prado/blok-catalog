@@ -1,6 +1,6 @@
 {
   "name": "sqs",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "cloud",
   "description": "Send, receive and delete messages on Amazon SQS queues, FIFO ones included.",
   "keywords": [

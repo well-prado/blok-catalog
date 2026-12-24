@@ -1,6 +1,6 @@
 {
   "name": "msteams",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "communication",
   "description": "Post a message or an Adaptive Card into a Microsoft Teams channel through an incoming webhook or a Teams Workflows webhook URL.",
   "keywords": ["teams", "microsoft teams", "msteams", "chat", "channel", "message", "adaptive card", "webhook", "notification", "alert"],

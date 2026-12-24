@@ -57,7 +57,7 @@ export async function features(ctx: Ctx): Promise<Record<string, unknown>> {
     text = await res.text();
   } catch (e: any) {
     if (e?.name === "TimeoutError") throw fail("timeout", `GrowthBook did not answer in ${TIMEOUT_MS / 1000} s`);
-    throw fail("upstream_unavailable", `GrowthBook did not answer (${e?.code ?? e?.name ?? "network error"})`);
+    throw fail("upstream_unavailable", `GrowthBook did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name ?? "network error"})`);
   }
   let body: any = null;
   try {

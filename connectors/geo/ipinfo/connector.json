@@ -1,6 +1,6 @@
 {
   "name": "ipinfo",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "geo",
   "description": "Look up where an IP address is (country, region, city, coordinates, network, time zone) with IPinfo.",
   "keywords": ["ipinfo", "ip", "ip address", "geolocation", "ip lookup", "country", "city", "timezone", "asn", "geo"],

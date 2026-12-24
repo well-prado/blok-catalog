@@ -1,6 +1,6 @@
 {
   "name": "sanity",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "cms",
   "description": "Query a Sanity dataset with GROQ and write to it with mutations (create, createOrReplace, createIfNotExists, delete, patch) in one transaction, over Sanity's HTTP API.",
   "keywords": [

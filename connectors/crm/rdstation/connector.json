@@ -1,6 +1,6 @@
 {
   "name": "rdstation",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "category": "crm",
   "description": "Record lead conversions and upsert contacts by e-mail in RD Station Marketing.",
   "keywords": ["rdstation", "rd station", "marketing", "crm", "lead", "conversion", "contact", "lgpd", "brazil"],

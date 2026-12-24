@@ -78,7 +78,7 @@ function post(session: ClientHttp2Session, headers: Record<string, string>, payl
     req.on("data", (c: string) => (text += c));
     req.on("end", () => done(status ? { status, text } : { code: "upstream_unavailable", detail: "the stream closed without an answer" }));
     req.on("close", () => done(status ? { status, text } : { code: "upstream_unavailable", detail: "the stream closed without an answer" }));
-    req.on("error", (e: any) => done({ code: "upstream_unavailable", detail: String(e?.code ?? e?.name) }));
+    req.on("error", (e: any) => done({ code: "upstream_unavailable", detail: String(e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name) }));
     req.end(payload);
   });
 }
@@ -142,9 +142,9 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
   let broken: string | null = null;
   try {
     session = connect(base);
-    session.on("error", (e: any) => (broken = String(e?.code ?? e?.name)));
+    session.on("error", (e: any) => (broken = String(e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name)));
   } catch (e: any) {
-    broken = String(e?.code ?? e?.name);
+    broken = String(e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name);
   }
   const results = await pool(input.tokens, CONCURRENCY, async (token): Promise<Result> => {
     if (!/^[0-9a-fA-F]+$/.test(token)) return { ok: false, reason: "invalid_token", detail: "not a hex device token" };

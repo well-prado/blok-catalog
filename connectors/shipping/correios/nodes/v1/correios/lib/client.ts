@@ -47,7 +47,7 @@ export function correios(ctx: Ctx) {
       text = await res.text();
     } catch (e: any) {
       if (e?.name === "TimeoutError") throw fail("timeout", `Correios did not answer in ${TIMEOUT_MS / 1000} s`);
-      throw fail("upstream_unavailable", `Correios could not be reached (${e?.code ?? e?.name})${NEVER_LEFT.has(e?.code) ? "; nothing was sent" : ""}`);
+      throw fail("upstream_unavailable", `Correios could not be reached (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})${NEVER_LEFT.has(e?.code) ? "; nothing was sent" : ""}`);
     }
     let data: any = null;
     try {

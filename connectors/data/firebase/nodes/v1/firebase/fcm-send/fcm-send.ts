@@ -54,7 +54,7 @@ async function send(url: string, accessToken: string, message: object): Promise<
     });
     text = await res.text();
   } catch (e: any) {
-    throw fail("upstream_unavailable", `FCM did not answer (${e?.code ?? e?.name}); the message may have been sent`);
+    throw fail("upstream_unavailable", `FCM did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name}); the message may have been sent`);
   }
   let body: any = null;
   try {

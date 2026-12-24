@@ -1,6 +1,6 @@
 {
   "name": "jina",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "ai",
   "description": "Read any web page or PDF as clean Markdown for a language model, pages built in JavaScript included, and search the web, through Jina Reader.",
   "keywords": [

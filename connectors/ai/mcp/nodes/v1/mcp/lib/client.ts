@@ -84,8 +84,8 @@ export class McpSession {
     } catch (e: any) {
       if (e?.name === "TimeoutError") throw fail("timeout", "the MCP server did not answer in time" + (acting ? "; the tool may have run" : ""));
       if (acting && e?.code !== "ConnectionRefused" && e?.code !== "ECONNREFUSED")
-        throw fail("timeout", `the MCP server's answer was lost (${e?.code ?? e?.name}); the tool may have run`);
-      throw fail("upstream_unavailable", `the MCP server did not answer (${e?.code ?? e?.name})`);
+        throw fail("timeout", `the MCP server's answer was lost (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name}); the tool may have run`);
+      throw fail("upstream_unavailable", `the MCP server did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})`);
     }
   }
 

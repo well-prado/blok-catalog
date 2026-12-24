@@ -1,6 +1,6 @@
 {
   "name": "meilisearch",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "search",
   "description": "Index, search (filters, facets, sort) and delete documents in Meilisearch, self-hosted or Meilisearch Cloud.",
   "keywords": ["meilisearch", "search", "full-text", "index", "facets", "filter", "typo-tolerant", "search-engine"],

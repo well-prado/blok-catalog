@@ -1,6 +1,6 @@
 {
   "name": "sentry",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "observability",
   "description": "Report errors to Sentry through the envelope API, with the BLOK run's context (implements error/capture@1).",
   "keywords": ["sentry", "error", "exception", "crash", "monitoring", "observability", "alert", "bug"],

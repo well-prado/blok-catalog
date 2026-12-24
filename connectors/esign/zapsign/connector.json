@@ -1,6 +1,6 @@
 {
   "name": "zapsign",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "category": "esign",
   "description": "Send PDFs for electronic signature with ZapSign (API v1) and read a document's status. Implements esign/send@1 and esign/status@1.",
   "keywords": ["zapsign", "esign", "e-signature", "assinatura", "assinatura-eletronica", "signature", "sign", "contract", "contrato", "pdf", "brasil"],

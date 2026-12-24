@@ -1,6 +1,6 @@
 {
   "name": "quickchart",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "documents",
   "description": "Turn a Chart.js configuration into an image, or into a short URL to put in an e-mail or a chat message, with QuickChart.",
   "keywords": [

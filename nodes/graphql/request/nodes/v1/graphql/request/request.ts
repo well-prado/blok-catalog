@@ -54,7 +54,7 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
     } catch {} // a proxy's HTML page
   } catch (e: any) {
     // Never the error's own message: it can carry the address.
-    throw fail("upstream_unavailable", `the GraphQL service did not answer (${e?.code ?? e?.name})${maybe}`);
+    throw fail("upstream_unavailable", `the GraphQL service did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})${maybe}`);
   }
   const error = answer?.errors?.[0];
   const ok = status >= 200 && status < 300;

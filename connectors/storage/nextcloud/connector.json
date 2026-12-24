@@ -1,6 +1,6 @@
 {
   "name": "nextcloud",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "storage",
   "description": "Upload, download, list, share and delete files on a Nextcloud server through WebDAV and the share API.",
   "keywords": [

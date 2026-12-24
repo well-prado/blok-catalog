@@ -41,5 +41,5 @@ export function refusal(status: number, said: string, retryAfter: string | null,
 // `upstream_unavailable`. Never the error's own message: it can carry the URL.
 export function unanswered(e: any, maybe = "") {
   if (e?.name === "TimeoutError") return fail("timeout", `Slack did not answer in time${maybe}`);
-  return fail("upstream_unavailable", `Slack did not answer (${e?.code ?? e?.name})${maybe}`);
+  return fail("upstream_unavailable", `Slack did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})${maybe}`);
 }

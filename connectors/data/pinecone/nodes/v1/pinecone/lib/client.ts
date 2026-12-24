@@ -86,7 +86,7 @@ export function pinecone(ctx: Ctx) {
       text = await res.text();
     } catch (e: any) {
       if (e?.name === "TimeoutError") throw fail("timeout", `Pinecone did not answer within ${settings.timeoutMs} ms`);
-      throw fail("upstream_unavailable", `Pinecone could not be reached (${e?.code ?? e?.name})`);
+      throw fail("upstream_unavailable", `Pinecone could not be reached (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})`);
     }
     let json: any = null;
     try {

@@ -45,7 +45,7 @@ export async function drive(
     type = res.headers.get("content-type") ?? "application/octet-stream";
     bytes = new Uint8Array(await res.arrayBuffer());
   } catch (e: any) {
-    throw fail("upstream_unavailable", `Google Drive did not answer (${e?.code ?? e?.name})${maybe}`);
+    throw fail("upstream_unavailable", `Google Drive did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})${maybe}`);
   }
   if (status >= 200 && status < 300) return { bytes, type };
   let err: any = null;

@@ -1,6 +1,6 @@
 {
   "name": "qdrant",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "data",
   "description": "Store and search embeddings in Qdrant through its REST API: upsert points with metadata, query the nearest with a filter.",
   "keywords": ["qdrant", "vector", "embedding", "rag", "semantic", "search", "similarity", "database"],

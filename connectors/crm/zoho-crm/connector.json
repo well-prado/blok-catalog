@@ -1,6 +1,6 @@
 {
   "name": "zoho-crm",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "crm",
   "description": "Upsert Zoho CRM records of any module and query them with COQL through the Zoho CRM API v8.",
   "keywords": [

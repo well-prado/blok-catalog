@@ -1,6 +1,6 @@
 {
   "name": "google-language",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "language",
   "description": "Find the sentiment, the names and the subject of a text with Google Cloud Natural Language.",
   "keywords": [
