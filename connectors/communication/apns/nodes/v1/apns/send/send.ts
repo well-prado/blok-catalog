@@ -1,4 +1,4 @@
-// apns/send@1 (implements push/send@1): sends an alert notification to each device token through the APNs HTTP/2
+// apns/send@1 (implements push/send@1): sends a notification to each device token through the APNs HTTP/2
 // provider API, one request per token over one HTTP/2 connection. Credentials come only from the step's `apns`
 // connection. The provider token (ES256 JWT from the .p8 key) is cached per key for 50 minutes: Apple refuses a new one
 // more often than every 20 minutes and an old one after 60. APNs takes no idempotency key, so a step that has started
@@ -7,7 +7,20 @@
 import { connect, constants, type ClientHttp2Session } from "node:http2";
 import { createHash, createPrivateKey, randomUUID, sign, type KeyObject } from "node:crypto";
 
-type Input = { tokens: string[]; title: string; body: string; data?: Record<string, string>; badge?: number };
+type Input = {
+  tokens: string[];
+  title?: string;
+  body?: string;
+  data?: Record<string, string>;
+  badge?: number;
+  aps?: Record<string, unknown>;
+  payload?: Record<string, unknown>;
+  pushType?: string;
+  topic?: string;
+  priority?: number;
+  expiration?: number;
+  collapseId?: string;
+};
 type Conn = { teamId?: string; keyId?: string; privateKey?: string; bundleId?: string; environment?: string; apiBase?: string };
 type Ctx = { stepKey?: string | null; stepStarts?: number | null; connections?: { apns?: Conn } };
 type Failure = { token: string; reason: string };
@@ -114,6 +127,23 @@ async function pool<T, R>(items: T[], n: number, fn: (item: T) => Promise<R>): P
   return out;
 }
 
+const isMap = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+
+// The aps dictionary: title, body and badge, under what the step's own aps says. With no words
+// to show there is no sound either: Apple takes a background push only without both.
+function apsOf(input: Input): Record<string, unknown> {
+  const own = input.aps ?? {};
+  const words = Object.fromEntries(Object.entries({ title: input.title, body: input.body }).filter(([, v]) => v !== undefined));
+  const alert = own.alert === undefined || isMap(own.alert) ? { ...words, ...(own.alert as object) } : own.alert;
+  const shown = !isMap(alert) || Object.keys(alert).length > 0;
+  return {
+    ...(shown ? { alert, sound: "default" } : {}),
+    ...(input.badge === undefined ? {} : { badge: input.badge }),
+    ...own,
+    ...(shown ? { alert } : {}),
+  };
+}
+
 export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
   const conn = ctx.connections?.apns;
   if (!conn?.teamId || !conn.keyId || !conn.privateKey || !conn.bundleId)
@@ -121,22 +151,30 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
   const env = conn.environment ?? "production";
   if (!BASES[env]) throw fail("invalid_input", 'the apns connection\'s environment must be "production" or "sandbox"');
   if (!Array.isArray(input.tokens) || !input.tokens.length) throw fail("invalid_input", "tokens is empty; nothing was sent");
-  if (input.data && "aps" in input.data) throw fail("invalid_input", 'data may not hold the key "aps"; nothing was sent');
-  const aps = { alert: { title: input.title, body: input.body }, badge: input.badge, sound: "default" };
-  const payload = JSON.stringify({ ...input.data, aps });
+  for (const field of ["data", "payload"] as const)
+    if (input[field] && "aps" in input[field]!) throw fail("invalid_input", `${field} may not hold the key "aps"; nothing was sent`);
+  const aps = apsOf(input);
+  const shows = ["alert", "badge", "sound"].some((k) => aps[k] !== undefined);
+  const pushType = input.pushType ?? (!shows && aps["content-available"] === 1 ? "background" : "alert");
+  if (pushType === "alert" && !shows)
+    throw fail("invalid_input", "there is nothing to show: give a title, a body or a badge, or aps.content-available 1 for a background push; nothing was sent");
+  const payload = JSON.stringify({ ...input.data, ...input.payload, aps });
   if (Buffer.byteLength(payload) > MAX_PAYLOAD_BYTES)
     throw fail("invalid_input", `the payload is ${Buffer.byteLength(payload)} bytes; APNs takes at most ${MAX_PAYLOAD_BYTES}`);
   const { jwt, cacheKey } = providerToken({ teamId: conn.teamId, keyId: conn.keyId, privateKey: conn.privateKey });
   if ((ctx.stepStarts ?? 1) > 1) return { status: "maybe_sent", sent: 0, failed: [] };
 
   const base = (conn.apiBase ?? BASES[env]!).replace(/\/+$/, "");
+  const collapseId = input.collapseId ?? (ctx.stepKey ? sha256(ctx.stepKey).toString("hex").slice(0, 32) : undefined);
   const headers = {
     authorization: `bearer ${jwt}`,
-    "apns-topic": conn.bundleId,
-    "apns-push-type": "alert",
-    "apns-priority": "10",
+    "apns-topic": input.topic ?? conn.bundleId,
+    "apns-push-type": pushType,
+    // Apple refuses 10 for a background push.
+    "apns-priority": String(input.priority ?? (pushType === "background" ? 5 : 10)),
+    ...(input.expiration === undefined ? {} : { "apns-expiration": String(input.expiration) }),
     "content-type": "application/json",
-    ...(ctx.stepKey ? { "apns-collapse-id": sha256(ctx.stepKey).toString("hex").slice(0, 32) } : {}),
+    ...(collapseId ? { "apns-collapse-id": collapseId } : {}),
   };
   let session: ClientHttp2Session | null = null;
   let broken: string | null = null;

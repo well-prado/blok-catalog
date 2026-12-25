@@ -1,6 +1,6 @@
 {
   "name": "apns",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "category": "communication",
   "description": "Send push notifications to iPhone, iPad and Mac apps through Apple Push Notification service (HTTP/2, token-based .p8 auth).",
   "keywords": ["apns", "apple", "ios", "iphone", "push", "notification", "push-notification", "mobile", "alert"],

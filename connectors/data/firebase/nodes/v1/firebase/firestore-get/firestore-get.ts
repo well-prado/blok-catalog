@@ -1,9 +1,10 @@
 // firebase/firestore-get@1: reads one Cloud Firestore document (REST v1 documents.get, (default) database) and
 // answers its fields as plain JSON. The project and access token come only from the step's `firebase` connection.
 // It only reads, so it runs on every start.
+import { signIn, type Conn } from "../lib/auth";
 
 type Input = { path: string };
-type Ctx = { connections?: { firebase?: { projectId?: string; accessToken?: string; apiBase?: string } } };
+type Ctx = { connections?: { firebase?: Conn } };
 type Output = { path: string; data: Record<string, unknown>; createTime: string; updateTime: string };
 type Value = Record<string, any>;
 
@@ -41,21 +42,22 @@ const decode = (fields: Record<string, Value> = {}) => Object.fromEntries(Object
 
 export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
   const conn = ctx.connections?.firebase;
-  if (!conn?.projectId || !conn.accessToken) throw new Error("the firebase connection needs its projectId and accessToken fields");
+  const google = await signIn(conn);
 
-  const base = (conn.apiBase ?? "https://firestore.googleapis.com").replace(/\/+$/, "");
+  const base = (conn?.apiBase ?? "https://firestore.googleapis.com").replace(/\/+$/, "");
   const doc = input.path.split("/").map(encodeURIComponent).join("/");
   let res: Response;
   let text: string;
   try {
-    res = await fetch(`${base}/v1/projects/${encodeURIComponent(conn.projectId)}/databases/(default)/documents/${doc}`, {
-      headers: { authorization: `Bearer ${conn.accessToken}` },
+    res = await fetch(`${base}/v1/projects/${encodeURIComponent(google.projectId)}/databases/(default)/documents/${doc}`, {
+      headers: { authorization: `Bearer ${google.accessToken}` },
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     text = await res.text();
   } catch (e: any) {
     throw fail("upstream_unavailable", `Firestore did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})`);
   }
+  if (res.status === 401) google.refused();
   let body: any = null;
   try {
     body = JSON.parse(text);

@@ -20358,7 +20358,7 @@
               "provider": "apns"
             }
           },
-          "description": "Sends an alert push notification to iOS/macOS devices through Apple Push Notification service (HTTP/2 provider API, one request per device token, provider token signed ES256 from the .p8 key and reused for 50 minutes). The apns connection holds teamId, keyId, privateKey (.p8), bundleId, environment (production or sandbox) and an optional apiBase. Answers how many were sent and, per failed token, a reason: expired (410 Unregistered: forget the token), invalid_token (BadDeviceToken, DeviceTokenNotForTopic, not hex) or the error code that stopped it. Throws only when nothing was sent and no failure was the token's own. APNs takes no idempotency key: each notification carries an apns-id and an apns-collapse-id derived from the step key, and a step that has started before sends nothing and answers status maybe_sent.",
+          "description": "Sends a push notification to iOS/macOS devices through Apple Push Notification service (HTTP/2 provider API, one request per device token, provider token signed ES256 from the .p8 key and reused for 50 minutes). The apns connection holds teamId, keyId, privateKey (.p8), bundleId, environment (production or sandbox) and an optional apiBase. Answers how many were sent and, per failed token, a reason: expired (410 Unregistered: forget the token), invalid_token (BadDeviceToken, DeviceTokenNotForTopic, not hex) or the error code that stopped it. Throws only when nothing was sent and no failure was the token's own. APNs takes no idempotency key: each notification carries an apns-id, and an apns-collapse-id unless the step gives its own, derived from the step key, and a step that has started before sends nothing and answers status maybe_sent.",
           "effects": [
             "apns.send"
           ],
@@ -20374,6 +20374,10 @@
           "input": {
             "additionalProperties": false,
             "properties": {
+              "aps": {
+                "description": "More of Apple's aps dictionary, in Apple's names (sound, category, thread-id, mutable-content, interruption-level, content-available, alert.subtitle, alert.loc-key), over title, body and badge.",
+                "type": "object"
+              },
               "badge": {
                 "description": "The number the app icon shows; 0 clears it.",
                 "minimum": 0,
@@ -20384,12 +20388,53 @@
                 "minLength": 1,
                 "type": "string"
               },
+              "collapseId": {
+                "description": "apns-collapse-id: a later notification with the same one replaces this on the screen.",
+                "maxLength": 64,
+                "minLength": 1,
+                "type": "string"
+              },
               "data": {
                 "additionalProperties": {
                   "type": "string"
                 },
                 "description": "Custom keys for the app, beside aps in the payload (aps itself is refused). Every value a string.",
                 "type": "object"
+              },
+              "expiration": {
+                "description": "apns-expiration, in unix seconds: until when Apple tries again; 0 tries once.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "payload": {
+                "description": "Custom keys of any JSON shape beside aps, over data (aps itself is refused).",
+                "type": "object"
+              },
+              "priority": {
+                "description": "apns-priority: 10 now (when absent), 5 when it suits the battery (when absent on a background push), 1 never wakes the device.",
+                "enum": [
+                  1,
+                  5,
+                  10
+                ],
+                "type": "integer"
+              },
+              "pushType": {
+                "description": "apns-push-type. Absent: background when aps has content-available 1 and nothing to show, else alert.",
+                "enum": [
+                  "alert",
+                  "background",
+                  "voip",
+                  "complication",
+                  "fileprovider",
+                  "mdm",
+                  "liveactivity",
+                  "location",
+                  "pushtotalk",
+                  "widgets",
+                  "controls"
+                ],
+                "type": "string"
               },
               "title": {
                 "maxLength": 200,
@@ -20406,12 +20451,16 @@
                 "maxItems": 1000,
                 "minItems": 1,
                 "type": "array"
+              },
+              "topic": {
+                "description": "apns-topic, for a push type that wants more than the bundle id (com.example.app.push-type.liveactivity).",
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
               }
             },
             "required": [
-              "tokens",
-              "title",
-              "body"
+              "tokens"
             ],
             "type": "object"
           },
@@ -20461,7 +20510,7 @@
         }
       ],
       "path": "connectors/communication/apns",
-      "version": "0.1.2"
+      "version": "0.2.0"
     },
     {
       "category": "communication",
@@ -46468,9 +46517,11 @@
       "connections": {
         "firebase": {
           "fields": {
-            "accessToken": "An OAuth 2 access token (secret) with the datastore and firebase.messaging scopes. The app mints and refreshes it (it lasts about an hour); this connector does not.",
+            "accessToken": "Optional. An OAuth 2 access token (secret) with the datastore and firebase.messaging scopes, which the app mints and refreshes (it lasts about an hour).",
             "apiBase": "Optional. One base URL for both Firestore and FCM: the Firestore emulator, or the fake. Default https://firestore.googleapis.com and https://fcm.googleapis.com.",
-            "projectId": "The Firebase (Google Cloud) project id."
+            "projectId": "The Firebase (Google Cloud) project id. Optional with serviceAccountJson, which names its own.",
+            "serviceAccountJson": "Optional. The service account's JSON key file, as one string (secret): the nodes trade it for access tokens and keep them fresh. Give it or accessToken.",
+            "tokenUri": "Optional. Overrides the key file's token_uri (the fake in tests)."
           },
           "provider": "firebase"
         }
@@ -46497,7 +46548,7 @@
               "provider": "firebase"
             }
           },
-          "description": "Sends a push notification through Firebase Cloud Messaging (HTTP v1 messages:send) to one device token, a topic, or a list of tokens (one request each). FCM takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent. With token, a token FCM no longer knows fails with not_found (UNREGISTERED): delete it; with tokens, each token FCM refuses is in failed with its reason, and any other failure stops the batch. The project and OAuth access token come from the firebase connection (fields projectId, accessToken; optional apiBase).",
+          "description": "Sends a push notification through Firebase Cloud Messaging (HTTP v1 messages:send) to one device token, a topic, or a list of tokens (one request each). FCM takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent. With token, a token FCM no longer knows fails with not_found (UNREGISTERED): delete it; with tokens, each token FCM refuses is in failed with its reason, and any other failure stops the batch. The project and credential come from the firebase connection (projectId with accessToken, or serviceAccountJson; optional apiBase).",
           "effects": [
             "firebase.fcm.send"
           ],
@@ -46531,6 +46582,14 @@
               }
             ],
             "properties": {
+              "android": {
+                "description": "FCM's AndroidConfig, as FCM names it (priority, ttl, collapse_key, notification.channel_id).",
+                "type": "object"
+              },
+              "apns": {
+                "description": "FCM's ApnsConfig: headers (apns-priority, apns-collapse-id, every value a string) and payload with its aps.",
+                "type": "object"
+              },
               "badge": {
                 "description": "The app icon's badge count (APNs badge, Android notification_count).",
                 "minimum": 0,
@@ -46545,6 +46604,10 @@
                   "type": "string"
                 },
                 "description": "Key/value pairs for the app; every value a string.",
+                "type": "object"
+              },
+              "fcmOptions": {
+                "description": "FCM's FcmOptions (analytics_label).",
                 "type": "object"
               },
               "notification": {
@@ -46585,6 +46648,10 @@
                 "description": "A topic name, without /topics/.",
                 "pattern": "^[a-zA-Z0-9_.~%-]+$",
                 "type": "string"
+              },
+              "webpush": {
+                "description": "FCM's WebpushConfig: headers, data, notification and fcm_options.link.",
+                "type": "object"
               }
             },
             "type": "object"
@@ -46642,7 +46709,7 @@
               "provider": "firebase"
             }
           },
-          "description": "Reads one Cloud Firestore document by its path (REST v1 documents.get on the (default) database) and answers its fields as plain JSON. The project and OAuth access token come from the firebase connection (fields projectId, accessToken; optional apiBase). It only reads.",
+          "description": "Reads one Cloud Firestore document by its path (REST v1 documents.get on the (default) database) and answers its fields as plain JSON. The project and credential come from the firebase connection (projectId with accessToken, or serviceAccountJson; optional apiBase). It only reads.",
           "effects": [],
           "errors": [
             "invalid_input",
@@ -46699,7 +46766,7 @@
               "provider": "firebase"
             }
           },
-          "description": "Writes one Cloud Firestore document by its path (REST v1 documents.patch on the (default) database), creating it when missing. Without merge the document becomes data; with merge only the fields in data change, nested maps included. Writing the same data again leaves the same document, so a replayed step writes again safely. The project and OAuth access token come from the firebase connection (fields projectId, accessToken; optional apiBase).",
+          "description": "Writes one Cloud Firestore document by its path (REST v1 documents.patch on the (default) database), creating it when missing. Without merge the document becomes data; with merge only the fields in data change, nested maps included. Writing the same data again leaves the same document, so a replayed step writes again safely. The project and credential come from the firebase connection (projectId with accessToken, or serviceAccountJson; optional apiBase).",
           "effects": [
             "firebase.firestore.write"
           ],
@@ -46761,7 +46828,7 @@
         }
       ],
       "path": "connectors/data/firebase",
-      "version": "0.2.3"
+      "version": "0.3.0"
     },
     {
       "category": "data",

@@ -1,7 +1,7 @@
 {
   "id": "apns/send@1",
   "implements": "push/send@1",
-  "description": "Sends an alert push notification to iOS/macOS devices through Apple Push Notification service (HTTP/2 provider API, one request per device token, provider token signed ES256 from the .p8 key and reused for 50 minutes). The apns connection holds teamId, keyId, privateKey (.p8), bundleId, environment (production or sandbox) and an optional apiBase. Answers how many were sent and, per failed token, a reason: expired (410 Unregistered: forget the token), invalid_token (BadDeviceToken, DeviceTokenNotForTopic, not hex) or the error code that stopped it. Throws only when nothing was sent and no failure was the token's own. APNs takes no idempotency key: each notification carries an apns-id and an apns-collapse-id derived from the step key, and a step that has started before sends nothing and answers status maybe_sent.",
+  "description": "Sends a push notification to iOS/macOS devices through Apple Push Notification service (HTTP/2 provider API, one request per device token, provider token signed ES256 from the .p8 key and reused for 50 minutes). The apns connection holds teamId, keyId, privateKey (.p8), bundleId, environment (production or sandbox) and an optional apiBase. Answers how many were sent and, per failed token, a reason: expired (410 Unregistered: forget the token), invalid_token (BadDeviceToken, DeviceTokenNotForTopic, not hex) or the error code that stopped it. Throws only when nothing was sent and no failure was the token's own. APNs takes no idempotency key: each notification carries an apns-id, and an apns-collapse-id unless the step gives its own, derived from the step key, and a step that has started before sends nothing and answers status maybe_sent.",
   "input": {
     "type": "object",
     "properties": {
@@ -18,9 +18,23 @@
         "additionalProperties": { "type": "string" },
         "description": "Custom keys for the app, beside aps in the payload (aps itself is refused). Every value a string."
       },
-      "badge": { "type": "integer", "minimum": 0, "description": "The number the app icon shows; 0 clears it." }
+      "badge": { "type": "integer", "minimum": 0, "description": "The number the app icon shows; 0 clears it." },
+      "aps": {
+        "type": "object",
+        "description": "More of Apple's aps dictionary, in Apple's names (sound, category, thread-id, mutable-content, interruption-level, content-available, alert.subtitle, alert.loc-key), over title, body and badge."
+      },
+      "payload": { "type": "object", "description": "Custom keys of any JSON shape beside aps, over data (aps itself is refused)." },
+      "pushType": {
+        "type": "string",
+        "enum": ["alert", "background", "voip", "complication", "fileprovider", "mdm", "liveactivity", "location", "pushtotalk", "widgets", "controls"],
+        "description": "apns-push-type. Absent: background when aps has content-available 1 and nothing to show, else alert."
+      },
+      "topic": { "type": "string", "minLength": 1, "maxLength": 200, "description": "apns-topic, for a push type that wants more than the bundle id (com.example.app.push-type.liveactivity)." },
+      "priority": { "type": "integer", "enum": [1, 5, 10], "description": "apns-priority: 10 now (when absent), 5 when it suits the battery (when absent on a background push), 1 never wakes the device." },
+      "expiration": { "type": "integer", "minimum": 0, "description": "apns-expiration, in unix seconds: until when Apple tries again; 0 tries once." },
+      "collapseId": { "type": "string", "minLength": 1, "maxLength": 64, "description": "apns-collapse-id: a later notification with the same one replaces this on the screen." }
     },
-    "required": ["tokens", "title", "body"],
+    "required": ["tokens"],
     "additionalProperties": false
   },
   "output": {
