@@ -1,6 +1,6 @@
 {
   "id": "firebase/firestore-set@1",
-  "description": "Writes one Cloud Firestore document by its path (REST v1 documents.patch on the (default) database), creating it when missing. Without merge the document becomes data; with merge only the fields in data change, nested maps included. Writing the same data again leaves the same document, so a replayed step writes again safely. The project and OAuth access token come from the firebase connection (fields projectId, accessToken; optional apiBase).",
+  "description": "Writes one Cloud Firestore document by its path (REST v1 documents.patch on the (default) database), creating it when missing. Without merge the document becomes data; with merge only the fields in data change, nested maps included. Writing the same data again leaves the same document, so a replayed step writes again safely. The project and credential come from the firebase connection (projectId with accessToken, or serviceAccountJson; optional apiBase).",
   "input": {
     "type": "object",
     "properties": {
@@ -24,5 +24,6 @@
   "errors": ["invalid_input", "unauthorized", "forbidden", "not_found", "conflict", "provider_rejected", "rate_limited", "upstream_unavailable"],
   "retryable": ["rate_limited", "upstream_unavailable"],
   "effects": ["firebase.firestore.write"],
-  "connections": { "firebase": { "provider": "firebase" } }
+  "connections": { "firebase": { "provider": "firebase" } },
+  "uses": { "modules": ["firebase/lib@1"] }
 }

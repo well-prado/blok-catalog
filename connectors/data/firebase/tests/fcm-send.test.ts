@@ -52,6 +52,27 @@ test("push/send@1's title, body and badge: the notification and the badge on bot
   });
 });
 
+test("each platform's own options go as FCM names them, over the badge", async () => {
+  await execute(
+    {
+      token: "device-1", title: "Hi", badge: 3,
+      android: { priority: "HIGH", notification: { channel_id: "orders" } },
+      apns: { headers: { "apns-priority": "5" }, payload: { aps: { badge: 9, sound: "ping" } } },
+      webpush: { fcm_options: { link: "https://example.com" } },
+      fcmOptions: { analytics_label: "orders" },
+    },
+    ctx(),
+  );
+  expect(fake.requests[0]!.body.message).toEqual({
+    token: "device-1",
+    notification: { title: "Hi" },
+    android: { priority: "HIGH", notification: { channel_id: "orders", notification_count: 3 } },
+    apns: { headers: { "apns-priority": "5" }, payload: { aps: { badge: 9, sound: "ping" } } },
+    webpush: { fcm_options: { link: "https://example.com" } },
+    fcm_options: { analytics_label: "orders" },
+  });
+});
+
 test("notification wins over title and body, field by field", async () => {
   await execute({ topic: "news", title: "Hi", body: "There", notification: { title: "Order shipped" } }, ctx());
   expect(fake.requests[0]!.body.message.notification).toEqual({ title: "Order shipped", body: "There" });

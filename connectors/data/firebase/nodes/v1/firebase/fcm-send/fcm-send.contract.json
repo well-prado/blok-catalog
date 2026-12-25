@@ -1,7 +1,7 @@
 {
   "id": "firebase/fcm-send@1",
   "implements": "push/send@1",
-  "description": "Sends a push notification through Firebase Cloud Messaging (HTTP v1 messages:send) to one device token, a topic, or a list of tokens (one request each). FCM takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent. With token, a token FCM no longer knows fails with not_found (UNREGISTERED): delete it; with tokens, each token FCM refuses is in failed with its reason, and any other failure stops the batch. The project and OAuth access token come from the firebase connection (fields projectId, accessToken; optional apiBase).",
+  "description": "Sends a push notification through Firebase Cloud Messaging (HTTP v1 messages:send) to one device token, a topic, or a list of tokens (one request each). FCM takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent. With token, a token FCM no longer knows fails with not_found (UNREGISTERED): delete it; with tokens, each token FCM refuses is in failed with its reason, and any other failure stops the batch. The project and credential come from the firebase connection (projectId with accessToken, or serviceAccountJson; optional apiBase).",
   "input": {
     "type": "object",
     "properties": {
@@ -16,7 +16,11 @@
         "properties": { "title": { "type": "string" }, "body": { "type": "string" }, "image": { "type": "string" } },
         "additionalProperties": false
       },
-      "data": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Key/value pairs for the app; every value a string." }
+      "data": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Key/value pairs for the app; every value a string." },
+      "android": { "type": "object", "description": "FCM's AndroidConfig, as FCM names it (priority, ttl, collapse_key, notification.channel_id)." },
+      "apns": { "type": "object", "description": "FCM's ApnsConfig: headers (apns-priority, apns-collapse-id, every value a string) and payload with its aps." },
+      "webpush": { "type": "object", "description": "FCM's WebpushConfig: headers, data, notification and fcm_options.link." },
+      "fcmOptions": { "type": "object", "description": "FCM's FcmOptions (analytics_label)." }
     },
     "oneOf": [{ "required": ["token"] }, { "required": ["topic"] }, { "required": ["tokens"] }],
     "additionalProperties": false
@@ -44,5 +48,6 @@
   "retryable": ["rate_limited", "upstream_unavailable"],
   "nothingDone": ["rate_limited"],
   "effects": ["firebase.fcm.send"],
-  "connections": { "firebase": { "provider": "firebase" } }
+  "connections": { "firebase": { "provider": "firebase" } },
+  "uses": { "modules": ["firebase/lib@1"] }
 }

@@ -2,9 +2,10 @@
 // creating it when missing. Without merge it replaces the document; with merge an updateMask names every leaf of data,
 // so only those fields change. The project and access token come only from the step's `firebase` connection.
 // Writing the same data again leaves the same document, so it runs on every start of its step.
+import { signIn, type Conn } from "../lib/auth";
 
 type Input = { path: string; data: Record<string, unknown>; merge?: boolean };
-type Ctx = { connections?: { firebase?: { projectId?: string; accessToken?: string; apiBase?: string } } };
+type Ctx = { connections?: { firebase?: Conn } };
 type Output = { path: string; createTime: string; updateTime: string };
 
 const TIMEOUT_MS = 10_000;
@@ -47,22 +48,22 @@ const leaves = (data: Record<string, unknown>, prefix = ""): string[] =>
 
 export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
   const conn = ctx.connections?.firebase;
-  if (!conn?.projectId || !conn.accessToken) throw new Error("the firebase connection needs its projectId and accessToken fields");
+  const google = await signIn(conn);
   const query = new URLSearchParams();
   if (input.merge) for (const p of leaves(input.data)) query.append("updateMask.fieldPaths", p);
   // A patch with no mask replaces the whole document: never let an empty merge empty it.
   if (input.merge && !query.size) throw fail("invalid_input", "merge needs at least one field in data; nothing was written");
 
-  const base = (conn.apiBase ?? "https://firestore.googleapis.com").replace(/\/+$/, "");
+  const base = (conn?.apiBase ?? "https://firestore.googleapis.com").replace(/\/+$/, "");
   const doc = input.path.split("/").map(encodeURIComponent).join("/");
   let res: Response;
   let text: string;
   try {
     res = await fetch(
-      `${base}/v1/projects/${encodeURIComponent(conn.projectId)}/databases/(default)/documents/${doc}${query.size ? `?${query}` : ""}`,
+      `${base}/v1/projects/${encodeURIComponent(google.projectId)}/databases/(default)/documents/${doc}${query.size ? `?${query}` : ""}`,
       {
         method: "PATCH",
-        headers: { authorization: `Bearer ${conn.accessToken}`, "content-type": "application/json" },
+        headers: { authorization: `Bearer ${google.accessToken}`, "content-type": "application/json" },
         body: JSON.stringify({ fields: encode(input.data) }),
         signal: AbortSignal.timeout(TIMEOUT_MS),
       },
@@ -71,6 +72,7 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
   } catch (e: any) {
     throw fail("upstream_unavailable", `Firestore did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name}); the write may have landed`);
   }
+  if (res.status === 401) google.refused();
   let body: any = null;
   try {
     body = JSON.parse(text);

@@ -1,8 +1,10 @@
 // firebase/fcm-send@1 (implements push/send@1): sends a push notification through Firebase Cloud Messaging (HTTP v1
 // messages:send) to one device token, a topic, or a list of tokens (one request each: FCM v1 has no multicast). The
-// project and access token come only from the step's `firebase` connection. FCM takes no idempotency key, so a step
+// project and credential come only from the step's `firebase` connection. FCM takes no idempotency key, so a step
 // that has started before (ctx.stepStarts > 1: a crash or timeout after it began) sends nothing and answers maybe_sent.
+import { signIn, type Conn } from "../lib/auth";
 
+type Options = Record<string, unknown>;
 type Notification = { title?: string; body?: string; image?: string };
 type Input = {
   token?: string;
@@ -13,10 +15,14 @@ type Input = {
   body?: string;
   data?: Record<string, string>;
   badge?: number;
+  android?: Options;
+  apns?: Options;
+  webpush?: Options;
+  fcmOptions?: Options;
 };
 type Ctx = {
   stepStarts?: number | null;
-  connections?: { firebase?: { projectId?: string; accessToken?: string; apiBase?: string } };
+  connections?: { firebase?: Conn };
 };
 type Failed = { token: string; reason: string };
 type Output = { status: "sent" | "maybe_sent"; messageId?: string; sent: number; failed: Failed[] };
@@ -73,9 +79,17 @@ function thrown(a: Extract<Answer, { ok: false }>, note = "") {
   return fail(code, `${a.said}${note}`);
 }
 
+const isMap = (v: unknown): v is Options => typeof v === "object" && v !== null && !Array.isArray(v);
+
+// `top` laid over `base`, map by map.
+function over(base: Options, top: Options = {}): Options {
+  const out = { ...base };
+  for (const [k, v] of Object.entries(top)) out[k] = isMap(v) && isMap(out[k]) ? over(out[k], v) : v;
+  return out;
+}
+
 export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
   const conn = ctx.connections?.firebase;
-  if (!conn?.projectId || !conn.accessToken) throw new Error("the firebase connection needs its projectId and accessToken fields");
   const targets = [input.token, input.topic, input.tokens].filter((t) => t !== undefined).length;
   if (targets !== 1) throw fail("invalid_input", "give exactly one of token, topic or tokens; nothing was sent");
   if (input.tokens && !input.tokens.length) throw fail("invalid_input", "tokens is empty; nothing was sent");
@@ -83,18 +97,30 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
     if (typeof v !== "string") throw fail("invalid_input", `data.${k} is not a string (FCM takes only strings); nothing was sent`);
   if ((ctx.stepStarts ?? 1) > 1) return { status: "maybe_sent", sent: 0, failed: [] };
 
-  const base = (conn.apiBase ?? "https://fcm.googleapis.com").replace(/\/+$/, "");
-  const url = `${base}/v1/projects/${encodeURIComponent(conn.projectId)}/messages:send`;
+  const google = await signIn(conn);
+  const base = (conn?.apiBase ?? "https://fcm.googleapis.com").replace(/\/+$/, "");
+  const url = `${base}/v1/projects/${encodeURIComponent(google.projectId)}/messages:send`;
   const top = Object.fromEntries(Object.entries({ title: input.title, body: input.body }).filter(([, v]) => v !== undefined));
   const notification = input.notification || Object.keys(top).length ? { ...top, ...input.notification } : undefined;
-  const extra =
-    input.badge === undefined
-      ? {}
-      : { apns: { payload: { aps: { badge: input.badge } } }, android: { notification: { notification_count: input.badge } } };
-  const message = (target: object) => ({ ...target, notification, data: input.data, ...extra });
+  const badge = input.badge;
+  const message = (target: object) => ({
+    ...target,
+    notification,
+    data: input.data,
+    // What the step says for a platform wins over the badge both get.
+    apns: badge === undefined ? input.apns : over({ payload: { aps: { badge } } }, input.apns),
+    android: badge === undefined ? input.android : over({ notification: { notification_count: badge } }, input.android),
+    webpush: input.webpush,
+    fcm_options: input.fcmOptions,
+  });
+  const post = async (target: object) => {
+    const a = await send(url, google.accessToken, message(target));
+    if (!a.ok && a.status === 401) google.refused();
+    return a;
+  };
 
   if (!input.tokens) {
-    const a = await send(url, conn.accessToken, message(input.token ? { token: input.token } : { topic: input.topic }));
+    const a = await post(input.token ? { token: input.token } : { topic: input.topic });
     if (!a.ok) throw thrown(a); // 404 UNREGISTERED: the app should forget this token
     return { status: "sent", messageId: a.name, sent: 1, failed: [] };
   }
@@ -103,7 +129,7 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
   let sent = 0;
   const failed: Failed[] = [];
   for (const [i, token] of input.tokens.entries()) {
-    const a = await send(url, conn.accessToken, message({ token }));
+    const a = await post({ token });
     if (a.ok) sent++;
     else if (a.status === 400 || a.status === 404) failed.push({ token, reason: a.fcmCode ?? a.said });
     else if (a.status === 429 && sent) {

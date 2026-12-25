@@ -69,6 +69,39 @@ test("apns-id and apns-collapse-id come from the step key: the same step sends t
   expect(fake.requests[0]!.headers["apns-collapse-id"]).not.toBe(first[0]![2]);
 });
 
+test("what Apple takes beyond an alert: aps, a payload of any shape and the apns headers", async () => {
+  const out = await execute(
+    {
+      tokens: [T1], ...msg, badge: 1, data: { orderId: "42" }, payload: { order: { id: 42, lines: [1, 2] } },
+      aps: { alert: { subtitle: "Today" }, sound: "ping.caf", "thread-id": "orders", "mutable-content": 1 },
+      topic: `${FAKE_BUNDLE}`, priority: 5, expiration: 1_900_000_000, collapseId: "order-42",
+    },
+    ctx(),
+  );
+  expect(out).toMatchObject({ sent: 1 });
+  const r = fake.requests[0]!;
+  expect(r.body).toEqual({
+    orderId: "42",
+    order: { id: 42, lines: [1, 2] },
+    aps: { alert: { ...msg, subtitle: "Today" }, badge: 1, sound: "ping.caf", "thread-id": "orders", "mutable-content": 1 },
+  });
+  expect(r.headers).toMatchObject({
+    "apns-push-type": "alert", "apns-priority": "5", "apns-expiration": "1900000000", "apns-collapse-id": "order-42", "apns-topic": FAKE_BUNDLE,
+  });
+});
+
+test("a background push has no alert and no sound, and goes at priority 5", async () => {
+  await execute({ tokens: [T1], aps: { "content-available": 1 }, payload: { sync: true } }, ctx());
+  expect(fake.requests[0]!.body).toEqual({ sync: true, aps: { "content-available": 1 } });
+  expect(fake.requests[0]!.headers).toMatchObject({ "apns-push-type": "background", "apns-priority": "5" });
+});
+
+test("a badge alone is an alert push with no words", async () => {
+  await execute({ tokens: [T1], badge: 0 }, ctx());
+  expect(fake.requests[0]!.body).toEqual({ aps: { badge: 0 } });
+  expect(fake.requests[0]!.headers["apns-push-type"]).toBe("alert");
+});
+
 test("the provider token is reused within 50 minutes and signed anew after", async () => {
   setSystemTime(new Date("2030-01-01T00:00:00Z"));
   await execute({ tokens: [T1], ...msg }, ctx());
@@ -227,6 +260,8 @@ describe("errors", () => {
       { tokens: [T1], ...msg, data: { aps: "x" } },
       { tokens: [T1], ...msg, data: { big: "x".repeat(5000) } },
       { tokens: [], ...msg },
+      { tokens: [T1], ...msg, payload: { aps: {} } },
+      { tokens: [T1] }, // nothing to show
     ];
     for (const input of inputs) expect((await failure(execute(input, ctx()))).code).toBe("invalid_input");
     expect(fake.requests).toHaveLength(0);

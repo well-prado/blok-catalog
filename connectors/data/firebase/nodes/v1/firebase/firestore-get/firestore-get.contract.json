@@ -1,6 +1,6 @@
 {
   "id": "firebase/firestore-get@1",
-  "description": "Reads one Cloud Firestore document by its path (REST v1 documents.get on the (default) database) and answers its fields as plain JSON. The project and OAuth access token come from the firebase connection (fields projectId, accessToken; optional apiBase). It only reads.",
+  "description": "Reads one Cloud Firestore document by its path (REST v1 documents.get on the (default) database) and answers its fields as plain JSON. The project and credential come from the firebase connection (projectId with accessToken, or serviceAccountJson; optional apiBase). It only reads.",
   "input": {
     "type": "object",
     "properties": {
@@ -23,5 +23,6 @@
   "errors": ["invalid_input", "unauthorized", "forbidden", "not_found", "provider_rejected", "rate_limited", "upstream_unavailable"],
   "retryable": ["rate_limited", "upstream_unavailable"],
   "effects": [],
-  "connections": { "firebase": { "provider": "firebase" } }
+  "connections": { "firebase": { "provider": "firebase" } },
+  "uses": { "modules": ["firebase/lib@1"] }
 }

@@ -5,12 +5,17 @@ API with token-based (.p8) authentication, no packages (`node:http2` and `node:c
 
 | Node | Implements | What it does | Errors | Effects |
 |---|---|---|---|---|
-| `apns/send@1` | `push/send@1` | `{tokens[], title, body, data?, badge?}` → `{status: "sent" \| "maybe_sent", sent, failed[{token, reason}]}`: one request per device token over one HTTP/2 connection (20 at a time) | `invalid_input`, `unauthorized`, `forbidden`, `rate_limited`, `upstream_unavailable`, `timeout` | `apns.send` |
+| `apns/send@1` | `push/send@1` | `{tokens[], title?, body?, data?, badge?, aps?, payload?, pushType?, topic?, priority?, expiration?, collapseId?}` → `{status: "sent" \| "maybe_sent", sent, failed[{token, reason}]}`: one request per device token over one HTTP/2 connection (20 at a time) | `invalid_input`, `unauthorized`, `forbidden`, `rate_limited`, `upstream_unavailable`, `timeout` | `apns.send` |
 
 `failed[].reason` is `expired` (410 Unregistered: delete the token), `invalid_token` (BadDeviceToken,
 DeviceTokenNotForTopic, or not hex: often a sandbox token sent to production), or the error code that stopped that
 token (`upstream_unavailable` after others went out, ...). The node throws only when nothing was sent and no failure
 was the token's own (a bad key, a 429, APNs down).
+
+`aps` adds Apple's own keys over `title`, `body` and `badge` (`sound`, `category`, `thread-id`, `mutable-content`,
+`alert.subtitle`), `payload` custom keys of any JSON shape beside it, and `priority`, `expiration`, `collapseId`,
+`pushType` and `topic` are the `apns-*` headers. A background push is `"aps": { "content-available": 1 }` with no
+title and no body: it goes without sound, at priority 5.
 
 ## Connection
 
@@ -30,7 +35,7 @@ often than every 20 minutes, none older than 60); a 403 `InvalidProviderToken`/`
 
 APNs takes no idempotency key. The node sends only when `ctx.stepStarts` is 1; a step that has started before sends
 nothing and answers `{"status": "maybe_sent", "sent": 0, "failed": []}`. Each notification also carries an `apns-id`
-derived from the step key and the token, and an `apns-collapse-id` derived from the step key, so a duplicate that
+derived from the step key and the token, and, unless the step gives `collapseId`, an `apns-collapse-id` derived from the step key, so a duplicate that
 does reach a device replaces the first one on screen. `upstream_unavailable` and `timeout` say a notification may
 have been sent.
 
@@ -72,4 +77,6 @@ From `examples/apns-notify.json`:
 
 ## Changelog
 
+- 0.2.0 (2026-12-25): `aps`, `payload`, `pushType`, `topic`, `priority`, `expiration` and `collapseId`; `title` and
+  `body` are optional, for a background push (Plane CAT-94).
 - 0.1.0 (2026-12-20): first version, with `apns/send@1` (Plane CAT-17).
