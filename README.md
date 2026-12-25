@@ -163,6 +163,10 @@ the accounts and writes their keys to a `.env` outside this repository: `stripe 
 authorized for the Management API by hand (Applications > APIs), with read, create and update on users.
 A person makes the accounts of groq (`GROQ_API_KEY`) and telegram: a bot from @BotFather (`TELEGRAM_BOT_TOKEN`) and the id
 of a chat where someone pressed Start on it (`TELEGRAM_CHAT_ID`, in `getUpdates`). The run deletes what it sends there.
+The same goes for anthropic (`ANTHROPIC_API_KEY`: paid, about a cent a run, on Claude Haiku 5.5; it needs BLOK 3.0.0-beta.34, as it
+also reads a reply in pieces from a route), mistral (`MISTRAL_API_KEY`, a paid plan), clickup (`CLICKUP_TOKEN`) and shopify: an app
+installed on a development store (`SHOPIFY_SHOP`, `SHOPIFY_CLIENT_ID`, `SHOPIFY_CLIENT_SECRET`). The app under test gets its keys
+from the environment only: no file and no command line holds them.
 
 ## The n8n rule
 
