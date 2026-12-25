@@ -1,10 +1,11 @@
 // openrouter/chat@1: one OpenRouter Chat Completions call (llm/chat@1), any model it routes. The key comes only from
 // the step's `openrouter` connection. The call changes nothing outside itself, so a restarted step asks again.
+import type { Write } from "../lib/stream";
 import { chatBody, chatOutput, postJson, type ChatInput, type ChatOutput, type ErrorInfo } from "../lib/openai-chat";
 
 type Input = ChatInput & { models?: string[] };
 type Conn = { apiKey?: string; apiBase?: string; referer?: string; title?: string };
-type Ctx = { connections?: { openrouter?: Conn } };
+type Ctx = { connections?: { openrouter?: Conn }; write?: Write };
 
 // OpenRouter's own statuses: 402 is out of credits, 403 a moderation flag on the input.
 const classify = (e: ErrorInfo) => (e.status === 402 ? "quota_exceeded" : e.status === 403 ? "provider_rejected" : undefined);
@@ -22,6 +23,7 @@ export default async function execute(input: Input, ctx: Ctx): Promise<ChatOutpu
     secret: conn.apiKey,
     timeoutMs: input.timeoutMs,
     classify,
+    write: ctx.write,
   });
   const out: ChatOutput & { model?: string } = chatOutput(res, input);
   if (typeof res.model === "string") out.model = res.model;

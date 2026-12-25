@@ -1,7 +1,7 @@
 {
   "id": "openrouter/chat@1",
   "implements": "llm/chat@1",
-  "description": "One OpenRouter Chat Completions call (POST {apiBase}/chat/completions, default https://openrouter.ai/api/v1): any model OpenRouter routes (anthropic/claude-opus-5-5, openai/..., meta-llama/...). Tools come back as toolCalls; schema becomes a strict json_schema response_format and the parsed reply comes back as json. Out of credits is quota_exceeded, a moderation block provider_rejected. The key comes from the openrouter connection (apiKey; optional apiBase, referer, title).",
+  "description": "One OpenRouter Chat Completions call (POST {apiBase}/chat/completions, default https://openrouter.ai/api/v1): any model OpenRouter routes (anthropic/claude-opus-5-5, openai/..., meta-llama/...). Tools come back as toolCalls; schema becomes a strict json_schema response_format and the parsed reply comes back as json. Out of credits is quota_exceeded, a moderation block provider_rejected. The key comes from the openrouter connection (apiKey; optional apiBase, referer, title). On a route with a stream the text also goes out in pieces while the model writes it.",
   "input": {
     "type": "object",
     "properties": {
@@ -271,6 +271,19 @@
       "stopReason",
       "message",
       "usage"
+    ],
+    "additionalProperties": false
+  },
+  "writes": {
+    "type": "object",
+    "description": "A piece of the reply's text, written while the model answers, when the step has a stream and a caller listens.",
+    "properties": {
+      "text": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "text"
     ],
     "additionalProperties": false
   },

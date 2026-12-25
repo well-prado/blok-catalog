@@ -292,7 +292,7 @@ Checks that a webhook carries the connection's webhookSecret and answers which t
 
 ## azure-openai/chat@1
 
-One Azure OpenAI Chat Completions call (POST {endpoint}/openai/deployments/{deployment}/chat/completions?api-version=..., header api-key). model is the deployment name (deployment overrides it). Tools come back as toolCalls; schema becomes a strict json_schema response_format and the parsed reply comes back as json. A reply cut by maxTokens (stopReason max_tokens) or withheld by the content filter (stopReason refusal) is an answer; a prompt the content filter blocks is provider_rejected. The key comes from the azure-openai connection (endpoint, apiKey, optional apiVersion).
+One Azure OpenAI Chat Completions call (POST {endpoint}/openai/deployments/{deployment}/chat/completions?api-version=..., header api-key). model is the deployment name (deployment overrides it). Tools come back as toolCalls; schema becomes a strict json_schema response_format and the parsed reply comes back as json. A reply cut by maxTokens (stopReason max_tokens) or withheld by the content filter (stopReason refusal) is an answer; a prompt the content filter blocks is provider_rejected. The key comes from the azure-openai connection (endpoint, apiKey, optional apiVersion). On a route with a stream the text also goes out in pieces while the model writes it.
 
 - Input: `apiVersion` string, `deployment` string, `maxTokens` integer, `messages` array (required), `model` string (required), `schema` object, `schemaName` string, `system` string, `temperature` number, `timeoutMs` integer, `toolChoice` any, `tools` array
 - Output: `json` any, `message` object (required), `refusal` string, `stopReason` string (required), `text` string (required), `toolCalls` array, `usage` object (required)
@@ -300,7 +300,7 @@ One Azure OpenAI Chat Completions call (POST {endpoint}/openai/deployments/{depl
 - Effects: none
 - Connections: `azure-openai`
 - Add: `blokctl node add azure-openai/chat@1`
-- Version: 0.1.2 (connector azure-openai)
+- Version: 0.2.0 (connector azure-openai)
 
 ## azure-openai/embed@1
 
@@ -312,7 +312,7 @@ Azure OpenAI Embeddings (POST {endpoint}/openai/deployments/{deployment}/embeddi
 - Effects: none
 - Connections: `azure-openai`
 - Add: `blokctl node add azure-openai/embed@1`
-- Version: 0.1.2 (connector azure-openai)
+- Version: 0.2.0 (connector azure-openai)
 
 ## bedrock/chat@1
 
@@ -784,7 +784,7 @@ Turns texts into embedding vectors on an Ollama server.
 
 ## openai/chat@1
 
-One OpenAI Chat Completions call (POST {apiBase}/chat/completions), or the same call on any OpenAI-compatible provider through apiBase; implements llm/chat@1. The app names the model. system, when given, goes first as a system message. With jsonSchema (or schema) the answer is constrained to that schema (strict structured output) and returned parsed as json. With tools the reply may ask for some of them: toolCalls, and stopReason tool_use; append message and one {role: tool, toolCallId, content} per call, and ask again. A reply cut by maxTokens is an answer with finishReason (and stopReason) length, not an error. The key comes from the openai connection (apiKey; optional apiBase and organization). Errors are the common codes; rate_limited and upstream_unavailable are retryable.
+One OpenAI Chat Completions call (POST {apiBase}/chat/completions), or the same call on any OpenAI-compatible provider through apiBase; implements llm/chat@1. The app names the model. system, when given, goes first as a system message. With jsonSchema (or schema) the answer is constrained to that schema (strict structured output) and returned parsed as json. With tools the reply may ask for some of them: toolCalls, and stopReason tool_use; append message and one {role: tool, toolCallId, content} per call, and ask again. A reply cut by maxTokens is an answer with finishReason (and stopReason) length, not an error. The key comes from the openai connection (apiKey; optional apiBase and organization). Errors are the common codes; rate_limited and upstream_unavailable are retryable. On a route with a stream the text also goes out in pieces while the model writes it.
 
 - Input: `jsonSchema` object, `maxTokens` integer, `messages` array (required), `model` string (required), `schema` object, `system` string, `temperature` number, `toolChoice` any, `tools` array
 - Output: `finishReason` string (required), `json` any, `message` object (required), `refusal` string, `stopReason` string (required), `text` string (required), `toolCalls` array, `usage` object (required)
@@ -792,7 +792,7 @@ One OpenAI Chat Completions call (POST {apiBase}/chat/completions), or the same 
 - Effects: `network.read`
 - Connections: `openai`
 - Add: `blokctl node add openai/chat@1`
-- Version: 0.5.0 (connector openai)
+- Version: 0.6.0 (connector openai)
 
 ## openai/describe-image@1
 
@@ -804,7 +804,7 @@ Answers a question about images, or reads what is written in them, as text or as
 - Effects: `network.read`
 - Connections: `openai`
 - Add: `blokctl node add openai/describe-image@1`
-- Version: 0.5.0 (connector openai)
+- Version: 0.6.0 (connector openai)
 
 ## openai/edit-image@1
 
@@ -816,7 +816,7 @@ Changes an image, or makes one out of several, as a prompt says.
 - Effects: `network.read`
 - Connections: `openai`
 - Add: `blokctl node add openai/edit-image@1`
-- Version: 0.5.0 (connector openai)
+- Version: 0.6.0 (connector openai)
 
 ## openai/embed@1
 
@@ -828,7 +828,7 @@ OpenAI Embeddings (POST {apiBase}/embeddings) for one text or a list, or the sam
 - Effects: `network.read`
 - Connections: `openai`
 - Add: `blokctl node add openai/embed@1`
-- Version: 0.5.0 (connector openai)
+- Version: 0.6.0 (connector openai)
 
 ## openai/generate-image@1
 
@@ -840,7 +840,7 @@ Makes images from a prompt with OpenAI (POST {apiBase}/images/generations). mode
 - Effects: `network.read`
 - Connections: `openai`
 - Add: `blokctl node add openai/generate-image@1`
-- Version: 0.5.0 (connector openai)
+- Version: 0.6.0 (connector openai)
 
 ## openai/moderate@1
 
@@ -852,7 +852,7 @@ Says whether a text, an image or both are harmful, with OpenAI Moderation (POST 
 - Effects: `network.read`
 - Connections: `openai`
 - Add: `blokctl node add openai/moderate@1`
-- Version: 0.5.0 (connector openai)
+- Version: 0.6.0 (connector openai)
 
 ## openai/speak@1
 
@@ -864,7 +864,7 @@ Deprecated: OpenAI shuts down tts-1, tts-1-hd and gpt-4o-mini-tts on 2027-01-06 
 - Effects: `network.read`
 - Connections: `openai`
 - Add: `blokctl node add openai/speak@1`
-- Version: 0.5.0 (connector openai)
+- Version: 0.6.0 (connector openai)
 
 ## openai/transcribe@1
 
@@ -876,11 +876,11 @@ Transcribes recorded audio to text with OpenAI (POST {apiBase}/audio/transcripti
 - Effects: `network.read`
 - Connections: `openai`
 - Add: `blokctl node add openai/transcribe@1`
-- Version: 0.5.0 (connector openai)
+- Version: 0.6.0 (connector openai)
 
 ## openrouter/chat@1
 
-One OpenRouter Chat Completions call (POST {apiBase}/chat/completions, default https://openrouter.ai/api/v1): any model OpenRouter routes (anthropic/claude-opus-5-5, openai/..., meta-llama/...). Tools come back as toolCalls; schema becomes a strict json_schema response_format and the parsed reply comes back as json. Out of credits is quota_exceeded, a moderation block provider_rejected. The key comes from the openrouter connection (apiKey; optional apiBase, referer, title).
+One OpenRouter Chat Completions call (POST {apiBase}/chat/completions, default https://openrouter.ai/api/v1): any model OpenRouter routes (anthropic/claude-opus-5-5, openai/..., meta-llama/...). Tools come back as toolCalls; schema becomes a strict json_schema response_format and the parsed reply comes back as json. Out of credits is quota_exceeded, a moderation block provider_rejected. The key comes from the openrouter connection (apiKey; optional apiBase, referer, title). On a route with a stream the text also goes out in pieces while the model writes it.
 
 - Input: `maxTokens` integer, `messages` array (required), `model` string (required), `models` array, `schema` object, `schemaName` string, `system` string, `temperature` number, `timeoutMs` integer, `toolChoice` any, `tools` array
 - Output: `json` any, `message` object (required), `model` string, `refusal` string, `stopReason` string (required), `text` string (required), `toolCalls` array, `usage` object (required)
@@ -888,7 +888,7 @@ One OpenRouter Chat Completions call (POST {apiBase}/chat/completions, default h
 - Effects: none
 - Connections: `openrouter`
 - Add: `blokctl node add openrouter/chat@1`
-- Version: 0.1.2 (connector openrouter)
+- Version: 0.2.0 (connector openrouter)
 
 ## perplexity/ask@1
 

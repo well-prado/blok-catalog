@@ -1046,7 +1046,7 @@
               "provider": "azure-openai"
             }
           },
-          "description": "One Azure OpenAI Chat Completions call (POST {endpoint}/openai/deployments/{deployment}/chat/completions?api-version=..., header api-key). model is the deployment name (deployment overrides it). Tools come back as toolCalls; schema becomes a strict json_schema response_format and the parsed reply comes back as json. A reply cut by maxTokens (stopReason max_tokens) or withheld by the content filter (stopReason refusal) is an answer; a prompt the content filter blocks is provider_rejected. The key comes from the azure-openai connection (endpoint, apiKey, optional apiVersion).",
+          "description": "One Azure OpenAI Chat Completions call (POST {endpoint}/openai/deployments/{deployment}/chat/completions?api-version=..., header api-key). model is the deployment name (deployment overrides it). Tools come back as toolCalls; schema becomes a strict json_schema response_format and the parsed reply comes back as json. A reply cut by maxTokens (stopReason max_tokens) or withheld by the content filter (stopReason refusal) is an answer; a prompt the content filter blocks is provider_rejected. The key comes from the azure-openai connection (endpoint, apiKey, optional apiVersion). On a route with a stream the text also goes out in pieces while the model writes it.",
           "effects": [],
           "errors": [
             "invalid_input",
@@ -1429,7 +1429,7 @@
         }
       ],
       "path": "connectors/ai/azure-openai",
-      "version": "0.1.2"
+      "version": "0.2.0"
     },
     {
       "category": "ai",
@@ -7109,7 +7109,7 @@
               "provider": "openai"
             }
           },
-          "description": "One OpenAI Chat Completions call (POST {apiBase}/chat/completions), or the same call on any OpenAI-compatible provider through apiBase; implements llm/chat@1. The app names the model. system, when given, goes first as a system message. With jsonSchema (or schema) the answer is constrained to that schema (strict structured output) and returned parsed as json. With tools the reply may ask for some of them: toolCalls, and stopReason tool_use; append message and one {role: tool, toolCallId, content} per call, and ask again. A reply cut by maxTokens is an answer with finishReason (and stopReason) length, not an error. The key comes from the openai connection (apiKey; optional apiBase and organization). Errors are the common codes; rate_limited and upstream_unavailable are retryable.",
+          "description": "One OpenAI Chat Completions call (POST {apiBase}/chat/completions), or the same call on any OpenAI-compatible provider through apiBase; implements llm/chat@1. The app names the model. system, when given, goes first as a system message. With jsonSchema (or schema) the answer is constrained to that schema (strict structured output) and returned parsed as json. With tools the reply may ask for some of them: toolCalls, and stopReason tool_use; append message and one {role: tool, toolCallId, content} per call, and ask again. A reply cut by maxTokens is an answer with finishReason (and stopReason) length, not an error. The key comes from the openai connection (apiKey; optional apiBase and organization). Errors are the common codes; rate_limited and upstream_unavailable are retryable. On a route with a stream the text also goes out in pieces while the model writes it.",
           "effects": [
             "network.read"
           ],
@@ -8268,7 +8268,7 @@
         }
       ],
       "path": "connectors/ai/openai",
-      "version": "0.5.0"
+      "version": "0.6.0"
     },
     {
       "category": "ai",
@@ -8304,7 +8304,7 @@
               "provider": "openrouter"
             }
           },
-          "description": "One OpenRouter Chat Completions call (POST {apiBase}/chat/completions, default https://openrouter.ai/api/v1): any model OpenRouter routes (anthropic/claude-opus-5-5, openai/..., meta-llama/...). Tools come back as toolCalls; schema becomes a strict json_schema response_format and the parsed reply comes back as json. Out of credits is quota_exceeded, a moderation block provider_rejected. The key comes from the openrouter connection (apiKey; optional apiBase, referer, title).",
+          "description": "One OpenRouter Chat Completions call (POST {apiBase}/chat/completions, default https://openrouter.ai/api/v1): any model OpenRouter routes (anthropic/claude-opus-5-5, openai/..., meta-llama/...). Tools come back as toolCalls; schema becomes a strict json_schema response_format and the parsed reply comes back as json. Out of credits is quota_exceeded, a moderation block provider_rejected. The key comes from the openrouter connection (apiKey; optional apiBase, referer, title). On a route with a stream the text also goes out in pieces while the model writes it.",
           "effects": [],
           "errors": [
             "invalid_input",
@@ -8593,7 +8593,7 @@
         }
       ],
       "path": "connectors/ai/openrouter",
-      "version": "0.1.2"
+      "version": "0.2.0"
     },
     {
       "category": "ai",

@@ -1,7 +1,8 @@
 // openai/chat@1: one Chat Completions call (POST {apiBase}/chat/completions), on OpenAI or any OpenAI-compatible
 // provider; implements llm/chat@1. The key comes only from the step's `openai` connection. The call changes nothing
-// outside itself, so a restarted step simply asks again (it costs tokens, never a duplicate effect).
-import { type Ctx, post } from "../lib/client.ts";
+// outside itself, so a restarted step simply asks again (it costs tokens, never a duplicate effect). When a caller
+// listens (ctx.write) the text goes out in pieces as the model writes it; the output is the same either way.
+import { type Ctx, postChat } from "../lib/client.ts";
 import { toMessage, toolCallsOf, toolChoiceBody, toolsBody, type Message, type Tool, type ToolCall, type ToolChoice } from "../lib/tools.ts";
 
 type Input = {
@@ -32,9 +33,8 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
   const schema = input.jsonSchema ?? input.schema;
   const own = input.messages.map(toMessage);
   const messages = input.system === undefined ? own : [{ role: "system", content: input.system }, ...own];
-  const res = await post(
+  const res = await postChat(
     ctx,
-    "/chat/completions",
     {
       model: input.model,
       messages,
