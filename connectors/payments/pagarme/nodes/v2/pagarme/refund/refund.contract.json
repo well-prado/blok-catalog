@@ -1,5 +1,6 @@
 {
   "id": "pagarme/refund@2",
+  "implements": "payment/refund@2",
   "description": "Refunds (estorno) a paid Pagar.me charge, or cancels an unpaid one (DELETE /core/v5/charges/{id}): amountCents of it, or all that is left with full: true. One of them must come: a value that did not arrive is refused, never read as everything. ctx.stepKey is sent as Idempotency-Key. The charge is read first: an amount above what is left is invalid_input before anything is sent, and a step that has started before whose charge is already fully canceled answers it without sending again. Answers the charge after it.",
   "input": {
     "type": "object",

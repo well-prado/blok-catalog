@@ -61,7 +61,11 @@ describe.skipIf(!hasBlokctl)("login-with-google", () => {
     const res = await callback(consent(to, claims), to.searchParams.get("state")!, cookie);
     return { res, cookies: cookiesOf(res) };
   };
-  const db = () => new Database(join(app.dir, ".blok/dev.sqlite"));
+  const db = () => {
+    const opened = new Database(join(app.dir, ".blok/dev.sqlite"));
+    opened.run("PRAGMA busy_timeout = 5000"); // the app may be writing
+    return opened;
+  };
 
   test("start sends the browser to the provider with PKCE, a state kept server side and in an HttpOnly cookie", async () => {
     const { to, setCookie, cookie } = await start();

@@ -1,5 +1,6 @@
 {
   "id": "efi/pix-refund@2",
+  "implements": "payment/refund@2",
   "description": "Refunds a received Pix with Efí (a devolução: PUT /v2/pix/:e2eId/devolucao/:id): amountCents of it, or all that is left with full: true; give the charge's txid (id) or the Pix's endToEndId. An amount must come one way or the other: a value that did not arrive is refused, never read as everything. The devolução id is derived from ctx.stepKey: the Pix is read first and a devolução already carrying that id is answered without sending, and a PUT that finds the id taken reads it back, so a retry never refunds twice. An amount above what is left is invalid_input before sending; a refund Efí does not carry out (NAO_REALIZADO) is provider_rejected.",
   "input": {
     "type": "object",

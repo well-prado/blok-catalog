@@ -37,6 +37,7 @@ describe.skipIf(!hasBlokctl)("csv-report", () => {
   let n = 0;
   const seed = (owner: string, entries: [string, string, string | null, number][]) => {
     const db = new Database(join(app.dir, ".blok/dev.sqlite"));
+    db.run("PRAGMA busy_timeout = 5000"); // the app may be writing
     try {
       const insert = db.prepare("INSERT INTO entries (id, owner_id, occurred_at, description, category, amount_cents) VALUES (?, ?, ?, ?, ?, ?)");
       db.transaction(() => entries.forEach((e) => insert.run(`e${++n}`, owner, ...e)))();

@@ -53,7 +53,11 @@ describe.skipIf(!hasBlokctl)("login-with-code", () => {
     const mail = await eventually(() => mailsTo(email).length > before && mailsTo(email).at(-1), 20_000);
     return /(\d{6})/.exec(mail.text)![1]!;
   };
-  const db = () => new Database(join(app.dir, ".blok/dev.sqlite"));
+  const db = () => {
+    const opened = new Database(join(app.dir, ".blok/dev.sqlite"));
+    opened.run("PRAGMA busy_timeout = 5000"); // the app may be writing
+    return opened;
+  };
   // RFC 6238 (SHA-1, 6 digits, 30-second steps) of a base32 secret, as an authenticator app computes it.
   const totp = (secret: string, step: number) => {
     const bits = [...secret].map((ch) => "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567".indexOf(ch).toString(2).padStart(5, "0")).join("");

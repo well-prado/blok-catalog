@@ -1,5 +1,6 @@
 {
   "id": "mercadopago/refund@2",
+  "implements": "payment/refund@2",
   "description": "Refunds a Mercado Pago payment (POST /v1/payments/{id}/refunds): amountCents of it, or all that is left with full: true. One of them must come: a value that did not arrive is refused, never read as everything. ctx.stepKey goes as the X-Idempotency-Key header, so a retried or replayed step answers the refund the first start made and never refunds twice.",
   "input": {
     "type": "object",

@@ -147,7 +147,7 @@ async function token(ctx: Ctx, fresh: boolean): Promise<{ token: string; cached:
 }
 
 // A PayPal API call. `requestId` is sent as PayPal-Request-Id; `rawBody` is sent as is (already JSON).
-export async function call(ctx: Ctx, path: string, opts: { body?: unknown; rawBody?: string; requestId?: string; what: string }): Promise<any> {
+export async function call(ctx: Ctx, path: string, opts: { method?: "GET"; body?: unknown; rawBody?: string; requestId?: string; what: string }): Promise<any> {
   const { base, timeoutMs } = credentials(ctx);
   let cached = false;
   const attempt = async (fresh: boolean) => {
@@ -161,7 +161,7 @@ export async function call(ctx: Ctx, path: string, opts: { body?: unknown; rawBo
     };
     if (opts.requestId) headers["paypal-request-id"] = opts.requestId;
     const body = opts.rawBody ?? JSON.stringify(opts.body ?? {});
-    return send(base + path, { method: "POST", headers, body }, timeoutMs);
+    return send(base + path, opts.method === "GET" ? { method: "GET", headers } : { method: "POST", headers, body }, timeoutMs);
   };
   let r = await attempt(false);
   if (r.status === 401 && cached) r = await attempt(true); // the cached token may have expired or been revoked

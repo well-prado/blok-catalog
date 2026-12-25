@@ -118,6 +118,13 @@ export function startFakePayPal(opts: { tokenTtl?: number } = {}) {
     );
   }
 
+  function showCapture(capId: string) {
+    const cap = captures.get(capId);
+    if (!cap) return notFound(capId);
+    const { refunded: _r, order: _o, ...shown } = cap;
+    return Response.json(shown);
+  }
+
   function refund(capId: string, b: Obj) {
     const cap = captures.get(capId);
     if (!cap) return notFound(capId);
@@ -154,6 +161,8 @@ export function startFakePayPal(opts: { tokenTtl?: number } = {}) {
   }
 
   function route(req: Recorded): Response {
+    const shown = /^\/v2\/payments\/captures\/([^/]+)$/.exec(req.path);
+    if (shown && req.method === "GET") return showCapture(shown[1]!);
     if (req.method !== "POST") return notFound(req.path);
     if (req.path === "/v2/checkout/orders") return createOrder(req.body);
     if (req.path === "/v1/notifications/verify-webhook-signature") return verify(req.body);
