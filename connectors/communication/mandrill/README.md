@@ -4,7 +4,7 @@ Send e-mail with Mailchimp Transactional (Mandrill), as email/send@1, or one of 
 
 | Node | What it does | Effects |
 |---|---|---|
-| `mandrill/send-email@1` | Sends one e-mail. `{to, from, subject, html?, text?, replyTo?, cc?, bcc?, attachments?, tags?}` → `{status, id, provider}` | `email.send` |
+| `mandrill/send-email@1` | Sends one e-mail. `{to, from, subject, html?, text?, replyTo?, cc?, bcc?, attachments?, headers?, tags?}` → `{status, id, provider}` | `email.send` |
 | `mandrill/send-template@1` | Sends a template to one person. `{template, to, from?, subject?, variables?, language?}` → `{status, id?}` | `email.send` |
 
 Errors are the catalog's common codes (STANDARD.md), the message in Mailchimp Transactional's words: `invalid_input` (400, 422),
@@ -56,4 +56,5 @@ bun run fake         # the fake alone
 
 ## Changelog
 
+- 0.2.0: `mandrill/send-email@1` takes `headers` and a file's `contentId`, to show it inside the html (CAT-92).
 - 0.1.0: first release.

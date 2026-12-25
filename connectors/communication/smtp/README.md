@@ -5,7 +5,7 @@ Sends email through any SMTP server (a provider's relay, Gmail, SES, Postmark, a
 
 | Node | What it does | Effects |
 |---|---|---|
-| `smtp/send-email@1` | `{from, to, subject, text?, html?, replyTo?, cc?, bcc?}` → `{status: "sent", messageId, accepted, rejected, id, provider: "smtp"}`; `to`, `cc` and `bcc` are one address, a comma-separated list or a list. Implements `email/send@1` | `smtp.send` |
+| `smtp/send-email@1` | `{from, to, subject, text?, html?, replyTo?, cc?, bcc?, attachments?: [{filename, contentBase64, contentType?, contentId?}], headers?}` → `{status: "sent", messageId, accepted, rejected, id, provider: "smtp"}`; `to`, `cc` and `bcc` are one address, a comma-separated list or a list. Implements `email/send@1` | `smtp.send` |
 
 When the server refuses some recipients and takes the rest, the email goes out and the refused ones are in
 `rejected`.
@@ -88,6 +88,7 @@ closed port on 127.0.0.1).
 
 ## Changelog
 
+- 0.3.0: `smtp/send-email@1` takes `attachments` (one with `contentId` shows inside the html) and `headers`; the connection takes `requireTLS`, `ignoreTLS`, `servername`, `ca` and a DKIM key (CAT-92).
 - 0.2.0: catalog standard v1. Errors are the common codes by SMTP reply (`smtp_refused` became `unauthorized`/
   `forbidden`/`invalid_input`/`provider_rejected`, `smtp_rate_limited` stays `rate_limited` for "too many" replies
   while 421 and other 4xx became `upstream_unavailable`, `smtp_unreachable` became `upstream_unavailable`, and a

@@ -5,42 +5,144 @@
   "input": {
     "type": "object",
     "properties": {
-      "to": { "type": "array", "items": { "type": "string", "minLength": 3 }, "minItems": 1, "maxItems": 50, "description": "ana@example.com or \"Ana <ana@example.com>\"." },
-      "from": { "type": "string", "minLength": 3, "description": "A sender verified in Brevo: hello@example.com or \"Name <hello@example.com>\"." },
-      "subject": { "type": "string", "minLength": 1, "maxLength": 998 },
-      "html": { "type": "string" },
-      "text": { "type": "string", "description": "Plain text body; give html, text or both." },
-      "replyTo": { "type": "string" },
+      "to": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 3
+        },
+        "minItems": 1,
+        "maxItems": 50,
+        "description": "ana@example.com or \"Ana <ana@example.com>\"."
+      },
+      "from": {
+        "type": "string",
+        "minLength": 3,
+        "description": "A sender verified in Brevo: hello@example.com or \"Name <hello@example.com>\"."
+      },
+      "subject": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 998
+      },
+      "html": {
+        "type": "string"
+      },
+      "text": {
+        "type": "string",
+        "description": "Plain text body; give html, text or both."
+      },
+      "replyTo": {
+        "type": "string"
+      },
       "attachments": {
         "type": "array",
         "maxItems": 20,
         "items": {
           "type": "object",
           "properties": {
-            "filename": { "type": "string", "minLength": 1, "maxLength": 255 },
-            "contentBase64": { "type": "string", "maxLength": 7000000 }
+            "filename": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "contentBase64": {
+              "type": "string",
+              "maxLength": 7000000
+            }
           },
-          "required": ["filename", "contentBase64"],
+          "required": [
+            "filename",
+            "contentBase64"
+          ],
           "additionalProperties": false
         }
       },
-      "tags": { "type": "array", "items": { "type": "string", "minLength": 1 }, "maxItems": 10 }
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "maxItems": 10
+      },
+      "cc": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 99,
+        "description": "Copy recipients."
+      },
+      "bcc": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 99,
+        "description": "Blind copy recipients."
+      },
+      "headers": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "description": "The e-mail's own headers, by name: {\"List-Unsubscribe\": \"<https://example.com/bye>\"}."
+      }
     },
-    "required": ["to", "from", "subject"],
+    "required": [
+      "to",
+      "from",
+      "subject"
+    ],
     "additionalProperties": false
   },
   "output": {
     "type": "object",
     "properties": {
-      "id": { "type": "string", "description": "Brevo's messageId, <...@smtp-relay.mailin.fr>." },
-      "provider": { "type": "string", "enum": ["brevo"] }
+      "id": {
+        "type": "string",
+        "description": "Brevo's messageId, <...@smtp-relay.mailin.fr>."
+      },
+      "provider": {
+        "type": "string",
+        "enum": [
+          "brevo"
+        ]
+      }
     },
-    "required": ["id", "provider"],
+    "required": [
+      "id",
+      "provider"
+    ],
     "additionalProperties": false
   },
-  "errors": ["invalid_input", "unauthorized", "forbidden", "provider_rejected", "quota_exceeded", "rate_limited", "upstream_unavailable", "timeout"],
-  "retryable": ["rate_limited", "upstream_unavailable", "timeout"],
-  "effects": ["brevo.send"],
-  "uses": { "modules": ["brevo/lib@1"] },
-  "connections": { "brevo": { "provider": "brevo" } }
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "brevo.send"
+  ],
+  "uses": {
+    "modules": [
+      "brevo/lib@1"
+    ]
+  },
+  "connections": {
+    "brevo": {
+      "provider": "brevo"
+    }
+  }
 }

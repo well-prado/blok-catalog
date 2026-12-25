@@ -3,7 +3,7 @@
 // The key comes only from the step's `mailgun` connection. Mailgun takes no idempotency key, so the e-mail goes out
 // only on the step's first start (ctx.stepStarts 1, or null outside a run); a later start answers maybe_sent.
 
-type Attachment = { filename: string; contentBase64?: string; storageKey?: string; contentType?: string };
+type Attachment = { filename: string; contentBase64?: string; storageKey?: string; contentType?: string; contentId?: string };
 type Input = {
   to: string[];
   from: string;
@@ -14,6 +14,7 @@ type Input = {
   cc?: string[];
   bcc?: string[];
   attachments?: Attachment[];
+  headers?: Record<string, string>;
   tags?: Record<string, string>;
 };
 type Conn = { apiKey?: string; domain?: string; region?: string; apiBase?: string };
@@ -47,10 +48,12 @@ function form(input: Input) {
   if (input.text !== undefined) f.append("text", input.text);
   if (input.html !== undefined) f.append("html", input.html);
   if (input.replyTo) f.append("h:Reply-To", input.replyTo);
+  for (const [k, v] of Object.entries(input.headers ?? {})) f.append(`h:${k}`, v);
   for (const [k, v] of Object.entries(input.tags ?? {})) f.append(`v:${k}`, v);
   for (const a of input.attachments ?? []) {
     const bytes = Buffer.from(a.contentBase64!.replace(/\s+/g, ""), "base64");
-    f.append("attachment", new Blob([bytes], { type: a.contentType ?? "application/octet-stream" }), a.filename);
+    // Mailgun knows a file inside the html by its name.
+    f.append(a.contentId ? "inline" : "attachment", new Blob([bytes], { type: a.contentType ?? "application/octet-stream" }), a.contentId ?? a.filename);
   }
   return f;
 }

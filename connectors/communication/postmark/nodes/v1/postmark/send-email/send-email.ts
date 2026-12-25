@@ -2,7 +2,7 @@
 // The token comes only from the step's `postmark` connection. Postmark takes no idempotency key, so the e-mail goes out
 // only on the step's first start (ctx.stepStarts 1, or null outside a run); a later start answers maybe_sent.
 
-type Attachment = { filename: string; contentBase64?: string; storageKey?: string; contentType?: string };
+type Attachment = { filename: string; contentBase64?: string; storageKey?: string; contentType?: string; contentId?: string };
 type Input = {
   to: string[];
   from: string;
@@ -13,6 +13,7 @@ type Input = {
   cc?: string[];
   bcc?: string[];
   attachments?: Attachment[];
+  headers?: Record<string, string>;
   tags?: Record<string, string>;
   messageStream?: string;
 };
@@ -47,12 +48,14 @@ function body(input: Input) {
     HtmlBody: input.html,
     TextBody: input.text,
     ReplyTo: input.replyTo,
+    Headers: input.headers && Object.entries(input.headers).map(([Name, Value]) => ({ Name, Value })),
     Metadata: input.tags,
     MessageStream: input.messageStream,
     Attachments: input.attachments?.map((a) => ({
       Name: a.filename,
       Content: a.contentBase64!.replace(/\s+/g, ""),
       ContentType: a.contentType ?? "application/octet-stream",
+      ContentID: a.contentId && `cid:${a.contentId}`,
     })),
   };
 }

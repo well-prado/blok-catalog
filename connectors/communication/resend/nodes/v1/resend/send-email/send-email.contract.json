@@ -56,6 +56,47 @@
         },
         "maxItems": 50,
         "description": "Blind copy recipients."
+      },
+      "attachments": {
+        "type": "array",
+        "maxItems": 10,
+        "items": {
+          "type": "object",
+          "properties": {
+            "filename": {
+              "type": "string",
+              "minLength": 1
+            },
+            "contentBase64": {
+              "type": "string",
+              "maxLength": 6990508,
+              "description": "The file's bytes in base64 (5 MB of data at most)."
+            },
+            "contentType": {
+              "type": "string",
+              "description": "Default: by the file's name."
+            },
+            "contentId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 78,
+              "description": "Shows the file inside the html, where it says <img src=\"cid:THIS\">, instead of attaching it."
+            }
+          },
+          "required": [
+            "filename",
+            "contentBase64"
+          ],
+          "additionalProperties": false
+        },
+        "description": "Files that go with the e-mail."
+      },
+      "headers": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "description": "The e-mail's own headers, by name: {\"List-Unsubscribe\": \"<https://example.com/bye>\"}."
       }
     },
     "required": [

@@ -57,4 +57,5 @@ bun run fake         # the fake alone
 
 ## Changelog
 
+- 0.1.1: `plivo/send-sms@1` answers `upstream_unavailable`, not a crash, when Plivo gives no `message_uuid` (CAT-93).
 - 0.1.0: first release.

@@ -1,6 +1,6 @@
 {
   "name": "smtp",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "category": "communication",
   "description": "Send email through any SMTP server (your provider's relay, Gmail, SES, Postmark, a company mail server) with nodemailer.",
   "keywords": ["smtp", "email", "mail", "send email", "nodemailer", "relay", "notification"],
@@ -13,7 +13,14 @@
         "port": "Optional. Default 465 when secure, else 587.",
         "user": "Optional. The login; leave it out for a relay that takes no AUTH.",
         "password": "The login's password (secret).",
-        "secure": "Optional. true for TLS from the first byte (port 465); false (default) upgrades with STARTTLS when the server offers it."
+        "secure": "Optional. true for TLS from the first byte (port 465); false (default) upgrades with STARTTLS when the server offers it.",
+        "requireTLS": "Optional. true refuses to send when the server offers no STARTTLS.",
+        "ignoreTLS": "Optional. true never upgrades, for a server whose STARTTLS is broken.",
+        "servername": "Optional. The name on the server's certificate, when it is not `host`.",
+        "ca": "Optional. The certificate (PEM) of the authority that signed the server's, when it is a private one.",
+        "dkimDomain": "Optional. Signs each e-mail with DKIM for this domain; needs the two below.",
+        "dkimSelector": "Optional. The DKIM key's selector.",
+        "dkimPrivateKey": "Optional. The DKIM private key in PEM (secret)."
       }
     }
   },

@@ -151,3 +151,9 @@ describe("errors", () => {
     expect(e.code).toBe("upstream_unavailable");
   });
 });
+
+test("an API key signs in instead of the auth token, for the same account", async () => {
+  await execute({ to: "+15551234567", from: "+15557654321", body: "hi" }, ctx({ connections: { twilio: { accountSid: FAKE_ACCOUNT_SID, apiKeySid: "SK1", apiKeySecret: "fake-key", apiBase: fake.url } } })).catch(() => {});
+  expect(fake.requests[0]!.path).toBe(PATH);
+  expect(fake.requests[0]!.headers.get("authorization")).toBe(`Basic ${btoa("SK1:fake-key")}`);
+});

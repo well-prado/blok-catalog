@@ -11,6 +11,8 @@ type Input = {
   replyTo?: string;
   cc?: string[];
   bcc?: string[];
+  attachments?: { filename: string; contentBase64: string; contentType?: string; contentId?: string }[];
+  headers?: Record<string, string>;
 };
 type Ctx = {
   stepKey?: string | null;
@@ -56,6 +58,8 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
         reply_to: input.replyTo,
         cc: input.cc,
         bcc: input.bcc,
+        headers: input.headers,
+        attachments: input.attachments?.map((a) => ({ filename: a.filename, content: a.contentBase64, content_type: a.contentType, content_id: a.contentId })),
       }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });

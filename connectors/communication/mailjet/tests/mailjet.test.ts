@@ -94,3 +94,12 @@ describe.each(NODES)("failures of %p", (run, input, contract, path) => {
     expect(fake.requests).toHaveLength(0);
   });
 });
+
+test("headers of its own, a file and an image inside the html", async () => {
+  await sendEmail({ to: ["ada@example.com"], from: "hello@example.com", subject: "Hi", text: "Hello", headers: { "X-Order": "7" }, attachments: [{ filename: "a.txt", contentBase64: "aGk=", contentType: "text/plain" }, { filename: "logo.png", contentBase64: "iVBORw==", contentType: "image/png", contentId: "logo" }] }, ctx());
+  expect((fake.requests.at(-1)!.body as any).Messages[0]).toMatchObject({
+    Headers: { "X-Order": "7" },
+    Attachments: [{ Filename: "a.txt", Base64Content: "aGk=", ContentType: "text/plain" }],
+    InlinedAttachments: [{ Filename: "logo.png", Base64Content: "iVBORw==", ContentType: "image/png", ContentID: "logo" }],
+  });
+});

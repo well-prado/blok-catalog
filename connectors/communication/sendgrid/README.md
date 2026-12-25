@@ -8,7 +8,7 @@ with no body; the message id comes in the `X-Message-Id` header.
 | `sendgrid/send-email@1` | `POST /v3/mail/send` (one personalization with `to`/`cc`/`bcc`, `from` and `reply_to` split into `{email, name}`, `content` text/plain then text/html, `attachments`, `custom_args` from `tags`) → `{status, id: X-Message-Id, provider}` | `invalid_input`, `unauthorized`, `forbidden`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout` | `email.send` |
 
 `sendgrid/send-email@1` implements the family interface `email/send@1` (`interfaces/email/send@1.json`): input `to[]`,
-`from`, `subject`, `html?`, `text?` (give one or both), `replyTo?`, `cc?`, `bcc?`, `attachments?`, `tags?`;
+`from`, `subject`, `html?`, `text?` (give one or both), `replyTo?`, `cc?`, `bcc?`, `attachments?`, `headers?`, `tags?`;
 output `{status, id, provider}` with `status` `sent` or `maybe_sent` and `provider` `"sendgrid"`. A workflow can switch
 between SES, Postmark, SendGrid, Mailgun and other `email/send@1` providers by changing only the node id and the
 connection.
@@ -78,7 +78,7 @@ may not have sent the e-mail, and the workflow decides (look it up in SendGrid's
 
 ## Attachments
 
-`attachments[]` takes `{filename, contentBase64, contentType?}` (5 MB of data each at most; `contentType` defaults to
+`attachments[]` takes `{filename, contentBase64, contentType?, contentId?}` (5 MB of data each at most; `contentType` defaults to
 `application/octet-stream`). An attachment by `storageKey` (the `email/send@1` interface allows one) is not supported
 by this node alone, because a connector node cannot read the app's storage: it answers `invalid_input` and sends
 nothing. Read the file first with a `storage/*` node and pass its bytes as `contentBase64`.
@@ -105,4 +105,5 @@ missing credential, `storageKey`, and the outage (`apiBase` on a closed port).
 
 ## Changelog
 
+- 0.2.0: `sendgrid/send-email@1` takes `headers`, `ipPoolName` and a file's `contentId`, to show it inside the html (CAT-92).
 - 0.1.0: `sendgrid/send-email@1`, implementing `email/send@1`.

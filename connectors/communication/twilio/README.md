@@ -131,6 +131,7 @@ a known HMAC-SHA1 vector, a tampered one, the outage).
 
 ## Changelog
 
+- 0.4.0: `twilio/send-sms@1` signs in with an API key (`apiKeySid`, `apiKeySecret`) when the connection has one (CAT-92).
 - 0.3.0: `twilio/send-whatsapp@1`, `twilio/make-call@1`, `twilio/list-messages@1`, `twilio/lookup-phone@1`, `twilio/send-code@1` and `twilio/check-code@1`.
 - 0.2.0: catalog standard v1. Errors are the common codes: `twilio_refused` became `invalid_input`/`unauthorized`/
   `forbidden`/`not_found`/`conflict`/`provider_rejected` by Twilio's status and code, `twilio_rate_limited` became

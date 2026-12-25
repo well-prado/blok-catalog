@@ -1,6 +1,6 @@
 {
   "name": "postmark",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "category": "communication",
   "description": "Send transactional e-mail through Postmark, on an optional message stream; implements email/send@1.",
   "keywords": [

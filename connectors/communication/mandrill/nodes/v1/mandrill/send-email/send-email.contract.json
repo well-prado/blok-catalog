@@ -60,6 +60,12 @@
             },
             "contentType": {
               "type": "string"
+            },
+            "contentId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 78,
+              "description": "Shows the file inside the html, where it says <img src=\"cid:THIS\">, instead of attaching it."
             }
           },
           "required": [
@@ -73,6 +79,13 @@
       "tags": {
         "type": "object",
         "description": "Sent as the message's metadata."
+      },
+      "headers": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "description": "The e-mail's own headers, by name: {\"List-Unsubscribe\": \"<https://example.com/bye>\"}."
       }
     },
     "required": [

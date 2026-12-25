@@ -144,3 +144,11 @@ describe("errors", () => {
     expect((await failure(execute(email, ctx({ connections: down })))).code).toBe("upstream_unavailable");
   });
 });
+
+test("headers of its own, a file and an image inside the html", async () => {
+  await execute({ ...email, headers: { "X-Order": "7" }, attachments: [{ filename: "a.txt", contentBase64: "aGk=", contentType: "text/plain" }, { filename: "logo.png", contentBase64: "iVBORw==", contentType: "image/png", contentId: "logo" }] }, ctx());
+  expect(fake.requests[0]!.body).toMatchObject({
+    headers: { "X-Order": "7" },
+    attachments: [{ filename: "a.txt", content: "aGk=", content_type: "text/plain" }, { filename: "logo.png", content: "iVBORw==", content_type: "image/png", content_id: "logo" }],
+  });
+});

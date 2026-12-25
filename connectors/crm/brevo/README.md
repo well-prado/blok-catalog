@@ -5,7 +5,7 @@ Adds contacts to lists and sends transactional e-mail through Brevo (formerly Se
 | Node | What it does | Effects |
 |---|---|---|
 | `brevo/add-contact@1` | `POST /v3/contacts`: `{email, attributes?, listIds?, updateEnabled?, emailBlacklisted?, smsBlacklisted?, extId?}` → `{status: "created" \| "updated", id}` (201 created with its id; 204 updated, id null) | `brevo.write` |
-| `brevo/send-email@1` | `POST /v3/smtp/email`, implements `email/send@1`: `{to[], from, subject, html?, text?, replyTo?, attachments?[{filename, contentBase64}], tags?}` → `{id, provider: "brevo"}` | `brevo.send` |
+| `brevo/send-email@1` | `POST /v3/smtp/email`, implements `email/send@1`: `{to[], from, subject, html?, text?, replyTo?, cc?, bcc?, attachments?[{filename, contentBase64}], headers?, tags?}` → `{id, provider: "brevo"}` | `brevo.send` |
 
 `updateEnabled` is true by default, so `add-contact` is an upsert by e-mail that also adds the contact to `listIds`;
 with `updateEnabled: false` an existing e-mail answers `conflict`. Addresses are `ana@example.com` or
@@ -101,6 +101,10 @@ One step per node, as the `examples/` workflows use them:
 ```
 
 ## Changelog
+
+### 0.2.0 - 2026-12-25
+
+- `brevo/send-email@1` takes `cc`, `bcc` and `headers` (CAT-92).
 
 ### 0.1.0 - 2026-12-20
 
