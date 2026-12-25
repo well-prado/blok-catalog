@@ -1,6 +1,6 @@
 {
   "name": "qwen",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "category": "ai",
   "description": "Chat with Alibaba Cloud's Qwen models and make embeddings with them, as llm/chat@1 and llm/embed@1.",
   "keywords": [

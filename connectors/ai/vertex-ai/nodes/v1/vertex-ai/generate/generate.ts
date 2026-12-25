@@ -1,6 +1,7 @@
 // vertex-ai/generate@1: one Gemini generateContent call on Vertex AI (llm/chat@1). It changes nothing outside itself, so
 // a restarted step asks again.
 import { call, fail, type Ctx, modelPath } from "../lib/client.ts";
+import { inPieces, type Write } from "../lib/stream.ts";
 import { parts, reply, toContents, toolsBody, type Message, type Tool, type ToolCall, type ToolChoice } from "../lib/tools.ts";
 
 type Input = {
@@ -26,11 +27,13 @@ type Output = {
 // The family's stop reasons; the ones not here are Gemini's own (SAFETY, RECITATION, ...), in lower case.
 const STOP: Record<string, string> = { STOP: "end_turn", MAX_TOKENS: "max_tokens", SAFETY: "refusal", PROHIBITED_CONTENT: "refusal", BLOCKLIST: "refusal" };
 
-export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
+export default async function execute(input: Input, ctx: Ctx & { write?: Write }): Promise<Output> {
   const system = [...(input.system ? parts(input.system) : []), ...input.messages.filter((m) => m.role === "system").flatMap((m) => parts(m.content))];
   const { contents } = toContents(input.messages, (m) => fail("invalid_input", m));
   if (!contents.length) throw fail("invalid_input", "messages has no user message");
-  const { data } = await call(ctx, "POST", `${modelPath(ctx, input.model)}:generateContent`, {
+  const { data } = await call(ctx, "POST", `${modelPath(ctx, input.model)}:${ctx.write ? "streamGenerateContent" : "generateContent"}`, {
+    query: ctx.write && { alt: "sse" },
+    pieces: inPieces(ctx.write),
     json: {
       contents, systemInstruction: system.length ? { parts: system } : undefined, ...toolsBody(input.tools, input.toolChoice),
       generationConfig: {

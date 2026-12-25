@@ -1,5 +1,7 @@
 // The vertex-ai nodes' one call to Vertex AI: the credential from the step's `vertex` connection, a timeout, and
 // its refusals mapped to the catalog's common codes (STANDARD.md). No message carries a secret.
+import type { Pieces } from "./stream.ts";
+
 export type Conn = { accessToken?: string; project?: string; location?: string; apiBase?: string };
 export type Ctx = { stepKey?: string | null; stepStarts?: number | null; connections?: { vertex?: Conn } };
 export type Send = {
@@ -9,6 +11,7 @@ export type Send = {
   body?: BodyInit;
   headers?: Record<string, string>;
   write?: boolean; // the service takes no idempotency key: a lost answer may hide a write that happened
+  pieces?: Pieces; // the answer is asked for in pieces: how to read them
 };
 export type Answer = { status: number; headers: Headers; bytes: Uint8Array; data: any };
 
@@ -62,7 +65,7 @@ export async function call(ctx: Ctx, method: string, path: string, send: Send = 
   const conn = connection(ctx);
   const base = (conn.apiBase ?? `https://${conn.location === "global" ? "" : `${conn.location}-`}aiplatform.googleapis.com`).replace(/\/+$/, "");
   const query = pairs(send.query).toString();
-  const headers: Record<string, string> = { authorization: `Bearer ${conn.accessToken}`, accept: "application/json" };
+  const headers: Record<string, string> = { authorization: `Bearer ${conn.accessToken}`, accept: send.pieces ? "*/*" : "application/json" };
   let body = send.body;
   if (send.json !== undefined) {
     headers["content-type"] = "application/json";
@@ -72,9 +75,15 @@ export async function call(ctx: Ctx, method: string, path: string, send: Send = 
     body = pairs(send.form).toString();
   }
   const maybe = send.write ? "; the write may have happened" : "";
+  // Never the error's own message: it can carry the URL.
+  const lost = (e: any) =>
+    e?.name === "TimeoutError"
+      ? fail("timeout", "Vertex AI did not answer in time")
+      : fail("upstream_unavailable", `Vertex AI did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})${maybe}`);
   for (let tries = 1; ; tries++) {
     let res: Response;
-    let bytes: Uint8Array;
+    let bytes = new Uint8Array();
+    let coming = false; // in pieces: a service that ignores the ask answers JSON
     try {
       res = await fetch(`${base}${path}${query ? `?${query}` : ""}`, {
         method,
@@ -82,11 +91,10 @@ export async function call(ctx: Ctx, method: string, path: string, send: Send = 
         body,
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
-      bytes = new Uint8Array(await res.arrayBuffer());
-    } catch (e: any) {
-      // Never the error's own message: it can carry the URL.
-      if (e?.name === "TimeoutError") throw fail("timeout", "Vertex AI did not answer in time");
-      throw fail("upstream_unavailable", `Vertex AI did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})${maybe}`);
+      coming = send.pieces !== undefined && res.ok && !/^application\/json\b/i.test(res.headers.get("content-type") ?? "");
+      if (!coming) bytes = new Uint8Array(await res.arrayBuffer());
+    } catch (e) {
+      throw lost(e);
     }
     // A 429 did nothing, so one short wait is safe even for a write that may not be sent twice.
     const wait = Number(res.headers.get("retry-after") ?? NaN);
@@ -94,8 +102,9 @@ export async function call(ctx: Ctx, method: string, path: string, send: Send = 
       await new Promise((r) => setTimeout(r, wait * 1000));
       continue;
     }
-    const data = parse(bytes);
-    const code = res.ok ? null : refusedCode(res.status);
+    const data = coming ? await send.pieces!.read(res, lost) : parse(bytes);
+    const code = coming ? (data?.error ? (Number(data.error.code) >= 400 ? refusedCode(Number(data.error.code)) : "upstream_unavailable") : null) : res.ok ? null : refusedCode(res.status);
+    if (!code && !coming) await send.pieces?.whole(data);
     if (!code) return { status: res.status, headers: res.headers, bytes, data };
     let said = String(((Array.isArray(data) ? data[0] : data)?.error?.message) ?? `HTTP ${res.status}`).slice(0, 500);
     for (const secret of [conn.accessToken]) if (secret) said = said.replaceAll(secret, "***");

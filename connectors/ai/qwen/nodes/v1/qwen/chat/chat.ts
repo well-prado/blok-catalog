@@ -1,11 +1,14 @@
 // qwen/chat@1: Asks a Qwen model for the next message.
 import { call, type Ctx } from "../lib/client.ts";
+import { inPieces, STREAMED, type Write } from "../lib/stream.ts";
 import { chatBody, chatOutput, type ChatInput, type ChatOutput } from "../lib/chat.ts";
 
 type Input = ChatInput;
 type Output = ChatOutput;
 
-export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
-  const { data } = await call(ctx, "POST", "/chat/completions", { json: chatBody(input) });
+export default async function execute(input: Input, ctx: Ctx & { write?: Write }): Promise<Output> {
+  const body = chatBody(input);
+  const json = ctx.write ? { ...body, ...STREAMED } : body;
+  const { data } = await call(ctx, "POST", "/chat/completions", { json, pieces: inPieces(ctx.write) });
   return { ...chatOutput(data, input), model: data.model };
 }

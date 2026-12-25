@@ -1,5 +1,6 @@
 // A fake Amazon Bedrock on the shared fake-http kit: the answers its public documentation shows, for the calls the nodes make.
 // Run alone: bun fake/server.ts   (prints its URL; bind it as the bedrock connection's apiBase)
+import { asAsked, converse } from "../../../../kit/fake-chat-stream";
 import { startFakeHttp, type Recorded } from "../../../../kit/fake-http";
 
 // The service's own error shape.
@@ -27,8 +28,8 @@ const authorized = (req: Recorded) => req.headers.get("authorization") === "Bear
 export function startFake() {
   return startFakeHttp((req) => {
     if (!authorized(req)) return Response.json(refusal(401, "bad credentials"), { status: 401 });
-    const route = ROUTES.find(([method, path]) => method === req.method && matches(path, req.path));
-    return route ? route[2](req) : Response.json(refusal(404, "not found"), { status: 404 });
+    const route = ROUTES.find(([method, path]) => method === req.method && matches(path, req.path.replace(/converse-stream$/, "converse")));
+    return route ? asAsked(converse, req, route[2](req)) : Response.json(refusal(404, "not found"), { status: 404 });
   });
 }
 

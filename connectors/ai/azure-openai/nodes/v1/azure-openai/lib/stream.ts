@@ -1,6 +1,6 @@
 // A streamed Chat Completion (server-sent events) read back into the body a plain call answers, while each piece of
-// its text goes to `write` (BLOK's ctx.write: there only when a caller listens). openai, azure-openai and openrouter
-// keep one copy each, since a node imports only its own connector's files.
+// its text goes to `write` (BLOK's ctx.write: there only when a caller listens). Every connector that speaks Chat
+// Completions keeps this same file, since a node imports only its own connector's files.
 
 export type Write = (piece: { text: string }) => Promise<void>;
 
@@ -44,8 +44,8 @@ function addCalls(calls: Call[], parts: any[]) {
   }
 }
 
-// The body of the plain answer: {model, choices: [{message, finish_reason}], usage}, or {error} when the service
-// reports one on the way. A stream that ends before a finish_reason is a lost answer, never a short one.
+// The body of the plain answer: {model, choices: [{message, finish_reason}], usage}, or the event in which the
+// service reports an error on the way. A stream that ends before a finish_reason is a lost answer, never a short one.
 export async function readChatStream(res: Response, write: Write, broken: (e: unknown) => Error): Promise<any> {
   const calls: Call[] = [];
   const message: { content: string; refusal?: string; tool_calls?: Call[] } = { content: "" };
@@ -60,10 +60,11 @@ export async function readChatStream(res: Response, write: Write, broken: (e: un
     } catch {
       throw broken({ code: "an event that is not JSON" });
     }
-    if (chunk?.error) return { error: chunk.error };
+    if (chunk?.object === "error") return { ...chunk, error: chunk }; // Mistral's
+    if (chunk?.error || chunk?.base_resp?.status_code) return chunk; // base_resp is MiniMax's
     model ??= chunk?.model || undefined;
-    usage = chunk?.usage ?? usage;
     const choice = chunk?.choices?.[0]; // none in the usage event, nor in Azure's first one
+    usage = chunk?.usage ?? choice?.usage ?? chunk?.x_groq?.usage ?? usage;
     if (typeof choice?.finish_reason === "string") finish = choice.finish_reason;
     const delta = choice?.delta;
     if (Array.isArray(delta?.tool_calls)) addCalls(calls, delta.tool_calls);
@@ -78,3 +79,15 @@ export async function readChatStream(res: Response, write: Write, broken: (e: un
   if (made.length) message.tool_calls = made;
   return { model, choices: [{ message, finish_reason: finish }], usage };
 }
+
+// How a call is read when it answers in pieces, or, from a service that ignores "stream", whole.
+export type Pieces = { read: (res: Response, broken: (e: unknown) => Error) => Promise<any>; whole: (data: any) => Promise<void> };
+
+export const inPieces = (write: Write | undefined): Pieces | undefined =>
+  write && {
+    read: (res, broken) => readChatStream(res, write, broken),
+    whole: async (data) => {
+      const text = data?.choices?.[0]?.message?.content;
+      if (typeof text === "string" && text) await write({ text });
+    },
+  };

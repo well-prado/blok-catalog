@@ -2,6 +2,7 @@
 // the family's portable messages (assistant toolCalls, role "tool" answers) and tools ({name, inputSchema}) turned
 // into Messages API blocks, the request headers (anthropic-version 2023-06-01), and an HTTP answer read into the
 // STANDARD.md error codes.
+import { readMessage, type Write } from "./stream.ts";
 
 export const API_VERSION = "2023-06-01";
 export const DEFAULT_TIMEOUT_MS = 300_000; // a long reply takes minutes
@@ -76,32 +77,47 @@ function errorCode(status: number, type: string, detail: string): string {
   return "upstream_unavailable"; // 500, 529 overloaded
 }
 
-// POSTs to the API and answers its JSON, or throws a declared code. The key is cut out of every message.
-export async function postClaude(path: string, conn: Conn, body: unknown, timeoutMs?: number): Promise<any> {
+// The HTTP status of an error that came in a stream, where only its type is told.
+const STATUS: Record<string, number> = { invalid_request_error: 400, authentication_error: 401, billing_error: 402, permission_error: 403, not_found_error: 404, request_too_large: 413, rate_limit_error: 429, timeout_error: 504, overloaded_error: 529 };
+
+// POSTs to the API and answers its JSON, or throws a declared code. The key is cut out of every message. With `write`
+// it asks for the message in pieces, hands on each one's text, and answers the same message put together.
+export async function postClaude(path: string, conn: Conn, body: object, timeoutMs?: number, write?: Write): Promise<any> {
   if (!conn.apiKey) throw new Error("the anthropic connection has no apiKey field");
   const base = (conn.apiBase ?? "https://api.anthropic.com").replace(/\/+$/, "");
+  const lost = (e: any) =>
+    e?.name === "TimeoutError"
+      ? fail("timeout", `The Claude API did not answer in ${timeoutMs ?? DEFAULT_TIMEOUT_MS} ms`)
+      : fail("upstream_unavailable", `The Claude API did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})`);
   let res: Response;
-  let text: string;
+  let text = "";
+  let streamed = false;
   try {
     res = await fetch(`${base}${path}`, {
       method: "POST",
       headers: { "content-type": "application/json", "x-api-key": conn.apiKey, "anthropic-version": API_VERSION },
-      body: JSON.stringify(body),
+      body: JSON.stringify(write ? { ...body, stream: true } : body),
       signal: AbortSignal.timeout(timeoutMs ?? DEFAULT_TIMEOUT_MS),
     });
-    text = await res.text();
-  } catch (e: any) {
-    if (e?.name === "TimeoutError") throw fail("timeout", `The Claude API did not answer in ${timeoutMs ?? DEFAULT_TIMEOUT_MS} ms`);
-    throw fail("upstream_unavailable", `The Claude API did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})`);
+    streamed = write !== undefined && res.ok && !/^application\/json\b/i.test(res.headers.get("content-type") ?? "");
+    if (!streamed) text = await res.text();
+  } catch (e) {
+    throw lost(e);
   }
   let json: any = null;
-  try {
-    json = JSON.parse(text);
-  } catch {}
-  if (res.ok && json) return json;
+  if (streamed) json = await readMessage(res, write!, lost);
+  else
+    try {
+      json = JSON.parse(text);
+    } catch {}
+  if (res.ok && json && !(streamed && json.error)) {
+    if (write && !streamed) for (const b of json.content ?? []) if (b?.type === "text" && b.text) await write({ text: b.text }); // it came whole
+    return json;
+  }
   const err = json?.error ?? {};
-  const code = errorCode(res.status, String(err.type ?? ""), `${err.details?.error_code ?? ""}`);
+  const status = streamed ? (STATUS[err.type] ?? 500) : res.status;
+  const code = errorCode(status, String(err.type ?? ""), `${err.details?.error_code ?? ""}`);
   const retry = res.headers.get("retry-after");
-  const said = `HTTP ${res.status} ${err.type ?? ""}: ${typeof err.message === "string" ? err.message : "no message"}${code === "rate_limited" && retry ? ` (retry after ${retry} s)` : ""}`;
+  const said = `HTTP ${status} ${err.type ?? ""}: ${typeof err.message === "string" ? err.message : "no message"}${code === "rate_limited" && retry ? ` (retry after ${retry} s)` : ""}`;
   throw fail(code, said.split(conn.apiKey).join("***"));
 }

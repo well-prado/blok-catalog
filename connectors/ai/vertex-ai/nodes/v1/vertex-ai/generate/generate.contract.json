@@ -1,7 +1,7 @@
 {
   "id": "vertex-ai/generate@1",
   "implements": "llm/chat@1",
-  "description": "Asks a Gemini model on Vertex AI for the next message, in text or in JSON that fits a schema.",
+  "description": "Asks a Gemini model on Vertex AI for the next message, in text or in JSON that fits a schema. On a route with a stream the text also goes out in pieces while the model writes it.",
   "input": {
     "type": "object",
     "properties": {
@@ -227,6 +227,19 @@
       "stopReason",
       "usage",
       "message"
+    ],
+    "additionalProperties": false
+  },
+  "writes": {
+    "type": "object",
+    "description": "A piece of the reply's text, written while the model answers, when the step has a stream and a caller listens.",
+    "properties": {
+      "text": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "text"
     ],
     "additionalProperties": false
   },

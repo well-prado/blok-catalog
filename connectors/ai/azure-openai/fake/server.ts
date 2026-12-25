@@ -3,7 +3,7 @@
 // Errors follow Azure's shapes: {error: {code, message, innererror?}}. Deployment no-such-deployment answers 404
 // DeploymentNotFound, fake-busy 429 with retry-after: 7, fake-slow answers after 1.5 s; a message with "forbidden-topic"
 // answers 400 content_filter (ResponsibleAIPolicyViolation).
-import { asAsked } from "../../../../kit/fake-chat-stream";
+import { asAsked, completions } from "../../../../kit/fake-chat-stream";
 import { startFakeHttp } from "../../../../kit/fake-http";
 import { completion, countWords, fakeVector } from "./chat";
 
@@ -47,7 +47,7 @@ export function startFakeAzure() {
         status: 400,
         innererror: { code: "ResponsibleAIPolicyViolation", content_filter_result: { hate: { filtered: true, severity: "high" } } },
       });
-    return asAsked(req, completion(body, next++, deployment));
+    return asAsked(completions, req, completion(body, next++, deployment));
   });
 }
 

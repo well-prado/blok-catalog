@@ -1,6 +1,7 @@
 // The one place the gemini nodes talk HTTP to the Gemini API. `call` POSTs to {apiBase}/{model}:{method} and answers
 // the JSON, or throws a common code (STANDARD.md) with `retryable` set. The key travels only in the x-goog-api-key
 // header, never in the URL, and no message carries it.
+import type { Pieces } from "./stream";
 
 export type Conn = { apiKey?: string; apiBase?: string };
 export type Ctx = { connections?: { gemini?: Conn } };
@@ -28,13 +29,18 @@ function codeFor(status: number, err: any): string {
   return "upstream_unavailable"; // 408, 5xx (503 overloaded), 529
 }
 
-export async function call(ctx: Ctx, model: string, method: string, body: unknown, timeoutMs: number): Promise<any> {
+export async function call(ctx: Ctx, model: string, method: string, body: unknown, timeoutMs: number, pieces?: Pieces): Promise<any> {
   const conn = ctx.connections?.gemini;
   if (!conn?.apiKey) throw fail("unauthorized", "the gemini connection has no apiKey field");
   const apiKey = conn.apiKey;
   const base = (conn.apiBase ?? "https://generativelanguage.googleapis.com/v1beta").replace(/\/+$/, "");
+  const lost = (e: any) =>
+    e?.name === "TimeoutError"
+      ? fail("timeout", `Gemini did not answer in ${timeoutMs / 1000} s`)
+      : fail("upstream_unavailable", `Gemini did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})`);
   let res: Response;
-  let text: string;
+  let text = "";
+  let coming = false; // in pieces
   try {
     res = await fetch(`${base}/${model}:${method}`, {
       method: "POST",
@@ -42,21 +48,27 @@ export async function call(ctx: Ctx, model: string, method: string, body: unknow
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(timeoutMs),
     });
-    text = await res.text();
-  } catch (e: any) {
-    if (e?.name === "TimeoutError") throw fail("timeout", `Gemini did not answer in ${timeoutMs / 1000} s`);
-    throw fail("upstream_unavailable", `Gemini did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})`);
+    coming = pieces !== undefined && res.ok && !/^application\/json\b/i.test(res.headers.get("content-type") ?? "");
+    if (!coming) text = await res.text();
+  } catch (e) {
+    throw lost(e);
   }
   let json: any = null;
-  try {
-    json = JSON.parse(text);
-  } catch {}
-  if (res.ok && json) return json;
+  if (coming) json = await pieces!.read(res, lost);
+  else
+    try {
+      json = JSON.parse(text);
+    } catch {}
+  if (res.ok && json && !(coming && json.error)) {
+    if (!coming) await pieces?.whole(json);
+    return json;
+  }
   const err = json?.error ?? {};
-  const said = `HTTP ${res.status} ${err.status ?? err.code ?? ""}: ${typeof err.message === "string" ? err.message : "no message"}`
+  const status = coming ? Number(err.code) || 500 : res.status;
+  const said = `HTTP ${status} ${err.status ?? err.code ?? ""}: ${typeof err.message === "string" ? err.message : "no message"}`
     .split(apiKey)
     .join("***");
-  const code = codeFor(res.status, err);
+  const code = codeFor(status, err);
   if (code !== "rate_limited") throw fail(code, said);
   const hint = res.headers.get("retry-after") ?? err.details?.find?.((d: any) => d?.retryDelay)?.retryDelay;
   throw fail(code, `${said} (retry after ${parseFloat(hint) || "?"} s)`);

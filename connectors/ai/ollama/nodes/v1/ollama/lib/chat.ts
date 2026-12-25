@@ -49,7 +49,7 @@ function toMessage(m: Message, all: Message[]): Record<string, unknown> {
 export function chatBody(input: ChatInput): Record<string, unknown> {
   const messages = input.messages.map((m) => toMessage(m, input.messages));
   return {
-    model: input.model, stream: false, format: input.schema,
+    model: input.model, format: input.schema,
     messages: input.system ? [{ role: "system", content: input.system }, ...messages] : messages,
     tools: input.tools?.map((t) => ({ type: "function", function: { name: t.name, description: t.description, parameters: t.inputSchema } })),
     options: { num_predict: input.maxTokens, temperature: input.temperature },

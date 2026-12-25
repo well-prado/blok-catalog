@@ -71,6 +71,24 @@ blokctl connection add anthropic --name anthropic --field apiKey=<key>
 
 A call changes nothing outside itself, so a restarted step asks again: it costs tokens, never a duplicate effect.
 
+## Word by word
+
+On a route whose trigger has a `stream` (BLOK 3.0.0-beta.34), the reply goes out while the model writes it:
+
+```json
+{
+  "name": "ask",
+  "node": "anthropic/message@2",
+  "stream": { "data": { "text": "${chunk.text}" }, "event": "text" },
+  "inputs": { "model": "${request.body.model}", "messages": [{ "role": "user", "content": "${request.body.question}" }], "maxTokens": 1000 },
+  "connect": { "anthropic": "anthropic" }
+}
+```
+
+Each piece is `{ "text": ".." }`. The output is the same as without a stream, so the steps after it do not change. When
+nobody listens (a queue, a step with no `stream`) the node makes the plain call. A tool call is only in the output. A
+reply that breaks off midway is `upstream_unavailable`, never a short answer, and a caller that leaves stops the model.
+
 ## Use it
 
 `examples/anthropic-ask.json` is ejected as `workflows/v1/anthropic-ask/anthropic-ask.json`: `POST /ai/anthropic/ask`
@@ -150,6 +168,7 @@ within `timeoutMs`, default 300 s; 60 s for count-tokens). `fake/server-v2.ts` i
 
 ## Changelog
 
+- 0.4.0 (Plane CAT-90): `anthropic/message@2` writes its reply in pieces on a route with a `stream`. Needs BLOK 3.0.0-beta.34.
 - 0.3.3: the effect is `network.read`: the call changes nothing outside, so `blokctl check` asks for no `undo`.
 - 0.3.0: adds anthropic/message@2 (tools, structured output, prompt cache; implements llm/chat@1) and anthropic/count-tokens@1.
 - 0.2.0: the catalog standard v1. Errors are the common codes (`anthropic_refused` became `invalid_input`,

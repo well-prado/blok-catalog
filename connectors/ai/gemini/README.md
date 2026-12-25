@@ -89,6 +89,24 @@ blokctl connection add gemini --name gemini --field apiKey=<key>
 
 A call changes nothing outside itself, so a restarted step asks again: it costs tokens, never a duplicate effect.
 
+## Word by word
+
+On a route whose trigger has a `stream` (BLOK 3.0.0-beta.34), the reply goes out while the model writes it:
+
+```json
+{
+  "name": "ask",
+  "node": "gemini/generate@1",
+  "stream": { "data": { "text": "${chunk.text}" }, "event": "text" },
+  "inputs": { "model": "${request.body.model}", "messages": [{ "role": "user", "content": "${request.body.question}" }] },
+  "connect": { "gemini": "gemini" }
+}
+```
+
+Each piece is `{ "text": ".." }`. The output is the same as without a stream, so the steps after it do not change. When
+nobody listens (a queue, a step with no `stream`) the node makes the plain call. A tool call is only in the output. A
+reply that breaks off midway is `upstream_unavailable`, never a short answer, and a caller that leaves stops the model.
+
 ## Use it
 
 The nodes share `nodes/v1/gemini/lib/client.ts`: eject `nodes/v1/gemini/` whole. `examples/gemini-sentiment.json` is ejected as `workflows/v1/gemini-sentiment/gemini-sentiment.json`:
@@ -110,6 +128,7 @@ bun run fake         # the fake alone: prints its URL and key
 
 ## Changelog
 
+- 0.4.0 (Plane CAT-90): `gemini/generate@1` writes its reply in pieces on a route with a `stream`. Needs BLOK 3.0.0-beta.34.
 - 0.3.0: `gemini/generate@1` takes `tools` and `toolChoice`, and answers `toolCalls` and `message`.
 - 0.2.0: the catalog standard v1. Errors are the common codes (`gemini_refused` became `invalid_input`,
   `unauthorized`, `forbidden`, `not_found`, `conflict` or, for a blocked prompt, `provider_rejected`;
