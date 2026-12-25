@@ -4,6 +4,7 @@
 // Answers follow OpenAI's documented shapes: a chat.completion, an embedding list, or {error: {message, type, param, code}}.
 // A token here is a word. The reply echoes the last message, or, with a json_schema response_format, a value that
 // fits the schema; max_completion_tokens cuts it and answers finish_reason "length".
+import { asAsked, completions } from "../../../../kit/fake-chat-stream";
 import { startFakeHttp } from "../../../../kit/fake-http";
 
 export const FAKE_KEY = "fake-openai-key";
@@ -192,7 +193,7 @@ function moderations(body: any) {
 }
 
 const ROUTES: Record<string, (req: any, n: number) => Response | Promise<Response>> = {
-  "/v1/chat/completions": (req, n) => chat(req.body, n),
+  "/v1/chat/completions": (req, n) => asAsked(completions, req, chat(req.body, n)),
   "/v1/embeddings": (req) => embeddings(req.body),
   "/v1/audio/transcriptions": (req) => transcriptions(req),
   "/v1/audio/speech": (req) => speech(req.body),

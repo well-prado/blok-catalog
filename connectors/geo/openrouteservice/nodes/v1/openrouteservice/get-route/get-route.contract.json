@@ -1,0 +1,157 @@
+{
+  "id": "openrouteservice/get-route@1",
+  "description": "Finds the way through two or more points: its length, time and steps.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "profile": {
+        "type": "string",
+        "enum": [
+          "driving-car",
+          "driving-hgv",
+          "cycling-regular",
+          "cycling-road",
+          "cycling-mountain",
+          "cycling-electric",
+          "foot-walking",
+          "foot-hiking",
+          "wheelchair"
+        ]
+      },
+      "points": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "lat": {
+              "type": "number"
+            },
+            "lng": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "lat",
+            "lng"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 2,
+        "maxItems": 50,
+        "description": "From the first to the last, in order."
+      },
+      "language": {
+        "type": "string",
+        "description": "Of the steps: pt, en, es... Default en."
+      },
+      "preference": {
+        "type": "string",
+        "enum": [
+          "recommended",
+          "fastest",
+          "shortest"
+        ]
+      },
+      "avoid": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "highways",
+            "tollways",
+            "ferries",
+            "fords",
+            "steps"
+          ]
+        }
+      },
+      "steps": {
+        "type": "boolean",
+        "description": "Default true."
+      }
+    },
+    "required": [
+      "profile",
+      "points"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "meters": {
+        "type": "number"
+      },
+      "seconds": {
+        "type": "number"
+      },
+      "steps": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "instruction": {
+              "type": "string"
+            },
+            "street": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "meters": {
+              "type": "number"
+            },
+            "seconds": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "instruction",
+            "street",
+            "meters",
+            "seconds"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "polyline": {
+        "type": "string",
+        "description": "The line, encoded: mapbox and google-maps draw it."
+      }
+    },
+    "required": [
+      "meters",
+      "seconds",
+      "steps",
+      "polyline"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "openrouteservice": {
+      "provider": "openrouteservice"
+    }
+  },
+  "uses": {
+    "modules": [
+      "openrouteservice/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "id": "chatwoot/list-messages@1",
+  "description": "Reads the last 20 messages of a conversation, or those before one, oldest first.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "conversationId": {
+        "type": "integer",
+        "description": "The conversation's number."
+      },
+      "before": {
+        "type": "integer",
+        "description": "A message's id."
+      }
+    },
+    "required": [
+      "conversationId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "messages": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer"
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "incoming",
+                "outgoing",
+                "activity",
+                "template"
+              ],
+              "description": "incoming is the customer's."
+            },
+            "text": {
+              "type": "string"
+            },
+            "private": {
+              "type": "boolean"
+            },
+            "senderName": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "files": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "description": "An address."
+              }
+            },
+            "at": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "text",
+            "private",
+            "senderName",
+            "files",
+            "at"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "messages"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "chatwoot": {
+      "provider": "chatwoot"
+    }
+  },
+  "uses": {
+    "modules": [
+      "chatwoot/lib@1"
+    ]
+  }
+}

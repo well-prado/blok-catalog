@@ -1,0 +1,74 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "OpenAIAskStream",
+  "description": "Answers a signed-in caller's question with OpenAI chat, word by word as the model writes (server-sent events). Ejected as workflows/v1/openai-ask-stream/openai-ask-stream.json; pick the model your account serves. Needs BLOK 3.0.0-beta.34.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/ai/openai/ask/stream",
+      "stream": {
+        "as": "sse"
+      },
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 422,
+        "conflict": 409,
+        "quota_exceeded": 503,
+        "rate_limited": 429,
+        "upstream_unavailable": 503,
+        "timeout": 504
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "ask",
+      "node": "openai/chat@1",
+      "inputs": {
+        "model": "gpt-6-luna",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Answer in at most three sentences."
+          },
+          {
+            "role": "user",
+            "content": "${request.body.question}"
+          }
+        ],
+        "maxTokens": 400
+      },
+      "connect": {
+        "openai": "openai"
+      },
+      "stream": {
+        "data": {
+          "text": "${chunk.text}"
+        },
+        "event": "text"
+      }
+    }
+  ],
+  "result": {
+    "events": [
+      {
+        "event": "done",
+        "data": {
+          "finishReason": "${ask.finishReason}",
+          "outputTokens": "${ask.usage.output}"
+        }
+      }
+    ]
+  }
+}

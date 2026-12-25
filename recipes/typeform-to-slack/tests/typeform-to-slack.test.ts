@@ -1,5 +1,5 @@
 // The recipe ejected into a real app with the typeform and slack connectors, run under blokctl dev --workers against
-// a fake form and the fake Slack. The poll runs every minute here (every five as shipped).
+// a fake form and the fake Slack. The poll runs every 3 seconds here (every five as shipped).
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -35,7 +35,7 @@ describe.skipIf(!hasBlokctl)("typeform-to-slack", () => {
       workers: true,
       edit: (dir) => {
         const file = join(dir, "workflows/v1/forms/poll/poll.json");
-        writeFileSync(file, readFileSync(file, "utf8").replace('"*/5 * * * *"', '"* * * * *"'));
+        writeFileSync(file, readFileSync(file, "utf8").replace('"*/5 * * * *"', '"*/3 * * * * *"'));
       },
     });
   }, 60_000);

@@ -1,0 +1,24 @@
+{
+  "node": "influxdb/query-sql@1",
+  "connections": {
+    "influxdb": {
+      "url": "http://127.0.0.1:9",
+      "token": "fake-token"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "database": "metrics",
+        "sql": "SELECT * FROM cpu WHERE host = $h",
+        "params": {
+          "h": "a"
+        }
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "id": "llamaparse/start-parse@1",
+  "description": "Starts turning a document into Markdown and text; get-parse answers it. LlamaParse takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "fileId": {
+        "type": "string",
+        "description": "From upload-file. Or url."
+      },
+      "url": {
+        "type": "string",
+        "description": "The document's public address."
+      },
+      "tier": {
+        "type": "string",
+        "enum": [
+          "fast",
+          "cost_effective",
+          "agentic",
+          "agentic_plus"
+        ],
+        "description": "How much care, and cost, a page gets. Default cost_effective."
+      },
+      "version": {
+        "type": "string",
+        "description": "Default latest."
+      },
+      "pages": {
+        "type": "string",
+        "description": "1,3,5-10. Default: all."
+      },
+      "prompt": {
+        "type": "string",
+        "description": "What the model should mind; not with fast."
+      },
+      "languages": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "Of scanned text: [\"pt\"]."
+      },
+      "webhookUrl": {
+        "type": "string",
+        "description": "LlamaParse posts here when it ends."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "started",
+          "maybe_started"
+        ]
+      },
+      "jobId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "llamaparse.run"
+  ],
+  "connections": {
+    "llamaparse": {
+      "provider": "llamaparse"
+    }
+  },
+  "uses": {
+    "modules": [
+      "llamaparse/lib@1"
+    ]
+  }
+}

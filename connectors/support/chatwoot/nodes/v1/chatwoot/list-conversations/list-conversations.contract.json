@@ -1,0 +1,152 @@
+{
+  "id": "chatwoot/list-conversations@1",
+  "description": "Lists conversations, 25 a page, the ones with the newest activity first.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "open",
+          "resolved",
+          "pending",
+          "snoozed",
+          "all"
+        ],
+        "description": "Default open."
+      },
+      "inboxId": {
+        "type": "integer"
+      },
+      "labels": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "assignee": {
+        "type": "string",
+        "enum": [
+          "me",
+          "unassigned",
+          "assigned",
+          "all"
+        ],
+        "description": "Default all."
+      },
+      "query": {
+        "type": "string",
+        "description": "Words of its messages."
+      },
+      "page": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "From 1."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "conversations": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer",
+              "description": "The number shown in Chatwoot."
+            },
+            "status": {
+              "type": "string",
+              "description": "open, pending, snoozed or resolved."
+            },
+            "inboxId": {
+              "type": "integer"
+            },
+            "contactId": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "contactName": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "assigneeId": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "labels": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "unread": {
+              "type": "integer"
+            },
+            "updatedAt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "status",
+            "inboxId",
+            "contactId",
+            "contactName",
+            "assigneeId",
+            "labels",
+            "unread",
+            "updatedAt"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "total": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "conversations",
+      "total"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "chatwoot": {
+      "provider": "chatwoot"
+    }
+  },
+  "uses": {
+    "modules": [
+      "chatwoot/lib@1"
+    ]
+  }
+}

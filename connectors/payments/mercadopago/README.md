@@ -9,6 +9,7 @@ retried or replayed step answers what the first start made and never charges or 
 | `mercadopago/create-payment@1` | `POST /v1/payments`: Pix, boleto or card → the payment | `payment.charge` | `payment/charge@1` |
 | `mercadopago/get-payment@1` | `GET /v1/payments/{id}` → the payment | none | `payment/get@1` |
 | `mercadopago/refund@1` | `POST /v1/payments/{id}/refunds`: all that is left, or `amountCents` of it | `payment.refund` | `payment/refund@1` |
+| `mercadopago/refund@2` | The same refund, with `amountCents` or `full: true`: one must come. **Use this one.** | `payment.refund` | none |
 | `mercadopago/create-preference@1` | `POST /checkout/preferences` (Checkout Pro) → `{id, initPoint, sandboxInitPoint, externalReference}` | `payment.checkout` | |
 | `mercadopago/verify-webhook@1` | Checks `x-signature` / `x-request-id` → the event | none | `payment/verify-webhook@1` |
 
@@ -111,11 +112,11 @@ the brand (`paymentMethodId`), the issuer and the installments it chose.
 ```
 
 ```json
-{ "name": "refund", "node": "mercadopago/refund@1", "inputs": { "id": "${request.body.paymentId}", "amountCents": 500 }, "connect": { "mercadopago": "mercadopago" } }
+{ "name": "refund", "node": "mercadopago/refund@2", "inputs": { "id": "${request.body.paymentId}", "amountCents": 500 }, "connect": { "mercadopago": "mercadopago" } }
 ```
 
-`refund` answers `{id, status, provider, paymentId, amountCents, dateCreated}`: `id` is the refund's. Without
-`amountCents` it refunds all that is left.
+`refund` answers `{id, status, provider, paymentId, amountCents, dateCreated}`: `id` is the refund's. `full: true`
+in place of `amountCents` refunds all that is left.
 
 ### Checkout Pro
 
@@ -207,8 +208,17 @@ refunds, preferences and Mercado Pago's idempotency-key behaviour). Each node's 
 need no network (validation, signatures, the outage path), which `bun test scripts/` and `blokctl test` run.
 `bun fake/server.ts` runs the fake alone.
 
+## Refunding a part, or everything
+
+An amount that never arrived refunds nothing. In `mercadopago/refund@1` it is optional and leaving it out refunds everything, so a
+misspelled template (`${request.body.amuont}`) gives the whole sale back with no error. `mercadopago/refund@2` takes `amountCents`,
+or `"full": true` for all that is left; with neither, or with both, it is `invalid_input` and nothing is sent.
+`mercadopago/refund@1` keeps working as it was. `mercadopago/refund@2` implements `payment/refund@2` (BLOK 3.0.0-beta.33 or newer), which a step may name in its place.
+
 ## Changelog
 
+- 0.3.0 (CAT-88): `mercadopago/refund@2` implements `payment/refund@2`.
+- 0.2.0 (CAT-87): `mercadopago/refund@2` refuses a refund with no amount unless the step says `"full": true`. `mercadopago/refund@1` is unchanged.
 - 0.1.0: first version: `create-payment@1` (Pix, boleto, card), `get-payment@1`, `refund@1`, `create-preference@1`,
   `verify-webhook@1`, implementing `payment/charge@1`, `payment/get@1`, `payment/refund@1`,
   `payment/verify-webhook@1`.

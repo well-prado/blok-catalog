@@ -1,0 +1,95 @@
+{
+  "id": "loki/query-logs@1",
+  "description": "Searches log lines with LogQL.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "{app=\"loja\"} |= \"erro\" | json | status >= 500"
+      },
+      "from": {
+        "type": "string",
+        "description": "An ISO time; default an hour ago."
+      },
+      "to": {
+        "type": "string",
+        "description": "An ISO time; default now."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 5000,
+        "description": "Default 100."
+      },
+      "order": {
+        "type": "string",
+        "enum": [
+          "newest",
+          "oldest"
+        ],
+        "description": "Default newest first."
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "lines": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "time": {
+              "type": "string"
+            },
+            "line": {
+              "type": "string"
+            },
+            "labels": {}
+          },
+          "required": [
+            "time",
+            "line",
+            "labels"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "lines"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "loki": {
+      "provider": "loki"
+    }
+  },
+  "uses": {
+    "modules": [
+      "loki/lib@1"
+    ]
+  }
+}

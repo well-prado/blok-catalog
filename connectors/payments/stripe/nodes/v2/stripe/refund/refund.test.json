@@ -1,0 +1,51 @@
+{
+  "node": "stripe/refund@2",
+  "connections": {
+    "stripe": {
+      "secretKey": "sk_test_fake",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "neither an amount nor full: refused, nothing sent",
+      "input": {
+        "id": "pi_1"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "an amount and full: refused, nothing sent",
+      "input": {
+        "id": "pi_1",
+        "amountCents": 1000,
+        "full": true
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening, a part: upstream_unavailable",
+      "input": {
+        "id": "pi_1",
+        "amountCents": 1000
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    },
+    {
+      "name": "nothing listening, all of it: upstream_unavailable",
+      "input": {
+        "id": "pi_1",
+        "full": true
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "id": "cloudflare/read-page@1",
+  "description": "Opens a page in a real browser and answers its Markdown.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "url"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "markdown": {
+        "type": "string"
+      },
+      "title": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "finalUrl": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "pageStatus": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "The page's own HTTP status."
+      }
+    },
+    "required": [
+      "markdown",
+      "title",
+      "finalUrl",
+      "pageStatus"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "cloudflare": {
+      "provider": "cloudflare"
+    }
+  },
+  "uses": {
+    "modules": [
+      "cloudflare/lib@1"
+    ]
+  }
+}

@@ -92,7 +92,8 @@ export async function call(ctx: Ctx, method: string, path: string, send: Send = 
       continue;
     }
     const data = parse(bytes);
-    const code = res.ok ? null : refusedCode(res.status);
+    // A token it does not know is a 403 too, told apart only by its message.
+    const code = res.ok ? null : /^invalid token/i.test(data?.message ?? "") ? "unauthorized" : refusedCode(res.status);
     if (!code) return { status: res.status, headers: res.headers, bytes, data };
     let said = String(([data?.message, ...Object.values(data?.errors ?? {}).flat()].filter(Boolean).join(" ") || undefined) ?? `HTTP ${res.status}`).slice(0, 500);
     for (const secret of [conn.token]) if (secret) said = said.replaceAll(secret, "***");

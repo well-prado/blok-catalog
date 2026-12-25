@@ -1,0 +1,30 @@
+{
+  "node": "open-meteo/get-forecast@1",
+  "connections": {
+    "open-meteo": {
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "lat": -22.9,
+        "lng": -47.06,
+        "current": [
+          "temperature_2m"
+        ],
+        "hourly": [
+          "temperature_2m"
+        ],
+        "daily": [
+          "precipitation_sum"
+        ],
+        "days": 1
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

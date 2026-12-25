@@ -38,6 +38,7 @@ describe("milvus/upsert@1", () => {
   test.each([
     ["rate limit exceeded", "rate_limited"],
     ["collection not found[collection=docs]", "not_found"],
+    ["can't find collection[database=default][collection=nope]", "not_found"],
     ["the length(3) of float data should divide the dim(2)", "invalid_input"],
   ])("HTTP 200 with a code, %s: %s", async (message, code) => {
     fake.script({ path: "/v2/vectordb/entities/upsert", body: { code: 1100, message } });

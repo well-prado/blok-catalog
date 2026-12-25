@@ -1,0 +1,75 @@
+{
+  "id": "nats/list-keys@1",
+  "description": "Lists the keys of a NATS key-value bucket, all or those a filter matches (* one part, > the rest), in name order.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "bucket": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "pattern": "^[a-zA-Z0-9_-]+$",
+        "description": "The key-value bucket. It has to exist."
+      },
+      "filter": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500,
+        "description": "Such as orders.*"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10000,
+        "description": "Default 1000."
+      }
+    },
+    "required": [
+      "bucket"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "keys": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "more": {
+        "type": "boolean",
+        "description": "The bucket has more than limit."
+      }
+    },
+    "required": [
+      "keys",
+      "more"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "network.read"
+  ],
+  "connections": {
+    "nats": {
+      "provider": "nats"
+    }
+  },
+  "uses": {
+    "modules": [
+      "nats/lib@1"
+    ]
+  }
+}

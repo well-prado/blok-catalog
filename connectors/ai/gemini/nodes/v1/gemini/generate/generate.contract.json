@@ -1,6 +1,6 @@
 {
   "id": "gemini/generate@1",
-  "description": "One Gemini generateContent call (POST {apiBase}/models/{model}:generateContent); implements llm/chat@1. Give a prompt, messages ({role, content}, as llm/chat@1 takes them), or contents in the API's shape (contents wins, then messages, then prompt). The app names the model. With jsonSchema (or schema) the answer is constrained to that schema (responseJsonSchema) and returned parsed as json. With tools the reply may ask for some of them: toolCalls, and stopReason tool_use; append message and one {role: tool, toolCallId, content} per call, and ask again. A reply cut by maxTokens (finishReason MAX_TOKENS) or stopped for safety is an answer, not an error; a prompt Gemini blocks outright is provider_rejected. The key comes from the gemini connection (apiKey, sent in the x-goog-api-key header; optional apiBase). Errors are the common codes; rate_limited and upstream_unavailable are retryable.",
+  "description": "One Gemini generateContent call (POST {apiBase}/models/{model}:generateContent); implements llm/chat@1. Give a prompt, messages ({role, content}, as llm/chat@1 takes them), or contents in the API's shape (contents wins, then messages, then prompt). The app names the model. With jsonSchema (or schema) the answer is constrained to that schema (responseJsonSchema) and returned parsed as json. With tools the reply may ask for some of them: toolCalls, and stopReason tool_use; append message and one {role: tool, toolCallId, content} per call, and ask again. A reply cut by maxTokens (finishReason MAX_TOKENS) or stopped for safety is an answer, not an error; a prompt Gemini blocks outright is provider_rejected. The key comes from the gemini connection (apiKey, sent in the x-goog-api-key header; optional apiBase). Errors are the common codes; rate_limited and upstream_unavailable are retryable. On a route with a stream the text also goes out in pieces while the model writes it.",
   "implements": "llm/chat@1",
   "input": {
     "type": "object",
@@ -253,6 +253,19 @@
       "stopReason",
       "usage",
       "message"
+    ],
+    "additionalProperties": false
+  },
+  "writes": {
+    "type": "object",
+    "description": "A piece of the reply's text, written while the model answers, when the step has a stream and a caller listens.",
+    "properties": {
+      "text": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "text"
     ],
     "additionalProperties": false
   },

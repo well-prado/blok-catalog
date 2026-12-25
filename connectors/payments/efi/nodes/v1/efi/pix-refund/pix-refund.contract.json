@@ -1,7 +1,7 @@
 {
   "id": "efi/pix-refund@1",
   "implements": "payment/refund@1",
-  "description": "Refunds a received Pix with Efí (a devolução: PUT /v2/pix/:e2eId/devolucao/:id), all that is left or amountCents; give the charge's txid (id) or the Pix's endToEndId. The devolução id is derived from ctx.stepKey: the Pix is read first and a devolução already carrying that id is answered without sending, and a PUT that finds the id taken reads it back, so a retry never refunds twice. An amount above what is left is invalid_input before sending; a refund Efí does not carry out (NAO_REALIZADO) is provider_rejected.",
+  "description": "Refunds a received Pix with Efí (a devolução: PUT /v2/pix/:e2eId/devolucao/:id), all that is left or amountCents; give the charge's txid (id) or the Pix's endToEndId. The devolução id is derived from ctx.stepKey: the Pix is read first and a devolução already carrying that id is answered without sending, and a PUT that finds the id taken reads it back, so a retry never refunds twice. An amount above what is left is invalid_input before sending; a refund Efí does not carry out (NAO_REALIZADO) is provider_rejected. A new workflow uses efi/pix-refund@2: here an amount that did not arrive (a misspelled template) refunds everything.",
   "input": {
     "type": "object",
     "properties": {

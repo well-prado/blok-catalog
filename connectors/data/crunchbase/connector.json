@@ -1,0 +1,30 @@
+{
+  "name": "crunchbase",
+  "version": "0.1.0",
+  "category": "data",
+  "description": "Companies, people and funding rounds from Crunchbase: search with filters, read one with its relations, and find an id by name.",
+  "keywords": [
+    "crunchbase",
+    "companies",
+    "startups",
+    "funding",
+    "investors",
+    "enrichment",
+    "data"
+  ],
+  "nodes": [
+    "crunchbase/find-id@1",
+    "crunchbase/get@1",
+    "crunchbase/search@1"
+  ],
+  "connections": {
+    "crunchbase": {
+      "provider": "crunchbase",
+      "fields": {
+        "apiKey": "The API key (secret) Crunchbase gives to a licensed account.",
+        "apiBase": "Optional. Default https://api.crunchbase.com/v4/data; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,129 @@
+{
+  "id": "assemblyai/get-transcript@1",
+  "description": "Reads a transcription: how it goes, and once it ends its text and who said what.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "transcriptId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "transcriptId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "state": {
+        "type": "string",
+        "enum": [
+          "queued",
+          "running",
+          "succeeded",
+          "failed"
+        ]
+      },
+      "text": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "language": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "seconds": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "description": "How long the audio is."
+      },
+      "confidence": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "description": "From 0 to 1."
+      },
+      "utterances": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "speaker": {
+              "type": "string",
+              "description": "A, B..."
+            },
+            "text": {
+              "type": "string"
+            },
+            "start": {
+              "type": "integer",
+              "description": "Milliseconds."
+            },
+            "end": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "speaker",
+            "text",
+            "start",
+            "end"
+          ],
+          "additionalProperties": false
+        },
+        "description": "Empty unless speakers was asked for."
+      },
+      "error": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Why it failed."
+      }
+    },
+    "required": [
+      "state",
+      "text",
+      "language",
+      "seconds",
+      "confidence",
+      "utterances",
+      "error"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "assemblyai": {
+      "provider": "assemblyai"
+    }
+  },
+  "uses": {
+    "modules": [
+      "assemblyai/lib@1"
+    ]
+  }
+}

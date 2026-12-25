@@ -1,0 +1,35 @@
+{
+  "node": "llamaparse/start-parse@1",
+  "connections": {
+    "llamaparse": {
+      "apiKey": "fake-apikey",
+      "webhookSecret": "fake-hook-secret",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "neither a file nor an address: invalid_input",
+      "input": {},
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "url": "https://example.com/a.pdf",
+        "tier": "agentic",
+        "pages": "1-3",
+        "prompt": "Keep the tables",
+        "languages": [
+          "pt"
+        ],
+        "webhookUrl": "https://app.example.com/llama"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

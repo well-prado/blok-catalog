@@ -7,7 +7,7 @@ export const refusal = (status: number, message: string): unknown => ({ error: m
 
 // [method, path ("*" is one segment), answer]
 const ROUTES: [string, string, (req: Recorded) => Response][] = [
-  ["GET", "/search", () => Response.json({ query: "blok", results: [{ title: "BLOK", url: "https://example.com", content: "Text", engine: "duckduckgo", publishedDate: null }], answers: [{ answer: "42" }], suggestions: ["blok 3"] })],
+  ["GET", "/search", () => Response.json({ query: "blok", results: [{ title: "BLOK", url: "https://example.com", content: "Text", engine: "duckduckgo", publishedDate: null }], answers: [{ answer: "42" }], suggestions: ["blok 3"], unresponsive_engines: [["google", "CAPTCHA"]] })],
 ];
 
 const matches = (pattern: string, path: string) => {

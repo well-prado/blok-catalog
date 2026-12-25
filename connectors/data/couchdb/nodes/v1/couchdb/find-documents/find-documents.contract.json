@@ -1,0 +1,92 @@
+{
+  "id": "couchdb/find-documents@1",
+  "description": "Finds documents with a Mango selector.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "database": {
+        "type": "string",
+        "minLength": 1
+      },
+      "selector": {
+        "type": "object",
+        "description": "{ kind: \"pedido\", total: { \"$gt\": 100 } }"
+      },
+      "fields": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "sort": {
+        "type": "array",
+        "items": {},
+        "description": "[{ total: \"desc\" }]; the fields need an index."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000,
+        "description": "Default 25."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "From the page before."
+      }
+    },
+    "required": [
+      "database",
+      "selector"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "documents": {
+        "type": "array",
+        "items": {
+          "description": "With its _id and _rev, when fields has them."
+        }
+      },
+      "cursor": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Null: that was the last page."
+      }
+    },
+    "required": [
+      "documents",
+      "cursor"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "couchdb": {
+      "provider": "couchdb"
+    }
+  },
+  "uses": {
+    "modules": [
+      "couchdb/lib@1"
+    ]
+  }
+}

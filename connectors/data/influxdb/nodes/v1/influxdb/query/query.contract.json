@@ -1,0 +1,67 @@
+{
+  "id": "influxdb/query@1",
+  "description": "Runs an InfluxQL SELECT, on InfluxDB 2, 3 and Cloud.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "bucket": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The bucket; in InfluxDB 3 the database."
+      },
+      "q": {
+        "type": "string",
+        "minLength": 1,
+        "description": "SELECT mean(value) FROM cpu WHERE host = $host AND time > now() - 1h GROUP BY host"
+      },
+      "params": {
+        "type": "object",
+        "description": "The query's $parameters."
+      }
+    },
+    "required": [
+      "bucket",
+      "q"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "rows": {
+        "type": "array",
+        "items": {},
+        "description": "One object a row: its columns, and the tags of GROUP BY."
+      }
+    },
+    "required": [
+      "rows"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "influxdb": {
+      "provider": "influxdb"
+    }
+  },
+  "uses": {
+    "modules": [
+      "influxdb/lib@1"
+    ]
+  }
+}

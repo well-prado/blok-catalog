@@ -1,0 +1,70 @@
+{
+  "id": "chatwoot/set-status@1",
+  "description": "Opens, resolves, snoozes or sets aside a conversation.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "conversationId": {
+        "type": "integer",
+        "description": "The conversation's number."
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "open",
+          "resolved",
+          "pending",
+          "snoozed"
+        ]
+      },
+      "snoozedUntil": {
+        "type": "string",
+        "description": "An ISO time; without it, until the customer writes."
+      }
+    },
+    "required": [
+      "conversationId",
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "chatwoot.write"
+  ],
+  "connections": {
+    "chatwoot": {
+      "provider": "chatwoot"
+    }
+  },
+  "uses": {
+    "modules": [
+      "chatwoot/lib@1"
+    ]
+  }
+}

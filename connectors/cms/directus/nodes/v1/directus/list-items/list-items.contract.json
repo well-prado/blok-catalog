@@ -1,0 +1,96 @@
+{
+  "id": "directus/list-items@1",
+  "description": "Lists the items of a collection, filtered and sorted.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "collection": {
+        "type": "string",
+        "minLength": 1,
+        "description": "e.g. articles"
+      },
+      "filter": {
+        "type": "object",
+        "description": "Directus's filter: { status: { _eq: \"published\" }, views: { _gte: 10 } }."
+      },
+      "search": {
+        "type": "string",
+        "description": "Words to find in any text field."
+      },
+      "sort": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "[\"-date\", \"title\"]: a minus is descending."
+      },
+      "fields": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "Only these, author.name for a related item's. Default: all of the item, relations as ids."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000,
+        "description": "Default 100."
+      },
+      "page": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "From 1."
+      }
+    },
+    "required": [
+      "collection"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "items": {
+        "type": "array",
+        "items": {}
+      },
+      "total": {
+        "type": "integer",
+        "description": "Of the filter, all pages."
+      }
+    },
+    "required": [
+      "items",
+      "total"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "directus": {
+      "provider": "directus"
+    }
+  },
+  "uses": {
+    "modules": [
+      "directus/lib@1"
+    ]
+  }
+}

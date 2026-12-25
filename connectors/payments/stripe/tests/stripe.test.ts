@@ -8,6 +8,8 @@ import intentContract from "../nodes/v1/stripe/create-payment-intent/create-paym
 import createPaymentIntent from "../nodes/v1/stripe/create-payment-intent/create-payment-intent";
 import refundContract from "../nodes/v1/stripe/refund/refund.contract.json";
 import refund from "../nodes/v1/stripe/refund/refund";
+import wholeContract from "../nodes/v2/stripe/refund/refund.contract.json";
+import refundV2 from "../nodes/v2/stripe/refund/refund";
 import webhookContract from "../nodes/v1/stripe/verify-webhook/verify-webhook.contract.json";
 import verifyWebhook from "../nodes/v1/stripe/verify-webhook/verify-webhook";
 
@@ -316,5 +318,29 @@ describe("stripe/verify-webhook@1", () => {
   test("no webhookSecret in the connection: unauthorized", async () => {
     const e = await failure(verifyWebhook({ payload: event, signature: header() }, ctx({ connections: { stripe: { secretKey: FAKE_KEY } } })), webhookContract);
     expect(e.code).toBe("unauthorized");
+  });
+});
+
+describe("stripe/refund@2", () => {
+  async function paidOne() {
+    return { id: await paidIntent(5000) };
+  }
+
+  test("no amount and no full, as a misspelled template leaves it: refused, nothing sent", async () => {
+    const one = await paidOne();
+    fake.requests.length = 0;
+    for (const amount of [{}, { amountCents: 1050, full: true }, { full: false }, { amountCents: null, full: true }, { amountCents: "" }, { amountCents: 0 }])
+      expect((await failure(refundV2({ ...one, ...amount } as any, ctx()), wholeContract)).code).toBe("invalid_input");
+    expect(fake.requests).toHaveLength(0);
+  });
+
+  test("full: true refunds all that is left", async () => {
+    const out = await refundV2({ ...(await paidOne()), full: true }, ctx({ stepKey: "run_9:refund" }));
+    expect(out).toMatchObject({ amount: 5000, status: "succeeded" });
+    fitsContract(out, wholeContract);
+  });
+
+  test("amountCents refunds that much", async () => {
+    expect(await refundV2({ ...(await paidOne()), amountCents: 1050 }, ctx({ stepKey: "run_9:refund" }))).toMatchObject({ amount: 1050 });
   });
 });

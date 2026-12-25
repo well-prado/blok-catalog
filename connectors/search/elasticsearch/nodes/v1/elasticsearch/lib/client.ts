@@ -51,9 +51,10 @@ const parse = (bytes: Uint8Array): any => {
 };
 
 // Many writes in one call: the _bulk API answers 200 even when it refused some, so its items are read.
-export async function bulk(ctx: Ctx, index: string, lines: unknown[]) {
+export async function bulk(ctx: Ctx, index: string, lines: unknown[], waitVisible?: boolean) {
   const { data } = await call(ctx, "POST", `/${encodeURIComponent(index)}/_bulk`, {
     body: lines.map((x) => `${JSON.stringify(x)}\n`).join(""), headers: { "content-type": "application/x-ndjson" },
+    query: { refresh: waitVisible ? "wait_for" : undefined },
   });
   const results: any[] = data.items.map((x: any) => Object.values(x)[0]);
   const refused = results.find((x) => x.error);

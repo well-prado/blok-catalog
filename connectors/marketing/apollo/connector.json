@@ -1,0 +1,37 @@
+{
+  "name": "apollo",
+  "version": "0.1.0",
+  "category": "marketing",
+  "description": "Prospect with Apollo.io: find people and companies, get their e-mails and data, keep contacts and put them in sequences.",
+  "keywords": [
+    "apollo",
+    "apollo.io",
+    "prospecting",
+    "leads",
+    "enrichment",
+    "sales",
+    "email-finder",
+    "b2b"
+  ],
+  "nodes": [
+    "apollo/add-to-sequence@1",
+    "apollo/enrich-company@1",
+    "apollo/enrich-person@1",
+    "apollo/list-sequences@1",
+    "apollo/save-contact@1",
+    "apollo/search-companies@1",
+    "apollo/search-contacts@1",
+    "apollo/search-people@1",
+    "apollo/update-contact@1"
+  ],
+  "connections": {
+    "apollo": {
+      "provider": "apollo",
+      "fields": {
+        "apiKey": "An API key (secret), from Settings > Integrations > API; the sequence nodes and search-contacts ask for a master key.",
+        "apiBase": "Optional. Default https://api.apollo.io/api/v1; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,21 @@
+{
+  "node": "instantly/list-leads@1",
+  "connections": {
+    "instantly": {
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "campaignId": "cp1",
+        "limit": 1
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

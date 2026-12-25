@@ -1,0 +1,108 @@
+{
+  "id": "instantly/get-campaign-numbers@1",
+  "description": "Answers what the campaigns did: leads, e-mails, opens, replies, bounces.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "campaignId": {
+        "type": "string",
+        "description": "Default: all."
+      },
+      "from": {
+        "type": "string",
+        "description": "2026-01-01"
+      },
+      "to": {
+        "type": "string"
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "campaigns": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "leads": {
+              "type": "integer"
+            },
+            "contacted": {
+              "type": "integer"
+            },
+            "sent": {
+              "type": "integer"
+            },
+            "opened": {
+              "type": "integer",
+              "description": "Leads."
+            },
+            "replied": {
+              "type": "integer"
+            },
+            "clicked": {
+              "type": "integer"
+            },
+            "bounced": {
+              "type": "integer"
+            },
+            "unsubscribed": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "leads",
+            "contacted",
+            "sent",
+            "opened",
+            "replied",
+            "clicked",
+            "bounced",
+            "unsubscribed"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "campaigns"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "instantly": {
+      "provider": "instantly"
+    }
+  },
+  "uses": {
+    "modules": [
+      "instantly/lib@1"
+    ]
+  }
+}

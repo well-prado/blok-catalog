@@ -10,6 +10,7 @@ never through a floating-point number (`tests/efi.test.ts` round-trips every cen
 | `efi/pix-create-charge@1` | `payment/charge@1` (method `pix` only) | `PUT /v2/cob/:txid`, then `GET /v2/loc/:id/qrcode` → the charge with its QR | `efi.charge` |
 | `efi/pix-get@1` | `payment/get@1` | `GET /v2/cob/:txid` → the charge, with what was received and refunded | none |
 | `efi/pix-refund@1` | `payment/refund@1` | `PUT /v2/pix/:e2eId/devolucao/:id`, all that is left or `amountCents`; by txid or endToEndId | `efi.refund` |
+| `efi/pix-refund@2` | none | The same refund, with `amountCents` or `full: true`: one must come. **Use this one.** | `efi.refund` |
 | `efi/verify-webhook@1` | `payment/verify-webhook@1` | the `hmac` on the registered URL + a fresh read of each Pix | none |
 
 The charge is `{id (the txid), status, provider ("efi"), providerStatus, method: "pix", amountCents, paidCents, refundedCents, currency,
@@ -129,6 +130,15 @@ bun test             # from this folder, against the fake
 bun run fake         # the fake alone: prints its URL and credentials
 ```
 
+## Refunding a part, or everything
+
+An amount that never arrived refunds nothing. In `efi/pix-refund@1` it is optional and leaving it out refunds everything, so a
+misspelled template (`${request.body.amuont}`) gives the whole sale back with no error. `efi/pix-refund@2` takes `amountCents`,
+or `"full": true` for all that is left; with neither, or with both, it is `invalid_input` and nothing is sent.
+`efi/pix-refund@1` keeps working as it was. `efi/pix-refund@2` implements `payment/refund@2` (BLOK 3.0.0-beta.33 or newer), which a step may name in its place.
+
 ## Changelog
 
+- 0.3.0 (CAT-88): `efi/pix-refund@2` implements `payment/refund@2`.
+- 0.2.0 (CAT-87): `efi/pix-refund@2` refuses a refund with no amount unless the step says `"full": true`. `efi/pix-refund@1` is unchanged.
 - 0.1.0 (2026-12-20): first version, with `efi/pix-create-charge@1`, `efi/pix-get@1`, `efi/pix-refund@1`, `efi/verify-webhook@1` (Plane CAT-11).

@@ -4,7 +4,7 @@ Search the web through your own SearXNG server.
 
 | Node | What it does | Effects |
 |---|---|---|
-| `searxng/search@1` | Searches and answers the results of every engine the server uses. `{query, categories?, engines?, language?, timeRange?, safeSearch?, page?}` → `{results, suggestions, answers}` | none |
+| `searxng/search@1` | Searches and answers the results of every engine the server uses. `{query, categories?, engines?, language?, timeRange?, safeSearch?, page?}` → `{results, suggestions, answers, unresponsive}` | none |
 
 Errors are the catalog's common codes (STANDARD.md), the message in SearXNG's words: `invalid_input` (400, 422),
 `unauthorized` (401), `forbidden` (403), `not_found` (404), `conflict` (409), `provider_rejected` (any other 4xx),
@@ -44,4 +44,5 @@ bun run fake         # the fake alone
 
 ## Changelog
 
+- 0.2.0: `unresponsive`, the engines that failed: no results may mean a blocked engine, not an empty web.
 - 0.1.0: first release.

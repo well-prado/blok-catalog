@@ -1,0 +1,32 @@
+{
+  "name": "directus",
+  "version": "0.1.0",
+  "category": "cms",
+  "description": "The items and files of a Directus project: list, read, create, update, delete and upload.",
+  "keywords": [
+    "directus",
+    "cms",
+    "headless",
+    "content",
+    "database",
+    "self-hosted"
+  ],
+  "nodes": [
+    "directus/create-item@1",
+    "directus/delete-item@1",
+    "directus/get-item@1",
+    "directus/list-items@1",
+    "directus/update-item@1",
+    "directus/upload-file@1"
+  ],
+  "connections": {
+    "directus": {
+      "provider": "directus",
+      "fields": {
+        "url": "The project's address.",
+        "token": "A user's static token (secret): the user's page, Token."
+      }
+    }
+  },
+  "dependencies": {}
+}

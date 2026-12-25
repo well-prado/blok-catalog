@@ -1,0 +1,153 @@
+{
+  "id": "apollo/enrich-person@1",
+  "description": "Gets a person's e-mail, role and company. Spends credits when it finds something.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "From search-people."
+      },
+      "email": {
+        "type": "string"
+      },
+      "linkedinUrl": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string",
+        "description": "With domain or company."
+      },
+      "domain": {
+        "type": "string",
+        "description": "The employer's: loja.com"
+      },
+      "company": {
+        "type": "string",
+        "description": "The employer's name."
+      },
+      "personalEmails": {
+        "type": "boolean",
+        "description": "Personal addresses too, for more credits."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "person": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "emailStatus": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "verified, unverified..."
+          },
+          "linkedinUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "city": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "country": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "company": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "title",
+          "email",
+          "emailStatus",
+          "linkedinUrl",
+          "city",
+          "country",
+          "company"
+        ],
+        "additionalProperties": false
+      },
+      "confidence": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "high, medium, low or none."
+      }
+    },
+    "required": [
+      "person",
+      "confidence"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "apollo.credits"
+  ],
+  "connections": {
+    "apollo": {
+      "provider": "apollo"
+    }
+  },
+  "uses": {
+    "modules": [
+      "apollo/lib@1"
+    ]
+  }
+}

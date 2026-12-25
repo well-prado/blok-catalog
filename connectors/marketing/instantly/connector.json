@@ -1,0 +1,37 @@
+{
+  "name": "instantly",
+  "version": "0.1.0",
+  "category": "marketing",
+  "description": "Cold e-mail with Instantly: put leads in campaigns, start and pause them, read replies and answer them, check addresses and see the numbers.",
+  "keywords": [
+    "instantly",
+    "cold-email",
+    "outreach",
+    "leads",
+    "campaigns",
+    "email-verification",
+    "sales"
+  ],
+  "nodes": [
+    "instantly/add-leads@1",
+    "instantly/delete-lead@1",
+    "instantly/get-campaign-numbers@1",
+    "instantly/list-campaigns@1",
+    "instantly/list-emails@1",
+    "instantly/list-leads@1",
+    "instantly/reply-email@1",
+    "instantly/set-campaign@1",
+    "instantly/update-lead@1",
+    "instantly/verify-email@1"
+  ],
+  "connections": {
+    "instantly": {
+      "provider": "instantly",
+      "fields": {
+        "apiKey": "An API v2 key (secret), from Settings > Integrations > API Keys; its scopes say which nodes it may call.",
+        "apiBase": "Optional. Default https://api.instantly.ai; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

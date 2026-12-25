@@ -1,0 +1,144 @@
+{
+  "id": "apollo/enrich-company@1",
+  "description": "Gets a company's data by its domain. Spends a credit when it finds it.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "domain": {
+        "type": "string",
+        "pattern": "^[^/@\\\\s]+$",
+        "description": "loja.com, without www."
+      }
+    },
+    "required": [
+      "domain"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "company": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "domain": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "website": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "linkedinUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "foundedYear": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "industry": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "employees": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "city": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "country": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "domain",
+          "website",
+          "linkedinUrl",
+          "phone",
+          "foundedYear",
+          "industry",
+          "employees",
+          "city",
+          "country",
+          "description"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "company"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "apollo.credits"
+  ],
+  "connections": {
+    "apollo": {
+      "provider": "apollo"
+    }
+  },
+  "uses": {
+    "modules": [
+      "apollo/lib@1"
+    ]
+  }
+}

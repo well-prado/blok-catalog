@@ -1,0 +1,21 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "schedules/tick",
+  "description": "Every minute: starts a sweep of the schedules that are due.",
+  "version": "1.0.0",
+  "trigger": {
+    "cron": {
+      "schedule": "* * * * *"
+    }
+  },
+  "steps": [
+    {
+      "name": "sweep",
+      "node": "queue/enqueue@1",
+      "inputs": {
+        "queue": "schedules-sweep",
+        "payload": {}
+      }
+    }
+  ]
+}

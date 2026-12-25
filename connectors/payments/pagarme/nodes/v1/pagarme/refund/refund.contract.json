@@ -1,7 +1,7 @@
 {
   "id": "pagarme/refund@1",
   "implements": "payment/refund@1",
-  "description": "Refunds (estorno) a paid Pagar.me charge, or cancels an unpaid one: DELETE /core/v5/charges/{id}, all that is left or amountCents. ctx.stepKey is sent as Idempotency-Key. The charge is read first: an amount above what is left is invalid_input before anything is sent, and a step that has started before whose charge is already fully canceled answers it without sending again. Answers the charge after it.",
+  "description": "Refunds (estorno) a paid Pagar.me charge, or cancels an unpaid one: DELETE /core/v5/charges/{id}, all that is left or amountCents. ctx.stepKey is sent as Idempotency-Key. The charge is read first: an amount above what is left is invalid_input before anything is sent, and a step that has started before whose charge is already fully canceled answers it without sending again. Answers the charge after it. A new workflow uses pagarme/refund@2: here an amount that did not arrive (a misspelled template) refunds everything.",
   "input": {
     "type": "object",
     "properties": {

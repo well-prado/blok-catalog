@@ -1,0 +1,77 @@
+{
+  "id": "neo4j/upsert-nodes@1",
+  "description": "Creates or updates up to 1,000 nodes of a label, found by one property. Repeating it writes the same.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "label": {
+        "type": "string",
+        "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+        "description": "e.g. Person"
+      },
+      "key": {
+        "type": "string",
+        "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+        "description": "The property that names a node, e.g. email. Give it a uniqueness constraint."
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        },
+        "minItems": 1,
+        "maxItems": 1000,
+        "description": "Each node's properties, the key among them; the others a node already has stay."
+      }
+    },
+    "required": [
+      "label",
+      "key",
+      "items"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "count": {
+        "type": "integer"
+      },
+      "created": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "count",
+      "created"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "neo4j.write"
+  ],
+  "connections": {
+    "neo4j": {
+      "provider": "neo4j"
+    }
+  },
+  "uses": {
+    "modules": [
+      "neo4j/lib@1"
+    ]
+  }
+}

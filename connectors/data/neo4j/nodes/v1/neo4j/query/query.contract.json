@@ -1,0 +1,61 @@
+{
+  "id": "neo4j/query@1",
+  "description": "Runs a Cypher statement that only reads; one that writes is refused.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "statement": {
+        "type": "string",
+        "minLength": 1,
+        "description": "MATCH (p:Person) WHERE p.age > $age RETURN p.name AS name"
+      },
+      "params": {
+        "type": "object",
+        "description": "The statement's $parameters: values go here, never into its text."
+      }
+    },
+    "required": [
+      "statement"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "rows": {
+        "type": "array",
+        "items": {},
+        "description": "One object a row, by the names RETURN gives."
+      }
+    },
+    "required": [
+      "rows"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "neo4j": {
+      "provider": "neo4j"
+    }
+  },
+  "uses": {
+    "modules": [
+      "neo4j/lib@1"
+    ]
+  }
+}

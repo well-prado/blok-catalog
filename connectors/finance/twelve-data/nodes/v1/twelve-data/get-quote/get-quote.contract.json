@@ -1,0 +1,133 @@
+{
+  "id": "twelve-data/get-quote@1",
+  "description": "Answers the last price of a symbol and how the day went.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "symbol": {
+        "type": "string",
+        "minLength": 1,
+        "description": "AAPL, PETR4, EUR/USD, BTC/USD."
+      },
+      "exchange": {
+        "type": "string",
+        "description": "NASDAQ, BOVESPA... when the symbol is in more than one."
+      }
+    },
+    "required": [
+      "symbol"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "symbol": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "exchange": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "currency": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "price": {
+        "type": "number",
+        "description": "The last close, or the price now while the market is open."
+      },
+      "open": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "high": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "low": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "volume": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "previousClose": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "changePercent": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "marketOpen": {
+        "type": "boolean"
+      },
+      "at": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "symbol",
+      "name",
+      "exchange",
+      "currency",
+      "price",
+      "open",
+      "high",
+      "low",
+      "volume",
+      "previousClose",
+      "changePercent",
+      "marketOpen",
+      "at"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "twelve-data": {
+      "provider": "twelve-data"
+    }
+  },
+  "uses": {
+    "modules": [
+      "twelve-data/lib@1"
+    ]
+  }
+}

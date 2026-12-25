@@ -134,21 +134,25 @@ describe("kafka/listen@1", () => {
       state.cursor = cursor;
       return messages.length;
     };
-    const run = (input: any) => listen(input, { ...ctx(), deliver, cursor: state.cursor, listenMs: 300 } as any);
-    return { state, run };
+    const run = (input: any, listenMs = 300) => listen(input, { ...ctx(), deliver, cursor: state.cursor, listenMs } as any);
+    // Listens again until `n` messages are stored: how many one short call takes depends on how busy the machine is.
+    const until = async (n: number, input: any) => {
+      while (state.got.length < n) await run(input);
+    };
+    return { state, run, until };
   };
   const send = (t: string, values: string[], key?: string) => produce({ topic: t, records: values.map((value) => ({ key: key ?? null, value })) } as any, ctx());
 
   test("each record once, across calls and a failed store", async () => {
     const t = await topic();
     await send(t, Array.from({ length: 700 }, (_, i) => String(i)), "k");
-    const { state, run } = host();
+    const { state, run, until } = host();
     state.lose = 2;
-    expect((await run({ topic: t }).catch((e: any) => e)).code).toBe("source_lost");
+    expect((await run({ topic: t }, 20_000).catch((e: any) => e)).code).toBe("source_lost");
     expect(state.got).toHaveLength(500);
-    await run({ topic: t });
+    await until(700, { topic: t });
     await send(t, ["700"], "k");
-    await run({ topic: t });
+    await until(701, { topic: t });
     expect(state.got.map((m) => m.value.value)).toEqual(Array.from({ length: 701 }, (_, i) => String(i)));
     expect(new Set(state.got.map((m) => m.id)).size).toBe(701);
     expect(state.got[0]).toMatchObject({ key: "k", orderBy: "0", value: { partition: 0, offset: "0" } });

@@ -1,0 +1,297 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "ArticleWriterWrite",
+  "description": "One article, a durable job: writes it, draws the cover, leaves both in WordPress as a draft and e-mails its link. A step already done is not done again when a later one is retried.",
+  "version": "1.0.0",
+  "trigger": {
+    "queue": {
+      "name": "article-writer",
+      "concurrency": 2
+    }
+  },
+  "steps": [
+    {
+      "name": "now",
+      "node": "time/now@1",
+      "inputs": {}
+    },
+    {
+      "name": "system",
+      "node": "render/template@1",
+      "inputs": {
+        "template": "article-writer.txt",
+        "data": {}
+      }
+    },
+    {
+      "name": "article",
+      "node": "openai/chat@1",
+      "inputs": {
+        "model": "${env.BLOK_PUBLIC_AI_MODEL}",
+        "system": "${system.text}",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Subject: ${request.body.subject}\n\nNotes: ${request.body.notes}"
+          }
+        ],
+        "maxTokens": 12000,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "slug": {
+              "type": "string"
+            },
+            "excerpt": {
+              "type": "string"
+            },
+            "html": {
+              "type": "string"
+            },
+            "cover": {
+              "type": "string"
+            },
+            "coverAlt": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "title",
+            "slug",
+            "excerpt",
+            "html",
+            "cover",
+            "coverAlt"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "connect": {
+        "openai": "openai"
+      },
+      "onError": [
+        {
+          "name": "articleFailed",
+          "node": "db/write@1",
+          "inputs": {
+            "query": "article-writer/failed",
+            "params": {
+              "id": "${request.body.id}",
+              "error": "${error.code}",
+              "now": "${now.iso}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "conditions": [
+        {
+          "if": "${article.json.html} == null",
+          "steps": [
+            {
+              "name": "noArticle",
+              "node": "db/write@1",
+              "inputs": {
+                "query": "article-writer/failed",
+                "params": {
+                  "id": "${request.body.id}",
+                  "error": "no_answer",
+                  "now": "${now.iso}"
+                }
+              }
+            },
+            {
+              "fail": "no_answer",
+              "message": "The model gave no article."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "clean",
+      "node": "html/sanitize@1",
+      "inputs": {
+        "html": "${article.json.html}",
+        "images": false
+      }
+    },
+    {
+      "name": "slug",
+      "node": "text/slug@1",
+      "inputs": {
+        "text": "${article.json.slug}"
+      }
+    },
+    {
+      "name": "cover",
+      "node": "openai/generate-image@1",
+      "inputs": {
+        "prompt": "${article.json.cover}",
+        "size": "1536x1024",
+        "format": "jpeg",
+        "quality": "medium",
+        "compression": 80
+      },
+      "connect": {
+        "openai": "openai"
+      },
+      "onError": [
+        {
+          "name": "coverFailed",
+          "node": "db/write@1",
+          "inputs": {
+            "query": "article-writer/failed",
+            "params": {
+              "id": "${request.body.id}",
+              "error": "${error.code}",
+              "now": "${now.iso}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "media",
+      "node": "wordpress/upload-media@1",
+      "inputs": {
+        "fileName": "cover.jpg",
+        "contentType": "image/jpeg",
+        "contentBase64": "${cover.images.0.contentBase64}",
+        "altText": "${article.json.coverAlt}"
+      },
+      "connect": {
+        "wordpress": "wordpress"
+      },
+      "onError": [
+        {
+          "name": "mediaFailed",
+          "node": "db/write@1",
+          "inputs": {
+            "query": "article-writer/failed",
+            "params": {
+              "id": "${request.body.id}",
+              "error": "${error.code}",
+              "now": "${now.iso}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "coverKept",
+      "node": "db/write@1",
+      "inputs": {
+        "query": "article-writer/keep-cover",
+        "params": {
+          "id": "${request.body.id}",
+          "cover": "${media.id}"
+        }
+      },
+      "if": "${media.id} != null"
+    },
+    {
+      "name": "kept",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "article-writer/cover",
+        "params": {
+          "id": "${request.body.id}"
+        }
+      }
+    },
+    {
+      "name": "post",
+      "node": "wordpress/create-post@1",
+      "inputs": {
+        "title": "${article.json.title}",
+        "content": "${clean.html}",
+        "excerpt": "${article.json.excerpt}",
+        "slug": "${slug.slug}",
+        "status": "draft",
+        "featuredMediaId": "${kept.rows.0.coverId}"
+      },
+      "connect": {
+        "wordpress": "wordpress"
+      },
+      "onError": [
+        {
+          "name": "postFailed",
+          "node": "db/write@1",
+          "inputs": {
+            "query": "article-writer/failed",
+            "params": {
+              "id": "${request.body.id}",
+              "error": "${error.code}",
+              "now": "${now.iso}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "conditions": [
+        {
+          "if": "${post.id} != null",
+          "steps": [
+            {
+              "transaction": "keep",
+              "steps": [
+                {
+                  "name": "done",
+                  "node": "db/write@1",
+                  "inputs": {
+                    "query": "article-writer/done",
+                    "params": {
+                      "id": "${request.body.id}",
+                      "title": "${article.json.title}",
+                      "postId": "${post.id}",
+                      "now": "${now.iso}"
+                    }
+                  }
+                },
+                {
+                  "name": "told",
+                  "node": "queue/enqueue@1",
+                  "inputs": {
+                    "queue": "article-writer-mail",
+                    "id": "article-mail:${request.body.id}",
+                    "payload": {
+                      "title": "${article.json.title}",
+                      "excerpt": "${article.json.excerpt}",
+                      "postId": "${post.id}"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "else": [
+            {
+              "name": "unsure",
+              "node": "db/write@1",
+              "inputs": {
+                "query": "article-writer/failed",
+                "params": {
+                  "id": "${request.body.id}",
+                  "error": "maybe_created",
+                  "now": "${now.iso}"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "result": {
+    "id": "${request.body.id}",
+    "status": "${post.status}"
+  }
+}

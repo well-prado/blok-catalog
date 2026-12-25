@@ -1,0 +1,45 @@
+{
+  "node": "ntfy/publish-message@1",
+  "connections": {
+    "ntfy": {
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "a time that is none: invalid_input",
+      "input": {
+        "topic": "loja",
+        "message": "oi",
+        "sendAt": "amanhã"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "topic": "loja",
+        "message": "oi",
+        "title": "Pedido",
+        "priority": 4,
+        "tags": [
+          "tada"
+        ],
+        "sequenceId": "s1",
+        "openUrl": "https://example.com/42",
+        "sendAt": "2026-02-02T02:40:00Z",
+        "buttons": [
+          {
+            "label": "Ver",
+            "url": "https://example.com/42"
+          }
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "id": "llamaparse/start-extract@1",
+  "description": "Starts pulling the fields of a JSON schema out of a document; get-extract answers them. LlamaParse takes no idempotency key: a step that has started before (a crash or a lost answer) does nothing and answers status maybe_started.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "from": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A file's id, from upload-file, or a parse job's."
+      },
+      "schema": {
+        "type": "object",
+        "description": "A JSON schema of an object: { type: \"object\", properties: { total: { type: \"number\", description: \"With taxes\" } } }."
+      },
+      "tier": {
+        "type": "string",
+        "enum": [
+          "turbo",
+          "cost_effective",
+          "agentic",
+          "agentic_plus"
+        ],
+        "description": "Default cost_effective."
+      },
+      "prompt": {
+        "type": "string",
+        "description": "What the model should mind."
+      },
+      "pages": {
+        "type": "string",
+        "description": "1,3,5-10. Default: all."
+      },
+      "webhookUrl": {
+        "type": "string",
+        "description": "LlamaParse posts here when it ends."
+      }
+    },
+    "required": [
+      "from",
+      "schema"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "started",
+          "maybe_started"
+        ]
+      },
+      "jobId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "llamaparse.run"
+  ],
+  "connections": {
+    "llamaparse": {
+      "provider": "llamaparse"
+    }
+  },
+  "uses": {
+    "modules": [
+      "llamaparse/lib@1"
+    ]
+  }
+}

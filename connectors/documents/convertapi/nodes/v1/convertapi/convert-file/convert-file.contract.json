@@ -1,0 +1,121 @@
+{
+  "id": "convertapi/convert-file@1",
+  "description": "Converts a file and waits for the result, up to 5 minutes. Asked again it converts, and bills, again.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "from": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+$",
+        "description": "The file's format: docx, html, jpg, web (a page's address)..."
+      },
+      "to": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+$",
+        "description": "pdf, docx, jpg, txt, merge, compress..."
+      },
+      "url": {
+        "type": "string",
+        "description": "The file's public address. Or filename and contentBase64."
+      },
+      "filename": {
+        "type": "string",
+        "description": "With its extension: contrato.docx"
+      },
+      "contentBase64": {
+        "type": "string"
+      },
+      "options": {
+        "type": "object",
+        "description": "The converter's parameters, by name: { \"PageRange\": \"1-3\", \"OcrMode\": \"force\" }."
+      },
+      "inline": {
+        "type": "boolean",
+        "description": "Answer the files' content instead of an address, for small ones."
+      }
+    },
+    "required": [
+      "from",
+      "to"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "files": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "filename": {
+              "type": "string"
+            },
+            "size": {
+              "type": "integer",
+              "description": "Bytes."
+            },
+            "url": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Open for 3 hours."
+            },
+            "contentBase64": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "With inline only."
+            }
+          },
+          "required": [
+            "filename",
+            "size",
+            "url",
+            "contentBase64"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "cost": {
+        "type": "integer",
+        "description": "Conversions spent."
+      }
+    },
+    "required": [
+      "files",
+      "cost"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "convertapi.convert"
+  ],
+  "connections": {
+    "convertapi": {
+      "provider": "convertapi"
+    }
+  },
+  "uses": {
+    "modules": [
+      "convertapi/lib@1"
+    ]
+  }
+}

@@ -23,7 +23,7 @@ describe("searxng/search@1", () => {
 
   test("GET /search: what it sends and what it answers", async () => {
     const out = await search(input as any, ctx());
-    expect(out).toEqual({ results: [ { title: "BLOK", url: "https://example.com", content: "Text", engine: "duckduckgo", publishedAt: null } ], suggestions: [ "blok 3" ], answers: [ "42" ] } as any);
+    expect(out).toEqual({ results: [ { title: "BLOK", url: "https://example.com", content: "Text", engine: "duckduckgo", publishedAt: null } ], suggestions: [ "blok 3" ], answers: [ "42" ], unresponsive: [ "google: CAPTCHA" ] } as any);
     fits(out, searchContract.output);
     const req = fake.requests.at(-1)!;
     expect(req.method).toBe("GET");

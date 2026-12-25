@@ -107,6 +107,18 @@ describe("gmail/create-draft@1", () => {
     expect(fake.requests).toHaveLength(0);
   });
 
+  test("an answer to a message is a draft in its thread, to whoever wrote it", async () => {
+    await createDraft({ replyToMessageId: "m1", text: "Thanks" }, ctx());
+    const { message } = fake.requests.at(-1)!.body;
+    expect(message.threadId).toBe("t1");
+    const draft = Buffer.from(message.raw, "base64url").toString();
+    for (const line of ["To: Ana <ana@example.com>", "Subject: Re: Invoice", "In-Reply-To: <m1@example.com>"]) expect(draft).toContain(`${line}\r\n`);
+    await createDraft({ replyToMessageId: "m1", to: "bia@example.com", subject: "Other", text: "x" }, ctx());
+    const other = Buffer.from(fake.requests.at(-1)!.body.message.raw, "base64url").toString();
+    for (const line of ["To: bia@example.com", "Subject: Other"]) expect(other).toContain(`${line}\r\n`);
+    expect((await failure(createDraft({ to: "a@b.c", text: "x" }, ctx()), createDraftContract, conn)).code).toBe("invalid_input");
+  });
+
   test("the draft is the whole message", async () => {
     await createDraft(input, ctx());
     expect(Buffer.from(fake.requests[0]!.body.message.raw, "base64url").toString()).toContain("To: ana@example.com\r\nSubject: Invoice\r\n");

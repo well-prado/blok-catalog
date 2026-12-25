@@ -1,0 +1,35 @@
+{
+  "name": "openrouteservice",
+  "version": "0.1.0",
+  "category": "geo",
+  "description": "Routes on OpenStreetMap with OpenRouteService: the way and its steps, a table of times and distances, the area reached in some minutes, addresses, and the best order of visits.",
+  "keywords": [
+    "openrouteservice",
+    "routing",
+    "directions",
+    "openstreetmap",
+    "geocoding",
+    "isochrone",
+    "route-optimization",
+    "geo",
+    "maps"
+  ],
+  "nodes": [
+    "openrouteservice/find-address@1",
+    "openrouteservice/get-matrix@1",
+    "openrouteservice/get-reachable-area@1",
+    "openrouteservice/get-route@1",
+    "openrouteservice/plan-visits@1",
+    "openrouteservice/search-address@1"
+  ],
+  "connections": {
+    "openrouteservice": {
+      "provider": "openrouteservice",
+      "fields": {
+        "apiKey": "An API key (secret), from the account at openrouteservice.org.",
+        "apiBase": "Optional. Default https://api.heigit.org, where the public service lives since 2026."
+      }
+    }
+  },
+  "dependencies": {}
+}

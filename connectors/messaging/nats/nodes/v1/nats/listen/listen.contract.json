@@ -1,0 +1,85 @@
+{
+  "id": "nats/listen@1",
+  "description": "The source of a stream trigger: consumes a JetStream stream with a durable consumer, created when it is missing, and acknowledges each message only once the app's database holds it. The server keeps the place while the app is down. A message runs once: its sequence is its id. The workflow's request.body is subject, value, headers, sequence and publishedAt. Needs BLOK 3.0.0-beta.27.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "stream": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "pattern": "^[^\\s.*>/\\\\]+$",
+        "description": "The JetStream stream. It has to exist."
+      },
+      "consumer": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "pattern": "^[a-zA-Z0-9_-]+$",
+        "description": "The durable consumer's name: keep it, and give each trigger its own."
+      },
+      "subjects": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1,
+        "maxItems": 50,
+        "description": "Only these subjects (* one part, > the rest). Default all of the stream. A change is applied to the consumer."
+      },
+      "from": {
+        "type": "string",
+        "enum": [
+          "earliest",
+          "latest"
+        ],
+        "description": "Where a new consumer starts: the oldest message kept (default) or only what comes from now on."
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "text",
+          "json",
+          "base64"
+        ],
+        "description": "How a value comes: text (default), json (parsed; text when it is not JSON) or base64."
+      }
+    },
+    "required": [
+      "stream",
+      "consumer"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "stream.source"
+  ],
+  "connections": {
+    "nats": {
+      "provider": "nats"
+    }
+  },
+  "uses": {
+    "modules": [
+      "nats/lib@1"
+    ]
+  }
+}

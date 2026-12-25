@@ -1,0 +1,80 @@
+{
+  "id": "gitea/get-file@1",
+  "description": "Reads a file of a repository.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "repo": {
+        "type": "string",
+        "pattern": "^[^/\\s]+/[^/\\s]+$",
+        "description": "owner/name."
+      },
+      "path": {
+        "type": "string",
+        "minLength": 1
+      },
+      "ref": {
+        "type": "string",
+        "description": "A branch, tag or commit; default the main branch."
+      }
+    },
+    "required": [
+      "repo",
+      "path"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "contentBase64": {
+        "type": "string"
+      },
+      "text": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Null when it is not text."
+      },
+      "size": {
+        "type": "integer"
+      },
+      "sha": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "contentBase64",
+      "text",
+      "size",
+      "sha"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "gitea": {
+      "provider": "gitea"
+    }
+  },
+  "uses": {
+    "modules": [
+      "gitea/lib@1"
+    ]
+  }
+}

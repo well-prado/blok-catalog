@@ -1,5 +1,6 @@
 // A fake Hugging Face on the shared fake-http kit: the answers its public documentation shows, for the calls the nodes make.
 // Run alone: bun fake/server.ts   (prints its URL; bind it as the huggingface connection's apiBase)
+import { asAsked, completions } from "../../../../kit/fake-chat-stream";
 import { startFakeHttp, type Recorded } from "../../../../kit/fake-http";
 
 // The service's own error shape.
@@ -28,7 +29,7 @@ export function startFake() {
   return startFakeHttp((req) => {
     if (!authorized(req)) return Response.json(refusal(401, "bad credentials"), { status: 401 });
     const route = ROUTES.find(([method, path]) => method === req.method && matches(path, req.path));
-    return route ? route[2](req) : Response.json(refusal(404, "not found"), { status: 404 });
+    return route ? asAsked(completions, req, route[2](req)) : Response.json(refusal(404, "not found"), { status: 404 });
   });
 }
 

@@ -1,0 +1,105 @@
+{
+  "id": "convertapi/get-conversion@1",
+  "description": "Reads a conversion start-conversion began, for 3 hours after it ends.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "jobId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "jobId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "state": {
+        "type": "string",
+        "enum": [
+          "running",
+          "succeeded",
+          "failed"
+        ]
+      },
+      "files": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "filename": {
+              "type": "string"
+            },
+            "size": {
+              "type": "integer",
+              "description": "Bytes."
+            },
+            "url": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Open for 3 hours."
+            },
+            "contentBase64": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "With inline only."
+            }
+          },
+          "required": [
+            "filename",
+            "size",
+            "url",
+            "contentBase64"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "error": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Why it failed."
+      }
+    },
+    "required": [
+      "state",
+      "files",
+      "error"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "convertapi": {
+      "provider": "convertapi"
+    }
+  },
+  "uses": {
+    "modules": [
+      "convertapi/lib@1"
+    ]
+  }
+}

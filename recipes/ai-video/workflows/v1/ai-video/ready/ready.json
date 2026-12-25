@@ -1,0 +1,106 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "AiVideoReady",
+  "description": "fal's signed webhook: keeps the video's address, or why it failed, and queues the posts in the same transaction. A webhook that comes twice changes nothing.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/webhooks/fal",
+      "query": {
+        "type": "object",
+        "properties": {
+          "hook": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "hook"
+        ],
+        "additionalProperties": false
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 502,
+        "conflict": 502,
+        "quota_exceeded": 503,
+        "rate_limited": 503,
+        "upstream_unavailable": 503,
+        "timeout": 504,
+        "invalid_signature": 401,
+        "provider_rejected": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "result",
+      "node": "fal/verify-webhook@1",
+      "inputs": {
+        "requestId": "${request.headers.x-fal-webhook-request-id}",
+        "userId": "${request.headers.x-fal-webhook-user-id}",
+        "timestamp": "${request.headers.x-fal-webhook-timestamp}",
+        "signature": "${request.headers.x-fal-webhook-signature}",
+        "body": "${request.rawBody}"
+      },
+      "connect": {
+        "fal": "fal"
+      }
+    },
+    {
+      "conditions": [
+        {
+          "if": "${result.output.video.url} != null",
+          "steps": [
+            {
+              "transaction": "keep",
+              "steps": [
+                {
+                  "name": "finished",
+                  "node": "db/write@1",
+                  "inputs": {
+                    "query": "ai-video/finish",
+                    "params": {
+                      "hook": "${request.query.hook}",
+                      "url": "${result.output.video.url}"
+                    }
+                  }
+                },
+                {
+                  "name": "queued",
+                  "node": "queue/enqueue@1",
+                  "inputs": {
+                    "queue": "ai-video-ready",
+                    "id": "ready:${item.id}",
+                    "payload": "${item}"
+                  },
+                  "each": "${finished.rows}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "else": [
+            {
+              "name": "failed",
+              "node": "db/write@1",
+              "inputs": {
+                "query": "ai-video/fail",
+                "params": {
+                  "hook": "${request.query.hook}",
+                  "error": "${result.error}"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "result": {
+    "received": true
+  }
+}

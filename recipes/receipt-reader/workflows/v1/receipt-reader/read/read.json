@@ -1,0 +1,268 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "ReceiptReaderRead",
+  "description": "Reads one picture: 409 when the caller sent it before, 422 when it is not a receipt that can be read. Keeps the receipt and queues its line for the sheet in one transaction.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/receipts",
+      "status": 201,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 20,
+        "per": "1m",
+        "by": "subject"
+      },
+      "body": {
+        "type": "object",
+        "properties": {
+          "contentBase64": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 6990508,
+            "description": "The picture, 5 MB at most."
+          },
+          "contentType": {
+            "type": "string",
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "image/webp"
+            ]
+          }
+        },
+        "required": [
+          "contentBase64",
+          "contentType"
+        ],
+        "additionalProperties": false
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 502,
+        "conflict": 502,
+        "quota_exceeded": 503,
+        "rate_limited": 503,
+        "upstream_unavailable": 503,
+        "timeout": 504,
+        "provider_rejected": 422,
+        "already_read": 409,
+        "unreadable": 422,
+        "invalid_amount": 422,
+        "unknown_currency": 422,
+        "overflow": 422,
+        "sql_constraint_failed": 409,
+        "random_unavailable": 500
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "hash",
+      "node": "crypto/hash@1",
+      "inputs": {
+        "value": "${request.body.contentBase64}"
+      }
+    },
+    {
+      "name": "seen",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "receipt-reader/seen",
+        "params": {
+          "owner": "${auth.subject}",
+          "hash": "${hash.hash}"
+        }
+      }
+    },
+    {
+      "fail": "already_read",
+      "message": "This picture was read before.",
+      "if": "${seen.rows.0.n} > 0"
+    },
+    {
+      "name": "prompt",
+      "node": "render/template@1",
+      "inputs": {
+        "template": "receipt-reader.txt",
+        "data": {}
+      }
+    },
+    {
+      "name": "read",
+      "node": "openai/describe-image@1",
+      "inputs": {
+        "model": "${env.BLOK_PUBLIC_AI_MODEL}",
+        "prompt": "${prompt.text}",
+        "images": [
+          {
+            "contentBase64": "${request.body.contentBase64}",
+            "contentType": "${request.body.contentType}"
+          }
+        ],
+        "detail": "high",
+        "maxTokens": 4000,
+        "jsonSchema": {
+          "type": "object",
+          "properties": {
+            "readable": {
+              "type": "boolean"
+            },
+            "merchant": {
+              "type": "string"
+            },
+            "taxId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "date": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "total": {
+              "type": "string"
+            },
+            "currency": {
+              "type": "string"
+            },
+            "category": {
+              "type": "string",
+              "enum": [
+                "Food",
+                "Transport",
+                "Lodging",
+                "Supplies",
+                "Services",
+                "Taxes",
+                "Other"
+              ]
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "description": {
+                    "type": "string"
+                  },
+                  "amount": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "description",
+                  "amount"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "readable",
+            "merchant",
+            "taxId",
+            "date",
+            "total",
+            "currency",
+            "category",
+            "items"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "connect": {
+        "openai": "openai"
+      }
+    },
+    {
+      "fail": "unreadable",
+      "message": "No receipt can be read in this picture.",
+      "field": "contentBase64",
+      "if": "${read.json.readable} != true"
+    },
+    {
+      "name": "total",
+      "node": "money/parse@1",
+      "inputs": {
+        "text": "${read.json.total}",
+        "currency": "${read.json.currency}",
+        "locale": "en-US"
+      }
+    },
+    {
+      "name": "items",
+      "node": "json/stringify@1",
+      "inputs": {
+        "value": "${read.json.items}"
+      }
+    },
+    {
+      "name": "id",
+      "node": "id/uuid@1",
+      "inputs": {
+        "version": 7
+      }
+    },
+    {
+      "name": "now",
+      "node": "time/now@1",
+      "inputs": {}
+    },
+    {
+      "transaction": "keep",
+      "steps": [
+        {
+          "name": "kept",
+          "node": "db/write@1",
+          "inputs": {
+            "query": "receipt-reader/keep",
+            "params": {
+              "id": "${id.id}",
+              "owner": "${auth.subject}",
+              "hash": "${hash.hash}",
+              "merchant": "${read.json.merchant}",
+              "taxId": "${read.json.taxId}",
+              "date": "${read.json.date}",
+              "category": "${read.json.category}",
+              "cents": "${total.amount}",
+              "total": "${read.json.total}",
+              "currency": "${total.currency}",
+              "items": "${items.text}",
+              "now": "${now.iso}"
+            }
+          }
+        },
+        {
+          "name": "queued",
+          "node": "queue/enqueue@1",
+          "inputs": {
+            "queue": "receipt-reader",
+            "id": "receipt:${id.id}",
+            "payload": {
+              "id": "${id.id}"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "result": {
+    "id": "${id.id}",
+    "merchant": "${read.json.merchant}",
+    "taxId": "${read.json.taxId}",
+    "date": "${read.json.date}",
+    "category": "${read.json.category}",
+    "totalCents": "${total.amount}",
+    "currency": "${total.currency}",
+    "items": "${read.json.items}"
+  }
+}

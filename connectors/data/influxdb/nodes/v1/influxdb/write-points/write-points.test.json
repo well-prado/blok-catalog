@@ -1,0 +1,94 @@
+{
+  "node": "influxdb/write-points@1",
+  "connections": {
+    "influxdb": {
+      "url": "http://127.0.0.1:9",
+      "token": "fake-token"
+    }
+  },
+  "cases": [
+    {
+      "name": "a time that is none: invalid_input",
+      "input": {
+        "bucket": "metrics",
+        "points": [
+          {
+            "measurement": "cpu",
+            "fields": {
+              "v": 1
+            },
+            "time": "ontem"
+          }
+        ]
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "no field with a value: invalid_input",
+      "input": {
+        "bucket": "metrics",
+        "points": [
+          {
+            "measurement": "cpu",
+            "fields": {
+              "v": null
+            },
+            "time": "2026-01-01T00:00:00Z"
+          }
+        ]
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "a list as a value: invalid_input",
+      "input": {
+        "bucket": "metrics",
+        "points": [
+          {
+            "measurement": "cpu",
+            "fields": {
+              "v": [
+                1
+              ]
+            },
+            "time": "2026-01-01T00:00:00Z"
+          }
+        ]
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "bucket": "metrics",
+        "points": [
+          {
+            "measurement": "cpu load",
+            "tags": {
+              "host": "a,b"
+            },
+            "fields": {
+              "value": 1,
+              "n": 2,
+              "note": "say \"hi\"",
+              "up": true
+            },
+            "time": "2026-01-01T00:00:00Z"
+          }
+        ],
+        "integers": [
+          "n"
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

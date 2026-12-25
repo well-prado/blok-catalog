@@ -1,0 +1,33 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "ArticleWriterStatus",
+  "description": "One of the caller's articles: writing, draft (in WordPress) or failed, and why.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "GET",
+      "path": "/articles/:id",
+      "auth": {
+        "mode": "required"
+      },
+      "errors": {
+        "sql_expect_failed": 404
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "mine",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "article-writer/one",
+        "params": {
+          "id": "${request.params.id}",
+          "owner": "${auth.subject}"
+        },
+        "expect": 1
+      }
+    }
+  ],
+  "result": "${mine.rows.0}"
+}

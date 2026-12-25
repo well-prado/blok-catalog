@@ -1,0 +1,128 @@
+{
+  "id": "open-meteo/get-forecast@1",
+  "description": "Answers the weather now and up to 16 days ahead, a row for each hour or day.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "lat": {
+        "type": "number",
+        "minimum": -90,
+        "maximum": 90
+      },
+      "lng": {
+        "type": "number",
+        "minimum": -180,
+        "maximum": 180
+      },
+      "current": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "Variables of now: [\"temperature_2m\", \"weather_code\"]."
+      },
+      "hourly": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "By the hour: [\"precipitation_probability\"]."
+      },
+      "daily": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "By the day: [\"temperature_2m_max\", \"precipitation_sum\"]."
+      },
+      "days": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 16,
+        "description": "Default 7."
+      },
+      "pastDays": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 92
+      },
+      "timezone": {
+        "type": "string",
+        "description": "America/Sao_Paulo. Default: the place's own."
+      },
+      "fahrenheit": {
+        "type": "boolean",
+        "description": "Also miles and inches. Default metric."
+      }
+    },
+    "required": [
+      "lat",
+      "lng"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "timezone": {
+        "type": "string"
+      },
+      "current": {
+        "description": "Null when not asked for."
+      },
+      "hourly": {
+        "type": "array",
+        "items": {
+          "description": "{ time, <variable>... }"
+        }
+      },
+      "daily": {
+        "type": "array",
+        "items": {
+          "description": "{ time, <variable>... }"
+        }
+      },
+      "units": {
+        "description": "{ temperature_2m: \"°C\" }"
+      }
+    },
+    "required": [
+      "timezone",
+      "current",
+      "hourly",
+      "daily",
+      "units"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "open-meteo": {
+      "provider": "open-meteo",
+      "optional": true
+    }
+  },
+  "uses": {
+    "modules": [
+      "open-meteo/lib@1"
+    ]
+  }
+}

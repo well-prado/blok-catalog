@@ -1,0 +1,122 @@
+{
+  "id": "cloudflare/list-records@1",
+  "description": "Lists a site's DNS records.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "zoneId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The site's, from list-zones."
+      },
+      "name": {
+        "type": "string",
+        "description": "app.example.com"
+      },
+      "type": {
+        "type": "string",
+        "description": "A, CNAME, TXT..."
+      },
+      "page": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "From 1."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 5000,
+        "description": "Default 100."
+      }
+    },
+    "required": [
+      "zoneId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "records": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "content": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "ttl": {
+              "type": "integer",
+              "description": "Seconds; 1 is automatic."
+            },
+            "proxied": {
+              "type": "boolean"
+            },
+            "comment": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "name",
+            "content",
+            "ttl",
+            "proxied",
+            "comment"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "total": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "records",
+      "total"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "cloudflare": {
+      "provider": "cloudflare"
+    }
+  },
+  "uses": {
+    "modules": [
+      "cloudflare/lib@1"
+    ]
+  }
+}

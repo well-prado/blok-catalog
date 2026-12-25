@@ -1,0 +1,22 @@
+{
+  "node": "twelve-data/convert-currency@1",
+  "connections": {
+    "twelve-data": {
+      "apiKey": "fake-apikey",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "from": "USD",
+        "to": "BRL",
+        "amount": 2
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

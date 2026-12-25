@@ -61,4 +61,5 @@ bun run fake         # the fake alone
 
 ## Changelog
 
+- 0.1.1: a wrong token (HTTP 403 `Invalid token`) is `unauthorized`, not `forbidden`.
 - 0.1.0: first release.

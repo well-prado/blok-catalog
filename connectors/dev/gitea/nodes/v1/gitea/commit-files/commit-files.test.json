@@ -1,0 +1,28 @@
+{
+  "node": "gitea/commit-files@1",
+  "connections": {
+    "gitea": {
+      "url": "http://127.0.0.1:9",
+      "token": "fake-token"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "repo": "live/loja",
+        "message": "Docs",
+        "files": [
+          {
+            "path": "docs/a b.md",
+            "text": "Olá"
+          }
+        ],
+        "branch": "main"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

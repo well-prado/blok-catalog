@@ -1,0 +1,142 @@
+{
+  "id": "twelve-data/get-prices@1",
+  "description": "Answers past prices, newest first, up to 5,000.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "symbol": {
+        "type": "string",
+        "minLength": 1,
+        "description": "AAPL, PETR4, EUR/USD, BTC/USD."
+      },
+      "exchange": {
+        "type": "string",
+        "description": "NASDAQ, BOVESPA... when the symbol is in more than one."
+      },
+      "interval": {
+        "type": "string",
+        "enum": [
+          "1min",
+          "5min",
+          "15min",
+          "30min",
+          "45min",
+          "1h",
+          "2h",
+          "4h",
+          "8h",
+          "1day",
+          "1week",
+          "1month"
+        ]
+      },
+      "count": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 5000,
+        "description": "Default 30."
+      },
+      "from": {
+        "type": "string",
+        "description": "2026-01-01 or 2026-01-01T10:00:00"
+      },
+      "to": {
+        "type": "string"
+      },
+      "timezone": {
+        "type": "string",
+        "description": "Default: the exchange's."
+      }
+    },
+    "required": [
+      "symbol",
+      "interval"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "symbol": {
+        "type": "string"
+      },
+      "currency": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "prices": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "at": {
+              "type": "string",
+              "description": "In the exchange's time, or timezone's."
+            },
+            "open": {
+              "type": "number"
+            },
+            "high": {
+              "type": "number"
+            },
+            "low": {
+              "type": "number"
+            },
+            "close": {
+              "type": "number"
+            },
+            "volume": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "at",
+            "open",
+            "high",
+            "low",
+            "close",
+            "volume"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "symbol",
+      "currency",
+      "prices"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "twelve-data": {
+      "provider": "twelve-data"
+    }
+  },
+  "uses": {
+    "modules": [
+      "twelve-data/lib@1"
+    ]
+  }
+}

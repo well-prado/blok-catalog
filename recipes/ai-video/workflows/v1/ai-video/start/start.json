@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "AiVideoStart",
+  "description": "Starts the video at fal, once: fal answers to /webhooks/fal when it is ready. A start whose answer was lost is not repeated.",
+  "version": "1.0.0",
+  "trigger": {
+    "queue": {
+      "name": "ai-video-start",
+      "concurrency": 2
+    }
+  },
+  "steps": [
+    {
+      "name": "started",
+      "node": "fal/start-run@1",
+      "inputs": {
+        "model": "${env.BLOK_PUBLIC_VIDEO_MODEL}",
+        "input": {
+          "prompt": "${request.body.prompt}"
+        },
+        "webhookUrl": "${env.BLOK_PUBLIC_APP_URL}/webhooks/fal?hook=${request.body.hook}"
+      },
+      "connect": {
+        "fal": "fal"
+      },
+      "onError": [
+        {
+          "name": "noted",
+          "node": "db/write@1",
+          "inputs": {
+            "query": "ai-video/give-up",
+            "params": {
+              "id": "${request.body.id}",
+              "error": "${error.code}"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "result": {
+    "status": "${started.status}"
+  }
+}

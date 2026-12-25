@@ -1,0 +1,74 @@
+{
+  "id": "instantly/verify-email@1",
+  "description": "Checks that an address receives mail. Spends a credit; one still pending is read by asking again with check.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "email": {
+        "type": "string",
+        "minLength": 1
+      },
+      "check": {
+        "type": "boolean",
+        "description": "Read the result of a check already asked for, for free."
+      }
+    },
+    "required": [
+      "email"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "state": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "verified",
+          "invalid"
+        ]
+      },
+      "catchAll": {
+        "type": [
+          "boolean",
+          "null"
+        ],
+        "description": "The domain takes any address, so verified says less."
+      }
+    },
+    "required": [
+      "state",
+      "catchAll"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "instantly.credits"
+  ],
+  "connections": {
+    "instantly": {
+      "provider": "instantly"
+    }
+  },
+  "uses": {
+    "modules": [
+      "instantly/lib@1"
+    ]
+  }
+}

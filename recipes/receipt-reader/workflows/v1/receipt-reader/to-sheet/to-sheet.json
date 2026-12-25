@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "ReceiptReaderToSheet",
+  "description": "Adds one receipt's line to the sheet, tried again while Google is down. Values go in as they are, so a merchant's name is never run as a formula.",
+  "version": "1.0.0",
+  "trigger": {
+    "queue": {
+      "name": "receipt-reader",
+      "concurrency": 1
+    }
+  },
+  "steps": [
+    {
+      "name": "row",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "receipt-reader/row",
+        "params": {
+          "id": "${request.body.id}"
+        },
+        "expect": 1
+      }
+    },
+    {
+      "name": "added",
+      "node": "google-sheets/append-rows@1",
+      "inputs": {
+        "spreadsheetId": "${env.BLOK_PUBLIC_RECEIPTS_SHEET}",
+        "range": "${env.BLOK_PUBLIC_RECEIPTS_RANGE}",
+        "rows": [
+          [
+            "${row.rows.0.date}",
+            "${row.rows.0.merchant}",
+            "${row.rows.0.taxId}",
+            "${row.rows.0.category}",
+            "${row.rows.0.total}",
+            "${row.rows.0.currency}",
+            "${row.rows.0.owner}"
+          ]
+        ],
+        "valueInputOption": "RAW"
+      },
+      "connect": {
+        "sheets": "sheets"
+      }
+    }
+  ],
+  "result": {
+    "status": "${added.status}"
+  }
+}

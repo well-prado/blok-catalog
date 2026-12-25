@@ -1,0 +1,34 @@
+{
+  "name": "news-digest",
+  "version": "1.0.0",
+  "description": "A daily e-mail with the news that matters to you, written by AI: it reads the RSS feeds you follow every hour, keeps each item once, and every morning the model picks and sums up what is new, with links. Feeds are added and taken off by routes.",
+  "keywords": [
+    "news",
+    "rss",
+    "feed",
+    "digest",
+    "newsletter",
+    "email",
+    "summary",
+    "resumo",
+    "noticias",
+    "ai",
+    "ia",
+    "openai",
+    "cron",
+    "daily"
+  ],
+  "connectors": [
+    "openai",
+    "resend"
+  ],
+  "blocks": [],
+  "setup": [
+    "blokctl node add rss/read@1 (a single node of the catalog, which a recipe does not add)",
+    "blokctl connection add openai --name openai --field apiKey=<sk-...>",
+    "blokctl connection add resend --name resend --field apiKey=<re_...>",
+    "Set BLOK_PUBLIC_AI_MODEL, BLOK_PUBLIC_DIGEST_FROM (a sender of a domain verified in Resend) and BLOK_PUBLIC_DIGEST_TO",
+    "Say what interests you in templates/news-digest.txt; the time of the e-mail is the cron of workflows/v1/news-digest/send (UTC)",
+    "It runs on a schedule: run blokctl serve --workers (or blokctl dev --workers), then add a feed: POST /digest/feeds {\"url\": \"https://...\"}"
+  ]
+}

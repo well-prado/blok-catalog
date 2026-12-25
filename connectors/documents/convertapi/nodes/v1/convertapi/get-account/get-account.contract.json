@@ -1,0 +1,56 @@
+{
+  "id": "convertapi/get-account@1",
+  "description": "Reads how many conversions the plan has and how many are used.",
+  "input": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "active": {
+        "type": "boolean"
+      },
+      "total": {
+        "type": "integer",
+        "description": "In the plan's current period."
+      },
+      "used": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "active",
+      "total",
+      "used"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "convertapi": {
+      "provider": "convertapi"
+    }
+  },
+  "uses": {
+    "modules": [
+      "convertapi/lib@1"
+    ]
+  }
+}

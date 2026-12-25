@@ -1,0 +1,155 @@
+{
+  "id": "instantly/list-emails@1",
+  "description": "Lists the e-mails sent and received, newest first.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "campaignId": {
+        "type": "string"
+      },
+      "leadEmail": {
+        "type": "string"
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "received",
+          "sent",
+          "manual"
+        ]
+      },
+      "unread": {
+        "type": "boolean"
+      },
+      "after": {
+        "type": "string",
+        "description": "next of the page before."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Default 10."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "emails": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "For reply-email."
+            },
+            "threadId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "subject": {
+              "type": "string"
+            },
+            "from": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "to": {
+              "type": "string"
+            },
+            "text": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "html": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "leadEmail": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "campaignId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "mailbox": {
+              "type": "string",
+              "description": "For reply-email."
+            },
+            "at": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "threadId",
+            "subject",
+            "from",
+            "to",
+            "text",
+            "html",
+            "leadEmail",
+            "campaignId",
+            "mailbox",
+            "at"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "next": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "For the next page; null on the last."
+      }
+    },
+    "required": [
+      "emails",
+      "next"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "instantly": {
+      "provider": "instantly"
+    }
+  },
+  "uses": {
+    "modules": [
+      "instantly/lib@1"
+    ]
+  }
+}

@@ -40,6 +40,24 @@ answer's `message` to go on. A call changes nothing outside itself: a retry only
 { "name": "generateImage", "node": "xai/generate-image@1", "inputs": { "model": "m2", "prompt": "a red block" }, "connect": { "xai": "xai" } }
 ```
 
+## Word by word
+
+On a route whose trigger has a `stream` (BLOK 3.0.0-beta.34), the reply goes out while the model writes it:
+
+```json
+{
+  "name": "ask",
+  "node": "xai/chat@1",
+  "stream": { "data": { "text": "${chunk.text}" }, "event": "text" },
+  "inputs": { "model": "${request.body.model}", "messages": [{ "role": "user", "content": "${request.body.question}" }] },
+  "connect": { "xai": "xai" }
+}
+```
+
+Each piece is `{ "text": ".." }`. The output is the same as without a stream, so the steps after it do not change. When
+nobody listens (a queue, a step with no `stream`) the node makes the plain call. A tool call is only in the output. A
+reply that breaks off midway is `upstream_unavailable`, never a short answer, and a caller that leaves stops the model.
+
 ## Use it
 
 `examples/xai-chat.json` is ejected as `workflows/v1/xai-chat/xai-chat.json`: `POST /xai/chat` for a
@@ -57,4 +75,5 @@ bun run fake         # the fake alone
 
 ## Changelog
 
+- 0.2.0 (Plane CAT-90): `xai/chat@1` writes its reply in pieces on a route with a `stream`. Needs BLOK 3.0.0-beta.34.
 - 0.1.0: first release.

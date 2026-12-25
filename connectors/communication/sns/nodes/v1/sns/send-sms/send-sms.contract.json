@@ -7,7 +7,7 @@
     "properties": {
       "to": { "type": "string", "pattern": "^\\+[1-9][0-9]{6,14}$", "description": "The recipient in E.164, e.g. +5511999990000." },
       "text": { "type": "string", "minLength": 1, "maxLength": 1600 },
-      "sender": { "type": "string", "pattern": "^(?=.*[A-Za-z])[A-Za-z0-9-]{1,11}$", "description": "An alphanumeric sender id (1 to 11 characters, at least one letter), where the destination country supports one." },
+      "sender": { "type": "string", "pattern": "^[0-9-]{0,10}[A-Za-z][A-Za-z0-9-]{0,10}$", "maxLength": 11, "description": "An alphanumeric sender id (1 to 11 characters, at least one letter), where the destination country supports one." },
       "smsType": { "type": "string", "enum": ["Transactional", "Promotional"], "description": "Transactional is delivered first; default is the account's setting." },
       "originationNumber": { "type": "string", "pattern": "^\\+[1-9][0-9]{6,14}$", "description": "A number of the account to send from, in E.164." }
     },

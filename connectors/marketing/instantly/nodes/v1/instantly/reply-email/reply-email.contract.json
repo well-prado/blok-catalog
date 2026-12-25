@@ -1,0 +1,94 @@
+{
+  "id": "instantly/reply-email@1",
+  "description": "Answers an e-mail in its thread. Instantly takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "emailId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "From list-emails."
+      },
+      "mailbox": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The account it goes out from."
+      },
+      "subject": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Re: ..."
+      },
+      "text": {
+        "type": "string"
+      },
+      "html": {
+        "type": "string",
+        "description": "With <br/> for line breaks."
+      },
+      "cc": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "required": [
+      "emailId",
+      "mailbox",
+      "subject"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      },
+      "id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "email.send"
+  ],
+  "connections": {
+    "instantly": {
+      "provider": "instantly"
+    }
+  },
+  "uses": {
+    "modules": [
+      "instantly/lib@1"
+    ]
+  }
+}

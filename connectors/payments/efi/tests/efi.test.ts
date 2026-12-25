@@ -9,6 +9,8 @@ import getContract from "../nodes/v1/efi/pix-get/pix-get.contract.json";
 import getPix from "../nodes/v1/efi/pix-get/pix-get";
 import refundContract from "../nodes/v1/efi/pix-refund/pix-refund.contract.json";
 import refund from "../nodes/v1/efi/pix-refund/pix-refund";
+import wholeContract from "../nodes/v2/efi/pix-refund/pix-refund.contract.json";
+import refundV2 from "../nodes/v2/efi/pix-refund/pix-refund";
 import hookContract from "../nodes/v1/efi/verify-webhook/verify-webhook.contract.json";
 import verifyWebhook from "../nodes/v1/efi/verify-webhook/verify-webhook";
 
@@ -416,6 +418,30 @@ describe("efi/verify-webhook@1", () => {
   test("a forged Pix is not_found; nothing listening is upstream_unavailable", async () => {
     expect((await failure(verifyWebhook({ headers: {}, hmac: HMAC, rawBody: callback([{ endToEndId: "E0forged" }]) }, ctx()), hookContract)).code).toBe("not_found");
     expect((await failure(verifyWebhook({ headers: {}, hmac: HMAC, rawBody: callback([{ endToEndId: "E1" }]) }, ctx({ connections: conn({ apiBase: "http://127.0.0.1:1" }) })), hookContract)).code).toBe("upstream_unavailable");
+  });
+});
+
+describe("efi/pix-refund@2", () => {
+  async function paidOne() {
+    return { id: (await paid(10000)).txid };
+  }
+
+  test("no amount and no full, as a misspelled template leaves it: refused, nothing sent", async () => {
+    const one = await paidOne();
+    fake.requests.length = 0;
+    for (const amount of [{}, { amountCents: 1050, full: true }, { full: false }, { amountCents: null, full: true }, { amountCents: "" }, { amountCents: 0 }])
+      expect((await failure(refundV2({ ...one, ...amount } as any, ctx()), wholeContract)).code).toBe("invalid_input");
+    expect(fake.requests).toHaveLength(0);
+  });
+
+  test("full: true refunds all that is left", async () => {
+    const out = await refundV2({ ...(await paidOne()), full: true }, ctx({ stepKey: "run_9:refund" }));
+    expect(out).toMatchObject({ status: "refunded", refundedCents: 10000 });
+    fitsContract(out, wholeContract.output);
+  });
+
+  test("amountCents refunds that much", async () => {
+    expect(await refundV2({ ...(await paidOne()), amountCents: 1050 }, ctx({ stepKey: "run_9:refund" }))).toMatchObject({ status: "partially_refunded", refundedCents: 1050 });
   });
 });
 

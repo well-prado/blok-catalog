@@ -97,6 +97,13 @@ prints its setup steps. `blokctl catalog search` finds recipes with the connecto
 | `contact-form` | Public contact form with captcha and rate limit, e-mailed to the team from a queue |
 | `ai-agent` | An AI agent with memory and tools: each turn a durable job, a tool is a workflow |
 | `ai-steps` | Four AI steps any workflow calls: classify, extract, summarize, sentiment |
+| `telegram-assistant` | An AI assistant on Telegram: text and voice messages, with memory, a job per message |
+| `whatsapp-assistant` | The same on WhatsApp's Cloud API, behind Meta's signed webhook |
+| `gmail-triage` | New Gmail messages labeled by AI, with a draft for the ones that expect an answer; never sends |
+| `news-digest` | RSS and Atom feeds read every hour, one e-mail a day with what matters in them |
+| `article-writer` | A blog article and its cover written by AI, left in WordPress as a draft |
+| `ai-video` | A video made by a model on fal, posted to TikTok, Instagram, YouTube and others through Blotato |
+| `receipt-reader` | Photos of receipts read by AI, kept in cents and added to a Google Sheet |
 | `typeform-to-slack` | New answers of a form posted to Slack, read on a schedule with a cursor |
 | `instagram-comment-to-dm` | Comment the keyword on a post, get the link in a direct message |
 | `csv-report` | CSV export built in a queue, stored in S3, with an expiring download link |
@@ -108,6 +115,7 @@ prints its setup steps. `blokctl catalog search` finds recipes with the connecto
 | `outbound-webhooks` | Webhooks for your users: signed (Standard Webhooks), queued, retried with backoff |
 | `pix-checkout` | Pix checkout on Asaas: one charge per order, QR code, webhook marks it paid once |
 | `rag` | Questions answered from your own PDFs: chunk, embed, Qdrant, Claude, with sources |
+| `schedules` | Schedules users create at run time, each with its cron and time zone, fired once also when a server dies |
 | `signed-onboarding` | B2B onboarding: contract PDF, Clicksign signature, webhook activates the account |
 
 A recipe holds no node code: when one needs a node, that node belongs in a connector or the core. Its tests need a
@@ -143,7 +151,9 @@ The gate also fails on `tsc --noEmit` and on any test, and when `index.json` no 
 A fake only knows what the documentation says. `bun live/live.ts wordpress odoo` starts the real services in Docker,
 ejects each connector into a new app and runs its nodes through `blokctl run`: every call has to answer, or fail with
 the code it should. With no name it runs them all (`live/services.ts`): wordpress, woocommerce, nocodb, baserow,
-mattermost, odoo, gitlab and ollama. It needs Docker, `blokctl` and several GB of images, so it is not part of the
+mattermost, odoo, gitlab and ollama; elasticsearch, meilisearch, typesense, qdrant, weaviate, milvus and cratedb; grist,
+ghost, strapi, matrix, rocketchat, zulip, gotify, nextcloud, searxng, gotenberg, mautic, invoice-ninja, growthbook and
+taiga; ntfy, directus, neo4j, influxdb, influxdb3, chatwoot, gitea, loki, couchdb and opensearch. It needs Docker, `blokctl` and several GB of images, so it is not part of the
 gate: run it after a change to one of those connectors.
 
 Services that only exist hosted (`live/accounts.ts`: resend, upstash, turso, openrouter, elevenlabs, posthog, cloudinary,

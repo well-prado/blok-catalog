@@ -1,0 +1,48 @@
+{
+  "name": "nats",
+  "version": "0.1.0",
+  "category": "messaging",
+  "description": "Run a workflow for each message of a NATS JetStream stream, publish and store messages, ask a NATS service, and keep values in a key-value bucket.",
+  "keywords": [
+    "nats",
+    "jetstream",
+    "publish",
+    "subscribe",
+    "request",
+    "reply",
+    "queue",
+    "stream",
+    "key value",
+    "trigger",
+    "consumer",
+    "microservices"
+  ],
+  "nodes": [
+    "nats/delete-key@1",
+    "nats/get-key@1",
+    "nats/list-keys@1",
+    "nats/listen@1",
+    "nats/publish@1",
+    "nats/publish-to-stream@1",
+    "nats/request@1",
+    "nats/set-key@1"
+  ],
+  "connections": {
+    "nats": {
+      "provider": "nats",
+      "fields": {
+        "url": "The server's nats:// or tls:// URL. Several of one cluster go with commas between them.",
+        "user": "Optional. The user.",
+        "password": "Optional. The password (secret).",
+        "token": "Optional. A token instead of user and password (secret).",
+        "creds": "Optional. The whole text of a .creds file, as Synadia Cloud gives (secret).",
+        "ca": "Optional. The PEM certificate authority of a server whose certificate is private."
+      }
+    }
+  },
+  "dependencies": {
+    "@nats-io/jetstream": "3.5.0",
+    "@nats-io/kv": "3.5.0",
+    "@nats-io/transport-node": "3.5.0"
+  }
+}

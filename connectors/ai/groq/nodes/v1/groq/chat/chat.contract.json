@@ -1,7 +1,7 @@
 {
   "id": "groq/chat@1",
   "implements": "llm/chat@1",
-  "description": "Asks a model Groq serves for the next message. A schema is sent as a best-effort json_schema (strict works on few models): json is there when the reply parses.",
+  "description": "Asks a model Groq serves for the next message. A schema is sent as a best-effort json_schema (strict works on few models): json is there when the reply parses. On a route with a stream the text also goes out in pieces while the model writes it.",
   "input": {
     "type": "object",
     "properties": {
@@ -254,6 +254,19 @@
       "stopReason",
       "message",
       "usage"
+    ],
+    "additionalProperties": false
+  },
+  "writes": {
+    "type": "object",
+    "description": "A piece of the reply's text, written while the model answers, when the step has a stream and a caller listens.",
+    "properties": {
+      "text": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "text"
     ],
     "additionalProperties": false
   },

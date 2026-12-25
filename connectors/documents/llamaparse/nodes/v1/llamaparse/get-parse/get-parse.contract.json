@@ -1,0 +1,116 @@
+{
+  "id": "llamaparse/get-parse@1",
+  "description": "Reads a parse job: how it goes, and once it ends the document's pages.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "jobId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "text": {
+        "type": "boolean",
+        "description": "Plain text too."
+      }
+    },
+    "required": [
+      "jobId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "state": {
+        "type": "string",
+        "enum": [
+          "queued",
+          "running",
+          "succeeded",
+          "failed"
+        ]
+      },
+      "markdown": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The pages, a blank line between them."
+      },
+      "text": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "With text only."
+      },
+      "pages": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "number": {
+              "type": "integer"
+            },
+            "markdown": {
+              "type": "string"
+            },
+            "error": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Why this page could not be read."
+            }
+          },
+          "required": [
+            "number",
+            "markdown",
+            "error"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "error": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "state",
+      "markdown",
+      "text",
+      "pages",
+      "error"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [],
+  "connections": {
+    "llamaparse": {
+      "provider": "llamaparse"
+    }
+  },
+  "uses": {
+    "modules": [
+      "llamaparse/lib@1"
+    ]
+  }
+}

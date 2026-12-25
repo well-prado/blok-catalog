@@ -10,6 +10,8 @@ import getPayment from "../nodes/v1/mercadopago/get-payment/get-payment";
 import getContract from "../nodes/v1/mercadopago/get-payment/get-payment.contract.json";
 import { toAmount, toCents } from "../nodes/v1/mercadopago/lib/client";
 import refund from "../nodes/v1/mercadopago/refund/refund";
+import wholeContract from "../nodes/v2/mercadopago/refund/refund.contract.json";
+import refundV2 from "../nodes/v2/mercadopago/refund/refund";
 import refundContract from "../nodes/v1/mercadopago/refund/refund.contract.json";
 import verifyWebhook, { manifest } from "../nodes/v1/mercadopago/verify-webhook/verify-webhook";
 import verifyContract from "../nodes/v1/mercadopago/verify-webhook/verify-webhook.contract.json";
@@ -366,5 +368,31 @@ describe("verify-webhook", () => {
     const e: any = await verifyWebhook({ headers: {}, rawBody: body }, conn({})).catch((e) => e);
     expect(e).toBeInstanceOf(Error);
     expect(e.code).toBeUndefined();
+  });
+});
+
+describe("mercadopago/refund@2", () => {
+  async function paidOne() {
+    const { id }: any = await createPayment(card, ctx({ stepKey: "run_0:pay" }));
+    fake.requests.length = 0;
+    return { id };
+  }
+
+  test("no amount and no full, as a misspelled template leaves it: refused, nothing sent", async () => {
+    const one = await paidOne();
+    fake.requests.length = 0;
+    for (const amount of [{}, { amountCents: 1050, full: true }, { full: false }, { amountCents: null, full: true }, { amountCents: "" }, { amountCents: 0 }])
+      expect((await failure(refundV2({ ...one, ...amount } as any, ctx()), wholeContract)).code).toBe("invalid_input");
+    expect(fake.requests).toHaveLength(0);
+  });
+
+  test("full: true refunds all that is left", async () => {
+    const out = await refundV2({ ...(await paidOne()), full: true }, ctx({ stepKey: "run_9:refund" }));
+    expect(out).toMatchObject({ amountCents: 5000 });
+    fitsContract(out, wholeContract);
+  });
+
+  test("amountCents refunds that much", async () => {
+    expect(await refundV2({ ...(await paidOne()), amountCents: 1050 }, ctx({ stepKey: "run_9:refund" }))).toMatchObject({ amountCents: 1050 });
   });
 });

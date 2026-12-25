@@ -1,0 +1,171 @@
+{
+  "id": "asaas/refund-charge@2",
+  "implements": "payment/refund@2",
+  "description": "Refunds a paid Asaas charge (POST /v3/payments/{id}/refund): amountCents of it, or all that is left with full: true. One of them must come: a value that did not arrive is refused, never read as everything. Asaas takes no idempotency key: the refund's description is ctx.stepKey when none is given, and a step that has started before never sends again: it reads the charge and answers it when a refund carrying that description is there (Asaas keeps it on Pix refunds), else fails with timeout. A charge that cannot be refunded is provider_rejected.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The charge's id (pay_...)."
+      },
+      "amountCents": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Minor units (4990 is R$ 49,90)."
+      },
+      "full": {
+        "type": "boolean",
+        "enum": [
+          true
+        ],
+        "description": "true refunds all that is left. Give this or amountCents: neither, or both, is refused."
+      },
+      "description": {
+        "type": "string",
+        "description": "ctx.stepKey when absent."
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "oneOf": [
+      {
+        "required": [
+          "amountCents"
+        ]
+      },
+      {
+        "required": [
+          "full"
+        ]
+      }
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "The charge's id (pay_...), as the payment/* interfaces name it."
+      },
+      "chargeId": {
+        "type": "string"
+      },
+      "provider": {
+        "type": "string",
+        "enum": [
+          "asaas"
+        ]
+      },
+      "customer": {
+        "type": "string"
+      },
+      "billingType": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "description": "Asaas status: PENDING, CONFIRMED, RECEIVED, OVERDUE, REFUNDED, REFUND_REQUESTED, ..."
+      },
+      "value": {
+        "type": "number",
+        "description": "Reais, decimal (49.9 is R$ 49,90)."
+      },
+      "netValue": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "dueDate": {
+        "type": "string"
+      },
+      "externalReference": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "description": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "invoiceUrl": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "bankSlipUrl": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "paid": {
+        "type": "boolean",
+        "description": "Confirmed or received (read from its dates)."
+      },
+      "deleted": {
+        "type": "boolean"
+      },
+      "refundedValue": {
+        "type": "number",
+        "description": "Reais refunded so far (its refunds not CANCELLED)."
+      }
+    },
+    "required": [
+      "id",
+      "chargeId",
+      "provider",
+      "customer",
+      "billingType",
+      "status",
+      "value",
+      "netValue",
+      "dueDate",
+      "externalReference",
+      "description",
+      "invoiceUrl",
+      "bankSlipUrl",
+      "paid",
+      "deleted",
+      "refundedValue"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "asaas.refund"
+  ],
+  "timeoutMs": 60000,
+  "connections": {
+    "asaas": {
+      "provider": "asaas"
+    }
+  },
+  "uses": {
+    "modules": [
+      "asaas/lib@1"
+    ]
+  }
+}

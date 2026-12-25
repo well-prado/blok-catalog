@@ -1,0 +1,24 @@
+{
+  "node": "neo4j/query@1",
+  "connections": {
+    "neo4j": {
+      "url": "http://127.0.0.1:9",
+      "username": "fake-username",
+      "password": "fake-password"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "statement": "MATCH (p:Person) RETURN p.name AS name, p",
+        "params": {
+          "x": 1
+        }
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

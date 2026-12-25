@@ -1,0 +1,68 @@
+{
+  "node": "pagarme/refund@2",
+  "connections": {
+    "pagarme": {
+      "secretKey": "sk_test_fake_case_key",
+      "apiBase": "http://127.0.0.1:1",
+      "webhookUser": "hook_user",
+      "webhookPassword": "hook_password_case"
+    }
+  },
+  "cases": [
+    {
+      "name": "neither an amount nor full: refused, nothing sent",
+      "input": {
+        "id": "ch_1"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "an amount and full: refused, nothing sent",
+      "input": {
+        "id": "ch_1",
+        "amountCents": 1000,
+        "full": true
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening, a part: upstream_unavailable",
+      "input": {
+        "id": "ch_1",
+        "amountCents": 1000
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    },
+    {
+      "name": "nothing listening, all of it: upstream_unavailable",
+      "input": {
+        "id": "ch_1",
+        "full": true
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    },
+    {
+      "name": "a connection without secretKey is unauthorized",
+      "input": {
+        "id": "ch_1",
+        "full": true
+      },
+      "connections": {
+        "pagarme": {
+          "apiBase": "http://127.0.0.1:1"
+        }
+      },
+      "expect": {
+        "error": "unauthorized"
+      }
+    }
+  ]
+}

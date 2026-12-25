@@ -1,0 +1,25 @@
+{
+  "node": "gitea/run-workflow@1",
+  "connections": {
+    "gitea": {
+      "url": "http://127.0.0.1:9",
+      "token": "fake-token"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "repo": "live/loja",
+        "workflow": "deploy.yml",
+        "ref": "main",
+        "inputs": {
+          "env": "prod"
+        }
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "id": "influxdb/write-points@1",
+  "description": "Writes up to 5,000 points. Repeating it leaves the same points.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "bucket": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The bucket; in InfluxDB 3 the database."
+      },
+      "points": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "measurement": {
+              "type": "string",
+              "minLength": 1,
+              "description": "e.g. temperature"
+            },
+            "tags": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              },
+              "description": "What you filter and group by; few different values each."
+            },
+            "fields": {
+              "type": "object",
+              "description": "The values: numbers, texts, booleans."
+            },
+            "time": {
+              "type": "string",
+              "description": "ISO, to the millisecond."
+            }
+          },
+          "required": [
+            "measurement",
+            "fields",
+            "time"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "maxItems": 5000
+      },
+      "integers": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "The fields to keep as integers; any other number is a float."
+      }
+    },
+    "required": [
+      "bucket",
+      "points"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "written": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "written"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "influxdb.write"
+  ],
+  "connections": {
+    "influxdb": {
+      "provider": "influxdb"
+    }
+  },
+  "uses": {
+    "modules": [
+      "influxdb/lib@1"
+    ]
+  }
+}

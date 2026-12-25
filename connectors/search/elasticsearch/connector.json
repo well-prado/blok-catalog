@@ -1,6 +1,6 @@
 {
   "name": "elasticsearch",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "category": "search",
   "description": "Index, search and delete documents in Elasticsearch (or OpenSearch), as search/index@1, search/query@1 and search/delete@1.",
   "keywords": [

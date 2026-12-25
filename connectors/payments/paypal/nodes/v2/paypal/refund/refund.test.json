@@ -1,0 +1,69 @@
+{
+  "node": "paypal/refund@2",
+  "connections": {
+    "paypal": {
+      "clientId": "fake-client-id",
+      "clientSecret": "fake-client-secret",
+      "apiBase": "http://127.0.0.1:1"
+    }
+  },
+  "cases": [
+    {
+      "name": "neither an amount nor full: refused, nothing sent",
+      "input": {
+        "id": "3C679366HH908993F"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "an amount and full: refused, nothing sent",
+      "input": {
+        "id": "3C679366HH908993F",
+        "amountCents": 1000,
+        "currency": "USD",
+        "full": true
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening, a part: upstream_unavailable",
+      "input": {
+        "id": "3C679366HH908993F",
+        "amountCents": 1000,
+        "currency": "USD"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    },
+    {
+      "name": "nothing listening, all of it: upstream_unavailable",
+      "input": {
+        "id": "3C679366HH908993F",
+        "full": true
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    },
+    {
+      "name": "no clientId or clientSecret in the connection",
+      "input": {
+        "id": "3C679366HH908993F",
+        "full": true
+      },
+      "connections": {
+        "paypal": {
+          "apiBase": "http://127.0.0.1:1"
+        }
+      },
+      "expect": {
+        "error": "unauthorized"
+      }
+    }
+  ]
+}

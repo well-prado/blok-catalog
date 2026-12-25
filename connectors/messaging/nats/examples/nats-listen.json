@@ -1,0 +1,36 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "NatsListen",
+  "description": "Runs once for each message of a NATS stream and counts it: put your own steps in its place. Ejected as workflows/v1/nats-listen/nats-listen.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "stream": {
+      "name": "orders",
+      "group": "app",
+      "maxAttempts": 10,
+      "source": {
+        "node": "nats/listen@1",
+        "inputs": {
+          "stream": "ORDERS",
+          "consumer": "app-orders",
+          "format": "json"
+        },
+        "connect": {
+          "nats": "nats"
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "count",
+      "node": "counter/incr@1",
+      "inputs": {
+        "key": "${request.body.subject}"
+      }
+    }
+  ],
+  "result": {
+    "seen": "${count.value}"
+  }
+}
