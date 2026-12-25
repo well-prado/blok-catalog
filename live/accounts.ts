@@ -107,7 +107,7 @@ export const ACCOUNTS: Record<string, Service> = {
   // On the cheapest model; Claude Haiku 5.5 takes no temperature. The key's budget is real money: the run says what it used.
   anthropic: {
     connector: "anthropic", needs: ["ANTHROPIC_API_KEY"],
-    up: async () => ({ connection: { apiKey: env("ANTHROPIC_API_KEY"), ...(env("ANTHROPIC_BASE_URL") ? { apiBase: env("ANTHROPIC_BASE_URL") } : {}) }, bad: { apiKey: WRONG } }),
+    up: async () => ({ connection: { apiKey: env("ANTHROPIC_API_KEY") }, bad: { apiKey: WRONG } }),
     async cases(ask, kit) {
       const model = "claude-haiku-5-5";
       const used = { input: 0, output: 0 };
