@@ -1,0 +1,74 @@
+{
+  "id": "opsgenie/acknowledge-alert@1",
+  "description": "Marks an open alert as seen, which stops its escalation. Opsgenie takes the request and does it a moment later.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "alias": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512,
+        "description": "The alert's alias: what create-alert answered. Give it or id."
+      },
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The alert's id at Opsgenie."
+      },
+      "user": {
+        "type": "string",
+        "maxLength": 100,
+        "description": "Who did it, as the log shows."
+      },
+      "source": {
+        "type": "string",
+        "maxLength": 100
+      },
+      "note": {
+        "type": "string",
+        "maxLength": 25000
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "requestId": {
+        "type": "string",
+        "description": "What Opsgenie's request status call takes."
+      }
+    },
+    "required": [
+      "requestId"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "alert.acknowledge"
+  ],
+  "connections": {
+    "opsgenie": {
+      "provider": "opsgenie"
+    }
+  },
+  "uses": {
+    "modules": [
+      "opsgenie/lib@1"
+    ]
+  }
+}

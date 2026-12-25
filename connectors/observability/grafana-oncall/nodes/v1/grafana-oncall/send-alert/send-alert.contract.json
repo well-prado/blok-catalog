@@ -1,0 +1,80 @@
+{
+  "id": "grafana-oncall/send-alert@1",
+  "description": "Opens an alert, adds to the open one with the same alertUid, or resolves it (state ok). The alertUid is the step's own key unless given, so a repeated step never opens a second alert.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "minLength": 1
+      },
+      "message": {
+        "type": "string"
+      },
+      "state": {
+        "type": "string",
+        "enum": [
+          "alerting",
+          "ok"
+        ],
+        "description": "Absent: alerting. ok resolves the alert with this alertUid."
+      },
+      "alertUid": {
+        "type": "string",
+        "minLength": 1,
+        "description": "What makes two alerts the same one."
+      },
+      "imageUrl": {
+        "type": "string"
+      },
+      "link": {
+        "type": "string",
+        "description": "Where to see what happened."
+      }
+    },
+    "required": [
+      "title"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "alertUid": {
+        "type": "string",
+        "description": "Send it again with state ok to resolve the alert."
+      }
+    },
+    "required": [
+      "alertUid"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "alert.create"
+  ],
+  "connections": {
+    "grafana-oncall": {
+      "provider": "grafana-oncall"
+    }
+  },
+  "uses": {
+    "modules": [
+      "grafana-oncall/lib@1"
+    ]
+  }
+}

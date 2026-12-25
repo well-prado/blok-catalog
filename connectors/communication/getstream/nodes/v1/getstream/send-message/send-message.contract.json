@@ -1,0 +1,109 @@
+{
+  "id": "getstream/send-message@1",
+  "description": "Sends a message to a channel as one of the app's users. The message's id comes from the step's own key, so a maybe_sent answer still says which message to look for. Stream Chat documents no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "channelType": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "Absent: messaging."
+      },
+      "channelId": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_!-]+$"
+      },
+      "userId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Who the message is from; the user must exist."
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1
+      },
+      "parentId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The message this one replies to."
+      },
+      "attachments": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        },
+        "maxItems": 30,
+        "description": "As Stream takes them."
+      },
+      "silent": {
+        "type": "boolean",
+        "description": "Not counted as unread."
+      },
+      "skipPush": {
+        "type": "boolean",
+        "description": "Send no push notification."
+      },
+      "custom": {
+        "type": "object",
+        "description": "Fields of your own on the message, 5 KB at most."
+      }
+    },
+    "required": [
+      "channelId",
+      "userId",
+      "text"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      },
+      "id": {
+        "type": "string",
+        "description": "The message's id."
+      }
+    },
+    "required": [
+      "status",
+      "id"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "chat.send"
+  ],
+  "connections": {
+    "getstream": {
+      "provider": "getstream"
+    }
+  },
+  "uses": {
+    "modules": [
+      "getstream/lib@1"
+    ]
+  }
+}

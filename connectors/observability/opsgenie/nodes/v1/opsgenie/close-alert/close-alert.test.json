@@ -1,0 +1,38 @@
+{
+  "node": "opsgenie/close-alert@1",
+  "connections": {
+    "opsgenie": {
+      "apiKey": "fake-opsgenie-key",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "alias": "disk-db1",
+        "note": "Fixed"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    },
+    {
+      "name": "neither alias nor id: invalid_input",
+      "input": {},
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "both alias and id: invalid_input",
+      "input": {
+        "alias": "a",
+        "id": "b"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

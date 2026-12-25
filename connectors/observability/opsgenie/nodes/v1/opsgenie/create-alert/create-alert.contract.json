@@ -1,0 +1,188 @@
+{
+  "id": "opsgenie/create-alert@1",
+  "description": "Opens an alert, or adds to the open one with the same alias. The alias is the step's own key unless given, so a repeated step never opens a second alert.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "message": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 130
+      },
+      "alias": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512,
+        "description": "What makes two alerts the same one."
+      },
+      "description": {
+        "type": "string",
+        "maxLength": 15000
+      },
+      "priority": {
+        "type": "string",
+        "enum": [
+          "P1",
+          "P2",
+          "P3",
+          "P4",
+          "P5"
+        ],
+        "description": "Absent: P3."
+      },
+      "responders": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "team",
+                "user",
+                "escalation",
+                "schedule"
+              ]
+            },
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string",
+              "description": "A team's, an escalation's or a schedule's name."
+            },
+            "username": {
+              "type": "string",
+              "description": "A user's e-mail."
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        "maxItems": 50,
+        "description": "Who is told. Absent: the integration's own team."
+      },
+      "visibleTo": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "team",
+                "user",
+                "escalation",
+                "schedule"
+              ]
+            },
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string",
+              "description": "A team's, an escalation's or a schedule's name."
+            },
+            "username": {
+              "type": "string",
+              "description": "A user's e-mail."
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        "maxItems": 50
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "maxLength": 50
+        },
+        "maxItems": 20
+      },
+      "actions": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "maxLength": 50
+        },
+        "maxItems": 10
+      },
+      "details": {
+        "type": "object",
+        "description": "Custom properties of the alert; their values are texts."
+      },
+      "entity": {
+        "type": "string",
+        "maxLength": 512,
+        "description": "What it is about: a server, a service."
+      },
+      "source": {
+        "type": "string",
+        "maxLength": 100
+      },
+      "user": {
+        "type": "string",
+        "maxLength": 100
+      },
+      "note": {
+        "type": "string",
+        "maxLength": 25000
+      }
+    },
+    "required": [
+      "message"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "alias": {
+        "type": "string",
+        "description": "What acknowledge-alert and close-alert take."
+      },
+      "requestId": {
+        "type": "string",
+        "description": "What Opsgenie's request status call takes."
+      }
+    },
+    "required": [
+      "alias",
+      "requestId"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "alert.create"
+  ],
+  "connections": {
+    "opsgenie": {
+      "provider": "opsgenie"
+    }
+  },
+  "uses": {
+    "modules": [
+      "opsgenie/lib@1"
+    ]
+  }
+}

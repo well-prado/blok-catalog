@@ -2498,6 +2498,18 @@ Sends a push notification to Expo push tokens (ExponentPushToken[..]) through th
 - Add: `blokctl node add expo/send@1`
 - Version: 0.1.2 (connector expo)
 
+## getstream/send-message@1
+
+Sends a message to a channel as one of the app's users. The message's id comes from the step's own key, so a maybe_sent answer still says which message to look for. Stream Chat documents no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.
+
+- Input: `attachments` array, `channelId` string (required), `channelType` string, `custom` object, `parentId` string, `silent` boolean, `skipPush` boolean, `text` string (required), `userId` string (required)
+- Output: `id` string (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `chat.send`
+- Connections: `getstream`
+- Add: `blokctl node add getstream/send-message@1`
+- Version: 0.1.0 (connector getstream)
+
 ## gmail/create-draft@1
 
 Writes a draft for a person to check and send: a new message, or with replyToMessageId an answer in that message's thread. Gmail takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_created.
@@ -3326,6 +3338,18 @@ Sends a note, or a link when there is a url. A retry with the same step sends it
 - Add: `blokctl node add pushbullet/send-push@1`
 - Version: 0.1.0 (connector pushbullet)
 
+## pusher-beams/publish@1
+
+Publishes a notification to every device subscribed to one of the interests, or to every device of the users: give one of the two, and what to send in web, fcm or apns. Pusher Beams takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.
+
+- Input: `apns` object, `body` string, `fcm` object, `interests` array, `title` string, `users` array, `web` object, `webhookUrl` string
+- Output: `publishId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `push.send`
+- Connections: `pusher-beams`
+- Add: `blokctl node add pusher-beams/publish@1`
+- Version: 0.1.0 (connector pusher-beams)
+
 ## pushover/get-receipt@1
 
 Says whether an emergency notification was acknowledged. Ask at most every 5 seconds.
@@ -3349,6 +3373,18 @@ Sends a notification. An emergency one repeats until someone acknowledges it. Pu
 - Connections: `pushover`
 - Add: `blokctl node add pushover/send-message@1`
 - Version: 0.1.1 (connector pushover)
+
+## pushpad/send-notification@1
+
+Sends a web push notification now or at a time, to every subscriber, or only to the uids and tags given. Pushpad takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.
+
+- Input: `actions` array, `badgeUrl` string, `body` string (required), `customData` string, `customMetrics` array, `iconUrl` string, `imageUrl` string, `requireInteraction` boolean, `sendAt` string, `silent` boolean, `starred` boolean, `tags` array, `targetUrl` string, `title` string, `ttlSeconds` integer, `uids` array, `urgent` boolean
+- Output: `id` integer, `scheduled` integer, `status` string (required), `uids` array
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
+- Effects: `push.send`
+- Connections: `pushpad`
+- Add: `blokctl node add pushpad/send-notification@1`
+- Version: 0.1.0 (connector pushpad)
 
 ## resend/cancel-email@1
 
@@ -4105,6 +4141,18 @@ Checks WAHA's signature over the raw body and answers the message or event it br
 - Connections: `waha`
 - Add: `blokctl node add waha/verify-webhook@1`
 - Version: 0.1.0 (connector waha)
+
+## webex/send-message@1
+
+Sends a message to a space, or to a person by id or e-mail: give exactly one of the three. Webex takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.
+
+- Input: `card` object, `fileUrl` string, `markdown` string, `parentId` string, `roomId` string, `text` string, `toPersonEmail` string, `toPersonId` string
+- Output: `id` string, `roomId` string, `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `chat.send`
+- Connections: `webex`
+- Add: `blokctl node add webex/send-message@1`
+- Version: 0.1.0 (connector webex)
 
 ## webpush/send@1
 
@@ -10466,6 +10514,18 @@ Publishes one persistent message to a RabbitMQ exchange, or straight to a queue,
 - Add: `blokctl node add rabbitmq/publish@1`
 - Version: 0.2.0 (connector rabbitmq)
 
+## grafana-oncall/send-alert@1
+
+Opens an alert, adds to the open one with the same alertUid, or resolves it (state ok). The alertUid is the step's own key unless given, so a repeated step never opens a second alert.
+
+- Input: `alertUid` string, `imageUrl` string, `link` string, `message` string, `state` string, `title` string (required)
+- Output: `alertUid` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `alert.create`
+- Connections: `grafana-oncall`
+- Add: `blokctl node add grafana-oncall/send-alert@1`
+- Version: 0.1.0 (connector grafana-oncall)
+
 ## loki/list-label-values@1
 
 Lists the values a label has, e.g. every app that logs.
@@ -10513,6 +10573,42 @@ Counts or measures logs with a LogQL metric query, at one moment.
 - Connections: `loki`
 - Add: `blokctl node add loki/query-metric@1`
 - Version: 0.1.0 (connector loki)
+
+## opsgenie/acknowledge-alert@1
+
+Marks an open alert as seen, which stops its escalation. Opsgenie takes the request and does it a moment later.
+
+- Input: `alias` string, `id` string, `note` string, `source` string, `user` string
+- Output: `requestId` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `alert.acknowledge`
+- Connections: `opsgenie`
+- Add: `blokctl node add opsgenie/acknowledge-alert@1`
+- Version: 0.1.0 (connector opsgenie)
+
+## opsgenie/close-alert@1
+
+Closes an alert. Opsgenie takes the request and does it a moment later.
+
+- Input: `alias` string, `id` string, `note` string, `source` string, `user` string
+- Output: `requestId` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `alert.close`
+- Connections: `opsgenie`
+- Add: `blokctl node add opsgenie/close-alert@1`
+- Version: 0.1.0 (connector opsgenie)
+
+## opsgenie/create-alert@1
+
+Opens an alert, or adds to the open one with the same alias. The alias is the step's own key unless given, so a repeated step never opens a second alert.
+
+- Input: `actions` array, `alias` string, `description` string, `details` object, `entity` string, `message` string (required), `note` string, `priority` string, `responders` array, `source` string, `tags` array, `user` string, `visibleTo` array
+- Output: `alias` string (required), `requestId` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
+- Effects: `alert.create`
+- Connections: `opsgenie`
+- Add: `blokctl node add opsgenie/create-alert@1`
+- Version: 0.1.0 (connector opsgenie)
 
 ## pagerduty/acknowledge-alert@1
 

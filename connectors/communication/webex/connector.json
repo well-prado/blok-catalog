@@ -1,0 +1,27 @@
+{
+  "name": "webex",
+  "version": "0.1.0",
+  "category": "communication",
+  "description": "Send messages to a Webex space or person, with Markdown and Adaptive Cards.",
+  "keywords": [
+    "webex",
+    "cisco",
+    "chat",
+    "message",
+    "bot",
+    "adaptive card"
+  ],
+  "nodes": [
+    "webex/send-message@1"
+  ],
+  "connections": {
+    "webex": {
+      "provider": "webex",
+      "fields": {
+        "token": "A bot's access token, or a person's or an integration's (secret).",
+        "apiBase": "Optional. Default https://webexapis.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,97 @@
+{
+  "id": "webex/send-message@1",
+  "description": "Sends a message to a space, or to a person by id or e-mail: give exactly one of the three. Webex takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "roomId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The space."
+      },
+      "toPersonId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "toPersonEmail": {
+        "type": "string",
+        "minLength": 1
+      },
+      "text": {
+        "type": "string",
+        "description": "The message, and what a client that shows no Markdown or card displays."
+      },
+      "markdown": {
+        "type": "string",
+        "description": "The message in Webex's Markdown."
+      },
+      "parentId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The message this one replies to."
+      },
+      "fileUrl": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A public address of a file to attach."
+      },
+      "card": {
+        "type": "object",
+        "description": "An Adaptive Card. Send text beside it for clients that cannot draw one."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      },
+      "id": {
+        "type": "string"
+      },
+      "roomId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "chat.send"
+  ],
+  "connections": {
+    "webex": {
+      "provider": "webex"
+    }
+  },
+  "uses": {
+    "modules": [
+      "webex/lib@1"
+    ]
+  }
+}

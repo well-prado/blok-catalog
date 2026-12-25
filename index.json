@@ -22602,6 +22602,131 @@
     {
       "category": "communication",
       "connections": {
+        "getstream": {
+          "fields": {
+            "apiBase": "Optional. Default https://chat.stream-io-api.com; the tests point it at the fake.",
+            "apiKey": "The app's API key.",
+            "apiSecret": "The app's API secret (secret): the nodes sign a server token with it."
+          },
+          "provider": "getstream"
+        }
+      },
+      "dependencies": {},
+      "description": "Send messages to a GetStream (Stream Chat) channel from the server.",
+      "keywords": [
+        "getstream",
+        "stream",
+        "stream chat",
+        "chat",
+        "message",
+        "in-app"
+      ],
+      "name": "getstream",
+      "nodes": [
+        {
+          "connections": {
+            "getstream": {
+              "provider": "getstream"
+            }
+          },
+          "description": "Sends a message to a channel as one of the app's users. The message's id comes from the step's own key, so a maybe_sent answer still says which message to look for. Stream Chat documents no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+          "effects": [
+            "chat.send"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "getstream/send-message@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "attachments": {
+                "description": "As Stream takes them.",
+                "items": {
+                  "type": "object"
+                },
+                "maxItems": 30,
+                "type": "array"
+              },
+              "channelId": {
+                "pattern": "^[A-Za-z0-9_!-]+$",
+                "type": "string"
+              },
+              "channelType": {
+                "description": "Absent: messaging.",
+                "pattern": "^[A-Za-z0-9_-]+$",
+                "type": "string"
+              },
+              "custom": {
+                "description": "Fields of your own on the message, 5 KB at most.",
+                "type": "object"
+              },
+              "parentId": {
+                "description": "The message this one replies to.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "silent": {
+                "description": "Not counted as unread.",
+                "type": "boolean"
+              },
+              "skipPush": {
+                "description": "Send no push notification.",
+                "type": "boolean"
+              },
+              "text": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "userId": {
+                "description": "Who the message is from; the user must exist.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "channelId",
+              "userId",
+              "text"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "description": "The message's id.",
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "sent",
+                  "maybe_sent"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "id"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/communication/getstream",
+      "version": "0.1.0"
+    },
+    {
+      "category": "communication",
+      "connections": {
         "gmail": {
           "fields": {
             "accessToken": "A Google OAuth 2.0 access token with gmail.send (to send) gmail.readonly (to read), gmail.modify (to label) and gmail.compose (to draft) (secret). The app mints and refreshes it.",
@@ -29139,6 +29264,129 @@
     {
       "category": "communication",
       "connections": {
+        "pusher-beams": {
+          "fields": {
+            "apiBase": "Optional. Default https://<instanceId>.pushnotifications.pusher.com; the tests point it at the fake.",
+            "instanceId": "The Beams instance's id.",
+            "secretKey": "The instance's secret key (secret)."
+          },
+          "provider": "pusher-beams"
+        }
+      },
+      "dependencies": {},
+      "description": "Publish push notifications through Pusher Beams to the devices of an interest or of your users.",
+      "keywords": [
+        "pusher",
+        "beams",
+        "push",
+        "notification",
+        "ios",
+        "android",
+        "web push"
+      ],
+      "name": "pusher-beams",
+      "nodes": [
+        {
+          "connections": {
+            "pusher-beams": {
+              "provider": "pusher-beams"
+            }
+          },
+          "description": "Publishes a notification to every device subscribed to one of the interests, or to every device of the users: give one of the two, and what to send in web, fcm or apns. Pusher Beams takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+          "effects": [
+            "push.send"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "pusher-beams/publish@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "apns": {
+                "description": "The APNs payload: aps and custom keys.",
+                "type": "object"
+              },
+              "body": {
+                "description": "Shown on every platform; web, fcm and apns win over it.",
+                "type": "string"
+              },
+              "fcm": {
+                "description": "The FCM payload, as Beams takes it.",
+                "type": "object"
+              },
+              "interests": {
+                "description": "The devices subscribed to any of these.",
+                "items": {
+                  "maxLength": 164,
+                  "pattern": "^[A-Za-z0-9_=@,.;-]+$",
+                  "type": "string"
+                },
+                "maxItems": 100,
+                "minItems": 1,
+                "type": "array"
+              },
+              "title": {
+                "description": "Shown on every platform; web, fcm and apns win over it.",
+                "type": "string"
+              },
+              "users": {
+                "description": "The devices of these users.",
+                "items": {
+                  "maxLength": 164,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 1000,
+                "minItems": 1,
+                "type": "array"
+              },
+              "web": {
+                "description": "The web payload: notification, data, time_to_live.",
+                "type": "object"
+              },
+              "webhookUrl": {
+                "description": "Interests only: where Beams reports what happened to this publish.",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "publishId": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "sent",
+                  "maybe_sent"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/communication/pusher-beams",
+      "version": "0.1.0"
+    },
+    {
+      "category": "communication",
+      "connections": {
         "pushover": {
           "fields": {
             "apiBase": "Optional. Default https://api.pushover.net; the tests point it at the fake.",
@@ -29333,6 +29581,198 @@
       ],
       "path": "connectors/communication/pushover",
       "version": "0.1.1"
+    },
+    {
+      "category": "communication",
+      "connections": {
+        "pushpad": {
+          "fields": {
+            "accessToken": "An access token from the account's settings (secret).",
+            "apiBase": "Optional. Default https://pushpad.xyz; the tests point it at the fake.",
+            "projectId": "The project's id."
+          },
+          "provider": "pushpad"
+        }
+      },
+      "dependencies": {},
+      "description": "Send web push notifications through Pushpad to everyone who subscribed, to some users or to a segment.",
+      "keywords": [
+        "pushpad",
+        "push",
+        "web push",
+        "notification",
+        "browser",
+        "segment"
+      ],
+      "name": "pushpad",
+      "nodes": [
+        {
+          "connections": {
+            "pushpad": {
+              "provider": "pushpad"
+            }
+          },
+          "description": "Sends a web push notification now or at a time, to every subscriber, or only to the uids and tags given. Pushpad takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+          "effects": [
+            "push.send"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "pushpad/send-notification@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "actions": {
+                "description": "The notification's buttons.",
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "action": {
+                      "pattern": "^\\w+$",
+                      "type": "string"
+                    },
+                    "icon": {
+                      "type": "string"
+                    },
+                    "targetUrl": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "minLength": 1,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "badgeUrl": {
+                "type": "string"
+              },
+              "body": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "customData": {
+                "description": "Passed to the JavaScript of an action button.",
+                "type": "string"
+              },
+              "customMetrics": {
+                "description": "Buckets made in the project's settings.",
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 3,
+                "type": "array"
+              },
+              "iconUrl": {
+                "type": "string"
+              },
+              "imageUrl": {
+                "type": "string"
+              },
+              "requireInteraction": {
+                "description": "Stay on screen until the person acts.",
+                "type": "boolean"
+              },
+              "sendAt": {
+                "description": "An ISO 8601 time to send it at. Absent: now.",
+                "format": "date-time",
+                "type": "string"
+              },
+              "silent": {
+                "type": "boolean"
+              },
+              "starred": {
+                "description": "Keep it in the project's list of starred notifications.",
+                "type": "boolean"
+              },
+              "tags": {
+                "description": "Only this segment: tags and expressions (`a && !b`), any of which is enough. An empty list reaches no one.",
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "targetUrl": {
+                "description": "What a click opens. Absent: the project's website.",
+                "type": "string"
+              },
+              "title": {
+                "description": "Absent: the project's name.",
+                "type": "string"
+              },
+              "ttlSeconds": {
+                "description": "How long to keep trying a device that is off.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "uids": {
+                "description": "Only these users. An empty list reaches no one.",
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "urgent": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "body"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "description": "The notification's id at Pushpad.",
+                "type": "integer"
+              },
+              "scheduled": {
+                "description": "How many devices it goes to; absent with sendAt.",
+                "type": "integer"
+              },
+              "status": {
+                "enum": [
+                  "sent",
+                  "maybe_sent"
+                ],
+                "type": "string"
+              },
+              "uids": {
+                "description": "Of the uids asked for, those with a device.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/communication/pushpad",
+      "version": "0.1.0"
     },
     {
       "category": "communication",
@@ -34890,6 +35330,118 @@
         }
       ],
       "path": "connectors/communication/waha",
+      "version": "0.1.0"
+    },
+    {
+      "category": "communication",
+      "connections": {
+        "webex": {
+          "fields": {
+            "apiBase": "Optional. Default https://webexapis.com; the tests point it at the fake.",
+            "token": "A bot's access token, or a person's or an integration's (secret)."
+          },
+          "provider": "webex"
+        }
+      },
+      "dependencies": {},
+      "description": "Send messages to a Webex space or person, with Markdown and Adaptive Cards.",
+      "keywords": [
+        "webex",
+        "cisco",
+        "chat",
+        "message",
+        "bot",
+        "adaptive card"
+      ],
+      "name": "webex",
+      "nodes": [
+        {
+          "connections": {
+            "webex": {
+              "provider": "webex"
+            }
+          },
+          "description": "Sends a message to a space, or to a person by id or e-mail: give exactly one of the three. Webex takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+          "effects": [
+            "chat.send"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "webex/send-message@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "card": {
+                "description": "An Adaptive Card. Send text beside it for clients that cannot draw one.",
+                "type": "object"
+              },
+              "fileUrl": {
+                "description": "A public address of a file to attach.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "markdown": {
+                "description": "The message in Webex's Markdown.",
+                "type": "string"
+              },
+              "parentId": {
+                "description": "The message this one replies to.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "roomId": {
+                "description": "The space.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "text": {
+                "description": "The message, and what a client that shows no Markdown or card displays.",
+                "type": "string"
+              },
+              "toPersonEmail": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "toPersonId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "roomId": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "sent",
+                  "maybe_sent"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/communication/webex",
       "version": "0.1.0"
     },
     {
@@ -87268,6 +87820,105 @@
     {
       "category": "observability",
       "connections": {
+        "grafana-oncall": {
+          "fields": {
+            "webhookUrl": "The address of a \"Formatted webhook\" integration (secret: it holds the integration's token)."
+          },
+          "provider": "grafana-oncall"
+        }
+      },
+      "dependencies": {},
+      "description": "Open and resolve alerts in Grafana OnCall (Grafana Cloud IRM) through a formatted webhook integration.",
+      "keywords": [
+        "grafana",
+        "oncall",
+        "on-call",
+        "irm",
+        "alert",
+        "incident",
+        "monitoring",
+        "webhook"
+      ],
+      "name": "grafana-oncall",
+      "nodes": [
+        {
+          "connections": {
+            "grafana-oncall": {
+              "provider": "grafana-oncall"
+            }
+          },
+          "description": "Opens an alert, adds to the open one with the same alertUid, or resolves it (state ok). The alertUid is the step's own key unless given, so a repeated step never opens a second alert.",
+          "effects": [
+            "alert.create"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "grafana-oncall/send-alert@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "alertUid": {
+                "description": "What makes two alerts the same one.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "imageUrl": {
+                "type": "string"
+              },
+              "link": {
+                "description": "Where to see what happened.",
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "state": {
+                "description": "Absent: alerting. ok resolves the alert with this alertUid.",
+                "enum": [
+                  "alerting",
+                  "ok"
+                ],
+                "type": "string"
+              },
+              "title": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "title"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "alertUid": {
+                "description": "Send it again with state ok to resolve the alert.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "alertUid"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/observability/grafana-oncall",
+      "version": "0.1.0"
+    },
+    {
+      "category": "observability",
+      "connections": {
         "loki": {
           "fields": {
             "password": "Its password or access policy token (secret).",
@@ -87591,6 +88242,343 @@
         }
       ],
       "path": "connectors/observability/loki",
+      "version": "0.1.0"
+    },
+    {
+      "category": "observability",
+      "connections": {
+        "opsgenie": {
+          "fields": {
+            "apiBase": "Optional. Default https://api.opsgenie.com; https://api.eu.opsgenie.com for an account in the EU, the fake in tests.",
+            "apiKey": "An API integration's key (secret)."
+          },
+          "provider": "opsgenie"
+        }
+      },
+      "dependencies": {},
+      "description": "Open, acknowledge and close Opsgenie alerts through its Alert API.",
+      "keywords": [
+        "opsgenie",
+        "atlassian",
+        "alert",
+        "incident",
+        "on-call",
+        "oncall",
+        "monitoring"
+      ],
+      "name": "opsgenie",
+      "nodes": [
+        {
+          "connections": {
+            "opsgenie": {
+              "provider": "opsgenie"
+            }
+          },
+          "description": "Marks an open alert as seen, which stops its escalation. Opsgenie takes the request and does it a moment later.",
+          "effects": [
+            "alert.acknowledge"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "opsgenie/acknowledge-alert@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "alias": {
+                "description": "The alert's alias: what create-alert answered. Give it or id.",
+                "maxLength": 512,
+                "minLength": 1,
+                "type": "string"
+              },
+              "id": {
+                "description": "The alert's id at Opsgenie.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "note": {
+                "maxLength": 25000,
+                "type": "string"
+              },
+              "source": {
+                "maxLength": 100,
+                "type": "string"
+              },
+              "user": {
+                "description": "Who did it, as the log shows.",
+                "maxLength": 100,
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "requestId": {
+                "description": "What Opsgenie's request status call takes.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "requestId"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "opsgenie": {
+              "provider": "opsgenie"
+            }
+          },
+          "description": "Closes an alert. Opsgenie takes the request and does it a moment later.",
+          "effects": [
+            "alert.close"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "opsgenie/close-alert@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "alias": {
+                "description": "The alert's alias: what create-alert answered. Give it or id.",
+                "maxLength": 512,
+                "minLength": 1,
+                "type": "string"
+              },
+              "id": {
+                "description": "The alert's id at Opsgenie.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "note": {
+                "maxLength": 25000,
+                "type": "string"
+              },
+              "source": {
+                "maxLength": 100,
+                "type": "string"
+              },
+              "user": {
+                "description": "Who did it, as the log shows.",
+                "maxLength": 100,
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "requestId": {
+                "description": "What Opsgenie's request status call takes.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "requestId"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "opsgenie": {
+              "provider": "opsgenie"
+            }
+          },
+          "description": "Opens an alert, or adds to the open one with the same alias. The alias is the step's own key unless given, so a repeated step never opens a second alert.",
+          "effects": [
+            "alert.create"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "opsgenie/create-alert@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "actions": {
+                "items": {
+                  "maxLength": 50,
+                  "type": "string"
+                },
+                "maxItems": 10,
+                "type": "array"
+              },
+              "alias": {
+                "description": "What makes two alerts the same one.",
+                "maxLength": 512,
+                "minLength": 1,
+                "type": "string"
+              },
+              "description": {
+                "maxLength": 15000,
+                "type": "string"
+              },
+              "details": {
+                "description": "Custom properties of the alert; their values are texts.",
+                "type": "object"
+              },
+              "entity": {
+                "description": "What it is about: a server, a service.",
+                "maxLength": 512,
+                "type": "string"
+              },
+              "message": {
+                "maxLength": 130,
+                "minLength": 1,
+                "type": "string"
+              },
+              "note": {
+                "maxLength": 25000,
+                "type": "string"
+              },
+              "priority": {
+                "description": "Absent: P3.",
+                "enum": [
+                  "P1",
+                  "P2",
+                  "P3",
+                  "P4",
+                  "P5"
+                ],
+                "type": "string"
+              },
+              "responders": {
+                "description": "Who is told. Absent: the integration's own team.",
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "description": "A team's, an escalation's or a schedule's name.",
+                      "type": "string"
+                    },
+                    "type": {
+                      "enum": [
+                        "team",
+                        "user",
+                        "escalation",
+                        "schedule"
+                      ],
+                      "type": "string"
+                    },
+                    "username": {
+                      "description": "A user's e-mail.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              "source": {
+                "maxLength": 100,
+                "type": "string"
+              },
+              "tags": {
+                "items": {
+                  "maxLength": 50,
+                  "type": "string"
+                },
+                "maxItems": 20,
+                "type": "array"
+              },
+              "user": {
+                "maxLength": 100,
+                "type": "string"
+              },
+              "visibleTo": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "description": "A team's, an escalation's or a schedule's name.",
+                      "type": "string"
+                    },
+                    "type": {
+                      "enum": [
+                        "team",
+                        "user",
+                        "escalation",
+                        "schedule"
+                      ],
+                      "type": "string"
+                    },
+                    "username": {
+                      "description": "A user's e-mail.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 50,
+                "type": "array"
+              }
+            },
+            "required": [
+              "message"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "alias": {
+                "description": "What acknowledge-alert and close-alert take.",
+                "type": "string"
+              },
+              "requestId": {
+                "description": "What Opsgenie's request status call takes.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "alias",
+              "requestId"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/observability/opsgenie",
       "version": "0.1.0"
     },
     {
