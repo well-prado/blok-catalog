@@ -10,6 +10,16 @@
       "expect": { "error": "invalid_input" }
     },
     {
+      "name": "a sender id with no letter is refused before anything is sent",
+      "input": { "to": "+5511999990000", "text": "hi", "sender": "12345" },
+      "expect": { "error": "invalid_input" }
+    },
+    {
+      "name": "a sender id may start with a digit",
+      "input": { "to": "+5511999990000", "text": "hi", "sender": "99-LOJA" },
+      "expect": { "error": "upstream_unavailable" }
+    },
+    {
       "name": "no region in the connection is unauthorized",
       "input": { "to": "+5511999990000", "text": "hi" },
       "connections": { "sns": { "accessKeyId": "AKIDFAKESNS", "secretAccessKey": "fake-sns-secret-access-key", "apiBase": "http://127.0.0.1:1" } },
