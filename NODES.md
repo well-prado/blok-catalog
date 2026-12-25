@@ -3696,7 +3696,7 @@ Sends an SMS through Amazon SNS (Query API Action=Publish with PhoneNumber, POST
 - Effects: `sns.send`
 - Connections: `sns`
 - Add: `blokctl node add sns/send-sms@1`
-- Version: 0.1.2 (connector sns)
+- Version: 0.1.3 (connector sns)
 
 ## telegram/answer-callback@1
 

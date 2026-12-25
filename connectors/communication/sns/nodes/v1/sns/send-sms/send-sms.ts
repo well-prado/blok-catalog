@@ -22,6 +22,7 @@ type Output = { status: "sent" | "maybe_sent"; provider: "sns"; to: string; id: 
 
 const TIMEOUT_MS = 10_000;
 const E164 = /^\+[1-9]\d{6,14}$/;
+const SENDER = /^(?=.*[A-Za-z])[A-Za-z0-9-]{1,11}$/;
 
 const fail = (code: string, message: string) => Object.assign(new Error(message), { code });
 
@@ -78,6 +79,8 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
   if (!conn?.accessKeyId || !conn.secretAccessKey || !conn.region)
     throw fail("unauthorized", "the sns connection needs accessKeyId, secretAccessKey and region");
   if (!E164.test(input.to)) throw fail("invalid_input", "to must be a phone number in E.164, e.g. +5511999990000");
+  if (input.sender && !SENDER.test(input.sender))
+    throw fail("invalid_input", "sender must be 1 to 11 letters, digits or hyphens, with at least one letter");
   if ((ctx.stepStarts ?? 1) > 1) return { status: "maybe_sent", provider: "sns", to: input.to, id: ctx.stepKey ?? crypto.randomUUID() };
 
   const url = `${(conn.apiBase ?? `https://sns.${conn.region}.amazonaws.com`).replace(/\/+$/, "")}/`;
