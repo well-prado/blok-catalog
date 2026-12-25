@@ -18,6 +18,14 @@ async function sh(cmd: string[], cwd = ROOT, stdin = ""): Promise<string> {
   return out;
 }
 
+// A port nobody listens on now.
+async function freePort(): Promise<number> {
+  const server = Bun.serve({ hostname: "127.0.0.1", port: 0, fetch: () => new Response() });
+  const port = server.port!;
+  await server.stop(true);
+  return port;
+}
+
 export type Fields = Record<string, string>;
 export type Kit = {
   // Starts a container on this run's network under the name `name`, and removes it at the end.
@@ -29,6 +37,8 @@ export type Kit = {
   json: (method: string, url: string, headers: Fields, body?: unknown) => Promise<any>;
   // The network's gateway: this machine, as a container sees it.
   gateway: () => Promise<string>;
+  // Runs a node behind a route with a stream, in `blokctl dev`: the text of each piece as the caller got it, and the node's output.
+  stream: (id: string, input: unknown) => Promise<{ pieces: string[]; output: any }>;
 };
 // Runs a node on the service's connection (or `on` another one) and expects an answer, or the error code `fails`.
 export type Call = (label: string, id: string, input: unknown, expect?: { fails?: string; on?: string }) => Promise<any>;
@@ -53,7 +63,14 @@ async function run(name: string, service: Service): Promise<boolean> {
   const base = mkdtempSync(join(tmpdir(), "blok-live-"));
   const app = join(base, "app");
   let red = 0;
+  let secrets: Record<string, string | undefined> = {}; // the environment of the app: its connections, which no file or command line holds
   const real = (n: string) => `${NET}-${n}`;
+  // Every error of the node's contract with a status, as a route must have.
+  const statuses = (id: string) => {
+    const [family, node, major] = id.split(/[/@]/) as [string, string, string];
+    const contract = JSON.parse(readFileSync(join(app, `nodes/v${major}`, family, node, `${node}.contract.json`), "utf8"));
+    return Object.fromEntries((contract.errors as string[]).map((e) => [e, 422]));
+  };
   const kit: Kit = {
     async start(n, image, { ports = [], env = {}, args = [], flags = [] } = {}) {
       containers.push(real(n));
@@ -76,21 +93,51 @@ async function run(name: string, service: Service): Promise<boolean> {
       if (!res.ok) throw new Error(`${method} ${url}: HTTP ${res.status} ${text.slice(0, 300)}`);
       return text ? JSON.parse(text) : null;
     },
+    async stream(id, input) {
+      const handle = service.handle ?? service.connector;
+      const port = await freePort();
+      const dir = join(app, "workflows/v1/live-stream");
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(join(dir, "live-stream.json"), JSON.stringify({
+        $schema: "../../../.blok/project-workflow.schema.json", name: "live-stream", version: "1.0.0", description: "One live call, in pieces.",
+        trigger: { http: { method: "POST", path: "/live-stream", stream: { as: "sse" }, errors: statuses(id) } },
+        steps: [{ name: "call", node: id, inputs: input, connect: { [handle]: service.connector }, stream: { event: "piece", data: { text: "${chunk.text}" } } }],
+        result: { events: [{ event: "done", data: { output: "${call}" } }] },
+      }));
+      const log = join(base, "dev.log");
+      const dev = Bun.spawn([BLOKCTL!, "dev", "--port", `${port}`], { cwd: app, env: secrets, stdout: Bun.file(log), stderr: Bun.file(log) });
+      try {
+        const url = `http://127.0.0.1:${port}`;
+        const end = Date.now() + 60_000;
+        for (let up = false; !up; await Bun.sleep(200)) {
+          if (dev.exitCode !== null || Date.now() > end) throw new Error(`blokctl dev did not start: ${readFileSync(log, "utf8").trim().slice(-800)}`);
+          up = await fetch(`${url}/ready`).then((r) => r.ok, () => false);
+        }
+        const res = await fetch(`${url}/live-stream`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+        const text = await res.text();
+        const events = text.split("\n\n").map((e) => ({ name: /^event: (.*)$/m.exec(e)?.[1], data: /^data: (.*)$/m.exec(e)?.[1] }));
+        const done = events.find((e) => e.name === "done")?.data;
+        if (!done) throw new Error(`${id} in pieces: HTTP ${res.status} ${text.slice(-600)}`);
+        console.log(`  ✓ ${id} in pieces`);
+        return { pieces: events.filter((e) => e.name === "piece").map((e) => JSON.parse(e.data!).text), output: JSON.parse(done).output };
+      } finally {
+        dev.kill();
+        await dev.exited;
+      }
+    },
     gateway: async () => (await sh(["docker", "network", "inspect", NET, "-f", "{{(index .IPAM.Config 0).Gateway}}"])).trim(),
   };
 
   const call: Call = async (label, id, input, { fails, on } = {}) => {
-    const [family, node] = id.split("@")[0]!.split("/") as [string, string];
-    const contract = JSON.parse(readFileSync(join(app, "nodes/v1", family, node, `${node}.contract.json`), "utf8"));
     const dir = join(app, "workflows/v1/live");
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, "live.json"), JSON.stringify({
       $schema: "../../../.blok/project-workflow.schema.json", name: "live", version: "1.0.0", description: "One live call.",
-      trigger: { http: { method: "POST", path: "/live", errors: Object.fromEntries((contract.errors as string[]).map((e) => [e, 422])) } },
+      trigger: { http: { method: "POST", path: "/live", errors: statuses(id) } },
       steps: [{ name: "call", node: id, inputs: input, connect: { [service.handle ?? service.connector]: on ?? service.connector } }],
     }));
     // Not spawnSync: a webhook the call sets off is answered by this process while the call waits.
-    const p = Bun.spawn([BLOKCTL!, "run", "workflows/live@1"], { cwd: app, stdout: "pipe", stderr: "pipe" });
+    const p = Bun.spawn([BLOKCTL!, "run", "workflows/live@1"], { cwd: app, env: secrets, stdout: "pipe", stderr: "pipe" });
     const [out, err, code] = await Promise.all([new Response(p.stdout).text(), new Response(p.stderr).text(), p.exited]);
     const said = `${out}${err}`.trim();
     const failed = code === 0 ? undefined : (/error \[(\w+)\]/.exec(said)?.[1] ?? "unknown");
@@ -106,8 +153,7 @@ async function run(name: string, service: Service): Promise<boolean> {
     const { connection, bad } = await service.up(kit);
     await sh([BLOKCTL!, "init", "app"], base);
     await sh([BLOKCTL!, "add", "connector", service.connector, "--from", ROOT], app);
-    for (const [alias, fields] of Object.entries({ [service.connector]: connection, ...(bad ? { bad } : {}) }))
-      await sh([BLOKCTL!, "connection", "add", service.connector, "--name", alias, ...Object.entries(fields).flatMap(([k, v]) => ["--field", `${k}=${v}`])], app);
+    secrets = { ...Bun.env, BLOK_CONNECTIONS_JSON: JSON.stringify({ [service.connector]: connection, ...(bad ? { bad } : {}) }) };
     await service.cases(call, kit);
   } catch (e: any) {
     red++;

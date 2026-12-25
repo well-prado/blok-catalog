@@ -21,8 +21,8 @@ const auth0 = async (kit: Kit) => {
 };
 
 // The cases every llm/chat@1 node shares.
-async function chat(call: Call, node: string, model: string) {
-  const ask = { model, maxTokens: 800, temperature: 0 };
+async function chat(call: Call, node: string, model: string, options: object = { temperature: 0 }) {
+  const ask = { model, maxTokens: 800, ...options };
   const tools = [{ name: "get_weather", description: "Weather of a city", inputSchema: { type: "object", properties: { city: { type: "string" } }, required: ["city"] } }];
   const hi = await call("a reply", node, { ...ask, system: "Answer in one word.", messages: [{ role: "user", content: "Say hi." }] });
   same("the reply", [hi?.stopReason, hi?.text.length > 0, hi?.usage.output > 0], ["end_turn", true, true]);
@@ -102,6 +102,58 @@ export const ACCOUNTS: Record<string, Service> = {
     connector: "groq", needs: ["GROQ_API_KEY"],
     up: async () => ({ connection: { apiKey: env("GROQ_API_KEY") }, bad: { apiKey: WRONG } }),
     cases: (call) => chat(call, "groq/chat@1", "openai/gpt-oss-20b"),
+  },
+
+  // On the cheapest model; Claude Haiku 5.5 takes no temperature. The key's budget is real money: the run says what it used.
+  anthropic: {
+    connector: "anthropic", needs: ["ANTHROPIC_API_KEY"],
+    up: async () => ({ connection: { apiKey: env("ANTHROPIC_API_KEY"), ...(env("ANTHROPIC_BASE_URL") ? { apiBase: env("ANTHROPIC_BASE_URL") } : {}) }, bad: { apiKey: WRONG } }),
+    async cases(ask, kit) {
+      const model = "claude-haiku-5-5";
+      const used = { input: 0, output: 0 };
+      const add = (u: any) => ((used.input += u?.input ?? 0), (used.output += u?.output ?? 0));
+      const call: Call = async (...args) => {
+        const out = await ask(...args);
+        add(out?.usage);
+        return out;
+      };
+      const v2 = "anthropic/message@2";
+      try {
+        const old = { model, maxTokens: 800, messages: [{ role: "user", content: "Say hi." }] };
+        const hi = await call("a reply", "anthropic/message@1", { ...old, system: "Answer in one word." });
+        same("the reply", [hi?.stopReason, hi?.text.length > 0, hi?.usage.output > 0], ["end_turn", true, true]);
+        await call("no such model", "anthropic/message@1", { ...old, model: "nope" }, { fails: "not_found" });
+        await call("a wrong key", "anthropic/message@1", old, { fails: "unauthorized", on: "bad" });
+
+        await chat(call, v2, model, { effort: "low" });
+        const messages = [{ role: "user", content: "Count from 1 to 10, digits only, separated by spaces." }];
+        const stopped = await call("a stop sequence", v2, { model, maxTokens: 800, messages, stopSequences: ["5"] });
+        same("where it stopped", [stopped?.stopReason, stopped?.text.includes("4"), stopped?.text.includes("6")], ["stop_sequence", true, false]);
+        await call("a temperature the model refuses", v2, { model, maxTokens: 800, messages, temperature: 0.3 }, { fails: "invalid_input" });
+        const forced = { model: "claude-sonnet-5-6", maxTokens: 50, messages, toolChoice: "required", tools: [{ name: "t", inputSchema: { type: "object", properties: {} } }] };
+        await call("a forced tool the model refuses", v2, forced, { fails: "invalid_input" });
+        const cached = { model, maxTokens: 800, messages, effort: "low", cacheSystem: true, system: `Run ${run}. ${"Answer with digits and spaces, nothing else. ".repeat(700)}` };
+        same("the cache is written", (await call("a long system prompt", v2, cached))?.usage.cacheWrite > 0, true);
+        same("the cache is read", (await call("the same one again", v2, cached))?.usage.cacheRead > 0, true);
+
+        const count = await call("the tokens of a request", "anthropic/count-tokens@1", { model, messages });
+        same("the count", count?.inputTokens > 10, true);
+        await call("no such model", "anthropic/count-tokens@1", { model: "nope", messages }, { fails: "not_found" });
+        await call("a wrong key", "anthropic/count-tokens@1", { model, messages }, { fails: "unauthorized", on: "bad" });
+
+        const told = await kit.stream(v2, { model, maxTokens: 1500, effort: "low", messages: [{ role: "user", content: "Tell a story of about 150 words about a lighthouse." }] });
+        add(told.output.usage);
+        same("the story comes in pieces that make the whole", [told.pieces.length > 3, told.pieces.join("") === told.output.text, told.output.stopReason], [true, true, "end_turn"]);
+        const weather = await kit.stream(v2, {
+          model, maxTokens: 800, effort: "low", messages: [{ role: "user", content: "What is the weather in Lisbon? Use the tool." }],
+          tools: [{ name: "get_weather", description: "Weather of a city", inputSchema: { type: "object", properties: { city: { type: "string" } }, required: ["city"] } }],
+        });
+        add(weather.output.usage);
+        same("a tool call in pieces", [weather.output.stopReason, weather.output.toolCalls?.[0]?.input?.city], ["tool_use", "Lisbon"]);
+      } finally {
+        console.log(`  used about ${used.input} input and ${used.output} output tokens`);
+      }
+    },
   },
 
   mistral: {
