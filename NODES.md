@@ -2946,13 +2946,13 @@ Checks LINE's signature over the raw body and answers its events: messages, new 
 
 Sends one e-mail through Mailgun (POST /v3/<domain>/messages, multipart form, basic auth api:<key>) in the US (api.mailgun.net) or EU (api.eu.mailgun.net) region the mailgun connection names (apiKey, domain, region?, apiBase?). Mailgun takes no idempotency key, so the node sends only on the step's first start and answers status maybe_sent, without sending, when the step started before.
 
-- Input: `attachments` array, `bcc` array, `cc` array, `from` string (required), `html` string, `replyTo` string, `subject` string (required), `tags` object, `text` string, `to` array (required)
+- Input: `attachments` array, `bcc` array, `cc` array, `from` string (required), `headers` object, `html` string, `replyTo` string, `subject` string (required), `tags` object, `text` string, `to` array (required)
 - Output: `id` string (required), `provider` any (required), `status` any (required)
 - Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
 - Effects: `email.send`
 - Connections: `mailgun`
 - Add: `blokctl node add mailgun/send-email@1`
-- Version: 0.1.2 (connector mailgun)
+- Version: 0.2.0 (connector mailgun)
 
 ## mailjet/add-to-list@1
 
@@ -2964,31 +2964,31 @@ Adds a contact to a list, creating it when it is new; repeating it changes nothi
 - Effects: `mailjet.write`
 - Connections: `mailjet`
 - Add: `blokctl node add mailjet/add-to-list@1`
-- Version: 0.1.1 (connector mailjet)
+- Version: 0.2.0 (connector mailjet)
 
 ## mailjet/send-email@1
 
 Sends one e-mail. Mailjet takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.
 
-- Input: `attachments` array, `bcc` array, `cc` array, `from` string (required), `html` string, `replyTo` string, `subject` string (required), `tags` object, `text` string, `to` array (required)
+- Input: `attachments` array, `bcc` array, `cc` array, `from` string (required), `headers` object, `html` string, `replyTo` string, `subject` string (required), `tags` object, `text` string, `to` array (required)
 - Output: `id` string (required), `provider` string (required), `status` string (required)
 - Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
 - Effects: `email.send`
 - Connections: `mailjet`
 - Add: `blokctl node add mailjet/send-email@1`
-- Version: 0.1.1 (connector mailjet)
+- Version: 0.2.0 (connector mailjet)
 
 ## mandrill/send-email@1
 
 Sends one e-mail. Mailchimp Transactional takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.
 
-- Input: `attachments` array, `bcc` array, `cc` array, `from` string (required), `html` string, `replyTo` string, `subject` string (required), `tags` object, `text` string, `to` array (required)
+- Input: `attachments` array, `bcc` array, `cc` array, `from` string (required), `headers` object, `html` string, `replyTo` string, `subject` string (required), `tags` object, `text` string, `to` array (required)
 - Output: `id` string (required), `provider` string (required), `status` string (required)
 - Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
 - Effects: `email.send`
 - Connections: `mandrill`
 - Add: `blokctl node add mandrill/send-email@1`
-- Version: 0.1.0 (connector mandrill)
+- Version: 0.2.0 (connector mandrill)
 
 ## mandrill/send-template@1
 
@@ -3000,7 +3000,7 @@ Sends a template to one person. Mailchimp Transactional takes no idempotency key
 - Effects: `email.send`
 - Connections: `mandrill`
 - Add: `blokctl node add mandrill/send-template@1`
-- Version: 0.1.0 (connector mandrill)
+- Version: 0.2.0 (connector mandrill)
 
 ## matrix/join-room@1
 
@@ -3276,7 +3276,7 @@ Reads whether a message arrived.
 - Effects: none
 - Connections: `plivo`
 - Add: `blokctl node add plivo/get-message@1`
-- Version: 0.1.0 (connector plivo)
+- Version: 0.1.1 (connector plivo)
 
 ## plivo/send-sms@1
 
@@ -3288,19 +3288,19 @@ Sends an SMS. Plivo takes no idempotency key: a step that has started before (a 
 - Effects: `plivo.sms`
 - Connections: `plivo`
 - Add: `blokctl node add plivo/send-sms@1`
-- Version: 0.1.0 (connector plivo)
+- Version: 0.1.1 (connector plivo)
 
 ## postmark/send-email@1
 
 Sends one e-mail through Postmark (POST /email) with the server token in X-Postmark-Server-Token, on an optional message stream. The token comes from the postmark connection (serverToken, apiBase?). Postmark takes no idempotency key, so the node sends only on the step's first start and answers status maybe_sent, without sending, when the step started before.
 
-- Input: `attachments` array, `bcc` array, `cc` array, `from` string (required), `html` string, `messageStream` string, `replyTo` string, `subject` string (required), `tags` object, `text` string, `to` array (required)
+- Input: `attachments` array, `bcc` array, `cc` array, `from` string (required), `headers` object, `html` string, `messageStream` string, `replyTo` string, `subject` string (required), `tags` object, `text` string, `to` array (required)
 - Output: `id` string (required), `provider` any (required), `status` any (required)
 - Errors: `invalid_input`, `unauthorized`, `forbidden`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
 - Effects: `email.send`
 - Connections: `postmark`
 - Add: `blokctl node add postmark/send-email@1`
-- Version: 0.1.2 (connector postmark)
+- Version: 0.2.0 (connector postmark)
 
 ## pushbullet/list-devices@1
 
@@ -3360,7 +3360,7 @@ Cancels an email that was scheduled and has not gone out.
 - Effects: `resend.write`
 - Connections: `resend`
 - Add: `blokctl node add resend/cancel-email@1`
-- Version: 0.3.0 (connector resend)
+- Version: 0.4.0 (connector resend)
 
 ## resend/get-email@1
 
@@ -3372,7 +3372,7 @@ Says what became of an email: delivered, opened, bounced.
 - Effects: none
 - Connections: `resend`
 - Add: `blokctl node add resend/get-email@1`
-- Version: 0.3.0 (connector resend)
+- Version: 0.4.0 (connector resend)
 
 ## resend/remove-contact@1
 
@@ -3384,19 +3384,19 @@ Removes a contact.
 - Effects: `resend.delete`
 - Connections: `resend`
 - Add: `blokctl node add resend/remove-contact@1`
-- Version: 0.3.0 (connector resend)
+- Version: 0.4.0 (connector resend)
 
 ## resend/send-email@1
 
 Sends an email through the Resend API (POST /emails). The API key comes from the resend connection (field apiKey; optional apiBase). The step's key travels as Resend's Idempotency-Key, so a replayed step gets the first send's id and no second email (Resend keeps keys 24 hours); that is why timeout is retryable here. Errors: invalid_input (400/422, a bad field), unauthorized (missing or invalid API key), forbidden (a restricted key, an unverified sender domain), conflict (the same step key with another email), quota_exceeded (the daily or monthly quota), rate_limited (429), upstream_unavailable (5xx, connection refused), timeout (no answer in time).
 
-- Input: `bcc` array, `cc` array, `from` string (required), `html` string, `replyTo` string, `subject` string (required), `text` string, `to` any (required)
+- Input: `attachments` array, `bcc` array, `cc` array, `from` string (required), `headers` object, `html` string, `replyTo` string, `subject` string (required), `text` string, `to` any (required)
 - Output: `id` string (required), `provider` string (required)
 - Errors: `invalid_input`, `unauthorized`, `forbidden`, `conflict`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
 - Effects: `resend.send`
 - Connections: `resend`
 - Add: `blokctl node add resend/send-email@1`
-- Version: 0.3.0 (connector resend)
+- Version: 0.4.0 (connector resend)
 
 ## resend/upsert-contact@1
 
@@ -3408,7 +3408,7 @@ Creates a contact, or changes the one with this email. Only what is given change
 - Effects: `resend.write`
 - Connections: `resend`
 - Add: `blokctl node add resend/upsert-contact@1`
-- Version: 0.3.0 (connector resend)
+- Version: 0.4.0 (connector resend)
 
 ## resend/verify-webhook@1
 
@@ -3420,7 +3420,7 @@ Checks the svix-signature of a webhook and answers its event: delivered, bounced
 - Effects: none
 - Connections: `resend`
 - Add: `blokctl node add resend/verify-webhook@1`
-- Version: 0.3.0 (connector resend)
+- Version: 0.4.0 (connector resend)
 
 ## rocketchat/list-channels@1
 
@@ -3462,25 +3462,25 @@ Posts a message to a channel, a user or a room. Rocket.Chat takes no idempotency
 
 Sends one e-mail through SendGrid v3 (POST /v3/mail/send); SendGrid answers 202 and the id in the X-Message-Id header. The API key comes from the sendgrid connection (apiKey, apiBase?). SendGrid takes no idempotency key, so the node sends only on the step's first start and answers status maybe_sent, without sending, when the step started before.
 
-- Input: `attachments` array, `bcc` array, `cc` array, `from` string (required), `html` string, `replyTo` string, `subject` string (required), `tags` object, `text` string, `to` array (required)
+- Input: `attachments` array, `bcc` array, `cc` array, `from` string (required), `headers` object, `html` string, `ipPoolName` string, `replyTo` string, `subject` string (required), `tags` object, `text` string, `to` array (required)
 - Output: `id` string (required), `provider` any (required), `status` any (required)
 - Errors: `invalid_input`, `unauthorized`, `forbidden`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
 - Effects: `email.send`
 - Connections: `sendgrid`
 - Add: `blokctl node add sendgrid/send-email@1`
-- Version: 0.1.2 (connector sendgrid)
+- Version: 0.2.0 (connector sendgrid)
 
 ## ses/send-email@1
 
 Sends one e-mail through Amazon SES v2 (POST /v2/email/outbound-emails), signed with AWS Signature V4 (no SDK). Keys come from the ses connection (accessKeyId, secretAccessKey, region, sessionToken?, apiBase?). SES takes no idempotency key, so the node sends only on the step's first start and answers status maybe_sent, without sending, when the step started before.
 
-- Input: `attachments` array, `bcc` array, `cc` array, `configurationSetName` string, `from` string (required), `html` string, `replyTo` string, `subject` string (required), `tags` object, `text` string, `to` array (required)
+- Input: `attachments` array, `bcc` array, `cc` array, `configurationSetName` string, `from` string (required), `headers` object, `html` string, `replyTo` string, `subject` string (required), `tags` object, `text` string, `to` array (required)
 - Output: `id` string (required), `provider` any (required), `status` any (required)
 - Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
 - Effects: `email.send`
 - Connections: `ses`
 - Add: `blokctl node add ses/send-email@1`
-- Version: 0.1.2 (connector ses)
+- Version: 0.2.0 (connector ses)
 
 ## seven/get-balance@1
 
@@ -3678,13 +3678,13 @@ Posts a message through a Slack incoming webhook (the channel is fixed by the we
 
 Sends an email through an SMTP server with nodemailer. It implements email/send@1. Host and login come from the smtp connection (host, port, user, password, secure). SMTP takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent. Errors, by the server's reply code: unauthorized (530, 534, 535: a login missing or refused), forbidden (a 5.7.x policy refusal, e.g. relay denied), invalid_input (501, 553, 555: a malformed address; an empty to or from), provider_rejected (550 mailbox unknown, 552, 554 and other 5xx), rate_limited (450/451/452 with "too many" or "try again later"), upstream_unavailable (421 and any other 4xx; a refused or closed connection, a TLS failure; the email may have been sent), timeout (no answer in time: the email may have been sent).
 
-- Input: `bcc` any, `cc` any, `from` string (required), `html` string, `replyTo` string, `subject` string (required), `text` string, `to` any (required)
+- Input: `attachments` array, `bcc` any, `cc` any, `from` string (required), `headers` object, `html` string, `replyTo` string, `subject` string (required), `text` string, `to` any (required)
 - Output: `accepted` array, `id` string (required), `messageId` string, `provider` string (required), `rejected` array, `status` string (required)
 - Errors: `invalid_input`, `unauthorized`, `forbidden`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
 - Effects: `smtp.send`
 - Connections: `smtp`
 - Add: `blokctl node add smtp/send-email@1`
-- Version: 0.2.1 (connector smtp)
+- Version: 0.3.0 (connector smtp)
 
 ## sns/send-sms@1
 
@@ -3864,7 +3864,7 @@ Checks the code a person typed against the one twilio/send-code@1 sent.
 - Effects: `twilio.verify`
 - Connections: `twilio`
 - Add: `blokctl node add twilio/check-code@1`
-- Version: 0.3.0 (connector twilio)
+- Version: 0.4.0 (connector twilio)
 
 ## twilio/list-messages@1
 
@@ -3876,7 +3876,7 @@ Lists messages sent and received, the newest first.
 - Effects: none
 - Connections: `twilio`
 - Add: `blokctl node add twilio/list-messages@1`
-- Version: 0.3.0 (connector twilio)
+- Version: 0.4.0 (connector twilio)
 
 ## twilio/lookup-phone@1
 
@@ -3888,7 +3888,7 @@ Says whether a phone number is valid and its country, and, for a fee, its line t
 - Effects: none
 - Connections: `twilio`
 - Add: `blokctl node add twilio/lookup-phone@1`
-- Version: 0.3.0 (connector twilio)
+- Version: 0.4.0 (connector twilio)
 
 ## twilio/make-call@1
 
@@ -3900,7 +3900,7 @@ Calls a phone and reads a text aloud, or follows the TwiML at a URL. Twilio take
 - Effects: `twilio.call`
 - Connections: `twilio`
 - Add: `blokctl node add twilio/make-call@1`
-- Version: 0.3.0 (connector twilio)
+- Version: 0.4.0 (connector twilio)
 
 ## twilio/send-code@1
 
@@ -3912,7 +3912,7 @@ Sends a login code by SMS, WhatsApp, call or email with Twilio Verify, which mak
 - Effects: `twilio.send`
 - Connections: `twilio`
 - Add: `blokctl node add twilio/send-code@1`
-- Version: 0.3.0 (connector twilio)
+- Version: 0.4.0 (connector twilio)
 
 ## twilio/send-sms@1
 
@@ -3924,7 +3924,7 @@ Sends an SMS through Twilio's Programmable Messaging REST API (POST /2010-04-01/
 - Effects: `twilio.send`
 - Connections: `twilio`
 - Add: `blokctl node add twilio/send-sms@1`
-- Version: 0.3.0 (connector twilio)
+- Version: 0.4.0 (connector twilio)
 
 ## twilio/send-whatsapp@1
 
@@ -3936,7 +3936,7 @@ Sends a WhatsApp message through Twilio: free text in the 24 hours after the per
 - Effects: `twilio.send`
 - Connections: `twilio`
 - Add: `blokctl node add twilio/send-whatsapp@1`
-- Version: 0.3.0 (connector twilio)
+- Version: 0.4.0 (connector twilio)
 
 ## twilio/verify-webhook@1
 
@@ -3948,7 +3948,7 @@ Checks that a webhook really comes from Twilio: X-Twilio-Signature must be the b
 - Effects: none
 - Connections: `twilio`
 - Add: `blokctl node add twilio/verify-webhook@1`
-- Version: 0.3.0 (connector twilio)
+- Version: 0.4.0 (connector twilio)
 
 ## twist/add-comment@1
 
@@ -4416,19 +4416,19 @@ Creates a Brevo contact and adds it to lists (POST /v3/contacts), or updates the
 - Effects: `brevo.write`
 - Connections: `brevo`
 - Add: `blokctl node add brevo/add-contact@1`
-- Version: 0.1.2 (connector brevo)
+- Version: 0.2.0 (connector brevo)
 
 ## brevo/send-email@1
 
 Sends a transactional e-mail through Brevo (POST /v3/smtp/email). The API key comes from the brevo connection (field apiKey; optional apiBase). The step's key travels as Brevo's idempotencyKey, so a step retried within Brevo's 15-minute window sends the e-mail once.
 
-- Input: `attachments` array, `from` string (required), `html` string, `replyTo` string, `subject` string (required), `tags` array, `text` string, `to` array (required)
+- Input: `attachments` array, `bcc` array, `cc` array, `from` string (required), `headers` object, `html` string, `replyTo` string, `subject` string (required), `tags` array, `text` string, `to` array (required)
 - Output: `id` string (required), `provider` string (required)
 - Errors: `invalid_input`, `unauthorized`, `forbidden`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
 - Effects: `brevo.send`
 - Connections: `brevo`
 - Add: `blokctl node add brevo/send-email@1`
-- Version: 0.1.2 (connector brevo)
+- Version: 0.2.0 (connector brevo)
 
 ## copper/create-person@1
 

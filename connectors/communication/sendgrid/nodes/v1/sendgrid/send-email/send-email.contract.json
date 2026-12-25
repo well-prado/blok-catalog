@@ -70,6 +70,12 @@
             "contentType": {
               "type": "string",
               "description": "Default application/octet-stream."
+            },
+            "contentId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 78,
+              "description": "Shows the file inside the html, where it says <img src=\"cid:THIS\">, instead of attaching it."
             }
           },
           "required": [
@@ -84,6 +90,19 @@
           "type": "string"
         },
         "description": "Sent as SendGrid custom_args: key to value."
+      },
+      "headers": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "description": "The e-mail's own headers, by name: {\"List-Unsubscribe\": \"<https://example.com/bye>\"}."
+      },
+      "ipPoolName": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 64,
+        "description": "The IP pool to send from."
       }
     },
     "required": [
@@ -108,7 +127,9 @@
         "description": "SendGrid's X-Message-Id. Empty when status is maybe_sent."
       },
       "provider": {
-        "enum": ["sendgrid"]
+        "enum": [
+          "sendgrid"
+        ]
       }
     },
     "required": [

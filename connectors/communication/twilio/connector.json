@@ -1,6 +1,6 @@
 {
   "name": "twilio",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "category": "communication",
   "description": "Send SMS and WhatsApp messages, make calls, check a phone number and send login codes through Twilio, and check the signature of its webhooks.",
   "keywords": ["twilio", "sms", "text message", "phone", "message", "webhook", "notification", "messaging", "otp", "whatsapp", "call", "voice", "lookup"],
@@ -20,7 +20,9 @@
       "fields": {
         "accountSid": "The Account SID (AC...) from the Twilio Console.",
         "authToken": "The account's auth token (secret). It signs the API requests and Twilio's webhooks.",
-        "apiBase": "Optional. Default https://api.twilio.com."
+        "apiBase": "Optional. Default https://api.twilio.com.",
+        "apiKeySid": "Optional. An API key (SK...) for send-sms to use instead of the auth token.",
+        "apiKeySecret": "Optional. That API key's secret (secret)."
       }
     }
   },

@@ -3,7 +3,7 @@
 // step's first start (ctx.stepStarts 1, or null outside a run); a later start answers maybe_sent and sends nothing.
 import { sign } from "../lib/sigv4";
 
-type Attachment = { filename: string; contentBase64?: string; storageKey?: string; contentType?: string };
+type Attachment = { filename: string; contentBase64?: string; storageKey?: string; contentType?: string; contentId?: string };
 type Input = {
   to: string[];
   from: string;
@@ -14,6 +14,7 @@ type Input = {
   cc?: string[];
   bcc?: string[];
   attachments?: Attachment[];
+  headers?: Record<string, string>;
   tags?: Record<string, string>;
   configurationSetName?: string;
 };
@@ -47,11 +48,13 @@ function body(input: Input) {
       Simple: {
         Subject: data(input.subject),
         Body: { Text: input.text !== undefined ? data(input.text) : undefined, Html: input.html !== undefined ? data(input.html) : undefined },
+        Headers: input.headers && Object.entries(input.headers).map(([Name, Value]) => ({ Name, Value })),
         Attachments: input.attachments?.map((a) => ({
           FileName: a.filename,
           RawContent: a.contentBase64!.replace(/\s+/g, ""),
           ContentType: a.contentType ?? "application/octet-stream",
-          ContentDisposition: "ATTACHMENT",
+          ContentDisposition: a.contentId ? "INLINE" : "ATTACHMENT",
+          ContentId: a.contentId,
         })),
       },
     },

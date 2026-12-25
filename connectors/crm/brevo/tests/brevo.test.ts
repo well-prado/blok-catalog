@@ -126,6 +126,13 @@ describe("brevo/send-email@1", () => {
     });
   });
 
+  test("copies, and headers of its own beside the idempotency key", async () => {
+    await sendEmail({ ...mail, cc: ["Bia <bia@example.com>"], bcc: ["c@example.com"], headers: { "X-Order": "7" } }, ctx());
+    const { cc, bcc, headers } = fake.requests[0]!.body;
+    expect({ cc, bcc }).toEqual({ cc: [{ email: "bia@example.com", name: "Bia" }], bcc: [{ email: "c@example.com" }] });
+    expect(headers).toMatchObject({ "X-Order": "7", idempotencyKey: expect.any(String) });
+  });
+
   test("a retried step sends the same key: Brevo answers the first id and sends once", async () => {
     const first = await sendEmail(mail, ctx());
     const again = await sendEmail(mail, ctx({ stepStarts: 2, attempt: 2 }));
@@ -140,7 +147,7 @@ describe("brevo/send-email@1", () => {
 
   test("its input and output fit the email/send@1 interface", () => {
     expect(emailContract.implements).toBe("email/send@1");
-    expect(Object.keys(emailContract.input.properties).sort()).toEqual(["attachments", "from", "html", "replyTo", "subject", "tags", "text", "to"]);
+    expect(Object.keys(emailContract.input.properties).sort()).toEqual(["attachments", "bcc", "cc", "from", "headers", "html", "replyTo", "subject", "tags", "text", "to"]);
     expect(Object.keys(emailContract.output.properties).sort()).toEqual(["id", "provider"]);
   });
 

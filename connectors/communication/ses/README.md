@@ -9,7 +9,7 @@ published SigV4 test vectors).
 | `ses/send-email@1` | `POST /v2/email/outbound-emails` with a `Simple` message (subject, text/html, attachments), `EmailTags` from `tags`, optional `configurationSetName` → `{status, id: MessageId, provider}` | `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout` | `email.send` |
 
 `ses/send-email@1` implements the family interface `email/send@1` (`interfaces/email/send@1.json`): input `to[]`,
-`from`, `subject`, `html?`, `text?` (give one or both), `replyTo?`, `cc?`, `bcc?`, `attachments?`, `tags?`, `configurationSetName?`;
+`from`, `subject`, `html?`, `text?` (give one or both), `replyTo?`, `cc?`, `bcc?`, `attachments?`, `headers?`, `tags?`, `configurationSetName?`;
 output `{status, id, provider}` with `status` `sent` or `maybe_sent` and `provider` `"ses"`. A workflow can switch
 between SES, Postmark, SendGrid, Mailgun and other `email/send@1` providers by changing only the node id and the
 connection.
@@ -79,7 +79,7 @@ may not have sent the e-mail, and the workflow decides (look it up in SES's logs
 
 ## Attachments
 
-`attachments[]` takes `{filename, contentBase64, contentType?}` (5 MB of data each at most; `contentType` defaults to
+`attachments[]` takes `{filename, contentBase64, contentType?, contentId?}` (5 MB of data each at most; `contentType` defaults to
 `application/octet-stream`). An attachment by `storageKey` (the `email/send@1` interface allows one) is not supported
 by this node alone, because a connector node cannot read the app's storage: it answers `invalid_input` and sends
 nothing. Read the file first with a `storage/*` node and pass its bytes as `contentBase64`.
@@ -106,4 +106,5 @@ missing credential, `storageKey`, and the outage (`apiBase` on a closed port).
 
 ## Changelog
 
+- 0.2.0: `ses/send-email@1` takes `headers` and a file's `contentId`, to show it inside the html (CAT-92).
 - 0.1.0: `ses/send-email@1`, implementing `email/send@1`.

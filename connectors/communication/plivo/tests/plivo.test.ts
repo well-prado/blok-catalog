@@ -93,3 +93,8 @@ describe.each(NODES)("failures of %p", (run, input, contract, path) => {
     expect(fake.requests).toHaveLength(0);
   });
 });
+
+test("an answer without a message_uuid: upstream_unavailable, never a crash", async () => {
+  fake.script({ path: "/v1/Account/fake-plivo-authid/Message/", status: 202, body: { api_id: "a", message: "message(s) queued" } });
+  expect((await failure(sendSms({ to: "+5511999990000", from: "+14155550100", text: "Hi" }, ctx()), sendSmsContract, conn)).code).toBe("upstream_unavailable");
+});

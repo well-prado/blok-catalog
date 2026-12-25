@@ -5,7 +5,7 @@
 type Input = { to: string; from?: string; messagingServiceSid?: string; body?: string; text?: string; sender?: string };
 type Ctx = {
   stepStarts?: number | null;
-  connections?: { twilio?: { accountSid?: string; authToken?: string; apiBase?: string } };
+  connections?: { twilio?: { accountSid?: string; authToken?: string; apiKeySid?: string; apiKeySecret?: string; apiBase?: string } };
 };
 type Output = { status: "sent" | "maybe_sent"; to: string; sid?: string; twilioStatus?: string; id: string; provider: "twilio" };
 
@@ -32,7 +32,8 @@ function refusal(status: number, code: number, said: string) {
 
 export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
   const conn = ctx.connections?.twilio;
-  if (!conn?.accountSid || !conn.authToken) throw new Error("the twilio connection needs accountSid and authToken");
+  const [user, password] = conn?.apiKeySid ? [conn.apiKeySid, conn.apiKeySecret] : [conn?.accountSid, conn?.authToken];
+  if (!conn?.accountSid || !password) throw new Error("the twilio connection needs accountSid and authToken, or apiKeySid and apiKeySecret");
   // text and sender: sms/send@1's names for body and from (Twilio's own names win when both are given).
   const message = input.body ?? input.text;
   const from = input.from ?? input.sender;
@@ -50,7 +51,7 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
   try {
     const res = await fetch(`${base}/2010-04-01/Accounts/${encodeURIComponent(conn.accountSid)}/Messages.json`, {
       method: "POST",
-      headers: { authorization: `Basic ${btoa(`${conn.accountSid}:${conn.authToken}`)}` },
+      headers: { authorization: `Basic ${btoa(`${user}:${password}`)}` },
       body: form, // fetch sets application/x-www-form-urlencoded
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });

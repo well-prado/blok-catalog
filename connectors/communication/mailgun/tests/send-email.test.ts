@@ -167,3 +167,12 @@ test("no answer in time: timeout (not retryable: the e-mail may have gone out)",
     globalThis.fetch = realFetch;
   }
 });
+
+test("headers of its own, a file and an image inside the html", async () => {
+  await execute({ ...mail, headers: { "X-Order": "7" }, attachments: [{ filename: "a.txt", contentBase64: "aGk=", contentType: "text/plain" }, { filename: "logo.png", contentBase64: "iVBORw==", contentType: "image/png", contentId: "logo" }] }, ctx());
+  const form = await formOf(fake.requests[0]!);
+  expect(form.get("h:X-Order")).toBe("7");
+  expect((form.get("attachment") as File).name).toBe("a.txt");
+  // <img src="cid:logo"> finds the file named logo.
+  expect((form.get("inline") as File).name).toBe("logo");
+});

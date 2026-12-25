@@ -2,7 +2,7 @@
 // The API key comes only from the step's `sendgrid` connection. SendGrid takes no idempotency key, so the e-mail goes
 // out only on the step's first start (ctx.stepStarts 1, or null outside a run); a later start answers maybe_sent.
 
-type Attachment = { filename: string; contentBase64?: string; storageKey?: string; contentType?: string };
+type Attachment = { filename: string; contentBase64?: string; storageKey?: string; contentType?: string; contentId?: string };
 type Input = {
   to: string[];
   from: string;
@@ -13,6 +13,8 @@ type Input = {
   cc?: string[];
   bcc?: string[];
   attachments?: Attachment[];
+  headers?: Record<string, string>;
+  ipPoolName?: string;
   tags?: Record<string, string>;
 };
 type Ctx = { stepStarts?: number | null; connections?: { sendgrid?: { apiKey?: string; apiBase?: string } } };
@@ -56,9 +58,12 @@ function body(input: Input) {
       content: a.contentBase64!.replace(/\s+/g, ""),
       filename: a.filename,
       type: a.contentType ?? "application/octet-stream",
-      disposition: "attachment",
+      disposition: a.contentId ? "inline" : "attachment",
+      content_id: a.contentId,
     })),
     custom_args: input.tags,
+    headers: input.headers,
+    ip_pool_name: input.ipPoolName,
   };
 }
 

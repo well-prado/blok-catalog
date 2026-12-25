@@ -1,4 +1,5 @@
 // smtp/send-email@1 against the fake SMTP sink: one test per behaviour the contract promises.
+import { generateKeyPairSync } from "node:crypto";
 import { afterAll, beforeEach, describe, expect, test } from "bun:test";
 import { BAD_SYNTAX, BUSY, CLOSING, DROPPED, FAKE_PASSWORD, FAKE_USER, REJECTED, RELAY_DENIED, startFakeSmtp } from "../fake/server";
 import contract from "../nodes/v1/smtp/send-email/send-email.contract.json";
@@ -155,4 +156,27 @@ describe("errors", () => {
   test("nothing listening: upstream_unavailable", async () => {
     expect((await failure(execute(email, ctx({}, { port: 1 })))).code).toBe("upstream_unavailable");
   });
+});
+
+test("headers of its own, a file and an image inside the html", async () => {
+  await execute({ ...email, html: '<img src="cid:logo">', headers: { "X-Order": "7" }, attachments: [{ filename: "a.txt", contentBase64: "aGk=", contentType: "text/plain" }, { filename: "logo.png", contentBase64: "iVBORw==", contentType: "image/png", contentId: "logo" }] }, ctx());
+  const { data } = fake.received[0]!;
+  for (const part of ["X-Order: 7", "filename=a.txt", "aGk=", "Content-ID: <logo>", "Content-Disposition: inline; filename=logo.png", "iVBORw=="]) expect(data).toContain(part);
+});
+
+test("signs with DKIM when the connection has the key", async () => {
+  const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048, publicKeyEncoding: { type: "spki", format: "pem" }, privateKeyEncoding: { type: "pkcs8", format: "pem" } });
+  await execute(email, ctx({}, { dkimDomain: "example.com", dkimSelector: "s1", dkimPrivateKey: privateKey }));
+  expect(fake.received[0]!.data).toMatch(/DKIM-Signature: [^]*d=example\.com;[^]*s=s1/);
+});
+
+test("requireTLS sends nothing to a server with no STARTTLS", async () => {
+  const e = await failure(execute(email, ctx({}, { requireTLS: "true" })));
+  expect([e.code, e.message]).toEqual(["provider_rejected", expect.stringContaining("nothing was sent")]);
+  expect(fake.received).toHaveLength(0);
+});
+
+test("requireTLS and ignoreTLS together: invalid_input, before connecting", async () => {
+  expect((await failure(execute(email, ctx({}, { requireTLS: true, ignoreTLS: true })))).code).toBe("invalid_input");
+  expect(fake.connections()).toBe(0);
 });

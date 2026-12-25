@@ -1,6 +1,6 @@
 {
   "name": "brevo",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "category": "crm",
   "description": "Add contacts to lists and send transactional e-mail through Brevo (formerly Sendinblue).",
   "keywords": ["brevo", "sendinblue", "email", "transactional email", "marketing", "newsletter", "contact", "list", "crm"],

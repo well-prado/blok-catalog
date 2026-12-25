@@ -26047,6 +26047,12 @@
                       "maxLength": 6990508,
                       "type": "string"
                     },
+                    "contentId": {
+                      "description": "Shows the file inside the html, where it says <img src=\"cid:THIS\">, instead of attaching it.",
+                      "maxLength": 78,
+                      "minLength": 1,
+                      "type": "string"
+                    },
                     "contentType": {
                       "description": "Default application/octet-stream.",
                       "type": "string"
@@ -26086,6 +26092,13 @@
                 "description": "A sender the provider has verified: hello@example.com or \"App <hello@example.com>\".",
                 "minLength": 3,
                 "type": "string"
+              },
+              "headers": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "The e-mail's own headers, by name: {\"List-Unsubscribe\": \"<https://example.com/bye>\"}.",
+                "type": "object"
               },
               "html": {
                 "type": "string"
@@ -26156,7 +26169,7 @@
         }
       ],
       "path": "connectors/communication/mailgun",
-      "version": "0.1.2"
+      "version": "0.2.0"
     },
     {
       "category": "communication",
@@ -26272,6 +26285,12 @@
                     "contentBase64": {
                       "type": "string"
                     },
+                    "contentId": {
+                      "description": "Shows the file inside the html, where it says <img src=\"cid:THIS\">, instead of attaching it.",
+                      "maxLength": 78,
+                      "minLength": 1,
+                      "type": "string"
+                    },
                     "contentType": {
                       "type": "string"
                     },
@@ -26305,6 +26324,13 @@
                 "description": "A sender Mailjet has validated.",
                 "minLength": 1,
                 "type": "string"
+              },
+              "headers": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "The e-mail's own headers, by name: {\"List-Unsubscribe\": \"<https://example.com/bye>\"}.",
+                "type": "object"
               },
               "html": {
                 "type": "string"
@@ -26373,7 +26399,7 @@
         }
       ],
       "path": "connectors/communication/mailjet",
-      "version": "0.1.1"
+      "version": "0.2.0"
     },
     {
       "category": "communication",
@@ -26429,6 +26455,12 @@
                     "contentBase64": {
                       "type": "string"
                     },
+                    "contentId": {
+                      "description": "Shows the file inside the html, where it says <img src=\"cid:THIS\">, instead of attaching it.",
+                      "maxLength": 78,
+                      "minLength": 1,
+                      "type": "string"
+                    },
                     "contentType": {
                       "type": "string"
                     },
@@ -26462,6 +26494,13 @@
                 "description": "In a domain you have verified.",
                 "minLength": 1,
                 "type": "string"
+              },
+              "headers": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "The e-mail's own headers, by name: {\"List-Unsubscribe\": \"<https://example.com/bye>\"}.",
+                "type": "object"
               },
               "html": {
                 "type": "string"
@@ -26612,7 +26651,7 @@
         }
       ],
       "path": "connectors/communication/mandrill",
-      "version": "0.1.0"
+      "version": "0.2.0"
     },
     {
       "category": "communication",
@@ -28706,7 +28745,7 @@
         }
       ],
       "path": "connectors/communication/plivo",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "communication",
@@ -28765,6 +28804,12 @@
                       "maxLength": 6990508,
                       "type": "string"
                     },
+                    "contentId": {
+                      "description": "Shows the file inside the html, where it says <img src=\"cid:THIS\">, instead of attaching it.",
+                      "maxLength": 78,
+                      "minLength": 1,
+                      "type": "string"
+                    },
                     "contentType": {
                       "description": "Default application/octet-stream.",
                       "type": "string"
@@ -28804,6 +28849,13 @@
                 "description": "A sender the provider has verified: hello@example.com or \"App <hello@example.com>\".",
                 "minLength": 3,
                 "type": "string"
+              },
+              "headers": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "The e-mail's own headers, by name: {\"List-Unsubscribe\": \"<https://example.com/bye>\"}.",
+                "type": "object"
               },
               "html": {
                 "type": "string"
@@ -28878,7 +28930,7 @@
         }
       ],
       "path": "connectors/communication/postmark",
-      "version": "0.1.2"
+      "version": "0.2.0"
     },
     {
       "category": "communication",
@@ -29458,6 +29510,40 @@
           "input": {
             "additionalProperties": false,
             "properties": {
+              "attachments": {
+                "description": "Files that go with the e-mail.",
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "contentBase64": {
+                      "description": "The file's bytes in base64 (5 MB of data at most).",
+                      "maxLength": 6990508,
+                      "type": "string"
+                    },
+                    "contentId": {
+                      "description": "Shows the file inside the html, where it says <img src=\"cid:THIS\">, instead of attaching it.",
+                      "maxLength": 78,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "contentType": {
+                      "description": "Default: by the file's name.",
+                      "type": "string"
+                    },
+                    "filename": {
+                      "minLength": 1,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "filename",
+                    "contentBase64"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 10,
+                "type": "array"
+              },
               "bcc": {
                 "description": "Blind copy recipients.",
                 "items": {
@@ -29478,6 +29564,13 @@
                 "description": "A sender on a domain verified in Resend: hello@example.com or \"Name <hello@example.com>\".",
                 "minLength": 1,
                 "type": "string"
+              },
+              "headers": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "The e-mail's own headers, by name: {\"List-Unsubscribe\": \"<https://example.com/bye>\"}.",
+                "type": "object"
               },
               "html": {
                 "type": "string"
@@ -29676,7 +29769,7 @@
         }
       ],
       "path": "connectors/communication/resend",
-      "version": "0.3.0"
+      "version": "0.4.0"
     },
     {
       "category": "communication",
@@ -29973,6 +30066,12 @@
                       "maxLength": 6990508,
                       "type": "string"
                     },
+                    "contentId": {
+                      "description": "Shows the file inside the html, where it says <img src=\"cid:THIS\">, instead of attaching it.",
+                      "maxLength": 78,
+                      "minLength": 1,
+                      "type": "string"
+                    },
                     "contentType": {
                       "description": "Default application/octet-stream.",
                       "type": "string"
@@ -30013,7 +30112,20 @@
                 "minLength": 3,
                 "type": "string"
               },
+              "headers": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "The e-mail's own headers, by name: {\"List-Unsubscribe\": \"<https://example.com/bye>\"}.",
+                "type": "object"
+              },
               "html": {
+                "type": "string"
+              },
+              "ipPoolName": {
+                "description": "The IP pool to send from.",
+                "maxLength": 64,
+                "minLength": 2,
                 "type": "string"
               },
               "replyTo": {
@@ -30082,7 +30194,7 @@
         }
       ],
       "path": "connectors/communication/sendgrid",
-      "version": "0.1.2"
+      "version": "0.2.0"
     },
     {
       "category": "communication",
@@ -30146,6 +30258,12 @@
                       "maxLength": 6990508,
                       "type": "string"
                     },
+                    "contentId": {
+                      "description": "Shows the file inside the html, where it says <img src=\"cid:THIS\">, instead of attaching it.",
+                      "maxLength": 78,
+                      "minLength": 1,
+                      "type": "string"
+                    },
                     "contentType": {
                       "description": "Default application/octet-stream.",
                       "type": "string"
@@ -30189,6 +30307,13 @@
                 "description": "A sender the provider has verified: hello@example.com or \"App <hello@example.com>\".",
                 "minLength": 3,
                 "type": "string"
+              },
+              "headers": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "The e-mail's own headers, by name: {\"List-Unsubscribe\": \"<https://example.com/bye>\"}.",
+                "type": "object"
               },
               "html": {
                 "type": "string"
@@ -30259,7 +30384,7 @@
         }
       ],
       "path": "connectors/communication/ses",
-      "version": "0.1.2"
+      "version": "0.2.0"
     },
     {
       "category": "communication",
@@ -31592,10 +31717,17 @@
       "connections": {
         "smtp": {
           "fields": {
+            "ca": "Optional. The certificate (PEM) of the authority that signed the server's, when it is a private one.",
+            "dkimDomain": "Optional. Signs each e-mail with DKIM for this domain; needs the two below.",
+            "dkimPrivateKey": "Optional. The DKIM private key in PEM (secret).",
+            "dkimSelector": "Optional. The DKIM key's selector.",
             "host": "The SMTP server's host name.",
+            "ignoreTLS": "Optional. true never upgrades, for a server whose STARTTLS is broken.",
             "password": "The login's password (secret).",
             "port": "Optional. Default 465 when secure, else 587.",
+            "requireTLS": "Optional. true refuses to send when the server offers no STARTTLS.",
             "secure": "Optional. true for TLS from the first byte (port 465); false (default) upgrades with STARTTLS when the server offers it.",
+            "servername": "Optional. The name on the server's certificate, when it is not `host`.",
             "user": "Optional. The login; leave it out for a relay that takes no AUTH."
           },
           "provider": "smtp"
@@ -31639,6 +31771,40 @@
           "input": {
             "additionalProperties": false,
             "properties": {
+              "attachments": {
+                "description": "Files that go with the e-mail.",
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "contentBase64": {
+                      "description": "The file's bytes in base64 (5 MB of data at most).",
+                      "maxLength": 6990508,
+                      "type": "string"
+                    },
+                    "contentId": {
+                      "description": "Shows the file inside the html, where it says <img src=\"cid:THIS\">, instead of attaching it.",
+                      "maxLength": 78,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "contentType": {
+                      "description": "Default: by the file's name.",
+                      "type": "string"
+                    },
+                    "filename": {
+                      "minLength": 1,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "filename",
+                    "contentBase64"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 10,
+                "type": "array"
+              },
               "bcc": {
                 "anyOf": [
                   {
@@ -31671,6 +31837,13 @@
                 "description": "hello@example.com or \"Name <hello@example.com>\".",
                 "minLength": 1,
                 "type": "string"
+              },
+              "headers": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "The e-mail's own headers, by name: {\"List-Unsubscribe\": \"<https://example.com/bye>\"}.",
+                "type": "object"
               },
               "html": {
                 "description": "Give text, html or both.",
@@ -31759,7 +31932,7 @@
         }
       ],
       "path": "connectors/communication/smtp",
-      "version": "0.2.1"
+      "version": "0.3.0"
     },
     {
       "category": "communication",
@@ -32915,6 +33088,8 @@
           "fields": {
             "accountSid": "The Account SID (AC...) from the Twilio Console.",
             "apiBase": "Optional. Default https://api.twilio.com.",
+            "apiKeySecret": "Optional. That API key's secret (secret).",
+            "apiKeySid": "Optional. An API key (SK...) for send-sms to use instead of the auth token.",
             "authToken": "The account's auth token (secret). It signs the API requests and Twilio's webhooks."
           },
           "provider": "twilio"
@@ -33593,7 +33768,7 @@
         }
       ],
       "path": "connectors/communication/twilio",
-      "version": "0.3.0"
+      "version": "0.4.0"
     },
     {
       "category": "communication",
@@ -37142,10 +37317,33 @@
                 "maxItems": 20,
                 "type": "array"
               },
+              "bcc": {
+                "description": "Blind copy recipients.",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 99,
+                "type": "array"
+              },
+              "cc": {
+                "description": "Copy recipients.",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 99,
+                "type": "array"
+              },
               "from": {
                 "description": "A sender verified in Brevo: hello@example.com or \"Name <hello@example.com>\".",
                 "minLength": 3,
                 "type": "string"
+              },
+              "headers": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "The e-mail's own headers, by name: {\"List-Unsubscribe\": \"<https://example.com/bye>\"}.",
+                "type": "object"
               },
               "html": {
                 "type": "string"
@@ -37211,7 +37409,7 @@
         }
       ],
       "path": "connectors/crm/brevo",
-      "version": "0.1.2"
+      "version": "0.2.0"
     },
     {
       "category": "crm",

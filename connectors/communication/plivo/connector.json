@@ -1,6 +1,6 @@
 {
   "name": "plivo",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "communication",
   "description": "Send SMS with Plivo and see whether they arrived.",
   "keywords": [

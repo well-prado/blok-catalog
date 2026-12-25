@@ -9,6 +9,9 @@ type Input = {
   html?: string;
   text?: string;
   replyTo?: string;
+  cc?: string[];
+  bcc?: string[];
+  headers?: Record<string, string>;
   attachments?: { filename: string; contentBase64: string }[];
   tags?: string[];
 };
@@ -42,9 +45,11 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
   if (input.html !== undefined) body.htmlContent = input.html;
   if (input.text !== undefined) body.textContent = input.text;
   if (input.replyTo !== undefined) body.replyTo = address(input.replyTo, "replyTo");
+  if (input.cc?.length) body.cc = input.cc.map((t) => address(t, "cc"));
+  if (input.bcc?.length) body.bcc = input.bcc.map((t) => address(t, "bcc"));
   if (files.length) body.attachment = files.map((a) => ({ name: a.filename, content: a.contentBase64 }));
   if (input.tags?.length) body.tags = input.tags;
-  if (ctx.stepKey) body.headers = { idempotencyKey: ctx.stepKey };
+  if (input.headers || ctx.stepKey) body.headers = { ...input.headers, ...(ctx.stepKey && { idempotencyKey: ctx.stepKey }) };
 
   const r = await post(ctx, "/v3/smtp/email", body, ERRORS);
   const id = r.body?.messageId ?? r.body?.messageIds?.[0];
