@@ -575,4 +575,19 @@ describe("paypal/refund@2", () => {
   test("amountCents refunds that much", async () => {
     expect(await refundV2({ ...(await paidOne()), amountCents: 1050, currency: "USD" }, ctx({ stepKey: "run_9:refund" }))).toMatchObject({ amountCents: 1050 });
   });
+
+  test("amountCents without a currency: a part, in the capture's own", async () => {
+    const id = (await captured(5000, "BRL")).captureId!;
+    const out = await refundV2({ id, amountCents: 1050 }, ctx({ stepKey: "run_9:refund" }));
+    expect(out).toMatchObject({ amountCents: 1050, currency: "BRL" });
+    fitsContract(out, wholeContract);
+    expect(api().map((r) => r.method)).toEqual(["GET", "POST"]);
+    expect(api()[1]!.body).toEqual({ amount: { value: "10.50", currency_code: "BRL" } });
+    expect(fake.captures.get(id)!.refunded).toBe(1050);
+  });
+
+  test("amountCents without a currency, of a capture PayPal does not know: not_found, nothing refunded", async () => {
+    expect((await failure(refundV2({ id: "CAPNOPE", amountCents: 1050 }, ctx()), wholeContract)).code).toBe("not_found");
+    expect(fake.refunds.size).toBe(0);
+  });
 });

@@ -1,6 +1,6 @@
 {
   "name": "stripe",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "category": "payments",
   "description": "Take payments with Stripe: checkout pages, customers, PaymentIntents, subscriptions, invoices, the customer portal, refunds and webhook signature checks, each write keyed by the step so a retry never charges twice.",
   "keywords": ["stripe", "payment", "payments", "checkout", "card", "charge", "refund", "payment intent", "webhook", "billing", "subscription", "invoice", "checkout session", "customer portal"],

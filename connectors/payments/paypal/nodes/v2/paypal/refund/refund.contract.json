@@ -1,6 +1,7 @@
 {
   "id": "paypal/refund@2",
-  "description": "Refunds a captured PayPal payment (Payments v2, POST /v2/payments/captures/{id}/refund): id is the capture id paypal/capture-order@1 answered. amountCents with the capture's currency refunds a part, full: true all that is left. One of them must come: a value that did not arrive is refused, never read as everything. ctx.stepKey goes as PayPal-Request-Id, so a retried or replayed step answers the first refund and never refunds twice.",
+  "implements": "payment/refund@2",
+  "description": "Refunds a captured PayPal payment (Payments v2, POST /v2/payments/captures/{id}/refund): id is the capture id paypal/capture-order@1 answered. amountCents refunds a part, in the capture's currency (read from PayPal when currency is not given), full: true all that is left. One of them must come: a value that did not arrive is refused, never read as everything. ctx.stepKey goes as PayPal-Request-Id, so a retried or replayed step answers the first refund and never refunds twice.",
   "input": {
     "type": "object",
     "properties": {
@@ -27,7 +28,7 @@
       "currency": {
         "type": "string",
         "pattern": "^[A-Za-z]{3}$",
-        "description": "Required with amountCents: the capture's currency."
+        "description": "The capture's currency, read from PayPal when absent: give it to save that call."
       },
       "noteToPayer": {
         "type": "string",
@@ -46,8 +47,7 @@
     "oneOf": [
       {
         "required": [
-          "amountCents",
-          "currency"
+          "amountCents"
         ]
       },
       {

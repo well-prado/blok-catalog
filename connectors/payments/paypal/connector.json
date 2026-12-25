@@ -1,6 +1,6 @@
 {
   "name": "paypal",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "category": "payments",
   "description": "Take global payments with PayPal (Orders v2): create an order the buyer approves, capture it, refund it, and check webhooks with PayPal. Every write is keyed by the step (PayPal-Request-Id), so a retry never charges or refunds twice; amounts are integer minor units.",
   "keywords": ["paypal", "payment", "payments", "checkout", "wallet", "order", "capture", "refund", "webhook", "global", "international"],

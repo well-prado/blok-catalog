@@ -181,10 +181,11 @@ bun run fake         # the fake alone: prints its URL and key, to bind as apiBas
 An amount that never arrived refunds nothing. In `stripe/refund@1` it is optional and leaving it out refunds everything, so a
 misspelled template (`${request.body.amuont}`) gives the whole sale back with no error. `stripe/refund@2` takes `amountCents`,
 or `"full": true` for all that is left; with neither, or with both, it is `invalid_input` and nothing is sent.
-`stripe/refund@1` keeps working as it was. `stripe/refund@2` names no family interface: `payment/refund@1` has no `full`.
+`stripe/refund@1` keeps working as it was. `stripe/refund@2` implements `payment/refund@2` (BLOK 3.0.0-beta.33 or newer), which a step may name in its place.
 
 ## Changelog
 
+- 0.5.0 (CAT-88): `stripe/refund@2` implements `payment/refund@2`.
 - 0.4.0 (CAT-87): `stripe/refund@2` refuses a refund with no amount unless the step says `"full": true`. `stripe/refund@1` is unchanged.
 - 0.3.0: `stripe/create-checkout-session@1`, `stripe/find-customers@1`, `stripe/create-subscription@1`, `stripe/get-subscription@1`, `stripe/cancel-subscription@1`, `stripe/create-invoice@1`, `stripe/list-invoices@1`, `stripe/get-payment@1`, `stripe/list-payments@1` and `stripe/create-portal-session@1`. A 429 that names a wait gives it to BLOK.
 - 0.2.0: the catalog standard v1. Errors are the common codes: `stripe_refused` became `invalid_input`,

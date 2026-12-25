@@ -23,6 +23,14 @@ export async function refund(input: RefundInput, ctx: Ctx) {
   return { id: r.id, status: r.status, provider: "paypal" as const, captureId: input.id, amountCents: toCents(r.amount?.value, currency), currency };
 }
 
+// The capture's own currency, for a caller that only knows how much to give back (payment/refund@2 has no currency).
+export async function captureCurrency(id: string, ctx: Ctx): Promise<string> {
+  const capture = await call(ctx, `/v2/payments/captures/${encodeURIComponent(id)}`, { method: "GET", what: "read the capture" });
+  const currency = capture.amount?.currency_code;
+  if (typeof currency !== "string") throw fail("upstream_unavailable", "PayPal answered the capture without its currency");
+  return currency;
+}
+
 // What a refund node takes from @2 on: a part, or the whole rest said out loud. A template that reads nothing leaves
 // its key out, and that must never turn into a refund of everything.
 export function partOrFull(input: { amountCents?: number; full?: boolean }): number | undefined {

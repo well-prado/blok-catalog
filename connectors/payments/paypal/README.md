@@ -36,7 +36,7 @@ token and the same `PayPal-Request-Id`; a 401 on a fresh token is `unauthorized`
 
 | Code | PayPal | Retryable |
 |---|---|---|
-| `invalid_input` | 400 (`INVALID_REQUEST`), an amount PayPal cannot take, a refund amount without currency | no |
+| `invalid_input` | 400 (`INVALID_REQUEST`), an amount PayPal cannot take, a refund amount without currency (`refund@1`) | no |
 | `unauthorized` | no `clientId`/`clientSecret` (or `webhookId`), the token refused | no |
 | `invalid_signature` | a webhook that does not verify: a missing `PAYPAL-*` header, a stale transmission time, PayPal's `FAILURE` | no |
 | `forbidden` | 403 (`NOT_AUTHORIZED`, `PERMISSION_DENIED`) | no |
@@ -118,9 +118,10 @@ From `examples/paypal-checkout.json`:
 An amount that never arrived refunds nothing. In `paypal/refund@1` it is optional and leaving it out refunds everything, so a
 misspelled template (`${request.body.amuont}`) gives the whole sale back with no error. `paypal/refund@2` takes `amountCents`,
 or `"full": true` for all that is left; with neither, or with both, it is `invalid_input` and nothing is sent.
-`paypal/refund@1` keeps working as it was. `paypal/refund@2` names no family interface: `payment/refund@1` has no `full`.
+`paypal/refund@1` keeps working as it was. `paypal/refund@2` implements `payment/refund@2` (BLOK 3.0.0-beta.33 or newer), which a step may name in its place.
 
 ## Changelog
 
+- 0.3.0 (CAT-88): `paypal/refund@2` implements `payment/refund@2` and, without `currency`, refunds a part in the capture's own currency, which it reads first.
 - 0.2.0 (CAT-87): `paypal/refund@2` refuses a refund with no amount unless the step says `"full": true`. `paypal/refund@1` is unchanged.
 - 0.1.0 (2026-12-20): first version, with `paypal/capture-order@1`, `paypal/create-order@1`, `paypal/refund@1`, `paypal/verify-webhook@1` (Plane CAT-12).

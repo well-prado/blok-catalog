@@ -1,5 +1,6 @@
 {
   "id": "asaas/refund-charge@2",
+  "implements": "payment/refund@2",
   "description": "Refunds a paid Asaas charge (POST /v3/payments/{id}/refund): amountCents of it, or all that is left with full: true. One of them must come: a value that did not arrive is refused, never read as everything. Asaas takes no idempotency key: the refund's description is ctx.stepKey when none is given, and a step that has started before never sends again: it reads the charge and answers it when a refund carrying that description is there (Asaas keeps it on Pix refunds), else fails with timeout. A charge that cannot be refunded is provider_rejected.",
   "input": {
     "type": "object",

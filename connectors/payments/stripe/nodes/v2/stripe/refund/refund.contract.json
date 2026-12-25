@@ -1,5 +1,6 @@
 {
   "id": "stripe/refund@2",
+  "implements": "payment/refund@2",
   "description": "Refunds a Stripe payment (POST /v1/refunds), by its PaymentIntent (pi_...) or charge (ch_...): amountCents of it, or all that is left with full: true. One of them must come: a value that did not arrive is refused, never read as everything. ctx.stepKey goes as the Idempotency-Key header, so a retried or replayed step answers the same refund and never refunds twice.",
   "input": {
     "type": "object",

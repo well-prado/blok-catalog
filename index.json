@@ -89875,7 +89875,7 @@
         }
       ],
       "path": "connectors/payments/asaas",
-      "version": "0.4.0"
+      "version": "0.5.0"
     },
     {
       "category": "payments",
@@ -91486,7 +91486,7 @@
         }
       ],
       "path": "connectors/payments/efi",
-      "version": "0.2.0"
+      "version": "0.3.0"
     },
     {
       "category": "payments",
@@ -92398,7 +92398,7 @@
         }
       ],
       "path": "connectors/payments/mercadopago",
-      "version": "0.2.0"
+      "version": "0.3.0"
     },
     {
       "category": "payments",
@@ -94284,7 +94284,7 @@
         }
       ],
       "path": "connectors/payments/pagarme",
-      "version": "0.2.0"
+      "version": "0.3.0"
     },
     {
       "category": "payments",
@@ -94710,7 +94710,7 @@
               "provider": "paypal"
             }
           },
-          "description": "Refunds a captured PayPal payment (Payments v2, POST /v2/payments/captures/{id}/refund): id is the capture id paypal/capture-order@1 answered. amountCents with the capture's currency refunds a part, full: true all that is left. One of them must come: a value that did not arrive is refused, never read as everything. ctx.stepKey goes as PayPal-Request-Id, so a retried or replayed step answers the first refund and never refunds twice.",
+          "description": "Refunds a captured PayPal payment (Payments v2, POST /v2/payments/captures/{id}/refund): id is the capture id paypal/capture-order@1 answered. amountCents refunds a part, in the capture's currency (read from PayPal when currency is not given), full: true all that is left. One of them must come: a value that did not arrive is refused, never read as everything. ctx.stepKey goes as PayPal-Request-Id, so a retried or replayed step answers the first refund and never refunds twice.",
           "effects": [
             "paypal.refund"
           ],
@@ -94731,8 +94731,7 @@
             "oneOf": [
               {
                 "required": [
-                  "amountCents",
-                  "currency"
+                  "amountCents"
                 ]
               },
               {
@@ -94749,7 +94748,7 @@
                 "type": "integer"
               },
               "currency": {
-                "description": "Required with amountCents: the capture's currency.",
+                "description": "The capture's currency, read from PayPal when absent: give it to save that call.",
                 "pattern": "^[A-Za-z]{3}$",
                 "type": "string"
               },
@@ -94829,7 +94828,7 @@
         }
       ],
       "path": "connectors/payments/paypal",
-      "version": "0.2.0"
+      "version": "0.3.0"
     },
     {
       "category": "payments",
@@ -96532,7 +96531,7 @@
         }
       ],
       "path": "connectors/payments/stripe",
-      "version": "0.4.0"
+      "version": "0.5.0"
     },
     {
       "category": "productivity",
