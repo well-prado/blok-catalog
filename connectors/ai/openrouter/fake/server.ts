@@ -3,6 +3,7 @@
 // Errors follow OpenRouter's shape: {error: {code: <status>, message, metadata?}}. Model no/such-model answers 400,
 // fake/busy 429 with retry-after: 7, fake/broke 402 (out of credits), fake/slow answers after 1.5 s; a message with
 // "flagged-topic" answers 403 (moderation); fake/late answers 200 with an error body (the provider failed late).
+import { asAsked, completions } from "../../../../kit/fake-chat-stream";
 import { startFakeHttp } from "../../../../kit/fake-http";
 import { completion } from "./chat";
 
@@ -29,7 +30,7 @@ export function startFakeOpenRouter() {
     if (JSON.stringify(body.messages).includes(FLAGGED_WORD))
       return error(403, `${model} requires moderation on OpenRouter. Your input was flagged for "violence".`, undefined, { reasons: ["violence"] });
     const routed = model === "openrouter/auto" ? "fake/routed-model" : body.models?.[0] && model === "fake/down" ? body.models[0] : model;
-    return completion(body, next++, routed);
+    return asAsked(completions, req, completion(body, next++, routed));
   });
 }
 

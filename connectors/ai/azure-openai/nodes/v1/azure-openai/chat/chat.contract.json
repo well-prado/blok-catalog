@@ -1,7 +1,7 @@
 {
   "id": "azure-openai/chat@1",
   "implements": "llm/chat@1",
-  "description": "One Azure OpenAI Chat Completions call (POST {endpoint}/openai/deployments/{deployment}/chat/completions?api-version=..., header api-key). model is the deployment name (deployment overrides it). Tools come back as toolCalls; schema becomes a strict json_schema response_format and the parsed reply comes back as json. A reply cut by maxTokens (stopReason max_tokens) or withheld by the content filter (stopReason refusal) is an answer; a prompt the content filter blocks is provider_rejected. The key comes from the azure-openai connection (endpoint, apiKey, optional apiVersion).",
+  "description": "One Azure OpenAI Chat Completions call (POST {endpoint}/openai/deployments/{deployment}/chat/completions?api-version=..., header api-key). model is the deployment name (deployment overrides it). Tools come back as toolCalls; schema becomes a strict json_schema response_format and the parsed reply comes back as json. A reply cut by maxTokens (stopReason max_tokens) or withheld by the content filter (stopReason refusal) is an answer; a prompt the content filter blocks is provider_rejected. The key comes from the azure-openai connection (endpoint, apiKey, optional apiVersion). On a route with a stream the text also goes out in pieces while the model writes it.",
   "input": {
     "type": "object",
     "properties": {
@@ -269,6 +269,19 @@
       "stopReason",
       "message",
       "usage"
+    ],
+    "additionalProperties": false
+  },
+  "writes": {
+    "type": "object",
+    "description": "A piece of the reply's text, written while the model answers, when the step has a stream and a caller listens.",
+    "properties": {
+      "text": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "text"
     ],
     "additionalProperties": false
   },

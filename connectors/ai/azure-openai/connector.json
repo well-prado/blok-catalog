@@ -1,6 +1,6 @@
 {
   "name": "azure-openai",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "category": "ai",
   "description": "Chat (tools, structured output) and embeddings on your Azure OpenAI deployments, as llm/chat@1 and llm/embed@1.",
   "keywords": ["azure", "openai", "azure-openai", "gpt", "llm", "ai", "chat", "embeddings", "tools", "structured-output"],

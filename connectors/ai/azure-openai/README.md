@@ -52,6 +52,25 @@ model; pin another on the connection).
 }
 ```
 
+## Word by word
+
+On a route whose trigger has a `stream` (BLOK 3.0.0-beta.34), the reply goes out while the model writes it:
+
+```json
+{
+  "name": "ask",
+  "node": "azure-openai/chat@1",
+  "stream": { "data": { "text": "${chunk.text}" }, "event": "text" },
+  "inputs": { "model": "gpt-chat", "messages": [{ "role": "user", "content": "${request.body.question}" }] },
+  "connect": { "azure-openai": "azure-openai" }
+}
+```
+
+Each piece is `{ "text": ".." }`. The output is the same as without a stream (text, tool calls, json, usage), so the
+steps after it do not change. When nobody listens (a queue, a step with no `stream`) the node makes the plain call. A
+tool call or a refusal is only in the output. A reply that breaks off midway is `upstream_unavailable`, never a short
+answer, and a caller that leaves stops the model.
+
 ## Errors
 
 | Code | When | Retryable |
@@ -100,4 +119,5 @@ bun run fake         # the fake alone: prints its URL and key
 
 ## Changelog
 
+- 0.2.0 (Plane CAT-89): `azure-openai/chat@1` writes its reply in pieces on a route with a `stream`. Needs BLOK 3.0.0-beta.34.
 - 0.1.0: `azure-openai/chat@1` (llm/chat@1 with tools and structured output) and `azure-openai/embed@1` (llm/embed@1).

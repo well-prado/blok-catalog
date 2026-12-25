@@ -7,6 +7,7 @@
 // system block is written to the cache once and read after. Every reply starts with an empty thinking block.
 // Models: no-such-model 404, fake-busy 429 (retry-after: 7), fake-slow answers after 1.5 s, fake-no-forced refuses
 // tool_choice any/tool with a 400 (as Claude Opus 5.5 does), fake-refuse answers stop_reason refusal.
+import { asAsked, claude } from "../../../../kit/fake-chat-stream";
 import { startFakeHttp } from "../../../../kit/fake-http";
 
 export const FAKE_KEY = "fake-anthropic-key";
@@ -70,7 +71,7 @@ export function startFakeAnthropicV2() {
     if (isCached) cached.add(sys);
     const usage = { input_tokens: input - cacheRead - cacheWrite, cache_creation_input_tokens: cacheWrite, cache_read_input_tokens: cacheRead };
     const reply = (content: object[], stop: string, out: number, extra: object = {}) =>
-      Response.json({
+      asAsked(claude, req, Response.json({
         id: `msg_fake${next}`,
         type: "message",
         role: "assistant",
@@ -80,7 +81,7 @@ export function startFakeAnthropicV2() {
         stop_sequence: null,
         ...extra,
         usage: { ...usage, output_tokens: out },
-      });
+      }));
     if (body.model === "fake-refuse") return reply([], "refusal", 0, { stop_details: { type: "refusal", category: "cyber", explanation: "declined" } });
 
     const last = body.messages.at(-1);

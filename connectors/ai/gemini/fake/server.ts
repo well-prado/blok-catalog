@@ -4,6 +4,7 @@
 // {error: {code, message, status, details?}}. The key is read only from the x-goog-api-key header. A token here is a
 // word. The reply echoes the last turn's text, or, with responseJsonSchema, a value that fits the schema;
 // maxOutputTokens cuts it (finishReason MAX_TOKENS).
+import { asAsked, gemini } from "../../../../kit/fake-chat-stream";
 import { startFakeHttp } from "../../../../kit/fake-http";
 
 export const FAKE_KEY = "fake-gemini-key";
@@ -74,7 +75,7 @@ function batchEmbed(body: any) {
 
 export function startFakeGemini() {
   return startFakeHttp((req) => {
-    const m = /^\/v1beta\/(?:models|tunedModels)\/([^/:]+):(generateContent|embedContent|batchEmbedContents)$/.exec(req.path);
+    const m = /^\/v1beta\/(?:models|tunedModels)\/([^/:]+):(generateContent|streamGenerateContent|embedContent|batchEmbedContents)$/.exec(req.path);
     if (!m || req.method !== "POST") return error(404, "NOT_FOUND", `The requested URL ${req.path} was not found on this server.`);
     if (req.headers.get("x-goog-api-key") !== FAKE_KEY)
       return error(400, "INVALID_ARGUMENT", "API key not valid. Please pass a valid API key.");
@@ -86,7 +87,7 @@ export function startFakeGemini() {
         { "@type": "type.googleapis.com/google.rpc.RetryInfo", retryDelay: "7s" },
       ]);
     if (method === "batchEmbedContents") return batchEmbed(req.body ?? {});
-    return method === "embedContent" ? embed(req.body ?? {}) : generate(req.body ?? {}, model!);
+    return method === "embedContent" ? embed(req.body ?? {}) : asAsked(gemini, req, generate(req.body ?? {}, model!));
   });
 }
 

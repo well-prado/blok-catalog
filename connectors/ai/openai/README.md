@@ -106,6 +106,25 @@ same `speech/synthesize@1`, so a step only changes its `node` and connection. Op
 Answers, not errors: a reply cut by `maxTokens` comes back with `finishReason: "length"` (and no `json`); a model that
 declines comes back with `refusal` set and `text` empty.
 
+## Word by word
+
+On a route whose trigger has a `stream` (BLOK 3.0.0-beta.34), the reply goes out while the model writes it:
+
+```json
+{
+  "name": "ask",
+  "node": "openai/chat@1",
+  "stream": { "data": { "text": "${chunk.text}" }, "event": "text" },
+  "inputs": { "model": "gpt-6-luna", "messages": [{ "role": "user", "content": "${request.body.question}" }] },
+  "connect": { "openai": "openai" }
+}
+```
+
+Each piece is `{ "text": ".." }`. The output is the same as without a stream (text, tool calls, json, usage), so the
+steps after it do not change. When nobody listens (a queue, a step with no `stream`) the node makes the plain call. A
+tool call or a refusal is only in the output. A reply that breaks off midway is `upstream_unavailable`, never a short
+answer, and a caller that leaves stops the model.
+
 ## Errors
 
 The common codes of the catalog standard (`STANDARD.md`), the same for every node:
@@ -164,6 +183,7 @@ No idempotency key is sent.
 The nodes share `nodes/v1/openai/lib/client.ts`: eject `nodes/v1/openai/` whole.
 `examples/openai-ask.json` is ejected as `workflows/v1/openai-ask/openai-ask.json`: `POST /ai/openai/ask` for a
 signed-in caller, rate limited, every error code given a status. Change its `model` to one your account serves.
+`examples/openai-ask-stream.json` (`POST /ai/openai/ask/stream`) answers the same question word by word.
 `examples/openai-transcribe.json` (`POST /ai/openai/transcribe`, `{audioBase64}` of an ogg voice note) and
 `examples/openai-moderate.json` (`POST /ai/openai/moderate`, `{text}` → `{flagged, categories}`) work the same way.
 
@@ -195,6 +215,7 @@ bun run fake         # the fake alone: prints its URL and key
 
 ## Changelog
 
+- 0.6.0 (Plane CAT-89): `openai/chat@1` writes its reply in pieces on a route with a `stream`. Needs BLOK 3.0.0-beta.34.
 - 0.5.0: `openai/chat@1` takes `tools` and `toolChoice`, and answers `toolCalls` and `message`.
 - 0.4.0: `openai/describe-image@1` and `openai/edit-image@1`. `generate-image` now uses `gpt-image-2.6-sunburst` when no model is given: OpenAI turns `gpt-image-2` off on February 10, 2027.
 - 0.3.1 (Plane CAT-32): `openai/speak@1` deprecated. OpenAI shuts down `tts-1`, `tts-1-hd` and `gpt-4o-mini-tts`

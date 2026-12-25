@@ -17,6 +17,7 @@ import {
   type ToolCall,
   type ToolChoice,
 } from "../../../v1/anthropic/lib/messages-v2";
+import type { Write } from "../../../v1/anthropic/lib/stream";
 
 type Input = {
   model: string;
@@ -32,7 +33,7 @@ type Input = {
   stopSequences?: string[];
   timeoutMs?: number;
 };
-type Ctx = { connections?: { anthropic?: Conn } };
+type Ctx = { connections?: { anthropic?: Conn }; write?: Write };
 type Output = {
   text: string;
   json?: unknown;
@@ -65,6 +66,7 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
       output_config: Object.keys(outputConfig).length ? outputConfig : undefined,
     },
     input.timeoutMs,
+    ctx.write,
   );
   const content: any[] = Array.isArray(res.content) ? res.content : [];
   const u = res.usage ?? {};

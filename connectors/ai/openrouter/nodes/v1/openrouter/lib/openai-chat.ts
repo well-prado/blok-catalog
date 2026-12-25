@@ -2,6 +2,7 @@
 // since a node imports only its own connector's files). It turns the family's portable input (messages with
 // toolCalls / role "tool", tools with inputSchema, schema) into the request body, reads the reply back into the
 // family's output, and turns an HTTP answer into the STANDARD.md error codes.
+import { isEventStream, readChatStream, STREAMED, type Write } from "./stream";
 
 export type ToolCall = { id: string; name: string; input: unknown };
 export type Message = {
@@ -141,35 +142,47 @@ export function errorCode(e: ErrorInfo, classify?: Classify): string {
   return "upstream_unavailable";
 }
 
-// POSTs JSON and answers the parsed reply, or throws a declared code. `secret` is cut out of every message.
+// POSTs JSON and answers the parsed reply, or throws a declared code. `secret` is cut out of every message. With
+// `write` it asks for the reply in pieces, hands on each one's text, and answers the same reply put together.
 export async function postJson(
   url: string,
   headers: Record<string, string>,
   body: unknown,
-  opts: { service: string; secret: string; timeoutMs?: number; classify?: Classify },
+  opts: { service: string; secret: string; timeoutMs?: number; classify?: Classify; write?: Write },
 ): Promise<any> {
+  // Never the error's own message: it can carry the URL.
+  const lost = (e: any) => {
+    if (e?.name === "TimeoutError") return fail("timeout", `${opts.service} did not answer in ${opts.timeoutMs ?? DEFAULT_TIMEOUT_MS} ms`);
+    return fail("upstream_unavailable", `${opts.service} did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})`);
+  };
   let res: Response;
-  let raw: string;
+  let raw = "";
+  let streamed = false;
   try {
     res = await fetch(url, {
       method: "POST",
       headers: { "content-type": "application/json", ...headers },
-      body: JSON.stringify(body),
+      body: JSON.stringify(opts.write ? { ...(body as object), ...STREAMED } : body),
       signal: AbortSignal.timeout(opts.timeoutMs ?? DEFAULT_TIMEOUT_MS),
     });
-    raw = await res.text();
-  } catch (e: any) {
-    // Never the error's own message: it can carry the URL.
-    if (e?.name === "TimeoutError") throw fail("timeout", `${opts.service} did not answer in ${opts.timeoutMs ?? DEFAULT_TIMEOUT_MS} ms`);
-    throw fail("upstream_unavailable", `${opts.service} did not answer (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name})`);
+    streamed = opts.write !== undefined && res.ok && isEventStream(res);
+    if (!streamed) raw = await res.text();
+  } catch (e) {
+    throw lost(e);
   }
   let json: any = null;
-  try {
-    json = JSON.parse(raw);
-  } catch {}
+  if (streamed) json = await readChatStream(res, opts.write!, lost);
+  else
+    try {
+      json = JSON.parse(raw);
+    } catch {}
   // OpenRouter can answer 200 with an error in the body when the provider failed after the request was accepted.
   const err = json?.error;
-  if (res.ok && json && !err) return json;
+  if (res.ok && json && !err) {
+    const text = json.choices?.[0]?.message?.content;
+    if (opts.write && !streamed && typeof text === "string" && text) await opts.write({ text }); // it came whole
+    return json;
+  }
   const status = res.ok ? Number(err?.code) || 502 : res.status;
   const info: ErrorInfo = {
     status,

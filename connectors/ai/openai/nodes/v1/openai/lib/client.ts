@@ -2,9 +2,10 @@
 // JSON and answers JSON, `postForm` sends multipart and answers JSON, `postForBytes` sends JSON and answers the bytes
 // (audio), each throwing a common code (STANDARD.md) with `retryable` set. A 401 message echoes part of the key, so it
 // is never passed on; no message carries the key.
+import { isEventStream, readChatStream, STREAMED, type Write } from "./stream.ts";
 
 export type Conn = { apiKey?: string; apiBase?: string; organization?: string };
-export type Ctx = { connections?: { openai?: Conn } };
+export type Ctx = { connections?: { openai?: Conn }; write?: Write };
 
 const RETRYABLE = new Set(["rate_limited", "upstream_unavailable"]);
 const OWN = new WeakSet<Error>();
@@ -95,6 +96,10 @@ async function readCapped(res: Response, maxBytes: number, tooBig: string): Prom
 
 async function json(ctx: Ctx, path: string, body: BodyInit, type: string | null, timeoutMs: number, maxBytes?: number, tooBig = "") {
   const { res, apiKey } = await open(ctx, path, body, type, timeoutMs);
+  return readJson(res, apiKey, timeoutMs, maxBytes, tooBig);
+}
+
+async function readJson(res: Response, apiKey: string, timeoutMs: number, maxBytes?: number, tooBig = "") {
   let text: string;
   try {
     text = maxBytes === undefined ? await res.text() : (await readCapped(res, maxBytes, tooBig)).toString("utf8");
@@ -110,6 +115,22 @@ async function json(ctx: Ctx, path: string, body: BodyInit, type: string | null,
 
 export async function post(ctx: Ctx, path: string, body: unknown, timeoutMs: number, maxBytes?: number, tooBig?: string): Promise<any> {
   return json(ctx, path, JSON.stringify(body), "application/json", timeoutMs, maxBytes, tooBig);
+}
+
+// A Chat Completion: the same JSON whether it came whole or, when `write` listens, in pieces.
+export async function postChat(ctx: Ctx, body: object, timeoutMs: number): Promise<any> {
+  const { write } = ctx;
+  if (!write) return post(ctx, "/chat/completions", body, timeoutMs);
+  const { res, apiKey } = await open(ctx, "/chat/completions", JSON.stringify({ ...body, ...STREAMED }), "application/json", timeoutMs);
+  if (isEventStream(res)) {
+    const whole = await readChatStream(res, write, (e) => wire(e, timeoutMs));
+    if (whole.error) throw refusal(res, JSON.stringify(whole), apiKey);
+    return whole;
+  }
+  const whole = await readJson(res, apiKey, timeoutMs); // a compatible provider that does not stream
+  const text = whole.choices?.[0]?.message?.content;
+  if (typeof text === "string" && text) await write({ text });
+  return whole;
 }
 
 export async function postForm(ctx: Ctx, path: string, form: FormData, timeoutMs: number): Promise<any> {

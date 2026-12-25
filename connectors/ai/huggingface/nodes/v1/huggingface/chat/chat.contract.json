@@ -1,7 +1,7 @@
 {
   "id": "huggingface/chat@1",
   "implements": "llm/chat@1",
-  "description": "Asks an open model for the next message. A suffix on the model picks the provider: :fastest, :cheapest or a provider's name.",
+  "description": "Asks an open model for the next message. A suffix on the model picks the provider: :fastest, :cheapest or a provider's name. On a route with a stream the text also goes out in pieces while the model writes it.",
   "input": {
     "type": "object",
     "properties": {
@@ -254,6 +254,19 @@
       "stopReason",
       "message",
       "usage"
+    ],
+    "additionalProperties": false
+  },
+  "writes": {
+    "type": "object",
+    "description": "A piece of the reply's text, written while the model answers, when the step has a stream and a caller listens.",
+    "properties": {
+      "text": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "text"
     ],
     "additionalProperties": false
   },

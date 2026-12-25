@@ -192,7 +192,7 @@ Counts the input tokens a Claude Messages request would use (POST {apiBase}/v1/m
 - Effects: none
 - Connections: `anthropic`
 - Add: `blokctl node add anthropic/count-tokens@1`
-- Version: 0.3.3 (connector anthropic)
+- Version: 0.4.0 (connector anthropic)
 
 ## anthropic/message@1
 
@@ -204,11 +204,11 @@ One Claude Messages API call (POST {apiBase}/v1/messages, anthropic-version 2026
 - Effects: `network.read`
 - Connections: `anthropic`
 - Add: `blokctl node add anthropic/message@1`
-- Version: 0.3.3 (connector anthropic)
+- Version: 0.4.0 (connector anthropic)
 
 ## anthropic/message@2
 
-One Claude Messages API call (POST {apiBase}/v1/messages, anthropic-version 2023-06-01) with tool use, structured output and prompt caching. The app names model and maxTokens; no defaults. tool_use blocks come back as toolCalls; schema becomes output_config.format json_schema (constrained decoding, no forced tool) and the parsed reply comes back as json; cacheSystem marks the system prompt cache_control ephemeral. A reply cut by maxTokens (stopReason max_tokens) or declined (stopReason refusal) is an answer. message is the reply's content blocks, to append as is for the next turn (thinking blocks included). The key comes from the anthropic connection (apiKey; optional apiBase).
+One Claude Messages API call (POST {apiBase}/v1/messages, anthropic-version 2023-06-01) with tool use, structured output and prompt caching. The app names model and maxTokens; no defaults. tool_use blocks come back as toolCalls; schema becomes output_config.format json_schema (constrained decoding, no forced tool) and the parsed reply comes back as json; cacheSystem marks the system prompt cache_control ephemeral. A reply cut by maxTokens (stopReason max_tokens) or declined (stopReason refusal) is an answer. message is the reply's content blocks, to append as is for the next turn (thinking blocks included). The key comes from the anthropic connection (apiKey; optional apiBase). On a route with a stream the text also goes out in pieces while the model writes it.
 
 - Input: `cacheSystem` boolean, `effort` string, `maxTokens` integer (required), `messages` array (required), `model` string (required), `schema` object, `stopSequences` array, `system` string, `temperature` number, `timeoutMs` integer, `toolChoice` any, `tools` array
 - Output: `json` any, `message` object (required), `refusalCategory` string, `stopReason` string (required), `text` string (required), `toolCalls` array, `usage` object (required)
@@ -216,7 +216,7 @@ One Claude Messages API call (POST {apiBase}/v1/messages, anthropic-version 2023
 - Effects: none
 - Connections: `anthropic`
 - Add: `blokctl node add anthropic/message@2`
-- Version: 0.3.3 (connector anthropic)
+- Version: 0.4.0 (connector anthropic)
 
 ## assemblyai/delete-transcript@1
 
@@ -292,7 +292,7 @@ Checks that a webhook carries the connection's webhookSecret and answers which t
 
 ## azure-openai/chat@1
 
-One Azure OpenAI Chat Completions call (POST {endpoint}/openai/deployments/{deployment}/chat/completions?api-version=..., header api-key). model is the deployment name (deployment overrides it). Tools come back as toolCalls; schema becomes a strict json_schema response_format and the parsed reply comes back as json. A reply cut by maxTokens (stopReason max_tokens) or withheld by the content filter (stopReason refusal) is an answer; a prompt the content filter blocks is provider_rejected. The key comes from the azure-openai connection (endpoint, apiKey, optional apiVersion).
+One Azure OpenAI Chat Completions call (POST {endpoint}/openai/deployments/{deployment}/chat/completions?api-version=..., header api-key). model is the deployment name (deployment overrides it). Tools come back as toolCalls; schema becomes a strict json_schema response_format and the parsed reply comes back as json. A reply cut by maxTokens (stopReason max_tokens) or withheld by the content filter (stopReason refusal) is an answer; a prompt the content filter blocks is provider_rejected. The key comes from the azure-openai connection (endpoint, apiKey, optional apiVersion). On a route with a stream the text also goes out in pieces while the model writes it.
 
 - Input: `apiVersion` string, `deployment` string, `maxTokens` integer, `messages` array (required), `model` string (required), `schema` object, `schemaName` string, `system` string, `temperature` number, `timeoutMs` integer, `toolChoice` any, `tools` array
 - Output: `json` any, `message` object (required), `refusal` string, `stopReason` string (required), `text` string (required), `toolCalls` array, `usage` object (required)
@@ -300,7 +300,7 @@ One Azure OpenAI Chat Completions call (POST {endpoint}/openai/deployments/{depl
 - Effects: none
 - Connections: `azure-openai`
 - Add: `blokctl node add azure-openai/chat@1`
-- Version: 0.1.2 (connector azure-openai)
+- Version: 0.2.0 (connector azure-openai)
 
 ## azure-openai/embed@1
 
@@ -312,11 +312,11 @@ Azure OpenAI Embeddings (POST {endpoint}/openai/deployments/{deployment}/embeddi
 - Effects: none
 - Connections: `azure-openai`
 - Add: `blokctl node add azure-openai/embed@1`
-- Version: 0.1.2 (connector azure-openai)
+- Version: 0.2.0 (connector azure-openai)
 
 ## bedrock/chat@1
 
-Asks a model on Bedrock for the next message (Converse). A schema works on the models that support structured output.
+Asks a model on Bedrock for the next message (Converse). A schema works on the models that support structured output. On a route with a stream the text also goes out in pieces while the model writes it.
 
 - Input: `maxTokens` integer, `messages` array (required), `model` string (required), `schema` object, `schemaName` string, `system` string, `temperature` number, `toolChoice` any, `tools` array
 - Output: `json` any, `message` object (required), `stopReason` string (required), `text` string (required), `toolCalls` array, `usage` object (required)
@@ -324,7 +324,7 @@ Asks a model on Bedrock for the next message (Converse). A schema works on the m
 - Effects: none
 - Connections: `bedrock`
 - Add: `blokctl node add bedrock/chat@1`
-- Version: 0.1.1 (connector bedrock)
+- Version: 0.2.0 (connector bedrock)
 
 ## bedrock/invoke-model@1
 
@@ -336,7 +336,7 @@ Calls a model with its own request body: embeddings, images, or whatever Convers
 - Effects: none
 - Connections: `bedrock`
 - Add: `blokctl node add bedrock/invoke-model@1`
-- Version: 0.1.1 (connector bedrock)
+- Version: 0.2.0 (connector bedrock)
 
 ## cohere/rerank@1
 
@@ -364,7 +364,7 @@ Transcribes recorded audio to text with Deepgram's pre-recorded API (POST /v1/li
 
 ## deepseek/chat@1
 
-Asks a DeepSeek model for the next message. A schema goes in words with JSON mode, since DeepSeek has no json_schema format: check json before trusting it.
+Asks a DeepSeek model for the next message. A schema goes in words with JSON mode, since DeepSeek has no json_schema format: check json before trusting it. On a route with a stream the text also goes out in pieces while the model writes it.
 
 - Input: `maxTokens` integer, `messages` array (required), `model` string (required), `schema` object, `system` string, `temperature` number, `toolChoice` any, `tools` array
 - Output: `json` any, `message` object (required), `model` string, `stopReason` string (required), `text` string (required), `toolCalls` array, `usage` object (required)
@@ -372,7 +372,7 @@ Asks a DeepSeek model for the next message. A schema goes in words with JSON mod
 - Effects: none
 - Connections: `deepseek`
 - Add: `blokctl node add deepseek/chat@1`
-- Version: 0.1.2 (connector deepseek)
+- Version: 0.2.0 (connector deepseek)
 
 ## elevenlabs/speak@1
 
@@ -444,11 +444,11 @@ Gemini embeddings; implements llm/embed@1. One text is one embedContent call (PO
 - Effects: `network.read`
 - Connections: `gemini`
 - Add: `blokctl node add gemini/embed@1`
-- Version: 0.3.0 (connector gemini)
+- Version: 0.4.0 (connector gemini)
 
 ## gemini/generate@1
 
-One Gemini generateContent call (POST {apiBase}/models/{model}:generateContent); implements llm/chat@1. Give a prompt, messages ({role, content}, as llm/chat@1 takes them), or contents in the API's shape (contents wins, then messages, then prompt). The app names the model. With jsonSchema (or schema) the answer is constrained to that schema (responseJsonSchema) and returned parsed as json. With tools the reply may ask for some of them: toolCalls, and stopReason tool_use; append message and one {role: tool, toolCallId, content} per call, and ask again. A reply cut by maxTokens (finishReason MAX_TOKENS) or stopped for safety is an answer, not an error; a prompt Gemini blocks outright is provider_rejected. The key comes from the gemini connection (apiKey, sent in the x-goog-api-key header; optional apiBase). Errors are the common codes; rate_limited and upstream_unavailable are retryable.
+One Gemini generateContent call (POST {apiBase}/models/{model}:generateContent); implements llm/chat@1. Give a prompt, messages ({role, content}, as llm/chat@1 takes them), or contents in the API's shape (contents wins, then messages, then prompt). The app names the model. With jsonSchema (or schema) the answer is constrained to that schema (responseJsonSchema) and returned parsed as json. With tools the reply may ask for some of them: toolCalls, and stopReason tool_use; append message and one {role: tool, toolCallId, content} per call, and ask again. A reply cut by maxTokens (finishReason MAX_TOKENS) or stopped for safety is an answer, not an error; a prompt Gemini blocks outright is provider_rejected. The key comes from the gemini connection (apiKey, sent in the x-goog-api-key header; optional apiBase). Errors are the common codes; rate_limited and upstream_unavailable are retryable. On a route with a stream the text also goes out in pieces while the model writes it.
 
 - Input: `contents` array, `jsonSchema` object, `maxTokens` integer, `messages` array, `model` string (required), `prompt` string, `schema` object, `system` string, `systemInstruction` string, `temperature` number, `toolChoice` any, `tools` array
 - Output: `finishReason` string (required), `json` any, `message` object (required), `stopReason` string (required), `text` string (required), `toolCalls` array, `usage` object (required)
@@ -456,11 +456,11 @@ One Gemini generateContent call (POST {apiBase}/models/{model}:generateContent);
 - Effects: `network.read`
 - Connections: `gemini`
 - Add: `blokctl node add gemini/generate@1`
-- Version: 0.3.0 (connector gemini)
+- Version: 0.4.0 (connector gemini)
 
 ## groq/chat@1
 
-Asks a model Groq serves for the next message. A schema is sent as a best-effort json_schema (strict works on few models): json is there when the reply parses.
+Asks a model Groq serves for the next message. A schema is sent as a best-effort json_schema (strict works on few models): json is there when the reply parses. On a route with a stream the text also goes out in pieces while the model writes it.
 
 - Input: `maxTokens` integer, `messages` array (required), `model` string (required), `schema` object, `schemaName` string, `system` string, `temperature` number, `toolChoice` any, `tools` array
 - Output: `json` any, `message` object (required), `model` string, `stopReason` string (required), `text` string (required), `toolCalls` array, `usage` object (required)
@@ -468,7 +468,7 @@ Asks a model Groq serves for the next message. A schema is sent as a best-effort
 - Effects: none
 - Connections: `groq`
 - Add: `blokctl node add groq/chat@1`
-- Version: 0.1.2 (connector groq)
+- Version: 0.2.0 (connector groq)
 
 ## heygen/create-video@1
 
@@ -556,7 +556,7 @@ Checks the signature of a call to a webhook endpoint registered at HeyGen, and a
 
 ## huggingface/chat@1
 
-Asks an open model for the next message. A suffix on the model picks the provider: :fastest, :cheapest or a provider's name.
+Asks an open model for the next message. A suffix on the model picks the provider: :fastest, :cheapest or a provider's name. On a route with a stream the text also goes out in pieces while the model writes it.
 
 - Input: `maxTokens` integer, `messages` array (required), `model` string (required), `schema` object, `schemaName` string, `system` string, `temperature` number, `toolChoice` any, `tools` array
 - Output: `json` any, `message` object (required), `model` string, `stopReason` string (required), `text` string (required), `toolCalls` array, `usage` object (required)
@@ -564,7 +564,7 @@ Asks an open model for the next message. A suffix on the model picks the provide
 - Effects: none
 - Connections: `huggingface`
 - Add: `blokctl node add huggingface/chat@1`
-- Version: 0.1.1 (connector huggingface)
+- Version: 0.2.0 (connector huggingface)
 
 ## huggingface/embed@1
 
@@ -576,7 +576,7 @@ Turns texts into embedding vectors.
 - Effects: none
 - Connections: `huggingface`
 - Add: `blokctl node add huggingface/embed@1`
-- Version: 0.1.1 (connector huggingface)
+- Version: 0.2.0 (connector huggingface)
 
 ## ideogram/generate-image@1
 
@@ -712,7 +712,7 @@ Lists the tools an MCP server offers, over Streamable HTTP (JSON-RPC 2.0 by POST
 
 ## minimax/chat@1
 
-Asks a MiniMax model for the next message.
+Asks a MiniMax model for the next message. On a route with a stream the text also goes out in pieces while the model writes it.
 
 - Input: `maxTokens` integer, `messages` array (required), `model` string (required), `schema` object, `schemaName` string, `system` string, `temperature` number, `toolChoice` any, `tools` array
 - Output: `json` any, `message` object (required), `model` string, `stopReason` string (required), `text` string (required), `toolCalls` array, `usage` object (required)
@@ -720,11 +720,11 @@ Asks a MiniMax model for the next message.
 - Effects: none
 - Connections: `minimax`
 - Add: `blokctl node add minimax/chat@1`
-- Version: 0.1.0 (connector minimax)
+- Version: 0.2.0 (connector minimax)
 
 ## mistral/chat@1
 
-Asks a Mistral model for the next message.
+Asks a Mistral model for the next message. On a route with a stream the text also goes out in pieces while the model writes it.
 
 - Input: `maxTokens` integer, `messages` array (required), `model` string (required), `schema` object, `schemaName` string, `system` string, `temperature` number, `toolChoice` any, `tools` array
 - Output: `json` any, `message` object (required), `model` string, `stopReason` string (required), `text` string (required), `toolCalls` array, `usage` object (required)
@@ -732,7 +732,7 @@ Asks a Mistral model for the next message.
 - Effects: none
 - Connections: `mistral`
 - Add: `blokctl node add mistral/chat@1`
-- Version: 0.1.2 (connector mistral)
+- Version: 0.2.0 (connector mistral)
 
 ## mistral/embed@1
 
@@ -744,11 +744,11 @@ Turns texts into embedding vectors.
 - Effects: none
 - Connections: `mistral`
 - Add: `blokctl node add mistral/embed@1`
-- Version: 0.1.2 (connector mistral)
+- Version: 0.2.0 (connector mistral)
 
 ## moonshot/chat@1
 
-Asks a Kimi model for the next message.
+Asks a Kimi model for the next message. On a route with a stream the text also goes out in pieces while the model writes it.
 
 - Input: `maxTokens` integer, `messages` array (required), `model` string (required), `schema` object, `schemaName` string, `system` string, `temperature` number, `toolChoice` any, `tools` array
 - Output: `json` any, `message` object (required), `model` string, `stopReason` string (required), `text` string (required), `toolCalls` array, `usage` object (required)
@@ -756,11 +756,11 @@ Asks a Kimi model for the next message.
 - Effects: none
 - Connections: `moonshot`
 - Add: `blokctl node add moonshot/chat@1`
-- Version: 0.1.0 (connector moonshot)
+- Version: 0.2.0 (connector moonshot)
 
 ## ollama/chat@1
 
-Asks a model on an Ollama server for the next message. A schema constrains the reply.
+Asks a model on an Ollama server for the next message. A schema constrains the reply. On a route with a stream the text also goes out in pieces while the model writes it.
 
 - Input: `maxTokens` integer, `messages` array (required), `model` string (required), `schema` object, `system` string, `temperature` number, `tools` array
 - Output: `json` any, `message` object (required), `model` string, `stopReason` string (required), `text` string (required), `toolCalls` array, `usage` object (required)
@@ -768,7 +768,7 @@ Asks a model on an Ollama server for the next message. A schema constrains the r
 - Effects: none
 - Connections: `ollama`
 - Add: `blokctl node add ollama/chat@1`
-- Version: 0.1.2 (connector ollama)
+- Version: 0.2.0 (connector ollama)
 
 ## ollama/embed@1
 
@@ -780,11 +780,11 @@ Turns texts into embedding vectors on an Ollama server.
 - Effects: none
 - Connections: `ollama`
 - Add: `blokctl node add ollama/embed@1`
-- Version: 0.1.2 (connector ollama)
+- Version: 0.2.0 (connector ollama)
 
 ## openai/chat@1
 
-One OpenAI Chat Completions call (POST {apiBase}/chat/completions), or the same call on any OpenAI-compatible provider through apiBase; implements llm/chat@1. The app names the model. system, when given, goes first as a system message. With jsonSchema (or schema) the answer is constrained to that schema (strict structured output) and returned parsed as json. With tools the reply may ask for some of them: toolCalls, and stopReason tool_use; append message and one {role: tool, toolCallId, content} per call, and ask again. A reply cut by maxTokens is an answer with finishReason (and stopReason) length, not an error. The key comes from the openai connection (apiKey; optional apiBase and organization). Errors are the common codes; rate_limited and upstream_unavailable are retryable.
+One OpenAI Chat Completions call (POST {apiBase}/chat/completions), or the same call on any OpenAI-compatible provider through apiBase; implements llm/chat@1. The app names the model. system, when given, goes first as a system message. With jsonSchema (or schema) the answer is constrained to that schema (strict structured output) and returned parsed as json. With tools the reply may ask for some of them: toolCalls, and stopReason tool_use; append message and one {role: tool, toolCallId, content} per call, and ask again. A reply cut by maxTokens is an answer with finishReason (and stopReason) length, not an error. The key comes from the openai connection (apiKey; optional apiBase and organization). Errors are the common codes; rate_limited and upstream_unavailable are retryable. On a route with a stream the text also goes out in pieces while the model writes it.
 
 - Input: `jsonSchema` object, `maxTokens` integer, `messages` array (required), `model` string (required), `schema` object, `system` string, `temperature` number, `toolChoice` any, `tools` array
 - Output: `finishReason` string (required), `json` any, `message` object (required), `refusal` string, `stopReason` string (required), `text` string (required), `toolCalls` array, `usage` object (required)
@@ -792,7 +792,7 @@ One OpenAI Chat Completions call (POST {apiBase}/chat/completions), or the same 
 - Effects: `network.read`
 - Connections: `openai`
 - Add: `blokctl node add openai/chat@1`
-- Version: 0.5.0 (connector openai)
+- Version: 0.6.0 (connector openai)
 
 ## openai/describe-image@1
 
@@ -804,7 +804,7 @@ Answers a question about images, or reads what is written in them, as text or as
 - Effects: `network.read`
 - Connections: `openai`
 - Add: `blokctl node add openai/describe-image@1`
-- Version: 0.5.0 (connector openai)
+- Version: 0.6.0 (connector openai)
 
 ## openai/edit-image@1
 
@@ -816,7 +816,7 @@ Changes an image, or makes one out of several, as a prompt says.
 - Effects: `network.read`
 - Connections: `openai`
 - Add: `blokctl node add openai/edit-image@1`
-- Version: 0.5.0 (connector openai)
+- Version: 0.6.0 (connector openai)
 
 ## openai/embed@1
 
@@ -828,7 +828,7 @@ OpenAI Embeddings (POST {apiBase}/embeddings) for one text or a list, or the sam
 - Effects: `network.read`
 - Connections: `openai`
 - Add: `blokctl node add openai/embed@1`
-- Version: 0.5.0 (connector openai)
+- Version: 0.6.0 (connector openai)
 
 ## openai/generate-image@1
 
@@ -840,7 +840,7 @@ Makes images from a prompt with OpenAI (POST {apiBase}/images/generations). mode
 - Effects: `network.read`
 - Connections: `openai`
 - Add: `blokctl node add openai/generate-image@1`
-- Version: 0.5.0 (connector openai)
+- Version: 0.6.0 (connector openai)
 
 ## openai/moderate@1
 
@@ -852,7 +852,7 @@ Says whether a text, an image or both are harmful, with OpenAI Moderation (POST 
 - Effects: `network.read`
 - Connections: `openai`
 - Add: `blokctl node add openai/moderate@1`
-- Version: 0.5.0 (connector openai)
+- Version: 0.6.0 (connector openai)
 
 ## openai/speak@1
 
@@ -864,7 +864,7 @@ Deprecated: OpenAI shuts down tts-1, tts-1-hd and gpt-4o-mini-tts on 2027-01-06 
 - Effects: `network.read`
 - Connections: `openai`
 - Add: `blokctl node add openai/speak@1`
-- Version: 0.5.0 (connector openai)
+- Version: 0.6.0 (connector openai)
 
 ## openai/transcribe@1
 
@@ -876,11 +876,11 @@ Transcribes recorded audio to text with OpenAI (POST {apiBase}/audio/transcripti
 - Effects: `network.read`
 - Connections: `openai`
 - Add: `blokctl node add openai/transcribe@1`
-- Version: 0.5.0 (connector openai)
+- Version: 0.6.0 (connector openai)
 
 ## openrouter/chat@1
 
-One OpenRouter Chat Completions call (POST {apiBase}/chat/completions, default https://openrouter.ai/api/v1): any model OpenRouter routes (anthropic/claude-opus-5-5, openai/..., meta-llama/...). Tools come back as toolCalls; schema becomes a strict json_schema response_format and the parsed reply comes back as json. Out of credits is quota_exceeded, a moderation block provider_rejected. The key comes from the openrouter connection (apiKey; optional apiBase, referer, title).
+One OpenRouter Chat Completions call (POST {apiBase}/chat/completions, default https://openrouter.ai/api/v1): any model OpenRouter routes (anthropic/claude-opus-5-5, openai/..., meta-llama/...). Tools come back as toolCalls; schema becomes a strict json_schema response_format and the parsed reply comes back as json. Out of credits is quota_exceeded, a moderation block provider_rejected. The key comes from the openrouter connection (apiKey; optional apiBase, referer, title). On a route with a stream the text also goes out in pieces while the model writes it.
 
 - Input: `maxTokens` integer, `messages` array (required), `model` string (required), `models` array, `schema` object, `schemaName` string, `system` string, `temperature` number, `timeoutMs` integer, `toolChoice` any, `tools` array
 - Output: `json` any, `message` object (required), `model` string, `refusal` string, `stopReason` string (required), `text` string (required), `toolCalls` array, `usage` object (required)
@@ -888,7 +888,7 @@ One OpenRouter Chat Completions call (POST {apiBase}/chat/completions, default h
 - Effects: none
 - Connections: `openrouter`
 - Add: `blokctl node add openrouter/chat@1`
-- Version: 0.1.2 (connector openrouter)
+- Version: 0.2.0 (connector openrouter)
 
 ## perplexity/ask@1
 
@@ -904,7 +904,7 @@ Answers a question from a web search, with the pages it found.
 
 ## qwen/chat@1
 
-Asks a Qwen model for the next message.
+Asks a Qwen model for the next message. On a route with a stream the text also goes out in pieces while the model writes it.
 
 - Input: `maxTokens` integer, `messages` array (required), `model` string (required), `schema` object, `schemaName` string, `system` string, `temperature` number, `toolChoice` any, `tools` array
 - Output: `json` any, `message` object (required), `model` string, `stopReason` string (required), `text` string (required), `toolCalls` array, `usage` object (required)
@@ -912,7 +912,7 @@ Asks a Qwen model for the next message.
 - Effects: none
 - Connections: `qwen`
 - Add: `blokctl node add qwen/chat@1`
-- Version: 0.1.0 (connector qwen)
+- Version: 0.2.0 (connector qwen)
 
 ## qwen/embed@1
 
@@ -924,7 +924,7 @@ Turns texts into embedding vectors.
 - Effects: none
 - Connections: `qwen`
 - Add: `blokctl node add qwen/embed@1`
-- Version: 0.1.0 (connector qwen)
+- Version: 0.2.0 (connector qwen)
 
 ## replicate/cancel-run@1
 
@@ -1180,7 +1180,7 @@ Checks that an event comes from your Vapi server credential and answers it: a ca
 
 ## vercel-ai-gateway/chat@1
 
-Asks a model for the next message; its id starts with the provider: anthropic/..., openai/...
+Asks a model for the next message; its id starts with the provider: anthropic/..., openai/... On a route with a stream the text also goes out in pieces while the model writes it.
 
 - Input: `maxTokens` integer, `messages` array (required), `model` string (required), `schema` object, `schemaName` string, `system` string, `temperature` number, `toolChoice` any, `tools` array
 - Output: `json` any, `message` object (required), `model` string, `stopReason` string (required), `text` string (required), `toolCalls` array, `usage` object (required)
@@ -1188,7 +1188,7 @@ Asks a model for the next message; its id starts with the provider: anthropic/..
 - Effects: none
 - Connections: `vercel-ai-gateway`
 - Add: `blokctl node add vercel-ai-gateway/chat@1`
-- Version: 0.1.0 (connector vercel-ai-gateway)
+- Version: 0.2.0 (connector vercel-ai-gateway)
 
 ## vercel-ai-gateway/embed@1
 
@@ -1200,7 +1200,7 @@ Turns texts into embedding vectors.
 - Effects: none
 - Connections: `vercel-ai-gateway`
 - Add: `blokctl node add vercel-ai-gateway/embed@1`
-- Version: 0.1.0 (connector vercel-ai-gateway)
+- Version: 0.2.0 (connector vercel-ai-gateway)
 
 ## vertex-ai/embed@1
 
@@ -1212,11 +1212,11 @@ Turns texts into embedding vectors.
 - Effects: none
 - Connections: `vertex`
 - Add: `blokctl node add vertex-ai/embed@1`
-- Version: 0.2.0 (connector vertex-ai)
+- Version: 0.3.0 (connector vertex-ai)
 
 ## vertex-ai/generate@1
 
-Asks a Gemini model on Vertex AI for the next message, in text or in JSON that fits a schema.
+Asks a Gemini model on Vertex AI for the next message, in text or in JSON that fits a schema. On a route with a stream the text also goes out in pieces while the model writes it.
 
 - Input: `maxTokens` integer, `messages` array (required), `model` string (required), `schema` object, `system` string, `temperature` number, `toolChoice` any, `tools` array
 - Output: `json` any, `message` object (required), `model` string, `stopReason` string (required), `text` string (required), `toolCalls` array, `usage` object (required)
@@ -1224,7 +1224,7 @@ Asks a Gemini model on Vertex AI for the next message, in text or in JSON that f
 - Effects: none
 - Connections: `vertex`
 - Add: `blokctl node add vertex-ai/generate@1`
-- Version: 0.2.0 (connector vertex-ai)
+- Version: 0.3.0 (connector vertex-ai)
 
 ## voyage/embed@1
 
@@ -1252,7 +1252,7 @@ Ranks documents by relevance to a query with a Voyage AI reranker (POST /v1/rera
 
 ## xai/chat@1
 
-Asks a Grok model for the next message.
+Asks a Grok model for the next message. On a route with a stream the text also goes out in pieces while the model writes it.
 
 - Input: `maxTokens` integer, `messages` array (required), `model` string (required), `schema` object, `schemaName` string, `system` string, `temperature` number, `toolChoice` any, `tools` array
 - Output: `json` any, `message` object (required), `model` string, `stopReason` string (required), `text` string (required), `toolCalls` array, `usage` object (required)
@@ -1260,7 +1260,7 @@ Asks a Grok model for the next message.
 - Effects: none
 - Connections: `xai`
 - Add: `blokctl node add xai/chat@1`
-- Version: 0.1.1 (connector xai)
+- Version: 0.2.0 (connector xai)
 
 ## xai/generate-image@1
 
@@ -1272,7 +1272,7 @@ Makes images from a description.
 - Effects: `xai.image`
 - Connections: `xai`
 - Add: `blokctl node add xai/generate-image@1`
-- Version: 0.1.1 (connector xai)
+- Version: 0.2.0 (connector xai)
 
 ## cloudflare/create-record@1
 
