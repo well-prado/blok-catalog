@@ -1,0 +1,176 @@
+{
+  "id": "pushpad/send-notification@1",
+  "description": "Sends a web push notification now or at a time, to every subscriber, or only to the uids and tags given. Pushpad takes no idempotency key: a step that has started before (a crash or a lost answer) sends nothing and answers status maybe_sent.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "body": {
+        "type": "string",
+        "minLength": 1
+      },
+      "title": {
+        "type": "string",
+        "description": "Absent: the project's name."
+      },
+      "targetUrl": {
+        "type": "string",
+        "description": "What a click opens. Absent: the project's website."
+      },
+      "iconUrl": {
+        "type": "string"
+      },
+      "badgeUrl": {
+        "type": "string"
+      },
+      "imageUrl": {
+        "type": "string"
+      },
+      "ttlSeconds": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "How long to keep trying a device that is off."
+      },
+      "requireInteraction": {
+        "type": "boolean",
+        "description": "Stay on screen until the person acts."
+      },
+      "silent": {
+        "type": "boolean"
+      },
+      "urgent": {
+        "type": "boolean"
+      },
+      "starred": {
+        "type": "boolean",
+        "description": "Keep it in the project's list of starred notifications."
+      },
+      "customData": {
+        "type": "string",
+        "description": "Passed to the JavaScript of an action button."
+      },
+      "actions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "targetUrl": {
+              "type": "string"
+            },
+            "icon": {
+              "type": "string"
+            },
+            "action": {
+              "type": "string",
+              "pattern": "^\\w+$"
+            }
+          },
+          "required": [
+            "title"
+          ],
+          "additionalProperties": false
+        },
+        "description": "The notification's buttons."
+      },
+      "sendAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "An ISO 8601 time to send it at. Absent: now."
+      },
+      "uids": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "Only these users. An empty list reaches no one."
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "Only this segment: tags and expressions (`a && !b`), any of which is enough. An empty list reaches no one."
+      },
+      "customMetrics": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "maxItems": 3,
+        "description": "Buckets made in the project's settings."
+      }
+    },
+    "required": [
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "maybe_sent"
+        ]
+      },
+      "id": {
+        "type": "integer",
+        "description": "The notification's id at Pushpad."
+      },
+      "scheduled": {
+        "type": "integer",
+        "description": "How many devices it goes to; absent with sendAt."
+      },
+      "uids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Of the uids asked for, those with a device."
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "quota_exceeded",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "nothingDone": [
+    "rate_limited"
+  ],
+  "effects": [
+    "push.send"
+  ],
+  "connections": {
+    "pushpad": {
+      "provider": "pushpad"
+    }
+  },
+  "uses": {
+    "modules": [
+      "pushpad/lib@1"
+    ]
+  }
+}

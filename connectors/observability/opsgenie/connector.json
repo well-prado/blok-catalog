@@ -1,0 +1,30 @@
+{
+  "name": "opsgenie",
+  "version": "0.1.0",
+  "category": "observability",
+  "description": "Open, acknowledge and close Opsgenie alerts through its Alert API.",
+  "keywords": [
+    "opsgenie",
+    "atlassian",
+    "alert",
+    "incident",
+    "on-call",
+    "oncall",
+    "monitoring"
+  ],
+  "nodes": [
+    "opsgenie/acknowledge-alert@1",
+    "opsgenie/close-alert@1",
+    "opsgenie/create-alert@1"
+  ],
+  "connections": {
+    "opsgenie": {
+      "provider": "opsgenie",
+      "fields": {
+        "apiKey": "An API integration's key (secret).",
+        "apiBase": "Optional. Default https://api.opsgenie.com; https://api.eu.opsgenie.com for an account in the EU, the fake in tests."
+      }
+    }
+  },
+  "dependencies": {}
+}

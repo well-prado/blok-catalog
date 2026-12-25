@@ -1,0 +1,28 @@
+{
+  "name": "pushpad",
+  "version": "0.1.0",
+  "category": "communication",
+  "description": "Send web push notifications through Pushpad to everyone who subscribed, to some users or to a segment.",
+  "keywords": [
+    "pushpad",
+    "push",
+    "web push",
+    "notification",
+    "browser",
+    "segment"
+  ],
+  "nodes": [
+    "pushpad/send-notification@1"
+  ],
+  "connections": {
+    "pushpad": {
+      "provider": "pushpad",
+      "fields": {
+        "accessToken": "An access token from the account's settings (secret).",
+        "projectId": "The project's id.",
+        "apiBase": "Optional. Default https://pushpad.xyz; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

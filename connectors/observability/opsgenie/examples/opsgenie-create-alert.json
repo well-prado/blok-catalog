@@ -1,0 +1,47 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "OpsgenieCreateAlert",
+  "description": "Opens an alert, or adds to the open one with the same alias, for a signed-in caller. Ejected as workflows/v1/opsgenie-create-alert/opsgenie-create-alert.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/opsgenie/create-alert",
+      "status": 200,
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 10,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "conflict": 409,
+        "provider_rejected": 422,
+        "rate_limited": 429,
+        "upstream_unavailable": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "run",
+      "node": "opsgenie/create-alert@1",
+      "inputs": {
+        "message": "Disk is full",
+        "priority": "P1",
+        "tags": [
+          "db"
+        ]
+      },
+      "connect": {
+        "opsgenie": "opsgenie"
+      }
+    }
+  ]
+}

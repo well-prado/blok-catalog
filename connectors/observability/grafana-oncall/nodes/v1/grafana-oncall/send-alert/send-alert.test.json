@@ -1,0 +1,31 @@
+{
+  "node": "grafana-oncall/send-alert@1",
+  "connections": {
+    "grafana-oncall": {
+      "webhookUrl": "http://127.0.0.1:9/integrations/v1/formatted_webhook/fake-token/"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "title": "Disk is full",
+        "message": "db1 has 2% left",
+        "link": "https://example.com/db1"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    },
+    {
+      "name": "state ok with no alertUid: invalid_input",
+      "input": {
+        "title": "x",
+        "state": "ok"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "name": "grafana-oncall",
+  "version": "0.1.0",
+  "category": "observability",
+  "description": "Open and resolve alerts in Grafana OnCall (Grafana Cloud IRM) through a formatted webhook integration.",
+  "keywords": [
+    "grafana",
+    "oncall",
+    "on-call",
+    "irm",
+    "alert",
+    "incident",
+    "monitoring",
+    "webhook"
+  ],
+  "nodes": [
+    "grafana-oncall/send-alert@1"
+  ],
+  "connections": {
+    "grafana-oncall": {
+      "provider": "grafana-oncall",
+      "fields": {
+        "webhookUrl": "The address of a \"Formatted webhook\" integration (secret: it holds the integration's token)."
+      }
+    }
+  },
+  "dependencies": {}
+}

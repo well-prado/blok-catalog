@@ -1,0 +1,28 @@
+{
+  "name": "getstream",
+  "version": "0.1.0",
+  "category": "communication",
+  "description": "Send messages to a GetStream (Stream Chat) channel from the server.",
+  "keywords": [
+    "getstream",
+    "stream",
+    "stream chat",
+    "chat",
+    "message",
+    "in-app"
+  ],
+  "nodes": [
+    "getstream/send-message@1"
+  ],
+  "connections": {
+    "getstream": {
+      "provider": "getstream",
+      "fields": {
+        "apiKey": "The app's API key.",
+        "apiSecret": "The app's API secret (secret): the nodes sign a server token with it.",
+        "apiBase": "Optional. Default https://chat.stream-io-api.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}

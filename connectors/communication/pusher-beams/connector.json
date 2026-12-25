@@ -1,0 +1,29 @@
+{
+  "name": "pusher-beams",
+  "version": "0.1.0",
+  "category": "communication",
+  "description": "Publish push notifications through Pusher Beams to the devices of an interest or of your users.",
+  "keywords": [
+    "pusher",
+    "beams",
+    "push",
+    "notification",
+    "ios",
+    "android",
+    "web push"
+  ],
+  "nodes": [
+    "pusher-beams/publish@1"
+  ],
+  "connections": {
+    "pusher-beams": {
+      "provider": "pusher-beams",
+      "fields": {
+        "instanceId": "The Beams instance's id.",
+        "secretKey": "The instance's secret key (secret).",
+        "apiBase": "Optional. Default https://<instanceId>.pushnotifications.pusher.com; the tests point it at the fake."
+      }
+    }
+  },
+  "dependencies": {}
+}
