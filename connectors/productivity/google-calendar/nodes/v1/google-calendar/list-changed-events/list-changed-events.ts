@@ -1,19 +1,13 @@
 // google-calendar/list-changed-events@1: Lists the events made, changed or cancelled since a point in time, for a
 // workflow that runs on a schedule.
 import { calendar, seg, fail, type CalendarCtx as Ctx } from "../lib/client.ts";
+import { eventOf } from "../lib/event.ts";
 
 type Input = { calendarId?: string; syncToken?: string };
 type Output = {
   events: { id: string; status: string; summary: string; description: string; location: string; start: string; end: string; allDay: boolean; attendees: { email: string; response: string }[]; url: string; meetUrl: string | null; updated: string }[];
   syncToken: string;
 };
-
-const eventOf = (e: any) => ({
-  id: e.id, status: e.status ?? "", summary: e.summary ?? "", description: e.description ?? "", location: e.location ?? "",
-  start: e.start?.dateTime ?? e.start?.date ?? "", end: e.end?.dateTime ?? e.end?.date ?? "", allDay: Boolean(e.start?.date),
-  attendees: (e.attendees ?? []).map((x: any) => ({ email: x.email ?? "", response: x.responseStatus ?? "" })),
-  url: e.htmlLink ?? "", meetUrl: e.hangoutLink ?? null, updated: e.updated ?? "",
-});
 
 export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
   const first = input.syncToken === undefined;

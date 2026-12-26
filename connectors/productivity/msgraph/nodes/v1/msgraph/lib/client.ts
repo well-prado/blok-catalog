@@ -129,7 +129,7 @@ export async function graph(
   if (s === 401) throw fail("unauthorized", `${said}: the token expired, was revoked or is for another resource`);
   if (QUOTA.has(code)) throw fail("quota_exceeded", said);
   if (s === 403) throw fail("forbidden", `${said}: the app or user lacks the permission (e.g. Calendars.ReadWrite, Mail.Send)`);
-  if (s === 404) throw fail("not_found", said);
+  if (s === 404 || s === 410) throw fail("not_found", said);
   if (s === 409) throw fail("conflict", said);
   if (s === 429) throw fail("rate_limited", `${said} (retry after ${res.headers.get("retry-after") ?? "?"} s)`);
   if (s >= 400 && s < 500) throw fail("invalid_input", said);

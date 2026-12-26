@@ -1,9 +1,9 @@
 {
   "name": "msgraph",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "category": "productivity",
   "description": "Outlook email, calendar and contacts, Teams channels, chats and meetings, OneDrive and SharePoint files, Excel rows, SharePoint lists, To Do tasks and Entra ID users and groups through Microsoft Graph, with a delegated access token or the app's client credentials.",
-  "keywords": ["microsoft", "graph", "msgraph", "outlook", "office365", "microsoft365", "calendar", "agenda", "event", "teams", "email", "mail", "send", "onedrive", "sharepoint", "excel", "files", "list", "inbox", "to-do", "tasks", "entra", "azure-ad", "users", "groups", "onboarding", "contacts", "channel", "chat", "reply", "events"],
+  "keywords": ["microsoft", "graph", "msgraph", "outlook", "office365", "microsoft365", "calendar", "agenda", "event", "teams", "email", "mail", "send", "onedrive", "sharepoint", "excel", "files", "list", "inbox", "to-do", "tasks", "entra", "azure-ad", "users", "groups", "onboarding", "contacts", "channel", "chat", "reply", "events", "trigger", "listen"],
   "nodes": [
     "msgraph/add-to-group@1",
     "msgraph/append-table-rows@1",
@@ -27,6 +27,8 @@
     "msgraph/list-teams@1",
     "msgraph/list-todos@1",
     "msgraph/list-users@1",
+    "msgraph/listen-files@1",
+    "msgraph/listen-mail@1",
     "msgraph/read-sheet@1",
     "msgraph/reply-message@1",
     "msgraph/send-channel-message@1",
@@ -60,6 +62,8 @@
     "refresh": "rotates",
     "expiresIn": 3600,
     "scopes": {
+      "msgraph/listen-files@1": ["Files.Read"],
+      "msgraph/listen-mail@1": ["Mail.Read"],
       "*": ["offline_access"],
       "msgraph/add-to-group@1": ["GroupMember.ReadWrite.All"],
       "msgraph/append-table-rows@1": ["Files.ReadWrite"],

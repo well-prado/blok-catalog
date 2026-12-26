@@ -1,9 +1,9 @@
 {
   "name": "gmail",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "category": "communication",
   "description": "Send, answer, read, draft, label and trash email in a Gmail account, whole conversations too, through the Gmail API, with an OAuth access token the app obtains.",
-  "keywords": ["gmail", "google", "email", "mail", "send", "inbox", "smtp", "message", "notification", "reply", "draft", "label", "attachment", "thread", "conversation", "trash", "history"],
+  "keywords": ["gmail", "google", "email", "mail", "send", "inbox", "smtp", "message", "notification", "reply", "draft", "label", "attachment", "thread", "conversation", "trash", "history", "trigger", "listen"],
   "nodes": [
     "gmail/create-draft@1",
     "gmail/create-label@1",
@@ -14,6 +14,7 @@
     "gmail/list-messages@1",
     "gmail/list-new-messages@1",
     "gmail/list-threads@1",
+    "gmail/listen@1",
     "gmail/modify-labels@1",
     "gmail/reply@1",
     "gmail/send-draft@1",
@@ -39,6 +40,7 @@
     "expiresIn": 3600,
     "authorizeParams": { "access_type": "offline", "prompt": "consent" },
     "scopes": {
+      "gmail/listen@1": ["https://www.googleapis.com/auth/gmail.readonly"],
       "gmail/create-draft@1": ["https://www.googleapis.com/auth/gmail.compose"],
       "gmail/send-draft@1": ["https://www.googleapis.com/auth/gmail.compose"],
       "gmail/get-attachment@1": ["https://www.googleapis.com/auth/gmail.readonly"],

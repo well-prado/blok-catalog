@@ -2,7 +2,7 @@
 // time and see that rule, and only it, go red (scripts/checks.test.ts).
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, normalize, relative } from "node:path";
-import { buildIndex, buildNodesMd, findConnectors, findNodes, findRecipes, readJson, RECIPE_PARTS, type Found, type NodePack, type Recipe } from "./index";
+import { buildIndex, buildNodesMd, findConnectors, findCopies, findNodes, findRecipes, readJson, RECIPE_PARTS, type Found, type NodePack, type Recipe } from "./index";
 
 export const RULES = {
   manifest: "connector.json matches its folders; package.json, README.md, fake/, tests/ and examples/ are there",
@@ -484,6 +484,8 @@ export function checkCatalog(root: string): Problem[] {
     checkNodeSources(root, p, add);
   }
   const indexPath = join(root, "index.json");
+  for (const { file, from } of findCopies(root))
+    if (readFileSync(join(root, file), "utf8") !== readFileSync(join(root, from), "utf8")) add("standard", file, `is not the same as ${from}: change that one and run bun run index`);
   const index = buildIndex(root);
   if (!existsSync(indexPath) || readFileSync(indexPath, "utf8") !== index)
     add("index", "index.json", "out of date: run bun run index");

@@ -1,0 +1,39 @@
+{
+  "connections": {},
+  "dependencies": {},
+  "description": "Runs a workflow for each new item of an RSS or Atom feed: the source of a stream trigger. request.body is an item as rss/read@1 answers it, {title, link, published, summary, id}, with the feed's {title, link} in feed. An item that changes is not new again. Refuses private and cloud metadata addresses. The first time it starts from now, and a crash loses and repeats none. Needs BLOK 3.0.0-beta.27.",
+  "effects": [
+    "stream.source"
+  ],
+  "errors": [
+    "invalid_input",
+    "forbidden",
+    "not_found",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "files": [
+    "feed.ts",
+    "listen.contract.json",
+    "listen.test.json",
+    "listen.ts",
+    "poll.ts"
+  ],
+  "id": "rss/listen@1",
+  "keywords": [
+    "atom",
+    "blog",
+    "feed",
+    "listen",
+    "new item",
+    "news",
+    "podcast",
+    "rss",
+    "stream",
+    "trigger"
+  ],
+  "name": "rss/listen",
+  "version": "1.0.0"
+}

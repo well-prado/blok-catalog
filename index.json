@@ -22758,7 +22758,9 @@
         "thread",
         "conversation",
         "trash",
-        "history"
+        "history",
+        "trigger",
+        "listen"
       ],
       "name": "gmail",
       "nodes": [
@@ -23518,6 +23520,52 @@
               "provider": "google"
             }
           },
+          "description": "Runs a workflow for each new message of a Gmail mailbox: the source of a stream trigger. request.body is {id, threadId, from, to, subject, receivedAt, snippet, labelIds}; gmail/get-message@1 reads the rest. The first time it starts from now, and a crash loses and repeats none. Needs BLOK 3.0.0-beta.27.",
+          "effects": [
+            "stream.source"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "timeout",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "gmail/listen@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "everySeconds": {
+                "description": "Seconds between looks. Default 60.",
+                "maximum": 86400,
+                "minimum": 10,
+                "type": "integer"
+              },
+              "labelId": {
+                "description": "Only messages with this label. Default INBOX.",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "gmail": {
+              "provider": "google"
+            }
+          },
           "description": "Adds and removes a message's labels. Removing UNREAD marks it read, removing INBOX archives it.",
           "effects": [
             "gmail.modify"
@@ -23951,7 +23999,7 @@
         }
       ],
       "path": "connectors/communication/gmail",
-      "version": "0.5.1"
+      "version": "0.6.0"
     },
     {
       "category": "communication",
@@ -24981,7 +25029,9 @@
         "attachments",
         "gmail",
         "outlook",
-        "mailbox"
+        "mailbox",
+        "trigger",
+        "listen"
       ],
       "name": "imap",
       "nodes": [
@@ -25418,6 +25468,44 @@
               "provider": "imap"
             }
           },
+          "description": "Runs a workflow for each message that arrives in an IMAP mailbox, at once where the server has IDLE: the source of a stream trigger. request.body is what imap/list-messages@1 answers for one, with mailbox and uidValidity; imap/get-message@1 reads the rest. Marks nothing as seen. The first time it starts from now, and a crash loses and repeats none. Needs BLOK 3.0.0-beta.27.",
+          "effects": [
+            "stream.source"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "quota_exceeded",
+            "upstream_unavailable"
+          ],
+          "id": "imap/listen@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "mailbox": {
+                "description": "Default INBOX.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "imap": {
+              "provider": "imap"
+            }
+          },
           "description": "Moves a message to another IMAP mailbox (Done, Trash). A step that has started before and no longer finds the message answers maybe_moved.",
           "effects": [
             "imap.write"
@@ -25558,7 +25646,7 @@
         }
       ],
       "path": "connectors/communication/imap",
-      "version": "0.1.0"
+      "version": "0.2.0"
     },
     {
       "category": "communication",
@@ -97818,7 +97906,9 @@
         "productivity",
         "delete",
         "schema",
-        "fields"
+        "fields",
+        "trigger",
+        "listen"
       ],
       "name": "airtable",
       "nodes": [
@@ -98342,6 +98432,66 @@
               "provider": "airtable"
             }
           },
+          "description": "Runs a workflow for each new record of an Airtable table, or each change of one: the source of a stream trigger. request.body is {id, createdTime, fields}. The first time it starts from now, and a crash loses and repeats none. Needs BLOK 3.0.0-beta.27.",
+          "effects": [
+            "stream.source"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "airtable/listen@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "baseId": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "everySeconds": {
+                "description": "Seconds between looks. Default 300.",
+                "maximum": 86400,
+                "minimum": 10,
+                "type": "integer"
+              },
+              "modifiedField": {
+                "description": "A field of the type \"last modified time\": then a change of a record runs too.",
+                "type": "string"
+              },
+              "table": {
+                "description": "Name or id.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "view": {
+                "description": "Only records of this view.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "baseId",
+              "table"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "airtable": {
+              "provider": "airtable"
+            }
+          },
           "description": "Updates up to 10 records in one call (PATCH /v0/{baseId}/{table}): by record id, or, with fieldsToMergeOn, as an upsert that updates the record whose merge fields match and creates one when none does (performUpsert). Writing the same values again leaves the same records, so a replayed step is safe.",
           "effects": [
             "airtable.write"
@@ -98462,7 +98612,7 @@
         }
       ],
       "path": "connectors/productivity/airtable",
-      "version": "0.3.0"
+      "version": "0.4.0"
     },
     {
       "category": "productivity",
@@ -102786,7 +102936,9 @@
         "freebusy",
         "availability",
         "sync",
-        "changes"
+        "changes",
+        "trigger",
+        "listen"
       ],
       "name": "google-calendar",
       "nodes": [
@@ -103662,6 +103814,60 @@
               "provider": "google"
             }
           },
+          "description": "Runs a workflow for each new event of a Google calendar, or each change of one: the source of a stream trigger. request.body is an event as google-calendar/list-changed-events@1 answers it. A series of events is one event. The first time it starts from now, and a crash loses and repeats none. Needs BLOK 3.0.0-beta.27.",
+          "effects": [
+            "stream.source"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "timeout",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "google-calendar/listen@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "calendarId": {
+                "description": "Default primary.",
+                "type": "string"
+              },
+              "everySeconds": {
+                "description": "Seconds between looks. Default 60.",
+                "maximum": 86400,
+                "minimum": 10,
+                "type": "integer"
+              },
+              "on": {
+                "description": "created (default): an event made since. changed: any change of an event too, cancelled ones included, with status cancelled and little else.",
+                "enum": [
+                  "created",
+                  "changed"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "calendar": {
+              "provider": "google"
+            }
+          },
           "description": "Changes the fields given of an event; the others stay.",
           "effects": [
             "google-calendar.write"
@@ -103847,7 +104053,7 @@
         }
       ],
       "path": "connectors/productivity/google-calendar",
-      "version": "0.3.1"
+      "version": "0.4.0"
     },
     {
       "category": "productivity",
@@ -104688,7 +104894,9 @@
         "move",
         "copy",
         "trash",
-        "changes"
+        "changes",
+        "trigger",
+        "listen"
       ],
       "name": "google-drive",
       "nodes": [
@@ -105232,6 +105440,59 @@
               "provider": "google"
             }
           },
+          "description": "Runs a workflow for each new file in Google Drive, or each change of one: the source of a stream trigger. request.body is {id, name, mimeType, size, modifiedTime, parents, url, trashed, createdTime}. Folders, deleted and trashed files are left out. The first time it starts from now, and a crash loses and repeats none. Needs BLOK 3.0.0-beta.27.",
+          "effects": [
+            "stream.source"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "google-drive/listen@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "everySeconds": {
+                "description": "Seconds between looks. Default 60.",
+                "maximum": 86400,
+                "minimum": 10,
+                "type": "integer"
+              },
+              "folderId": {
+                "description": "Only files directly in this folder.",
+                "type": "string"
+              },
+              "on": {
+                "description": "created (default): a file made since. changed: any change of a file too, its name and sharing included.",
+                "enum": [
+                  "created",
+                  "changed"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "drive": {
+              "provider": "google"
+            }
+          },
           "description": "Shares a file or folder with a person, a group, a company or anyone with the link.",
           "effects": [
             "google-drive.write"
@@ -105557,7 +105818,7 @@
         }
       ],
       "path": "connectors/productivity/google-drive",
-      "version": "0.3.1"
+      "version": "0.4.0"
     },
     {
       "category": "productivity",
@@ -105587,7 +105848,9 @@
         "find",
         "delete",
         "tab",
-        "worksheet"
+        "worksheet",
+        "trigger",
+        "listen"
       ],
       "name": "google-sheets",
       "nodes": [
@@ -106311,6 +106574,58 @@
               "provider": "google"
             }
           },
+          "description": "Runs a workflow for each row added below the last one of a Google Sheets tab: the source of a stream trigger. request.body is {row, values}, values by the column names in row 1. The first time it starts from now, and a crash loses and repeats none. Needs BLOK 3.0.0-beta.27.",
+          "effects": [
+            "stream.source"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "google-sheets/listen@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "everySeconds": {
+                "description": "Seconds between looks. Default 60.",
+                "maximum": 86400,
+                "minimum": 10,
+                "type": "integer"
+              },
+              "sheet": {
+                "description": "The tab's name.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "spreadsheetId": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "spreadsheetId",
+              "sheet"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "sheets": {
+              "provider": "google"
+            }
+          },
           "description": "Reads a range of a Google Sheet (Sheets API spreadsheets.values.get) as rows of formatted strings; with headers: true, also as records keyed by the first row. The OAuth access token comes from the sheets connection (field accessToken; optional apiBase). An expired token answers unauthorized, so the app can refresh it and retry.",
           "effects": [],
           "errors": [
@@ -106548,7 +106863,7 @@
         }
       ],
       "path": "connectors/productivity/google-sheets",
-      "version": "0.4.1"
+      "version": "0.5.0"
     },
     {
       "category": "productivity",
@@ -107664,7 +107979,9 @@
         "channel",
         "chat",
         "reply",
-        "events"
+        "events",
+        "trigger",
+        "listen"
       ],
       "name": "msgraph",
       "nodes": [
@@ -109833,6 +110150,122 @@
               "provider": "microsoft"
             }
           },
+          "description": "Runs a workflow for each new file in OneDrive or SharePoint, or each change of one: the source of a stream trigger. request.body is {id, driveId, name, size, mimeType, url, createdAt, modifiedAt}. Folders and deleted files are left out. The first time it starts from now, and a crash loses and repeats none. Needs BLOK 3.0.0-beta.27.",
+          "effects": [
+            "stream.source"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "timeout",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "msgraph/listen-files@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "driveId": {
+                "description": "A drive by its id instead.",
+                "type": "string"
+              },
+              "everySeconds": {
+                "description": "Seconds between looks. Default 60.",
+                "maximum": 86400,
+                "minimum": 10,
+                "type": "integer"
+              },
+              "folder": {
+                "description": "Only files directly in this folder: its path. Left out: the whole drive.",
+                "type": "string"
+              },
+              "on": {
+                "description": "created (default): a file made in the drive since. changed: any change of a file too, its name and sharing included.",
+                "enum": [
+                  "created",
+                  "changed"
+                ],
+                "type": "string"
+              },
+              "siteId": {
+                "description": "A SharePoint site's library instead.",
+                "type": "string"
+              },
+              "user": {
+                "description": "Whose OneDrive. Left out: the signed-in user's.",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "msgraph": {
+              "provider": "microsoft"
+            }
+          },
+          "description": "Runs a workflow for each message that arrives in an Outlook folder: the source of a stream trigger. request.body is {id, conversationId, subject, from, to, receivedAt, preview, hasAttachments}; msgraph/get-message@1 reads the rest. The first time it starts from now, and a crash loses and repeats none. Needs BLOK 3.0.0-beta.27.",
+          "effects": [
+            "stream.source"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "quota_exceeded",
+            "timeout",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "msgraph/listen-mail@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "everySeconds": {
+                "description": "Seconds between looks. Default 60.",
+                "maximum": 86400,
+                "minimum": 10,
+                "type": "integer"
+              },
+              "folder": {
+                "description": "inbox (default), sentitems, archive, or a folder's id.",
+                "type": "string"
+              },
+              "user": {
+                "description": "The mailbox. Left out: the signed-in user's.",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "msgraph": {
+              "provider": "microsoft"
+            }
+          },
           "description": "Reads the cells of an Excel worksheet in OneDrive or SharePoint; with headers, each row by column name too.",
           "effects": [],
           "errors": [
@@ -110707,7 +111140,7 @@
         }
       ],
       "path": "connectors/productivity/msgraph",
-      "version": "0.4.1"
+      "version": "0.5.0"
     },
     {
       "category": "productivity",
@@ -111137,7 +111570,9 @@
         "search",
         "comment",
         "content",
-        "webhook"
+        "webhook",
+        "trigger",
+        "listen"
       ],
       "name": "notion",
       "nodes": [
@@ -111849,6 +112284,64 @@
               "provider": "notion"
             }
           },
+          "description": "Runs a workflow for each new page of a Notion database, or each change of one: the source of a stream trigger. request.body is {id, title, url, parent, properties, createdAt, updatedAt, archived}, properties as Notion gives them. The first time it starts from now, and a crash loses and repeats none. Needs BLOK 3.0.0-beta.27.",
+          "effects": [
+            "stream.source"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "notion/listen@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "databaseId": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "everySeconds": {
+                "description": "Seconds between looks. Default 60.",
+                "maximum": 86400,
+                "minimum": 10,
+                "type": "integer"
+              },
+              "filter": {
+                "description": "A Notion filter object the page must also meet.",
+                "type": "object"
+              },
+              "on": {
+                "description": "created (default): a page made since, which may still be empty. changed: a page edited too, up to two minutes later.",
+                "enum": [
+                  "created",
+                  "changed"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "databaseId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "notion": {
+              "provider": "notion"
+            }
+          },
           "description": "Lists the pages of a Notion database, one page of results at a time (POST /v1/databases/{id}/query, Notion-Version 2022-06-28). Pass nextCursor back as startCursor for the next page. Reads only.",
           "effects": [],
           "errors": [
@@ -112171,7 +112664,7 @@
         }
       ],
       "path": "connectors/productivity/notion",
-      "version": "0.3.0"
+      "version": "0.4.0"
     },
     {
       "category": "productivity",
@@ -141656,6 +142149,100 @@
       ],
       "name": "pdf/merge",
       "path": "nodes/pdf/merge",
+      "version": "1.0.0"
+    },
+    {
+      "connections": {},
+      "contract": {
+        "description": "Runs a workflow for each new item of an RSS or Atom feed: the source of a stream trigger. request.body is an item as rss/read@1 answers it, {title, link, published, summary, id}, with the feed's {title, link} in feed. An item that changes is not new again. Refuses private and cloud metadata addresses. The first time it starts from now, and a crash loses and repeats none. Needs BLOK 3.0.0-beta.27.",
+        "effects": [
+          "stream.source"
+        ],
+        "errors": [
+          "invalid_input",
+          "forbidden",
+          "not_found",
+          "provider_rejected",
+          "rate_limited",
+          "upstream_unavailable",
+          "timeout"
+        ],
+        "id": "rss/listen@1",
+        "input": {
+          "additionalProperties": false,
+          "properties": {
+            "everySeconds": {
+              "description": "Seconds between looks. Default 900.",
+              "maximum": 86400,
+              "minimum": 60,
+              "type": "integer"
+            },
+            "url": {
+              "description": "The feed's http or https URL.",
+              "maxLength": 2048,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "url"
+          ],
+          "type": "object"
+        },
+        "output": {
+          "additionalProperties": false,
+          "properties": {},
+          "type": "object"
+        },
+        "retryable": [
+          "rate_limited",
+          "upstream_unavailable",
+          "timeout"
+        ],
+        "reuse": {
+          "checked": [
+            "rss/read@1",
+            "blokctl node search rss feed"
+          ],
+          "why": "rss/read@1 reads a feed once; this node is the source of a stream trigger and remembers which items ran."
+        }
+      },
+      "dependencies": {},
+      "description": "Runs a workflow for each new item of an RSS or Atom feed: the source of a stream trigger. request.body is an item as rss/read@1 answers it, {title, link, published, summary, id}, with the feed's {title, link} in feed. An item that changes is not new again. Refuses private and cloud metadata addresses. The first time it starts from now, and a crash loses and repeats none. Needs BLOK 3.0.0-beta.27.",
+      "effects": [
+        "stream.source"
+      ],
+      "errors": [
+        "invalid_input",
+        "forbidden",
+        "not_found",
+        "provider_rejected",
+        "rate_limited",
+        "upstream_unavailable",
+        "timeout"
+      ],
+      "files": [
+        "feed.ts",
+        "listen.contract.json",
+        "listen.test.json",
+        "listen.ts",
+        "poll.ts"
+      ],
+      "id": "rss/listen@1",
+      "keywords": [
+        "atom",
+        "blog",
+        "feed",
+        "listen",
+        "new item",
+        "news",
+        "podcast",
+        "rss",
+        "stream",
+        "trigger"
+      ],
+      "name": "rss/listen",
+      "path": "nodes/rss/listen",
       "version": "1.0.0"
     },
     {

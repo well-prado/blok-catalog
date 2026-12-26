@@ -1,0 +1,23 @@
+{
+  "node": "rss/listen@1",
+  "cases": [
+    {
+      "name": "the cloud metadata address is refused",
+      "input": {
+        "url": "http://169.254.169.254/feed"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "a scheme other than http and https is refused",
+      "input": {
+        "url": "ftp://example.com/feed.xml"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

@@ -103,6 +103,11 @@ and fails with a wrong one. Try it with a made-up key: it must fail.
   with the one effect `stream.source`. It acknowledges a message only after `await ctx.deliver(..)` returned, gives each
   message an `id` that comes from the broker when it has one, stops on a delivery that fails, and returns by itself after
   5 minutes. Its tests show a message that was not stored coming again.
+- A node that asks a service what is new, for one that does not push, is the same kind of source: `<connector>/listen@1`,
+  or `listen-<things>@1` when the service has several. It is written on `poll.ts`, a copy of `kit/poll.ts` in the
+  connector's `lib/`: the first time it starts from now, the cursor and the messages are stored together, a 429 moves the
+  next look, and a place the service no longer keeps (`not_found`) is said in the log and left. A message's `id` comes from
+  the service. Its tests use `kit/listen.ts`.
 - A `rate_limited` error says how long the service asked to wait, when it tells: `(retry after N s)` in the message for
   people, and the same wait as the error's `retryAfterMs` for BLOK, which then tries again only after it (BLOK newer
   than beta.25; an older one ignores the field and retries on its own backoff). The node's `fail` sets it; the gate is

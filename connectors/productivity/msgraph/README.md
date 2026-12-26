@@ -37,6 +37,8 @@ groups through Microsoft Graph v1.0, over plain `fetch` (no Graph SDK).
 | `msgraph/list-channel-messages@1` | Lists a Teams channel's posts, the last active first. `{teamId, channelId, limit?, cursor?}` → `{messages, cursor}` | none |
 | `msgraph/list-chats@1` | Lists a person's Teams chats, with who is in them. `{user?, limit?, cursor?}` → `{chats, cursor}` | none |
 | `msgraph/send-chat-message@1` | Writes in a Teams chat, or to a person by email, as the signed-in person. `{chatId?, to?, text, html?}` → `{status, chatId?, messageId?}` | `msgraph.send` |
+| `msgraph/listen-mail@1` | Runs a workflow for each message that arrives in an Outlook folder. The `source` of a `stream` trigger. | `stream.source` |
+| `msgraph/listen-files@1` | Runs a workflow for each new file in OneDrive or SharePoint, or each change of one. The `source` of a `stream` trigger. | `stream.source` |
 
 Addresses are `x@y.com` or `"Name <x@y.com>"`. `tags` become the message's Outlook categories. `timeZone` on
 create-event is sent as `Prefer: outlook.timezone="<zone>"`, the zone of the answer's `start` and `end` (default UTC).
@@ -320,8 +322,34 @@ account like any connection. One tenant only: give the client connection a `tena
 it anyone with a Microsoft account may sign in. Nodes on users, groups, Teams channels and SharePoint need an
 administrator's consent.
 
+## A workflow for each new item
+
+The app has to stay running to listen, so on BLOK Cloud it does not sleep; an app that must sleep looks on a `cron` instead.
+When the service says it was asked too often, the next look waits as long as it asked. A changed input starts from now again.
+
+### `msgraph/listen-mail@1`
+
+Runs a workflow for each message that arrives in an Outlook folder. It is the `source` of a `stream` trigger, run with `serve --workers` or `dev --workers`:
+
+```json
+{"trigger": {"stream": {"name": "outlook-inbox", "group": "app", "maxAttempts": 10, "source": {"node": "msgraph/listen-mail@1", "inputs": {}, "connect": {"msgraph": "msgraph"}}}}}
+```
+
+`${request.body}` is {id, conversationId, subject, from, to, receivedAt, preview, hasAttachments}; msgraph/get-message@1 reads the rest. The first time it starts from now, and a crash loses and repeats none. Needs BLOK 3.0.0-beta.27. An old message moved into the folder is not new.
+
+### `msgraph/listen-files@1`
+
+Runs a workflow for each new file in OneDrive or SharePoint, or each change of one. It is the `source` of a `stream` trigger, run with `serve --workers` or `dev --workers`:
+
+```json
+{"trigger": {"stream": {"name": "onedrive-files", "group": "app", "maxAttempts": 10, "source": {"node": "msgraph/listen-files@1", "inputs": {}, "connect": {"msgraph": "msgraph"}}}}}
+```
+
+`${request.body}` is {id, driveId, name, size, mimeType, url, createdAt, modifiedAt}. Folders and deleted files are left out. The first time it starts from now, and a crash loses and repeats none. Needs BLOK 3.0.0-beta.27. A file moved into the folder was made before, so it is not new: use `"on": "changed"` for those.
+
 ## Changelog
 
+- 0.5.0: `msgraph/listen-files@1`, `msgraph/listen-mail@1`: a workflow for each new item (Plane CAT-100).
 - 0.4.1: `blokctl connection connect` signs in and renews the token; `auth` and `test` in `connector.json` (Plane CAT-99).
 ### 0.4.0 - 2026-12-24
 

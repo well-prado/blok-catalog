@@ -1,0 +1,67 @@
+{
+  "id": "notion/listen@1",
+  "description": "Runs a workflow for each new page of a Notion database, or each change of one: the source of a stream trigger. request.body is {id, title, url, parent, properties, createdAt, updatedAt, archived}, properties as Notion gives them. The first time it starts from now, and a crash loses and repeats none. Needs BLOK 3.0.0-beta.27.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "databaseId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "on": {
+        "type": "string",
+        "enum": [
+          "created",
+          "changed"
+        ],
+        "description": "created (default): a page made since, which may still be empty. changed: a page edited too, up to two minutes later."
+      },
+      "filter": {
+        "type": "object",
+        "description": "A Notion filter object the page must also meet."
+      },
+      "everySeconds": {
+        "type": "integer",
+        "minimum": 10,
+        "maximum": 86400,
+        "description": "Seconds between looks. Default 60."
+      }
+    },
+    "required": [
+      "databaseId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "stream.source"
+  ],
+  "connections": {
+    "notion": {
+      "provider": "notion"
+    }
+  },
+  "uses": {
+    "modules": [
+      "notion/lib@1"
+    ]
+  }
+}

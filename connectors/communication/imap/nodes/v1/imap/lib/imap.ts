@@ -1,6 +1,6 @@
 // Shared by the imap nodes (ejected with them): one signed-in connection per call with one mailbox open, and the
 // server's refusals mapped to the catalog's common codes, never carrying the password.
-import { ImapFlow, type SearchObject } from "imapflow";
+import { ImapFlow, type FetchMessageObject, type SearchObject } from "imapflow";
 
 export type { SearchObject };
 
@@ -78,7 +78,13 @@ export const iso = (date: Date | string | undefined): string | null => {
   return at && !Number.isNaN(at.getTime()) ? at.toISOString() : null;
 };
 
-const OURS = new Set(["not_found", "conflict", "invalid_input", "imap_too_large"]);
+// A message without its body, as the nodes that list messages answer it.
+export const headerOf = (m: FetchMessageObject) => ({
+  uid: m.uid, messageId: m.envelope?.messageId ?? null, subject: m.envelope?.subject ?? "", from: addresses(m.envelope?.from),
+  to: addresses(m.envelope?.to), date: iso(m.envelope?.date), receivedAt: iso(m.internalDate), size: m.size ?? 0, flags: flagsOf(m.flags),
+});
+
+const OURS = new Set(["not_found", "conflict", "invalid_input", "imap_too_large", "upstream_unavailable"]);
 
 function failure(e: any): Error {
   if (OURS.has(e?.code)) return e;

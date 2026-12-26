@@ -1,6 +1,6 @@
 {
   "name": "imap",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "category": "communication",
   "description": "Read a mailbox over IMAP (Gmail, Microsoft 365, any mail server): list new messages, read one with its attachments, mark and move them.",
   "keywords": [
@@ -12,11 +12,12 @@
     "attachments",
     "gmail",
     "outlook",
-    "mailbox"
+    "mailbox", "trigger", "listen"
   ],
   "nodes": [
     "imap/get-message@1",
     "imap/list-messages@1",
+    "imap/listen@1",
     "imap/move-message@1",
     "imap/set-flags@1"
   ],
