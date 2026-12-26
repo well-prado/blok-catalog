@@ -99,6 +99,20 @@ test("the fixture breaks no rule", () => {
   expect(checkCatalog(fixture())).toEqual([]);
 });
 
+// "title" and "icon" are optional, and Studio reads them from the index.
+test("the index carries a node's title and icon, and an icon is a name", () => {
+  const dir = fixture();
+  editJson(dir, CONTRACT, (c) => Object.assign(c, { title: "Say it", icon: "echo" }));
+  editJson(dir, `${ECHO}/connector.json`, (m) => (m.icon = "echo"));
+  reindex(dir);
+  expect(checkCatalog(dir)).toEqual([]);
+  const [echo] = JSON.parse(buildIndex(dir)).connectors;
+  expect([echo.icon, echo.nodes[0].title, echo.nodes[0].icon]).toEqual(["echo", "Say it", "echo"]);
+  editJson(dir, `${ECHO}/connector.json`, (m) => (m.icon = "Echo logo.svg"));
+  reindex(dir);
+  expect(rulesRed(dir)).toEqual(["manifest"]);
+});
+
 // Each broken contract is reindexed, as its author would, so only the contract rule can catch it.
 describe("contract", () => {
   test.each([

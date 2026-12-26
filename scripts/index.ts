@@ -9,6 +9,8 @@ import { join } from "node:path";
 
 export type Contract = {
   id: string;
+  title?: string;
+  icon?: string;
   description?: string;
   input?: unknown;
   output?: any;
@@ -109,12 +111,15 @@ export function buildIndex(root: string): string {
       category: m.category,
       version: m.version,
       description: m.description,
+      icon: m.icon, // left out of the file when there is none
       keywords: m.keywords,
       path: dir,
       connections: m.connections ?? {},
       dependencies: m.dependencies ?? {},
       nodes: contracts.map(({ contract: c }) => ({
         id: c.id,
+        title: c.title,
+        icon: c.icon,
         description: c.description,
         input: c.input,
         output: c.output,
