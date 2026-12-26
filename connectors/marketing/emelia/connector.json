@@ -37,5 +37,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "emelia/list-campaigns@1", "inputs": {} }
 }

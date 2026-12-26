@@ -14,5 +14,12 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": {
+    "node": "cohere/rerank@1",
+    "inputs": { "model": "rerank-v3.5", "query": "ok", "documents": ["ok"] },
+    "passes": ["not_found"],
+    "cost": "One search unit."
+  }
 }

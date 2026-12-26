@@ -14,5 +14,11 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": {
+    "node": "google-maps/geocode@1",
+    "inputs": { "address": "Brasília, Brazil" },
+    "cost": "One geocoding request."
+  }
 }

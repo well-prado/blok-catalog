@@ -29,5 +29,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "vapi/list-assistants@1", "inputs": { "limit": 1 } }
 }

@@ -209,6 +209,11 @@ describe.each(NODES)("failures of %p", (run, input, contract, path) => {
     expect(e.message).toContain("the reason given");
   });
 
+  test("a wrong key, which comes as a 400: unauthorized", async () => {
+    fake.script({ path, status: 400, body: { error: { message: "Invalid Authorization header. Verify you included a valid API key.", statusCode: 400 } }, times: 2 });
+    expect((await failure(run(input, ctx()), contract, conn)).code).toBe("unauthorized");
+  });
+
   test("a 429 that names a wait: BLOK gets it as retryAfterMs", async () => {
     fake.script({ path, status: 429, headers: { "retry-after": "30" }, body: refusal(429, "slow down") });
     expect(await failure(run(input, ctx()), contract, conn)).toMatchObject({ code: "rate_limited", retryAfterMs: 30_000 });

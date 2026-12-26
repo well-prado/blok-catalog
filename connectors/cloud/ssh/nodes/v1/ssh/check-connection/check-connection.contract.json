@@ -1,0 +1,46 @@
+{
+  "id": "ssh/check-connection@1",
+  "description": "Signs in to a server over SSH, checking its key, and answers the names of the commands the connection allows. It runs none of them.",
+  "input": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "commands": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Their names, never what they run."
+      }
+    },
+    "required": [
+      "commands"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "unauthorized",
+    "ssh_not_sent"
+  ],
+  "retryable": [
+    "ssh_not_sent"
+  ],
+  "nothingDone": [
+    "ssh_not_sent"
+  ],
+  "effects": [],
+  "connections": {
+    "ssh": {
+      "provider": "ssh"
+    }
+  },
+  "uses": {
+    "modules": [
+      "ssh/lib@1"
+    ]
+  }
+}

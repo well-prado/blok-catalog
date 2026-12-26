@@ -1,10 +1,10 @@
 {
   "name": "asaas",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "category": "payments",
   "description": "Charge in Brazil with Asaas: customers, Pix, boleto and card-token charges, the Pix copia e cola and QR, refunds and the webhook token check; a replayed step looks its charge up before it could charge twice.",
   "keywords": ["asaas", "payment", "payments", "pix", "boleto", "card", "charge", "refund", "brazil", "cobranca", "webhook"],
-  "nodes": ["asaas/create-charge@1", "asaas/create-customer@1", "asaas/get-charge@1", "asaas/get-pix-qrcode@1", "asaas/refund-charge@1", "asaas/refund-charge@2", "asaas/verify-webhook@1"],
+  "nodes": ["asaas/create-charge@1", "asaas/create-customer@1", "asaas/delete-webhook@1", "asaas/ensure-webhook@1", "asaas/get-charge@1", "asaas/get-pix-qrcode@1", "asaas/refund-charge@1", "asaas/refund-charge@2", "asaas/verify-webhook@1"],
   "connections": {
     "asaas": {
       "provider": "asaas",
@@ -15,5 +15,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "asaas/get-charge@1", "inputs": { "id": "pay_0000000000000000" }, "passes": ["not_found"] }
 }

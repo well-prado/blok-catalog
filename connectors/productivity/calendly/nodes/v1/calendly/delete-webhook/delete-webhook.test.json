@@ -1,0 +1,21 @@
+{
+  "node": "calendly/delete-webhook@1",
+  "connections": {
+    "calendly": {
+      "token": "fake-token",
+      "apiBase": "http://127.0.0.1:9",
+      "webhookSecret": "fake-webhook-secret-of-32-characters"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "webhookId": "wh1"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

@@ -26,5 +26,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "s3/list-objects@1", "inputs": { "limit": 1 } }
 }

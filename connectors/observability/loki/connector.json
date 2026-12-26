@@ -29,5 +29,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "loki/list-label-values@1", "inputs": { "label": "job" } }
 }

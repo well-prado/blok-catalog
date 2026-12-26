@@ -1,9 +1,9 @@
 {
   "name": "gmail",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "category": "communication",
   "description": "Send, answer, read, draft, label and trash email in a Gmail account, whole conversations too, through the Gmail API, with an OAuth access token the app obtains.",
-  "keywords": ["gmail", "google", "email", "mail", "send", "inbox", "smtp", "message", "notification", "reply", "draft", "label", "attachment", "thread", "conversation", "trash", "history"],
+  "keywords": ["gmail", "google", "email", "mail", "send", "inbox", "smtp", "message", "notification", "reply", "draft", "label", "attachment", "thread", "conversation", "trash", "history", "trigger", "listen"],
   "nodes": [
     "gmail/create-draft@1",
     "gmail/create-label@1",
@@ -14,6 +14,7 @@
     "gmail/list-messages@1",
     "gmail/list-new-messages@1",
     "gmail/list-threads@1",
+    "gmail/listen@1",
     "gmail/modify-labels@1",
     "gmail/reply@1",
     "gmail/send-draft@1",
@@ -24,10 +25,37 @@
     "gmail": {
       "provider": "google",
       "fields": {
-        "accessToken": "A Google OAuth 2.0 access token with gmail.send (to send) gmail.readonly (to read), gmail.modify (to label) and gmail.compose (to draft) (secret). The app mints and refreshes it.",
+        "accessToken": "A Google OAuth 2.0 access token with gmail.send (to send) gmail.readonly (to read), gmail.modify (to label) and gmail.compose (to draft) (secret). BLOK renews it for a connected account.",
         "apiBase": "Optional. Default https://gmail.googleapis.com."
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": {
+    "type": "oauth2",
+    "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+    "tokenUrl": "https://oauth2.googleapis.com/token",
+    "pkce": true,
+    "refresh": "keeps",
+    "expiresIn": 3600,
+    "authorizeParams": { "access_type": "offline", "prompt": "consent" },
+    "scopes": {
+      "gmail/listen@1": ["https://www.googleapis.com/auth/gmail.readonly"],
+      "gmail/create-draft@1": ["https://www.googleapis.com/auth/gmail.compose"],
+      "gmail/send-draft@1": ["https://www.googleapis.com/auth/gmail.compose"],
+      "gmail/get-attachment@1": ["https://www.googleapis.com/auth/gmail.readonly"],
+      "gmail/get-message@1": ["https://www.googleapis.com/auth/gmail.readonly"],
+      "gmail/get-thread@1": ["https://www.googleapis.com/auth/gmail.readonly"],
+      "gmail/list-messages@1": ["https://www.googleapis.com/auth/gmail.readonly"],
+      "gmail/list-new-messages@1": ["https://www.googleapis.com/auth/gmail.readonly"],
+      "gmail/list-threads@1": ["https://www.googleapis.com/auth/gmail.readonly"],
+      "gmail/list-labels@1": ["https://www.googleapis.com/auth/gmail.labels"],
+      "gmail/create-label@1": ["https://www.googleapis.com/auth/gmail.labels"],
+      "gmail/modify-labels@1": ["https://www.googleapis.com/auth/gmail.modify"],
+      "gmail/trash-message@1": ["https://www.googleapis.com/auth/gmail.modify"],
+      "gmail/send@1": ["https://www.googleapis.com/auth/gmail.send"],
+      "gmail/reply@1": ["https://www.googleapis.com/auth/gmail.send", "https://www.googleapis.com/auth/gmail.readonly"]
+    }
+  },
+  "test": { "node": "gmail/list-labels@1", "inputs": {}, "passes": ["forbidden"] }
 }

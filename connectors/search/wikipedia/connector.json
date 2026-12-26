@@ -26,5 +26,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "wikipedia/search-articles@1", "inputs": { "query": "block", "limit": 1 } }
 }

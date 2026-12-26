@@ -1,9 +1,9 @@
 {
   "name": "google-drive",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "category": "productivity",
   "description": "List, read, upload, download, copy, move, share and trash Google Drive files and folders through the Drive API v3, with an OAuth access token the app obtains.",
-  "keywords": ["google", "drive", "google-drive", "files", "upload", "download", "storage", "folder", "documents", "share", "move", "copy", "trash", "changes"],
+  "keywords": ["google", "drive", "google-drive", "files", "upload", "download", "storage", "folder", "documents", "share", "move", "copy", "trash", "changes", "trigger", "listen"],
   "nodes": [
     "google-drive/copy-file@1",
     "google-drive/create-folder@1",
@@ -11,6 +11,7 @@
     "google-drive/get-file@1",
     "google-drive/list-changes@1",
     "google-drive/list-files@1",
+    "google-drive/listen@1",
     "google-drive/share-file@1",
     "google-drive/trash-file@1",
     "google-drive/update-file@1",
@@ -20,10 +21,33 @@
     "drive": {
       "provider": "google",
       "fields": {
-        "accessToken": "A Google OAuth 2.0 access token with a Drive scope, e.g. drive.file (secret). The app mints and refreshes it.",
+        "accessToken": "A Google OAuth 2.0 access token with a Drive scope, e.g. drive.file (secret). BLOK renews it for a connected account.",
         "apiBase": "Optional. Default https://www.googleapis.com."
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": {
+    "type": "oauth2",
+    "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+    "tokenUrl": "https://oauth2.googleapis.com/token",
+    "pkce": true,
+    "refresh": "keeps",
+    "expiresIn": 3600,
+    "authorizeParams": { "access_type": "offline", "prompt": "consent" },
+    "scopes": {
+      "google-drive/listen@1": ["https://www.googleapis.com/auth/drive.readonly"],
+      "google-drive/list-files@1": ["https://www.googleapis.com/auth/drive.metadata.readonly"],
+      "google-drive/get-file@1": ["https://www.googleapis.com/auth/drive.metadata.readonly"],
+      "google-drive/list-changes@1": ["https://www.googleapis.com/auth/drive.metadata.readonly"],
+      "google-drive/download-file@1": ["https://www.googleapis.com/auth/drive.readonly"],
+      "google-drive/upload-file@1": ["https://www.googleapis.com/auth/drive.file"],
+      "google-drive/create-folder@1": ["https://www.googleapis.com/auth/drive.file"],
+      "google-drive/copy-file@1": ["https://www.googleapis.com/auth/drive"],
+      "google-drive/share-file@1": ["https://www.googleapis.com/auth/drive"],
+      "google-drive/trash-file@1": ["https://www.googleapis.com/auth/drive"],
+      "google-drive/update-file@1": ["https://www.googleapis.com/auth/drive"]
+    }
+  },
+  "test": { "node": "google-drive/list-files@1", "inputs": { "pageSize": 1 }, "passes": ["forbidden"] }
 }

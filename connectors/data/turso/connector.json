@@ -15,5 +15,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "turso/execute@1", "inputs": { "sql": "SELECT 1" }, "why": "The statement only reads." }
 }

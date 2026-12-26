@@ -1,6 +1,6 @@
 {
   "name": "woocommerce",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "category": "commerce",
   "description": "Create, read and update WooCommerce orders, products and customers, and check webhooks through the WooCommerce REST API v3.",
   "keywords": ["woocommerce", "wordpress", "ecommerce", "store", "orders", "products", "webhook", "commerce", "customer", "order note"],
@@ -10,6 +10,8 @@
     "woocommerce/create-order@1",
     "woocommerce/create-product@1",
     "woocommerce/delete-product@1",
+    "woocommerce/delete-webhook@1",
+    "woocommerce/ensure-webhook@1",
     "woocommerce/get-order@1",
     "woocommerce/list-customers@1",
     "woocommerce/list-orders@1",
@@ -29,5 +31,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "woocommerce/list-products@1", "inputs": { "limit": 1 } }
 }

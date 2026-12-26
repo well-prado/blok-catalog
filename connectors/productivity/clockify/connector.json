@@ -27,5 +27,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "clockify/list-projects@1", "inputs": { "limit": 1 } }
 }

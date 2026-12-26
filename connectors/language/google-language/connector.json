@@ -1,6 +1,6 @@
 {
   "name": "google-language",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "language",
   "description": "Find the sentiment, the names and the subject of a text with Google Cloud Natural Language.",
   "keywords": [
@@ -21,10 +21,30 @@
     "google": {
       "provider": "google",
       "fields": {
-        "accessToken": "A Google OAuth 2.0 access token with the cloud-language scope (secret). The app mints and refreshes it.",
+        "accessToken": "A Google OAuth 2.0 access token with the cloud-language scope (secret). BLOK renews it for a connected account.",
         "apiBase": "Optional. Default https://language.googleapis.com; the tests point it at the fake."
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": {
+    "type": "oauth2",
+    "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+    "tokenUrl": "https://oauth2.googleapis.com/token",
+    "pkce": true,
+    "refresh": "keeps",
+    "expiresIn": 3600,
+    "authorizeParams": { "access_type": "offline", "prompt": "consent" },
+    "scopes": {
+      "google-language/analyze-entities@1": ["https://www.googleapis.com/auth/cloud-language"],
+      "google-language/analyze-sentiment@1": ["https://www.googleapis.com/auth/cloud-language"],
+      "google-language/classify-text@1": ["https://www.googleapis.com/auth/cloud-language"]
+    }
+  },
+  "test": {
+    "node": "google-language/analyze-sentiment@1",
+    "inputs": { "text": "ok" },
+    "cost": "One unit of text.",
+    "passes": ["forbidden"]
+  }
 }

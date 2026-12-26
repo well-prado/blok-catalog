@@ -21,5 +21,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "webflow/list-items@1", "inputs": { "limit": 1 }, "ask": ["collectionId"] }
 }

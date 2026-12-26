@@ -31,5 +31,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "heygen/list-voices@1", "inputs": {} }
 }

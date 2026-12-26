@@ -1,6 +1,6 @@
 {
   "name": "gitlab",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "category": "dev",
   "description": "Create, find and change GitLab issues, comment, open and list merge requests, read and commit files, make releases, start pipelines and check webhooks, on gitlab.com or your own GitLab.",
   "keywords": ["gitlab", "issues", "git", "pipeline", "ci", "webhook", "dev", "merge request", "file", "release"],
@@ -10,6 +10,8 @@
     "gitlab/create-issue@1",
     "gitlab/create-merge-request@1",
     "gitlab/create-release@1",
+    "gitlab/delete-webhook@1",
+    "gitlab/ensure-webhook@1",
     "gitlab/get-file@1",
     "gitlab/get-issue@1",
     "gitlab/list-issues@1",
@@ -28,5 +30,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "gitlab/list-issues@1", "inputs": { "limit": 1 }, "ask": ["project"] }
 }

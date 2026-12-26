@@ -28,5 +28,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "wise/get-rate@1", "inputs": { "source": "USD", "target": "BRL" } }
 }

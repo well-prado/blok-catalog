@@ -1,0 +1,8 @@
+{
+  "name": "@blok-catalog/document-extract-text",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "unpdf": "3.1.0"
+  }
+}

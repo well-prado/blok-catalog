@@ -27,5 +27,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "baserow/list-rows@1", "inputs": {}, "ask": ["tableId"] }
 }

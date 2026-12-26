@@ -28,5 +28,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "egoi/find-contact@1", "inputs": { "value": "nobody@example.com" }, "passes": ["not_found"] }
 }

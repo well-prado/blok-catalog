@@ -26,5 +26,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "zendesk/search-tickets@1", "inputs": { "query": "blok", "limit": 1 } }
 }

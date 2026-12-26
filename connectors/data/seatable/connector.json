@@ -27,5 +27,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "seatable/list-rows@1", "inputs": { "limit": 1 }, "ask": ["table"] }
 }

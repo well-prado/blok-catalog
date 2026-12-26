@@ -35,21 +35,23 @@ const freePort = () => {
   return port;
 };
 
-export async function recipeApp(
-  recipe: string,
-  // workers: queued jobs, crons and durable retries run (blokctl dev --workers); edit: changes the ejected app first
-  setup: {
-    connections?: Record<string, Connection>;
-    env?: Record<string, string>;
-    workers?: boolean;
-    db?: string; // a Postgres URL, instead of the app's .blok/dev.sqlite
-    edit?: (dir: string) => void;
-  } = {},
-): Promise<RecipeApp> {
-  const base = mkdtempSync(join(tmpdir(), `blok-recipe-${recipe}-`));
+export const recipeApp = (recipe: string, setup: Setup = {}) => catalogApp(["recipe", recipe], setup);
+
+// workers: queued jobs, crons and durable retries run (blokctl dev --workers); edit: changes the ejected app first
+type Setup = {
+  connections?: Record<string, Connection>;
+  env?: Record<string, string>;
+  workers?: boolean;
+  db?: string; // a Postgres URL, instead of the app's .blok/dev.sqlite
+  edit?: (dir: string) => void;
+};
+
+// An app with one thing of this catalog in it: ["recipe", <name>] or ["connector", <name>].
+export async function catalogApp(add: [string, string], setup: Setup = {}): Promise<RecipeApp> {
+  const base = mkdtempSync(join(tmpdir(), `blok-${add.join("-")}-`));
   const dir = join(base, "app");
   blokctl(base, ["init", "app"]);
-  blokctl(dir, ["add", "recipe", recipe, "--from", ROOT]);
+  blokctl(dir, ["add", ...add, "--from", ROOT]);
   for (const [name, c] of Object.entries(setup.connections ?? {}))
     blokctl(dir, ["connection", "add", c.provider, "--name", name, ...Object.entries(c.fields).flatMap(([k, v]) => ["--field", `${k}=${v}`])]);
   setup.edit?.(dir);

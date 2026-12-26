@@ -26,5 +26,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "coingecko/get-prices@1", "inputs": { "coins": ["bitcoin"], "currencies": ["usd"] } }
 }

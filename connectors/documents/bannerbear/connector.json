@@ -25,5 +25,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "bannerbear/get-image@1", "inputs": { "id": "blokconnectiontest" }, "passes": ["not_found"] }
 }

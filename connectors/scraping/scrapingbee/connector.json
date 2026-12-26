@@ -23,5 +23,11 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": {
+    "node": "scrapingbee/fetch-page@1",
+    "inputs": { "url": "https://example.com", "renderJs": false },
+    "cost": "One credit."
+  }
 }

@@ -28,5 +28,11 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": {
+    "node": "ollama/chat@1",
+    "inputs": { "model": "qwen3", "messages": [{"role": "user", "content": "ok"}], "maxTokens": 16 },
+    "passes": ["not_found"]
+  }
 }

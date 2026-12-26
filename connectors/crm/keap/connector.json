@@ -1,6 +1,6 @@
 {
   "name": "keap",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "crm",
   "description": "Keep Keap contacts up to date, tag them to start automations, and write notes.",
   "keywords": [
@@ -27,5 +27,18 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": {
+    "type": "oauth2",
+    "authorizeUrl": "https://accounts.infusionsoft.com/app/oauth/authorize",
+    "tokenUrl": "https://api.infusionsoft.com/token",
+    "pkce": false,
+    "refresh": "rotates",
+    "expiresIn": 86399,
+    "clientAuth": "basic",
+    "scopes": {
+      "*": ["full"]
+    }
+  },
+  "test": { "node": "keap/find-contacts@1", "inputs": { "limit": 1 }, "passes": ["forbidden"] }
 }

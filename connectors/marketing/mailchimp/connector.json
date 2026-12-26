@@ -23,5 +23,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "mailchimp/list-audiences@1", "inputs": {} }
 }

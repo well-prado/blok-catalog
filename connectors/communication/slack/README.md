@@ -161,8 +161,23 @@ the route takes over 3 seconds: answer first, work in a queue, and key it by the
 { "name": "verifyWebhook", "node": "slack/verify-webhook@1", "inputs": { "signature": "${request.headers.x-slack-signature}", "timestamp": "${request.headers.x-slack-request-timestamp}", "body": "${request.rawBody}" }, "connect": { "slack": "slack" } }
 ```
 
+## Signing in
+
+BLOK can sign in and renew the token itself. Make an OAuth client at the service, keep it in a connection, and connect:
+
+```bash
+blokctl connection add slack --name slack-app --field clientId=... --field clientSecret=...
+blokctl connection connect slack --connector slack
+```
+
+The sign-in asks for the scopes of the Nodes your workflows use (`auth` in `connector.json`), and the step names the
+account like any connection. The scopes are the bot's. Turn on token rotation in the app if you want tokens that end
+every 12 hours: BLOK renews them. `signingSecret` and `webhookUrl` stay in an ordinary connection with the account's
+name.
+
 ## Changelog
 
+- 0.3.1: `blokctl connection connect` signs in and renews the token; `auth` and `test` in `connector.json` (Plane CAT-99).
 - 0.3.0: `slack/list-messages@1`, `slack/list-replies@1`, `slack/delete-message@1`, `slack/add-reaction@1`, `slack/list-channels@1`, `slack/create-channel@1`, `slack/invite-user@1`, `slack/get-user@1`, `slack/list-users@1`, `slack/upload-file@1` and `slack/verify-webhook@1` (new connection field `signingSecret`).
 - 0.2.0: catalog standard v1. Errors are the common codes (`slack_refused` became `invalid_input`/`unauthorized`/
   `forbidden`/`not_found`/`conflict`/`provider_rejected` by Slack's error word, `slack_rate_limited` became

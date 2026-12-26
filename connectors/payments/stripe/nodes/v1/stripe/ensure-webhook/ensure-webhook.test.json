@@ -1,0 +1,26 @@
+{
+  "node": "stripe/ensure-webhook@1",
+  "connections": {
+    "stripe": {
+      "secretKey": "sk_test_fake",
+      "apiBase": "http://127.0.0.1:9"
+    },
+    "key": {
+      "secret": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "url": "https://app.example.com/hooks",
+        "events": [
+          "checkout.session.completed"
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

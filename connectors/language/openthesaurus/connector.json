@@ -22,5 +22,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "none" },
+  "test": { "node": "openthesaurus/find-synonyms@1", "inputs": { "word": "gut" } }
 }

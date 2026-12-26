@@ -26,5 +26,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "twist/list-threads@1", "inputs": { "limit": 1 }, "ask": ["channelId"] }
 }

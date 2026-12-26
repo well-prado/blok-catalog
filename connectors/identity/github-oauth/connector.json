@@ -16,5 +16,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "none": "It holds an OAuth client: only a person signing in tries it." }
 }

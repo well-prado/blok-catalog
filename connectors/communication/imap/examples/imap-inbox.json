@@ -1,50 +1,32 @@
 {
   "$schema": "../../../.blok/project-workflow.schema.json",
   "name": "ImapInbox",
-  "description": "Every five minutes, queues one job for each unseen message of an inbox and marks it as seen. A replay queues the same job id, so a message is handled once. Ejected as workflows/v1/imap-inbox/imap-inbox.json.",
+  "description": "Runs once for each item imap/listen@1 brings and counts it: put your own steps in its place. Ejected as workflows/v1/imap-inbox/imap-inbox.json.",
   "version": "1.0.0",
   "trigger": {
-    "cron": {
-      "schedule": "*/5 * * * *"
+    "stream": {
+      "name": "imap-inbox",
+      "group": "app",
+      "maxAttempts": 10,
+      "source": {
+        "node": "imap/listen@1",
+        "inputs": {},
+        "connect": {
+          "imap": "imap"
+        }
+      }
     }
   },
   "steps": [
     {
-      "name": "new",
-      "node": "imap/list-messages@1",
+      "name": "count",
+      "node": "counter/incr@1",
       "inputs": {
-        "unseen": true,
-        "limit": 20
-      },
-      "connect": {
-        "imap": "imap"
-      }
-    },
-    {
-      "name": "queued",
-      "node": "queue/enqueue@1",
-      "each": "${new.messages}",
-      "inputs": {
-        "queue": "inbox",
-        "id": "mail:${new.uidValidity}:${item.uid}",
-        "payload": {
-          "uid": "${item.uid}",
-          "uidValidity": "${new.uidValidity}"
-        }
-      }
-    },
-    {
-      "name": "seen",
-      "node": "imap/set-flags@1",
-      "each": "${new.messages}",
-      "inputs": {
-        "uid": "${item.uid}",
-        "uidValidity": "${new.uidValidity}",
-        "seen": true
-      },
-      "connect": {
-        "imap": "imap"
+        "key": "imap-inbox"
       }
     }
-  ]
+  ],
+  "result": {
+    "seen": "${count.value}"
+  }
 }

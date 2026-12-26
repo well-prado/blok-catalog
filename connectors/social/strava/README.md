@@ -16,7 +16,7 @@ or less is waited for once inside the node.
 
 `strava`, provider `strava`:
 
-- `accessToken`: The athlete's OAuth 2.0 access token (secret) with activity:read, and activity:write to create. It lasts 6 hours: the app refreshes it.
+- `accessToken`: The athlete's OAuth 2.0 access token (secret) with activity:read, and activity:write to create. It lasts 6 hours; BLOK renews it for a connected account.
 - `apiBase`: Optional. Default https://www.strava.com/api/v3; the tests point it at the fake.
 
 ```bash
@@ -54,6 +54,20 @@ bun test             # from this folder, against the fake
 bun run fake         # the fake alone
 ```
 
+## Signing in
+
+BLOK can sign in and renew the token itself. Make an OAuth client at the service, keep it in a connection, and connect:
+
+```bash
+blokctl connection add strava --name strava-app --field clientId=... --field clientSecret=...
+blokctl connection connect strava --connector strava
+```
+
+The sign-in asks for the scopes of the Nodes your workflows use (`auth` in `connector.json`), and the step names the
+account like any connection. The person may untick a scope in Strava's page; a Node that needs it then fails.
+Activities marked Only Me need `activity:read_all`: add it in blok.json.
+
 ## Changelog
 
+- 0.1.2: `blokctl connection connect` signs in and renews the token (Plane CAT-105).
 - 0.1.0: first release.

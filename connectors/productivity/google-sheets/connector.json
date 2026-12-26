@@ -1,9 +1,9 @@
 {
   "name": "google-sheets",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "category": "productivity",
   "description": "Read, find, append, update, upsert and delete rows in Google Sheets, make spreadsheets and their tabs, through the Sheets API v4, with an OAuth access token the app obtains.",
-  "keywords": ["google", "sheets", "spreadsheet", "google-sheets", "rows", "table", "csv", "append", "gsheets", "upsert", "lookup", "find", "delete", "tab", "worksheet"],
+  "keywords": ["google", "sheets", "spreadsheet", "google-sheets", "rows", "table", "csv", "append", "gsheets", "upsert", "lookup", "find", "delete", "tab", "worksheet", "trigger", "listen"],
   "nodes": [
     "google-sheets/add-tab@1",
     "google-sheets/append-rows@1",
@@ -15,6 +15,7 @@
     "google-sheets/find-rows@1",
     "google-sheets/list-new-rows@1",
     "google-sheets/list-tabs@1",
+    "google-sheets/listen@1",
     "google-sheets/read-rows@1",
     "google-sheets/update-range@1",
     "google-sheets/upsert-row@1"
@@ -23,10 +24,40 @@
     "sheets": {
       "provider": "google",
       "fields": {
-        "accessToken": "A Google OAuth 2.0 access token with the spreadsheets scope (secret). The app mints and refreshes it.",
+        "accessToken": "A Google OAuth 2.0 access token with the spreadsheets scope (secret). BLOK renews it for a connected account.",
         "apiBase": "Optional. Default https://sheets.googleapis.com."
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": {
+    "type": "oauth2",
+    "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+    "tokenUrl": "https://oauth2.googleapis.com/token",
+    "pkce": true,
+    "refresh": "keeps",
+    "expiresIn": 3600,
+    "authorizeParams": { "access_type": "offline", "prompt": "consent" },
+    "scopes": {
+      "google-sheets/listen@1": ["https://www.googleapis.com/auth/spreadsheets.readonly"],
+      "google-sheets/find-rows@1": ["https://www.googleapis.com/auth/spreadsheets.readonly"],
+      "google-sheets/list-new-rows@1": ["https://www.googleapis.com/auth/spreadsheets.readonly"],
+      "google-sheets/list-tabs@1": ["https://www.googleapis.com/auth/spreadsheets.readonly"],
+      "google-sheets/read-rows@1": ["https://www.googleapis.com/auth/spreadsheets.readonly"],
+      "google-sheets/add-tab@1": ["https://www.googleapis.com/auth/spreadsheets"],
+      "google-sheets/append-rows@1": ["https://www.googleapis.com/auth/spreadsheets"],
+      "google-sheets/clear-range@1": ["https://www.googleapis.com/auth/spreadsheets"],
+      "google-sheets/copy-tab@1": ["https://www.googleapis.com/auth/spreadsheets"],
+      "google-sheets/create-spreadsheet@1": ["https://www.googleapis.com/auth/spreadsheets"],
+      "google-sheets/delete-rows@1": ["https://www.googleapis.com/auth/spreadsheets"],
+      "google-sheets/delete-tab@1": ["https://www.googleapis.com/auth/spreadsheets"],
+      "google-sheets/update-range@1": ["https://www.googleapis.com/auth/spreadsheets"],
+      "google-sheets/upsert-row@1": ["https://www.googleapis.com/auth/spreadsheets"]
+    }
+  },
+  "test": {
+    "node": "google-sheets/list-tabs@1",
+    "inputs": { "spreadsheetId": "blok-connection-test" },
+    "passes": ["forbidden", "not_found"]
+  }
 }

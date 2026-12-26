@@ -1,10 +1,10 @@
 {
   "name": "calcom",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "category": "productivity",
   "description": "List Cal.com bookings through the API v2 and verify Cal.com webhooks (X-Cal-Signature-256).",
   "keywords": ["calcom", "cal.com", "cal", "booking", "bookings", "scheduling", "calendar", "agenda", "meeting", "webhook", "appointment"],
-  "nodes": ["calcom/list-bookings@1", "calcom/verify-webhook@1"],
+  "nodes": ["calcom/delete-webhook@1", "calcom/ensure-webhook@1", "calcom/list-bookings@1", "calcom/verify-webhook@1"],
   "connections": {
     "calcom": {
       "provider": "calcom",
@@ -15,5 +15,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "calcom/list-bookings@1", "inputs": {} }
 }

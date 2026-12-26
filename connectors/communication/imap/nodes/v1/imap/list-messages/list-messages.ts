@@ -1,6 +1,6 @@
 // imap/list-messages@1: the messages of a mailbox that match a filter, without their bodies, oldest first. A cron that
 // passes the last uid it saw as afterUid gets only what arrived since.
-import { addresses, flagsOf, inMailbox, iso, type Address, type Ctx, type SearchObject } from "../lib/imap.ts";
+import { headerOf, inMailbox, type Address, type Ctx, type SearchObject } from "../lib/imap.ts";
 
 type Input = {
   mailbox?: string; uidValidity?: string; afterUid?: number; unseen?: boolean; from?: string; to?: string; subject?: string;
@@ -25,11 +25,7 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
     const uids = input.newest ? found.slice(-limit) : found.slice(0, limit);
     const messages: Message[] = [];
     if (uids.length)
-      for await (const m of imap.fetch(uids, { uid: true, envelope: true, flags: true, size: true, internalDate: true }, { uid: true }))
-        messages.push({
-          uid: m.uid, messageId: m.envelope?.messageId ?? null, subject: m.envelope?.subject ?? "", from: addresses(m.envelope?.from),
-          to: addresses(m.envelope?.to), date: iso(m.envelope?.date), receivedAt: iso(m.internalDate), size: m.size ?? 0, flags: flagsOf(m.flags),
-        });
+      for await (const m of imap.fetch(uids, { uid: true, envelope: true, flags: true, size: true, internalDate: true }, { uid: true })) messages.push(headerOf(m));
     messages.sort((a, b) => a.uid - b.uid);
     return { messages, uidValidity, lastUid: messages.at(-1)?.uid ?? after, more: found.length > uids.length };
   });

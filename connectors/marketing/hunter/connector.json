@@ -25,5 +25,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "hunter/search-domain@1", "inputs": { "domain": "example.com", "limit": 1 }, "cost": "One search." }
 }

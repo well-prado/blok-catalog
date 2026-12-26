@@ -1,6 +1,6 @@
 {
   "name": "google-docs",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "category": "productivity",
   "description": "Create, read, fill and edit Google Docs documents through the Docs API v1, with an OAuth access token the app obtains.",
   "keywords": ["google", "docs", "google-docs", "document", "template", "text", "contract", "documents", "replace", "image", "edit"],
@@ -16,10 +16,32 @@
     "google": {
       "provider": "google",
       "fields": {
-        "accessToken": "A Google OAuth 2.0 access token with the documents scope (secret). The app mints and refreshes it.",
+        "accessToken": "A Google OAuth 2.0 access token with the documents scope (secret). BLOK renews it for a connected account.",
         "apiBase": "Optional. Default https://docs.googleapis.com; the tests point it at the fake."
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": {
+    "type": "oauth2",
+    "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+    "tokenUrl": "https://oauth2.googleapis.com/token",
+    "pkce": true,
+    "refresh": "keeps",
+    "expiresIn": 3600,
+    "authorizeParams": { "access_type": "offline", "prompt": "consent" },
+    "scopes": {
+      "google-docs/read-document@1": ["https://www.googleapis.com/auth/documents.readonly"],
+      "google-docs/append-text@1": ["https://www.googleapis.com/auth/documents"],
+      "google-docs/create-document@1": ["https://www.googleapis.com/auth/documents"],
+      "google-docs/fill-template@1": ["https://www.googleapis.com/auth/documents"],
+      "google-docs/insert-image@1": ["https://www.googleapis.com/auth/documents"],
+      "google-docs/replace-text@1": ["https://www.googleapis.com/auth/documents"]
+    }
+  },
+  "test": {
+    "node": "google-docs/read-document@1",
+    "inputs": { "documentId": "blok-connection-test" },
+    "passes": ["forbidden", "not_found"]
+  }
 }

@@ -1,6 +1,6 @@
 {
   "name": "gotowebinar",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "communication",
   "description": "Schedule webinars in GoTo Webinar, sign people up and see who came.",
   "keywords": [
@@ -25,11 +25,27 @@
     "gotowebinar": {
       "provider": "gotowebinar",
       "fields": {
-        "accessToken": "An OAuth 2.0 access token (secret). The app mints and refreshes it.",
-        "organizerKey": "The organizer's key: the token's answer has it, as organizer_key.",
+        "accessToken": "An OAuth 2.0 access token (secret). BLOK renews it for a connected account.",
+        "organizerKey": "The organizer's key: the `id` that GET https://api.getgo.com/identity/v1/Users/me answers.",
         "apiBase": "Optional. Default https://api.getgo.com/G2W/rest/v2; the tests point it at the fake."
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": {
+    "type": "oauth2",
+    "authorizeUrl": "https://authentication.logmeininc.com/oauth/authorize",
+    "tokenUrl": "https://authentication.logmeininc.com/oauth/token",
+    "pkce": false,
+    "refresh": "keeps",
+    "expiresIn": 3600,
+    "clientAuth": "basic",
+    "scopes": {
+      "*": ["collab:"]
+    }
+  },
+  "test": {
+    "node": "gotowebinar/list-webinars@1",
+    "inputs": { "from": "2026-01-01T00:00:00Z", "to": "2026-01-02T00:00:00Z", "limit": 1 }
+  }
 }

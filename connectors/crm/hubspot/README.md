@@ -113,8 +113,22 @@ public `https://` address, query string included.
 { "name": "verifyWebhook", "node": "hubspot/verify-webhook@1", "inputs": { "signature": "${request.headers.x-hubspot-signature-v3}", "timestamp": "${request.headers.x-hubspot-request-timestamp}", "url": "https://app.example.com/hubspot/events", "body": "${request.rawBody}" }, "connect": { "hubspot": "hubspot" } }
 ```
 
+## Signing in
+
+BLOK can sign in and renew the token itself. Make an OAuth client at the service, keep it in a connection, and connect:
+
+```bash
+blokctl connection add hubspot --name hubspot-app --field clientId=... --field clientSecret=...
+blokctl connection connect hubspot --connector hubspot
+```
+
+The sign-in asks for the scopes of the Nodes your workflows use (`auth` in `connector.json`), and the step names the
+account like any connection. The scopes cover contacts, companies and deals. For tickets or custom objects add
+`crm.objects.tickets.read`, `crm.objects.custom.read` and their `.write` in blok.json, and in the app.
+
 ## Changelog
 
+- 0.3.1: `blokctl connection connect` signs in and renews the token; `auth` and `test` in `connector.json` (Plane CAT-99).
 - 0.3.0: `hubspot/search-objects@1`, `hubspot/get-object@1`, `hubspot/create-object@1`, `hubspot/update-object@1`, `hubspot/archive-object@1`, `hubspot/link-objects@1`, `hubspot/add-note@1` and `hubspot/verify-webhook@1` (new connection field `clientSecret`).
 - 0.2.0: catalog standard v1. Common error codes: `hubspot_refused` is now `invalid_input`, `forbidden`,
   `conflict` or `provider_rejected` by HTTP status; `hubspot_unauthorized`, `hubspot_not_found`,

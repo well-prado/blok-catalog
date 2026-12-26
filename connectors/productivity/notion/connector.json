@@ -1,9 +1,9 @@
 {
   "name": "notion",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "category": "productivity",
   "description": "Create, find, read, query and update pages and databases in Notion, read and add their content, comment, list people and check webhooks.",
-  "keywords": ["notion", "database", "page", "notes", "wiki", "crm", "tasks", "docs", "productivity", "blocks", "search", "comment", "content", "webhook"],
+  "keywords": ["notion", "database", "page", "notes", "wiki", "crm", "tasks", "docs", "productivity", "blocks", "search", "comment", "content", "webhook", "trigger", "listen"],
   "nodes": [
     "notion/add-comment@1",
     "notion/append-blocks@1",
@@ -14,6 +14,7 @@
     "notion/get-database@1",
     "notion/get-page@1",
     "notion/list-users@1",
+    "notion/listen@1",
     "notion/query-database@1",
     "notion/search@1",
     "notion/update-page@1",
@@ -29,5 +30,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "notion/list-users@1", "inputs": { "pageSize": 1 } }
 }

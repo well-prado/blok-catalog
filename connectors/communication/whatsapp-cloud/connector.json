@@ -30,5 +30,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "whatsapp-cloud/get-media@1", "inputs": { "mediaId": "1" }, "passes": ["not_found"] }
 }

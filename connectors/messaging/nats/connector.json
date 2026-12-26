@@ -44,5 +44,11 @@
     "@nats-io/jetstream": "3.5.0",
     "@nats-io/kv": "3.5.0",
     "@nats-io/transport-node": "3.5.0"
+  },
+  "auth": { "type": "key" },
+  "test": {
+    "node": "nats/list-keys@1",
+    "inputs": { "bucket": "blok-connection-test", "limit": 1 },
+    "passes": ["not_found"]
   }
 }

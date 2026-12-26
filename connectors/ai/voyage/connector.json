@@ -14,5 +14,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "voyage/embed@1", "inputs": { "model": "voyage-3.5", "inputs": ["ok"] }, "cost": "One token." }
 }

@@ -16,11 +16,25 @@ Create GitLab issues and comments, start pipelines and check webhooks, on gitlab
 | `gitlab/get-file@1` | Reads a file of a repository, 5 MB at most. `{project, path, ref?}` → `{contentBase64, text, size, lastCommitId}` | none |
 | `gitlab/commit-files@1` | Creates, changes, moves or deletes files in one commit. `{project, branch, message, files, newBranchFrom?}` → `{status, commitId?, url?}` | `gitlab.write` |
 | `gitlab/create-release@1` | Makes a release, with its tag when there is none. One that exists is a conflict. `{project, tag, name?, description?, ref?}` → `{url}` | `gitlab.write` |
+| `gitlab/ensure-webhook@1` | Leaves one webhook of a project at an address, however many times it runs. `{url, project, events, webhookId?}` → `{status, webhookId}` | `gitlab.webhook` |
+| `gitlab/delete-webhook@1` | Deletes a webhook by its id, or every one at a url. `{webhookId?, url?, project}` → `{deleted}` | `gitlab.webhook` |
 
 Errors are the catalog's common codes (STANDARD.md), the message in GitLab's words: `invalid_input` (400, 422),
 `unauthorized` (401), `forbidden` (403), `not_found` (404), `conflict` (409), `provider_rejected` (any other 4xx),
 `rate_limited` (429) and `upstream_unavailable` (no answer, a dropped connection, a 5xx). A 429 that asks for 5 seconds
 or less is waited for once inside the node.
+
+## The webhook registers itself
+
+`ensure-webhook` leaves one webhook at the address, whether it runs once or a hundred times. The connection's webhookSecret signs what it sends, and goes with every update.
+
+```json
+{"name": "webhook", "node": "gitlab/ensure-webhook@1", "inputs": {"url": "${env.BLOK_PUBLIC_URL}/hooks/gitlab", "project": "acme/app", "events": ["issues"], "webhookId": "${kept.rows.0.webhook_id}"}, "connect": {"gitlab": "gitlab"}}
+```
+
+Keep the `webhookId` in a table, one row for each environment, and give the id back on the next run: a new domain then moves the same
+webhook, and a preview makes one of its own instead of taking production's. Any other webhook at the same url is deleted: the address
+is this step's alone. The recipe `service-webhooks` has the table, the hourly check and the run at publish.
 
 ## Connection
 

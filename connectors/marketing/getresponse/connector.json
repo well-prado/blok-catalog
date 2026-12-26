@@ -25,5 +25,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "getresponse/list-campaigns@1", "inputs": { "limit": 1 } }
 }

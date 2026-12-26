@@ -34,5 +34,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "aws-iam/list-users@1", "inputs": { "limit": 1 } }
 }

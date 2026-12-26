@@ -28,5 +28,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "clickhouse/query@1", "inputs": { "sql": "SELECT 1" } }
 }

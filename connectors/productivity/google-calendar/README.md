@@ -13,6 +13,7 @@ Calendar API v3 over plain `fetch` (no googleapis package).
 | `google-calendar/get-event@1` | Reads one event, with who said they are coming. `{calendarId?, eventId}` → `{event}` | none |
 | `google-calendar/list-calendars@1` | Lists the calendars the account sees. `{}` → `{calendars}` | none |
 | `google-calendar/list-changed-events@1` | Lists the events made, changed or cancelled since a point in time, for a workflow that runs on a schedule. `{calendarId?, syncToken?}` → `{events, syncToken}` | none |
+| `google-calendar/listen@1` | Runs a workflow for each new event of a Google calendar, or each change of one. The `source` of a `stream` trigger. | `stream.source` |
 
 Errors, in Google's words and never with the token (the catalog's common codes):
 
@@ -38,8 +39,8 @@ create-event is idempotent (below).
   `calendar.readonly` or `calendar.freebusy` for freebusy). Sent only as the `Authorization: Bearer` header.
 - `apiBase` (optional): the fake, or a proxy. Default `https://www.googleapis.com`.
 
-As in `google-drive`, getting and refreshing the token (a service account with domain-wide delegation, or a user's
-consent and refresh token) is the app's job in v0.1: it binds the current token, and refreshes it on `unauthorized`.
+BLOK gets and renews the token of a connected account ([Signing in](#signing-in)), of a person or, with `--grant
+jwt_bearer`, of a service account. Bound by hand, a token lives about an hour.
 
 ```bash
 blokctl connection add google --name google --field accessToken=<access token>
@@ -146,8 +147,38 @@ position to keep. Google forgets an old position (`not_found`): the workflow sta
 { "name": "listChangedEvents", "node": "google-calendar/list-changed-events@1", "inputs": { "syncToken": "s1" }, "connect": { "calendar": "calendar" } }
 ```
 
+## Signing in
+
+BLOK can sign in and renew the token itself. Make an OAuth client at the service, keep it in a connection, and connect:
+
+```bash
+blokctl connection add google --name google-app --field clientId=... --field clientSecret=...
+blokctl connection connect calendar --connector google-calendar
+```
+
+The sign-in asks for the scopes of the Nodes your workflows use (`auth` in `connector.json`), and the step names the
+account like any connection. Turn on this API in the Google Cloud project of the client. While the project's consent
+screen is in Testing, Google ends the sign-in after seven days: publish it, or keep it Internal to your Workspace.
+
+## A workflow for each new item
+
+The app has to stay running to listen, so on BLOK Cloud it does not sleep; an app that must sleep looks on a `cron` instead.
+When the service says it was asked too often, the next look waits as long as it asked. A changed input starts from now again.
+
+### `google-calendar/listen@1`
+
+Runs a workflow for each new event of a Google calendar, or each change of one. It is the `source` of a `stream` trigger, run with `serve --workers` or `dev --workers`:
+
+```json
+{"trigger": {"stream": {"name": "calendar-events", "group": "app", "maxAttempts": 10, "source": {"node": "google-calendar/listen@1", "inputs": {}, "connect": {"calendar": "calendar"}}}}}
+```
+
+`${request.body}` is an event as google-calendar/list-changed-events@1 answers it. A series of events is one event. The first time it starts from now, and a crash loses and repeats none. Needs BLOK 3.0.0-beta.27. When Google no longer keeps its place, it asks for what was updated since the last look and says so in the log.
+
 ## Changelog
 
+- 0.4.0: `google-calendar/listen@1`: a workflow for each new item (Plane CAT-100).
+- 0.3.1: `blokctl connection connect` signs in and renews the token; `auth` and `test` in `connector.json` (Plane CAT-99).
 ### 0.3.0 - 2026-12-24
 
 - `google-calendar/get-event@1`, `google-calendar/list-calendars@1` and `google-calendar/list-changed-events@1`.

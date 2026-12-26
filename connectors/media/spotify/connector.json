@@ -1,6 +1,6 @@
 {
   "name": "spotify",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "media",
   "description": "Search Spotify, create playlists, fill them and read what an account played, through the Spotify Web API.",
   "keywords": [
@@ -21,10 +21,26 @@
     "spotify": {
       "provider": "spotify",
       "fields": {
-        "accessToken": "An OAuth 2.0 access token (secret); playlists need the user's playlist-modify scopes, the history user-read-recently-played. It lasts an hour: the app refreshes it.",
+        "accessToken": "An OAuth 2.0 access token (secret); playlists need the user's playlist-modify scopes, the history user-read-recently-played. It lasts an hour; BLOK renews it for a connected account.",
         "apiBase": "Optional. Default https://api.spotify.com/v1; the tests point it at the fake."
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": {
+    "type": "oauth2",
+    "authorizeUrl": "https://accounts.spotify.com/authorize",
+    "tokenUrl": "https://accounts.spotify.com/api/token",
+    "pkce": false,
+    "refresh": "rotates",
+    "expiresIn": 3600,
+    "clientAuth": "basic",
+    "scopes": {
+      "spotify/search-tracks@1": [],
+      "spotify/recently-played@1": ["user-read-recently-played"],
+      "spotify/create-playlist@1": ["playlist-modify-private", "playlist-modify-public"],
+      "spotify/add-to-playlist@1": ["playlist-modify-private", "playlist-modify-public"]
+    }
+  },
+  "test": { "node": "spotify/recently-played@1", "inputs": { "limit": 1 }, "passes": ["forbidden"] }
 }

@@ -25,5 +25,11 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": {
+    "node": "dropcontact/get-enrichment@1",
+    "inputs": { "requestId": "blokconnectiontest" },
+    "passes": ["not_found"]
+  }
 }

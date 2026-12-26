@@ -3,6 +3,7 @@
 // page agents and the Brain read. There is no hand-written list anywhere: a connector exists because its folder does.
 // Both files come out byte for byte as `blokctl node publish` writes them (keys sorted, two-space JSON), so a publish
 // followed by `bun run index` changes nothing.
+// It also brings the copies of shared code (COPIES) up to date.
 // Run: bun run index   (bun run gate fails when either file is out of date; never edit them by hand)
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -41,6 +42,13 @@ export function findConnectors(root: string): Found[] {
     }
   return found;
 }
+
+// A node is ejected alone, so code that several share is a copy in each: the file by this name in a node's folder or its
+// connector's lib is the same as this one.
+export const COPIES: Record<string, string> = { "poll.ts": "kit/poll.ts", "registration.ts": "kit/registration.ts", "pdf.ts": "nodes/pdf/extract-text/nodes/v1/pdf/extract-text/extract-text.ts", "unzip.ts": "nodes/zip/extract/nodes/v1/zip/extract/extract.ts", "feed.ts": "nodes/rss/read/nodes/v1/rss/read/read.ts" };
+export const findCopies = (root: string) =>
+  [...new Bun.Glob(`{connectors,nodes}/**/nodes/v*/**/{${Object.keys(COPIES)}}`).scanSync({ cwd: root })]
+    .filter((f) => !f.includes("/node_modules/")).sort().map((file) => ({ file, from: COPIES[file.split("/").at(-1)!]! }));
 
 export type Recipe = {
   dir: string; // recipes/<name>, from the root
@@ -181,6 +189,7 @@ export function buildNodesMd(indexText: string): string {
 
 if (import.meta.main) {
   const root = join(import.meta.dir, "..");
+  for (const { file, from } of findCopies(root)) await Bun.write(join(root, file), Bun.file(join(root, from)));
   const index = buildIndex(root);
   await Bun.write(join(root, "index.json"), index);
   await Bun.write(join(root, "NODES.md"), buildNodesMd(index));

@@ -18,7 +18,7 @@ const waitOf = (code: string, message: string) => {
 };
 export const fail = (code: string, message: string) => Object.assign(new Error(message), { code, ...waitOf(code, message) });
 
-export async function calcom(ctx: CalcomCtx, method: string, path: string, apiVersion: string): Promise<any> {
+export async function calcom(ctx: CalcomCtx, method: string, path: string, apiVersion: string, json?: unknown): Promise<any> {
   const conn = ctx.connections?.calcom;
   if (!conn?.apiKey) throw new Error("the calcom connection has no apiKey field");
   const base = (conn.apiBase ?? "https://api.cal.com").replace(/\/+$/, "");
@@ -27,7 +27,8 @@ export async function calcom(ctx: CalcomCtx, method: string, path: string, apiVe
   try {
     res = await fetch(`${base}${path}`, {
       method,
-      headers: { authorization: `Bearer ${conn.apiKey}`, "cal-api-version": apiVersion, accept: "application/json" },
+      headers: { authorization: `Bearer ${conn.apiKey}`, "cal-api-version": apiVersion, accept: "application/json", ...(json === undefined ? {} : { "content-type": "application/json" }) },
+      body: json === undefined ? undefined : JSON.stringify(json),
       signal: AbortSignal.timeout(limits.timeoutMs),
     });
     text = await res.text();
@@ -42,7 +43,7 @@ export async function calcom(ctx: CalcomCtx, method: string, path: string, apiVe
   } catch {}
   if (res.ok) return body;
   const err = body?.error;
-  const said = String(err?.message ?? body?.message ?? `HTTP ${res.status}`).replaceAll(conn.apiKey, "***");
+  const said = String(err?.message ?? body?.message ?? `HTTP ${res.status}`).replaceAll(conn.apiKey, "***").replaceAll(conn.webhookSecret || conn.apiKey, "***");
   const s = res.status;
   if (s === 401) throw fail("unauthorized", said);
   if (s === 403) throw fail("forbidden", said);

@@ -90,7 +90,9 @@ export async function call(ctx: Ctx, method: string, path: string, send: Send = 
       continue;
     }
     const data = parse(bytes);
-    const code = res.ok ? null : refusedCode(res.status);
+    // Xero says 401 for a token without the scope too; the header tells it from an ended one.
+    const noScope = res.status === 401 && /insufficient_scope/.test(res.headers.get("www-authenticate") ?? "");
+    const code = res.ok ? null : noScope ? "forbidden" : refusedCode(res.status);
     if (!code) return { status: res.status, headers: res.headers, bytes, data };
     let said = String((data?.Elements?.[0]?.ValidationErrors?.map((v: any) => v.Message).join("; ") || data?.Detail || data?.Message) ?? `HTTP ${res.status}`).slice(0, 500);
     for (const secret of [conn.accessToken]) if (secret) said = said.replaceAll(secret, "***");

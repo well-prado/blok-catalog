@@ -1,0 +1,35 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "NewLeads",
+  "description": "Runs once for each item google-sheets/listen@1 brings and counts it: put your own steps in its place. Ejected as workflows/v1/new-leads/new-leads.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "stream": {
+      "name": "new-leads",
+      "group": "app",
+      "maxAttempts": 10,
+      "source": {
+        "node": "google-sheets/listen@1",
+        "inputs": {
+          "spreadsheetId": "abc",
+          "sheet": "Leads"
+        },
+        "connect": {
+          "sheets": "sheets"
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "count",
+      "node": "counter/incr@1",
+      "inputs": {
+        "key": "new-leads"
+      }
+    }
+  ],
+  "result": {
+    "seen": "${count.value}"
+  }
+}

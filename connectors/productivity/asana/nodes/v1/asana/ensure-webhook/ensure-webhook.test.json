@@ -1,0 +1,25 @@
+{
+  "node": "asana/ensure-webhook@1",
+  "connections": {
+    "asana": {
+      "token": "fake-token",
+      "apiBase": "http://127.0.0.1:9"
+    },
+    "key": {
+      "secret": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "url": "https://app.example.com/hooks",
+        "workspace": "w1",
+        "resource": "p1"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

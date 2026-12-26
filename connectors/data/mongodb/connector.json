@@ -21,5 +21,7 @@
       }
     }
   },
-  "dependencies": { "mongodb": "7.10.1" }
+  "dependencies": { "mongodb": "7.10.1" },
+  "auth": { "type": "key" },
+  "test": { "node": "mongodb/count-documents@1", "inputs": { "collection": "blok_connection_test" } }
 }

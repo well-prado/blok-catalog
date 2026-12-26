@@ -31,5 +31,11 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": {
+    "node": "firecrawl/get-crawl@1",
+    "inputs": { "crawlId": "00000000-0000-0000-0000-000000000000" },
+    "passes": ["not_found"]
+  }
 }

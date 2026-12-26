@@ -4,9 +4,11 @@ import type { ImapFlow } from "imapflow";
 import { PASSWORD, startImap } from "../fake/server";
 import getContract from "../nodes/v1/imap/get-message/get-message.contract.json";
 import listContract from "../nodes/v1/imap/list-messages/list-messages.contract.json";
+import listenContract from "../nodes/v1/imap/listen/listen.contract.json";
 import moveContract from "../nodes/v1/imap/move-message/move-message.contract.json";
 import getMessage from "../nodes/v1/imap/get-message/get-message";
 import listMessages from "../nodes/v1/imap/list-messages/list-messages";
+import listen from "../nodes/v1/imap/listen/listen";
 import moveMessage from "../nodes/v1/imap/move-message/move-message";
 import setFlags from "../nodes/v1/imap/set-flags/set-flags";
 
@@ -83,6 +85,68 @@ describe("imap/list-messages@1", () => {
     const e: any = await listMessages({}, ctx({}, { security: "starttls" })).catch((e) => e);
     expect(e.code).toBeUndefined(); // a server that offers no STARTTLS never gets the password in the clear
     expect(e.message).toContain("STARTTLS");
+  });
+});
+
+describe("imap/listen@1", () => {
+  // The host's side: what is stored and the cursor go together, and an id it has is left out.
+  function host(mailbox: string) {
+    const h = { stored: [] as { id: string; value: any }[], cursor: null as any, warned: [] as string[], lose: false, call: (listenMs: number, conn: object = {}) =>
+      listen({ mailbox }, {
+        ...ctx({}, conn), listenMs, cursor: h.cursor, log: { warn: (m) => void h.warned.push(m) },
+        deliver: async (messages, cursor) => {
+          if (h.lose && messages.length) throw new Error("the database went away");
+          h.stored.push(...messages.filter((m) => !h.stored.some((s) => s.id === m.id)));
+          h.cursor = cursor ?? h.cursor;
+          return messages.length;
+        },
+      }) };
+    return h;
+  }
+  const until = async (check: () => boolean) => {
+    for (let i = 0; i < 100 && !check(); i++) await Bun.sleep(50);
+    expect(check()).toBe(true);
+  };
+
+  test("starts from now, brings each message at once, and what came while nobody listened", async () => {
+    const mailbox = await box(mail(1));
+    const h = host(mailbox);
+    await h.call(0);
+    expect(h.stored).toEqual([]);
+    const listening = h.call(8_000);
+    await Bun.sleep(1_000);
+    await admin.append(mailbox, mail(2));
+    await until(() => h.stored.length === 1);
+    await admin.append(mailbox, mail(3));
+    await until(() => h.stored.length === 2);
+    await listening;
+    expect(h.stored[0]).toMatchObject({ id: `${mailbox}:${h.cursor.uidValidity}:2`, value: { uid: 2, mailbox, subject: "Olá 2", messageId: "<m2@x.test>" } });
+    await admin.append(mailbox, mail(4));
+    await h.call(0);
+    expect(h.stored.map((m) => m.value.uid)).toEqual([2, 3, 4]);
+    expect((await listMessages({ mailbox, unseen: true }, ctx())).messages).toHaveLength(4);
+  }, 30_000);
+
+  test("what could not be stored comes again, and a renumbered mailbox starts from now", async () => {
+    const mailbox = await box();
+    const h = host(mailbox);
+    await h.call(0);
+    await admin.append(mailbox, mail(1));
+    h.lose = true;
+    expect(await h.call(0).catch((e) => e.message)).toBe("the database went away");
+    h.lose = false;
+    await h.call(0);
+    expect(h.stored.map((m) => m.value.uid)).toEqual([1]);
+    h.cursor = { ...h.cursor, uidValidity: "1", lastUid: 0 };
+    await h.call(0);
+    expect([h.stored.length, h.warned.length]).toEqual([1, 1]);
+  });
+
+  test("refusals: a missing mailbox, a wrong password, no server", async () => {
+    const code = async (h: ReturnType<typeof host>, conn = {}) => (await failure(h.call(0, conn), listenContract)).code;
+    expect(await code(host("Nope"))).toBe("not_found");
+    expect(await code(host("INBOX"), { password: "wrong-one" })).toBe("unauthorized");
+    expect(await code(host("INBOX"), { port: 9 })).toBe("upstream_unavailable");
   });
 });
 

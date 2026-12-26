@@ -1,6 +1,6 @@
 {
   "name": "facebook-pages",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "category": "social",
   "description": "Publish posts and photos on a Facebook Page, list and delete posts, read and answer comments, answer Messenger, and take the Page's webhooks, through the Graph API.",
   "keywords": ["facebook", "page", "social", "post", "photo", "comments", "meta", "graph-api", "messenger", "webhook"],
@@ -26,5 +26,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "facebook-pages/list-posts@1", "inputs": { "limit": 1 }, "ask": ["pageId"] }
 }

@@ -1,6 +1,6 @@
 {
   "name": "zoho-crm",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "category": "crm",
   "description": "Upsert Zoho CRM records of any module and query them with COQL through the Zoho CRM API v8.",
   "keywords": [
@@ -20,10 +20,26 @@
     "zoho": {
       "provider": "zoho",
       "fields": {
-        "accessToken": "An OAuth access token with ZohoCRM.modules.ALL and ZohoCRM.coql.READ (secret). It lasts an hour: the app refreshes it.",
+        "accessToken": "An OAuth access token with ZohoCRM.modules.ALL and ZohoCRM.coql.READ (secret). It lasts an hour; BLOK renews it for a connected account.",
         "apiBase": "Optional. Your data center's API domain, default https://www.zohoapis.com (.eu, .in, .com.au, ...)."
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": {
+    "type": "oauth2",
+    "authorizeUrl": "https://accounts.{dc:zoho.com}/oauth/v2/auth",
+    "tokenUrl": "https://accounts.{dc:zoho.com}/oauth/v2/token",
+    "pkce": false,
+    "refresh": "keeps",
+    "expiresIn": 3600,
+    "scopeSeparator": ",",
+    "authorizeParams": { "access_type": "offline", "prompt": "consent" },
+    "fields": { "accessToken": "access_token", "apiBase": "api_domain" },
+    "scopes": {
+      "zoho-crm/query@1": ["ZohoCRM.coql.READ", "ZohoCRM.modules.READ"],
+      "zoho-crm/upsert-records@1": ["ZohoCRM.modules.ALL"]
+    }
+  },
+  "test": { "node": "zoho-crm/query@1", "inputs": { "query": "select id from Contacts limit 1" }, "passes": ["forbidden"] }
 }

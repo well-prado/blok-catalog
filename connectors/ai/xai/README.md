@@ -75,5 +75,6 @@ bun run fake         # the fake alone
 
 ## Changelog
 
+- 0.2.1 (Plane CAT-104): a wrong key is `unauthorized`, not `invalid_input` (the service answers it with a 400).
 - 0.2.0 (Plane CAT-90): `xai/chat@1` writes its reply in pieces on a route with a `stream`. Needs BLOK 3.0.0-beta.34.
 - 0.1.0: first release.

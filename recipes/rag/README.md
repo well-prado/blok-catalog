@@ -1,15 +1,15 @@
 # rag
 
-Questions answered from your users' own PDFs (retrieval-augmented generation). A signed-in user uploads a PDF; its
-text is cut into overlapping chunks, each embedded with OpenAI and stored in Qdrant under its owner. A question is
+Questions answered from your users' own documents (retrieval-augmented generation). A signed-in user uploads a PDF, a
+Word file (`.docx`), an OpenDocument text (`.odt`) or an RTF; its text is cut into overlapping chunks, each embedded with OpenAI and stored in Qdrant under its owner. A question is
 embedded the same way, its five closest chunks are found among the asker's documents only, and Claude answers from
-those excerpts, citing them; the route answers the reply and its sources. No node code: `pdf/extract-text@1` (a
+those excerpts, citing them; the route answers the reply and its sources. No node code: `document/extract-text@1` (a
 single catalog node), `text/chunk@1`, `id/uuid@1`, `render/template@1`, `db/*`, and the openai (`embed`), qdrant
 (`upsert`, `query`) and anthropic (`message`) connectors.
 
 | Workflow | What it does |
 |---|---|
-| `POST /rag/documents` | `{title, contentBase64}` (a PDF, 5 MB at most): extracts its text (422 for a file that is not a PDF, an encrypted one, or a scan with no text layer), chunks it (about 400 tokens, 40 overlapping), indexes each chunk through `workflows/rag/index-chunk@1` (called as a step, once per chunk) and keeps the document; 201 `{documentId, title, pages, chunks, status: "ready"}`. 10 a minute per user |
+| `POST /rag/documents` | `{title, contentBase64}` (a PDF, `.docx`, `.odt` or RTF, told apart by its bytes, 5 MB at most): extracts its text (422 for a file of another kind, one with a password, or a scan with no text layer), chunks it (about 400 tokens, 40 overlapping), indexes each chunk through `workflows/rag/index-chunk@1` (called as a step, once per chunk) and keeps the document; 201 `{documentId, title, pages, chunks, status: "ready"}`. 10 a minute per user |
 | `workflows/rag/index-chunk@1` | No route: `openai/embed@1` of the chunk, then `qdrant/upsert@1` of the point `<document>:<chunk>` with `{documentId, owner, title, chunk, text}` as its payload |
 | `POST /rag/ask` | `{question}`: embeds it, `qdrant/query@1` top 5 with `filter: {owner: <the caller>}`, renders `templates/rag-question.txt` with the excerpts and asks `anthropic/message@1` (`claude-opus-5-5`); 200 `{answer, stopReason, sources: [{id, score, metadata: {documentId, title, chunk, text, owner}}]}`. 30 a minute per user |
 | `GET /rag/documents` | The caller's documents, newest first |
@@ -19,16 +19,17 @@ query step, not in the prompt.
 
 ```bash
 blokctl add recipe rag                  # adds the openai, qdrant and anthropic connectors
-blokctl node add pdf/extract-text@1     # the PDF node is a single catalog node: the recipe needs it, add it too
+blokctl node add document/extract-text@1  # the extraction node is a single catalog node: the recipe needs it, add it too
 blokctl connection add openai --name openai --field apiKey=sk-...
 blokctl connection add qdrant --name qdrant --field apiBase=https://<cluster>.cloud.qdrant.io:6333 --field apiKey=<key>
 blokctl connection add anthropic --name anthropic --field apiKey=sk-ant-...
 BLOK_PUBLIC_RAG_COLLECTION=docs blokctl dev --workers
 ```
 
-**`pdf/extract-text@1` is not added by `blokctl add recipe`**: a recipe names connectors and blocks, and this node is
-a single catalog node. Without `blokctl node add pdf/extract-text@1`, `blokctl check` refuses the ingest workflow.
-It extracts the text layer with pdf.js (`unpdf`); a scanned PDF has none (no OCR here).
+**`document/extract-text@1` is not added by `blokctl add recipe`**: a recipe names connectors and blocks, and this node is
+a single catalog node. Without `blokctl node add document/extract-text@1`, `blokctl check` refuses the ingest workflow.
+It reads a PDF's text layer with pdf.js (`unpdf`); a scanned PDF has none (no OCR here). `pages` is null for a document
+that does not say how many it has (an RTF), and kept as 1 in the table.
 
 Create the Qdrant collection once, with the embedding model's size and a keyword index on `owner` (the nodes never
 create one):
@@ -62,8 +63,13 @@ refused key).
 - **Reranking.** Add `cohere/rerank@1` or `voyage/rerank@1` between `found` and `prompt` with a larger `topK`.
 - **Deleting a document** is not here: delete its points by the `documentId` payload in Qdrant, then the row.
 
-Tested by `tests/rag.test.ts` against the openai, qdrant and anthropic fakes (the PDF made in the test, the node
+Tested by `tests/rag.test.ts` against the openai, qdrant and anthropic fakes (the files made in the test, the node
 added with `blokctl node add` as the setup says): a PDF indexed as one point under its owner and a question answered
-from it with its source; a long PDF making several chunks, one point each; another user's documents never found;
-no sign-in, or a file that is not a PDF, indexing nothing; the question route's rate limit; and a Qdrant outage
+from it with its source; a Word file read the same way; a long PDF making several chunks, one point each; another user's documents never found;
+no sign-in, or a file of another kind, indexing nothing; the question route's rate limit; and a Qdrant outage
 retried until the document is ready.
+
+## Upgrading from 1.0.0
+
+1.0.0 read PDFs only. Add the node (`blokctl node add document/extract-text@1`) and take the new `ingest.json` and
+`queries/rag/add.sql`; the table does not change. `pdf/extract-text@1` can go if nothing else in your app uses it.

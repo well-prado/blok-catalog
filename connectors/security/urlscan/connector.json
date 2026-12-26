@@ -1,6 +1,6 @@
 {
   "name": "urlscan",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "security",
   "description": "Scan a suspicious address with urlscan.io, read the verdict and search past scans.",
   "keywords": [
@@ -26,5 +26,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "urlscan/search-scans@1", "inputs": { "query": "domain:example.com", "limit": 1 } }
 }

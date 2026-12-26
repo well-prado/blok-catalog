@@ -215,8 +215,22 @@ misspelled template (`${request.body.amuont}`) gives the whole sale back with no
 or `"full": true` for all that is left; with neither, or with both, it is `invalid_input` and nothing is sent.
 `mercadopago/refund@1` keeps working as it was. `mercadopago/refund@2` implements `payment/refund@2` (BLOK 3.0.0-beta.33 or newer), which a step may name in its place.
 
+## Signing in
+
+BLOK can sign in and renew the token itself. Make an OAuth client at the service, keep it in a connection, and connect:
+
+```bash
+blokctl connection add mercadopago --name mercadopago-app --field clientId=... --field clientSecret=...
+blokctl connection connect mercadopago --connector mercadopago
+```
+
+The sign-in asks for the scopes of the Nodes your workflows use (`auth` in `connector.json`), and the step names the
+account like any connection. A token lasts 180 days and is renewed before that. To take payments for several sellers,
+each one signs in: that is one account for each.
+
 ## Changelog
 
+- 0.3.1: `blokctl connection connect` signs in and renews the token; `auth` and `test` in `connector.json` (Plane CAT-99).
 - 0.3.0 (CAT-88): `mercadopago/refund@2` implements `payment/refund@2`.
 - 0.2.0 (CAT-87): `mercadopago/refund@2` refuses a refund with no amount unless the step says `"full": true`. `mercadopago/refund@1` is unchanged.
 - 0.1.0: first version: `create-payment@1` (Pix, boleto, card), `get-payment@1`, `refund@1`, `create-preference@1`,

@@ -1,6 +1,6 @@
 {
   "name": "x",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "category": "social",
   "description": "Publish, delete, search, like and repost posts, read people's profiles and posts, and send direct messages on X (Twitter) through the X API v2.",
   "keywords": ["x", "twitter", "tweet", "post", "social", "search", "like", "repost", "direct message", "profile"],
@@ -23,5 +23,23 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": {
+    "type": "oauth2",
+    "authorizeUrl": "https://x.com/i/oauth2/authorize",
+    "tokenUrl": "https://api.x.com/2/oauth2/token",
+    "pkce": true,
+    "refresh": "rotates",
+    "expiresIn": 7200,
+    "clientAuth": "basic",
+    "scopes": {
+      "*": ["offline.access", "tweet.read", "users.read"],
+      "x/create-post@1": ["tweet.write"],
+      "x/delete-post@1": ["tweet.write"],
+      "x/repost@1": ["tweet.write"],
+      "x/like-post@1": ["like.write"],
+      "x/send-message@1": ["dm.write"]
+    }
+  },
+  "test": { "node": "x/get-user@1", "inputs": {}, "cost": "One user read.", "passes": ["forbidden"] }
 }

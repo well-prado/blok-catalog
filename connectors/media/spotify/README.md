@@ -18,7 +18,7 @@ or less is waited for once inside the node.
 
 `spotify`, provider `spotify`:
 
-- `accessToken`: An OAuth 2.0 access token (secret); playlists need the user's playlist-modify scopes, the history user-read-recently-played. It lasts an hour: the app refreshes it.
+- `accessToken`: An OAuth 2.0 access token (secret); playlists need the user's playlist-modify scopes, the history user-read-recently-played. It lasts an hour; BLOK renews it for a connected account.
 - `apiBase`: Optional. Default https://api.spotify.com/v1; the tests point it at the fake.
 
 ```bash
@@ -64,6 +64,22 @@ bun test             # from this folder, against the fake
 bun run fake         # the fake alone
 ```
 
+## Signing in
+
+BLOK can sign in and renew the token itself. Make an OAuth client at the service, keep it in a connection, and connect:
+
+```bash
+blokctl connection add spotify --name spotify-app --field clientId=... --field clientSecret=...
+blokctl connection connect spotify --connector spotify
+```
+
+The sign-in asks for the scopes of the Nodes your workflows use (`auth` in `connector.json`), and the step names the
+account like any connection. Spotify ends every sign-in after six months, renewed or not: the account then turns to
+`reconnect`, and the person signs in again. Spotify refuses `localhost` as the address to come back to: with `blokctl
+dev` running, add `--url http://127.0.0.1:3000` to `connect`, and register
+`http://127.0.0.1:3000/.well-known/blok/oauth/callback` in the app (Plane BLOK-474).
+
 ## Changelog
 
+- 0.1.2: `blokctl connection connect` signs in and renews the token (Plane CAT-105).
 - 0.1.0: first release.

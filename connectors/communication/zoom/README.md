@@ -18,7 +18,7 @@ or less is waited for once inside the node.
 
 `zoom`, provider `zoom`:
 
-- `accessToken`: An OAuth or Server-to-Server OAuth access token with the meeting scopes (secret). It lasts an hour: the app refreshes it.
+- `accessToken`: An OAuth or Server-to-Server OAuth access token with the meeting scopes (secret). BLOK renews it for a connected account.
 - `webhookSecret`: The app's webhook secret token, for verify-webhook (secret).
 - `apiBase`: Optional. Default https://api.zoom.us; the tests point it at the fake.
 
@@ -64,6 +64,20 @@ bun test             # from this folder, against the fake
 bun run fake         # the fake alone
 ```
 
+## Signing in
+
+BLOK can sign in and renew the token itself. Make an OAuth client at the service, keep it in a connection, and connect:
+
+```bash
+blokctl connection add zoom --name zoom-app --field clientId=... --field clientSecret=...
+blokctl connection connect zoom --connector zoom
+```
+
+The sign-in asks for the scopes of the Nodes your workflows use (`auth` in `connector.json`), and the step names the
+account like any connection. The scopes are those of an app each user adds. An app for a whole account takes the same
+names with `:admin` at the end.
+
 ## Changelog
 
+- 0.1.4: `blokctl connection connect` signs in and renews the token; `auth` and `test` in `connector.json` (Plane CAT-99).
 - 0.1.0: first release.

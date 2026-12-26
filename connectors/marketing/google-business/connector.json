@@ -1,6 +1,6 @@
 {
   "name": "google-business",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "marketing",
   "description": "Read and answer the reviews of a Google Business Profile, publish posts and list its locations.",
   "keywords": [
@@ -23,10 +23,27 @@
     "google": {
       "provider": "google",
       "fields": {
-        "accessToken": "A Google OAuth 2.0 access token (secret) with business.manage. The app mints and refreshes it.",
+        "accessToken": "A Google OAuth 2.0 access token (secret) with business.manage. BLOK renews it for a connected account.",
         "apiBase": "Optional. Default Google's three hosts for it; the tests point it at the fake."
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": {
+    "type": "oauth2",
+    "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+    "tokenUrl": "https://oauth2.googleapis.com/token",
+    "pkce": true,
+    "refresh": "keeps",
+    "expiresIn": 3600,
+    "authorizeParams": { "access_type": "offline", "prompt": "consent" },
+    "scopes": {
+      "google-business/create-post@1": ["https://www.googleapis.com/auth/business.manage"],
+      "google-business/list-accounts@1": ["https://www.googleapis.com/auth/business.manage"],
+      "google-business/list-locations@1": ["https://www.googleapis.com/auth/business.manage"],
+      "google-business/list-reviews@1": ["https://www.googleapis.com/auth/business.manage"],
+      "google-business/reply-review@1": ["https://www.googleapis.com/auth/business.manage"]
+    }
+  },
+  "test": { "node": "google-business/list-accounts@1", "inputs": {}, "passes": ["forbidden"] }
 }

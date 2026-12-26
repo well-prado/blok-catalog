@@ -1,6 +1,6 @@
 {
   "name": "harvest",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "productivity",
   "description": "Track time in Harvest and list its projects and entries.",
   "keywords": [
@@ -27,5 +27,17 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": {
+    "type": "oauth2",
+    "authorizeUrl": "https://id.getharvest.com/oauth2/authorize",
+    "tokenUrl": "https://id.getharvest.com/api/v2/oauth2/token",
+    "pkce": false,
+    "refresh": "rotates",
+    "expiresIn": 1209600,
+    "scopes": {
+      "*": []
+    }
+  },
+  "test": { "node": "harvest/list-projects@1", "inputs": { "limit": 1 }, "passes": ["forbidden"] }
 }

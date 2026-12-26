@@ -24,5 +24,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "none" },
+  "test": { "node": "hacker-news/front-page@1", "inputs": { "limit": 1 } }
 }

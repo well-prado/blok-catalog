@@ -25,5 +25,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "mattermost/find-channel@1", "inputs": {}, "ask": ["team", "channel"] }
 }

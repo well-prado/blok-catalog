@@ -27,5 +27,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "odoo/search-records@1", "inputs": { "model": "res.users", "fields": ["id"], "limit": 1 } }
 }

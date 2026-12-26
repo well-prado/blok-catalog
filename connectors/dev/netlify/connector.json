@@ -27,5 +27,11 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": {
+    "node": "netlify/list-deploys@1",
+    "inputs": { "siteId": "00000000-0000-0000-0000-000000000000", "limit": 1 },
+    "passes": ["not_found"]
+  }
 }

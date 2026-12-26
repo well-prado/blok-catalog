@@ -1,0 +1,97 @@
+{
+  "id": "asaas/ensure-webhook@1",
+  "description": "Leaves one Asaas webhook of an account at this address, however many times it runs: changes the one of webhookId, else the one at the url, or makes it, and deletes others at the same url. The connection's webhookToken comes back in each notice's asaas-access-token header. A queue Asaas stopped after failures goes on. An account holds 10 webhooks.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "pattern": "^https://",
+        "description": "The whole address of the app's route, https only."
+      },
+      "events": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "Asaas's event names, as PAYMENT_RECEIVED."
+      },
+      "email": {
+        "type": "string",
+        "pattern": "^[^@\\s]+@[^@\\s]+$",
+        "description": "Where Asaas writes when the webhook fails."
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Its name in Asaas's screen. Default BLOK."
+      },
+      "inOrder": {
+        "type": "boolean",
+        "description": "true (default): one at a time, in order. false: Asaas sends several at once."
+      },
+      "webhookId": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The webhookId this node answered before, kept by the app; null or absent the first time. With it, a new url moves the same webhook."
+      }
+    },
+    "required": [
+      "url",
+      "events",
+      "email"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "updated"
+        ]
+      },
+      "webhookId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status",
+      "webhookId"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "asaas.webhook"
+  ],
+  "connections": {
+    "asaas": {
+      "provider": "asaas"
+    }
+  },
+  "uses": {
+    "modules": [
+      "asaas/lib@1"
+    ]
+  }
+}

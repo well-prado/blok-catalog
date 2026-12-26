@@ -11,6 +11,7 @@ Lists, reads, creates, upserts and deletes records in Airtable tables, and reads
 | `airtable/delete-records@1` | Deletes up to 10 records. When one is not there, Airtable deletes none and says so. `{baseId, table, recordIds}` → `{deletedIds}` | `airtable.delete` |
 | `airtable/list-bases@1` | Lists the bases the token can see. `{offset?}` → `{bases, offset}` | none |
 | `airtable/get-schema@1` | Lists a base's tables, with their fields and views. `{baseId}` → `{tables}` | none |
+| `airtable/listen@1` | Runs a workflow for each new record of an Airtable table, or each change of one. The `source` of a `stream` trigger. | `stream.source` |
 
 Errors, the same on every node, are the catalog's common codes (STANDARD.md), the message in Airtable's words:
 `invalid_input` (400, 422: an unknown field, a bad formula, a missing id, two records matching the merge fields),
@@ -91,8 +92,24 @@ bun run fake         # the fake alone: prints its URL, token, base and table
 { "name": "getSchema", "node": "airtable/get-schema@1", "inputs": { "baseId": "app1" }, "connect": { "airtable": "airtable" } }
 ```
 
+## A workflow for each new item
+
+The app has to stay running to listen, so on BLOK Cloud it does not sleep; an app that must sleep looks on a `cron` instead.
+When the service says it was asked too often, the next look waits as long as it asked. A changed input starts from now again.
+
+### `airtable/listen@1`
+
+Runs a workflow for each new record of an Airtable table, or each change of one. It is the `source` of a `stream` trigger, run with `serve --workers` or `dev --workers`:
+
+```json
+{"trigger": {"stream": {"name": "airtable-records", "group": "app", "maxAttempts": 10, "source": {"node": "airtable/listen@1", "inputs": {"baseId": "app1", "table": "Contacts"}, "connect": {"airtable": "airtable"}}}}}
+```
+
+`${request.body}` is {id, createdTime, fields}. The first time it starts from now, and a crash loses and repeats none. Needs BLOK 3.0.0-beta.27. Each look is at least one API call. Airtable's Free plan has 1,000 a month (`everySeconds` of 3600 uses 744) and Team 100,000 (a minute uses 44,640).
+
 ## Changelog
 
+- 0.4.0: `airtable/listen@1`: a workflow for each new item (Plane CAT-100).
 - 0.3.0: `airtable/get-record@1`, `airtable/delete-records@1`, `airtable/list-bases@1` and `airtable/get-schema@1`.
 - 0.2.0: catalog standard v1. Common error codes: `airtable_refused` is now `invalid_input`, `forbidden`,
   `conflict` or `provider_rejected` by HTTP status; `airtable_unauthorized`, `airtable_not_found`,

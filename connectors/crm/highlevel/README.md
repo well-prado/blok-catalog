@@ -91,7 +91,21 @@ bun run fake         # the fake alone
 { "name": "verifyWebhook", "node": "highlevel/verify-webhook@1", "inputs": { "signature": "${request.headers.x-ghl-signature}", "keyId": "${request.headers.x-ghl-signature-kid}", "body": "${request.rawBody}" }, "connect": { "highlevel": "highlevel" } }
 ```
 
+## Signing in
+
+BLOK can sign in and renew the token itself. Make an OAuth client at the service, keep it in a connection, and connect:
+
+```bash
+blokctl connection add highlevel --name highlevel-app --field clientId=... --field clientSecret=...
+blokctl connection connect highlevel --connector highlevel
+```
+
+The sign-in asks for the scopes of the Nodes your workflows use (`auth` in `connector.json`), and the step names the
+account like any connection. `locationId` is the sub-account the person picked, and comes with the token. Add the same
+scopes to the app in the Marketplace.
+
 ## Changelog
 
+- 0.2.1: `blokctl connection connect` signs in and renews the token (Plane CAT-105).
 - 0.2.0: `highlevel/get-contact@1`, `highlevel/find-contacts@1`, `highlevel/tag-contact@1`, `highlevel/add-note@1`, `highlevel/create-task@1` and `highlevel/verify-webhook@1` (the Ed25519 `X-GHL-Signature`, whose key HighLevel changed on December 21, 2026: the node asks for it by its id).
 - 0.1.0: first release.

@@ -26,5 +26,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "serper/search@1", "inputs": { "query": "blok", "limit": 1 }, "cost": "One search." }
 }

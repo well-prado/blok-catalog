@@ -18,6 +18,7 @@ plain `fetch` (no googleapis package).
 | `google-sheets/delete-tab@1` | Deletes a tab with all it holds. `{spreadsheetId, sheet}` → `{deleted}` | `google-sheets.delete` |
 | `google-sheets/copy-tab@1` | Copies a tab inside the same spreadsheet, for example a month's template. `{spreadsheetId, sheet, newName}` → `{status, sheetId?}` | `google-sheets.write` |
 | `google-sheets/list-new-rows@1` | Lists the rows added below the last one seen, by the names in row 1, for a workflow that runs on a schedule. `{spreadsheetId, sheet, lastRow?}` → `{rows, lastRow}` | none |
+| `google-sheets/listen@1` | Runs a workflow for each row added below the last one of a Google Sheets tab. The `source` of a `stream` trigger. | `stream.source` |
 
 `valueInputOption` defaults to `RAW`: values are stored as given. `USER_ENTERED` parses them as if typed, so a cell
 that starts with `=` becomes a formula; never use it with text a user sent.
@@ -43,9 +44,8 @@ The errors are the catalog's common codes (STANDARD.md), the message in Google's
   (`spreadsheets.readonly` is enough for `read-rows`). Sent only as the `Authorization: Bearer` header.
 - `apiBase` (optional): the fake, or a proxy. Default `https://sheets.googleapis.com`.
 
-Getting and refreshing the token (a service account's signed JWT, or a user's consent and refresh token) is out of
-scope for v0.1: the app does it and binds the current token. An access token lives about an hour, so an app that
-holds one for longer refreshes it on `unauthorized`.
+BLOK gets and renews the token of a connected account ([Signing in](#signing-in)), of a person or, with `--grant
+jwt_bearer`, of a service account. Bound by hand, a token lives about an hour.
 
 ```bash
 blokctl connection add google --name google --field accessToken=<access token>
@@ -137,8 +137,38 @@ step finds the one it wrote. Two runs at the same moment can still add the same 
 { "name": "listNewRows", "node": "google-sheets/list-new-rows@1", "inputs": { "spreadsheetId": "s1", "sheet": "Leads", "lastRow": 2 }, "connect": { "sheets": "sheets" } }
 ```
 
+## Signing in
+
+BLOK can sign in and renew the token itself. Make an OAuth client at the service, keep it in a connection, and connect:
+
+```bash
+blokctl connection add google --name google-app --field clientId=... --field clientSecret=...
+blokctl connection connect sheets --connector google-sheets
+```
+
+The sign-in asks for the scopes of the Nodes your workflows use (`auth` in `connector.json`), and the step names the
+account like any connection. Turn on this API in the Google Cloud project of the client. While the project's consent
+screen is in Testing, Google ends the sign-in after seven days: publish it, or keep it Internal to your Workspace.
+
+## A workflow for each new item
+
+The app has to stay running to listen, so on BLOK Cloud it does not sleep; an app that must sleep looks on a `cron` instead.
+When the service says it was asked too often, the next look waits as long as it asked. A changed input starts from now again.
+
+### `google-sheets/listen@1`
+
+Runs a workflow for each row added below the last one of a Google Sheets tab. It is the `source` of a `stream` trigger, run with `serve --workers` or `dev --workers`:
+
+```json
+{"trigger": {"stream": {"name": "new-leads", "group": "app", "maxAttempts": 10, "source": {"node": "google-sheets/listen@1", "inputs": {"spreadsheetId": "abc", "sheet": "Leads"}, "connect": {"sheets": "sheets"}}}}}
+```
+
+`${request.body}` is {row, values}, values by the column names in row 1. The first time it starts from now, and a crash loses and repeats none. Needs BLOK 3.0.0-beta.27. Rows go in as they are at the look: a person who fills a row cell by cell may be read halfway. Rows put in between others are not new. When rows are deleted, it goes on after the last row it saw, found by its content.
+
 ## Changelog
 
+- 0.5.0: `google-sheets/listen@1`: a workflow for each new item (Plane CAT-100). `google-sheets/list-new-rows@1` no longer fails when the last row is the last one the tab has room for.
+- 0.4.1: `blokctl connection connect` signs in and renews the token; `auth` and `test` in `connector.json` (Plane CAT-99).
 - 0.4.0: `google-sheets/delete-rows@1`, `google-sheets/add-tab@1`, `google-sheets/delete-tab@1`, `google-sheets/copy-tab@1` and `google-sheets/list-new-rows@1`.
 - 0.3.0: `google-sheets/find-rows@1`, `google-sheets/upsert-row@1`, `google-sheets/clear-range@1`, `google-sheets/list-tabs@1`, `google-sheets/create-spreadsheet@1`.
 - 0.2.0: catalog standard v1. Common error codes: `google_sheets_refused` is now `invalid_input`, `forbidden`,

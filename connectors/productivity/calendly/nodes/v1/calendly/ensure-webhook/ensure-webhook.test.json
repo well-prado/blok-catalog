@@ -1,0 +1,24 @@
+{
+  "node": "calendly/ensure-webhook@1",
+  "connections": {
+    "calendly": {
+      "token": "fake-token",
+      "apiBase": "http://127.0.0.1:9",
+      "webhookSecret": "fake-webhook-secret-of-32-characters"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "url": "https://app.example.com/hooks",
+        "events": [
+          "invitee.created"
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

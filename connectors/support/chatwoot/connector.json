@@ -36,5 +36,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "chatwoot/list-conversations@1", "inputs": {} }
 }

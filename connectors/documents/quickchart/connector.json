@@ -24,5 +24,10 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": {
+    "node": "quickchart/render-chart@1",
+    "inputs": { "chart": { "type": "bar", "data": { "labels": ["a"], "datasets": [{"data": [1]}] } } }
+  }
 }

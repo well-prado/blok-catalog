@@ -15,11 +15,28 @@ Create, change, list and comment on Trello cards through the Trello REST API.
 | `trello/list-boards@1` | Lists the open boards of whoever gave the token. `{}` → `{boards}` | none |
 | `trello/list-lists@1` | Lists a board's lists, left to right. `{boardId}` → `{lists}` | none |
 | `trello/verify-webhook@1` | Checks the X-Trello-Webhook of a webhook and answers its event, parsed. `{signature, callbackUrl, body}` → `{type, event}` | none |
+| `trello/ensure-webhook@1` | Leaves one webhook of a board, list, card or member at an address, however many times it runs. `{url, modelId, description?, webhookId?}` → `{status, webhookId}` | `trello.webhook` |
+| `trello/delete-webhook@1` | Deletes a webhook by its id, or every one at a url. `{webhookId?, url?, modelId}` → `{deleted}` | `trello.webhook` |
 
 Errors are the catalog's common codes (STANDARD.md), the message in Trello's words: `invalid_input` (400, 422),
 `unauthorized` (401), `forbidden` (403), `not_found` (404), `conflict` (409), `provider_rejected` (any other 4xx),
 `rate_limited` (429) and `upstream_unavailable` (no answer, a dropped connection, a 5xx). A 429 that asks for 5 seconds
 or less is waited for once inside the node.
+
+## The webhook registers itself
+
+`ensure-webhook` leaves one webhook at the address, whether it runs once or a hundred times. Trello signs with the Power-Up's secret (the connection's appSecret), so there is none to set. The route must be up and answer HEAD with 200 when this runs (see the README).
+
+```json
+{"name": "webhook", "node": "trello/ensure-webhook@1", "inputs": {"url": "${env.BLOK_PUBLIC_URL}/hooks/trello", "modelId": "b1", "webhookId": "${kept.rows.0.webhook_id}"}, "connect": {"trello": "trello"}}
+```
+
+Keep the `webhookId` in a table, one row for each environment, and give the id back on the next run: a new domain then moves the same
+webhook, and a preview makes one of its own instead of taking production's. Any other webhook at the same url is deleted: the address
+is this step's alone. The recipe `service-webhooks` has the table, the hourly check and the run at publish.
+
+Trello asks for the address with `HEAD` before it makes a webhook, and wants 200. Beside the `POST` route, have a `GET` one at the
+same path whose workflow only answers `{"ok": true}`: BLOK answers `HEAD` with it.
 
 ## Connection
 

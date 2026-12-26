@@ -37,5 +37,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "gitea/list-issues@1", "inputs": { "limit": 1 }, "ask": ["repo"] }
 }

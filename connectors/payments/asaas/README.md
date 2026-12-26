@@ -12,6 +12,8 @@ charge's copia e cola and QR code, refunds, and the webhook token check.
 | `asaas/refund-charge@1` | `POST /v3/payments/{id}/refund`: `{chargeId \| id, value? \| amountCents?, description?}` → the charge after it; no amount refunds all that is left | `payment/refund@1` | `asaas.refund` |
 | `asaas/refund-charge@2` | The same refund, with `amountCents` or `full: true`: one must come. **Use this one.** | none | `asaas.refund` |
 | `asaas/verify-webhook@1` | Compares the `asaas-access-token` header with `webhookToken`, in constant time: `{token}` or `{headers, rawBody}` → `{verified: true, valid: true, event}` | `payment/verify-webhook@1` | none |
+| `asaas/ensure-webhook@1` | Leaves one webhook of an account at an address, however many times it runs. `{url, events, email, name?, inOrder?, webhookId?}` → `{status, webhookId}` |  | `asaas.webhook` |
+| `asaas/delete-webhook@1` | Deletes a webhook by its id, or every one at a url. `{webhookId?, url?}` → `{deleted}` |  | `asaas.webhook` |
 
 ```json
 {
@@ -131,6 +133,18 @@ Asaas takes no idempotency key. So, as the owner's HybridPay gateway does agains
   it on Pix refunds but not on card refunds, so otherwise it fails with `timeout` and sends nothing.
 
 Give your own `externalReference` (an order id) when the app needs to find the charge again by it.
+
+## The webhook registers itself
+
+`ensure-webhook` leaves one webhook at the address, whether it runs once or a hundred times. The connection's webhookToken comes back in each notice's asaas-access-token header. A queue Asaas stopped after failures goes on. An account holds 10 webhooks.
+
+```json
+{"name": "webhook", "node": "asaas/ensure-webhook@1", "inputs": {"url": "${env.BLOK_PUBLIC_URL}/hooks/asaas", "events": ["PAYMENT_RECEIVED"], "email": "ops@example.com", "webhookId": "${kept.rows.0.webhook_id}"}, "connect": {"asaas": "asaas"}}
+```
+
+Keep the `webhookId` in a table, one row for each environment, and give the id back on the next run: a new domain then moves the same
+webhook, and a preview makes one of its own instead of taking production's. Any other webhook at the same url is deleted: the address
+is this step's alone. The recipe `service-webhooks` has the table, the hourly check and the run at publish.
 
 ## Connection
 

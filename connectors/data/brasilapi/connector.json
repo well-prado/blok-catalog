@@ -13,5 +13,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "none" },
+  "test": { "node": "brasilapi/banks@1", "inputs": {} }
 }

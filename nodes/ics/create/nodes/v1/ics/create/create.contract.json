@@ -1,0 +1,183 @@
+{
+  "id": "ics/create@1",
+  "description": "Makes a calendar file (.ics, iCalendar RFC 5545) from events: an invitation to attach to an e-mail (method REQUEST, or CANCEL to take it back) or a calendar people subscribe to (PUBLISH). Sending the same uid again with a higher sequence updates the event in the person's calendar. An event that repeats takes its rule and its time zone, which goes into the file with its clock changes. Text from outside cannot add lines of its own to the file.",
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "events"
+    ],
+    "properties": {
+      "name": {
+        "type": "string",
+        "maxLength": 200,
+        "description": "The calendar's name, shown to who subscribes."
+      },
+      "method": {
+        "type": "string",
+        "enum": [
+          "PUBLISH",
+          "REQUEST",
+          "CANCEL"
+        ],
+        "description": "Default PUBLISH."
+      },
+      "events": {
+        "type": "array",
+        "maxItems": 2000,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "uid",
+            "title",
+            "start"
+          ],
+          "properties": {
+            "uid": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "description": "Unique in the world and always the same for this event: <your id>@<your domain>."
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            },
+            "start": {
+              "type": "string",
+              "maxLength": 40,
+              "description": "A time with its offset (2026-03-10T09:00:00-03:00) or, for whole days, a day (2026-03-10)."
+            },
+            "end": {
+              "type": "string",
+              "maxLength": 40,
+              "description": "As start. For whole days, the day after the last one."
+            },
+            "timezone": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_+/-]{1,64}$",
+              "description": "IANA zone, as America/Sao_Paulo. Needed when the event repeats; without it times go in UTC."
+            },
+            "description": {
+              "type": "string",
+              "maxLength": 20000
+            },
+            "location": {
+              "type": "string",
+              "maxLength": 1000
+            },
+            "url": {
+              "type": "string",
+              "pattern": "^https?://[^\\s\"<>]+$",
+              "maxLength": 2000
+            },
+            "organizer": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "email"
+              ],
+              "properties": {
+                "email": {
+                  "type": "string",
+                  "pattern": "^[^\\s@:;,<>\"]+@[^\\s@:;,<>\"]+$",
+                  "maxLength": 254
+                },
+                "name": {
+                  "type": "string",
+                  "maxLength": 200
+                }
+              }
+            },
+            "attendees": {
+              "type": "array",
+              "maxItems": 500,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "email"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "pattern": "^[^\\s@:;,<>\"]+@[^\\s@:;,<>\"]+$",
+                    "maxLength": 254
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 200
+                  }
+                }
+              }
+            },
+            "recurrence": {
+              "type": "string",
+              "pattern": "^FREQ=(DAILY|WEEKLY|MONTHLY|YEARLY)(;[A-Z]+=[A-Z0-9,+-]+)*$",
+              "maxLength": 500,
+              "description": "An RRULE: FREQ=WEEKLY;BYDAY=TU;COUNT=10."
+            },
+            "excluded": {
+              "type": "array",
+              "maxItems": 500,
+              "items": {
+                "type": "string",
+                "maxLength": 40,
+                "description": "A time with its offset (2026-03-10T09:00:00-03:00) or, for whole days, a day (2026-03-10)."
+              },
+              "description": "Occurrences that do not happen."
+            },
+            "alertMinutes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 40320,
+              "description": "Remind this long before."
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "confirmed",
+                "tentative",
+                "cancelled"
+              ]
+            },
+            "sequence": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 999999999,
+              "description": "0 at first, higher at each change."
+            }
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "text",
+      "contentBase64",
+      "contentType"
+    ],
+    "properties": {
+      "text": {
+        "type": "string"
+      },
+      "contentBase64": {
+        "type": "string",
+        "description": "The same file, to attach to an e-mail."
+      },
+      "contentType": {
+        "type": "string",
+        "description": "text/calendar with the method, as mail programs need to show the buttons to accept."
+      }
+    }
+  },
+  "errors": [
+    "invalid_input"
+  ],
+  "effects": []
+}

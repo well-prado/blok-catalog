@@ -85,6 +85,11 @@ describe.each(NODES)("failures of %p", (run, input, contract, path) => {
     expect(e.message).toContain("the reason given");
   });
 
+  test("a wrong key, which comes as HTTP 200 and the text 900: unauthorized", async () => {
+    fake.script({ path, body: "900", times: 2 });
+    expect((await failure(run(input, ctx()), contract, conn)).code).toBe("unauthorized");
+  });
+
   test("a 429 that names a wait: BLOK gets it as retryAfterMs", async () => {
     fake.script({ path, status: 429, headers: { "retry-after": "30" }, body: refusal(429, "slow down") });
     expect(await failure(run(input, ctx()), contract, conn)).toMatchObject({ code: "rate_limited", retryAfterMs: 30_000 });

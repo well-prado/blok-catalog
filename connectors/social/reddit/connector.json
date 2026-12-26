@@ -29,5 +29,6 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "test": { "node": "reddit/list-posts@1", "inputs": { "subreddit": "test", "limit": 1 } }
 }

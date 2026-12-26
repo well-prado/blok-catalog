@@ -27,5 +27,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "taiga/list-user-stories@1", "inputs": {}, "ask": ["projectId"] }
 }

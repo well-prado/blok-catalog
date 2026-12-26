@@ -18,7 +18,7 @@ or less is waited for once inside the node.
 
 `xero`, provider `xero`:
 
-- `accessToken`: An OAuth 2.0 access token with accounting.transactions and accounting.contacts (secret). It lasts 30 minutes: the app refreshes it.
+- `accessToken`: An OAuth 2.0 access token with accounting.transactions and accounting.contacts (secret). BLOK renews it for a connected account.
 - `tenantId`: The organisation's tenant id.
 - `apiBase`: Optional. Default https://api.xero.com; the tests point it at the fake.
 
@@ -72,7 +72,23 @@ Connection fields added in this version:
 { "name": "verifyWebhook", "node": "xero/verify-webhook@1", "inputs": { "signature": "${request.headers.x-xero-signature}", "body": "${request.rawBody}" }, "connect": { "xero": "xero" } }
 ```
 
+## Signing in
+
+BLOK can sign in and renew the token itself. Make an OAuth client at the service, keep it in a connection, and connect:
+
+```bash
+blokctl connection add xero --name xero-app --field clientId=... --field clientSecret=...
+blokctl connection connect xero --connector xero
+```
+
+The sign-in asks for the scopes of the Nodes your workflows use (`auth` in `connector.json`), and the step names the
+account like any connection. Xero does not send the organisation back: put its `tenantId` (`GET
+https://api.xero.com/connections`) in an ordinary connection with the account's name. An app created before 2 March
+2026 may still use the old `accounting.transactions`.
+
 ## Changelog
 
+- 0.2.1 (Plane CAT-104): a token without the scope a Node needs is `forbidden`, not `unauthorized`.
+  `blokctl connection connect` signs in and renews the token; `auth` and `test` in `connector.json` (Plane CAT-99).
 - 0.2.0: `xero/verify-webhook@1`.
 - 0.1.0: first release.

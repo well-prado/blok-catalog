@@ -23,5 +23,12 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": {
+    "node": "brandfetch/get-brand@1",
+    "inputs": { "domain": "example.com" },
+    "passes": ["not_found"],
+    "cost": "One request of the plan."
+  }
 }

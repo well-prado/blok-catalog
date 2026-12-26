@@ -18,6 +18,7 @@ through the Notion REST API (`Notion-Version: 2022-06-28`).
 | `notion/add-comment@1` | Comments on a page, or answers a comment thread. `{pageId?, discussionId?, text}` → `{status, commentId?}` | `notion.write` |
 | `notion/list-users@1` | Lists the workspace's people and bots. `{pageSize?, startCursor?}` → `{users, nextCursor}` | none |
 | `notion/verify-webhook@1` | Checks the X-Notion-Signature of a webhook (HMAC-SHA256 of the raw body under the webhook's verification token) and answers the event, parsed. `{signature, body}` → `{type, entityId, event}` | none |
+| `notion/listen@1` | Runs a workflow for each new page of a Notion database, or each change of one. The `source` of a `stream` trigger. | `stream.source` |
 
 `properties`, `filter`, `sorts` and `children` are Notion's own JSON shapes, passed through unchanged; a page's
 `properties` come back as Notion returns them.
@@ -127,8 +128,24 @@ in the run's log, paste it in Notion's form, and save it as `webhookToken`.
 { "name": "verifyWebhook", "node": "notion/verify-webhook@1", "inputs": { "signature": "${request.headers.x-notion-signature}", "body": "${request.rawBody}" }, "connect": { "notion": "notion" } }
 ```
 
+## A workflow for each new item
+
+The app has to stay running to listen, so on BLOK Cloud it does not sleep; an app that must sleep looks on a `cron` instead.
+When the service says it was asked too often, the next look waits as long as it asked. A changed input starts from now again.
+
+### `notion/listen@1`
+
+Runs a workflow for each new page of a Notion database, or each change of one. It is the `source` of a `stream` trigger, run with `serve --workers` or `dev --workers`:
+
+```json
+{"trigger": {"stream": {"name": "notion-pages", "group": "app", "maxAttempts": 10, "source": {"node": "notion/listen@1", "inputs": {"databaseId": "db1"}, "connect": {"notion": "notion"}}}}}
+```
+
+`${request.body}` is {id, title, url, parent, properties, createdAt, updatedAt, archived}, properties as Notion gives them. The first time it starts from now, and a crash loses and repeats none. Needs BLOK 3.0.0-beta.27. Notion tells times to the minute. With `changed`, all edits of one minute are one run, after that minute ended.
+
 ## Changelog
 
+- 0.4.0: `notion/listen@1`: a workflow for each new item (Plane CAT-100).
 - 0.3.0: `notion/get-page@1`, `notion/get-blocks@1`, `notion/append-blocks@1`, `notion/create-child-page@1`, `notion/search@1`, `notion/get-database@1`, `notion/create-database@1`, `notion/add-comment@1`, `notion/list-users@1` and `notion/verify-webhook@1` (new connection field `webhookToken`).
 - 0.2.0: catalog standard v1. Common error codes: `notion_refused` is now `invalid_input`, `forbidden`, `conflict`
   or `provider_rejected` by HTTP status; `notion_unauthorized`, `notion_not_found`, `notion_rate_limited` and

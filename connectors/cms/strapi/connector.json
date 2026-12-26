@@ -26,5 +26,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "strapi/list-documents@1", "inputs": {}, "ask": ["type"] }
 }

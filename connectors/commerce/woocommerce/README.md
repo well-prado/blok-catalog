@@ -16,11 +16,25 @@ Read and update WooCommerce orders, create and change products, and check webhoo
 | `woocommerce/delete-product@1` | Puts a product in the trash, or erases it for good. `{productId, forever?}` → `{deleted}` | `woocommerce.delete` |
 | `woocommerce/list-customers@1` | Finds the shop's customers by email or name, a page at a time. `{email?, search?, role?, page?, limit?}` → `{customers, total, pages}` | none |
 | `woocommerce/create-customer@1` | Creates a customer's account. WooCommerce refuses an email that has one. `{email, firstName?, lastName?, username?, billing?, shipping?}` → `{customerId}` | `woocommerce.write` |
+| `woocommerce/ensure-webhook@1` | Leaves one webhook of one topic of a store at an address, however many times it runs. `{url, topic, webhookId?}` → `{status, webhookId}` | `woocommerce.webhook` |
+| `woocommerce/delete-webhook@1` | Deletes a webhook by its id, or every one at a url. `{webhookId?, url?, topic}` → `{deleted}` | `woocommerce.webhook` |
 
 Errors are the catalog's common codes (STANDARD.md), the message in WooCommerce's words: `invalid_input` (400, 422),
 `unauthorized` (401), `forbidden` (403), `not_found` (404), `conflict` (409), `provider_rejected` (any other 4xx),
 `rate_limited` (429) and `upstream_unavailable` (no answer, a dropped connection, a 5xx). A 429 that asks for 5 seconds
 or less is waited for once inside the node.
+
+## The webhook registers itself
+
+`ensure-webhook` leaves one webhook at the address, whether it runs once or a hundred times. The connection's webhookSecret signs what it sends, and goes with every update. It is turned on again when WooCommerce turned it off after failures.
+
+```json
+{"name": "webhook", "node": "woocommerce/ensure-webhook@1", "inputs": {"url": "${env.BLOK_PUBLIC_URL}/hooks/woocommerce", "topic": "order.created", "webhookId": "${kept.rows.0.webhook_id}"}, "connect": {"woocommerce": "woocommerce"}}
+```
+
+Keep the `webhookId` in a table, one row for each environment, and give the id back on the next run: a new domain then moves the same
+webhook, and a preview makes one of its own instead of taking production's. Any other webhook at the same url is deleted: the address
+is this step's alone. The recipe `service-webhooks` has the table, the hourly check and the run at publish.
 
 ## Connection
 

@@ -40,6 +40,9 @@ const refusedCode = (status: number) =>
   : status >= 500 || status === 408 ? "upstream_unavailable"
   : "provider_rejected";
 
+// It answers a wrong key with a 400, like a wrong input: only the words tell them apart.
+const wrongKey = (status: number, data: any) => status === 400 && /^API key not valid/.test(String(data?.error?.message));
+
 const pairs = (o: Record<string, unknown> = {}) =>
   new URLSearchParams(Object.entries(o).flatMap(([k, v]) => (v === undefined || v === null ? [] : [[k, String(v)]])));
 
@@ -95,7 +98,7 @@ export async function call(ctx: Ctx, method: string, path: string, send: Send = 
       continue;
     }
     const data = parse(bytes);
-    const code = classify(res.status, data) ?? (res.ok ? null : refusedCode(res.status));
+    const code = classify(res.status, data) ?? (res.ok ? null : wrongKey(res.status, data) ? "unauthorized" : refusedCode(res.status));
     if (!code) return { status: res.status, headers: res.headers, bytes, data };
     let said = String((data?.error?.message) ?? `HTTP ${res.status}`).slice(0, 500);
     for (const secret of [conn.apiKey]) if (secret) said = said.replaceAll(secret, "***");

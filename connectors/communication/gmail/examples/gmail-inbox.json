@@ -1,0 +1,32 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "GmailInbox",
+  "description": "Runs once for each item gmail/listen@1 brings and counts it: put your own steps in its place. Ejected as workflows/v1/gmail-inbox/gmail-inbox.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "stream": {
+      "name": "gmail-inbox",
+      "group": "app",
+      "maxAttempts": 10,
+      "source": {
+        "node": "gmail/listen@1",
+        "inputs": {},
+        "connect": {
+          "gmail": "gmail"
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "count",
+      "node": "counter/incr@1",
+      "inputs": {
+        "key": "gmail-inbox"
+      }
+    }
+  ],
+  "result": {
+    "seen": "${count.value}"
+  }
+}

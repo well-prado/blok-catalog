@@ -15,5 +15,10 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": {
+    "node": "posthog/flag@1",
+    "inputs": { "key": "blok-connection-test", "distinctId": "blok-connection-test" }
+  }
 }
