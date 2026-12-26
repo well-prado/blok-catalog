@@ -1,0 +1,47 @@
+{
+  "name": "ssh",
+  "version": "0.1.0",
+  "category": "cloud",
+  "description": "Run a command on a server over SSH, from a list the connection allows, checking the server's key.",
+  "keywords": [
+    "ssh",
+    "server",
+    "command",
+    "remote",
+    "shell",
+    "deploy",
+    "restart",
+    "vps",
+    "linux",
+    "script"
+  ],
+  "nodes": [
+    "ssh/check-connection@1",
+    "ssh/run-command@1"
+  ],
+  "connections": {
+    "ssh": {
+      "provider": "ssh",
+      "fields": {
+        "host": "The server's host name.",
+        "port": "Optional. Default 22.",
+        "user": "The user. Give the app one of its own, with no more rights than its commands need.",
+        "password": "The password (secret), or use privateKey.",
+        "privateKey": "The user's private key in PEM or OpenSSH format (secret).",
+        "passphrase": "Optional. The key's passphrase (secret).",
+        "hostFingerprint": "The server key's SHA-256 fingerprint, SHA256:...: ssh-keyscan <host> | ssh-keygen -lf - prints it.",
+        "commands": "The commands the app may run, as a JSON object of name and command: {\"restart\": \"systemctl restart shop\"}."
+      }
+    }
+  },
+  "dependencies": {
+    "ssh2": "1.17.0"
+  },
+  "auth": {
+    "type": "key"
+  },
+  "test": {
+    "node": "ssh/check-connection@1",
+    "inputs": {}
+  }
+}

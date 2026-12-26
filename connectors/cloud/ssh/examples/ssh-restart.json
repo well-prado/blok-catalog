@@ -1,0 +1,49 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "SshRestart",
+  "description": "Restarts the shop on its server, for an operator only. Ejected as workflows/v1/ssh-restart/ssh-restart.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/ops/restart",
+      "auth": {
+        "mode": "required",
+        "roles": [
+          "operator"
+        ]
+      },
+      "rateLimit": {
+        "limit": 5,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "ssh_maybe_ran": 502,
+        "upstream_unavailable": 503,
+        "ssh_not_sent": 503,
+        "ssh_command_failed": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "restart",
+      "node": "ssh/run-command@1",
+      "inputs": {
+        "command": "restart",
+        "timeoutSeconds": 120,
+        "repeatable": true
+      },
+      "connect": {
+        "ssh": "ssh"
+      }
+    }
+  ],
+  "result": {
+    "exitCode": "${restart.exitCode}"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "connections": {},
+  "dependencies": {
+    "unpdf": "3.1.0"
+  },
+  "description": "Extracts the text of a document whose kind the caller does not know: PDF, Word (.docx), OpenDocument (.odt) or RTF, told apart by its bytes, never by its name. Answers kind, text (paragraphs one per line, table cells separated by a tab), chars and pageCount (what the program that saved it wrote down, for Word and OpenDocument; null when nobody did). Headers, footers, comments and deleted text are left out. A scanned PDF answers empty text (no OCR). An old .doc, or a file of another kind, answers invalid_input.",
+  "effects": [],
+  "errors": [
+    "invalid_input",
+    "encrypted_document",
+    "too_large"
+  ],
+  "files": [
+    "extract-text.contract.json",
+    "extract-text.test.json",
+    "extract-text.test.ts",
+    "extract-text.ts",
+    "pdf.ts",
+    "rtf.ts",
+    "unzip.ts",
+    "xml.ts"
+  ],
+  "id": "document/extract-text@1",
+  "keywords": [
+    "document",
+    "docx",
+    "extract",
+    "odt",
+    "opendocument",
+    "parse",
+    "pdf",
+    "read",
+    "rtf",
+    "text",
+    "word"
+  ],
+  "name": "document/extract-text",
+  "version": "1.0.0"
+}

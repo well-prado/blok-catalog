@@ -1,8 +1,8 @@
 {
   "$schema": "../../../../.blok/project-workflow.schema.json",
   "name": "RagIngest",
-  "description": "Indexes a PDF for the signed-in user's questions: extracts its text (pdf/extract-text@1, a catalog node added with blokctl node add), cuts it into overlapping chunks of about 400 tokens, embeds each chunk with OpenAI and upserts it into Qdrant with the document id, title, owner and text as its payload, then keeps the document. A PDF with no text layer (a scan) is a 422. The run is durable: a 429 or an outage retries it in the background, and each chunk's point id is <document>:<chunk>, so a retried upsert writes the same point.",
-  "version": "1.0.0",
+  "description": "Indexes a document (PDF, Word .docx, OpenDocument .odt or RTF) for the signed-in user's questions: extracts its text (document/extract-text@1, a catalog node added with blokctl node add), cuts it into overlapping chunks of about 400 tokens, embeds each chunk with OpenAI and upserts it into Qdrant with the document id, title, owner and text as its payload, then keeps the document. A document with no text (a scanned PDF) is a 422. The run is durable: a 429 or an outage retries it in the background, and each chunk's point id is <document>:<chunk>, so a retried upsert writes the same point.",
+  "version": "1.1.0",
   "trigger": {
     "http": {
       "method": "POST",
@@ -28,7 +28,7 @@
             "type": "string",
             "minLength": 4,
             "maxLength": 7000000,
-            "description": "The PDF, base64 (5 MB at most)."
+            "description": "The document, base64 (5 MB at most): PDF, .docx, .odt or RTF."
           }
         },
         "required": [
@@ -47,8 +47,7 @@
         "rate_limited": 503,
         "upstream_unavailable": 503,
         "timeout": 504,
-        "invalid_pdf": 422,
-        "encrypted_pdf": 422,
+        "encrypted_document": 422,
         "too_large": 413,
         "random_unavailable": 500
       }
@@ -56,18 +55,17 @@
   },
   "steps": [
     {
-      "name": "pdf",
-      "node": "pdf/extract-text@1",
+      "name": "document",
+      "node": "document/extract-text@1",
       "inputs": {
-        "contentBase64": "${request.body.contentBase64}",
-        "maxPages": 500
+        "contentBase64": "${request.body.contentBase64}"
       }
     },
     {
       "fail": "invalid_input",
-      "message": "This PDF has no text to index (a scanned document needs OCR first).",
+      "message": "This document has no text to index (a scanned one needs OCR first).",
       "field": "contentBase64",
-      "if": "${pdf.chars} == 0"
+      "if": "${document.chars} == 0"
     },
     {
       "name": "doc",
@@ -80,7 +78,7 @@
       "name": "parts",
       "node": "text/chunk@1",
       "inputs": {
-        "text": "${pdf.text}",
+        "text": "${document.text}",
         "maxTokens": 400,
         "overlap": 40
       }
@@ -94,7 +92,7 @@
           "id": "${doc.id}",
           "owner": "${auth.subject}",
           "title": "${request.body.title}",
-          "pages": "${pdf.pageCount}",
+          "pages": "${document.pageCount}",
           "chunks": "${parts.count}"
         }
       }
@@ -125,7 +123,7 @@
   "result": {
     "documentId": "${doc.id}",
     "title": "${request.body.title}",
-    "pages": "${pdf.pageCount}",
+    "pages": "${document.pageCount}",
     "chunks": "${parts.count}",
     "status": "ready"
   }

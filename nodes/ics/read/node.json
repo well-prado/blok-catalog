@@ -1,0 +1,32 @@
+{
+  "connections": {},
+  "dependencies": {},
+  "description": "Reads a calendar file (.ics, iCalendar RFC 5545: an invitation, an export or the calendar at an address) into its events, with every time in UTC, whatever time zone the file uses, including the ones only the file describes (Outlook's). A whole-day event keeps its days (2026-12-25, the end being the day after). An event that repeats comes once, with its rule in recurrence and the times left out in excluded; it is not expanded.",
+  "effects": [],
+  "errors": [
+    "invalid_input",
+    "too_large"
+  ],
+  "files": [
+    "read.contract.json",
+    "read.test.json",
+    "read.test.ts",
+    "read.ts"
+  ],
+  "id": "ics/read@1",
+  "keywords": [
+    "calendar",
+    "event",
+    "ical",
+    "icalendar",
+    "ics",
+    "import",
+    "invitation",
+    "meeting",
+    "outlook",
+    "parse",
+    "read"
+  ],
+  "name": "ics/read",
+  "version": "1.0.0"
+}

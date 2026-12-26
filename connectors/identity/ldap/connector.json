@@ -1,0 +1,52 @@
+{
+  "name": "ldap",
+  "version": "0.1.0",
+  "category": "identity",
+  "description": "Find people, groups and computers in an LDAP directory: Active Directory, OpenLDAP, FreeIPA.",
+  "keywords": [
+    "ldap",
+    "active directory",
+    "ad",
+    "directory",
+    "users",
+    "groups",
+    "openldap",
+    "freeipa",
+    "employees",
+    "identity"
+  ],
+  "nodes": [
+    "ldap/search@1"
+  ],
+  "connections": {
+    "ldap": {
+      "provider": "ldap",
+      "fields": {
+        "url": "ldaps://dc1.example.com, with :port when it is not 636. ldap:// needs startTls.",
+        "bindDn": "The account that reads: its DN, or user@domain in Active Directory. Give the app one of its own that only reads.",
+        "password": "Its password (secret).",
+        "baseDn": "Where searches start: dc=example,dc=com.",
+        "startTls": "Optional. true: encrypt an ldap:// connection before signing in.",
+        "ca": "Optional. The certificate, in PEM, of the authority that signed the directory's, when it is the company's own.",
+        "allowPlain": "Optional. true: send the password in the clear over ldap://. Only inside a private network."
+      }
+    }
+  },
+  "dependencies": {
+    "ldapts": "9.3.11"
+  },
+  "auth": {
+    "type": "key"
+  },
+  "test": {
+    "node": "ldap/search@1",
+    "inputs": {
+      "filter": "(objectClass=*)",
+      "scope": "base",
+      "attributes": [
+        "objectClass"
+      ],
+      "limit": 1
+    }
+  }
+}

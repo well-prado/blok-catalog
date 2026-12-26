@@ -1,0 +1,60 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "LdapFindPerson",
+  "description": "Finds one employee of the company's Active Directory by login. Ejected as workflows/v1/ldap-find-person/ldap-find-person.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "GET",
+      "path": "/employees/:login",
+      "auth": {
+        "mode": "required"
+      },
+      "rateLimit": {
+        "limit": 60,
+        "per": "1m",
+        "by": "subject"
+      },
+      "errors": {
+        "invalid_input": 422,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "not_found": 404,
+        "quota_exceeded": 502,
+        "provider_rejected": 502,
+        "upstream_unavailable": 503,
+        "timeout": 504,
+        "ldap_too_large": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "found",
+      "node": "ldap/search@1",
+      "inputs": {
+        "filter": "(&(objectCategory=person)(objectClass=user)(sAMAccountName={login}))",
+        "values": {
+          "login": "${request.params.login}"
+        },
+        "attributes": [
+          "displayName",
+          "mail",
+          "memberOf"
+        ],
+        "limit": 1
+      },
+      "connect": {
+        "ldap": "ldap"
+      }
+    },
+    {
+      "fail": "not_found",
+      "message": "Nobody has this login.",
+      "if": "${found.count} == 0"
+    }
+  ],
+  "result": {
+    "person": "${found.entries.0}"
+  }
+}

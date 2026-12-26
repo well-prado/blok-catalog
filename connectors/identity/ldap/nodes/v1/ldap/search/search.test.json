@@ -1,0 +1,55 @@
+{
+  "node": "ldap/search@1",
+  "connections": {
+    "ldap": {
+      "url": "ldaps://127.0.0.1:9",
+      "bindDn": "cn=app,dc=example,dc=org",
+      "password": "fake-pass",
+      "baseDn": "dc=example,dc=org"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening",
+      "input": {
+        "filter": "(uid={login})",
+        "values": {
+          "login": "ana"
+        }
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    },
+    {
+      "name": "a value that is missing",
+      "input": {
+        "filter": "(uid={login})"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "a filter that is not one",
+      "input": {
+        "filter": "(uid=ana"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "a password is never read",
+      "input": {
+        "filter": "(uid=ana)",
+        "attributes": [
+          "userPassword"
+        ]
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

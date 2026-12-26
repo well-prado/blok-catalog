@@ -1,0 +1,42 @@
+{
+  "node": "ssh/run-command@1",
+  "connections": {
+    "ssh": {
+      "host": "127.0.0.1",
+      "port": "9",
+      "user": "blok",
+      "password": "fake-pass",
+      "hostFingerprint": "SHA256:fake",
+      "commands": "{\"restart\": \"systemctl restart shop\"}"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: nothing ran",
+      "input": {
+        "command": "restart"
+      },
+      "expect": {
+        "error": "ssh_not_sent"
+      }
+    },
+    {
+      "name": "a command that is not on the list",
+      "input": {
+        "command": "rm -rf /"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "a name every object has",
+      "input": {
+        "command": "constructor"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}
