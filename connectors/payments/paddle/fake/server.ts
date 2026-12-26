@@ -109,7 +109,7 @@ export function startFakePaddle() {
   const http = startFakeHttp(async (req) => {
     const auth = req.headers.get("authorization");
     if (!auth) return problem(401, "authentication_missing", "Authentication header not included in the request.");
-    if (auth !== `Bearer ${FAKE_KEY}`) return problem(401, "invalid_token", "Authentication token is invalid.");
+    if (auth !== `Bearer ${FAKE_KEY}`) return problem(403, "authentication_malformed", "Authentication header included, but incorrectly formatted.");
     const res = route(req);
     if (loseNext) {
       loseNext = false;

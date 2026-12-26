@@ -112,4 +112,5 @@ From `examples/paddle-checkout.json`:
 
 ## Changelog
 
+- 0.1.3 (2026-12-26): a wrong API key is `unauthorized`: Paddle answers it with a 403, which was read as `forbidden` (seen on the sandbox, CAT-33).
 - 0.1.0 (2026-12-20): first version, with `paddle/cancel-subscription@1`, `paddle/create-transaction@1`, `paddle/get-subscription@1`, `paddle/verify-webhook@1` (Plane CAT-12).

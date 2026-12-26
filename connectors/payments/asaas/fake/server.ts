@@ -31,6 +31,7 @@ const filtered = (all: Iterable<Obj>, q: URLSearchParams, keys: string[]) =>
 export function startFakeAsaas() {
   let seq = 0;
   let loseNext = false;
+  let refundTooSoon = 0;
   const customers = new Map<string, Obj>();
   const payments = new Map<string, Obj>();
   const id = (prefix: string) => `${prefix}_${String(++seq).padStart(12, "0")}`;
@@ -76,8 +77,14 @@ export function startFakeAsaas() {
     const p = payments.get(pid);
     if (!p) return notFound();
     const done = (p.refunds ?? []).filter((r: Obj) => r.status !== "CANCELLED").reduce((s: number, r: Obj) => s + r.value, 0);
-    if (p.deleted || !(p.confirmedDate || p.paymentDate) || p.status === "REFUNDED")
+    // seen: this text, and that its code is not invalid_action; which code it is was not seen
+    if (!p.deleted && !(p.confirmedDate || p.paymentDate)) return refuse(400, "invalid_payment", "Somente é possível estornar cobranças recebidas ou confirmadas.");
+    if (p.deleted || p.status === "REFUNDED")
       return refuse(400, "invalid_action", "Não é possível estornar esta cobrança.");
+    if (refundTooSoon > 0 && p.billingType === "CREDIT_CARD") {
+      refundTooSoon--;
+      return refuse(400, "invalid_action", "Não é possível solicitar estorno para essa cobrança no momento. Tente novamente em alguns instantes."); // seen
+    }
     const left = round2(p.value - done);
     const value = b.value === undefined || b.value === null ? left : round2(Number(b.value));
     if (!(value > 0) || value > left) return refuse(400, "invalid_value", "O valor do estorno não pode ser maior que o valor disponível para estorno.");
@@ -134,12 +141,15 @@ export function startFakeAsaas() {
     payments,
     // The next API request is carried out, then its answer is lost: the client sees a dropped connection.
     loseNextAnswer: () => void (loseNext = true),
+    // The next `times` card refunds are refused, as Asaas does for some seconds after the charge is confirmed.
+    refuseRefundsTooSoon: (times: number) => void (refundTooSoon = times),
     pay: (pid: string) => fetch(`${http.url}/__fake/payments/${pid}/pay`, { method: "POST" }),
     reset: () => {
       http.reset();
       customers.clear();
       payments.clear();
       loseNext = false;
+      refundTooSoon = 0;
       seq = 0;
     },
   };

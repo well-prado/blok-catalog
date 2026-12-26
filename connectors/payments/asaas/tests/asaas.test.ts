@@ -277,7 +277,7 @@ describe("asaas/refund-charge@1", () => {
     expect(fake.requestsTo("/v3/payments/*/refund", "POST")).toHaveLength(0);
   });
 
-  test("an unpaid charge: provider_rejected (Asaas's invalid_action)", async () => {
+  test("an unpaid charge: provider_rejected, though Asaas's code is not invalid_action", async () => {
     const c = await createCharge(pix(await customer()), ctx());
     expect((await failure(refundCharge({ chargeId: c.chargeId }, ctx()), refundContract)).code).toBe("provider_rejected");
   });
@@ -349,6 +349,22 @@ describe("asaas/verify-webhook@1", () => {
     const e = await failure(verifyWebhook({ token: WEBHOOK_TOKEN }, ctx({ connections: { asaas: { apiKey: FAKE_KEY } } })), webhookContract);
     expect(e.code).toBe("unauthorized");
   });
+});
+
+describe("a card refund asked seconds after the charge", () => {
+  const nodes = [
+    ["asaas/refund-charge@1", refundContract, (id: string, c: any) => refundCharge({ id }, c)],
+    ["asaas/refund-charge@2", wholeContract, (id: string, c: any) => refundV2({ id, full: true }, c)],
+  ] as const;
+  for (const [name, contract, refund] of nodes)
+    test(`${name}: rate_limited with a wait of 5 s, counted as nothing done, and the retry refunds`, async () => {
+      const { chargeId } = await createCharge(card(await customer()), ctx());
+      fake.refuseRefundsTooSoon(1);
+      const e = await failure(refund(chargeId, ctx()), contract);
+      expect([e.code, (e as any).retryAfterMs]).toEqual(["rate_limited", 5000]);
+      expect(contract.nothingDone).toContain("rate_limited"); // so BLOK does not count that start
+      expect(await refund(chargeId, ctx({ attempt: 2 }))).toMatchObject({ status: "REFUNDED", refundedValue: 49.9 });
+    });
 });
 
 describe("asaas/refund-charge@2", () => {
