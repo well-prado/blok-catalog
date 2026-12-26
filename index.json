@@ -20358,7 +20358,7 @@
               "provider": "apns"
             }
           },
-          "description": "Sends a push notification to iOS/macOS devices through Apple Push Notification service (HTTP/2 provider API, one request per device token, provider token signed ES256 from the .p8 key and reused for 50 minutes). The apns connection holds teamId, keyId, privateKey (.p8), bundleId, environment (production or sandbox) and an optional apiBase. Answers how many were sent and, per failed token, a reason: expired (410 Unregistered: forget the token), invalid_token (BadDeviceToken, DeviceTokenNotForTopic, not hex) or the error code that stopped it. Throws only when nothing was sent and no failure was the token's own. APNs takes no idempotency key: each notification carries an apns-id, and an apns-collapse-id unless the step gives its own, derived from the step key, and a step that has started before sends nothing and answers status maybe_sent.",
+          "description": "Sends a push notification to iOS/macOS devices through Apple Push Notification service (HTTP/2 provider API, one request per device token, provider token signed ES256 from the .p8 key and reused for 50 minutes). The apns connection holds teamId, keyId, privateKey (.p8), bundleId, environment (production or sandbox) and an optional apiBase. Answers how many were sent and, per failed token, a reason: expired (410 Unregistered: forget the token), invalid_token (BadDeviceToken, DeviceTokenNotForTopic, not hex) or the error code that stopped it, with Apple's own word in detail. An error carries it too, in its details (status, reason). Throws only when nothing was sent and no failure was the token's own. APNs takes no idempotency key: each notification carries an apns-id, and an apns-collapse-id unless the step gives its own, derived from the step key, and a step that has started before sends nothing and answers status maybe_sent.",
           "effects": [
             "apns.send"
           ],
@@ -20375,7 +20375,7 @@
             "additionalProperties": false,
             "properties": {
               "aps": {
-                "description": "More of Apple's aps dictionary, in Apple's names (sound, category, thread-id, mutable-content, interruption-level, content-available, alert.subtitle, alert.loc-key), over title, body and badge.",
+                "description": "More of Apple's aps dictionary, in Apple's names (sound, category, thread-id, mutable-content, interruption-level, content-available, alert.subtitle, alert.loc-key), over title, body and badge. A key given as null is left out: sound null sends no sound, which is otherwise default when there is an alert.",
                 "type": "object"
               },
               "badge": {
@@ -20471,6 +20471,10 @@
                 "items": {
                   "additionalProperties": false,
                   "properties": {
+                    "detail": {
+                      "description": "What Apple answered, in its own word (BadDeviceToken, DeviceTokenNotForTopic, Unregistered), or why the request got no answer.",
+                      "type": "string"
+                    },
                     "reason": {
                       "type": "string"
                     },
@@ -20510,7 +20514,7 @@
         }
       ],
       "path": "connectors/communication/apns",
-      "version": "0.2.0"
+      "version": "0.3.0"
     },
     {
       "category": "communication",
@@ -47100,7 +47104,7 @@
               "provider": "firebase"
             }
           },
-          "description": "Sends a push notification through Firebase Cloud Messaging (HTTP v1 messages:send) to one device token, a topic, or a list of tokens (one request each). FCM takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent. With token, a token FCM no longer knows fails with not_found (UNREGISTERED): delete it; with tokens, each token FCM refuses is in failed with its reason, and any other failure stops the batch. The project and credential come from the firebase connection (projectId with accessToken, or serviceAccountJson; optional apiBase).",
+          "description": "Sends a push notification through Firebase Cloud Messaging (HTTP v1 messages:send) to one device token, a topic, or a list of tokens (one request each). FCM takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent. With token, a token FCM no longer knows fails with not_found (UNREGISTERED): delete it; with tokens, each token FCM refuses is in failed with its reason, and any other failure stops the batch. An error carries FCM's answer in its details: status (HTTP), error (INVALID_ARGUMENT), code (the FcmError errorCode) and message. The project and credential come from the firebase connection (projectId with accessToken, or serviceAccountJson; optional apiBase).",
           "effects": [
             "firebase.fcm.send"
           ],
@@ -47215,6 +47219,10 @@
                 "items": {
                   "additionalProperties": false,
                   "properties": {
+                    "detail": {
+                      "description": "FCM's own message for a token it refused.",
+                      "type": "string"
+                    },
                     "reason": {
                       "description": "FCM's errorCode, such as UNREGISTERED.",
                       "type": "string"
@@ -47380,7 +47388,7 @@
         }
       ],
       "path": "connectors/data/firebase",
-      "version": "0.3.0"
+      "version": "0.4.0"
     },
     {
       "category": "data",

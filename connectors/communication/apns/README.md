@@ -5,17 +5,19 @@ API with token-based (.p8) authentication, no packages (`node:http2` and `node:c
 
 | Node | Implements | What it does | Errors | Effects |
 |---|---|---|---|---|
-| `apns/send@1` | `push/send@1` | `{tokens[], title?, body?, data?, badge?, aps?, payload?, pushType?, topic?, priority?, expiration?, collapseId?}` → `{status: "sent" \| "maybe_sent", sent, failed[{token, reason}]}`: one request per device token over one HTTP/2 connection (20 at a time) | `invalid_input`, `unauthorized`, `forbidden`, `rate_limited`, `upstream_unavailable`, `timeout` | `apns.send` |
+| `apns/send@1` | `push/send@1` | `{tokens[], title?, body?, data?, badge?, aps?, payload?, pushType?, topic?, priority?, expiration?, collapseId?}` → `{status: "sent" \| "maybe_sent", sent, failed[{token, reason, detail}]}`: one request per device token over one HTTP/2 connection (20 at a time) | `invalid_input`, `unauthorized`, `forbidden`, `rate_limited`, `upstream_unavailable`, `timeout` | `apns.send` |
 
 `failed[].reason` is `expired` (410 Unregistered: delete the token), `invalid_token` (BadDeviceToken,
 DeviceTokenNotForTopic, or not hex: often a sandbox token sent to production), or the error code that stopped that
 token (`upstream_unavailable` after others went out, ...). The node throws only when nothing was sent and no failure
-was the token's own (a bad key, a 429, APNs down).
+was the token's own (a bad key, a 429, APNs down). `failed[].detail` is Apple's own word (`BadDeviceToken`), and an
+error has it in its details: a step's `onError` or `catch` reads `${error.details.reason}` and `${error.details.status}`.
 
 `aps` adds Apple's own keys over `title`, `body` and `badge` (`sound`, `category`, `thread-id`, `mutable-content`,
 `alert.subtitle`), `payload` custom keys of any JSON shape beside it, and `priority`, `expiration`, `collapseId`,
 `pushType` and `topic` are the `apns-*` headers. A background push is `"aps": { "content-available": 1 }` with no
-title and no body: it goes without sound, at priority 5.
+title and no body: it goes without sound, at priority 5. An alert plays the default sound unless `aps` names another;
+`"aps": { "sound": null }` plays none.
 
 ## Connection
 

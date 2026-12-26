@@ -2188,7 +2188,7 @@ Checks a WooCommerce webhook's X-WC-Webhook-Signature over the raw body and answ
 
 ## apns/send@1
 
-Sends a push notification to iOS/macOS devices through Apple Push Notification service (HTTP/2 provider API, one request per device token, provider token signed ES256 from the .p8 key and reused for 50 minutes). The apns connection holds teamId, keyId, privateKey (.p8), bundleId, environment (production or sandbox) and an optional apiBase. Answers how many were sent and, per failed token, a reason: expired (410 Unregistered: forget the token), invalid_token (BadDeviceToken, DeviceTokenNotForTopic, not hex) or the error code that stopped it. Throws only when nothing was sent and no failure was the token's own. APNs takes no idempotency key: each notification carries an apns-id, and an apns-collapse-id unless the step gives its own, derived from the step key, and a step that has started before sends nothing and answers status maybe_sent.
+Sends a push notification to iOS/macOS devices through Apple Push Notification service (HTTP/2 provider API, one request per device token, provider token signed ES256 from the .p8 key and reused for 50 minutes). The apns connection holds teamId, keyId, privateKey (.p8), bundleId, environment (production or sandbox) and an optional apiBase. Answers how many were sent and, per failed token, a reason: expired (410 Unregistered: forget the token), invalid_token (BadDeviceToken, DeviceTokenNotForTopic, not hex) or the error code that stopped it, with Apple's own word in detail. An error carries it too, in its details (status, reason). Throws only when nothing was sent and no failure was the token's own. APNs takes no idempotency key: each notification carries an apns-id, and an apns-collapse-id unless the step gives its own, derived from the step key, and a step that has started before sends nothing and answers status maybe_sent.
 
 - Input: `aps` object, `badge` integer, `body` string, `collapseId` string, `data` object, `expiration` integer, `payload` object, `priority` integer, `pushType` string, `title` string, `tokens` array (required), `topic` string
 - Output: `failed` array (required), `sent` integer (required), `status` string (required)
@@ -2196,7 +2196,7 @@ Sends a push notification to iOS/macOS devices through Apple Push Notification s
 - Effects: `apns.send`
 - Connections: `apns`
 - Add: `blokctl node add apns/send@1`
-- Version: 0.2.0 (connector apns)
+- Version: 0.3.0 (connector apns)
 
 ## discord/add-reaction@1
 
@@ -5608,7 +5608,7 @@ Reads the items of one partition key, in the sort key's order, a page at a time.
 
 ## firebase/fcm-send@1
 
-Sends a push notification through Firebase Cloud Messaging (HTTP v1 messages:send) to one device token, a topic, or a list of tokens (one request each). FCM takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent. With token, a token FCM no longer knows fails with not_found (UNREGISTERED): delete it; with tokens, each token FCM refuses is in failed with its reason, and any other failure stops the batch. The project and credential come from the firebase connection (projectId with accessToken, or serviceAccountJson; optional apiBase).
+Sends a push notification through Firebase Cloud Messaging (HTTP v1 messages:send) to one device token, a topic, or a list of tokens (one request each). FCM takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent. With token, a token FCM no longer knows fails with not_found (UNREGISTERED): delete it; with tokens, each token FCM refuses is in failed with its reason, and any other failure stops the batch. An error carries FCM's answer in its details: status (HTTP), error (INVALID_ARGUMENT), code (the FcmError errorCode) and message. The project and credential come from the firebase connection (projectId with accessToken, or serviceAccountJson; optional apiBase).
 
 - Input: `android` object, `apns` object, `badge` integer, `body` string, `data` object, `fcmOptions` object, `notification` object, `title` string, `token` string, `tokens` array, `topic` string, `webpush` object
 - Output: `failed` array (required), `messageId` string, `sent` integer (required), `status` string (required)
@@ -5616,7 +5616,7 @@ Sends a push notification through Firebase Cloud Messaging (HTTP v1 messages:sen
 - Effects: `firebase.fcm.send`
 - Connections: `firebase`
 - Add: `blokctl node add firebase/fcm-send@1`
-- Version: 0.3.0 (connector firebase)
+- Version: 0.4.0 (connector firebase)
 
 ## firebase/firestore-get@1
 
@@ -5628,7 +5628,7 @@ Reads one Cloud Firestore document by its path (REST v1 documents.get on the (de
 - Effects: none
 - Connections: `firebase`
 - Add: `blokctl node add firebase/firestore-get@1`
-- Version: 0.3.0 (connector firebase)
+- Version: 0.4.0 (connector firebase)
 
 ## firebase/firestore-set@1
 
@@ -5640,7 +5640,7 @@ Writes one Cloud Firestore document by its path (REST v1 documents.patch on the 
 - Effects: `firebase.firestore.write`
 - Connections: `firebase`
 - Add: `blokctl node add firebase/firestore-set@1`
-- Version: 0.3.0 (connector firebase)
+- Version: 0.4.0 (connector firebase)
 
 ## google-books/get-book@1
 

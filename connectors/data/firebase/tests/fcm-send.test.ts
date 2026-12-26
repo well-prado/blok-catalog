@@ -80,9 +80,15 @@ test("notification wins over title and body, field by field", async () => {
 
 test("tokens: one request each; a token FCM no longer knows goes in failed, the rest are sent", async () => {
   const out = await execute({ tokens: ["device-1", UNREGISTERED_TOKEN, "device-2"], title: "Hi", body: "There" }, ctx());
-  expect(out).toEqual({ status: "sent", sent: 2, failed: [{ token: UNREGISTERED_TOKEN, reason: "UNREGISTERED" }] });
+  expect(out).toEqual({ status: "sent", sent: 2, failed: [{ token: UNREGISTERED_TOKEN, reason: "UNREGISTERED", detail: "Requested entity was not found." }] });
   fitsContract(out, contract.output);
   expect(fake.requests.map((r) => r.body.message.token)).toEqual(["device-1", UNREGISTERED_TOKEN, "device-2"]);
+});
+
+test("an error carries FCM's own answer in its details", async () => {
+  const e: any = await fail(execute({ token: UNREGISTERED_TOKEN, notification }, ctx()));
+  expect(e.code).toBe("not_found");
+  expect(e.details).toEqual({ status: 404, error: "NOT_FOUND", code: "UNREGISTERED", message: "Requested entity was not found." });
 });
 
 test("tokens: a failure that is not the token's stops the batch, saying how many went out", async () => {

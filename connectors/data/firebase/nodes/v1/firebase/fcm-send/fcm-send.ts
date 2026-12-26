@@ -24,7 +24,7 @@ type Ctx = {
   stepStarts?: number | null;
   connections?: { firebase?: Conn };
 };
-type Failed = { token: string; reason: string };
+type Failed = { token: string; reason: string; detail?: string };
 type Output = { status: "sent" | "maybe_sent"; messageId?: string; sent: number; failed: Failed[] };
 
 const TIMEOUT_MS = 10_000;
@@ -34,7 +34,8 @@ const waitOf = (code: string, message: string) => {
   const s = code === "rate_limited" ? Number(/retry after (\d+(?:\.\d+)?) s\b/.exec(message)?.[1]) : 0;
   return s > 0 ? { retryAfterMs: Math.ceil(s * 1000) } : {};
 };
-const fail = (code: string, message: string) => Object.assign(new Error(message), { code, ...waitOf(code, message) });
+const fail = (code: string, message: string, details?: object) =>
+  Object.assign(new Error(message), { code, ...waitOf(code, message), ...(details ? { details } : {}) });
 
 // An HTTP status as the catalog's common code (STANDARD.md).
 const codeFor = (status: number) =>
@@ -46,7 +47,9 @@ const codeFor = (status: number) =>
   : status >= 500 ? "upstream_unavailable"
   : "provider_rejected";
 
-type Answer = { ok: true; name: string } | { ok: false; status: number; said: string; fcmCode?: string; retryAfter: string | null };
+// What FCM answered, in its own words: `error.status`, `error.message` and the FcmError's errorCode.
+type Refusal = { status: number; error?: string; code?: string; message?: string };
+type Answer = { ok: true; name: string } | { ok: false; status: number; said: string; fcmCode?: string; refusal: Refusal; retryAfter: string | null };
 
 async function send(url: string, accessToken: string, message: object): Promise<Answer> {
   let res: Response;
@@ -69,14 +72,15 @@ async function send(url: string, accessToken: string, message: object): Promise<
   if (res.status === 200 && typeof body?.name === "string") return { ok: true, name: body.name };
   const fcmCode = body?.error?.details?.find((d: any) => d?.errorCode)?.errorCode;
   const said = `${body?.error ? `${body.error.status}: ${body.error.message}` : `HTTP ${res.status}`}${fcmCode ? ` (${fcmCode})` : ""}`;
-  return { ok: false, status: res.status, said, fcmCode, retryAfter: res.headers.get("retry-after") };
+  const refusal: Refusal = { status: res.status, error: body?.error?.status, code: fcmCode, message: body?.error?.message };
+  return { ok: false, status: res.status, said, fcmCode, refusal, retryAfter: res.headers.get("retry-after") };
 }
 
 function thrown(a: Extract<Answer, { ok: false }>, note = "") {
   const code = codeFor(a.status);
-  if (code === "rate_limited") return fail(code, `${a.said} (retry after ${a.retryAfter ?? "?"} s)${note}`);
-  if (code === "upstream_unavailable") return fail(code, `${a.said}; the message may have been sent${note}`);
-  return fail(code, `${a.said}${note}`);
+  if (code === "rate_limited") return fail(code, `${a.said} (retry after ${a.retryAfter ?? "?"} s)${note}`, a.refusal);
+  if (code === "upstream_unavailable") return fail(code, `${a.said}; the message may have been sent${note}`, a.refusal);
+  return fail(code, `${a.said}${note}`, a.refusal);
 }
 
 const isMap = (v: unknown): v is Options => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -131,7 +135,7 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
   for (const [i, token] of input.tokens.entries()) {
     const a = await post({ token });
     if (a.ok) sent++;
-    else if (a.status === 400 || a.status === 404) failed.push({ token, reason: a.fcmCode ?? a.said });
+    else if (a.status === 400 || a.status === 404) failed.push({ token, reason: a.fcmCode ?? a.said, detail: a.refusal.message ?? a.said });
     else if (a.status === 429 && sent) {
       failed.push(...input.tokens.slice(i).map((t) => ({ token: t, reason: "rate_limited" })));
       break;

@@ -1,6 +1,6 @@
 {
   "name": "firebase",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "category": "data",
   "description": "Read and write Cloud Firestore documents and send push notifications with Firebase Cloud Messaging, over Google's REST APIs.",
   "keywords": ["firebase", "firestore", "document", "nosql", "database", "fcm", "push", "notification", "messaging", "google"],
