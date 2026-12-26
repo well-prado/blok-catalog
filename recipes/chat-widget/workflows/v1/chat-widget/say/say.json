@@ -1,0 +1,228 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "chat-widget/say",
+  "description": "A visitor of the chat window says something, and the answer comes back word by word: keeps the question, gives the last 20 messages to chat-widget/answer and keeps what it answers. An answer that comes later (a person has to approve it) is a done with text null: the window waits for it at /chat/updates. The browser picks the message's id; the same id again gets the kept answer, or a new one when there is none. 20 messages in 10 minutes for each visitor, 2,000 a day for the whole site.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/chat/messages",
+      "stream": {
+        "as": "sse"
+      },
+      "body": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9-]{8,64}$"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000,
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "id",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "errors": {
+        "unknown_visitor": 401,
+        "too_many_messages": 429,
+        "no_answer": 502,
+        "unauthorized": 502,
+        "forbidden": 502,
+        "quota_exceeded": 502,
+        "rate_limited": 503,
+        "upstream_unavailable": 503,
+        "timeout": 504,
+        "invalid_input": 422,
+        "conflict": 502,
+        "not_found": 502
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "key",
+      "node": "crypto/hash@1",
+      "inputs": {
+        "value": "${request.headers.x-chat-token}"
+      }
+    },
+    {
+      "name": "visitor",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "chat-widget/visitor",
+        "params": {
+          "hash": "${key.hash}"
+        }
+      }
+    },
+    {
+      "fail": "unknown_visitor",
+      "message": "This conversation is over: start a new one.",
+      "if": "${visitor.rows.0.id} == null"
+    },
+    {
+      "name": "before",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "chat-widget/answer",
+        "params": {
+          "visitor": "${visitor.rows.0.id}",
+          "id": "${request.body.id}"
+        }
+      }
+    },
+    {
+      "conditions": [
+        {
+          "if": "${before.rows.0.body} == null",
+          "steps": [
+            {
+              "name": "limit",
+              "node": "limit/check@1",
+              "inputs": {
+                "key": "chat-widget:visitor:${visitor.rows.0.id}",
+                "limit": 20,
+                "windowMs": 600000
+              }
+            },
+            {
+              "fail": "too_many_messages",
+              "message": "That was a lot of messages: wait a few minutes.",
+              "if": "${limit.allowed} == false"
+            },
+            {
+              "name": "site",
+              "node": "limit/check@1",
+              "inputs": {
+                "key": "chat-widget:site",
+                "limit": 2000,
+                "windowMs": 86400000
+              }
+            },
+            {
+              "fail": "too_many_messages",
+              "message": "The chat is resting for today: write again tomorrow.",
+              "if": "${site.allowed} == false"
+            },
+            {
+              "name": "now",
+              "node": "time/now@1",
+              "inputs": {}
+            },
+            {
+              "transaction": "asked",
+              "steps": [
+                {
+                  "name": "seen",
+                  "node": "db/write@1",
+                  "inputs": {
+                    "query": "chat-widget/seen",
+                    "params": {
+                      "visitor": "${visitor.rows.0.id}",
+                      "now": "${now.iso}"
+                    }
+                  }
+                },
+                {
+                  "name": "question",
+                  "node": "db/write@1",
+                  "inputs": {
+                    "query": "chat-widget/keep",
+                    "params": {
+                      "visitor": "${visitor.rows.0.id}",
+                      "id": "${request.body.id}",
+                      "role": "user",
+                      "body": "${request.body.text}",
+                      "now": "${now.iso}"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "name": "recent",
+              "node": "db/query@1",
+              "inputs": {
+                "query": "chat-widget/recent",
+                "params": {
+                  "visitor": "${visitor.rows.0.id}"
+                }
+              }
+            },
+            {
+              "name": "thinking",
+              "node": "answer/write@1",
+              "inputs": {
+                "data": {}
+              },
+              "stream": {
+                "event": "thinking"
+              }
+            },
+            {
+              "name": "answer",
+              "node": "workflows/chat-widget/answer@1",
+              "inputs": {
+                "visitor": "${visitor.rows.0.id}",
+                "message": "${request.body.id}",
+                "messages": "${recent.rows}"
+              },
+              "stream": {
+                "event": "delta",
+                "data": {
+                  "text": "${chunk.text}"
+                }
+              }
+            },
+            {
+              "name": "kept",
+              "node": "db/write@1",
+              "inputs": {
+                "query": "chat-widget/keep",
+                "params": {
+                  "visitor": "${visitor.rows.0.id}",
+                  "id": "${request.body.id}",
+                  "role": "assistant",
+                  "body": "${answer.text}",
+                  "now": "${now.iso}"
+                }
+              },
+              "if": "${answer.later} == false"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "said",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "chat-widget/answer",
+        "params": {
+          "visitor": "${visitor.rows.0.id}",
+          "id": "${request.body.id}"
+        }
+      }
+    }
+  ],
+  "result": {
+    "events": [
+      {
+        "event": "done",
+        "data": {
+          "id": "${request.body.id}",
+          "text": "${said.rows.0.body}"
+        }
+      }
+    ]
+  }
+}

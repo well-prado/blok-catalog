@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "chat-widget/purge",
+  "description": "Once a day, deletes the conversations nobody wrote in for 30 days.",
+  "version": "1.0.0",
+  "trigger": {
+    "cron": {
+      "schedule": "17 4 * * *"
+    }
+  },
+  "steps": [
+    {
+      "name": "now",
+      "node": "time/now@1",
+      "inputs": {}
+    },
+    {
+      "name": "before",
+      "node": "time/add@1",
+      "inputs": {
+        "date": "${now.iso}",
+        "days": -30
+      }
+    },
+    {
+      "transaction": "old",
+      "steps": [
+        {
+          "name": "messages",
+          "node": "db/write@1",
+          "inputs": {
+            "query": "chat-widget/purge-messages",
+            "params": {
+              "before": "${before.iso}"
+            }
+          }
+        },
+        {
+          "name": "visitors",
+          "node": "db/write@1",
+          "inputs": {
+            "query": "chat-widget/purge-visitors",
+            "params": {
+              "before": "${before.iso}"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "result": {
+    "visitors": "${visitors.rowsAffected}"
+  }
+}

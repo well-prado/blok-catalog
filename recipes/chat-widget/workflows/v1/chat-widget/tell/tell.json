@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "chat-widget/tell",
+  "description": "Puts an answer in a visitor's chat window later on, called as a step by an agent that waited for a person, or by a person's own screen: keeps { visitor, message, text } once for each message and tells the open window.",
+  "version": "1.0.0",
+  "steps": [
+    {
+      "name": "now",
+      "node": "time/now@1",
+      "inputs": {}
+    },
+    {
+      "transaction": "told",
+      "steps": [
+        {
+          "name": "kept",
+          "node": "db/write@1",
+          "inputs": {
+            "query": "chat-widget/keep",
+            "params": {
+              "visitor": "${request.body.visitor}",
+              "id": "${request.body.message}",
+              "role": "assistant",
+              "body": "${request.body.text}",
+              "now": "${now.iso}"
+            }
+          }
+        },
+        {
+          "name": "spoken",
+          "node": "realtime/publish@1",
+          "inputs": {
+            "channel": "chat:${request.body.visitor}"
+          }
+        }
+      ]
+    }
+  ],
+  "result": {
+    "kept": "${kept.rowsAffected}"
+  }
+}

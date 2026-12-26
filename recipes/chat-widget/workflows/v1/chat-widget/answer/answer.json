@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "chat-widget/answer",
+  "description": "What answers in the chat window, called by chat-widget/say and never by a route: gets { visitor, message, messages } (message is the question's id, the question the last of messages), writes the reply in pieces { text } while it comes and answers { text, later: false }. Here a model that knows templates/chat-widget.txt; put your agent in its place.",
+  "version": "1.0.0",
+  "steps": [
+    {
+      "name": "now",
+      "node": "time/now@1",
+      "inputs": {}
+    },
+    {
+      "name": "prompt",
+      "node": "render/template@1",
+      "inputs": {
+        "template": "chat-widget.txt",
+        "data": {
+          "now": "${now.iso}",
+          "visitor": "${request.body.visitor}",
+          "message": "${request.body.message}"
+        }
+      }
+    },
+    {
+      "name": "reply",
+      "node": "openai/chat@1",
+      "inputs": {
+        "model": "${env.BLOK_PUBLIC_CHAT_MODEL}",
+        "system": "${prompt.text}",
+        "messages": "${request.body.messages}",
+        "maxTokens": 1000
+      },
+      "connect": {
+        "openai": "openai"
+      },
+      "stream": {
+        "data": {
+          "text": "${chunk.text}"
+        }
+      }
+    },
+    {
+      "fail": "no_answer",
+      "message": "The model gave no text.",
+      "if": "${reply.text} == \"\""
+    }
+  ],
+  "result": {
+    "text": "${reply.text}",
+    "later": false
+  }
+}
