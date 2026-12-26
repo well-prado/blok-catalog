@@ -1,0 +1,31 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "chat-widget/page",
+  "description": "A page with only the chat, to link to from anywhere.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "GET",
+      "path": "/chat"
+    }
+  },
+  "steps": [
+    {
+      "name": "file",
+      "node": "render/template@1",
+      "inputs": {
+        "template": "chat-widget.html",
+        "data": {}
+      }
+    }
+  ],
+  "result": {
+    "$http": {
+      "status": 200,
+      "rawText": "${file.text}",
+      "headers": {
+        "Content-Type": "text/html; charset=utf-8"
+      }
+    }
+  }
+}

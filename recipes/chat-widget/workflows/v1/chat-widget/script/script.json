@@ -1,0 +1,32 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "chat-widget/script",
+  "description": "The chat window itself, one small script a page of any site loads.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "GET",
+      "path": "/chat/widget.js"
+    }
+  },
+  "steps": [
+    {
+      "name": "file",
+      "node": "render/template@1",
+      "inputs": {
+        "template": "chat-widget.js",
+        "data": {}
+      }
+    }
+  ],
+  "result": {
+    "$http": {
+      "status": 200,
+      "rawText": "${file.text}",
+      "headers": {
+        "Content-Type": "text/javascript; charset=utf-8",
+        "Cache-Control": "public, max-age=300"
+      }
+    }
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "chat-widget/updates",
+  "description": "Waits up to 25 seconds for what the assistant says after a message number: how the window gets an answer that comes later, or one a person writes. Whoever keeps such an answer tells the channel chat:<visitor> with chat-widget/tell.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "GET",
+      "path": "/chat/updates/:visitor",
+      "query": {
+        "type": "object",
+        "properties": {
+          "after": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          }
+        }
+      },
+      "live": {
+        "on": [
+          "chat:${request.params.visitor}"
+        ],
+        "as": "answer"
+      },
+      "errors": {
+        "unknown_visitor": 401
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "key",
+      "node": "crypto/hash@1",
+      "inputs": {
+        "value": "${request.headers.x-chat-token}"
+      }
+    },
+    {
+      "name": "visitor",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "chat-widget/visitor",
+        "params": {
+          "hash": "${key.hash}"
+        }
+      }
+    },
+    {
+      "fail": "unknown_visitor",
+      "message": "This conversation is over: start a new one.",
+      "if": "${visitor.rows.0.id} == null"
+    },
+    {
+      "name": "said",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "chat-widget/updates",
+        "params": {
+          "visitor": "${visitor.rows.0.id}",
+          "after": "${request.query.after}"
+        }
+      }
+    }
+  ],
+  "result": {
+    "messages": "${said.rows}"
+  },
+  "response": {
+    "wait": "${said.rows.0} == null",
+    "headers": {
+      "Cache-Control": "no-store"
+    }
+  }
+}

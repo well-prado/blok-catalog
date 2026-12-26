@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "chat-widget/history",
+  "description": "What a visitor of the chat window and the assistant said, the last 100 messages, so the window goes back to the conversation after a reload. 401 for a token nobody has.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "GET",
+      "path": "/chat/messages",
+      "errors": {
+        "unknown_visitor": 401
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "key",
+      "node": "crypto/hash@1",
+      "inputs": {
+        "value": "${request.headers.x-chat-token}"
+      }
+    },
+    {
+      "name": "visitor",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "chat-widget/visitor",
+        "params": {
+          "hash": "${key.hash}"
+        }
+      }
+    },
+    {
+      "fail": "unknown_visitor",
+      "message": "This conversation is over: start a new one.",
+      "if": "${visitor.rows.0.id} == null"
+    },
+    {
+      "name": "said",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "chat-widget/transcript",
+        "params": {
+          "visitor": "${visitor.rows.0.id}"
+        }
+      }
+    }
+  ],
+  "result": {
+    "messages": "${said.rows}"
+  },
+  "response": {
+    "headers": {
+      "Cache-Control": "no-store"
+    }
+  }
+}

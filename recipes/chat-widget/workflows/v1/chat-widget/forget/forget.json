@@ -1,0 +1,69 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "chat-widget/forget",
+  "description": "Deletes a visitor's conversation and session, when they start again in the chat window.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "DELETE",
+      "path": "/chat/session",
+      "errors": {
+        "unknown_visitor": 401
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "key",
+      "node": "crypto/hash@1",
+      "inputs": {
+        "value": "${request.headers.x-chat-token}"
+      }
+    },
+    {
+      "name": "visitor",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "chat-widget/visitor",
+        "params": {
+          "hash": "${key.hash}"
+        }
+      }
+    },
+    {
+      "fail": "unknown_visitor",
+      "message": "This conversation is over: start a new one.",
+      "if": "${visitor.rows.0.id} == null"
+    },
+    {
+      "transaction": "gone",
+      "steps": [
+        {
+          "name": "messages",
+          "node": "db/write@1",
+          "inputs": {
+            "query": "chat-widget/forget-messages",
+            "params": {
+              "visitor": "${visitor.rows.0.id}"
+            }
+          }
+        },
+        {
+          "name": "session",
+          "node": "db/write@1",
+          "inputs": {
+            "query": "chat-widget/forget-visitor",
+            "params": {
+              "visitor": "${visitor.rows.0.id}"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "result": {
+    "$http": {
+      "status": 204
+    }
+  }
+}

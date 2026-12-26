@@ -90,6 +90,12 @@ and fails with a wrong one. Try it with a made-up key: it must fail.
 - `why`: for a node with an effect, what makes this call harmless (`SELECT 1`).
 - `{ "none": "<why>" }`, alone: no node can test without sending, writing or charging.
 
+## How Studio names it
+
+Both are optional. A node's contract may have `"title"`, what a person calls it (`"Charge a card"`); without one, Studio
+makes it from the id (`create-invoice` reads `Create invoice`), so write it only where the id reads badly. `"icon"`, in the
+contract or once in `connector.json` for all its nodes, is the name of an icon: lower-case letters, digits and `-`.
+
 ## Effects and idempotency
 
 - `"effects"` lists what the node changes outside its output (`email.send`, `payment.charge`); `[]` for a read.

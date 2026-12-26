@@ -65,6 +65,9 @@ function checkManifest(root: string, c: Found, add: (r: Rule, at: string, m: str
     add("manifest", at, `name/category must be its folders: "${c.name}" in "${c.category}"`);
   for (const k of ["version", "description"]) if (typeof m[k] !== "string" || !m[k]) add("manifest", at, `no ${k}`);
   if (!isStrings(m.keywords) || !m.keywords.length) add("manifest", at, "keywords must be a non-empty list of words");
+  for (const { file, contract } of [{ file: at, contract: m }, ...c.contracts])
+    if (contract.icon !== undefined && !/^[a-z0-9-]+$/.test(contract.icon))
+      add("manifest", file, `icon "${contract.icon}" is not a name: lower-case letters, digits and -`);
   const ids = c.contracts.map((x) => x.contract.id).sort();
   if (!ids.length) add("manifest", c.dir, "no node: nodes/v1/<connector>/<node>/<node>.contract.json");
   if (!same([...(m.nodes ?? [])].sort(), ids)) add("manifest", at, `nodes must list its contracts: ${JSON.stringify(ids)}`);

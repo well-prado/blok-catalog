@@ -146102,6 +146102,68 @@
     {
       "blocks": [],
       "connectors": [
+        "openai"
+      ],
+      "description": "A chat window for any website: one <script>, or a page with only the chat. Visitors need no account, the answer comes word by word, the conversation is still there after a reload, and only the sites you choose may use it. A model answers from what you wrote about your business, or an agent of yours.",
+      "files": [
+        "migrations/chat_widget.sql",
+        "queries/chat-widget/answer.sql",
+        "queries/chat-widget/forget-messages.sql",
+        "queries/chat-widget/forget-visitor.sql",
+        "queries/chat-widget/keep.sql",
+        "queries/chat-widget/purge-messages.sql",
+        "queries/chat-widget/purge-visitors.sql",
+        "queries/chat-widget/recent.sql",
+        "queries/chat-widget/seen.sql",
+        "queries/chat-widget/transcript.sql",
+        "queries/chat-widget/updates.sql",
+        "queries/chat-widget/visitor-add.sql",
+        "queries/chat-widget/visitor.sql",
+        "templates/chat-widget.html",
+        "templates/chat-widget.js",
+        "templates/chat-widget.txt",
+        "workflows/v1/chat-widget/answer/answer.json",
+        "workflows/v1/chat-widget/forget/forget.json",
+        "workflows/v1/chat-widget/history/history.json",
+        "workflows/v1/chat-widget/page/page.json",
+        "workflows/v1/chat-widget/purge/purge.json",
+        "workflows/v1/chat-widget/say/say.json",
+        "workflows/v1/chat-widget/script/script.json",
+        "workflows/v1/chat-widget/start/start.json",
+        "workflows/v1/chat-widget/tell/tell.json",
+        "workflows/v1/chat-widget/updates/updates.json"
+      ],
+      "keywords": [
+        "chat",
+        "chatbot",
+        "widget",
+        "website",
+        "site",
+        "atendimento",
+        "assistant",
+        "assistente",
+        "agent",
+        "ai",
+        "ia",
+        "openai",
+        "live chat",
+        "customer support",
+        "embed"
+      ],
+      "name": "chat-widget",
+      "path": "recipes/chat-widget",
+      "setup": [
+        "blokctl connection add openai --name openai --field apiKey=<sk-...>",
+        "Set BLOK_PUBLIC_CHAT_MODEL to the model that answers",
+        "Write who the assistant is and what it knows in templates/chat-widget.txt",
+        "Name the sites that may use it in blok.json: \"defaults\": { \"cors\": [{ \"prefix\": \"/chat/\", \"origins\": [\"https://www.example.com\"] }] }",
+        "Put <script src=\"https://<your app>/chat/widget.js\" data-title=\"Help\" defer></script> in the site's pages, or link to https://<your app>/chat"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "blocks": [],
+      "connectors": [
         "turnstile",
         "resend"
       ],
