@@ -21,6 +21,9 @@ export async function refund(input: RefundInput, ctx: Ctx) {
   }
   const r = await api.call("POST", `${path}/refund`, { value, description: marker }, 60_000);
   if (r.kind === "ok" && r.body?.id) return toCharge(r.body);
+  // Seen: the refund of a charge nobody paid is a business refusal, under another code than invalid_action.
+  if (r.kind === "refused" && r.status === 400 && /estornar cobranças recebidas ou confirmadas/i.test(errorText(r.body)))
+    throw fail("provider_rejected", errorText(r.body));
   // Seen: a card charge confirmed seconds ago refuses its refund and takes the same one about 5 s later.
   if (r.kind === "refused" && r.status === 400 && /tente novamente em alguns instantes/i.test(errorText(r.body)))
     throw Object.assign(fail("rate_limited", `${errorText(r.body)} Nothing was refunded (retry after 5 s)`), { retryAfterMs: 5000 });

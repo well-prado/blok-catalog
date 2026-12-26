@@ -277,7 +277,7 @@ describe("asaas/refund-charge@1", () => {
     expect(fake.requestsTo("/v3/payments/*/refund", "POST")).toHaveLength(0);
   });
 
-  test("an unpaid charge: provider_rejected (Asaas's invalid_action)", async () => {
+  test("an unpaid charge: provider_rejected, though Asaas's code is not invalid_action", async () => {
     const c = await createCharge(pix(await customer()), ctx());
     expect((await failure(refundCharge({ chargeId: c.chargeId }, ctx()), refundContract)).code).toBe("provider_rejected");
   });

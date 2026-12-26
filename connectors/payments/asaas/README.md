@@ -84,7 +84,7 @@ The common codes of the catalog standard (`STANDARD.md`); the message is Asaas's
 |---|---|---|---|
 | (output) | 2xx | yes | |
 | `invalid_input` | 400: a bad CPF, a past due date, a value under R$ 5,00; or no charge id given | no | no |
-| `provider_rejected` | 400 `invalid_action`: a declined card, a charge that cannot be refunded, a part of a card charge refunded on the day it was paid (Asaas takes that from the next day on) | no | no |
+| `provider_rejected` | 400 `invalid_action`: a declined card, a charge that cannot be refunded; the refund of a charge nobody paid; a part of a card charge refunded on the day it was paid (Asaas takes that from the next day on) | no | no |
 | `unauthorized` | 401: a wrong key, or no `apiKey` on the connection. The message never carries it | no | no |
 | `forbidden` | 403 | no | no |
 | `not_found` | 404: an unknown charge (or none with that `externalReference`) | no | no |
@@ -179,6 +179,7 @@ or `"full": true` for all that is left; with neither, or with both, it is `inval
 - 0.5.1 (CAT-98): a card refund that Asaas refuses because the charge was confirmed seconds ago ("Tente novamente em
   alguns instantes") is `rate_limited`, tried again after 5 s, in `asaas/refund-charge@1` and `@2`. It was
   `provider_rejected`, and the refund was never made. Both list `rate_limited` in `nothingDone`, so the retry sends.
+  The refund of a charge nobody paid is `provider_rejected` with the real Asaas too; it came out as `invalid_input`.
 - 0.5.0 (CAT-88): `asaas/refund-charge@2` implements `payment/refund@2`.
 - 0.4.0 (CAT-87): `asaas/refund-charge@2` refuses a refund with no amount unless the step says `"full": true`. `asaas/refund-charge@1` is unchanged.
 - 0.3.0: `asaas/get-pix-qrcode@1`, the Pix copia e cola (`payload`) and QR (`encodedImage`, a PNG in base64) of a

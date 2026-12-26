@@ -77,7 +77,9 @@ export function startFakeAsaas() {
     const p = payments.get(pid);
     if (!p) return notFound();
     const done = (p.refunds ?? []).filter((r: Obj) => r.status !== "CANCELLED").reduce((s: number, r: Obj) => s + r.value, 0);
-    if (p.deleted || !(p.confirmedDate || p.paymentDate) || p.status === "REFUNDED")
+    // seen: this text, and that its code is not invalid_action; which code it is was not seen
+    if (!p.deleted && !(p.confirmedDate || p.paymentDate)) return refuse(400, "invalid_payment", "Somente é possível estornar cobranças recebidas ou confirmadas.");
+    if (p.deleted || p.status === "REFUNDED")
       return refuse(400, "invalid_action", "Não é possível estornar esta cobrança.");
     if (refundTooSoon > 0 && p.billingType === "CREDIT_CARD") {
       refundTooSoon--;
