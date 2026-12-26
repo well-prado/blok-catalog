@@ -351,6 +351,22 @@ describe("asaas/verify-webhook@1", () => {
   });
 });
 
+describe("a card refund asked seconds after the charge", () => {
+  const nodes = [
+    ["asaas/refund-charge@1", refundContract, (id: string, c: any) => refundCharge({ id }, c)],
+    ["asaas/refund-charge@2", wholeContract, (id: string, c: any) => refundV2({ id, full: true }, c)],
+  ] as const;
+  for (const [name, contract, refund] of nodes)
+    test(`${name}: rate_limited with a wait of 5 s, counted as nothing done, and the retry refunds`, async () => {
+      const { chargeId } = await createCharge(card(await customer()), ctx());
+      fake.refuseRefundsTooSoon(1);
+      const e = await failure(refund(chargeId, ctx()), contract);
+      expect([e.code, (e as any).retryAfterMs]).toEqual(["rate_limited", 5000]);
+      expect(contract.nothingDone).toContain("rate_limited"); // so BLOK does not count that start
+      expect(await refund(chargeId, ctx({ attempt: 2 }))).toMatchObject({ status: "REFUNDED", refundedValue: 49.9 });
+    });
+});
+
 describe("asaas/refund-charge@2", () => {
   async function paidOne() {
     const c = await createCharge(pix(await customer()), ctx({ stepKey: "run_0:charge" }));

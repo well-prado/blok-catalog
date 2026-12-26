@@ -145,8 +145,9 @@ export const ACCOUNTS: Record<string, Service> = {
         });
         const card = await call("a card charge", "asaas/create-charge@1", { customer, billingType: "CREDIT_CARD", value: 30, dueDate, creditCardToken, remoteIp: "203.0.113.7" });
         same("the card charge", [card.status, card.paid], ["CONFIRMED", true]);
-        same("a part back", (await call("a refund of a part", "asaas/refund-charge@2", { id: card.id, amountCents: 1000 }))?.refundedValue, 10);
-        const all = await call("a refund of the rest", "asaas/refund-charge@2", { id: card.id, full: true });
+        // Asaas refuses any refund of a card for some seconds after the charge.
+        await call("a refund of a part on the day it was paid", "asaas/refund-charge@2", { id: card.id, amountCents: 1000 }, { fails: "provider_rejected", busyFor: 60 });
+        const all = await call("a refund of it all", "asaas/refund-charge@2", { id: card.id, full: true }, { busyFor: 60 });
         same("all back", [all?.status, all?.refundedValue], ["REFUNDED", 30]);
         await call("a refund of a charge nobody paid", "asaas/refund-charge@2", { id: pix.id, full: true }, { fails: "provider_rejected" });
         const hook = { headers: { "Asaas-Access-Token": "live-webhook-token-0123456789abcdef" }, rawBody: "{}" };

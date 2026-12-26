@@ -1,5 +1,5 @@
 // What asaas/refund-charge@1 and @2 share: the refund itself.
-import { asaas, type Ctx, fail, raise, toCharge } from "./client";
+import { asaas, type Ctx, errorText, fail, raise, toCharge } from "./client";
 
 export type RefundInput = { chargeId?: string; id?: string; value?: number; amountCents?: number; description?: string };
 
@@ -21,6 +21,9 @@ export async function refund(input: RefundInput, ctx: Ctx) {
   }
   const r = await api.call("POST", `${path}/refund`, { value, description: marker }, 60_000);
   if (r.kind === "ok" && r.body?.id) return toCharge(r.body);
+  // Seen: a card charge confirmed seconds ago refuses its refund and takes the same one about 5 s later.
+  if (r.kind === "refused" && r.status === 400 && /tente novamente em alguns instantes/i.test(errorText(r.body)))
+    throw Object.assign(fail("rate_limited", `${errorText(r.body)} Nothing was refunded (retry after 5 s)`), { retryAfterMs: 5000 });
   raise(r, true);
 }
 

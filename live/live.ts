@@ -41,7 +41,7 @@ export type Kit = {
   stream: (id: string, input: unknown) => Promise<{ pieces: string[]; output: any }>;
 };
 // Runs a node on the service's connection (or `on` another one) and expects an answer, or the error code `fails`.
-export type Call = (label: string, id: string, input: unknown, expect?: { fails?: string; on?: string }) => Promise<any>;
+export type Call = (label: string, id: string, input: unknown, expect?: { fails?: string; on?: string; busyFor?: number }) => Promise<any>;
 export type Service = {
   connector: string;
   handle?: string; // the connection's name in the contracts, when it is not the connector's
@@ -128,7 +128,7 @@ async function run(name: string, service: Service): Promise<boolean> {
     gateway: async () => (await sh(["docker", "network", "inspect", NET, "-f", "{{(index .IPAM.Config 0).Gateway}}"])).trim(),
   };
 
-  const call: Call = async (label, id, input, { fails, on } = {}) => {
+  const call: Call = async (label, id, input, { fails, on, busyFor = 0 } = {}) => {
     const dir = join(app, "workflows/v1/live");
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, "live.json"), JSON.stringify({
@@ -137,10 +137,19 @@ async function run(name: string, service: Service): Promise<boolean> {
       steps: [{ name: "call", node: id, inputs: input, connect: { [service.handle ?? service.connector]: on ?? service.connector } }],
     }));
     // Not spawnSync: a webhook the call sets off is answered by this process while the call waits.
-    const p = Bun.spawn([BLOKCTL!, "run", "workflows/live@1"], { cwd: app, env: secrets, stdout: "pipe", stderr: "pipe" });
-    const [out, err, code] = await Promise.all([new Response(p.stdout).text(), new Response(p.stderr).text(), p.exited]);
-    const said = `${out}${err}`.trim();
-    const failed = code === 0 ? undefined : (/error \[(\w+)\]/.exec(said)?.[1] ?? "unknown");
+    const once = async () => {
+      const p = Bun.spawn([BLOKCTL!, "run", "workflows/live@1"], { cwd: app, env: secrets, stdout: "pipe", stderr: "pipe" });
+      const [out, err, code] = await Promise.all([new Response(p.stdout).text(), new Response(p.stderr).text(), p.exited]);
+      const said = `${out}${err}`.trim();
+      return { out, said, failed: code === 0 ? undefined : (/error \[(\w+)\]/.exec(said)?.[1] ?? "unknown") };
+    };
+    // `blokctl run` does not retry, as a served durable run does: a call that says `busyFor` is made again meanwhile.
+    const until = Date.now() + busyFor * 1000;
+    let { out, said, failed } = await once();
+    for (; failed === "rate_limited" && Date.now() < until; { out, said, failed } = await once()) {
+      console.log(`  … ${id} ${label}: rate_limited, again in 5 s`);
+      await Bun.sleep(5000);
+    }
     const ok = failed === fails;
     if (!ok) red++;
     console.log(`  ${ok ? "✓" : "✗"} ${id} ${label}${ok ? "" : `: wanted ${fails ?? "an answer"}, got ${said.slice(0, 600)}`}`);

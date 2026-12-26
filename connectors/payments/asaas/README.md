@@ -84,12 +84,12 @@ The common codes of the catalog standard (`STANDARD.md`); the message is Asaas's
 |---|---|---|---|
 | (output) | 2xx | yes | |
 | `invalid_input` | 400: a bad CPF, a past due date, a value under R$ 5,00; or no charge id given | no | no |
-| `provider_rejected` | 400 `invalid_action`: a declined card, a charge that cannot be refunded | no | no |
+| `provider_rejected` | 400 `invalid_action`: a declined card, a charge that cannot be refunded, a part of a card charge refunded on the day it was paid (Asaas takes that from the next day on) | no | no |
 | `unauthorized` | 401: a wrong key, or no `apiKey` on the connection. The message never carries it | no | no |
 | `forbidden` | 403 | no | no |
 | `not_found` | 404: an unknown charge (or none with that `externalReference`) | no | no |
 | `conflict` | 409 | no | no |
-| `rate_limited` | 429 | no | yes |
+| `rate_limited` | 429; or a card refund asked seconds after the charge was confirmed (400 "Tente novamente em alguns instantes"), tried again after 5 s | no | yes |
 | `upstream_unavailable` | the request never left; a 5xx; for a read, also no answer | no (a 5xx on a write: maybe, and a retried step looks before it sends) | yes |
 | `timeout` | a write got no answer (a timeout, a dropped connection), or a replay cannot tell (below) | maybe: read it with `get-charge` | no |
 
@@ -176,6 +176,9 @@ or `"full": true` for all that is left; with neither, or with both, it is `inval
 
 ## Changelog
 
+- 0.5.1 (CAT-98): a card refund that Asaas refuses because the charge was confirmed seconds ago ("Tente novamente em
+  alguns instantes") is `rate_limited`, tried again after 5 s, in `asaas/refund-charge@1` and `@2`. It was
+  `provider_rejected`, and the refund was never made. Both list `rate_limited` in `nothingDone`, so the retry sends.
 - 0.5.0 (CAT-88): `asaas/refund-charge@2` implements `payment/refund@2`.
 - 0.4.0 (CAT-87): `asaas/refund-charge@2` refuses a refund with no amount unless the step says `"full": true`. `asaas/refund-charge@1` is unchanged.
 - 0.3.0: `asaas/get-pix-qrcode@1`, the Pix copia e cola (`payload`) and QR (`encodedImage`, a PNG in base64) of a

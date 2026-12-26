@@ -10836,7 +10836,7 @@ Creates an Asaas charge (POST /v3/payments) by Pix, boleto or card token; value 
 - Effects: `asaas.charge`
 - Connections: `asaas`
 - Add: `blokctl node add asaas/create-charge@1`
-- Version: 0.5.0 (connector asaas)
+- Version: 0.5.1 (connector asaas)
 
 ## asaas/create-customer@1
 
@@ -10848,7 +10848,7 @@ Creates an Asaas customer (POST /v3/customers). The API key comes from the asaas
 - Effects: `asaas.customer`
 - Connections: `asaas`
 - Add: `blokctl node add asaas/create-customer@1`
-- Version: 0.5.0 (connector asaas)
+- Version: 0.5.1 (connector asaas)
 
 ## asaas/get-charge@1
 
@@ -10860,7 +10860,7 @@ Reads an Asaas charge by its id (chargeId, or id as payment/get@1 names it; GET 
 - Effects: none
 - Connections: `asaas`
 - Add: `blokctl node add asaas/get-charge@1`
-- Version: 0.5.0 (connector asaas)
+- Version: 0.5.1 (connector asaas)
 
 ## asaas/get-pix-qrcode@1
 
@@ -10872,7 +10872,7 @@ Reads the Pix copia e cola and QR code of an Asaas charge (GET /v3/payments/{id}
 - Effects: none
 - Connections: `asaas`
 - Add: `blokctl node add asaas/get-pix-qrcode@1`
-- Version: 0.5.0 (connector asaas)
+- Version: 0.5.1 (connector asaas)
 
 ## asaas/refund-charge@1
 
@@ -10884,7 +10884,7 @@ Refunds a paid Asaas charge (POST /v3/payments/{id}/refund), all of what is left
 - Effects: `asaas.refund`
 - Connections: `asaas`
 - Add: `blokctl node add asaas/refund-charge@1`
-- Version: 0.5.0 (connector asaas)
+- Version: 0.5.1 (connector asaas)
 
 ## asaas/verify-webhook@1
 
@@ -10896,7 +10896,7 @@ Compares an Asaas webhook's asaas-access-token header, in constant time, with th
 - Effects: none
 - Connections: `asaas`
 - Add: `blokctl node add asaas/verify-webhook@1`
-- Version: 0.5.0 (connector asaas)
+- Version: 0.5.1 (connector asaas)
 
 ## asaas/refund-charge@2
 
@@ -10908,7 +10908,7 @@ Refunds a paid Asaas charge (POST /v3/payments/{id}/refund): amountCents of it, 
 - Effects: `asaas.refund`
 - Connections: `asaas`
 - Add: `blokctl node add asaas/refund-charge@2`
-- Version: 0.5.0 (connector asaas)
+- Version: 0.5.1 (connector asaas)
 
 ## chargebee/cancel-subscription@1
 
