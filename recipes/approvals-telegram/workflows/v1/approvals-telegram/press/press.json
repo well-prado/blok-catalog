@@ -1,0 +1,132 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "approvals-telegram/press",
+  "description": "Takes one press of Approve or Refuse, wakes the run that waits, tells the person, and writes the outcome in place of the buttons. Somebody who was not asked is told so and changes nothing. A button of another message is left alone.",
+  "version": "1.0.0",
+  "trigger": {
+    "queue": {
+      "name": "approvals-telegram-pressed",
+      "deadLetter": true,
+      "concurrency": 4
+    }
+  },
+  "steps": [
+    {
+      "name": "button",
+      "node": "json/parse@1",
+      "inputs": {
+        "text": "${request.body.data}"
+      },
+      "catch": {
+        "as": "other",
+        "codes": [
+          "invalid_json"
+        ]
+      }
+    },
+    {
+      "conditions": [
+        {
+          "if": "${other} == null && ${button.value.id} != null && ${button.value.decision} != null",
+          "steps": [
+            {
+              "name": "who",
+              "node": "json/stringify@1",
+              "inputs": {
+                "value": "${request.body.from.id}"
+              }
+            },
+            {
+              "name": "chat",
+              "node": "json/stringify@1",
+              "inputs": {
+                "value": "${request.body.message.chat.id}"
+              }
+            },
+            {
+              "name": "words",
+              "node": "text/truncate@1",
+              "inputs": {
+                "text": "${request.body.message.text}",
+                "max": 3800
+              },
+              "if": "${request.body.message.text} != null"
+            },
+            {
+              "name": "pressed",
+              "node": "workflows/approvals/press@1",
+              "inputs": {
+                "id": "${button.value.id}",
+                "via": "telegram",
+                "address": "${who.text}",
+                "decision": "${button.value.decision}"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "if": "${pressed.settled} == true && ${request.body.message.text} != null",
+                  "steps": [
+                    {
+                      "name": "shown",
+                      "node": "telegram/edit-message@1",
+                      "inputs": {
+                        "chatId": "${chat.text}",
+                        "messageId": "${request.body.message.message_id}",
+                        "text": "${words.text}\n\n${pressed.text}"
+                      },
+                      "connect": {
+                        "telegram": "telegram"
+                      },
+                      "catch": {
+                        "as": "notShown",
+                        "codes": [
+                          "invalid_input",
+                          "unauthorized",
+                          "forbidden",
+                          "not_found",
+                          "conflict",
+                          "provider_rejected",
+                          "rate_limited",
+                          "upstream_unavailable"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "told",
+              "node": "telegram/answer-callback@1",
+              "inputs": {
+                "callbackQueryId": "${request.body.id}",
+                "text": "${pressed.text}",
+                "alert": true
+              },
+              "connect": {
+                "telegram": "telegram"
+              },
+              "catch": {
+                "as": "notTold",
+                "codes": [
+                  "invalid_input",
+                  "unauthorized",
+                  "forbidden",
+                  "not_found",
+                  "conflict",
+                  "provider_rejected",
+                  "rate_limited",
+                  "upstream_unavailable"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "result": {
+    "received": true
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "approvals-slack/webhook",
+  "description": "Slack's call when somebody presses a button: checks the signature (401 otherwise) and queues the press, so Slack has its answer in time. Buttons of other messages are left alone.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/webhooks/approvals/slack",
+      "errors": {
+        "invalid_signature": 401,
+        "invalid_input": 400
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "hook",
+      "node": "slack/verify-webhook@1",
+      "inputs": {
+        "signature": "${request.headers.x-slack-signature}",
+        "timestamp": "${request.headers.x-slack-request-timestamp}",
+        "body": "${request.rawBody}"
+      },
+      "connect": {
+        "slack": "slack"
+      }
+    },
+    {
+      "name": "queued",
+      "node": "queue/enqueue@1",
+      "inputs": {
+        "queue": "approvals-slack-pressed",
+        "payload": "${hook.event}"
+      },
+      "if": "${hook.type} == 'block_actions' && ${hook.event.actions.0.block_id} == 'blok_approvals' && ${hook.event.actions.0.action_id} != 'open'"
+    }
+  ],
+  "result": {
+    "received": true
+  }
+}

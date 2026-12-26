@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "approvals-whatsapp/webhook",
+  "description": "Meta's signed events: checks the signature (401 otherwise) and queues each message once, whatever the times Meta sends it. Delivery statuses are left alone.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/webhooks/approvals/whatsapp",
+      "errors": {
+        "invalid_signature": 401,
+        "invalid_input": 400
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "hook",
+      "node": "whatsapp-cloud/read-webhook@1",
+      "inputs": {
+        "signature": "${request.headers.x-hub-signature-256}",
+        "body": "${request.rawBody}"
+      },
+      "connect": {
+        "whatsapp": "whatsapp"
+      }
+    },
+    {
+      "name": "queued",
+      "node": "queue/enqueue@1",
+      "inputs": {
+        "queue": "approvals-whatsapp-pressed",
+        "id": "approvals-whatsapp:${item.id}",
+        "payload": {
+          "from": "${item.from}",
+          "buttonId": "${item.buttonId}"
+        }
+      },
+      "each": "${hook.messages}"
+    }
+  ],
+  "result": {
+    "received": true
+  }
+}

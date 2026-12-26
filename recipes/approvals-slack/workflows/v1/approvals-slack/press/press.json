@@ -1,0 +1,102 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "approvals-slack/press",
+  "description": "Takes one press of Approve or Refuse, wakes the run that waits, and writes the outcome in place of the buttons. Somebody who was not asked is told so and changes nothing.",
+  "version": "1.0.0",
+  "trigger": {
+    "queue": {
+      "name": "approvals-slack-pressed",
+      "deadLetter": true,
+      "concurrency": 4
+    }
+  },
+  "steps": [
+    {
+      "name": "pressed",
+      "node": "workflows/approvals/press@1",
+      "inputs": {
+        "id": "${request.body.actions.0.value}",
+        "via": "slack",
+        "address": "${request.body.user.id}",
+        "decision": "${request.body.actions.0.action_id}"
+      }
+    },
+    {
+      "conditions": [
+        {
+          "if": "${pressed.settled} == true",
+          "steps": [
+            {
+              "name": "shown",
+              "node": "slack/update-message@1",
+              "inputs": {
+                "channel": "${request.body.channel.id}",
+                "ts": "${request.body.message.ts}",
+                "text": "${pressed.text}",
+                "blocks": [
+                  "${request.body.message.blocks.0}",
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "plain_text",
+                      "text": "${pressed.text}"
+                    }
+                  }
+                ]
+              },
+              "connect": {
+                "slack": "slack"
+              },
+              "catch": {
+                "as": "notShown",
+                "codes": [
+                  "invalid_input",
+                  "unauthorized",
+                  "forbidden",
+                  "not_found",
+                  "conflict",
+                  "provider_rejected",
+                  "rate_limited",
+                  "upstream_unavailable",
+                  "timeout"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "else": [
+            {
+              "name": "told",
+              "node": "slack/send-message@1",
+              "inputs": {
+                "channel": "${request.body.user.id}",
+                "text": "${pressed.text}"
+              },
+              "connect": {
+                "slack": "slack"
+              },
+              "catch": {
+                "as": "notTold",
+                "codes": [
+                  "invalid_input",
+                  "unauthorized",
+                  "forbidden",
+                  "not_found",
+                  "conflict",
+                  "provider_rejected",
+                  "rate_limited",
+                  "upstream_unavailable",
+                  "timeout"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "result": {
+    "settled": "${pressed.settled}"
+  }
+}

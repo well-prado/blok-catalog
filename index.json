@@ -142618,6 +142618,127 @@
       "version": "1.0.0"
     },
     {
+      "blocks": [
+        "@blok/mail",
+        "@blok/approvals"
+      ],
+      "connectors": [
+        "slack"
+      ],
+      "description": "A workflow asks people on Slack and waits: a direct message with Approve and Refuse (or a link for a text or a form), for @blok/approvals. The press is checked by Slack's signature, only the people asked can answer, and the outcome takes the place of the buttons.",
+      "files": [
+        "templates/approvals/chat.txt",
+        "workflows/v1/approvals-slack/deliver/deliver.json",
+        "workflows/v1/approvals-slack/press/press.json",
+        "workflows/v1/approvals-slack/webhook/webhook.json"
+      ],
+      "keywords": [
+        "approval",
+        "aprovação",
+        "human in the loop",
+        "approve",
+        "refuse",
+        "button",
+        "workflow",
+        "ask",
+        "decision",
+        "interactive",
+        "slack"
+      ],
+      "name": "approvals-slack",
+      "path": "recipes/approvals-slack",
+      "setup": [
+        "blokctl connection add slack --name slack --field botToken=<xoxb-...> --field signingSecret=<Basic Information, Signing Secret>",
+        "In the Slack app, Interactivity & Shortcuts: turn it on, with the request URL https://<your app>/webhooks/approvals/slack; the bot needs the scope chat:write",
+        "Give each approver their Slack member id: { \"id\": \"ana\", \"slack\": \"U0123ABCD\" }",
+        "Set BLOK_PUBLIC_APP_URL to your app's address, such as https://app.example.com",
+        "Waiting and sending need the workers: run blokctl serve --workers (or blokctl dev --workers)"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "blocks": [
+        "@blok/mail",
+        "@blok/approvals"
+      ],
+      "connectors": [
+        "telegram"
+      ],
+      "description": "A workflow asks people on Telegram and waits: a message with Approve and Refuse (or a link for a text or a form), for @blok/approvals. The press is checked by the bot's secret, only the people asked can answer, and the outcome takes the place of the buttons.",
+      "files": [
+        "templates/approvals/chat.txt",
+        "workflows/v1/approvals-telegram/deliver/deliver.json",
+        "workflows/v1/approvals-telegram/press/press.json",
+        "workflows/v1/approvals-telegram/webhook/webhook.json"
+      ],
+      "keywords": [
+        "approval",
+        "aprovação",
+        "human in the loop",
+        "approve",
+        "refuse",
+        "button",
+        "workflow",
+        "ask",
+        "decision",
+        "interactive",
+        "telegram",
+        "bot"
+      ],
+      "name": "approvals-telegram",
+      "path": "recipes/approvals-telegram",
+      "setup": [
+        "blokctl connection add telegram --name telegram --field token=<the bot's token> --field webhookSecret=<a long random text>",
+        "Point the bot at https://<your app>/webhooks/approvals/telegram with that secret and allowed_updates [\"callback_query\"] (the README has the call)",
+        "Give each approver their numeric Telegram id, once they pressed Start on the bot: { \"id\": \"ana\", \"telegram\": \"123456789\" }",
+        "Set BLOK_PUBLIC_APP_URL to your app's address, such as https://app.example.com",
+        "Waiting and sending need the workers: run blokctl serve --workers (or blokctl dev --workers)"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "blocks": [
+        "@blok/mail",
+        "@blok/approvals"
+      ],
+      "connectors": [
+        "whatsapp-cloud"
+      ],
+      "description": "A workflow asks people on WhatsApp and waits: an approved template with Approve and Refuse (or a link for a text or a form), for @blok/approvals. The press is checked by Meta's signature, only the people asked can answer, and the outcome comes back as a message.",
+      "files": [
+        "workflows/v1/approvals-whatsapp/confirm/confirm.json",
+        "workflows/v1/approvals-whatsapp/deliver/deliver.json",
+        "workflows/v1/approvals-whatsapp/press/press.json",
+        "workflows/v1/approvals-whatsapp/webhook/webhook.json"
+      ],
+      "keywords": [
+        "approval",
+        "aprovação",
+        "human in the loop",
+        "approve",
+        "refuse",
+        "button",
+        "workflow",
+        "ask",
+        "decision",
+        "interactive",
+        "whatsapp",
+        "meta"
+      ],
+      "name": "approvals-whatsapp",
+      "path": "recipes/approvals-whatsapp",
+      "setup": [
+        "blokctl connection add whatsapp-cloud --name whatsapp --field accessToken=<system user token> --field phoneNumberId=<id> --field appSecret=<the Meta app's secret> --field verifyToken=<words you choose>",
+        "In WhatsApp Manager, create the templates approval_buttons and approval_link (the README has their texts) and wait for Meta to approve them",
+        "Set BLOK_PUBLIC_WHATSAPP_LANGUAGE to the language they were approved in, such as en_US or pt_BR",
+        "In the Meta app, WhatsApp > Configuration: the callback URL is https://<your app>/webhooks/approvals/whatsapp, with the same verify token; subscribe to the field messages",
+        "Give each approver their number with country code: { \"id\": \"ana\", \"whatsapp\": \"+5511987654321\" }",
+        "Set BLOK_PUBLIC_APP_URL to your app's address, such as https://app.example.com",
+        "Waiting and sending need the workers: run blokctl serve --workers (or blokctl dev --workers)"
+      ],
+      "version": "1.0.0"
+    },
+    {
       "blocks": [],
       "connectors": [
         "openai",

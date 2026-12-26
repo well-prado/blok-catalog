@@ -1,0 +1,196 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "approvals-slack/deliver",
+  "description": "Asks one person on Slack for an answer (a job of the queue approvals-slack, from workflows/approvals/ask@1): a direct message with Approve and Refuse, and a link to the question's page, which is where a text or a form is filled. A message Slack refuses is kept in the trail as send_failed.",
+  "version": "1.0.0",
+  "trigger": {
+    "queue": {
+      "name": "approvals-slack",
+      "deadLetter": true,
+      "concurrency": 4
+    }
+  },
+  "steps": [
+    {
+      "name": "link",
+      "node": "url/build@1",
+      "inputs": {
+        "base": "${env.BLOK_PUBLIC_APP_URL}/approvals/${request.body.id}",
+        "query": {
+          "token": "${request.body.token}"
+        }
+      }
+    },
+    {
+      "name": "until",
+      "node": "time/format@1",
+      "inputs": {
+        "date": "${request.body.until}",
+        "format": "%Y-%m-%d %H:%M UTC"
+      }
+    },
+    {
+      "name": "written",
+      "node": "render/template@1",
+      "inputs": {
+        "template": "approvals/chat.txt",
+        "data": {
+          "title": "${request.body.title}",
+          "details": "${request.body.details}",
+          "requestedBy": "${request.body.requestedBy}",
+          "until": "${until.text}"
+        }
+      }
+    },
+    {
+      "name": "words",
+      "node": "text/truncate@1",
+      "inputs": {
+        "text": "${written.text}",
+        "max": 3000
+      }
+    },
+    {
+      "conditions": [
+        {
+          "if": "${request.body.question} == null || ${request.body.question} == 'decision'",
+          "steps": [
+            {
+              "name": "sent",
+              "node": "slack/send-message@1",
+              "inputs": {
+                "channel": "${request.body.to}",
+                "text": "${request.body.title}",
+                "blocks": [
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "plain_text",
+                      "text": "${words.text}"
+                    }
+                  },
+                  {
+                    "type": "actions",
+                    "block_id": "blok_approvals",
+                    "elements": [
+                      {
+                        "type": "button",
+                        "text": {
+                          "type": "plain_text",
+                          "text": "Approve"
+                        },
+                        "action_id": "approve",
+                        "value": "${request.body.id}",
+                        "style": "primary"
+                      },
+                      {
+                        "type": "button",
+                        "text": {
+                          "type": "plain_text",
+                          "text": "Refuse"
+                        },
+                        "action_id": "refuse",
+                        "value": "${request.body.id}",
+                        "style": "danger"
+                      },
+                      {
+                        "type": "button",
+                        "text": {
+                          "type": "plain_text",
+                          "text": "Open"
+                        },
+                        "action_id": "open",
+                        "url": "${link.url}"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "connect": {
+                "slack": "slack"
+              },
+              "onError": [
+                {
+                  "name": "failed",
+                  "node": "approvals/record@1",
+                  "inputs": {
+                    "id": "${request.body.id}",
+                    "kind": "send_failed",
+                    "who": "${request.body.approverId}",
+                    "via": "slack",
+                    "detail": "${error.message}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "else": [
+            {
+              "name": "sent",
+              "node": "slack/send-message@1",
+              "inputs": {
+                "channel": "${request.body.to}",
+                "text": "${request.body.title}",
+                "blocks": [
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "plain_text",
+                      "text": "${words.text}"
+                    }
+                  },
+                  {
+                    "type": "actions",
+                    "block_id": "blok_approvals",
+                    "elements": [
+                      {
+                        "type": "button",
+                        "text": {
+                          "type": "plain_text",
+                          "text": "Open and answer"
+                        },
+                        "action_id": "open",
+                        "url": "${link.url}"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "connect": {
+                "slack": "slack"
+              },
+              "onError": [
+                {
+                  "name": "failed",
+                  "node": "approvals/record@1",
+                  "inputs": {
+                    "id": "${request.body.id}",
+                    "kind": "send_failed",
+                    "who": "${request.body.approverId}",
+                    "via": "slack",
+                    "detail": "${error.message}"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "recorded",
+      "node": "approvals/record@1",
+      "inputs": {
+        "id": "${request.body.id}",
+        "kind": "${request.body.kind}",
+        "who": "${request.body.approverId}",
+        "via": "slack"
+      }
+    }
+  ],
+  "result": {
+    "status": "${sent.status}"
+  }
+}
