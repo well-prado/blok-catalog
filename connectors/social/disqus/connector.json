@@ -28,5 +28,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "disqus/get-forum@1", "inputs": {}, "ask": ["forum"] }
 }

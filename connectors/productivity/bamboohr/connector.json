@@ -28,5 +28,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "bamboohr/list-employees@1", "inputs": {} }
 }

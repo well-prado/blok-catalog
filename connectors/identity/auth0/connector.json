@@ -16,5 +16,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "auth0/get-user@1", "inputs": { "userId": "auth0|blok-connection-test" }, "passes": ["not_found"] }
 }

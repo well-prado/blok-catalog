@@ -26,5 +26,6 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "test": { "node": "instagram/list-media@1", "inputs": { "limit": 1 }, "ask": ["accountId"] }
 }

@@ -23,5 +23,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "none" },
+  "test": { "node": "searxng/search@1", "inputs": { "query": "blok" } }
 }

@@ -32,5 +32,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "waha/get-session@1", "inputs": {} }
 }

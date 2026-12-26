@@ -14,5 +14,11 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": {
+    "node": "deepl/translate@1",
+    "inputs": { "text": ["ok"], "targetLang": "PT-BR" },
+    "cost": "Two characters of the plan."
+  }
 }

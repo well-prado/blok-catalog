@@ -29,5 +29,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "sanity/query@1", "inputs": { "query": "*[0...1]{_id}" } }
 }

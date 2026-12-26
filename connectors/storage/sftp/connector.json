@@ -38,5 +38,7 @@
   },
   "dependencies": {
     "ssh2-sftp-client": "13.0.1"
-  }
+  },
+  "auth": { "type": "key" },
+  "test": { "node": "sftp/list-files@1", "inputs": { "limit": 1 } }
 }

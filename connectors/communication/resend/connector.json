@@ -1,6 +1,6 @@
 {
   "name": "resend",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "category": "communication",
   "description": "Send transactional email through the Resend API, with the step's key as Resend's idempotency key, see what became of it, keep contacts, and check Resend's webhooks.",
   "keywords": ["resend", "email", "mail", "transactional email", "send email", "notification", "contacts", "webhook"],
@@ -22,5 +22,11 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": {
+    "node": "resend/get-email@1",
+    "inputs": { "emailId": "00000000-0000-0000-0000-000000000000" },
+    "passes": ["not_found"]
+  }
 }

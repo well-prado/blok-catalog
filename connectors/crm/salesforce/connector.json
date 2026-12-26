@@ -1,6 +1,6 @@
 {
   "name": "salesforce",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "category": "crm",
   "description": "Read, create, update, upsert and delete records of any object in Salesforce, search them, and query with SOQL through the REST API.",
   "keywords": ["salesforce", "crm", "sobject", "soql", "lead", "contact", "account", "opportunity", "upsert", "query", "record", "sosl"],
@@ -19,11 +19,26 @@
       "provider": "salesforce",
       "fields": {
         "instanceUrl": "The org's instance URL, e.g. https://acme.my.salesforce.com (the instance_url of the OAuth token answer).",
-        "accessToken": "An OAuth access token (secret), from a Connected App flow (client credentials or JWT bearer). It expires: refresh it outside the step.",
+        "accessToken": "An OAuth access token (secret), from a Connected App flow (client credentials or JWT bearer). BLOK renews it for a connected account.",
         "apiVersion": "Optional. The REST API version, e.g. v62.0 (the default).",
         "apiBase": "Optional. Overrides instanceUrl as the base (the tests point it at the fake)."
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": {
+    "type": "oauth2",
+    "authorizeUrl": "https://{domain:login.salesforce.com}/services/oauth2/authorize",
+    "tokenUrl": "https://{domain:login.salesforce.com}/services/oauth2/token",
+    "pkce": true,
+    "refresh": "keeps",
+    "expiresIn": 3600,
+    "fields": { "accessToken": "access_token", "instanceUrl": "instance_url" },
+    "scopes": { "*": ["api", "refresh_token"] }
+  },
+  "test": {
+    "node": "salesforce/query@1",
+    "inputs": { "soql": "SELECT Id FROM Organization LIMIT 1" },
+    "passes": ["forbidden"]
+  }
 }

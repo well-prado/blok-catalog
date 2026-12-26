@@ -14,5 +14,12 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": {
+    "node": "gemini/embed@1",
+    "inputs": { "model": "gemini-embedding-001", "text": "ok" },
+    "passes": ["not_found"],
+    "cost": "One token."
+  }
 }

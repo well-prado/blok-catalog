@@ -26,5 +26,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "dataforseo/get-search-volume@1", "inputs": { "keywords": ["blok"] }, "cost": "One request." }
 }

@@ -14,5 +14,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "typesense/search@1", "inputs": { "limit": 1 }, "ask": ["index", "queryBy"] }
 }

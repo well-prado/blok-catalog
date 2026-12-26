@@ -31,5 +31,11 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": {
+    "node": "brightdata/get-collection@1",
+    "inputs": { "collectionId": "s_blokconnectiontest" },
+    "passes": ["not_found"]
+  }
 }

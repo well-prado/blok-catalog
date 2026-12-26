@@ -25,5 +25,11 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": {
+    "node": "perplexity/ask@1",
+    "inputs": { "question": "What is 1 + 1?", "maxTokens": 16 },
+    "cost": "One search and a short answer."
+  }
 }

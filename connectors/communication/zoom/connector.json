@@ -1,6 +1,6 @@
 {
   "name": "zoom",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "category": "communication",
   "description": "Create, delete and list Zoom meetings, and check Zoom webhooks, through the Zoom API v2.",
   "keywords": [
@@ -22,11 +22,26 @@
     "zoom": {
       "provider": "zoom",
       "fields": {
-        "accessToken": "An OAuth or Server-to-Server OAuth access token with the meeting scopes (secret). It lasts an hour: the app refreshes it.",
+        "accessToken": "An OAuth or Server-to-Server OAuth access token with the meeting scopes (secret). BLOK renews it for a connected account.",
         "webhookSecret": "The app's webhook secret token, for verify-webhook (secret).",
         "apiBase": "Optional. Default https://api.zoom.us; the tests point it at the fake."
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": {
+    "type": "oauth2",
+    "authorizeUrl": "https://zoom.us/oauth/authorize",
+    "tokenUrl": "https://zoom.us/oauth/token",
+    "clientAuth": "basic",
+    "pkce": false,
+    "refresh": "rotates",
+    "expiresIn": 3600,
+    "scopes": {
+      "zoom/create-meeting@1": ["meeting:write:meeting"],
+      "zoom/delete-meeting@1": ["meeting:delete:meeting"],
+      "zoom/list-meetings@1": ["meeting:read:list_meetings"]
+    }
+  },
+  "test": { "node": "zoom/list-meetings@1", "inputs": { "limit": 1 }, "passes": ["forbidden"] }
 }

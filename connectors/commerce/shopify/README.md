@@ -71,6 +71,20 @@ bun test             # from this folder, against the fake
 bun run fake         # the fake alone
 ```
 
+## Signing in
+
+BLOK can sign in and renew the token itself. Make an OAuth client at the service, keep it in a connection, and connect:
+
+```bash
+blokctl connection add shopify --name shopify-app --field clientId=... --field clientSecret=...
+blokctl connection connect shopify --connector shopify
+```
+
+The sign-in asks for the scopes of the Nodes your workflows use (`auth` in `connector.json`), and the step names the
+account like any connection. Give the client connection a `shop` field, `<store>.myshopify.com`. `graphql-query` and
+`graphql-mutation` need the scopes of what you ask for: add them in blok.json (`write_products`).
+
 ## Changelog
 
+- 0.1.4: `blokctl connection connect` signs in and renews the token; `auth` and `test` in `connector.json` (Plane CAT-99).
 - 0.1.0: first release.

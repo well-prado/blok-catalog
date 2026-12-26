@@ -32,8 +32,8 @@ answer in 15 s).
 
 - `instanceUrl`: the org's instance, e.g. `https://acme.my.salesforce.com` (`instance_url` in the OAuth answer).
 - `accessToken`: an OAuth access token from a Connected App (client credentials or JWT bearer flow). It travels
-  only in the `Authorization` header and never appears in an error. It expires: refresh it outside the step and update
-  the connection.
+  only in the `Authorization` header and never appears in an error. BLOK renews it for a
+  connected account ([Signing in](#signing-in)).
 - `apiVersion` (optional): default `v62.0`.
 - `apiBase` (optional): overrides `instanceUrl` as the base; the tests point it at the fake.
 
@@ -126,8 +126,24 @@ One step per node, as the `examples/` workflows use them:
 { "name": "describeObject", "node": "salesforce/describe-object@1", "inputs": { "sobject": "Lead" }, "connect": { "salesforce": "salesforce" } }
 ```
 
+## Signing in
+
+BLOK can sign in and renew the token itself. Make an OAuth client at the service, keep it in a connection, and connect:
+
+```bash
+blokctl connection add salesforce --name salesforce-app --field clientId=... --field clientSecret=...
+blokctl connection connect salesforce --connector salesforce
+```
+
+The sign-in asks for the scopes of the Nodes your workflows use (`auth` in `connector.json`), and the step names the
+account like any connection. For a sandbox, or an org with its own sign-in address, give the client connection a
+`domain` field (`test.salesforce.com`, `acme.my.salesforce.com`). `instanceUrl` comes with the token. Salesforce does
+not say how long a token lasts: BLOK renews it every hour. If the org ends sessions sooner, lower `expiresIn` in
+blok.json.
+
 ## Changelog
 
+- 0.2.1: `blokctl connection connect` signs in and renews the token; `auth` and `test` in `connector.json` (Plane CAT-99).
 ### 0.2.0 - 2026-12-24
 
 - `salesforce/get-record@1`, `salesforce/create-record@1`, `salesforce/update-record@1`, `salesforce/delete-record@1`, `salesforce/search@1` and `salesforce/describe-object@1`.

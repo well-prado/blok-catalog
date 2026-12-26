@@ -33,5 +33,12 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": {
+    "node": "bedrock/chat@1",
+    "inputs": { "model": "us.amazon.nova-lite-v1:0", "messages": [{"role": "user", "content": "ok"}], "maxTokens": 16 },
+    "passes": ["not_found"],
+    "cost": "An answer of at most 16 tokens."
+  }
 }

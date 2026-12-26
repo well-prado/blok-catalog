@@ -30,5 +30,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "retell/list-agents@1", "inputs": { "limit": 1 } }
 }

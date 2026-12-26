@@ -29,5 +29,11 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": {
+    "node": "transcribe/get-transcription@1",
+    "inputs": { "name": "blok-connection-test" },
+    "passes": ["not_found"]
+  }
 }

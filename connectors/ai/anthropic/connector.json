@@ -14,5 +14,11 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": {
+    "node": "anthropic/count-tokens@1",
+    "inputs": { "model": "claude-haiku-5-5", "messages": [{"role": "user", "content": "ok"}] },
+    "passes": ["not_found"]
+  }
 }

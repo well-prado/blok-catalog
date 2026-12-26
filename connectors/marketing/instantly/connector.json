@@ -33,5 +33,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "instantly/list-campaigns@1", "inputs": { "limit": 1 } }
 }

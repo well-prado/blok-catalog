@@ -23,5 +23,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "sentry/list-issues@1", "inputs": { "limit": 1 } }
 }

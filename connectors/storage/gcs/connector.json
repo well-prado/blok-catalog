@@ -18,5 +18,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "gcs/get@1", "inputs": { "key": "blok-connection-test" }, "passes": ["not_found"] }
 }

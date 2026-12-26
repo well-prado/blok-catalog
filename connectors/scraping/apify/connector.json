@@ -27,5 +27,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "apify/get-run@1", "inputs": { "runId": "blokconnectiontest" }, "passes": ["not_found"] }
 }

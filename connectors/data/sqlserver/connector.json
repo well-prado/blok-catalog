@@ -34,5 +34,7 @@
   },
   "dependencies": {
     "mssql": "12.8.9"
-  }
+  },
+  "auth": { "type": "key" },
+  "test": { "node": "sqlserver/query@1", "inputs": { "sql": "SELECT 1 AS ok" } }
 }

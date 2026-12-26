@@ -26,5 +26,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "servicenow/query-records@1", "inputs": { "table": "incident", "limit": 1 } }
 }

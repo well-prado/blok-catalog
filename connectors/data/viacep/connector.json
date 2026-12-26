@@ -13,5 +13,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "none" },
+  "test": { "node": "viacep/lookup@1", "inputs": { "cep": "01001000" } }
 }

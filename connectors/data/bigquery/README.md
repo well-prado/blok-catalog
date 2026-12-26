@@ -16,7 +16,7 @@ or less is waited for once inside the node. A 403 whose reason is a rate limit i
 
 `google`, provider `google`:
 
-- `accessToken`: A Google OAuth 2.0 access token with the bigquery scope (secret). The app mints and refreshes it.
+- `accessToken`: A Google OAuth 2.0 access token with the bigquery scope (secret). BLOK renews it for a connected account.
 - `projectId`: The Google Cloud project that runs (and pays for) the queries.
 - `apiBase`: Optional. Default https://bigquery.googleapis.com; the tests point it at the fake.
 
@@ -54,6 +54,21 @@ bun test             # from this folder, against the fake
 bun run fake         # the fake alone
 ```
 
+## Signing in
+
+BLOK can sign in and renew the token itself. Make an OAuth client at the service, keep it in a connection, and connect:
+
+```bash
+blokctl connection add google --name google-app --field clientId=... --field clientSecret=...
+blokctl connection connect google --connector bigquery
+```
+
+The sign-in asks for the scopes of the Nodes your workflows use (`auth` in `connector.json`), and the step names the
+account like any connection. Turn on this API in the Google Cloud project of the client. While the project's consent
+screen is in Testing, Google ends the sign-in after seven days: publish it, or keep it Internal to your Workspace.
+`projectId` stays in an ordinary connection with the account's name.
+
 ## Changelog
 
+- 0.1.3: `blokctl connection connect` signs in and renews the token; `auth` and `test` in `connector.json` (Plane CAT-99).
 - 0.1.0: first release.

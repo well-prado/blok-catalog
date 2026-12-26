@@ -1,6 +1,6 @@
 {
   "name": "google-slides",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "category": "productivity",
   "description": "Read a Google Slides presentation's text and fill a template's {{fields}} and images through the Slides API v1.",
   "keywords": [
@@ -20,10 +20,28 @@
     "google": {
       "provider": "google",
       "fields": {
-        "accessToken": "A Google OAuth 2.0 access token with the presentations scope (secret). The app mints and refreshes it.",
+        "accessToken": "A Google OAuth 2.0 access token with the presentations scope (secret). BLOK renews it for a connected account.",
         "apiBase": "Optional. Default https://slides.googleapis.com; the tests point it at the fake."
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": {
+    "type": "oauth2",
+    "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+    "tokenUrl": "https://oauth2.googleapis.com/token",
+    "pkce": true,
+    "refresh": "keeps",
+    "expiresIn": 3600,
+    "authorizeParams": { "access_type": "offline", "prompt": "consent" },
+    "scopes": {
+      "google-slides/read-presentation@1": ["https://www.googleapis.com/auth/presentations.readonly"],
+      "google-slides/fill-template@1": ["https://www.googleapis.com/auth/presentations"]
+    }
+  },
+  "test": {
+    "node": "google-slides/read-presentation@1",
+    "inputs": { "presentationId": "blok-connection-test" },
+    "passes": ["forbidden", "not_found"]
+  }
 }

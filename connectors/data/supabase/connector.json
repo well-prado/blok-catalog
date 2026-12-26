@@ -27,5 +27,11 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": {
+    "node": "supabase/storage-list@1",
+    "inputs": { "bucket": "blok-connection-test", "limit": 1 },
+    "passes": ["not_found"]
+  }
 }

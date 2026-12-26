@@ -33,5 +33,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "line/get-quota@1", "inputs": {} }
 }

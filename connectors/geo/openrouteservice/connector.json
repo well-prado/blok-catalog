@@ -31,5 +31,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "openrouteservice/search-address@1", "inputs": { "text": "Brasília", "limit": 1 } }
 }

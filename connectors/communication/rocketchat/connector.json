@@ -26,5 +26,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "rocketchat/list-channels@1", "inputs": { "limit": 1 } }
 }

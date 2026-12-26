@@ -14,5 +14,9 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": {
+    "none": "The service judges the visitor's token before the secret, so only a real token tells whether the secret works."
+  }
 }

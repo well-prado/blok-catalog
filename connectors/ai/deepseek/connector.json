@@ -24,5 +24,12 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": {
+    "node": "deepseek/chat@1",
+    "inputs": { "model": "deepseek-flash", "messages": [{"role": "user", "content": "ok"}], "maxTokens": 16 },
+    "passes": ["not_found"],
+    "cost": "An answer of at most 16 tokens."
+  }
 }

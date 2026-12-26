@@ -306,8 +306,23 @@ person (`accessToken`) send to a channel or chat: with client credentials use th
 { "name": "sendChatMessage", "node": "msgraph/send-chat-message@1", "inputs": { "to": "ana@example.com", "text": "Hi" }, "connect": { "msgraph": "msgraph" } }
 ```
 
+## Signing in
+
+BLOK can sign in and renew the token itself. Make an OAuth client at the service, keep it in a connection, and connect:
+
+```bash
+blokctl connection add microsoft --name microsoft-app --field clientId=... --field clientSecret=...
+blokctl connection connect msgraph --connector msgraph
+```
+
+The sign-in asks for the scopes of the Nodes your workflows use (`auth` in `connector.json`), and the step names the
+account like any connection. One tenant only: give the client connection a `tenant` field (its id or domain); without
+it anyone with a Microsoft account may sign in. Nodes on users, groups, Teams channels and SharePoint need an
+administrator's consent.
+
 ## Changelog
 
+- 0.4.1: `blokctl connection connect` signs in and renews the token; `auth` and `test` in `connector.json` (Plane CAT-99).
 ### 0.4.0 - 2026-12-24
 
 - Outlook: `msgraph/reply-message@1`, `msgraph/create-draft@1`, `msgraph/update-message@1`, `msgraph/list-events@1`, `msgraph/update-event@1`, `msgraph/delete-event@1`, `msgraph/list-contacts@1`, `msgraph/create-contact@1`. Teams: `msgraph/list-teams@1`, `msgraph/list-channels@1`, `msgraph/send-channel-message@1`, `msgraph/list-channel-messages@1`, `msgraph/list-chats@1`, `msgraph/send-chat-message@1`.

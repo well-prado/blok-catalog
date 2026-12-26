@@ -56,4 +56,5 @@ bun run fake         # the fake alone
 
 ## Changelog
 
+- 0.1.2 (Plane CAT-104): `seven/get-balance@1` with a wrong key is `unauthorized`; it answered an empty balance.
 - 0.1.0: first release.

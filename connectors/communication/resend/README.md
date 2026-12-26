@@ -96,6 +96,7 @@ Connection fields added in this version:
 
 ## Changelog
 
+- 0.4.1 (Plane CAT-104): a wrong key is `unauthorized`, not `invalid_input` (the service answers it with a 400).
 - 0.4.0: `resend/send-email@1` takes `attachments` (one with `contentId` shows inside the html) and `headers` (CAT-92).
 - 0.3.0: `resend/get-email@1`, `resend/cancel-email@1`, `resend/upsert-contact@1`, `resend/remove-contact@1` and `resend/verify-webhook@1`.
 - 0.2.0: catalog standard v1. Implements `email/send@1` (the output adds `provider`; `cc` and `bcc` are new optional

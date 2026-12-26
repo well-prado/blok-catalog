@@ -1,6 +1,6 @@
 {
   "name": "dropbox",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "category": "storage",
   "description": "Upload, download, list, delete and share Dropbox files through the Dropbox API v2, follow what changes in a folder, and take Dropbox's webhooks.",
   "keywords": ["dropbox", "files", "storage", "upload", "download", "shared-link", "folder", "webhook"],
@@ -19,10 +19,28 @@
       "provider": "dropbox",
       "fields": {
         "appSecret": "Optional. The app's secret (secret), for verify-webhook.",
-        "accessToken": "An OAuth 2.0 access token with files.content.write, files.content.read and sharing.write (secret). It lasts four hours: the app refreshes it.",
+        "accessToken": "An OAuth 2.0 access token with files.content.write, files.content.read and sharing.write (secret). BLOK renews it for a connected account.",
         "apiBase": "Optional. Default https://api.dropboxapi.com, and https://content.dropboxapi.com for a file's bytes; the tests point it at the fake."
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": {
+    "type": "oauth2",
+    "authorizeUrl": "https://www.dropbox.com/oauth2/authorize",
+    "tokenUrl": "https://api.dropboxapi.com/oauth2/token",
+    "pkce": false,
+    "refresh": "keeps",
+    "expiresIn": 14400,
+    "authorizeParams": { "token_access_type": "offline" },
+    "scopes": {
+      "dropbox/list-changes@1": ["files.metadata.read"],
+      "dropbox/list-folder@1": ["files.metadata.read"],
+      "dropbox/download-file@1": ["files.content.read"],
+      "dropbox/upload-file@1": ["files.content.write"],
+      "dropbox/delete-file@1": ["files.content.write"],
+      "dropbox/share-link@1": ["sharing.read", "sharing.write"]
+    }
+  },
+  "test": { "node": "dropbox/list-folder@1", "inputs": { "limit": 1 }, "passes": ["forbidden"] }
 }

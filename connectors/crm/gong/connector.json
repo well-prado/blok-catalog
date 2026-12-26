@@ -25,5 +25,11 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": {
+    "node": "gong/list-calls@1",
+    "inputs": { "from": "2026-01-01T00:00:00Z", "to": "2026-01-02T00:00:00Z" },
+    "passes": ["not_found"]
+  }
 }

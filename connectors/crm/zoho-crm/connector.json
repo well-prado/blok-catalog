@@ -25,5 +25,6 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "test": { "node": "zoho-crm/query@1", "inputs": { "query": "select id from Contacts limit 1" } }
 }

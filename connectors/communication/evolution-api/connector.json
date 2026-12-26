@@ -35,5 +35,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "evolution-api/get-instance@1", "inputs": {}, "ask": ["instance"] }
 }

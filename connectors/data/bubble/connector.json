@@ -25,5 +25,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "bubble/find-things@1", "inputs": { "limit": 1 }, "ask": ["type"] }
 }

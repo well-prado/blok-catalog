@@ -26,5 +26,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "freshsales/find-contact@1", "inputs": { "email": "nobody@example.com" }, "passes": ["not_found"] }
 }

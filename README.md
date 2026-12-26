@@ -20,7 +20,7 @@ The gate's `standard` rule checks it.
 
 ```
 connectors/<category>/<connector>/       one folder per connector; it owns every file in it
-  connector.json                         name, version, category, description, keywords, nodes, connections, dependencies
+  connector.json                         name, version, category, description, keywords, nodes, connections, dependencies, auth, test
   package.json                           its own packages (and bun.lock, when it has any)
   nodes/v1/<connector>/<node>/<node>.contract.json + <node>.ts + <node>.test.json   what is ejected into an app
   fake/                                  a Bun.serve fake of the service, on kit/fake-http.ts

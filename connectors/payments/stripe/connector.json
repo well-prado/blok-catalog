@@ -31,5 +31,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "stripe/find-customers@1", "inputs": { "limit": 1 } }
 }

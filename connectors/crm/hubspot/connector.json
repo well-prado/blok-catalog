@@ -1,6 +1,6 @@
 {
   "name": "hubspot",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "category": "crm",
   "description": "Search, read, create, update and link any HubSpot CRM object (contacts, companies, deals, tickets, notes, tasks), and check webhooks.",
   "keywords": ["hubspot", "crm", "contact", "deal", "lead", "sales", "marketing", "pipeline", "customer", "company", "ticket", "note", "task", "search", "association", "webhook"],
@@ -27,5 +27,32 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": {
+    "type": "oauth2",
+    "authorizeUrl": "https://app.hubspot.com/oauth/authorize",
+    "tokenUrl": "https://api.hubapi.com/oauth/v3/token",
+    "pkce": false,
+    "refresh": "keeps",
+    "expiresIn": 1800,
+    "fields": { "token": "access_token" },
+    "scopes": {
+      "*": ["oauth"],
+      "hubspot/get-contact@1": ["crm.objects.contacts.read"],
+      "hubspot/upsert-contact@1": ["crm.objects.contacts.read", "crm.objects.contacts.write"],
+      "hubspot/create-deal@1": ["crm.objects.deals.write"],
+      "hubspot/add-note@1": ["crm.objects.contacts.write"],
+      "hubspot/get-object@1": ["crm.objects.companies.read", "crm.objects.contacts.read", "crm.objects.deals.read"],
+      "hubspot/search-objects@1": ["crm.objects.companies.read", "crm.objects.contacts.read", "crm.objects.deals.read"],
+      "hubspot/archive-object@1": ["crm.objects.companies.read", "crm.objects.contacts.read", "crm.objects.deals.read", "crm.objects.companies.write", "crm.objects.contacts.write", "crm.objects.deals.write"],
+      "hubspot/create-object@1": ["crm.objects.companies.read", "crm.objects.contacts.read", "crm.objects.deals.read", "crm.objects.companies.write", "crm.objects.contacts.write", "crm.objects.deals.write"],
+      "hubspot/link-objects@1": ["crm.objects.companies.read", "crm.objects.contacts.read", "crm.objects.deals.read", "crm.objects.companies.write", "crm.objects.contacts.write", "crm.objects.deals.write"],
+      "hubspot/update-object@1": ["crm.objects.companies.read", "crm.objects.contacts.read", "crm.objects.deals.read", "crm.objects.companies.write", "crm.objects.contacts.write", "crm.objects.deals.write"]
+    }
+  },
+  "test": {
+    "node": "hubspot/search-objects@1",
+    "inputs": { "objectType": "contacts", "limit": 1 },
+    "passes": ["forbidden"]
+  }
 }

@@ -25,5 +25,6 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "test": { "node": "highlevel/find-contacts@1", "inputs": { "limit": 1 } }
 }

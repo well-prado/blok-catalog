@@ -36,5 +36,7 @@
   },
   "dependencies": {
     "mqtt": "5.18.1"
-  }
+  },
+  "auth": { "type": "key" },
+  "test": { "node": "mqtt/read-retained@1", "inputs": { "topics": ["blok/connection-test"], "limit": 1 } }
 }

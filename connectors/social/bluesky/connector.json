@@ -28,5 +28,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "bluesky/list-notifications@1", "inputs": { "limit": 1 } }
 }

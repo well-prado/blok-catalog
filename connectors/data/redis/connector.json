@@ -22,5 +22,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "redis/get@1", "inputs": { "key": "blok:connection-test" } }
 }

@@ -33,5 +33,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "github/get-repo@1", "inputs": { "owner": "github", "repo": "docs" } }
 }

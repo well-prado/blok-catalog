@@ -39,9 +39,8 @@ The errors are the catalog's common codes (STANDARD.md), the message in Google's
   was given; `drive.readonly` or `drive` for the rest). Sent only as the `Authorization: Bearer` header.
 - `apiBase` (optional): the fake, or a proxy. Default `https://www.googleapis.com`.
 
-Getting and refreshing the token (a service account's signed JWT, or a user's consent and refresh token) is out of
-scope for v0.1: the app does it and binds the current token. An access token lives about an hour, so an app that
-holds one for longer refreshes it on `unauthorized`.
+BLOK gets and renews the token of a connected account ([Signing in](#signing-in)), of a person or, with `--grant
+jwt_bearer`, of a service account. Bound by hand, a token lives about an hour.
 
 ```bash
 blokctl connection add google --name google --field accessToken=<access token>
@@ -123,8 +122,24 @@ Files in shared drives work too. `list-changes` is how a cron workflow watches a
 { "name": "listChanges", "node": "google-drive/list-changes@1", "inputs": { "cursor": "5" }, "connect": { "drive": "drive" } }
 ```
 
+## Signing in
+
+BLOK can sign in and renew the token itself. Make an OAuth client at the service, keep it in a connection, and connect:
+
+```bash
+blokctl connection add google --name google-app --field clientId=... --field clientSecret=...
+blokctl connection connect drive --connector google-drive
+```
+
+The sign-in asks for the scopes of the Nodes your workflows use (`auth` in `connector.json`), and the step names the
+account like any connection. Turn on this API in the Google Cloud project of the client. While the project's consent
+screen is in Testing, Google ends the sign-in after seven days: publish it, or keep it Internal to your Workspace.
+`upload-file` and `create-folder` ask only for `drive.file`, which sees the files the app made or the person opened
+with it. To write into any folder, change the scope to `https://www.googleapis.com/auth/drive` in blok.json.
+
 ## Changelog
 
+- 0.3.1: `blokctl connection connect` signs in and renews the token; `auth` and `test` in `connector.json` (Plane CAT-99).
 - 0.3.0: `google-drive/get-file@1`, `google-drive/create-folder@1`, `google-drive/copy-file@1`, `google-drive/update-file@1`, `google-drive/trash-file@1`, `google-drive/share-file@1` and `google-drive/list-changes@1`.
 - 0.2.0: catalog standard v1. Common error codes: `google_drive_refused` is now `invalid_input`, `forbidden`,
   `conflict` or `provider_rejected` (a Google Doc to download) by HTTP status and Drive's reason;

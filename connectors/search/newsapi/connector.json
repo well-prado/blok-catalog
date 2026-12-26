@@ -24,5 +24,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "newsapi/list-headlines@1", "inputs": { "country": "us", "limit": 1 } }
 }

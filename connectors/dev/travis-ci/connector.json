@@ -25,5 +25,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "travis-ci/list-builds@1", "inputs": { "limit": 1 }, "ask": ["repo"] }
 }

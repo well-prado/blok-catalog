@@ -22,7 +22,7 @@ or less is waited for once inside the node. Dropbox answers an endpoint's own re
 
 `dropbox`, provider `dropbox`:
 
-- `accessToken`: An OAuth 2.0 access token with files.content.write, files.content.read and sharing.write (secret). It lasts four hours: the app refreshes it.
+- `accessToken`: An OAuth 2.0 access token with files.content.write, files.content.read and sharing.write (secret). BLOK renews it for a connected account.
 - `apiBase`: Optional. Default https://api.dropboxapi.com, and https://content.dropboxapi.com for a file's bytes; the tests point it at the fake.
 
 ```bash
@@ -87,7 +87,21 @@ Connection fields added in this version:
 { "name": "verifyWebhook", "node": "dropbox/verify-webhook@1", "inputs": { "signature": "${request.headers.x-dropbox-signature}", "body": "${request.rawBody}" }, "connect": { "dropbox": "dropbox" } }
 ```
 
+## Signing in
+
+BLOK can sign in and renew the token itself. Make an OAuth client at the service, keep it in a connection, and connect:
+
+```bash
+blokctl connection add dropbox --name dropbox-app --field clientId=... --field clientSecret=...
+blokctl connection connect dropbox --connector dropbox
+```
+
+The sign-in asks for the scopes of the Nodes your workflows use (`auth` in `connector.json`), and the step names the
+account like any connection. Tick the same permissions in the app's Permissions tab.
+
 ## Changelog
 
+- 0.2.1 (Plane CAT-104): a token without the permission a Node needs is `forbidden`, not `unauthorized`.
+  `blokctl connection connect` signs in and renews the token; `auth` and `test` in `connector.json` (Plane CAT-99).
 - 0.2.0: `dropbox/list-changes@1`, `dropbox/confirm-webhook@1` and `dropbox/verify-webhook@1`.
 - 0.1.0: first release.

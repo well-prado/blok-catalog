@@ -30,5 +30,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "dynamodb/get-item@1", "inputs": {}, "ask": ["table", "key"] }
 }

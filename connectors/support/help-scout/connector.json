@@ -1,6 +1,6 @@
 {
   "name": "help-scout",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "support",
   "description": "Open, answer and list Help Scout conversations.",
   "keywords": [
@@ -27,5 +27,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "help-scout/list-conversations@1", "inputs": {} }
 }

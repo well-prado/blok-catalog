@@ -55,7 +55,7 @@ const CODES: Record<number, string> = {
   201: "invalid_input", 202: "invalid_input", 301: "invalid_input", 305: "invalid_input", 401: "invalid_input", 308: "invalid_input", 309: "invalid_input", 402: "conflict", 403: "quota_exceeded",
   500: "quota_exceeded", 501: "quota_exceeded", 600: "upstream_unavailable", 802: "invalid_input", 603: "invalid_input", 900: "unauthorized", 901: "unauthorized", 902: "forbidden", 903: "forbidden",
 };
-const codeOf = (data: any) => Number(typeof data === "number" ? data : data?.success);
+const codeOf = (data: any) => Number(typeof data === "object" ? data?.success : data);
 const classify = (status: number, data: any): string | undefined => {
   const code = codeOf(data);
   return status !== 200 || !(code > 101) ? undefined : (CODES[code] ?? "provider_rejected");

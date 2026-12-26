@@ -18,5 +18,11 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": {
+    "node": "azure-keyvault/get-secret@1",
+    "inputs": { "name": "blok-connection-test" },
+    "passes": ["not_found"]
+  }
 }

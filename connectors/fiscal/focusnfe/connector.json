@@ -18,5 +18,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "focusnfe/get@1", "inputs": { "id": "blok-connection-test" }, "passes": ["not_found"] }
 }

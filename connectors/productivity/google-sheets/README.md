@@ -43,9 +43,8 @@ The errors are the catalog's common codes (STANDARD.md), the message in Google's
   (`spreadsheets.readonly` is enough for `read-rows`). Sent only as the `Authorization: Bearer` header.
 - `apiBase` (optional): the fake, or a proxy. Default `https://sheets.googleapis.com`.
 
-Getting and refreshing the token (a service account's signed JWT, or a user's consent and refresh token) is out of
-scope for v0.1: the app does it and binds the current token. An access token lives about an hour, so an app that
-holds one for longer refreshes it on `unauthorized`.
+BLOK gets and renews the token of a connected account ([Signing in](#signing-in)), of a person or, with `--grant
+jwt_bearer`, of a service account. Bound by hand, a token lives about an hour.
 
 ```bash
 blokctl connection add google --name google --field accessToken=<access token>
@@ -137,8 +136,22 @@ step finds the one it wrote. Two runs at the same moment can still add the same 
 { "name": "listNewRows", "node": "google-sheets/list-new-rows@1", "inputs": { "spreadsheetId": "s1", "sheet": "Leads", "lastRow": 2 }, "connect": { "sheets": "sheets" } }
 ```
 
+## Signing in
+
+BLOK can sign in and renew the token itself. Make an OAuth client at the service, keep it in a connection, and connect:
+
+```bash
+blokctl connection add google --name google-app --field clientId=... --field clientSecret=...
+blokctl connection connect sheets --connector google-sheets
+```
+
+The sign-in asks for the scopes of the Nodes your workflows use (`auth` in `connector.json`), and the step names the
+account like any connection. Turn on this API in the Google Cloud project of the client. While the project's consent
+screen is in Testing, Google ends the sign-in after seven days: publish it, or keep it Internal to your Workspace.
+
 ## Changelog
 
+- 0.4.1: `blokctl connection connect` signs in and renews the token; `auth` and `test` in `connector.json` (Plane CAT-99).
 - 0.4.0: `google-sheets/delete-rows@1`, `google-sheets/add-tab@1`, `google-sheets/delete-tab@1`, `google-sheets/copy-tab@1` and `google-sheets/list-new-rows@1`.
 - 0.3.0: `google-sheets/find-rows@1`, `google-sheets/upsert-row@1`, `google-sheets/clear-range@1`, `google-sheets/list-tabs@1`, `google-sheets/create-spreadsheet@1`.
 - 0.2.0: catalog standard v1. Common error codes: `google_sheets_refused` is now `invalid_input`, `forbidden`,

@@ -28,5 +28,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "directus/list-items@1", "inputs": {}, "ask": ["collection"] }
 }

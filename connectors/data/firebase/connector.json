@@ -17,5 +17,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "firebase/firestore-get@1", "inputs": { "path": "blok/connection-test" }, "passes": ["not_found"] }
 }

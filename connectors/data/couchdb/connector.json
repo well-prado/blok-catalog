@@ -29,5 +29,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "couchdb/list-changes@1", "inputs": { "limit": 1 }, "ask": ["database"] }
 }

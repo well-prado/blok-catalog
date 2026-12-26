@@ -20,5 +20,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "efi/pix-get@1", "inputs": { "id": "blokconnectiontest0000000000" }, "passes": ["not_found"] }
 }

@@ -23,5 +23,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "peekalink/preview-link@1", "inputs": { "url": "https://example.com" }, "cost": "One preview." }
 }

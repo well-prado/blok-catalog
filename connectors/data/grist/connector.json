@@ -27,5 +27,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "grist/list-records@1", "inputs": { "limit": 1 }, "ask": ["docId", "table"] }
 }

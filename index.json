@@ -12811,7 +12811,7 @@
         }
       ],
       "path": "connectors/ai/xai",
-      "version": "0.2.0"
+      "version": "0.2.1"
     },
     {
       "category": "cloud",
@@ -18219,7 +18219,7 @@
         }
       ],
       "path": "connectors/commerce/shopify",
-      "version": "0.1.3"
+      "version": "0.1.4"
     },
     {
       "category": "commerce",
@@ -22733,7 +22733,7 @@
       "connections": {
         "gmail": {
           "fields": {
-            "accessToken": "A Google OAuth 2.0 access token with gmail.send (to send) gmail.readonly (to read), gmail.modify (to label) and gmail.compose (to draft) (secret). The app mints and refreshes it.",
+            "accessToken": "A Google OAuth 2.0 access token with gmail.send (to send) gmail.readonly (to read), gmail.modify (to label) and gmail.compose (to draft) (secret). BLOK renews it for a connected account.",
             "apiBase": "Optional. Default https://gmail.googleapis.com."
           },
           "provider": "google"
@@ -23951,14 +23951,14 @@
         }
       ],
       "path": "connectors/communication/gmail",
-      "version": "0.5.0"
+      "version": "0.5.1"
     },
     {
       "category": "communication",
       "connections": {
         "google": {
           "fields": {
-            "accessToken": "A Google OAuth 2.0 access token with chat.messages (or chat.messages.create) and chat.spaces.readonly; a Chat app may use a service account with chat.bot (secret). The app mints and refreshes it.",
+            "accessToken": "A Google OAuth 2.0 access token with chat.messages (or chat.messages.create) and chat.spaces.readonly; a Chat app may use a service account with chat.bot (secret). BLOK renews it for a connected account.",
             "apiBase": "Optional. Default https://chat.googleapis.com; the tests point it at the fake."
           },
           "provider": "google"
@@ -24233,7 +24233,7 @@
         }
       ],
       "path": "connectors/communication/google-chat",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "category": "communication",
@@ -30262,7 +30262,7 @@
         }
       ],
       "path": "connectors/communication/resend",
-      "version": "0.4.0"
+      "version": "0.4.1"
     },
     {
       "category": "communication",
@@ -31025,7 +31025,7 @@
         }
       ],
       "path": "connectors/communication/seven",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "category": "communication",
@@ -32203,7 +32203,7 @@
         }
       ],
       "path": "connectors/communication/slack",
-      "version": "0.3.0"
+      "version": "0.3.1"
     },
     {
       "category": "communication",
@@ -36846,7 +36846,7 @@
       "connections": {
         "zoom": {
           "fields": {
-            "accessToken": "An OAuth or Server-to-Server OAuth access token with the meeting scopes (secret). It lasts an hour: the app refreshes it.",
+            "accessToken": "An OAuth or Server-to-Server OAuth access token with the meeting scopes (secret). BLOK renews it for a connected account.",
             "apiBase": "Optional. Default https://api.zoom.us; the tests point it at the fake.",
             "webhookSecret": "The app's webhook secret token, for verify-webhook (secret)."
           },
@@ -37192,7 +37192,7 @@
         }
       ],
       "path": "connectors/communication/zoom",
-      "version": "0.1.3"
+      "version": "0.1.4"
     },
     {
       "category": "communication",
@@ -41602,7 +41602,7 @@
         }
       ],
       "path": "connectors/crm/hubspot",
-      "version": "0.3.0"
+      "version": "0.3.1"
     },
     {
       "category": "crm",
@@ -43796,7 +43796,7 @@
       "connections": {
         "salesforce": {
           "fields": {
-            "accessToken": "An OAuth access token (secret), from a Connected App flow (client credentials or JWT bearer). It expires: refresh it outside the step.",
+            "accessToken": "An OAuth access token (secret), from a Connected App flow (client credentials or JWT bearer). BLOK renews it for a connected account.",
             "apiBase": "Optional. Overrides instanceUrl as the base (the tests point it at the fake).",
             "apiVersion": "Optional. The REST API version, e.g. v62.0 (the default).",
             "instanceUrl": "The org's instance URL, e.g. https://acme.my.salesforce.com (the instance_url of the OAuth token answer)."
@@ -44419,7 +44419,7 @@
         }
       ],
       "path": "connectors/crm/salesforce",
-      "version": "0.2.0"
+      "version": "0.2.1"
     },
     {
       "category": "crm",
@@ -44621,7 +44621,7 @@
       "connections": {
         "google": {
           "fields": {
-            "accessToken": "A Google OAuth 2.0 access token with the bigquery scope (secret). The app mints and refreshes it.",
+            "accessToken": "A Google OAuth 2.0 access token with the bigquery scope (secret). BLOK renews it for a connected account.",
             "apiBase": "Optional. Default https://bigquery.googleapis.com; the tests point it at the fake.",
             "projectId": "The Google Cloud project that runs (and pays for) the queries."
           },
@@ -44812,7 +44812,7 @@
         }
       ],
       "path": "connectors/data/bigquery",
-      "version": "0.1.2"
+      "version": "0.1.3"
     },
     {
       "category": "data",
@@ -47707,7 +47707,7 @@
         }
       ],
       "path": "connectors/data/google-books",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "data",
@@ -65620,7 +65620,7 @@
       "connections": {
         "quickbooks": {
           "fields": {
-            "accessToken": "An OAuth 2.0 access token with com.intuit.quickbooks.accounting (secret). It lasts an hour: the app refreshes it.",
+            "accessToken": "An OAuth 2.0 access token with com.intuit.quickbooks.accounting (secret). BLOK renews it for a connected account.",
             "apiBase": "Optional. Default https://quickbooks.api.intuit.com; the sandbox is https://sandbox-quickbooks.api.intuit.com.",
             "realmId": "The company's id.",
             "webhookSecret": "Optional. The app's webhook verifier token (secret), for verify-webhook."
@@ -65942,7 +65942,7 @@
         }
       ],
       "path": "connectors/finance/quickbooks",
-      "version": "0.2.0"
+      "version": "0.2.1"
     },
     {
       "category": "finance",
@@ -66832,7 +66832,7 @@
       "connections": {
         "xero": {
           "fields": {
-            "accessToken": "An OAuth 2.0 access token with accounting.transactions and accounting.contacts (secret). It lasts 30 minutes: the app refreshes it.",
+            "accessToken": "An OAuth 2.0 access token with accounting.transactions and accounting.contacts (secret). BLOK renews it for a connected account.",
             "apiBase": "Optional. Default https://api.xero.com; the tests point it at the fake.",
             "tenantId": "The organisation's tenant id.",
             "webhookSecret": "Optional. The webhook's signing key (secret), for verify-webhook."
@@ -67221,7 +67221,7 @@
         }
       ],
       "path": "connectors/finance/xero",
-      "version": "0.2.0"
+      "version": "0.2.1"
     },
     {
       "category": "fiscal",
@@ -71559,7 +71559,7 @@
       "connections": {
         "google": {
           "fields": {
-            "accessToken": "An administrator's Google OAuth 2.0 access token (secret) with admin.directory.user and admin.directory.group. The app mints and refreshes it.",
+            "accessToken": "An administrator's Google OAuth 2.0 access token (secret) with admin.directory.user and admin.directory.group. BLOK renews it for a connected account.",
             "apiBase": "Optional. Default https://admin.googleapis.com; the tests point it at the fake."
           },
           "provider": "google"
@@ -72030,7 +72030,7 @@
         }
       ],
       "path": "connectors/identity/google-admin",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "identity",
@@ -73015,7 +73015,7 @@
       "connections": {
         "google": {
           "fields": {
-            "accessToken": "A Google OAuth 2.0 access token with the cloud-language scope (secret). The app mints and refreshes it.",
+            "accessToken": "A Google OAuth 2.0 access token with the cloud-language scope (secret). BLOK renews it for a connected account.",
             "apiBase": "Optional. Default https://language.googleapis.com; the tests point it at the fake."
           },
           "provider": "google"
@@ -73269,7 +73269,7 @@
         }
       ],
       "path": "connectors/language/google-language",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "category": "language",
@@ -73435,7 +73435,7 @@
         }
       ],
       "path": "connectors/language/google-translate",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "category": "language",
@@ -77821,14 +77821,14 @@
         }
       ],
       "path": "connectors/marketing/google-ads",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "category": "marketing",
       "connections": {
         "google": {
           "fields": {
-            "accessToken": "A Google OAuth 2.0 access token with analytics.readonly (secret). The app mints and refreshes it.",
+            "accessToken": "A Google OAuth 2.0 access token with analytics.readonly (secret). BLOK renews it for a connected account.",
             "apiBase": "Optional. Default https://analyticsdata.googleapis.com; the tests point it at the fake."
           },
           "provider": "google"
@@ -78026,14 +78026,14 @@
         }
       ],
       "path": "connectors/marketing/google-analytics",
-      "version": "0.1.2"
+      "version": "0.1.3"
     },
     {
       "category": "marketing",
       "connections": {
         "google": {
           "fields": {
-            "accessToken": "A Google OAuth 2.0 access token (secret) with business.manage. The app mints and refreshes it.",
+            "accessToken": "A Google OAuth 2.0 access token (secret) with business.manage. BLOK renews it for a connected account.",
             "apiBase": "Optional. Default Google's three hosts for it; the tests point it at the fake."
           },
           "provider": "google"
@@ -78540,7 +78540,7 @@
         }
       ],
       "path": "connectors/marketing/google-business",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "marketing",
@@ -93659,7 +93659,7 @@
         }
       ],
       "path": "connectors/payments/mercadopago",
-      "version": "0.3.0"
+      "version": "0.3.1"
     },
     {
       "category": "payments",
@@ -102766,7 +102766,7 @@
       "connections": {
         "calendar": {
           "fields": {
-            "accessToken": "A Google OAuth 2.0 access token with a Calendar scope, e.g. calendar.events (secret). The app mints and refreshes it.",
+            "accessToken": "A Google OAuth 2.0 access token with a Calendar scope, e.g. calendar.events (secret). BLOK renews it for a connected account.",
             "apiBase": "Optional. Default https://www.googleapis.com."
           },
           "provider": "google"
@@ -103847,14 +103847,14 @@
         }
       ],
       "path": "connectors/productivity/google-calendar",
-      "version": "0.3.0"
+      "version": "0.3.1"
     },
     {
       "category": "productivity",
       "connections": {
         "google": {
           "fields": {
-            "accessToken": "A Google OAuth 2.0 access token with the contacts scope (secret). The app mints and refreshes it.",
+            "accessToken": "A Google OAuth 2.0 access token with the contacts scope (secret). BLOK renews it for a connected account.",
             "apiBase": "Optional. Default https://people.googleapis.com; the tests point it at the fake."
           },
           "provider": "google"
@@ -104248,14 +104248,14 @@
         }
       ],
       "path": "connectors/productivity/google-contacts",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "category": "productivity",
       "connections": {
         "google": {
           "fields": {
-            "accessToken": "A Google OAuth 2.0 access token with the documents scope (secret). The app mints and refreshes it.",
+            "accessToken": "A Google OAuth 2.0 access token with the documents scope (secret). BLOK renews it for a connected account.",
             "apiBase": "Optional. Default https://docs.googleapis.com; the tests point it at the fake."
           },
           "provider": "google"
@@ -104659,14 +104659,14 @@
         }
       ],
       "path": "connectors/productivity/google-docs",
-      "version": "0.2.0"
+      "version": "0.2.1"
     },
     {
       "category": "productivity",
       "connections": {
         "drive": {
           "fields": {
-            "accessToken": "A Google OAuth 2.0 access token with a Drive scope, e.g. drive.file (secret). The app mints and refreshes it.",
+            "accessToken": "A Google OAuth 2.0 access token with a Drive scope, e.g. drive.file (secret). BLOK renews it for a connected account.",
             "apiBase": "Optional. Default https://www.googleapis.com."
           },
           "provider": "google"
@@ -105557,14 +105557,14 @@
         }
       ],
       "path": "connectors/productivity/google-drive",
-      "version": "0.3.0"
+      "version": "0.3.1"
     },
     {
       "category": "productivity",
       "connections": {
         "sheets": {
           "fields": {
-            "accessToken": "A Google OAuth 2.0 access token with the spreadsheets scope (secret). The app mints and refreshes it.",
+            "accessToken": "A Google OAuth 2.0 access token with the spreadsheets scope (secret). BLOK renews it for a connected account.",
             "apiBase": "Optional. Default https://sheets.googleapis.com."
           },
           "provider": "google"
@@ -106548,14 +106548,14 @@
         }
       ],
       "path": "connectors/productivity/google-sheets",
-      "version": "0.4.0"
+      "version": "0.4.1"
     },
     {
       "category": "productivity",
       "connections": {
         "google": {
           "fields": {
-            "accessToken": "A Google OAuth 2.0 access token with the presentations scope (secret). The app mints and refreshes it.",
+            "accessToken": "A Google OAuth 2.0 access token with the presentations scope (secret). BLOK renews it for a connected account.",
             "apiBase": "Optional. Default https://slides.googleapis.com; the tests point it at the fake."
           },
           "provider": "google"
@@ -106712,14 +106712,14 @@
         }
       ],
       "path": "connectors/productivity/google-slides",
-      "version": "0.1.2"
+      "version": "0.1.3"
     },
     {
       "category": "productivity",
       "connections": {
         "google": {
           "fields": {
-            "accessToken": "A Google OAuth 2.0 access token with the tasks scope (secret). The app mints and refreshes it.",
+            "accessToken": "A Google OAuth 2.0 access token with the tasks scope (secret). BLOK renews it for a connected account.",
             "apiBase": "Optional. Default https://tasks.googleapis.com; the tests point it at the fake."
           },
           "provider": "google"
@@ -106955,7 +106955,7 @@
         }
       ],
       "path": "connectors/productivity/google-tasks",
-      "version": "0.1.3"
+      "version": "0.1.4"
     },
     {
       "category": "productivity",
@@ -110707,7 +110707,7 @@
         }
       ],
       "path": "connectors/productivity/msgraph",
-      "version": "0.4.0"
+      "version": "0.4.1"
     },
     {
       "category": "productivity",
@@ -122654,7 +122654,7 @@
         }
       ],
       "path": "connectors/security/securityscorecard",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "security",
@@ -123358,7 +123358,7 @@
         }
       ],
       "path": "connectors/security/urlscan",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "category": "security",
@@ -129562,7 +129562,7 @@
         }
       ],
       "path": "connectors/social/linkedin",
-      "version": "0.1.3"
+      "version": "0.1.4"
     },
     {
       "category": "social",
@@ -133104,7 +133104,7 @@
         }
       ],
       "path": "connectors/social/youtube",
-      "version": "0.2.0"
+      "version": "0.2.1"
     },
     {
       "category": "storage",
@@ -133916,7 +133916,7 @@
       "connections": {
         "dropbox": {
           "fields": {
-            "accessToken": "An OAuth 2.0 access token with files.content.write, files.content.read and sharing.write (secret). It lasts four hours: the app refreshes it.",
+            "accessToken": "An OAuth 2.0 access token with files.content.write, files.content.read and sharing.write (secret). BLOK renews it for a connected account.",
             "apiBase": "Optional. Default https://api.dropboxapi.com, and https://content.dropboxapi.com for a file's bytes; the tests point it at the fake.",
             "appSecret": "Optional. The app's secret (secret), for verify-webhook."
           },
@@ -134492,7 +134492,7 @@
         }
       ],
       "path": "connectors/storage/dropbox",
-      "version": "0.2.0"
+      "version": "0.2.1"
     },
     {
       "category": "storage",
@@ -138108,7 +138108,7 @@
         }
       ],
       "path": "connectors/support/help-scout",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "support",

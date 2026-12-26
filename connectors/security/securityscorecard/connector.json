@@ -1,6 +1,6 @@
 {
   "name": "securityscorecard",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "security",
   "description": "Read a company's security grade, what lowers it and how it changed, and keep portfolios of suppliers.",
   "keywords": [
@@ -33,5 +33,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "securityscorecard/list-portfolios@1", "inputs": {} }
 }

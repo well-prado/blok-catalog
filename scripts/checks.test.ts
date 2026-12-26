@@ -20,8 +20,10 @@ const ECHO_FILES: Record<string, unknown> = {
     description: "Answers the text it is given (a fixture).",
     keywords: ["echo"],
     nodes: ["echo/say@1"],
-    connections: {},
+    connections: { echo: { provider: "echo", fields: { apiKey: "The key (secret)." } } },
     dependencies: {},
+    auth: { type: "key" },
+    test: { node: "echo/say@1", inputs: { text: "hi" } },
   },
   "package.json": { name: "@blok-catalog/echo", private: true, type: "module", dependencies: {} },
   "README.md": "# echo\n\n`echo/say@1`:\n\n```json\n{ \"name\": \"say\", \"node\": \"echo/say@1\", \"inputs\": { \"text\": \"hi\" } }\n```\n\n## Changelog\n\n- 0.1.0: first.\n",
@@ -33,6 +35,7 @@ const ECHO_FILES: Record<string, unknown> = {
     output: { type: "object", properties: { text: { type: "string" } }, required: ["text"], additionalProperties: false },
     errors: [],
     effects: [],
+    connections: { echo: { provider: "echo" } },
   },
   "nodes/v1/echo/say/say.ts": "export default async function execute(input: { text: string }) {\n  return { text: input.text };\n}\n",
   "fake/server.ts":
@@ -106,14 +109,74 @@ describe("contract", () => {
     // echo_unreachable also renames upstream_unavailable, which the standard refuses.
     ["an outage error that is not retryable", (c: any) => (c.errors = ["echo_unreachable"]), ["contract", "standard"]],
     ["a retryable code it does not declare", (c: any) => (c.retryable = ["echo_down"]), ["contract"]],
-    // The example and the test.json name the old id, so the manifest and standard rules see it too.
-    ["an id that is not its folder", (c: any) => (c.id = "echo/shout@1"), ["contract", "manifest", "standard"]],
+    // The example, connector.json's test and the test.json name the old id, so the auth, manifest and standard rules see it too.
+    ["an id that is not its folder", (c: any) => (c.id = "echo/shout@1"), ["auth", "contract", "manifest", "standard"]],
   ])("%s is red", (_, change, red) => {
     const dir = fixture();
     editJson(dir, CONTRACT, change);
     editJson(dir, `${ECHO}/connector.json`, (m) => (m.nodes = [JSON.parse(readFileSync(join(dir, CONTRACT), "utf8")).id]));
     reindex(dir);
     expect(rulesRed(dir)).toEqual(red);
+  });
+});
+
+// connector.json's "auth" and "test": how the service signs an app in, and the read that proves a connection.
+describe("auth", () => {
+  const oauth = {
+    type: "oauth2", authorizeUrl: "https://echo.example/authorize", tokenUrl: "https://echo.example/token", pkce: true,
+    refresh: "rotates", expiresIn: 3600, fields: { apiKey: "access_token" }, scopes: { "echo/say@1": ["say"] },
+  };
+  const red = (change: (m: any) => void, contract?: (c: any) => void) => {
+    const dir = fixture();
+    editJson(dir, `${ECHO}/connector.json`, change);
+    if (contract) editJson(dir, CONTRACT, contract);
+    reindex(dir);
+    return checkCatalog(dir);
+  };
+  test("an oauth2 account, and a test that passes on an answer only a good key gets, are green", () => {
+    const found = red(
+      (m) => ((m.auth = oauth), (m.test.passes = ["not_found", "forbidden"])),
+      (c) => (c.errors = ["not_found", "forbidden"]),
+    );
+    expect(found).toEqual([]);
+  });
+  test("a connector no node can test says why", () => {
+    expect(red((m) => (m.test = { none: "Every node sends." }))).toEqual([]);
+  });
+  test("an input only the person knows goes in ask", () => {
+    expect(red((m) => (m.test = { node: "echo/say@1", inputs: {}, ask: ["text"] }))).toEqual([]);
+  });
+  test.each<[string, (m: any) => void, string]>([
+    ["a new connector with no auth", (m) => delete m.auth, "auth: say how"],
+    ["a new connector with no test", (m) => delete m.test, "test: name the cheapest read"],
+    ["an unknown way to sign in", (m) => (m.auth = { type: "magic" }), "auth: say how"],
+    ["a key with an address", (m) => (m.auth = { type: "key", tokenUrl: "https://x.example" }), '"key" takes no other key'],
+    ["a misspelled key", (m) => (m.auth = { ...oauth, refreshes: "keeps" }), 'unknown key "refreshes"'],
+    ["a token address that is not https", (m) => (m.auth = { ...oauth, tokenUrl: "http://echo.example/token" }), "tokenUrl must be"],
+    ["no word on the refresh token", (m) => (m.auth = { ...oauth, refresh: undefined }), "refresh must be"],
+    ["a token for a field the connection does not have", (m) => (m.auth = { ...oauth, fields: undefined }), 'no field "accessToken"'],
+    ["a node without scopes", (m) => (m.auth = { ...oauth, scopes: {} }), "no scopes for echo/say@1"],
+    ["scopes of a node it does not have", (m) => (m.auth = { ...oauth, scopes: { "*": ["a"], "echo/shout@1": ["b"] } }), "scopes of echo/shout@1"],
+    ["a test with a node of another", (m) => (m.test.node = "echo/shout@1"), "echo/shout@1 is not one of its nodes"],
+    ["a test without a required input", (m) => (m.test.inputs = {}), 'needs "text"'],
+    ["a test with an input the node does not take", (m) => (m.test.inputs.loud = true), 'takes no input "loud"'],
+    ["a test with an input of the wrong type", (m) => (m.test.inputs.text = 7), '"text" does not fit'],
+    ["a test that passes on an error the node never answers", (m) => (m.test.passes = ["not_found"]), 'never answers "not_found"'],
+    ["none without a reason", (m) => (m.test = { none: "" }), '"none" must say why'],
+  ])("%s is red", (_, change, message) => {
+    const found = red(change);
+    expect(found.map((p) => p.rule)).toEqual(found.map(() => "auth"));
+    expect(found.map((p) => p.message).join("\n")).toContain(message);
+  });
+  test.each<[string, (m: any) => void, (c: any) => void, string]>([
+    ["a test that sends", () => {}, (c) => (c.effects = ["echo.send"]), "a test only reads"],
+    ["a node that uses no connection", () => {}, (c) => delete c.connections, "uses no connection"],
+    ["passing on what a wrong key could cause", (m) => (m.test.passes = ["invalid_input"]), (c) => (c.errors = ["invalid_input"]), "says nothing about the key"],
+    ["a key that passes on forbidden", (m) => (m.test.passes = ["forbidden"]), (c) => (c.errors = ["forbidden"]), "can be a wrong key"],
+  ])("%s is red", (_, change, contract, message) => {
+    const found = red(change, contract);
+    expect(found.map((p) => p.rule)).toEqual(["auth"]);
+    expect(found[0]!.message).toContain(message);
   });
 });
 
@@ -174,6 +237,7 @@ describe("standard", () => {
     }],
   ])("%s is red", (_, change) => {
     const dir = withIface();
+    editJson(dir, `${ECHO}/connector.json`, (m) => (m.test = { none: "These change the only node." }));
     editJson(dir, CONTRACT, change);
     reindex(dir);
     expect(rulesRed(dir)).toEqual(["standard"]);

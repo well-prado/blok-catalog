@@ -26,5 +26,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "growthbook/evaluate@1", "inputs": { "feature": "blok-connection-test" } }
 }
