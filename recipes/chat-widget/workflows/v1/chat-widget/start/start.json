@@ -1,0 +1,77 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "chat-widget/start",
+  "description": "Opens a session for an anonymous visitor of the chat window: answers a secret token the browser keeps, of which only the hash is stored. 20 an hour for each address.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/chat/session",
+      "status": 201,
+      "errors": {
+        "too_many_messages": 429,
+        "random_unavailable": 503,
+        "invalid_input": 400
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "limit",
+      "node": "limit/check@1",
+      "inputs": {
+        "key": "chat-widget:ip:${request.ip}",
+        "limit": 20,
+        "windowMs": 3600000
+      }
+    },
+    {
+      "fail": "too_many_messages",
+      "message": "Too many conversations from this address; try again later.",
+      "if": "${limit.allowed} == false"
+    },
+    {
+      "name": "now",
+      "node": "time/now@1",
+      "inputs": {}
+    },
+    {
+      "name": "token",
+      "node": "crypto/random@1",
+      "inputs": {
+        "bytes": 32
+      }
+    },
+    {
+      "name": "key",
+      "node": "crypto/hash@1",
+      "inputs": {
+        "value": "${token.value}"
+      }
+    },
+    {
+      "name": "id",
+      "node": "id/uuid@1",
+      "inputs": {
+        "version": 7,
+        "prefix": "visitor_"
+      }
+    },
+    {
+      "name": "added",
+      "node": "db/write@1",
+      "inputs": {
+        "query": "chat-widget/visitor-add",
+        "params": {
+          "id": "${id.id}",
+          "hash": "${key.hash}",
+          "now": "${now.iso}"
+        }
+      }
+    }
+  ],
+  "result": {
+    "visitor": "${id.id}",
+    "token": "${token.value}"
+  }
+}
