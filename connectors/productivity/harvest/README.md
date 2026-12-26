@@ -61,6 +61,21 @@ bun test             # from this folder, against the fake
 bun run fake         # the fake alone
 ```
 
+## Signing in
+
+BLOK can sign in and renew the token itself. Make an OAuth client at the service, keep it in a connection, and connect:
+
+```bash
+blokctl connection add harvest --name harvest-app --field clientId=... --field clientSecret=...
+blokctl connection connect harvest --connector harvest
+```
+
+The sign-in asks for the scopes of the Nodes your workflows use (`auth` in `connector.json`), and the step names the
+account like any connection. Harvest does not send the account back in the token: put `accountId` (`GET
+https://id.getharvest.com/api/v2/accounts`) and `userAgent` in an ordinary connection with the account's name. Harvest
+has no scopes to ask for: the app's own settings say what it may see.
+
 ## Changelog
 
+- 0.1.2: `blokctl connection connect` signs in and renews the token (Plane CAT-105).
 - 0.1.0: first release.

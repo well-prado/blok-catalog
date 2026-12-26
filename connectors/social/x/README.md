@@ -87,7 +87,20 @@ Scopes: `like.write` for `like-post`, `dm.write` for `send-message`, `tweet.writ
 { "name": "sendMessage", "node": "x/send-message@1", "inputs": { "userId": "8", "text": "Hi" }, "connect": { "x": "x" } }
 ```
 
+## Signing in
+
+BLOK can sign in and renew the token itself. Make an OAuth client at the service, keep it in a connection, and connect:
+
+```bash
+blokctl connection add x --name x-app --field clientId=... --field clientSecret=...
+blokctl connection connect x --connector x
+```
+
+The sign-in asks for the scopes of the Nodes your workflows use (`auth` in `connector.json`), and the step names the
+account like any connection. The app must be a confidential client (a Web App) with OAuth 2.0 turned on.
+
 ## Changelog
 
+- 0.2.1: `blokctl connection connect` signs in and renews the token (Plane CAT-105).
 - 0.2.0: `x/get-user@1`, `x/list-user-posts@1`, `x/like-post@1`, `x/repost@1` and `x/send-message@1`.
 - 0.1.0: first release.

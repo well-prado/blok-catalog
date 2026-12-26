@@ -2760,7 +2760,7 @@ Signs somebody up for a webinar; GoTo e-mails them the link. An e-mail that is a
 - Effects: `gotowebinar.write`
 - Connections: `gotowebinar`
 - Add: `blokctl node add gotowebinar/add-registrant@1`
-- Version: 0.1.0 (connector gotowebinar)
+- Version: 0.1.1 (connector gotowebinar)
 
 ## gotowebinar/create-webinar@1
 
@@ -2772,7 +2772,7 @@ Schedules a webinar. GoTo Webinar takes no idempotency key: a step that has star
 - Effects: `gotowebinar.write`
 - Connections: `gotowebinar`
 - Add: `blokctl node add gotowebinar/create-webinar@1`
-- Version: 0.1.0 (connector gotowebinar)
+- Version: 0.1.1 (connector gotowebinar)
 
 ## gotowebinar/get-webinar@1
 
@@ -2784,7 +2784,7 @@ Reads a webinar and how many signed up.
 - Effects: none
 - Connections: `gotowebinar`
 - Add: `blokctl node add gotowebinar/get-webinar@1`
-- Version: 0.1.0 (connector gotowebinar)
+- Version: 0.1.1 (connector gotowebinar)
 
 ## gotowebinar/list-attendees@1
 
@@ -2796,7 +2796,7 @@ Lists who came to a webinar and how long they stayed, over all its sessions.
 - Effects: none
 - Connections: `gotowebinar`
 - Add: `blokctl node add gotowebinar/list-attendees@1`
-- Version: 0.1.0 (connector gotowebinar)
+- Version: 0.1.1 (connector gotowebinar)
 
 ## gotowebinar/list-registrants@1
 
@@ -2808,7 +2808,7 @@ Lists who signed up for a webinar.
 - Effects: none
 - Connections: `gotowebinar`
 - Add: `blokctl node add gotowebinar/list-registrants@1`
-- Version: 0.1.0 (connector gotowebinar)
+- Version: 0.1.1 (connector gotowebinar)
 
 ## gotowebinar/list-webinars@1
 
@@ -2820,7 +2820,7 @@ Lists the organizer's webinars between two dates.
 - Effects: none
 - Connections: `gotowebinar`
 - Add: `blokctl node add gotowebinar/list-webinars@1`
-- Version: 0.1.0 (connector gotowebinar)
+- Version: 0.1.1 (connector gotowebinar)
 
 ## gotowebinar/remove-registrant@1
 
@@ -2832,7 +2832,7 @@ Takes somebody off a webinar's list.
 - Effects: `gotowebinar.write`
 - Connections: `gotowebinar`
 - Add: `blokctl node add gotowebinar/remove-registrant@1`
-- Version: 0.1.0 (connector gotowebinar)
+- Version: 0.1.1 (connector gotowebinar)
 
 ## imap/get-message@1
 
@@ -4728,7 +4728,7 @@ Writes a note on a contact. HighLevel takes no idempotency key: a step that has 
 - Effects: `highlevel.write`
 - Connections: `highlevel`
 - Add: `blokctl node add highlevel/add-note@1`
-- Version: 0.2.0 (connector highlevel)
+- Version: 0.2.1 (connector highlevel)
 
 ## highlevel/create-task@1
 
@@ -4740,7 +4740,7 @@ Gives a teammate a task about a contact. HighLevel takes no idempotency key: a s
 - Effects: `highlevel.write`
 - Connections: `highlevel`
 - Add: `blokctl node add highlevel/create-task@1`
-- Version: 0.2.0 (connector highlevel)
+- Version: 0.2.1 (connector highlevel)
 
 ## highlevel/find-contacts@1
 
@@ -4752,7 +4752,7 @@ Finds the location's contacts by any of their text, or by a tag.
 - Effects: none
 - Connections: `highlevel`
 - Add: `blokctl node add highlevel/find-contacts@1`
-- Version: 0.2.0 (connector highlevel)
+- Version: 0.2.1 (connector highlevel)
 
 ## highlevel/get-contact@1
 
@@ -4764,7 +4764,7 @@ Reads a contact.
 - Effects: none
 - Connections: `highlevel`
 - Add: `blokctl node add highlevel/get-contact@1`
-- Version: 0.2.0 (connector highlevel)
+- Version: 0.2.1 (connector highlevel)
 
 ## highlevel/send-message@1
 
@@ -4776,7 +4776,7 @@ Sends a contact an SMS, a WhatsApp, an Instagram, a Facebook or an e-mail messag
 - Effects: `highlevel.send`
 - Connections: `highlevel`
 - Add: `blokctl node add highlevel/send-message@1`
-- Version: 0.2.0 (connector highlevel)
+- Version: 0.2.1 (connector highlevel)
 
 ## highlevel/tag-contact@1
 
@@ -4788,7 +4788,7 @@ Puts tags on a contact, or takes them off. The other tags stay.
 - Effects: `highlevel.write`
 - Connections: `highlevel`
 - Add: `blokctl node add highlevel/tag-contact@1`
-- Version: 0.2.0 (connector highlevel)
+- Version: 0.2.1 (connector highlevel)
 
 ## highlevel/upsert-contact@1
 
@@ -4800,7 +4800,7 @@ Creates a contact, or updates the one with the same email or phone (by the locat
 - Effects: `highlevel.write`
 - Connections: `highlevel`
 - Add: `blokctl node add highlevel/upsert-contact@1`
-- Version: 0.2.0 (connector highlevel)
+- Version: 0.2.1 (connector highlevel)
 
 ## highlevel/upsert-opportunity@1
 
@@ -4812,7 +4812,7 @@ Creates an opportunity for a contact in a pipeline, or updates the one the conta
 - Effects: `highlevel.write`
 - Connections: `highlevel`
 - Add: `blokctl node add highlevel/upsert-opportunity@1`
-- Version: 0.2.0 (connector highlevel)
+- Version: 0.2.1 (connector highlevel)
 
 ## highlevel/verify-webhook@1
 
@@ -4824,7 +4824,7 @@ Checks the X-GHL-Signature of a webhook with HighLevel's public key and answers 
 - Effects: `http.read`
 - Connections: `highlevel`
 - Add: `blokctl node add highlevel/verify-webhook@1`
-- Version: 0.2.0 (connector highlevel)
+- Version: 0.2.1 (connector highlevel)
 
 ## hubspot/add-note@1
 
@@ -4968,7 +4968,7 @@ Writes a note on a contact. Keap takes no idempotency key: a step that has start
 - Effects: `keap.write`
 - Connections: `keap`
 - Add: `blokctl node add keap/add-note@1`
-- Version: 0.1.0 (connector keap)
+- Version: 0.1.1 (connector keap)
 
 ## keap/apply-tag@1
 
@@ -4980,7 +4980,7 @@ Puts a tag on contacts, or takes it off; a tag starts the automations that wait 
 - Effects: `keap.write`
 - Connections: `keap`
 - Add: `blokctl node add keap/apply-tag@1`
-- Version: 0.1.0 (connector keap)
+- Version: 0.1.1 (connector keap)
 
 ## keap/find-contacts@1
 
@@ -4992,7 +4992,7 @@ Finds contacts by address or name, a page at a time.
 - Effects: none
 - Connections: `keap`
 - Add: `blokctl node add keap/find-contacts@1`
-- Version: 0.1.0 (connector keap)
+- Version: 0.1.1 (connector keap)
 
 ## keap/upsert-contact@1
 
@@ -5004,7 +5004,7 @@ Creates a contact, or updates the one with the same address.
 - Effects: `keap.write`
 - Connections: `keap`
 - Add: `blokctl node add keap/upsert-contact@1`
-- Version: 0.1.0 (connector keap)
+- Version: 0.1.1 (connector keap)
 
 ## odoo/create-records@1
 
@@ -5184,7 +5184,7 @@ Records a lead's conversion in RD Station Marketing (POST /platform/conversions,
 - Effects: `rdstation.write`
 - Connections: `rdstation`
 - Add: `blokctl node add rdstation/conversion@1`
-- Version: 0.1.3 (connector rdstation)
+- Version: 0.1.4 (connector rdstation)
 
 ## rdstation/upsert-contact@1
 
@@ -5196,7 +5196,7 @@ Creates or updates an RD Station Marketing contact by e-mail (PATCH /platform/co
 - Effects: `rdstation.write`
 - Connections: `rdstation`
 - Add: `blokctl node add rdstation/upsert-contact@1`
-- Version: 0.1.3 (connector rdstation)
+- Version: 0.1.4 (connector rdstation)
 
 ## salesforce/create-record@1
 
@@ -5304,7 +5304,7 @@ Reads records with a COQL select (up to 200 a page by its limit clause).
 - Effects: none
 - Connections: `zoho`
 - Add: `blokctl node add zoho-crm/query@1`
-- Version: 0.1.2 (connector zoho-crm)
+- Version: 0.1.3 (connector zoho-crm)
 
 ## zoho-crm/upsert-records@1
 
@@ -5316,7 +5316,7 @@ Inserts or updates up to 100 records of a module, matched by its unique fields (
 - Effects: `zoho.write`
 - Connections: `zoho`
 - Add: `blokctl node add zoho-crm/upsert-records@1`
-- Version: 0.1.2 (connector zoho-crm)
+- Version: 0.1.3 (connector zoho-crm)
 
 ## bigquery/insert-rows@1
 
@@ -7788,7 +7788,7 @@ Sends a document for signature with DocuSign (eSignature REST API v2.1, POST /re
 - Effects: `docusign.send`
 - Connections: `docusign`
 - Add: `blokctl node add docusign/send@1`
-- Version: 0.1.2 (connector docusign)
+- Version: 0.1.3 (connector docusign)
 
 ## docusign/status@1
 
@@ -7800,7 +7800,7 @@ Reads a DocuSign envelope's status (GET /restapi/v2.1/accounts/{accountId}/envel
 - Effects: `docusign.read`
 - Connections: `docusign`
 - Add: `blokctl node add docusign/status@1`
-- Version: 0.1.2 (connector docusign)
+- Version: 0.1.3 (connector docusign)
 
 ## zapsign/send@1
 
@@ -10308,7 +10308,7 @@ Adds tracks or episodes to a playlist. Spotify takes no idempotency key: a step 
 - Effects: `spotify.write`
 - Connections: `spotify`
 - Add: `blokctl node add spotify/add-to-playlist@1`
-- Version: 0.1.1 (connector spotify)
+- Version: 0.1.2 (connector spotify)
 
 ## spotify/create-playlist@1
 
@@ -10320,7 +10320,7 @@ Creates a playlist in the token's account. Spotify takes no idempotency key: a s
 - Effects: `spotify.write`
 - Connections: `spotify`
 - Add: `blokctl node add spotify/create-playlist@1`
-- Version: 0.1.1 (connector spotify)
+- Version: 0.1.2 (connector spotify)
 
 ## spotify/recently-played@1
 
@@ -10332,7 +10332,7 @@ Lists the tracks the account played last.
 - Effects: none
 - Connections: `spotify`
 - Add: `blokctl node add spotify/recently-played@1`
-- Version: 0.1.1 (connector spotify)
+- Version: 0.1.2 (connector spotify)
 
 ## spotify/search-tracks@1
 
@@ -10344,7 +10344,7 @@ Searches tracks.
 - Effects: none
 - Connections: `spotify`
 - Add: `blokctl node add spotify/search-tracks@1`
-- Version: 0.1.1 (connector spotify)
+- Version: 0.1.2 (connector spotify)
 
 ## kafka/listen@1
 
@@ -12792,7 +12792,7 @@ Writes down hours spent on a project's task. Harvest takes no idempotency key: a
 - Effects: `harvest.write`
 - Connections: `harvest`
 - Add: `blokctl node add harvest/create-time-entry@1`
-- Version: 0.1.1 (connector harvest)
+- Version: 0.1.2 (connector harvest)
 
 ## harvest/list-projects@1
 
@@ -12804,7 +12804,7 @@ Lists the projects, a page at a time.
 - Effects: none
 - Connections: `harvest`
 - Add: `blokctl node add harvest/list-projects@1`
-- Version: 0.1.1 (connector harvest)
+- Version: 0.1.2 (connector harvest)
 
 ## harvest/list-time-entries@1
 
@@ -12816,7 +12816,7 @@ Lists time entries, the newest first, a page at a time.
 - Effects: none
 - Connections: `harvest`
 - Add: `blokctl node add harvest/list-time-entries@1`
-- Version: 0.1.1 (connector harvest)
+- Version: 0.1.2 (connector harvest)
 
 ## monday/create-item@1
 
@@ -13500,7 +13500,7 @@ Lists the main collections.
 - Effects: none
 - Connections: `raindrop`
 - Add: `blokctl node add raindrop/list-collections@1`
-- Version: 0.1.0 (connector raindrop)
+- Version: 0.1.1 (connector raindrop)
 
 ## raindrop/save-bookmark@1
 
@@ -13512,7 +13512,7 @@ Saves a link. Raindrop.io takes no idempotency key: a step that has started befo
 - Effects: `raindrop.write`
 - Connections: `raindrop`
 - Add: `blokctl node add raindrop/save-bookmark@1`
-- Version: 0.1.0 (connector raindrop)
+- Version: 0.1.1 (connector raindrop)
 
 ## raindrop/search-bookmarks@1
 
@@ -13524,7 +13524,7 @@ Lists or searches bookmarks, a page at a time.
 - Effects: none
 - Connections: `raindrop`
 - Add: `blokctl node add raindrop/search-bookmarks@1`
-- Version: 0.1.0 (connector raindrop)
+- Version: 0.1.1 (connector raindrop)
 
 ## taiga/create-user-story@1
 
@@ -15300,7 +15300,7 @@ Answers the request Meta makes to a webhook's address before it uses it: checks 
 - Effects: none
 - Connections: `facebook-pages`
 - Add: `blokctl node add facebook-pages/confirm-webhook@1`
-- Version: 0.2.0 (connector facebook-pages)
+- Version: 0.2.1 (connector facebook-pages)
 
 ## facebook-pages/create-photo-post@1
 
@@ -15312,7 +15312,7 @@ Publishes a photo from a public URL on the Page. the Facebook Graph API takes no
 - Effects: `facebook.post`
 - Connections: `facebook-pages`
 - Add: `blokctl node add facebook-pages/create-photo-post@1`
-- Version: 0.2.0 (connector facebook-pages)
+- Version: 0.2.1 (connector facebook-pages)
 
 ## facebook-pages/create-post@1
 
@@ -15324,7 +15324,7 @@ Publishes a text post on the Page, with a link if given, now or at a scheduled t
 - Effects: `facebook.post`
 - Connections: `facebook-pages`
 - Add: `blokctl node add facebook-pages/create-post@1`
-- Version: 0.2.0 (connector facebook-pages)
+- Version: 0.2.1 (connector facebook-pages)
 
 ## facebook-pages/delete-post@1
 
@@ -15336,7 +15336,7 @@ Deletes a post, or a comment.
 - Effects: `facebook.delete`
 - Connections: `facebook-pages`
 - Add: `blokctl node add facebook-pages/delete-post@1`
-- Version: 0.2.0 (connector facebook-pages)
+- Version: 0.2.1 (connector facebook-pages)
 
 ## facebook-pages/list-comments@1
 
@@ -15348,7 +15348,7 @@ Lists a post's comments, the newest first.
 - Effects: none
 - Connections: `facebook-pages`
 - Add: `blokctl node add facebook-pages/list-comments@1`
-- Version: 0.2.0 (connector facebook-pages)
+- Version: 0.2.1 (connector facebook-pages)
 
 ## facebook-pages/list-posts@1
 
@@ -15360,7 +15360,7 @@ Lists the Page's posts, newest first, a page at a time.
 - Effects: none
 - Connections: `facebook-pages`
 - Add: `blokctl node add facebook-pages/list-posts@1`
-- Version: 0.2.0 (connector facebook-pages)
+- Version: 0.2.1 (connector facebook-pages)
 
 ## facebook-pages/reply-comment@1
 
@@ -15372,7 +15372,7 @@ Answers a comment, or comments on a post, as the Page. the Facebook Graph API ta
 - Effects: `facebook.post`
 - Connections: `facebook-pages`
 - Add: `blokctl node add facebook-pages/reply-comment@1`
-- Version: 0.2.0 (connector facebook-pages)
+- Version: 0.2.1 (connector facebook-pages)
 
 ## facebook-pages/send-message@1
 
@@ -15384,7 +15384,7 @@ Answers a person on Messenger, within 24 hours of what they wrote. Facebook take
 - Effects: `facebook.send`
 - Connections: `facebook-pages`
 - Add: `blokctl node add facebook-pages/send-message@1`
-- Version: 0.2.0 (connector facebook-pages)
+- Version: 0.2.1 (connector facebook-pages)
 
 ## facebook-pages/verify-webhook@1
 
@@ -15396,7 +15396,7 @@ Checks the X-Hub-Signature-256 of a webhook and answers its events, one by one: 
 - Effects: none
 - Connections: `facebook-pages`
 - Add: `blokctl node add facebook-pages/verify-webhook@1`
-- Version: 0.2.0 (connector facebook-pages)
+- Version: 0.2.1 (connector facebook-pages)
 
 ## hacker-news/front-page@1
 
@@ -15444,7 +15444,7 @@ Answers the request Meta makes to a webhook's address before it uses it: checks 
 - Effects: none
 - Connections: `instagram`
 - Add: `blokctl node add instagram/confirm-webhook@1`
-- Version: 0.2.0 (connector instagram)
+- Version: 0.2.1 (connector instagram)
 
 ## instagram/create-media@1
 
@@ -15456,7 +15456,7 @@ Prepares an image, a reel, a story or a carousel from public URLs, and answers t
 - Effects: `instagram.media`
 - Connections: `instagram`
 - Add: `blokctl node add instagram/create-media@1`
-- Version: 0.2.0 (connector instagram)
+- Version: 0.2.1 (connector instagram)
 
 ## instagram/get-media-status@1
 
@@ -15468,7 +15468,7 @@ Says whether a container is ready to publish.
 - Effects: none
 - Connections: `instagram`
 - Add: `blokctl node add instagram/get-media-status@1`
-- Version: 0.2.0 (connector instagram)
+- Version: 0.2.1 (connector instagram)
 
 ## instagram/list-comments@1
 
@@ -15480,7 +15480,7 @@ Lists the comments of a post or reel.
 - Effects: none
 - Connections: `instagram`
 - Add: `blokctl node add instagram/list-comments@1`
-- Version: 0.2.0 (connector instagram)
+- Version: 0.2.1 (connector instagram)
 
 ## instagram/list-media@1
 
@@ -15492,7 +15492,7 @@ Lists the account's published media, newest first, a page at a time.
 - Effects: none
 - Connections: `instagram`
 - Add: `blokctl node add instagram/list-media@1`
-- Version: 0.2.0 (connector instagram)
+- Version: 0.2.1 (connector instagram)
 
 ## instagram/publish-media@1
 
@@ -15504,7 +15504,7 @@ Publishes a ready container. the Instagram API takes no idempotency key: a step 
 - Effects: `instagram.post`
 - Connections: `instagram`
 - Add: `blokctl node add instagram/publish-media@1`
-- Version: 0.2.0 (connector instagram)
+- Version: 0.2.1 (connector instagram)
 
 ## instagram/reply-comment@1
 
@@ -15516,7 +15516,7 @@ Answers a comment, under it. Instagram takes no idempotency key: a step that has
 - Effects: `instagram.write`
 - Connections: `instagram`
 - Add: `blokctl node add instagram/reply-comment@1`
-- Version: 0.2.0 (connector instagram)
+- Version: 0.2.1 (connector instagram)
 
 ## instagram/send-message@1
 
@@ -15528,7 +15528,7 @@ Answers a direct message within 24 hours of it, or writes once to who left a com
 - Effects: `instagram.send`
 - Connections: `instagram`
 - Add: `blokctl node add instagram/send-message@1`
-- Version: 0.2.0 (connector instagram)
+- Version: 0.2.1 (connector instagram)
 
 ## instagram/verify-webhook@1
 
@@ -15540,7 +15540,7 @@ Checks the X-Hub-Signature-256 of a webhook and answers its events, one by one: 
 - Effects: none
 - Connections: `instagram`
 - Add: `blokctl node add instagram/verify-webhook@1`
-- Version: 0.2.0 (connector instagram)
+- Version: 0.2.1 (connector instagram)
 
 ## linkedin/create-post@1
 
@@ -15720,7 +15720,7 @@ Adds an activity by hand. Strava takes no idempotency key: a step that has start
 - Effects: `strava.write`
 - Connections: `strava`
 - Add: `blokctl node add strava/create-activity@1`
-- Version: 0.1.1 (connector strava)
+- Version: 0.1.2 (connector strava)
 
 ## strava/list-activities@1
 
@@ -15732,7 +15732,7 @@ Lists the athlete's activities, a page at a time.
 - Effects: none
 - Connections: `strava`
 - Add: `blokctl node add strava/list-activities@1`
-- Version: 0.1.1 (connector strava)
+- Version: 0.1.2 (connector strava)
 
 ## upload-post/cancel-scheduled@1
 
@@ -15828,7 +15828,7 @@ Publishes a post, a reply or a quote as the token's user. X takes no idempotency
 - Effects: `x.post`
 - Connections: `x`
 - Add: `blokctl node add x/create-post@1`
-- Version: 0.2.0 (connector x)
+- Version: 0.2.1 (connector x)
 
 ## x/delete-post@1
 
@@ -15840,7 +15840,7 @@ Deletes one of the user's posts.
 - Effects: `x.post`
 - Connections: `x`
 - Add: `blokctl node add x/delete-post@1`
-- Version: 0.2.0 (connector x)
+- Version: 0.2.1 (connector x)
 
 ## x/get-user@1
 
@@ -15852,7 +15852,7 @@ Reads a person's profile by username, or the one of whoever gave the token.
 - Effects: none
 - Connections: `x`
 - Add: `blokctl node add x/get-user@1`
-- Version: 0.2.0 (connector x)
+- Version: 0.2.1 (connector x)
 
 ## x/like-post@1
 
@@ -15864,7 +15864,7 @@ Likes a post, or takes the like back.
 - Effects: `x.write`
 - Connections: `x`
 - Add: `blokctl node add x/like-post@1`
-- Version: 0.2.0 (connector x)
+- Version: 0.2.1 (connector x)
 
 ## x/list-user-posts@1
 
@@ -15876,7 +15876,7 @@ Lists a person's posts, the newest first.
 - Effects: none
 - Connections: `x`
 - Add: `blokctl node add x/list-user-posts@1`
-- Version: 0.2.0 (connector x)
+- Version: 0.2.1 (connector x)
 
 ## x/repost@1
 
@@ -15888,7 +15888,7 @@ Reposts a post, or takes the repost back.
 - Effects: `x.write`
 - Connections: `x`
 - Add: `blokctl node add x/repost@1`
-- Version: 0.2.0 (connector x)
+- Version: 0.2.1 (connector x)
 
 ## x/search-posts@1
 
@@ -15900,7 +15900,7 @@ Searches the posts of the last 7 days, newest first, a page at a time.
 - Effects: none
 - Connections: `x`
 - Add: `blokctl node add x/search-posts@1`
-- Version: 0.2.0 (connector x)
+- Version: 0.2.1 (connector x)
 
 ## x/send-message@1
 
@@ -15912,7 +15912,7 @@ Sends a person a direct message. X takes no idempotency key: a step that has sta
 - Effects: `x.send`
 - Connections: `x`
 - Add: `blokctl node add x/send-message@1`
-- Version: 0.2.0 (connector x)
+- Version: 0.2.1 (connector x)
 
 ## youtube/add-to-playlist@1
 
@@ -16092,7 +16092,7 @@ Reads a file of at most 5 MB.
 - Effects: none
 - Connections: `box`
 - Add: `blokctl node add box/download-file@1`
-- Version: 0.2.0 (connector box)
+- Version: 0.2.1 (connector box)
 
 ## box/list-folder@1
 
@@ -16104,7 +16104,7 @@ Lists what a folder holds, a page at a time.
 - Effects: none
 - Connections: `box`
 - Add: `blokctl node add box/list-folder@1`
-- Version: 0.2.0 (connector box)
+- Version: 0.2.1 (connector box)
 
 ## box/search@1
 
@@ -16116,7 +16116,7 @@ Searches files and folders by name and content.
 - Effects: none
 - Connections: `box`
 - Add: `blokctl node add box/search@1`
-- Version: 0.2.0 (connector box)
+- Version: 0.2.1 (connector box)
 
 ## box/share-file@1
 
@@ -16128,7 +16128,7 @@ Gives a file a shared link, or answers the one it has with the new access.
 - Effects: `box.share`
 - Connections: `box`
 - Add: `blokctl node add box/share-file@1`
-- Version: 0.2.0 (connector box)
+- Version: 0.2.1 (connector box)
 
 ## box/upload-file@1
 
@@ -16140,7 +16140,7 @@ Uploads a new file of at most 5 MB to a folder.
 - Effects: `box.write`
 - Connections: `box`
 - Add: `blokctl node add box/upload-file@1`
-- Version: 0.2.0 (connector box)
+- Version: 0.2.1 (connector box)
 
 ## box/verify-webhook@1
 
@@ -16152,7 +16152,7 @@ Checks a webhook's Box signatures and answers its event, parsed. One of the two 
 - Effects: none
 - Connections: `box`
 - Add: `blokctl node add box/verify-webhook@1`
-- Version: 0.2.0 (connector box)
+- Version: 0.2.1 (connector box)
 
 ## dropbox/confirm-webhook@1
 

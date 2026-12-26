@@ -1,6 +1,6 @@
 {
   "name": "box",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "category": "storage",
   "description": "Upload, download, list and search files in Box, share them by link, and check Box's webhooks.",
   "keywords": ["box", "files", "storage", "documents", "share", "upload", "webhook"],
@@ -17,11 +17,26 @@
       "provider": "box",
       "fields": {
         "webhookSecret": "Optional. A webhook signature key of the app, primary or secondary (secret), for verify-webhook.",
-        "accessToken": "An OAuth 2.0 access token (secret). It lasts an hour: the app refreshes it, or mints it with client credentials.",
+        "accessToken": "An OAuth 2.0 access token (secret). It lasts an hour; BLOK renews it for a connected account.",
         "apiBase": "Optional. Default https://api.box.com; the tests point it at the fake."
       }
     }
   },
   "dependencies": {},
-  "test": { "node": "box/list-folder@1", "inputs": { "folderId": "0", "limit": 1 } }
+  "auth": {
+    "type": "oauth2",
+    "authorizeUrl": "https://account.box.com/api/oauth2/authorize",
+    "tokenUrl": "https://api.box.com/oauth2/token",
+    "pkce": false,
+    "refresh": "rotates",
+    "expiresIn": 3600,
+    "scopes": {
+      "box/list-folder@1": ["root_readonly"],
+      "box/search@1": ["root_readonly"],
+      "box/download-file@1": ["root_readwrite"],
+      "box/share-file@1": ["root_readwrite"],
+      "box/upload-file@1": ["root_readwrite"]
+    }
+  },
+  "test": { "node": "box/list-folder@1", "inputs": { "folderId": "0", "limit": 1 }, "passes": ["forbidden"] }
 }

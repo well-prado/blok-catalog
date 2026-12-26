@@ -22,8 +22,8 @@ RD's words: `field: ERROR_TYPE: message`), `unauthorized` (401: a wrong key or a
 
 - `apiKey`: the account's public API key (Account > Integrations > API key), for `conversion`. It travels only in
   the `api_key` query parameter, and no error message carries the URL.
-- `accessToken`: an OAuth access token of an RD App, for `upsert-contact`. It lasts 24 hours: refresh it (with the
-  app's refresh token) outside the step and update the connection; an expired one answers `unauthorized`.
+- `accessToken`: an OAuth access token of an RD App, for `upsert-contact`. It lasts 24 hours; BLOK renews
+  it for a connected account. An expired one answers `unauthorized`.
 - `apiBase` (optional): default `https://api.rd.services`. The tests point it at the fake.
 
 ```bash
@@ -96,8 +96,22 @@ One step per node, as the `examples/` workflows use them:
 ]
 ```
 
+## Signing in
+
+BLOK can sign in and renew the token itself. Make an OAuth client at the service, keep it in a connection, and connect:
+
+```bash
+blokctl connection add rdstation --name rdstation-app --field clientId=... --field clientSecret=...
+blokctl connection connect rdstation --connector rdstation
+```
+
+The sign-in asks for the scopes of the Nodes your workflows use (`auth` in `connector.json`), and the step names the
+account like any connection. RD Station Marketing has no scopes. `apiKey`, for `conversion`, stays in an ordinary
+connection with the account's name.
+
 ## Changelog
 
+- 0.1.4: `blokctl connection connect` signs in and renews the token (Plane CAT-105).
 ### 0.1.0 - 2026-12-20
 
 - First release: `rdstation/conversion@1` and `rdstation/upsert-contact@1` (CAT-21).

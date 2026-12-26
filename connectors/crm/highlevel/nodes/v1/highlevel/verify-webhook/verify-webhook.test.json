@@ -23,7 +23,7 @@
       "name": "nothing listening: upstream_unavailable",
       "input": {
         "signature": "ocHXOrU7lzxLRGmp7TkXjt9a8Quv/PzZkVlEpuEvVQOgYV/5++WN97AOLriO59YtnVJ1E/3aQ7rQgPopPGuhCQ==",
-        "keyId": "testkey_12345678",
+        "keyId": "nobodyhasthis_00",
         "body": "{\"type\":\"ContactCreate\",\"id\":\"c1\",\"locationId\":\"loc\",\"timestamp\":\"2026-12-24T00:00:00Z\"}"
       },
       "expect": {

@@ -94,12 +94,9 @@ function checkManifest(root: string, c: Found, add: (r: Rule, at: string, m: str
 const AUTH_TYPES = ["oauth2", "key", "none"];
 const AUTH_KEYS = ["type", "authorizeUrl", "tokenUrl", "scopes", "scopeSeparator", "pkce", "refresh", "expiresIn", "clientAuth", "authorizeParams", "tokenParams", "fields"];
 const TEST_KEYS = ["node", "inputs", "passes", "ask", "cost", "why", "none"];
-// Signed in to by OAuth, with no "auth" checked against the service's own documentation yet (Plane CAT-105). A new
-// connector never goes here: it says its auth.
-export const AUTH_PENDING = new Set([
-  "box", "docusign", "facebook-pages", "gotowebinar", "harvest", "highlevel", "instagram", "keap", "raindrop", "rdstation",
-  "reddit", "spotify", "strava", "x", "zoho-crm",
-]);
+// Signed in to by OAuth, with no "auth" checked against the service's own documentation: Reddit's could not be read from here
+// (Plane CAT-105). A new connector never goes here: it says its auth.
+export const AUTH_PENDING = new Set(["reddit"]);
 const isMap = (v: unknown): v is Record<string, any> => !!v && typeof v === "object" && !Array.isArray(v);
 const words = (v: unknown) => typeof v === "string" && v.trim() !== "";
 

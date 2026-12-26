@@ -24384,9 +24384,9 @@
       "connections": {
         "gotowebinar": {
           "fields": {
-            "accessToken": "An OAuth 2.0 access token (secret). The app mints and refreshes it.",
+            "accessToken": "An OAuth 2.0 access token (secret). BLOK renews it for a connected account.",
             "apiBase": "Optional. Default https://api.getgo.com/G2W/rest/v2; the tests point it at the fake.",
-            "organizerKey": "The organizer's key: the token's answer has it, as organizer_key."
+            "organizerKey": "The organizer's key: the `id` that GET https://api.getgo.com/identity/v1/Users/me answers."
           },
           "provider": "gotowebinar"
         }
@@ -24998,7 +24998,7 @@
         }
       ],
       "path": "connectors/communication/gotowebinar",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "communication",
@@ -40731,7 +40731,7 @@
         }
       ],
       "path": "connectors/crm/highlevel",
-      "version": "0.2.0"
+      "version": "0.2.1"
     },
     {
       "category": "crm",
@@ -42081,7 +42081,7 @@
         }
       ],
       "path": "connectors/crm/keap",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "crm",
@@ -43601,7 +43601,7 @@
       "connections": {
         "rdstation": {
           "fields": {
-            "accessToken": "An OAuth access token of an RD App (secret), used by rdstation/upsert-contact@1. RD's tokens last 24 hours: refresh it outside the step.",
+            "accessToken": "An OAuth access token of an RD App (secret), used by rdstation/upsert-contact@1. It lasts 24 hours; BLOK renews it for a connected account.",
             "apiBase": "Optional. Default https://api.rd.services; the tests point it at the fake.",
             "apiKey": "The account's public API key for conversions (secret), used by rdstation/conversion@1. Sent as the api_key query parameter."
           },
@@ -43877,7 +43877,7 @@
         }
       ],
       "path": "connectors/crm/rdstation",
-      "version": "0.1.3"
+      "version": "0.1.4"
     },
     {
       "category": "crm",
@@ -44514,7 +44514,7 @@
       "connections": {
         "zoho": {
           "fields": {
-            "accessToken": "An OAuth access token with ZohoCRM.modules.ALL and ZohoCRM.coql.READ (secret). It lasts an hour: the app refreshes it.",
+            "accessToken": "An OAuth access token with ZohoCRM.modules.ALL and ZohoCRM.coql.READ (secret). It lasts an hour; BLOK renews it for a connected account.",
             "apiBase": "Optional. Your data center's API domain, default https://www.zohoapis.com (.eu, .in, .com.au, ...)."
           },
           "provider": "zoho"
@@ -44702,7 +44702,7 @@
         }
       ],
       "path": "connectors/crm/zoho-crm",
-      "version": "0.1.2"
+      "version": "0.1.3"
     },
     {
       "category": "data",
@@ -64111,7 +64111,7 @@
       "connections": {
         "docusign": {
           "fields": {
-            "accessToken": "A DocuSign OAuth access token with the signature scope (secret). The app mints and refreshes it (JWT grant or authorization code).",
+            "accessToken": "A DocuSign OAuth access token with the signature scope (secret). BLOK renews it for a connected account.",
             "accountId": "The API account id (a GUID), from the userinfo endpoint or Apps and Keys.",
             "apiBase": "The account's base URI from userinfo, e.g. https://na3.docusign.net. Default https://demo.docusign.net, the developer sandbox: set it for production."
           },
@@ -64337,7 +64337,7 @@
         }
       ],
       "path": "connectors/esign/docusign",
-      "version": "0.1.2"
+      "version": "0.1.3"
     },
     {
       "category": "esign",
@@ -85955,7 +85955,7 @@
       "connections": {
         "spotify": {
           "fields": {
-            "accessToken": "An OAuth 2.0 access token (secret); playlists need the user's playlist-modify scopes, the history user-read-recently-played. It lasts an hour: the app refreshes it.",
+            "accessToken": "An OAuth 2.0 access token (secret); playlists need the user's playlist-modify scopes, the history user-read-recently-played. It lasts an hour; BLOK renews it for a connected account.",
             "apiBase": "Optional. Default https://api.spotify.com/v1; the tests point it at the fake."
           },
           "provider": "spotify"
@@ -86317,7 +86317,7 @@
         }
       ],
       "path": "connectors/media/spotify",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "category": "messaging",
@@ -107608,7 +107608,7 @@
         }
       ],
       "path": "connectors/productivity/harvest",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "category": "productivity",
@@ -112989,7 +112989,7 @@
         }
       ],
       "path": "connectors/productivity/raindrop",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "category": "productivity",
@@ -128824,7 +128824,7 @@
         }
       ],
       "path": "connectors/social/facebook-pages",
-      "version": "0.2.0"
+      "version": "0.2.1"
     },
     {
       "category": "social",
@@ -129835,7 +129835,7 @@
         }
       ],
       "path": "connectors/social/instagram",
-      "version": "0.2.0"
+      "version": "0.2.1"
     },
     {
       "category": "social",
@@ -131138,7 +131138,7 @@
       "connections": {
         "strava": {
           "fields": {
-            "accessToken": "The athlete's OAuth 2.0 access token (secret) with activity:read, and activity:write to create. It lasts 6 hours: the app refreshes it.",
+            "accessToken": "The athlete's OAuth 2.0 access token (secret) with activity:read, and activity:write to create. It lasts 6 hours; BLOK renews it for a connected account.",
             "apiBase": "Optional. Default https://www.strava.com/api/v3; the tests point it at the fake."
           },
           "provider": "strava"
@@ -131391,7 +131391,7 @@
         }
       ],
       "path": "connectors/social/strava",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "category": "social",
@@ -132710,7 +132710,7 @@
         }
       ],
       "path": "connectors/social/x",
-      "version": "0.2.0"
+      "version": "0.2.1"
     },
     {
       "category": "social",
@@ -133915,7 +133915,7 @@
       "connections": {
         "box": {
           "fields": {
-            "accessToken": "An OAuth 2.0 access token (secret). It lasts an hour: the app refreshes it, or mints it with client credentials.",
+            "accessToken": "An OAuth 2.0 access token (secret). It lasts an hour; BLOK renews it for a connected account.",
             "apiBase": "Optional. Default https://api.box.com; the tests point it at the fake.",
             "webhookSecret": "Optional. A webhook signature key of the app, primary or secondary (secret), for verify-webhook."
           },
@@ -134402,7 +134402,7 @@
         }
       ],
       "path": "connectors/storage/box",
-      "version": "0.2.0"
+      "version": "0.2.1"
     },
     {
       "category": "storage",

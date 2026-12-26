@@ -1,6 +1,6 @@
 {
   "name": "raindrop",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "category": "productivity",
   "description": "Save bookmarks in Raindrop.io, search them and list the collections.",
   "keywords": [
@@ -25,5 +25,16 @@
     }
   },
   "dependencies": {},
-  "test": { "node": "raindrop/list-collections@1", "inputs": {} }
+  "auth": {
+    "type": "oauth2",
+    "authorizeUrl": "https://api.raindrop.io/v1/oauth/authorize",
+    "tokenUrl": "https://api.raindrop.io/v1/oauth/access_token",
+    "pkce": false,
+    "refresh": "rotates",
+    "expiresIn": 1209599,
+    "scopes": {
+      "*": []
+    }
+  },
+  "test": { "node": "raindrop/list-collections@1", "inputs": {}, "passes": ["forbidden"] }
 }
