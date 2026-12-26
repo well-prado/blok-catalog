@@ -1,9 +1,9 @@
 {
   "name": "google-sheets",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "category": "productivity",
   "description": "Read, find, append, update, upsert and delete rows in Google Sheets, make spreadsheets and their tabs, through the Sheets API v4, with an OAuth access token the app obtains.",
-  "keywords": ["google", "sheets", "spreadsheet", "google-sheets", "rows", "table", "csv", "append", "gsheets", "upsert", "lookup", "find", "delete", "tab", "worksheet"],
+  "keywords": ["google", "sheets", "spreadsheet", "google-sheets", "rows", "table", "csv", "append", "gsheets", "upsert", "lookup", "find", "delete", "tab", "worksheet", "trigger", "listen"],
   "nodes": [
     "google-sheets/add-tab@1",
     "google-sheets/append-rows@1",
@@ -15,6 +15,7 @@
     "google-sheets/find-rows@1",
     "google-sheets/list-new-rows@1",
     "google-sheets/list-tabs@1",
+    "google-sheets/listen@1",
     "google-sheets/read-rows@1",
     "google-sheets/update-range@1",
     "google-sheets/upsert-row@1"
@@ -38,6 +39,7 @@
     "expiresIn": 3600,
     "authorizeParams": { "access_type": "offline", "prompt": "consent" },
     "scopes": {
+      "google-sheets/listen@1": ["https://www.googleapis.com/auth/spreadsheets.readonly"],
       "google-sheets/find-rows@1": ["https://www.googleapis.com/auth/spreadsheets.readonly"],
       "google-sheets/list-new-rows@1": ["https://www.googleapis.com/auth/spreadsheets.readonly"],
       "google-sheets/list-tabs@1": ["https://www.googleapis.com/auth/spreadsheets.readonly"],

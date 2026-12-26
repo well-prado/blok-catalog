@@ -1,0 +1,35 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "AirtableRecords",
+  "description": "Runs once for each item airtable/listen@1 brings and counts it: put your own steps in its place. Ejected as workflows/v1/airtable-records/airtable-records.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "stream": {
+      "name": "airtable-records",
+      "group": "app",
+      "maxAttempts": 10,
+      "source": {
+        "node": "airtable/listen@1",
+        "inputs": {
+          "baseId": "app1",
+          "table": "Contacts"
+        },
+        "connect": {
+          "airtable": "airtable"
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "count",
+      "node": "counter/incr@1",
+      "inputs": {
+        "key": "airtable-records"
+      }
+    }
+  ],
+  "result": {
+    "seen": "${count.value}"
+  }
+}

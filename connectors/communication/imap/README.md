@@ -8,6 +8,7 @@ Reads a mailbox over IMAP with `imapflow` (2.15.2) and `mailparser` (3.15.9): Gm
 | `imap/list-messages@1` | Lists the messages of an IMAP mailbox that match a filter, without their bodies, oldest first | `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `quota_exceeded`, `upstream_unavailable` | none |
 | `imap/move-message@1` | Moves a message to another IMAP mailbox (Done, Trash) | `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `quota_exceeded`, `upstream_unavailable` | `imap.write` |
 | `imap/set-flags@1` | Marks a message of an IMAP mailbox as seen, flagged or answered, or takes the mark off | `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `quota_exceeded`, `upstream_unavailable` | `imap.write` |
+| `imap/listen@1` | Runs a workflow for each message that arrives in an IMAP mailbox, at once where the server has IDLE. The `source` of a `stream` trigger. | `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `quota_exceeded`, `upstream_unavailable` | `stream.source` |
 
 ## Steps
 
@@ -70,6 +71,21 @@ bun test             # from this folder
 bun run fake         # the server alone: prints the connection to bind; Ctrl-C removes it
 ```
 
+## A workflow for each new item
+
+The app has to stay running to listen, so on BLOK Cloud it does not sleep; an app that must sleep looks on a `cron` instead.
+
+### `imap/listen@1`
+
+Runs a workflow for each message that arrives in an IMAP mailbox, at once where the server has IDLE. It is the `source` of a `stream` trigger, run with `serve --workers` or `dev --workers`:
+
+```json
+{"trigger": {"stream": {"name": "imap-inbox", "group": "app", "maxAttempts": 10, "source": {"node": "imap/listen@1", "inputs": {}, "connect": {"imap": "imap"}}}}}
+```
+
+`${request.body}` is what imap/list-messages@1 answers for one, with mailbox and uidValidity; imap/get-message@1 reads the rest. Marks nothing as seen. The first time it starts from now, and a crash loses and repeats none. Needs BLOK 3.0.0-beta.27. When the server renumbers the mailbox (a new uidValidity), it starts again from now and says so in the log.
+
 ## Changelog
 
+- 0.2.0: `imap/listen@1`: a workflow for each new item (Plane CAT-100).
 - 0.1.0: first release.

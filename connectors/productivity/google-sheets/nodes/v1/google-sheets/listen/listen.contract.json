@@ -1,0 +1,61 @@
+{
+  "id": "google-sheets/listen@1",
+  "description": "Runs a workflow for each row added below the last one of a Google Sheets tab: the source of a stream trigger. request.body is {row, values}, values by the column names in row 1. The first time it starts from now, and a crash loses and repeats none. Needs BLOK 3.0.0-beta.27.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "spreadsheetId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "sheet": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The tab's name."
+      },
+      "everySeconds": {
+        "type": "integer",
+        "minimum": 10,
+        "maximum": 86400,
+        "description": "Seconds between looks. Default 60."
+      }
+    },
+    "required": [
+      "spreadsheetId",
+      "sheet"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "stream.source"
+  ],
+  "connections": {
+    "sheets": {
+      "provider": "google"
+    }
+  },
+  "uses": {
+    "modules": [
+      "google-sheets/lib@1"
+    ]
+  }
+}

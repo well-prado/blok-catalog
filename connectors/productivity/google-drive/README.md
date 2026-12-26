@@ -14,6 +14,7 @@ Lists, reads, uploads, downloads, copies, moves, shares and trashes Google Drive
 | `google-drive/trash-file@1` | Moves a file or folder to the trash, or back. Drive empties the trash after 30 days. `{fileId, restore?}` → `{trashed}` | `google-drive.write` |
 | `google-drive/share-file@1` | Shares a file or folder with a person, a group, a company or anyone with the link. `{fileId, role, with, email?, domain?, notify?, message?}` → `{permissionId, url}` | `google-drive.write` |
 | `google-drive/list-changes@1` | Lists the files added or changed since a point in time, for a workflow that runs on a schedule. `{cursor?, folderId?}` → `{files, removedIds, cursor}` | none |
+| `google-drive/listen@1` | Runs a workflow for each new file in Google Drive, or each change of one. The `source` of a `stream` trigger. | `stream.source` |
 
 Errors, the same on every node, each in Google's words and never with the token:
 
@@ -137,8 +138,24 @@ screen is in Testing, Google ends the sign-in after seven days: publish it, or k
 `upload-file` and `create-folder` ask only for `drive.file`, which sees the files the app made or the person opened
 with it. To write into any folder, change the scope to `https://www.googleapis.com/auth/drive` in blok.json.
 
+## A workflow for each new item
+
+The app has to stay running to listen, so on BLOK Cloud it does not sleep; an app that must sleep looks on a `cron` instead.
+When the service says it was asked too often, the next look waits as long as it asked. A changed input starts from now again.
+
+### `google-drive/listen@1`
+
+Runs a workflow for each new file in Google Drive, or each change of one. It is the `source` of a `stream` trigger, run with `serve --workers` or `dev --workers`:
+
+```json
+{"trigger": {"stream": {"name": "drive-files", "group": "app", "maxAttempts": 10, "source": {"node": "google-drive/listen@1", "inputs": {}, "connect": {"drive": "drive"}}}}}
+```
+
+`${request.body}` is {id, name, mimeType, size, modifiedTime, parents, url, trashed, createdTime}. Folders, deleted and trashed files are left out. The first time it starts from now, and a crash loses and repeats none. Needs BLOK 3.0.0-beta.27. New means its creation date: a file shared with you or moved into the folder was made before, and an uploader may set an old date. Use `"on": "changed"` for those.
+
 ## Changelog
 
+- 0.4.0: `google-drive/listen@1`: a workflow for each new item (Plane CAT-100).
 - 0.3.1: `blokctl connection connect` signs in and renews the token; `auth` and `test` in `connector.json` (Plane CAT-99).
 - 0.3.0: `google-drive/get-file@1`, `google-drive/create-folder@1`, `google-drive/copy-file@1`, `google-drive/update-file@1`, `google-drive/trash-file@1`, `google-drive/share-file@1` and `google-drive/list-changes@1`.
 - 0.2.0: catalog standard v1. Common error codes: `google_drive_refused` is now `invalid_input`, `forbidden`,

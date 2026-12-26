@@ -1,0 +1,54 @@
+{
+  "id": "rss/listen@1",
+  "description": "Runs a workflow for each new item of an RSS or Atom feed: the source of a stream trigger. request.body is an item as rss/read@1 answers it, {title, link, published, summary, id}, with the feed's {title, link} in feed. An item that changes is not new again. Refuses private and cloud metadata addresses. The first time it starts from now, and a crash loses and repeats none. Needs BLOK 3.0.0-beta.27.",
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "url"
+    ],
+    "properties": {
+      "url": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048,
+        "description": "The feed's http or https URL."
+      },
+      "everySeconds": {
+        "type": "integer",
+        "minimum": 60,
+        "maximum": 86400,
+        "description": "Seconds between looks. Default 900."
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  },
+  "errors": [
+    "invalid_input",
+    "forbidden",
+    "not_found",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable",
+    "timeout"
+  ],
+  "effects": [
+    "stream.source"
+  ],
+  "reuse": {
+    "checked": [
+      "rss/read@1",
+      "blokctl node search rss feed"
+    ],
+    "why": "rss/read@1 reads a feed once; this node is the source of a stream trigger and remembers which items ran."
+  }
+}

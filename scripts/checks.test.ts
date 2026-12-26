@@ -277,6 +277,17 @@ test("standard: a handler that tells the wait only in its message is red", () =>
   expect(rulesRed(dir)).toEqual([]);
 });
 
+test("standard: a copy of shared code changed by hand is red", () => {
+  const dir = fixture();
+  mkdirSync(join(dir, "kit"), { recursive: true });
+  writeFileSync(join(dir, "kit/poll.ts"), "export const a = 1;\n");
+  const copy = join(dir, dirname(HANDLER), "poll.ts");
+  writeFileSync(copy, "export const a = 1;\n");
+  expect(rulesRed(dir)).toEqual([]);
+  writeFileSync(copy, "export const a = 2;\n");
+  expect(rulesRed(dir)).toEqual(["standard"]);
+});
+
 test("standard: a timeout told as its number, 23", () => {
   const dir = fixture();
   edit(dir, HANDLER, (text) => `${text}\nexport const why = (e: any) => e?.code ?? e?.name;\n`);

@@ -19,6 +19,7 @@ package).
 | `gmail/create-label@1` | Creates a label. One that is there already is answered, not repeated. `{name}` → `{labelId, created}` | `gmail.write` |
 | `gmail/send-draft@1` | Sends a draft, for example one a person has read and approved. `{draftId}` → `{status, messageId?, threadId?}` | `gmail.send` |
 | `gmail/list-new-messages@1` | Lists the messages that arrived since a point in the mailbox's history, for a workflow that runs on a schedule. `{historyId?, labelId?}` → `{messages, historyId}` | none |
+| `gmail/listen@1` | Runs a workflow for each new message of a Gmail mailbox. The `source` of a `stream` trigger. | `stream.source` |
 
 Errors are the catalog's common codes (`STANDARD.md`), each in Google's words and never with the token:
 
@@ -172,8 +173,24 @@ The sign-in asks for the scopes of the Nodes your workflows use (`auth` in `conn
 account like any connection. Turn on this API in the Google Cloud project of the client. While the project's consent
 screen is in Testing, Google ends the sign-in after seven days: publish it, or keep it Internal to your Workspace.
 
+## A workflow for each new item
+
+The app has to stay running to listen, so on BLOK Cloud it does not sleep; an app that must sleep looks on a `cron` instead.
+When the service says it was asked too often, the next look waits as long as it asked. A changed input starts from now again.
+
+### `gmail/listen@1`
+
+Runs a workflow for each new message of a Gmail mailbox. It is the `source` of a `stream` trigger, run with `serve --workers` or `dev --workers`:
+
+```json
+{"trigger": {"stream": {"name": "gmail-inbox", "group": "app", "maxAttempts": 10, "source": {"node": "gmail/listen@1", "inputs": {}, "connect": {"gmail": "gmail"}}}}}
+```
+
+`${request.body}` is {id, threadId, from, to, subject, receivedAt, snippet, labelIds}; gmail/get-message@1 reads the rest. The first time it starts from now, and a crash loses and repeats none. Needs BLOK 3.0.0-beta.27. When nobody listened for a week or more, Gmail may have dropped its history: the node then searches from its last look on and says so in the log.
+
 ## Changelog
 
+- 0.6.0: `gmail/listen@1`: a workflow for each new item (Plane CAT-100).
 - 0.5.1: `blokctl connection connect` signs in and renews the token; `auth` and `test` in `connector.json` (Plane CAT-99).
 - 0.5.0: `gmail/create-draft@1` takes `replyToMessageId`: the draft is an answer in that message's thread.
 - 0.4.0: `gmail/get-thread@1`, `gmail/list-threads@1`, `gmail/trash-message@1`, `gmail/create-label@1`, `gmail/send-draft@1` and `gmail/list-new-messages@1`.

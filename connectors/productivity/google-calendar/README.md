@@ -13,6 +13,7 @@ Calendar API v3 over plain `fetch` (no googleapis package).
 | `google-calendar/get-event@1` | Reads one event, with who said they are coming. `{calendarId?, eventId}` → `{event}` | none |
 | `google-calendar/list-calendars@1` | Lists the calendars the account sees. `{}` → `{calendars}` | none |
 | `google-calendar/list-changed-events@1` | Lists the events made, changed or cancelled since a point in time, for a workflow that runs on a schedule. `{calendarId?, syncToken?}` → `{events, syncToken}` | none |
+| `google-calendar/listen@1` | Runs a workflow for each new event of a Google calendar, or each change of one. The `source` of a `stream` trigger. | `stream.source` |
 
 Errors, in Google's words and never with the token (the catalog's common codes):
 
@@ -159,8 +160,24 @@ The sign-in asks for the scopes of the Nodes your workflows use (`auth` in `conn
 account like any connection. Turn on this API in the Google Cloud project of the client. While the project's consent
 screen is in Testing, Google ends the sign-in after seven days: publish it, or keep it Internal to your Workspace.
 
+## A workflow for each new item
+
+The app has to stay running to listen, so on BLOK Cloud it does not sleep; an app that must sleep looks on a `cron` instead.
+When the service says it was asked too often, the next look waits as long as it asked. A changed input starts from now again.
+
+### `google-calendar/listen@1`
+
+Runs a workflow for each new event of a Google calendar, or each change of one. It is the `source` of a `stream` trigger, run with `serve --workers` or `dev --workers`:
+
+```json
+{"trigger": {"stream": {"name": "calendar-events", "group": "app", "maxAttempts": 10, "source": {"node": "google-calendar/listen@1", "inputs": {}, "connect": {"calendar": "calendar"}}}}}
+```
+
+`${request.body}` is an event as google-calendar/list-changed-events@1 answers it. A series of events is one event. The first time it starts from now, and a crash loses and repeats none. Needs BLOK 3.0.0-beta.27. When Google no longer keeps its place, it asks for what was updated since the last look and says so in the log.
+
 ## Changelog
 
+- 0.4.0: `google-calendar/listen@1`: a workflow for each new item (Plane CAT-100).
 - 0.3.1: `blokctl connection connect` signs in and renews the token; `auth` and `test` in `connector.json` (Plane CAT-99).
 ### 0.3.0 - 2026-12-24
 

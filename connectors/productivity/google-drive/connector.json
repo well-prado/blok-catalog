@@ -1,9 +1,9 @@
 {
   "name": "google-drive",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "category": "productivity",
   "description": "List, read, upload, download, copy, move, share and trash Google Drive files and folders through the Drive API v3, with an OAuth access token the app obtains.",
-  "keywords": ["google", "drive", "google-drive", "files", "upload", "download", "storage", "folder", "documents", "share", "move", "copy", "trash", "changes"],
+  "keywords": ["google", "drive", "google-drive", "files", "upload", "download", "storage", "folder", "documents", "share", "move", "copy", "trash", "changes", "trigger", "listen"],
   "nodes": [
     "google-drive/copy-file@1",
     "google-drive/create-folder@1",
@@ -11,6 +11,7 @@
     "google-drive/get-file@1",
     "google-drive/list-changes@1",
     "google-drive/list-files@1",
+    "google-drive/listen@1",
     "google-drive/share-file@1",
     "google-drive/trash-file@1",
     "google-drive/update-file@1",
@@ -35,6 +36,7 @@
     "expiresIn": 3600,
     "authorizeParams": { "access_type": "offline", "prompt": "consent" },
     "scopes": {
+      "google-drive/listen@1": ["https://www.googleapis.com/auth/drive.readonly"],
       "google-drive/list-files@1": ["https://www.googleapis.com/auth/drive.metadata.readonly"],
       "google-drive/get-file@1": ["https://www.googleapis.com/auth/drive.metadata.readonly"],
       "google-drive/list-changes@1": ["https://www.googleapis.com/auth/drive.metadata.readonly"],
