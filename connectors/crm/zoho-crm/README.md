@@ -16,7 +16,7 @@ or less is waited for once inside the node.
 
 `zoho`, provider `zoho`:
 
-- `accessToken`: An OAuth access token with ZohoCRM.modules.ALL and ZohoCRM.coql.READ (secret). It lasts an hour: the app refreshes it.
+- `accessToken`: An OAuth access token with ZohoCRM.modules.ALL and ZohoCRM.coql.READ (secret). It lasts an hour; BLOK renews it for a connected account.
 - `apiBase`: Optional. Your data center's API domain, default https://www.zohoapis.com (.eu, .in, .com.au, ...).
 
 ```bash
@@ -48,6 +48,21 @@ bun test             # from this folder, against the fake
 bun run fake         # the fake alone
 ```
 
+## Signing in
+
+BLOK can sign in and renew the token itself. Make an OAuth client at the service, keep it in a connection, and connect:
+
+```bash
+blokctl connection add zoho --name zoho-app --field clientId=... --field clientSecret=...
+blokctl connection connect zoho --connector zoho-crm
+```
+
+The sign-in asks for the scopes of the Nodes your workflows use (`auth` in `connector.json`), and the step names the
+account like any connection. `apiBase` comes with the token. Outside the United States give the client connection a
+`dc` field, the end of your Zoho address: `zoho.eu`, `zoho.in`, `zoho.com.au`, `zoho.jp`, `zoho.com.cn`, `zoho.sa` or
+`zohocloud.ca`.
+
 ## Changelog
 
+- 0.1.3: `blokctl connection connect` signs in and renews the token (Plane CAT-105).
 - 0.1.0: first release.

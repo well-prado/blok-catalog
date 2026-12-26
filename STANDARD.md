@@ -47,8 +47,8 @@ never repeats a common meaning (`x_refused`, `x_unreachable`, `x_rate_limited`, 
 
 Every `connector.json` says two things about its connection. `bun run gate` refuses a new connector without both.
 
-`"auth"` is how the service signs an app in. `{ "type": "key" }` is a secret somebody pastes, `{ "type": "none" }` a
-service that asks for nothing. With `oauth2`, `blokctl connection connect <name> --connector <connector>` writes the
+`"auth"` is how the service signs an app in. `{ "type": "key" }` is a secret somebody pastes (also a token BLOK cannot
+renew, Meta's: the README says how to get one that lasts), `{ "type": "none" }` a service that asks for nothing. With `oauth2`, `blokctl connection connect <name> --connector <connector>` writes the
 account from it, and BLOK gets the token and renews it (BLOK's guide `connected-accounts.md`):
 
 ```json

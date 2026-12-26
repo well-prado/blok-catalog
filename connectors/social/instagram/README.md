@@ -108,7 +108,16 @@ Connection fields added in this version:
 { "name": "verifyWebhook", "node": "instagram/verify-webhook@1", "inputs": { "signature": "${request.headers.x-hub-signature-256}", "body": "${request.rawBody}" }, "connect": { "instagram": "instagram" } }
 ```
 
+## Signing in
+
+BLOK does not sign in to Instagram by itself: paste a token. With the Facebook Login setup, use the long-lived token
+of the Page the account is linked to, which has no end date ([how to get
+one](https://developers.facebook.com/docs/facebook-login/guides/access-tokens/get-long-lived)). With Instagram Login
+the token lasts 60 days and must be renewed before that with `GET https://graph.instagram.com/refresh_access_token`,
+which BLOK does not call for you.
+
 ## Changelog
 
+- 0.2.1: how to get a token that does not end, and `auth` in `connector.json` (Plane CAT-105).
 - 0.2.0: `instagram/list-comments@1`, `instagram/reply-comment@1`, `instagram/send-message@1`, `instagram/confirm-webhook@1` and `instagram/verify-webhook@1`.
 - 0.1.0: first release.

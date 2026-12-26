@@ -1,6 +1,6 @@
 {
   "name": "highlevel",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "category": "crm",
   "description": "Find, read, upsert and tag HighLevel (GoHighLevel) contacts, write notes and tasks on them, upsert opportunities, send messages and check HighLevel's webhooks.",
   "keywords": ["highlevel", "gohighlevel", "ghl", "leadconnector", "crm", "contact", "opportunity", "sms", "whatsapp", "note", "task", "tag", "webhook"],
@@ -26,5 +26,25 @@
     }
   },
   "dependencies": {},
-  "test": { "node": "highlevel/find-contacts@1", "inputs": { "limit": 1 } }
+  "auth": {
+    "type": "oauth2",
+    "authorizeUrl": "https://marketplace.gohighlevel.com/oauth/chooselocation",
+    "tokenUrl": "https://services.leadconnectorhq.com/oauth/token",
+    "pkce": false,
+    "refresh": "rotates",
+    "expiresIn": 86399,
+    "tokenParams": { "user_type": "Location" },
+    "fields": { "token": "access_token", "locationId": "locationId" },
+    "scopes": {
+      "highlevel/get-contact@1": ["contacts.readonly"],
+      "highlevel/find-contacts@1": ["contacts.readonly"],
+      "highlevel/upsert-contact@1": ["contacts.write"],
+      "highlevel/tag-contact@1": ["contacts.write"],
+      "highlevel/add-note@1": ["contacts.write"],
+      "highlevel/create-task@1": ["contacts.write"],
+      "highlevel/upsert-opportunity@1": ["opportunities.write"],
+      "highlevel/send-message@1": ["conversations/message.write"]
+    }
+  },
+  "test": { "node": "highlevel/find-contacts@1", "inputs": { "limit": 1 }, "passes": ["forbidden"] }
 }

@@ -1,6 +1,6 @@
 {
   "name": "rdstation",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "category": "crm",
   "description": "Record lead conversions and upsert contacts by e-mail in RD Station Marketing.",
   "keywords": ["rdstation", "rd station", "marketing", "crm", "lead", "conversion", "contact", "lgpd", "brazil"],
@@ -10,11 +10,22 @@
       "provider": "rdstation",
       "fields": {
         "apiKey": "The account's public API key for conversions (secret), used by rdstation/conversion@1. Sent as the api_key query parameter.",
-        "accessToken": "An OAuth access token of an RD App (secret), used by rdstation/upsert-contact@1. RD's tokens last 24 hours: refresh it outside the step.",
+        "accessToken": "An OAuth access token of an RD App (secret), used by rdstation/upsert-contact@1. It lasts 24 hours; BLOK renews it for a connected account.",
         "apiBase": "Optional. Default https://api.rd.services; the tests point it at the fake."
       }
     }
   },
   "dependencies": {},
+  "auth": {
+    "type": "oauth2",
+    "authorizeUrl": "https://api.rd.services/auth/dialog",
+    "tokenUrl": "https://api.rd.services/auth/token?token_by=code",
+    "pkce": false,
+    "refresh": "keeps",
+    "expiresIn": 86400,
+    "scopes": {
+      "*": []
+    }
+  },
   "test": { "none": "Every Node sends, writes or spends something: use the connection once to try it." }
 }

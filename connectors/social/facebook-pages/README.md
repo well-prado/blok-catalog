@@ -100,7 +100,17 @@ Connection fields added in this version:
 { "name": "verifyWebhook", "node": "facebook-pages/verify-webhook@1", "inputs": { "signature": "${request.headers.x-hub-signature-256}", "body": "${request.rawBody}" }, "connect": { "facebook-pages": "facebook-pages" } }
 ```
 
+## Signing in
+
+A Page access token made from a long-lived user token has no end date, so it is a key to paste once: BLOK does not
+sign in to Facebook by itself. Ask for a user token with the permissions above in the Graph API Explorer or by
+Facebook Login, exchange it for a long-lived one (`GET /oauth/access_token?grant_type=fb_exchange_token`), then read
+the Page's token with it (`GET /{user-id}/accounts`). See [Meta's page on long-lived
+tokens](https://developers.facebook.com/docs/facebook-login/guides/access-tokens/get-long-lived). It stops working
+when the person changes the password or leaves the Page: the Node then answers `unauthorized`.
+
 ## Changelog
 
+- 0.2.1: how to get a token that does not end, and `auth` in `connector.json` (Plane CAT-105).
 - 0.2.0: `facebook-pages/list-comments@1`, `facebook-pages/delete-post@1`, `facebook-pages/send-message@1`, `facebook-pages/confirm-webhook@1` and `facebook-pages/verify-webhook@1`.
 - 0.1.0: first release.

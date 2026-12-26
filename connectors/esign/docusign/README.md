@@ -113,8 +113,23 @@ One step per node, as the `examples/` workflows use them:
 ]
 ```
 
+## Signing in
+
+BLOK can sign in and renew the token itself. Make an OAuth client at the service, keep it in a connection, and connect:
+
+```bash
+blokctl connection add docusign --name docusign-app --field clientId=... --field clientSecret=...
+blokctl connection connect docusign --connector docusign
+```
+
+The sign-in asks for the scopes of the Nodes your workflows use (`auth` in `connector.json`), and the step names the
+account like any connection. DocuSign does not send the account back: put `accountId` and `apiBase` (both in `GET
+https://account.docusign.com/oauth/userinfo`) in an ordinary connection with the account's name. For the developer
+sandbox give the client connection a `host` field, `account-d.docusign.com`.
+
 ## Changelog
 
+- 0.1.3: `blokctl connection connect` signs in and renews the token (Plane CAT-105).
 ### 0.1.0 - 2026-12-20
 
 - First release: `docusign/send@1` (one call, implements `esign/send@1`; a restarted step finds its envelope by a hidden custom field) and `docusign/status@1` (implements `esign/status@1`).

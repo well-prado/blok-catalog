@@ -20,7 +20,7 @@ or less is waited for once inside the node.
 
 `box`, provider `box`:
 
-- `accessToken`: An OAuth 2.0 access token (secret). It lasts an hour: the app refreshes it, or mints it with client credentials.
+- `accessToken`: An OAuth 2.0 access token (secret). It lasts an hour; BLOK renews it for a connected account.
 - `apiBase`: Optional. Default https://api.box.com; the tests point it at the fake.
 
 ```bash
@@ -77,7 +77,21 @@ Connection fields added in this version:
 { "name": "verifyWebhook", "node": "box/verify-webhook@1", "inputs": { "signature": "${request.headers.box-signature-primary}", "timestamp": "${request.headers.box-delivery-timestamp}", "secondary": "${request.headers.box-signature-secondary}", "body": "${request.rawBody}" }, "connect": { "box": "box" } }
 ```
 
+## Signing in
+
+BLOK can sign in and renew the token itself. Make an OAuth client at the service, keep it in a connection, and connect:
+
+```bash
+blokctl connection add box --name box-app --field clientId=... --field clientSecret=...
+blokctl connection connect box --connector box
+```
+
+The sign-in asks for the scopes of the Nodes your workflows use (`auth` in `connector.json`), and the step names the
+account like any connection. Tick the same scopes in the app's Configuration tab. `webhookSecret` stays in an ordinary
+connection with the account's name.
+
 ## Changelog
 
+- 0.2.1: `blokctl connection connect` signs in and renews the token (Plane CAT-105).
 - 0.2.0: `box/verify-webhook@1`.
 - 0.1.0: first release.

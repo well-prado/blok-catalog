@@ -1,6 +1,6 @@
 {
   "name": "strava",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "social",
   "description": "Read an athlete's Strava activities and add one by hand.",
   "keywords": [
@@ -19,11 +19,24 @@
     "strava": {
       "provider": "strava",
       "fields": {
-        "accessToken": "The athlete's OAuth 2.0 access token (secret) with activity:read, and activity:write to create. It lasts 6 hours: the app refreshes it.",
+        "accessToken": "The athlete's OAuth 2.0 access token (secret) with activity:read, and activity:write to create. It lasts 6 hours; BLOK renews it for a connected account.",
         "apiBase": "Optional. Default https://www.strava.com/api/v3; the tests point it at the fake."
       }
     }
   },
   "dependencies": {},
-  "test": { "node": "strava/list-activities@1", "inputs": { "limit": 1 } }
+  "auth": {
+    "type": "oauth2",
+    "authorizeUrl": "https://www.strava.com/oauth/authorize",
+    "tokenUrl": "https://www.strava.com/oauth/token",
+    "pkce": false,
+    "refresh": "rotates",
+    "expiresIn": 21600,
+    "scopeSeparator": ",",
+    "scopes": {
+      "strava/list-activities@1": ["activity:read"],
+      "strava/create-activity@1": ["activity:write"]
+    }
+  },
+  "test": { "node": "strava/list-activities@1", "inputs": { "limit": 1 }, "passes": ["forbidden"] }
 }
