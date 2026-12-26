@@ -1,6 +1,6 @@
 {
   "name": "paddle",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "category": "payments",
   "description": "Sell SaaS with Paddle Billing as merchant of record (it collects and remits sales tax and VAT): create a checkout transaction for catalog prices, read and cancel subscriptions, and check webhook signatures. A retried create looks for the transaction it already made instead of making a second one.",
   "keywords": ["paddle", "payment", "payments", "billing", "subscription", "saas", "merchant of record", "checkout", "vat", "sales tax", "webhook", "global"],

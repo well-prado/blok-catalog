@@ -9,6 +9,16 @@ const env = (name: string) => Bun.env[name] ?? "";
 const run = Date.now().toString(36); // keeps one run's rows, keys and users apart from the last one's
 const WRONG = "wrong-key";
 
+const ASAAS = "https://api-sandbox.asaas.com/v3";
+// A CPF whose two check digits are right, and nobody's we know of.
+const cpf = () => {
+  const d = Array.from({ length: 9 }, () => Math.floor(Math.random() * 10));
+  for (const n of [10, 11]) {
+    const rest = (d.reduce((sum, x, i) => sum + x * (n - i), 0) * 10) % 11;
+    d.push(rest % 10);
+  }
+  return d.join("");
+};
 const CLERK = "https://api.clerk.com/v1";
 const EMAIL = `live-${run}+clerk_test@example.com`; // Clerk's test addresses: nothing is ever sent to one
 let clerk = { userId: "", sessionToken: "" }; // what `up` made and `cases` needs
@@ -102,6 +112,50 @@ export const ACCOUNTS: Record<string, Service> = {
     connector: "groq", needs: ["GROQ_API_KEY"],
     up: async () => ({ connection: { apiKey: env("GROQ_API_KEY") }, bad: { apiKey: WRONG } }),
     cases: (call) => chat(call, "groq/chat@1", "openai/gpt-oss-20b"),
+  },
+
+  // The sandbox only (its keys start with $aact_hmlg_): the charges are paid with Asaas's published test card and taken back.
+  asaas: {
+    connector: "asaas", needs: ["ASAAS_SANDBOX_API_KEY"],
+    up: async () => ({ connection: { apiKey: env("ASAAS_SANDBOX_API_KEY"), apiBase: ASAAS, webhookToken: "live-webhook-token-0123456789abcdef" }, bad: { apiKey: WRONG, apiBase: ASAAS } }),
+    async cases(call, kit) {
+      const auth = { access_token: env("ASAAS_SANDBOX_API_KEY") };
+      const cpfCnpj = cpf();
+      const customer = (await call("a customer", "asaas/create-customer@1", { name: "Live Test", cpfCnpj, notificationDisabled: true, externalReference: `live-${run}` }))?.customerId;
+      const dueDate = new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10);
+      const made: string[] = [];
+      try {
+        await call("a customer with a wrong CPF", "asaas/create-customer@1", { name: "Live Test", cpfCnpj: "11111111111" }, { fails: "invalid_input" });
+        const pix = await call("a Pix charge", "asaas/create-charge@1", { customer, billingType: "PIX", value: 49.9, dueDate, externalReference: `live-${run}-pix` });
+        made.push(pix.id);
+        same("the Pix charge", [pix.status, pix.value, pix.paid], ["PENDING", 49.9, false]);
+        same("its Pix code", (await call("its QR code", "asaas/get-pix-qrcode@1", { id: pix.id }))?.payload.startsWith("000201"), true);
+        const slip = await call("a boleto", "asaas/create-charge@1", { customer, billingType: "BOLETO", value: 20, dueDate });
+        made.push(slip.id);
+        same("the boleto's address", typeof slip.bankSlipUrl, "string");
+        same("the charge by reference", (await call("by reference", "asaas/get-charge@1", { externalReference: `live-${run}-pix` }))?.id, pix.id);
+        await call("less than R$ 5", "asaas/create-charge@1", { customer, billingType: "PIX", value: 1, dueDate }, { fails: "invalid_input" });
+        await call("no such charge", "asaas/get-charge@1", { id: "pay_nope" }, { fails: "not_found" });
+        await call("a wrong key", "asaas/get-charge@1", { id: pix.id }, { fails: "unauthorized", on: "bad" });
+
+        const { creditCardToken } = await kit.json("POST", `${ASAAS}/creditCard/tokenizeCreditCard`, auth, {
+          customer, remoteIp: "203.0.113.7",
+          creditCard: { holderName: "LIVE TEST", number: "4539656048392220", expiryMonth: "12", expiryYear: `${new Date().getFullYear() + 2}`, ccv: "123" },
+          creditCardHolderInfo: { name: "Live Test", email: "live@example.com", cpfCnpj, postalCode: "01310100", addressNumber: "1", phone: "11987654321" },
+        });
+        const card = await call("a card charge", "asaas/create-charge@1", { customer, billingType: "CREDIT_CARD", value: 30, dueDate, creditCardToken, remoteIp: "203.0.113.7" });
+        same("the card charge", [card.status, card.paid], ["CONFIRMED", true]);
+        same("a part back", (await call("a refund of a part", "asaas/refund-charge@2", { id: card.id, amountCents: 1000 }))?.refundedValue, 10);
+        const all = await call("a refund of the rest", "asaas/refund-charge@2", { id: card.id, full: true });
+        same("all back", [all?.status, all?.refundedValue], ["REFUNDED", 30]);
+        await call("a refund of a charge nobody paid", "asaas/refund-charge@2", { id: pix.id, full: true }, { fails: "provider_rejected" });
+        const hook = { headers: { "Asaas-Access-Token": "live-webhook-token-0123456789abcdef" }, rawBody: "{}" };
+        same("the webhook's token", (await call("a webhook's token", "asaas/verify-webhook@1", hook))?.valid, true);
+      } finally {
+        for (const id of made) await kit.json("DELETE", `${ASAAS}/payments/${id}`, auth);
+        if (customer) await kit.json("DELETE", `${ASAAS}/customers/${customer}`, auth);
+      }
+    },
   },
 
   // On the cheapest model; Claude Haiku 5.5 takes no temperature. The key's budget is real money: the run says what it used.

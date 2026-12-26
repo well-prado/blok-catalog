@@ -11124,7 +11124,7 @@ Cancels a Paddle Billing subscription (POST /subscriptions/{id}/cancel): effecti
 - Effects: `paddle.subscription`
 - Connections: `paddle`
 - Add: `blokctl node add paddle/cancel-subscription@1`
-- Version: 0.1.2 (connector paddle)
+- Version: 0.1.3 (connector paddle)
 
 ## paddle/create-transaction@1
 
@@ -11136,7 +11136,7 @@ Creates a Paddle Billing transaction (POST /transactions) for catalog prices, Pa
 - Effects: `paddle.transaction`
 - Connections: `paddle`
 - Add: `blokctl node add paddle/create-transaction@1`
-- Version: 0.1.2 (connector paddle)
+- Version: 0.1.3 (connector paddle)
 
 ## paddle/get-subscription@1
 
@@ -11148,7 +11148,7 @@ Reads a Paddle Billing subscription (GET /subscriptions/{id}): its status, custo
 - Effects: none
 - Connections: `paddle`
 - Add: `blokctl node add paddle/get-subscription@1`
-- Version: 0.1.2 (connector paddle)
+- Version: 0.1.3 (connector paddle)
 
 ## paddle/verify-webhook@1
 
@@ -11160,7 +11160,7 @@ Checks a Paddle Billing webhook's Paddle-Signature header (ts=<unix>;h1=<hex>, r
 - Effects: none
 - Connections: `paddle`
 - Add: `blokctl node add paddle/verify-webhook@1`
-- Version: 0.1.2 (connector paddle)
+- Version: 0.1.3 (connector paddle)
 
 ## pagarme/create-order@1
 

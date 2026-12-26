@@ -47,7 +47,9 @@ export async function call(ctx: Ctx, method: "GET" | "POST", path: string, body?
   const e = parsed?.error ?? {};
   const fields = Array.isArray(e.errors) ? e.errors.map((x: any) => `${x?.field}: ${x?.message}`).join("; ") : "";
   const said = [`Paddle answered HTTP ${res.status}`, typeof e.code === "string" ? e.code : "", typeof e.detail === "string" ? e.detail : "", fields].filter(Boolean).join(": ");
-  if (res.status === 401) throw fail("unauthorized", `Paddle refused the API key (HTTP 401${typeof e.code === "string" ? ` ${e.code}` : ""})`);
+  // Seen on the sandbox: a wrong key is a 403 with one of these codes, the status of a key without the permission.
+  const badKey = res.status === 403 && /^(authentication_|invalid_token$)/.test(String(e.code));
+  if (res.status === 401 || badKey) throw fail("unauthorized", `Paddle refused the API key (HTTP ${res.status}${typeof e.code === "string" ? ` ${e.code}` : ""})`);
   if (res.status === 403) throw fail("forbidden", said);
   if (res.status === 404) throw fail("not_found", said);
   if (res.status === 409) throw fail("conflict", said);

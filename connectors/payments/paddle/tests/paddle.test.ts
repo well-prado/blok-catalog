@@ -234,6 +234,8 @@ describe("errors", () => {
   const scripted: [number, string, string][] = [
     [400, "bad_request", "invalid_input"],
     [401, "authentication_malformed", "unauthorized"],
+    [403, "authentication_malformed", "unauthorized"],
+    [403, "invalid_token", "unauthorized"],
     [403, "forbidden", "forbidden"],
     [404, "not_found", "not_found"],
     [429, "too_many_requests", "rate_limited"],
