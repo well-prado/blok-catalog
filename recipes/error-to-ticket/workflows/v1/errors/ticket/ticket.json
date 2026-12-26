@@ -1,7 +1,7 @@
 {
   "$schema": "../../../../.blok/project-workflow.schema.json",
   "name": "ErrorsTicket",
-  "description": "One error occurrence, from POST /errors or a workflow's onError: fingerprints it (SHA-256 of service, type and message) and counts it; the first time opens a Plane work item (external id error:<fingerprint>, so two first reports at once still make one) and keeps its id, every other time comments on that work item with the count. With BLOK_PUBLIC_ERRORS_TO_SENTRY=on it also reports the error to Sentry, grouped by the same fingerprint. A durable job: a Plane or Sentry outage retries it, and neither ever gets the same work item, comment or event twice.",
+  "description": "One error occurrence, from POST /errors, a run that failed or a workflow's onError (times: how many it stands for, 1 when absent): fingerprints it (SHA-256 of service, type and message) and counts it; the first time opens a Plane work item (external id error:<fingerprint>, so two first reports at once still make one) and keeps its id, every other time comments on that work item with the count. With BLOK_PUBLIC_ERRORS_TO_SENTRY=on it also reports the error to Sentry, grouped by the same fingerprint. A durable job: a Plane or Sentry outage retries it, and neither ever gets the same work item, comment or event twice.",
   "version": "1.0.0",
   "trigger": {
     "queue": {
@@ -26,7 +26,8 @@
           "fingerprint": "${fp.hash}",
           "service": "${request.body.service}",
           "type": "${request.body.type}",
-          "message": "${request.body.message}"
+          "message": "${request.body.message}",
+          "times": "${request.body.times}"
         }
       },
       "output": {

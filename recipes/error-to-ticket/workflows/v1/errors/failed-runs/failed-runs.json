@@ -1,0 +1,21 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "ErrorsFailedRuns",
+  "description": "Hears of every run of the app that failed for good or got stuck, whatever started it, and opens or comments on its work item by itself. The kind of error is the workflow, the error code and the step; failures alike within a minute come as one, with their count. A ticket that fails here starts no other.",
+  "version": "1.0.0",
+  "trigger": { "runs": { "on": ["failed", "stuck"] } },
+  "steps": [
+    {
+      "name": "ticket",
+      "node": "workflows/errors/ticket@1",
+      "inputs": {
+        "service": "${request.body.workflow}",
+        "type": "${request.body.error.code}",
+        "message": "${request.body.kind} at step ${request.body.step}",
+        "stack": "${request.body.error.message}\nRun ${request.body.runId}, attempt ${request.body.attempt}, at ${request.body.at}",
+        "times": "${request.body.count}"
+      }
+    }
+  ],
+  "result": { "fingerprint": "${ticket.fingerprint}", "count": "${ticket.count}" }
+}
