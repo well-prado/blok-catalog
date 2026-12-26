@@ -1,0 +1,32 @@
+{
+  "node": "woocommerce/delete-webhook@1",
+  "connections": {
+    "woocommerce": {
+      "siteUrl": "http://127.0.0.1:9",
+      "consumerKey": "fake-consumerkey",
+      "consumerSecret": "fake-consumersecret",
+      "webhookSecret": "fake-webhook-secret-of-32-characters"
+    }
+  },
+  "cases": [
+    {
+      "name": "neither webhookId nor url: invalid_input",
+      "input": {
+        "topic": "order.created"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "webhookId": "1",
+        "topic": "order.created"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

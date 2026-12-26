@@ -1,0 +1,110 @@
+{
+  "id": "stripe/ensure-webhook@1",
+  "description": "Leaves one Stripe webhook of an account at this address, however many times it runs: changes the one of webhookId, else the one at the url, or makes it, and deletes others at the same url. Stripe gives the signing secret once, when the endpoint is made: it comes encrypted in secretSealed. An endpoint of this url whose webhookId is not given is made again, since its secret is lost.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "pattern": "^https://",
+        "description": "The whole address of the app's route, https only."
+      },
+      "events": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "Stripe's event names, as checkout.session.completed, or [\"*\"]."
+      },
+      "connect": {
+        "type": "boolean",
+        "description": "Events of the connected accounts instead of the account's own. Counts only when it is made."
+      },
+      "apiVersion": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The API version its events come in. Default: the account's. Counts only when it is made."
+      },
+      "renew": {
+        "type": "boolean",
+        "description": "Make a new webhook, with a new secret, and delete this one."
+      },
+      "webhookId": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The webhookId this node answered before, kept by the app; null or absent the first time. With it, a new url moves the same webhook."
+      },
+      "aad": {
+        "type": "string",
+        "description": "Context the encrypted secret is bound to: give the same as the step's `sealed` `aad`. Default none."
+      }
+    },
+    "required": [
+      "url",
+      "events"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "updated"
+        ]
+      },
+      "webhookId": {
+        "type": "string"
+      },
+      "secretSealed": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The signing secret as crypto/encrypt@1 encrypts it, under the `key` connection: keep it beside the id. null when the webhook was not made in this run: the one kept still holds."
+      }
+    },
+    "required": [
+      "status",
+      "webhookId",
+      "secretSealed"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "stripe.webhook"
+  ],
+  "connections": {
+    "stripe": {
+      "provider": "stripe"
+    },
+    "key": {
+      "provider": "secret"
+    }
+  },
+  "uses": {
+    "modules": [
+      "stripe/lib@1"
+    ]
+  }
+}

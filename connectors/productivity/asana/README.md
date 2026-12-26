@@ -16,11 +16,25 @@ Create, update, list and comment on Asana tasks through the Asana REST API.
 | `asana/list-projects@1` | Lists a workspace's projects that are not archived. `{workspaceId, limit?, offset?}` → `{projects, offset}` | none |
 | `asana/list-sections@1` | Lists a project's sections, in order. `{projectId}` → `{sections}` | none |
 | `asana/verify-webhook@1` | Checks the X-Hook-Signature of a webhook and answers its events, parsed. `{signature, body}` → `{events}` | none |
+| `asana/ensure-webhook@1` | Leaves one webhook of a project, task or other resource at an address, however many times it runs. `{url, workspace, resource, filters?, renew?, webhookId?, aad?}` → `{status, webhookId, secretSealed}` | `asana.webhook` |
+| `asana/delete-webhook@1` | Deletes a webhook by its id, or every one at a url. `{webhookId?, url?, workspace, resource}` → `{deleted}` | `asana.webhook` |
 
 Errors are the catalog's common codes (STANDARD.md), the message in Asana's words: `invalid_input` (400, 422),
 `unauthorized` (401), `forbidden` (403), `not_found` (404), `conflict` (409), `provider_rejected` (any other 4xx),
 `rate_limited` (429) and `upstream_unavailable` (no answer, a dropped connection, a 5xx). A 429 that asks for 5 seconds
 or less is waited for once inside the node. `provider_rejected` also covers Asana's 402 (the feature is not in the workspace's plan).
+
+## The webhook registers itself
+
+`ensure-webhook` leaves one webhook at the address, whether it runs once or a hundred times. Asana gives its secret once, when the webhook is made: it comes encrypted in secretSealed. The route must be up and answer Asana's first request (see the README).
+
+```json
+{"name": "webhook", "node": "asana/ensure-webhook@1", "inputs": {"url": "${env.BLOK_PUBLIC_URL}/hooks/asana", "workspace": "w1", "resource": "p1", "webhookId": "${kept.rows.0.webhook_id}"}, "connect": {"asana": "asana", "key": "webhook-key"}}
+```
+
+Keep the `webhookId` and `secretSealed` in a table, one row for each environment, and give the id back on the next run: a new domain then moves the same
+webhook, and a preview makes one of its own instead of taking production's. Any other webhook at the same url is deleted: the address
+is this step's alone. The recipe `service-webhooks` has the table, the hourly check and the run at publish.
 
 ## Connection
 
@@ -73,9 +87,10 @@ bun run fake         # the fake alone
 
 ## More steps
 
-Asana starts a webhook with a request whose `X-Hook-Secret` header the route must send back: answer it with
-`"response": { "headers": { "x-hook-secret": "${request.headers.x-hook-secret}" } }`, and keep that value as the connection's
-`webhookSecret`. `search-tasks` needs a paid Asana plan.
+Asana starts a webhook with a request whose `X-Hook-Secret` header the route must send back, before it answers the call that makes
+the webhook. So the route has `"response": { "headers": { "x-hook-secret": "${request.headers.x-hook-secret}" } }`, and its steps run
+only for a signed notice, `"if": "${request.headers.x-hook-signature} != null"`. `ensure-webhook` answers that secret encrypted;
+made by hand, it is the connection's `webhookSecret`. `search-tasks` needs a paid Asana plan.
 
 Connection fields added in this version:
 

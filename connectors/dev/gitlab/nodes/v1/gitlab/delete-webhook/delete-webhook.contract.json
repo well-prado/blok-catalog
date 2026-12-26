@@ -1,0 +1,68 @@
+{
+  "id": "gitlab/delete-webhook@1",
+  "description": "Deletes a GitLab webhook of a project by its id, or every one at a url. One that is not there is already deleted.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "webhookId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "What ensure-webhook@1 answered. Give this or url."
+      },
+      "url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Every webhook at this address, when webhookId is not given."
+      },
+      "project": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The project's id or its full path (group/app)."
+      }
+    },
+    "required": [
+      "project"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "deleted": {
+        "type": "integer",
+        "description": "How many were there and are gone."
+      }
+    },
+    "required": [
+      "deleted"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "gitlab.webhook"
+  ],
+  "connections": {
+    "gitlab": {
+      "provider": "gitlab"
+    }
+  },
+  "uses": {
+    "modules": [
+      "gitlab/lib@1"
+    ]
+  }
+}

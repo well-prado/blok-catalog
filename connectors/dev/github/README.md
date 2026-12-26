@@ -23,6 +23,8 @@ verifies webhook signatures through the GitHub REST API
 | `github/list-releases@1` | Lists a repository's releases, newest first. `{owner, repo, perPage?, page?}` → `{releases, hasMore}` | the common codes | none |
 | `github/create-release@1` | Publishes a release, making its tag when it does not exist. A tag that already has one is conflict. `{owner, repo, tag, target?, name?, body?, generateNotes?, draft?, prerelease?}` → `{status, releaseId?, url?}` | the common codes | `github.write` |
 | `github/get-repo@1` | Reads a repository: its main branch, stars, open issues and visibility. `{owner, repo}` → `{fullName, description, private, archived, defaultBranch, language, topics, stars, forks, openIssues, url, pushedAt}` | the common codes | none |
+| `github/ensure-webhook@1` | Leaves one webhook of a repository at an address, however many times it runs. `{url, owner, repo, events, webhookId?}` → `{status, webhookId}` | `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable` | `github.webhook` |
+| `github/delete-webhook@1` | Deletes a webhook by its id, or every one at a url. `{webhookId?, url?, owner, repo}` → `{deleted}` | `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable` | `github.webhook` |
 
 The API nodes' errors are the catalog's common codes (STANDARD.md), the message in GitHub's words: `invalid_input`
 (400, 422 `Validation Failed`: an unknown ref, an undeclared input, no `workflow_dispatch` trigger), `unauthorized`
@@ -30,6 +32,18 @@ The API nodes' errors are the catalog's common codes (STANDARD.md), the message 
 workflow, or one the token cannot see), `conflict` (409), `provider_rejected` (410: issues turned off; any other 4xx),
 `rate_limited` (429, or a 403 with `retry-after` or `x-ratelimit-remaining: 0`; the message gives the wait),
 `upstream_unavailable` (no answer, a dropped connection, a 5xx).
+
+## The webhook registers itself
+
+`ensure-webhook` leaves one webhook at the address, whether it runs once or a hundred times. The connection's webhookSecret signs what it sends, and goes with every update.
+
+```json
+{"name": "webhook", "node": "github/ensure-webhook@1", "inputs": {"url": "${env.BLOK_PUBLIC_URL}/hooks/github", "owner": "acme", "repo": "app", "events": ["issues"], "webhookId": "${kept.rows.0.webhook_id}"}, "connect": {"github": "github"}}
+```
+
+Keep the `webhookId` in a table, one row for each environment, and give the id back on the next run: a new domain then moves the same
+webhook, and a preview makes one of its own instead of taking production's. Any other webhook at the same url is deleted: the address
+is this step's alone. The recipe `service-webhooks` has the table, the hourly check and the run at publish.
 
 ## Connection
 

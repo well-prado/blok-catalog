@@ -8,11 +8,24 @@ List Typeform forms and read their responses, all or only the new ones, and chec
 | `typeform/list-responses@1` | Lists a form's finished responses, the newest first. `{formId, since?, until?, query?, limit?, before?}` → `{responses, total, before}` | none |
 | `typeform/list-new-responses@1` | Lists the responses sent since the run before, the oldest first, for a workflow that runs on a schedule. The first run answers nothing and the cursor to keep. `{formId, cursor?}` → `{responses, cursor, more}` | none |
 | `typeform/verify-webhook@1` | Checks the Typeform-Signature of a webhook and answers the response in it. `{signature, body}` → `{eventId, formId, response}` | none |
+| `typeform/ensure-webhook@1` | Leaves one webhook of a form at an address, however many times it runs. `{url, formId, tag, partial?}` → `{status, webhookId}` | `typeform.webhook` |
+| `typeform/delete-webhook@1` | Deletes a form's webhook by its tag. `{formId, tag}` → `{deleted}` | `typeform.webhook` |
 
 Errors are the catalog's common codes (STANDARD.md), the message in Typeform's words: `invalid_input` (400, 422),
 `unauthorized` (401), `forbidden` (403), `not_found` (404), `conflict` (409), `provider_rejected` (any other 4xx),
 `rate_limited` (429) and `upstream_unavailable` (no answer, a dropped connection, a 5xx). A 429 that asks for 5 seconds
 or less is waited for once inside the node.
+
+## The webhook registers itself
+
+`ensure-webhook` leaves one webhook under its `tag`, whether it runs once or a hundred times, and a new domain moves it. Use a tag
+for each environment, so that a preview makes one of its own instead of taking production's.
+
+```json
+{"name": "webhook", "node": "typeform/ensure-webhook@1", "inputs": {"url": "${env.BLOK_PUBLIC_URL}/hooks/typeform", "formId": "abc", "tag": "${env.BLOK_PUBLIC_ENVIRONMENT}"}, "connect": {"typeform": "typeform"}}
+```
+
+The recipe `service-webhooks` runs such a step at publish and every hour.
 
 ## Connection
 

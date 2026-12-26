@@ -1,0 +1,82 @@
+{
+  "id": "paypal/ensure-webhook@1",
+  "description": "Leaves one PayPal webhook of the REST app at this address, however many times it runs: changes the one of webhookId, else the one at the url, or makes it, and deletes others at the same url. PayPal gives no secret: keep the webhookId and give it to paypal/verify-webhook@1.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "pattern": "^https://",
+        "description": "The whole address of the app's route, https only."
+      },
+      "events": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "PayPal's event names, as PAYMENT.CAPTURE.COMPLETED, or [\"*\"]."
+      },
+      "webhookId": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The webhookId this node answered before, kept by the app; null or absent the first time. With it, a new url moves the same webhook."
+      }
+    },
+    "required": [
+      "url",
+      "events"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "updated"
+        ]
+      },
+      "webhookId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status",
+      "webhookId"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "paypal.webhook"
+  ],
+  "connections": {
+    "paypal": {
+      "provider": "paypal"
+    }
+  },
+  "uses": {
+    "modules": [
+      "paypal/lib@1"
+    ]
+  }
+}

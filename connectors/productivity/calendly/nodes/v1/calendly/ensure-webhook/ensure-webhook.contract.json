@@ -1,0 +1,96 @@
+{
+  "id": "calendly/ensure-webhook@1",
+  "description": "Leaves one Calendly webhook of a person or the whole organization at this address, however many times it runs: changes the one of webhookId, else the one at the url, or makes it, and deletes others at the same url. The connection's webhookSecret is its signing key. Calendly changes nothing in place: another url, other events or a missing webhookId make a new one and delete the old.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "pattern": "^https://",
+        "description": "The whole address of the app's route, https only."
+      },
+      "everyone": {
+        "type": "boolean",
+        "description": "The whole organization, for an admin or owner. Default: the token's own person."
+      },
+      "events": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "enum": [
+            "invitee.created",
+            "invitee.canceled",
+            "invitee_no_show.created",
+            "invitee_no_show.deleted",
+            "routing_form_submission.created"
+          ]
+        },
+        "description": "What it tells."
+      },
+      "renew": {
+        "type": "boolean",
+        "description": "Make it again: use it after the connection's webhookSecret changed."
+      },
+      "webhookId": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The webhookId this node answered before, kept by the app; null or absent the first time. With it, a new url moves the same webhook."
+      }
+    },
+    "required": [
+      "url",
+      "events"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "updated"
+        ]
+      },
+      "webhookId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status",
+      "webhookId"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "calendly.webhook"
+  ],
+  "connections": {
+    "calendly": {
+      "provider": "calendly"
+    }
+  },
+  "uses": {
+    "modules": [
+      "calendly/lib@1"
+    ]
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "service-webhooks/stripe",
+  "description": "Takes Stripe's notices: checks each with the secret Stripe gave when the webhook was made, and answers one already taken without doing it again.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/webhooks/stripe",
+      "errors": {
+        "invalid_signature": 401,
+        "invalid_input": 400,
+        "unauthorized": 401
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "kept",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "service-webhooks/kept",
+        "params": {
+          "environment": "${env.BLOK_PUBLIC_ENVIRONMENT}",
+          "service": "stripe"
+        }
+      }
+    },
+    {
+      "fail": "unauthorized",
+      "message": "This environment has no webhook at Stripe yet: run service-webhooks/ensure.",
+      "if": "${kept.rows.0.secret_sealed} == null"
+    },
+    {
+      "name": "checked",
+      "node": "stripe/verify-webhook@1",
+      "inputs": {
+        "payload": "${request.rawBody}",
+        "signature": "${request.headers.stripe-signature}"
+      },
+      "connect": {
+        "stripe": "stripe"
+      },
+      "sealed": {
+        "stripe": {
+          "value": "${kept.rows.0.secret_sealed}",
+          "key": "webhook-key",
+          "field": "webhookSecret",
+          "aad": "${env.BLOK_PUBLIC_ENVIRONMENT}"
+        }
+      }
+    },
+    {
+      "name": "first",
+      "node": "once/claim@1",
+      "inputs": {
+        "key": "stripe:${checked.eventId}"
+      }
+    }
+  ],
+  "result": {
+    "received": true
+  }
+}

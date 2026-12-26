@@ -1,0 +1,61 @@
+{
+  "id": "paypal/delete-webhook@1",
+  "description": "Deletes a PayPal webhook of the REST app by its id, or every one at a url. One that is not there is already deleted.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "webhookId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "What ensure-webhook@1 answered. Give this or url."
+      },
+      "url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Every webhook at this address, when webhookId is not given."
+      }
+    },
+    "required": [],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "deleted": {
+        "type": "integer",
+        "description": "How many were there and are gone."
+      }
+    },
+    "required": [
+      "deleted"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "paypal.webhook"
+  ],
+  "connections": {
+    "paypal": {
+      "provider": "paypal"
+    }
+  },
+  "uses": {
+    "modules": [
+      "paypal/lib@1"
+    ]
+  }
+}

@@ -9,6 +9,8 @@ Takes global payments with PayPal over its REST API (Orders v2 and Payments v2; 
 | `paypal/refund@1` (implements `payment/refund@1`) | `POST /v2/payments/captures/{id}/refund`: `{id (capture id), amountCents?, currency?, noteToPayer?, invoiceId?}` → `{id, status, provider: "paypal", captureId, amountCents, currency}`; no `amountCents` refunds what is left | `paypal.refund` |
 | `paypal/refund@2` | The same refund, with `amountCents` or `full: true`: one must come. **Use this one.** | `paypal.refund` |
 | `paypal/verify-webhook@1` (implements `payment/verify-webhook@1`) | `POST /v1/notifications/verify-webhook-signature`: `{headers, rawBody, toleranceSeconds?}` → `{valid: true, event, eventId?, type?, resourceId?, createdAt?}` | none |
+| `paypal/ensure-webhook@1` | Leaves one webhook of the REST app at an address, however many times it runs. `{url, events, webhookId?}` → `{status, webhookId}` | `paypal.webhook` |
+| `paypal/delete-webhook@1` | Deletes a webhook by its id, or every one at a url. `{webhookId?, url?}` → `{deleted}` | `paypal.webhook` |
 
 ## Money
 
@@ -64,6 +66,18 @@ currency?}` → `{id, status, provider}`; `{headers, rawBody}` → `{valid, even
 `create-order@1` does not implement `payment/charge@1`: a charge is money taken (card) or a payable the provider settles
 on its own (pix, boleto), while a PayPal order takes nothing until the buyer approves it and the app captures it. A
 workflow written against `payment/charge@1` would never call `capture-order`, so it would never be paid.
+
+## The webhook registers itself
+
+`ensure-webhook` leaves one webhook at the address, whether it runs once or a hundred times. PayPal gives no secret: keep the webhookId and give it to paypal/verify-webhook@1.
+
+```json
+{"name": "webhook", "node": "paypal/ensure-webhook@1", "inputs": {"url": "${env.BLOK_PUBLIC_URL}/hooks/paypal", "events": ["PAYMENT.CAPTURE.COMPLETED"], "webhookId": "${kept.rows.0.webhook_id}"}, "connect": {"paypal": "paypal"}}
+```
+
+Keep the `webhookId` in a table, one row for each environment, and give the id back on the next run: a new domain then moves the same
+webhook, and a preview makes one of its own instead of taking production's. Any other webhook at the same url is deleted: the address
+is this step's alone. The recipe `service-webhooks` has the table, the hourly check and the run at publish.
 
 ## Connection
 

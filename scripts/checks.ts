@@ -31,8 +31,9 @@ const SECRETS: [string, RegExp][] = [
   ["a Google API key", /\bAIza[0-9A-Za-z_-]{35}\b/],
   ["a private key", /-----BEGIN [A-Z ]*PRIVATE KEY-----/],
 ];
-// Handlers only: a long literal assigned to a secret-sounding name. Fakes and tests hold short fake values.
-const SECRET_LITERAL = /\b(?:api[_-]?key|secret|token|password|passwd)\b["']?\s*[:=]\s*["'`][^"'`\s]{20,}["'`]/i;
+// Handlers only: a long literal assigned to a secret-sounding name. Fakes and tests hold short fake values, or
+// one character repeated where a key must have its length.
+const SECRET_LITERAL = /\b(?:api[_-]?key|secret|token|password|passwd)\b["']?\s*[:=]\s*["'`](?!(.)\1+["'`])[^"'`\s]{20,}["'`]/i;
 const ENV = /\b(?:process|Bun)\s*\.\s*env\b|\bprocess\s*\[\s*["']env["']\s*\]|\bimport\.meta\.env\b/;
 // shortcut: a regex, not a parser; a computed specifier (import(name)) is not seen. Upgrade to Bun.Transpiler's scanImports if one slips by.
 // `from` right after a quote or a hyphen is a word in a string ("from", "x-from"), not an import.

@@ -6,6 +6,8 @@ Lists Cal.com bookings through the API v2 and checks that a webhook really comes
 |---|---|---|---|
 | `calcom/list-bookings@1` | `GET /v2/bookings` with `cal-api-version: 2024-08-13`: `{status?: ["upcoming" \| "recurring" \| "past" \| "cancelled" \| "unconfirmed"], attendeeEmail?, eventTypeId?, afterStart?, beforeEnd?, sortStart?: "asc" \| "desc", take?: 1-250 (100), skip?: 0}` → `{bookings: [{id, uid, title, status, start, end, duration?, eventTypeId?, meetingUrl?, location?, attendees: [{name, email, timeZone?}], hosts: [{name, email}]}], totalItems, hasNextPage, nextSkip?}` | `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable`, `timeout` | `calcom.read` |
 | `calcom/verify-webhook@1` | `{payload: <raw body>, signature: <X-Cal-Signature-256>}` → `{valid: true, event, createdAt, payload}` or `{valid: false}` | none | none |
+| `calcom/ensure-webhook@1` | Leaves one webhook of the user at an address, however many times it runs. `{url, events, webhookId?}` → `{status, webhookId}` | `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable` | `calcom.webhook` |
+| `calcom/delete-webhook@1` | Deletes a webhook by its id, or every one at a url. `{webhookId?, url?}` → `{deleted}` | `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, `upstream_unavailable` | `calcom.webhook` |
 
 `list-bookings` errors, in Cal.com's words and never with the key: `invalid_input` (the node refused `afterStart`
 after `beforeEnd`, or Cal.com's 400), `unauthorized` (401: a wrong or revoked key), `forbidden` (403), `not_found`
@@ -23,6 +25,18 @@ byte for byte as it arrived (a re-serialized JSON object will not match). A sign
 `event` is Cal.com's `triggerEvent` (`BOOKING_CREATED`, `BOOKING_CANCELLED`, `BOOKING_RESCHEDULED`,
 `MEETING_ENDED`, ...) and `payload` the body's `payload` object. Cal.com sends no timestamp in the signature, so the
 node cannot refuse a replayed webhook: deduplicate by `payload.uid` and `event` if that matters.
+
+## The webhook registers itself
+
+`ensure-webhook` leaves one webhook at the address, whether it runs once or a hundred times. The connection's webhookSecret signs what it sends, and goes with every update.
+
+```json
+{"name": "webhook", "node": "calcom/ensure-webhook@1", "inputs": {"url": "${env.BLOK_PUBLIC_URL}/hooks/calcom", "events": ["BOOKING_CREATED"], "webhookId": "${kept.rows.0.webhook_id}"}, "connect": {"calcom": "calcom"}}
+```
+
+Keep the `webhookId` in a table, one row for each environment, and give the id back on the next run: a new domain then moves the same
+webhook, and a preview makes one of its own instead of taking production's. Any other webhook at the same url is deleted: the address
+is this step's alone. The recipe `service-webhooks` has the table, the hourly check and the run at publish.
 
 ## Connection
 

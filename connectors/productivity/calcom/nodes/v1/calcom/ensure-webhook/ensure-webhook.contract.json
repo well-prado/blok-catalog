@@ -1,0 +1,80 @@
+{
+  "id": "calcom/ensure-webhook@1",
+  "description": "Leaves one Cal.com webhook of the user at this address, however many times it runs: changes the one of webhookId, else the one at the url, or makes it, and deletes others at the same url. The connection's webhookSecret signs what it sends, and goes with every update.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "pattern": "^https://",
+        "description": "The whole address of the app's route, https only."
+      },
+      "events": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "Cal.com's triggers, as BOOKING_CREATED."
+      },
+      "webhookId": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The webhookId this node answered before, kept by the app; null or absent the first time. With it, a new url moves the same webhook."
+      }
+    },
+    "required": [
+      "url",
+      "events"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "updated"
+        ]
+      },
+      "webhookId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status",
+      "webhookId"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "calcom.webhook"
+  ],
+  "connections": {
+    "calcom": {
+      "provider": "calcom"
+    }
+  },
+  "uses": {
+    "modules": [
+      "calcom/lib@1"
+    ]
+  }
+}

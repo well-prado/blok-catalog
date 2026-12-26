@@ -17815,6 +17815,138 @@
               "provider": "shopify"
             }
           },
+          "description": "Deletes a Shopify webhook of one topic of a store by its id, or every one at a url. One that is not there is already deleted.",
+          "effects": [
+            "shopify.webhook"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "shopify/delete-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "topic": {
+                "description": "One topic, as ORDERS_CREATE. A subscription has one: use a step for each.",
+                "pattern": "^[A-Z0-9_]+$",
+                "type": "string"
+              },
+              "url": {
+                "description": "Every webhook at this address, when webhookId is not given.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "webhookId": {
+                "description": "What ensure-webhook@1 answered. Give this or url.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "topic"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "deleted": {
+                "description": "How many were there and are gone.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "deleted"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "shopify": {
+              "provider": "shopify"
+            }
+          },
+          "description": "Leaves one Shopify webhook of one topic of a store at this address, however many times it runs: changes the one of webhookId, else the one at the url, or makes it, and deletes others at the same url. Shopify signs with the app's client secret, so there is none to set. Subscriptions of a shopify.app.toml are left alone.",
+          "effects": [
+            "shopify.webhook"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "shopify/ensure-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "filter": {
+                "description": "Shopify's search syntax: only what it matches is sent. Left out: everything.",
+                "type": "string"
+              },
+              "topic": {
+                "description": "One topic, as ORDERS_CREATE. A subscription has one: use a step for each.",
+                "pattern": "^[A-Z0-9_]+$",
+                "type": "string"
+              },
+              "url": {
+                "description": "The whole address of the app's route, https only.",
+                "pattern": "^https://",
+                "type": "string"
+              },
+              "webhookId": {
+                "description": "The webhookId this node answered before, kept by the app; null or absent the first time. With it, a new url moves the same webhook.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "url",
+              "topic"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "created",
+                  "updated"
+                ],
+                "type": "string"
+              },
+              "webhookId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "webhookId"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "shopify": {
+              "provider": "shopify"
+            }
+          },
           "description": "Runs any Admin GraphQL mutation (create a draft order, set inventory, tag a customer). The mutation's userErrors come back as provider_rejected. Shopify takes no idempotency key: a step that has started before (a crash or a lost answer) creates nothing and answers status maybe_done.",
           "effects": [
             "shopify.write"
@@ -18219,7 +18351,7 @@
         }
       ],
       "path": "connectors/commerce/shopify",
-      "version": "0.1.4"
+      "version": "0.2.0"
     },
     {
       "category": "commerce",
@@ -19613,6 +19745,134 @@
               "provider": "woocommerce"
             }
           },
+          "description": "Deletes a WooCommerce webhook of one topic of a store by its id, or every one at a url. One that is not there is already deleted.",
+          "effects": [
+            "woocommerce.webhook"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "woocommerce/delete-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "topic": {
+                "description": "One topic, as order.created or product.updated. A webhook has one: use a step for each.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "url": {
+                "description": "Every webhook at this address, when webhookId is not given.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "webhookId": {
+                "description": "What ensure-webhook@1 answered. Give this or url.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "topic"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "deleted": {
+                "description": "How many were there and are gone.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "deleted"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "woocommerce": {
+              "provider": "woocommerce"
+            }
+          },
+          "description": "Leaves one WooCommerce webhook of one topic of a store at this address, however many times it runs: changes the one of webhookId, else the one at the url, or makes it, and deletes others at the same url. The connection's webhookSecret signs what it sends, and goes with every update. It is turned on again when WooCommerce turned it off after failures.",
+          "effects": [
+            "woocommerce.webhook"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "woocommerce/ensure-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "topic": {
+                "description": "One topic, as order.created or product.updated. A webhook has one: use a step for each.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "url": {
+                "description": "The whole address of the app's route, https only.",
+                "pattern": "^https://",
+                "type": "string"
+              },
+              "webhookId": {
+                "description": "The webhookId this node answered before, kept by the app; null or absent the first time. With it, a new url moves the same webhook.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "url",
+              "topic"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "created",
+                  "updated"
+                ],
+                "type": "string"
+              },
+              "webhookId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "webhookId"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "woocommerce": {
+              "provider": "woocommerce"
+            }
+          },
           "description": "Reads an order: who bought, what, and where it goes.",
           "effects": [],
           "errors": [
@@ -20320,7 +20580,7 @@
         }
       ],
       "path": "connectors/commerce/woocommerce",
-      "version": "0.2.0"
+      "version": "0.3.0"
     },
     {
       "category": "communication",
@@ -55739,8 +55999,8 @@
         "github": {
           "fields": {
             "apiBase": "Optional. Default https://api.github.com (GitHub Enterprise Server: https://<host>/api/v3); the tests point it at the fake.",
-            "token": "A fine-grained personal access token or GitHub App installation token (secret): Issues write for issues and comments, Actions write for dispatch-workflow.",
-            "webhookSecret": "The webhook's secret (secret), for github/verify-webhook only."
+            "token": "A fine-grained personal access token or GitHub App installation token (secret): Issues write for issues and comments, Actions write for dispatch-workflow, Webhooks write for ensure-webhook and delete-webhook.",
+            "webhookSecret": "The webhook's secret (secret): ensure-webhook sets it and verify-webhook checks it."
           },
           "provider": "github"
         }
@@ -56180,6 +56440,69 @@
               "provider": "github"
             }
           },
+          "description": "Deletes a GitHub webhook of a repository by its id, or every one at a url. One that is not there is already deleted.",
+          "effects": [
+            "github.webhook"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "github/delete-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "owner": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "repo": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "url": {
+                "description": "Every webhook at this address, when webhookId is not given.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "webhookId": {
+                "description": "What ensure-webhook@1 answered. Give this or url.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "owner",
+              "repo"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "deleted": {
+                "description": "How many were there and are gone.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "deleted"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "github": {
+              "provider": "github"
+            }
+          },
           "description": "Starts a GitHub Actions workflow that has a workflow_dispatch trigger (POST /repos/{owner}/{repo}/actions/workflows/{workflow}/dispatches). GitHub takes no idempotency key: a step that has started before (a crash or timeout after it began) starts nothing and answers status maybe_dispatched.",
           "effects": [
             "github.dispatch"
@@ -56254,6 +56577,89 @@
               "status",
               "workflow",
               "ref"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "github": {
+              "provider": "github"
+            }
+          },
+          "description": "Leaves one GitHub webhook of a repository at this address, however many times it runs: changes the one of webhookId, else the one at the url, or makes it, and deletes others at the same url. The connection's webhookSecret signs what it sends, and goes with every update.",
+          "effects": [
+            "github.webhook"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "github/ensure-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "events": {
+                "description": "GitHub's event names, or [\"*\"] for all.",
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "owner": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "repo": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "url": {
+                "description": "The whole address of the app's route, https only.",
+                "pattern": "^https://",
+                "type": "string"
+              },
+              "webhookId": {
+                "description": "The webhookId this node answered before, kept by the app; null or absent the first time. With it, a new url moves the same webhook.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "url",
+              "owner",
+              "repo",
+              "events"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "created",
+                  "updated"
+                ],
+                "type": "string"
+              },
+              "webhookId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "webhookId"
             ],
             "type": "object"
           }
@@ -57608,7 +58014,7 @@
         }
       ],
       "path": "connectors/dev/github",
-      "version": "0.3.0"
+      "version": "0.4.0"
     },
     {
       "category": "dev",
@@ -58067,6 +58473,157 @@
             },
             "required": [
               "url"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "gitlab": {
+              "provider": "gitlab"
+            }
+          },
+          "description": "Deletes a GitLab webhook of a project by its id, or every one at a url. One that is not there is already deleted.",
+          "effects": [
+            "gitlab.webhook"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "gitlab/delete-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "project": {
+                "description": "The project's id or its full path (group/app).",
+                "minLength": 1,
+                "type": "string"
+              },
+              "url": {
+                "description": "Every webhook at this address, when webhookId is not given.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "webhookId": {
+                "description": "What ensure-webhook@1 answered. Give this or url.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "project"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "deleted": {
+                "description": "How many were there and are gone.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "deleted"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "gitlab": {
+              "provider": "gitlab"
+            }
+          },
+          "description": "Leaves one GitLab webhook of a project at this address, however many times it runs: changes the one of webhookId, else the one at the url, or makes it, and deletes others at the same url. The connection's webhookSecret signs what it sends, and goes with every update.",
+          "effects": [
+            "gitlab.webhook"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "gitlab/ensure-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "events": {
+                "description": "What it tells; the rest is turned off.",
+                "items": {
+                  "enum": [
+                    "push",
+                    "tag_push",
+                    "issues",
+                    "confidential_issues",
+                    "comments",
+                    "confidential_comments",
+                    "merge_requests",
+                    "jobs",
+                    "pipelines",
+                    "wiki",
+                    "deployments",
+                    "releases"
+                  ],
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "project": {
+                "description": "The project's id or its full path (group/app).",
+                "minLength": 1,
+                "type": "string"
+              },
+              "url": {
+                "description": "The whole address of the app's route, https only.",
+                "pattern": "^https://",
+                "type": "string"
+              },
+              "webhookId": {
+                "description": "The webhookId this node answered before, kept by the app; null or absent the first time. With it, a new url moves the same webhook.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "url",
+              "project",
+              "events"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "created",
+                  "updated"
+                ],
+                "type": "string"
+              },
+              "webhookId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "webhookId"
             ],
             "type": "object"
           }
@@ -58784,7 +59341,7 @@
         }
       ],
       "path": "connectors/dev/gitlab",
-      "version": "0.2.0"
+      "version": "0.3.0"
     },
     {
       "category": "dev",
@@ -90612,6 +91169,146 @@
               "provider": "asaas"
             }
           },
+          "description": "Deletes a Asaas webhook of an account by its id, or every one at a url. One that is not there is already deleted.",
+          "effects": [
+            "asaas.webhook"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "asaas/delete-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "url": {
+                "description": "Every webhook at this address, when webhookId is not given.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "webhookId": {
+                "description": "What ensure-webhook@1 answered. Give this or url.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "deleted": {
+                "description": "How many were there and are gone.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "deleted"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "asaas": {
+              "provider": "asaas"
+            }
+          },
+          "description": "Leaves one Asaas webhook of an account at this address, however many times it runs: changes the one of webhookId, else the one at the url, or makes it, and deletes others at the same url. The connection's webhookToken comes back in each notice's asaas-access-token header. A queue Asaas stopped after failures goes on. An account holds 10 webhooks.",
+          "effects": [
+            "asaas.webhook"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "asaas/ensure-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "email": {
+                "description": "Where Asaas writes when the webhook fails.",
+                "pattern": "^[^@\\s]+@[^@\\s]+$",
+                "type": "string"
+              },
+              "events": {
+                "description": "Asaas's event names, as PAYMENT_RECEIVED.",
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "inOrder": {
+                "description": "true (default): one at a time, in order. false: Asaas sends several at once.",
+                "type": "boolean"
+              },
+              "name": {
+                "description": "Its name in Asaas's screen. Default BLOK.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "url": {
+                "description": "The whole address of the app's route, https only.",
+                "pattern": "^https://",
+                "type": "string"
+              },
+              "webhookId": {
+                "description": "The webhookId this node answered before, kept by the app; null or absent the first time. With it, a new url moves the same webhook.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "url",
+              "events",
+              "email"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "created",
+                  "updated"
+                ],
+                "type": "string"
+              },
+              "webhookId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "webhookId"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "asaas": {
+              "provider": "asaas"
+            }
+          },
           "description": "Reads an Asaas charge by its id (chargeId, or id as payment/get@1 names it; GET /v3/payments/{id}) or by externalReference (the oldest charge carrying exactly it, every page read); implements payment/get@1. Only reads: the way to settle a timeout of create-charge or refund-charge. Errors are the common codes; rate_limited and upstream_unavailable are retryable.",
           "effects": [],
           "errors": [
@@ -91224,7 +91921,7 @@
         }
       ],
       "path": "connectors/payments/asaas",
-      "version": "0.5.1"
+      "version": "0.6.0"
     },
     {
       "category": "payments",
@@ -95867,6 +96564,131 @@
               "provider": "paypal"
             }
           },
+          "description": "Deletes a PayPal webhook of the REST app by its id, or every one at a url. One that is not there is already deleted.",
+          "effects": [
+            "paypal.webhook"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "paypal/delete-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "url": {
+                "description": "Every webhook at this address, when webhookId is not given.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "webhookId": {
+                "description": "What ensure-webhook@1 answered. Give this or url.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "deleted": {
+                "description": "How many were there and are gone.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "deleted"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "paypal": {
+              "provider": "paypal"
+            }
+          },
+          "description": "Leaves one PayPal webhook of the REST app at this address, however many times it runs: changes the one of webhookId, else the one at the url, or makes it, and deletes others at the same url. PayPal gives no secret: keep the webhookId and give it to paypal/verify-webhook@1.",
+          "effects": [
+            "paypal.webhook"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "paypal/ensure-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "events": {
+                "description": "PayPal's event names, as PAYMENT.CAPTURE.COMPLETED, or [\"*\"].",
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "url": {
+                "description": "The whole address of the app's route, https only.",
+                "pattern": "^https://",
+                "type": "string"
+              },
+              "webhookId": {
+                "description": "The webhookId this node answered before, kept by the app; null or absent the first time. With it, a new url moves the same webhook.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "url",
+              "events"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "created",
+                  "updated"
+                ],
+                "type": "string"
+              },
+              "webhookId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "webhookId"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "paypal": {
+              "provider": "paypal"
+            }
+          },
           "description": "Refunds a captured PayPal payment (Payments v2, POST /v2/payments/captures/{id}/refund): id is the capture id paypal/capture-order@1 answered. Without amountCents it refunds what is left; with it (and currency, the capture's) a part, minor units turned into PayPal's decimal string exactly. ctx.stepKey goes as PayPal-Request-Id, so a retried or replayed step answers the first refund and never refunds twice. A new workflow uses paypal/refund@2: here an amount that did not arrive (a misspelled template) refunds everything.",
           "effects": [
             "paypal.refund"
@@ -95970,7 +96792,7 @@
               "provider": "paypal"
             }
           },
-          "description": "Checks that a webhook came from PayPal: asks PayPal (POST /v1/notifications/verify-webhook-signature) with the PAYPAL-TRANSMISSION-ID, -TIME, -SIG, PAYPAL-CERT-URL and PAYPAL-AUTH-ALGO headers (read from headers in any case), the paypal connection's webhookId and the event exactly as it arrived (rawBody). A transmission time further than toleranceSeconds (300) from now, a missing header or a FAILURE answer is invalid_signature; no webhookId in the connection is unauthorized. Answers valid: true with the event, its id, type and resource id; changes nothing.",
+          "description": "Checks that a webhook came from PayPal: asks PayPal (POST /v1/notifications/verify-webhook-signature) with the PAYPAL-TRANSMISSION-ID, -TIME, -SIG, PAYPAL-CERT-URL and PAYPAL-AUTH-ALGO headers (read from headers in any case), webhookId (else the connection's) and the event exactly as it arrived (rawBody). A transmission time further than toleranceSeconds (300) from now, a missing header or a FAILURE answer is invalid_signature; no webhookId at all is unauthorized. Answers valid: true with the event, its id, type and resource id; changes nothing.",
           "effects": [],
           "errors": [
             "invalid_input",
@@ -96000,6 +96822,11 @@
                 "maximum": 86400,
                 "minimum": 1,
                 "type": "integer"
+              },
+              "webhookId": {
+                "description": "The webhook's id, as ensure-webhook@1 answered it. Default: the connection's webhookId.",
+                "minLength": 1,
+                "type": "string"
               }
             },
             "required": [
@@ -96177,11 +97004,18 @@
         }
       ],
       "path": "connectors/payments/paypal",
-      "version": "0.3.0"
+      "version": "0.4.0"
     },
     {
       "category": "payments",
       "connections": {
+        "key": {
+          "fields": {
+            "kid": "Optional. The key's id, default k1, for crypto/decrypt@1 and sealed after the key changes.",
+            "secret": "Only for ensure-webhook: 32 bytes in hex or base64 (secret), made with openssl rand -hex 32. It encrypts the webhook's secret."
+          },
+          "provider": "secret"
+        },
         "stripe": {
           "fields": {
             "apiBase": "Optional. Default https://api.stripe.com.",
@@ -96970,6 +97804,159 @@
               "currentPeriodEnd",
               "cancelAtPeriodEnd",
               "trialEnd"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "stripe": {
+              "provider": "stripe"
+            }
+          },
+          "description": "Deletes a Stripe webhook of an account by its id, or every one at a url. One that is not there is already deleted.",
+          "effects": [
+            "stripe.webhook"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "stripe/delete-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "url": {
+                "description": "Every webhook at this address, when webhookId is not given.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "webhookId": {
+                "description": "What ensure-webhook@1 answered. Give this or url.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "deleted": {
+                "description": "How many were there and are gone.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "deleted"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "key": {
+              "provider": "secret"
+            },
+            "stripe": {
+              "provider": "stripe"
+            }
+          },
+          "description": "Leaves one Stripe webhook of an account at this address, however many times it runs: changes the one of webhookId, else the one at the url, or makes it, and deletes others at the same url. Stripe gives the signing secret once, when the endpoint is made: it comes encrypted in secretSealed. An endpoint of this url whose webhookId is not given is made again, since its secret is lost.",
+          "effects": [
+            "stripe.webhook"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "stripe/ensure-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "aad": {
+                "description": "Context the encrypted secret is bound to: give the same as the step's `sealed` `aad`. Default none.",
+                "type": "string"
+              },
+              "apiVersion": {
+                "description": "The API version its events come in. Default: the account's. Counts only when it is made.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "connect": {
+                "description": "Events of the connected accounts instead of the account's own. Counts only when it is made.",
+                "type": "boolean"
+              },
+              "events": {
+                "description": "Stripe's event names, as checkout.session.completed, or [\"*\"].",
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "renew": {
+                "description": "Make a new webhook, with a new secret, and delete this one.",
+                "type": "boolean"
+              },
+              "url": {
+                "description": "The whole address of the app's route, https only.",
+                "pattern": "^https://",
+                "type": "string"
+              },
+              "webhookId": {
+                "description": "The webhookId this node answered before, kept by the app; null or absent the first time. With it, a new url moves the same webhook.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "url",
+              "events"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "secretSealed": {
+                "description": "The signing secret as crypto/encrypt@1 encrypts it, under the `key` connection: keep it beside the id. null when the webhook was not made in this run: the one kept still holds.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "created",
+                  "updated"
+                ],
+                "type": "string"
+              },
+              "webhookId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "webhookId",
+              "secretSealed"
             ],
             "type": "object"
           }
@@ -97880,7 +98867,7 @@
         }
       ],
       "path": "connectors/payments/stripe",
-      "version": "0.5.0"
+      "version": "0.6.0"
     },
     {
       "category": "productivity",
@@ -98624,6 +99611,13 @@
             "webhookSecret": "Optional. The X-Hook-Secret Asana gave when the webhook was made (secret), for verify-webhook."
           },
           "provider": "asana"
+        },
+        "key": {
+          "fields": {
+            "kid": "Optional. The key's id, default k1, for crypto/decrypt@1 and sealed after the key changes.",
+            "secret": "Only for ensure-webhook: 32 bytes in hex or base64 (secret), made with openssl rand -hex 32. It encrypts the webhook's secret."
+          },
+          "provider": "secret"
         }
       },
       "dependencies": {},
@@ -98898,6 +99892,194 @@
             },
             "required": [
               "deleted"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "asana": {
+              "provider": "asana"
+            }
+          },
+          "description": "Deletes a Asana webhook of a project, task or other resource by its id, or every one at a url. One that is not there is already deleted.",
+          "effects": [
+            "asana.webhook"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "asana/delete-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "resource": {
+                "description": "The gid of what is watched: a project, a task, a portfolio.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "url": {
+                "description": "Every webhook at this address, when webhookId is not given.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "webhookId": {
+                "description": "What ensure-webhook@1 answered. Give this or url.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "workspace": {
+                "description": "The workspace's gid.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "workspace",
+              "resource"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "deleted": {
+                "description": "How many were there and are gone.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "deleted"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "asana": {
+              "provider": "asana"
+            },
+            "key": {
+              "provider": "secret"
+            }
+          },
+          "description": "Leaves one Asana webhook of a project, task or other resource at this address, however many times it runs: changes the one of webhookId, else the one at the url, or makes it, and deletes others at the same url. Asana gives its secret once, when the webhook is made: it comes encrypted in secretSealed. The route must be up and answer Asana's first request (see the README).",
+          "effects": [
+            "asana.webhook"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "asana/ensure-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "aad": {
+                "description": "Context the encrypted secret is bound to: give the same as the step's `sealed` `aad`. Default none.",
+                "type": "string"
+              },
+              "filters": {
+                "description": "Only these changes. Asana asks for filters on a workspace, team or portfolio.",
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "action": {
+                      "type": "string"
+                    },
+                    "fields": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "resource_subtype": {
+                      "type": "string"
+                    },
+                    "resource_type": {
+                      "minLength": 1,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "resource_type"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "renew": {
+                "description": "Make a new webhook, with a new secret, and delete this one.",
+                "type": "boolean"
+              },
+              "resource": {
+                "description": "The gid of what is watched: a project, a task, a portfolio.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "url": {
+                "description": "The whole address of the app's route, https only.",
+                "pattern": "^https://",
+                "type": "string"
+              },
+              "webhookId": {
+                "description": "The webhookId this node answered before, kept by the app; null or absent the first time. With it, a new url moves the same webhook.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "workspace": {
+                "description": "The workspace's gid.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "url",
+              "workspace",
+              "resource"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "secretSealed": {
+                "description": "The signing secret as crypto/encrypt@1 encrypts it, under the `key` connection: keep it beside the id. null when the webhook was not made in this run: the one kept still holds.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "created",
+                  "updated"
+                ],
+                "type": "string"
+              },
+              "webhookId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "webhookId",
+              "secretSealed"
             ],
             "type": "object"
           }
@@ -99609,7 +100791,7 @@
         }
       ],
       "path": "connectors/productivity/asana",
-      "version": "0.2.0"
+      "version": "0.3.0"
     },
     {
       "category": "productivity",
@@ -100453,6 +101635,127 @@
               "provider": "calcom"
             }
           },
+          "description": "Deletes a Cal.com webhook of the user by its id, or every one at a url. One that is not there is already deleted.",
+          "effects": [
+            "calcom.webhook"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "calcom/delete-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "url": {
+                "description": "Every webhook at this address, when webhookId is not given.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "webhookId": {
+                "description": "What ensure-webhook@1 answered. Give this or url.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "deleted": {
+                "description": "How many were there and are gone.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "deleted"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "calcom": {
+              "provider": "calcom"
+            }
+          },
+          "description": "Leaves one Cal.com webhook of the user at this address, however many times it runs: changes the one of webhookId, else the one at the url, or makes it, and deletes others at the same url. The connection's webhookSecret signs what it sends, and goes with every update.",
+          "effects": [
+            "calcom.webhook"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "calcom/ensure-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "events": {
+                "description": "Cal.com's triggers, as BOOKING_CREATED.",
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "url": {
+                "description": "The whole address of the app's route, https only.",
+                "pattern": "^https://",
+                "type": "string"
+              },
+              "webhookId": {
+                "description": "The webhookId this node answered before, kept by the app; null or absent the first time. With it, a new url moves the same webhook.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "url",
+              "events"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "created",
+                  "updated"
+                ],
+                "type": "string"
+              },
+              "webhookId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "webhookId"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "calcom": {
+              "provider": "calcom"
+            }
+          },
           "description": "Lists Cal.com bookings (API v2 GET /v2/bookings, cal-api-version 2024-08-13), filtered by status, attendee email, event type and a time window, one page at a time (take and skip; nextSkip says where the next page starts). Reads only. The API key comes from the calcom connection (field apiKey; optional apiBase).",
           "effects": [
             "calcom.read"
@@ -100693,7 +101996,7 @@
         }
       ],
       "path": "connectors/productivity/calcom",
-      "version": "0.1.2"
+      "version": "0.2.0"
     },
     {
       "category": "productivity",
@@ -100904,6 +102207,149 @@
             },
             "required": [
               "url"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "calendly": {
+              "provider": "calendly"
+            }
+          },
+          "description": "Deletes a Calendly webhook of a person or the whole organization by its id, or every one at a url. One that is not there is already deleted.",
+          "effects": [
+            "calendly.webhook"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "calendly/delete-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "everyone": {
+                "description": "The whole organization, for an admin or owner. Default: the token's own person.",
+                "type": "boolean"
+              },
+              "url": {
+                "description": "Every webhook at this address, when webhookId is not given.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "webhookId": {
+                "description": "What ensure-webhook@1 answered. Give this or url.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "deleted": {
+                "description": "How many were there and are gone.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "deleted"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "calendly": {
+              "provider": "calendly"
+            }
+          },
+          "description": "Leaves one Calendly webhook of a person or the whole organization at this address, however many times it runs: changes the one of webhookId, else the one at the url, or makes it, and deletes others at the same url. The connection's webhookSecret is its signing key. Calendly changes nothing in place: another url, other events or a missing webhookId make a new one and delete the old.",
+          "effects": [
+            "calendly.webhook"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "calendly/ensure-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "events": {
+                "description": "What it tells.",
+                "items": {
+                  "enum": [
+                    "invitee.created",
+                    "invitee.canceled",
+                    "invitee_no_show.created",
+                    "invitee_no_show.deleted",
+                    "routing_form_submission.created"
+                  ],
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "everyone": {
+                "description": "The whole organization, for an admin or owner. Default: the token's own person.",
+                "type": "boolean"
+              },
+              "renew": {
+                "description": "Make it again: use it after the connection's webhookSecret changed.",
+                "type": "boolean"
+              },
+              "url": {
+                "description": "The whole address of the app's route, https only.",
+                "pattern": "^https://",
+                "type": "string"
+              },
+              "webhookId": {
+                "description": "The webhookId this node answered before, kept by the app; null or absent the first time. With it, a new url moves the same webhook.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "url",
+              "events"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "created",
+                  "updated"
+                ],
+                "type": "string"
+              },
+              "webhookId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "webhookId"
             ],
             "type": "object"
           }
@@ -101395,7 +102841,7 @@
         }
       ],
       "path": "connectors/productivity/calendly",
-      "version": "0.1.0"
+      "version": "0.2.0"
     },
     {
       "category": "productivity",
@@ -101407,6 +102853,13 @@
             "webhookSecret": "Optional. The webhook's secret, from ClickUp's answer when it was made (secret), for verify-webhook."
           },
           "provider": "clickup"
+        },
+        "key": {
+          "fields": {
+            "kid": "Optional. The key's id, default k1, for crypto/decrypt@1 and sealed after the key changes.",
+            "secret": "Only for ensure-webhook: 32 bytes in hex or base64 (secret), made with openssl rand -hex 32. It encrypts the webhook's secret."
+          },
+          "provider": "secret"
         }
       },
       "dependencies": {},
@@ -101652,6 +103105,176 @@
             },
             "required": [
               "deleted"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "clickup": {
+              "provider": "clickup"
+            }
+          },
+          "description": "Deletes a ClickUp webhook of a Workspace, or one space, folder, list or task by its id, or every one at a url. One that is not there is already deleted.",
+          "effects": [
+            "clickup.webhook"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "clickup/delete-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "teamId": {
+                "description": "The Workspace's id.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "url": {
+                "description": "Every webhook at this address, when webhookId is not given.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "webhookId": {
+                "description": "What ensure-webhook@1 answered. Give this or url.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "teamId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "deleted": {
+                "description": "How many were there and are gone.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "deleted"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "clickup": {
+              "provider": "clickup"
+            },
+            "key": {
+              "provider": "secret"
+            }
+          },
+          "description": "Leaves one ClickUp webhook of a Workspace, or one space, folder, list or task at this address, however many times it runs: changes the one of webhookId, else the one at the url, or makes it, and deletes others at the same url. ClickUp makes the secret: it comes encrypted in secretSealed, on an update too.",
+          "effects": [
+            "clickup.webhook"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "clickup/ensure-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "aad": {
+                "description": "Context the encrypted secret is bound to: give the same as the step's `sealed` `aad`. Default none.",
+                "type": "string"
+              },
+              "events": {
+                "description": "ClickUp's event names, as taskCreated, or [\"*\"] for all.",
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "folderId": {
+                "description": "Only this folder.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "listId": {
+                "description": "Only this list.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "spaceId": {
+                "description": "Only this space.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "taskId": {
+                "description": "Only this task.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "teamId": {
+                "description": "The Workspace's id.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "url": {
+                "description": "The whole address of the app's route, https only.",
+                "pattern": "^https://",
+                "type": "string"
+              },
+              "webhookId": {
+                "description": "The webhookId this node answered before, kept by the app; null or absent the first time. With it, a new url moves the same webhook.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "url",
+              "teamId",
+              "events"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "secretSealed": {
+                "description": "The signing secret as crypto/encrypt@1 encrypts it, under the `key` connection. Keep it beside the id.",
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "created",
+                  "updated"
+                ],
+                "type": "string"
+              },
+              "webhookId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "webhookId",
+              "secretSealed"
             ],
             "type": "object"
           }
@@ -102273,7 +103896,7 @@
         }
       ],
       "path": "connectors/productivity/clickup",
-      "version": "0.2.0"
+      "version": "0.3.0"
     },
     {
       "category": "productivity",
@@ -114678,6 +116301,138 @@
               "provider": "trello"
             }
           },
+          "description": "Deletes a Trello webhook of a board, list, card or member by its id, or every one at a url. One that is not there is already deleted.",
+          "effects": [
+            "trello.webhook"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "trello/delete-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "modelId": {
+                "description": "The id of the board, list, card or member that is watched.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "url": {
+                "description": "Every webhook at this address, when webhookId is not given.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "webhookId": {
+                "description": "What ensure-webhook@1 answered. Give this or url.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "modelId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "deleted": {
+                "description": "How many were there and are gone.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "deleted"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "trello": {
+              "provider": "trello"
+            }
+          },
+          "description": "Leaves one Trello webhook of a board, list, card or member at this address, however many times it runs: changes the one of webhookId, else the one at the url, or makes it, and deletes others at the same url. Trello signs with the Power-Up's secret (the connection's appSecret), so there is none to set. The route must be up and answer HEAD with 200 when this runs (see the README).",
+          "effects": [
+            "trello.webhook"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "trello/ensure-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "description": {
+                "description": "Shown in Trello's answers.",
+                "type": "string"
+              },
+              "modelId": {
+                "description": "The id of the board, list, card or member that is watched.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "url": {
+                "description": "The whole address of the app's route, https only.",
+                "pattern": "^https://",
+                "type": "string"
+              },
+              "webhookId": {
+                "description": "The webhookId this node answered before, kept by the app; null or absent the first time. With it, a new url moves the same webhook.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "url",
+              "modelId"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "created",
+                  "updated"
+                ],
+                "type": "string"
+              },
+              "webhookId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "webhookId"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "trello": {
+              "provider": "trello"
+            }
+          },
           "description": "Reads a card.",
           "effects": [],
           "errors": [
@@ -115104,7 +116859,7 @@
         }
       ],
       "path": "connectors/productivity/trello",
-      "version": "0.2.0"
+      "version": "0.3.0"
     },
     {
       "category": "productivity",
@@ -115112,7 +116867,7 @@
         "typeform": {
           "fields": {
             "apiBase": "Optional. Default https://api.typeform.com; an account with its data in Europe uses https://api.eu.typeform.com.",
-            "token": "A personal access token with forms:read and responses:read (secret).",
+            "token": "A personal access token with forms:read and responses:read, and webhooks:read and webhooks:write to register webhooks (secret).",
             "webhookSecret": "Optional. The words typed as the webhook's secret (secret), for verify-webhook."
           },
           "provider": "typeform"
@@ -115130,6 +116885,134 @@
       ],
       "name": "typeform",
       "nodes": [
+        {
+          "connections": {
+            "typeform": {
+              "provider": "typeform"
+            }
+          },
+          "description": "Deletes a Typeform webhook of a form by its tag. One that is not there is already deleted.",
+          "effects": [
+            "typeform.webhook"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "typeform/delete-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "formId": {
+                "description": "The id in the form's address, after /to/.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "tag": {
+                "description": "The webhook's name at the form, one for each environment (production, preview): two that share it take each other's place.",
+                "pattern": "^[A-Za-z0-9_-]+$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "formId",
+              "tag"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "deleted": {
+                "description": "1, or 0 when it was not there.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "deleted"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "connections": {
+            "typeform": {
+              "provider": "typeform"
+            }
+          },
+          "description": "Leaves one Typeform webhook of a form at this address under its tag, however many times it runs: Typeform keeps one webhook for each tag. The connection's webhookSecret signs what it sends, and goes with every update.",
+          "effects": [
+            "typeform.webhook"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "provider_rejected",
+            "rate_limited",
+            "upstream_unavailable"
+          ],
+          "id": "typeform/ensure-webhook@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "formId": {
+                "description": "The id in the form's address, after /to/.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "partial": {
+                "description": "Also tell answers left halfway (a paid Typeform feature). Default false.",
+                "type": "boolean"
+              },
+              "tag": {
+                "description": "The webhook's name at the form, one for each environment (production, preview): two that share it take each other's place.",
+                "pattern": "^[A-Za-z0-9_-]+$",
+                "type": "string"
+              },
+              "url": {
+                "description": "The whole address of the app's route, https only.",
+                "pattern": "^https://",
+                "type": "string"
+              }
+            },
+            "required": [
+              "url",
+              "formId",
+              "tag"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "created",
+                  "updated"
+                ],
+                "type": "string"
+              },
+              "webhookId": {
+                "description": "The tag.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "webhookId"
+            ],
+            "type": "object"
+          }
+        },
         {
           "connections": {
             "typeform": {
@@ -115573,7 +117456,7 @@
         }
       ],
       "path": "connectors/productivity/typeform",
-      "version": "0.1.0"
+      "version": "0.2.0"
     },
     {
       "category": "scraping",
@@ -144085,6 +145968,40 @@
       "setup": [
         "The sweep and the fires run under blokctl serve --workers (or blokctl dev --workers)",
         "Put what a fire does in workflows/v1/schedules/fired (it only records the time)"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "blocks": [],
+      "connectors": [
+        "stripe"
+      ],
+      "description": "The app registers its own webhook at the services it listens to: at publish and every hour, one for each environment, with the secret the service gives kept encrypted. Comes with Stripe; the same three steps serve GitHub, GitLab, Shopify, WooCommerce, Typeform, Calendly, Cal.com, Asana, ClickUp, Trello, PayPal and Asaas.",
+      "files": [
+        "migrations/service-webhooks.sql",
+        "queries/service-webhooks/keep.sql",
+        "queries/service-webhooks/kept.sql",
+        "workflows/v1/service-webhooks/ensure/ensure.json",
+        "workflows/v1/service-webhooks/stripe/stripe.json"
+      ],
+      "keywords": [
+        "webhook",
+        "webhooks",
+        "register",
+        "publish",
+        "deploy",
+        "preview",
+        "environment",
+        "stripe",
+        "secret"
+      ],
+      "name": "service-webhooks",
+      "path": "recipes/service-webhooks",
+      "setup": [
+        "blokctl connection add stripe --name stripe --field secretKey=<sk_... or a restricted key with Webhook Endpoints write>",
+        "blokctl connection add secret --name webhook-key --field secret=$(openssl rand -hex 32)",
+        "Set BLOK_PUBLIC_URL (https://app.example.com) and BLOK_PUBLIC_ENVIRONMENT (production, preview-12) in each environment, never the same name in two",
+        "After a publish: blokctl run workflows/service-webhooks/ensure@1 --input '{}'; the hourly check needs blokctl serve --workers"
       ],
       "version": "1.0.0"
     },

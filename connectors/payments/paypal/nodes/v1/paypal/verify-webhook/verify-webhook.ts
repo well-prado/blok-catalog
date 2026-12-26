@@ -4,7 +4,7 @@
 // checked against toleranceSeconds first, so an old delivery replayed is refused without asking. Changes nothing.
 import { type Ctx, call, fail } from "../lib/client.ts";
 
-type Input = { headers: Record<string, unknown>; rawBody: string; toleranceSeconds?: number };
+type Input = { headers: Record<string, unknown>; rawBody: string; webhookId?: string; toleranceSeconds?: number };
 
 const DECLARED = new Set(["invalid_input", "unauthorized", "forbidden", "rate_limited", "upstream_unavailable", "timeout"]);
 const bad = (why: string) => fail("invalid_signature", `the PayPal webhook does not verify: ${why}`);
@@ -20,8 +20,8 @@ function header(headers: Record<string, unknown>, name: string): string | null {
 }
 
 export default async function execute(input: Input, ctx: Ctx) {
-  const webhookId = ctx.connections?.paypal?.webhookId;
-  if (!webhookId) throw fail("unauthorized", "the paypal connection has no webhookId field");
+  const webhookId = input.webhookId ?? ctx.connections?.paypal?.webhookId;
+  if (!webhookId) throw fail("unauthorized", "give webhookId, or put it in the paypal connection");
   const h = input.headers && typeof input.headers === "object" && !Array.isArray(input.headers) ? input.headers : {};
   const transmissionId = header(h, "paypal-transmission-id");
   const transmissionTime = header(h, "paypal-transmission-time");

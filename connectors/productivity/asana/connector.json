@@ -1,6 +1,6 @@
 {
   "name": "asana",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "category": "productivity",
   "description": "Create, read, change, find, comment on and delete Asana tasks and subtasks, place them in sections, list projects, and check Asana's webhooks, through the Asana REST API.",
   "keywords": ["asana", "tasks", "project-management", "comment", "productivity", "subtask", "section", "project", "search"],
@@ -9,6 +9,8 @@
     "asana/create-subtask@1",
     "asana/create-task@1",
     "asana/delete-task@1",
+    "asana/delete-webhook@1",
+    "asana/ensure-webhook@1",
     "asana/get-task@1",
     "asana/list-projects@1",
     "asana/list-sections@1",
@@ -25,6 +27,13 @@
         "webhookSecret": "Optional. The X-Hook-Secret Asana gave when the webhook was made (secret), for verify-webhook.",
         "token": "A personal access token or an OAuth access token (secret).",
         "apiBase": "Optional. Default https://app.asana.com/api/1.0; the tests point it at the fake."
+      }
+    },
+    "key": {
+      "provider": "secret",
+      "fields": {
+        "secret": "Only for ensure-webhook: 32 bytes in hex or base64 (secret), made with openssl rand -hex 32. It encrypts the webhook's secret.",
+        "kid": "Optional. The key's id, default k1, for crypto/decrypt@1 and sealed after the key changes."
       }
     }
   },

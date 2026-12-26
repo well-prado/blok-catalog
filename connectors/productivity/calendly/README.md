@@ -12,11 +12,25 @@ List Calendly events, invitees, event types and free times, book and cancel, mak
 | `calendly/cancel-event@1` | Cancels an event and tells who booked it. One already cancelled is refused. `{eventUri, reason?}` → `{status}` | `calendly.write` |
 | `calendly/create-booking-link@1` | Makes a link that books an event type once. `{eventTypeUri}` → `{url}` | `calendly.write` |
 | `calendly/verify-webhook@1` | Checks the Calendly-Webhook-Signature of a webhook and answers its event: somebody booked, or cancelled. `{signature, body}` → `{type, at, payload}` | none |
+| `calendly/ensure-webhook@1` | Leaves one webhook of a person or the whole organization at an address, however many times it runs. `{url, everyone?, events, renew?, webhookId?}` → `{status, webhookId}` | `calendly.webhook` |
+| `calendly/delete-webhook@1` | Deletes a webhook by its id, or every one at a url. `{webhookId?, url?, everyone?}` → `{deleted}` | `calendly.webhook` |
 
 Errors are the catalog's common codes (STANDARD.md), the message in Calendly's words: `invalid_input` (400, 422),
 `unauthorized` (401), `forbidden` (403), `not_found` (404), `conflict` (409), `provider_rejected` (any other 4xx),
 `rate_limited` (429) and `upstream_unavailable` (no answer, a dropped connection, a 5xx). A 429 that asks for 5 seconds
 or less is waited for once inside the node.
+
+## The webhook registers itself
+
+`ensure-webhook` leaves one webhook at the address, whether it runs once or a hundred times. The connection's webhookSecret is its signing key. Calendly changes nothing in place: another url, other events or a missing webhookId make a new one and delete the old.
+
+```json
+{"name": "webhook", "node": "calendly/ensure-webhook@1", "inputs": {"url": "${env.BLOK_PUBLIC_URL}/hooks/calendly", "events": ["invitee.created"], "webhookId": "${kept.rows.0.webhook_id}"}, "connect": {"calendly": "calendly"}}
+```
+
+Keep the `webhookId` in a table, one row for each environment, and give the id back on the next run: a new domain then moves the same
+webhook, and a preview makes one of its own instead of taking production's. Any other webhook at the same url is deleted: the address
+is this step's alone. The recipe `service-webhooks` has the table, the hourly check and the run at publish.
 
 ## Connection
 

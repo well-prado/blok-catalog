@@ -45,7 +45,7 @@ export function findConnectors(root: string): Found[] {
 
 // A node is ejected alone, so code that several share is a copy in each: the file by this name in a node's folder or its
 // connector's lib is the same as this one.
-export const COPIES: Record<string, string> = { "poll.ts": "kit/poll.ts", "feed.ts": "nodes/rss/read/nodes/v1/rss/read/read.ts" };
+export const COPIES: Record<string, string> = { "poll.ts": "kit/poll.ts", "registration.ts": "kit/registration.ts", "feed.ts": "nodes/rss/read/nodes/v1/rss/read/read.ts" };
 export const findCopies = (root: string) =>
   [...new Bun.Glob(`{connectors,nodes}/**/nodes/v*/**/{${Object.keys(COPIES)}}`).scanSync({ cwd: root })]
     .filter((f) => !f.includes("/node_modules/")).sort().map((file) => ({ file, from: COPIES[file.split("/").at(-1)!]! }));

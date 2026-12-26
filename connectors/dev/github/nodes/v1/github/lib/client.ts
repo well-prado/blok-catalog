@@ -1,6 +1,6 @@
 // The github nodes' one call to GitHub: the credential from the step's `github` connection, a timeout, and its
 // refusals mapped to the catalog's common codes (STANDARD.md). No message carries a secret.
-export type Conn = { token?: string; apiBase?: string };
+export type Conn = { token?: string; webhookSecret?: string; apiBase?: string };
 export type Ctx = { stepKey?: string | null; stepStarts?: number | null; connections?: { github?: Conn } };
 export type Send = {
   query?: Record<string, unknown>; // undefined values are left out

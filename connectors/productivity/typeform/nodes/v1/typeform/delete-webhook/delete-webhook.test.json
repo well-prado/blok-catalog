@@ -1,0 +1,22 @@
+{
+  "node": "typeform/delete-webhook@1",
+  "connections": {
+    "typeform": {
+      "token": "fake-token",
+      "webhookSecret": "fake-webhook-secret",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "formId": "abc",
+        "tag": "production"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

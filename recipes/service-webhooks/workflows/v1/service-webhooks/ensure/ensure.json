@@ -1,0 +1,64 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "service-webhooks/ensure",
+  "description": "Leaves this environment's one webhook at Stripe pointing at this app, at every hour and when it is run by hand after a publish, and keeps its id and its encrypted secret.",
+  "version": "1.0.0",
+  "trigger": {
+    "cron": {
+      "schedule": "0 * * * *"
+    }
+  },
+  "steps": [
+    {
+      "name": "kept",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "service-webhooks/kept",
+        "params": {
+          "environment": "${env.BLOK_PUBLIC_ENVIRONMENT}",
+          "service": "stripe"
+        }
+      }
+    },
+    {
+      "name": "now",
+      "node": "time/now@1",
+      "inputs": {}
+    },
+    {
+      "name": "webhook",
+      "node": "stripe/ensure-webhook@1",
+      "inputs": {
+        "url": "${env.BLOK_PUBLIC_URL}/webhooks/stripe",
+        "events": [
+          "checkout.session.completed"
+        ],
+        "webhookId": "${kept.rows.0.webhook_id}",
+        "aad": "${env.BLOK_PUBLIC_ENVIRONMENT}"
+      },
+      "connect": {
+        "stripe": "stripe",
+        "key": "webhook-key"
+      }
+    },
+    {
+      "name": "keep",
+      "node": "db/write@1",
+      "inputs": {
+        "query": "service-webhooks/keep",
+        "params": {
+          "environment": "${env.BLOK_PUBLIC_ENVIRONMENT}",
+          "service": "stripe",
+          "webhookId": "${webhook.webhookId}",
+          "url": "${env.BLOK_PUBLIC_URL}/webhooks/stripe",
+          "secretSealed": "${webhook.secretSealed}",
+          "now": "${now.iso}"
+        }
+      }
+    }
+  ],
+  "result": {
+    "status": "${webhook.status}",
+    "webhookId": "${webhook.webhookId}"
+  }
+}

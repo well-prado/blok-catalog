@@ -1,6 +1,6 @@
 {
   "name": "calendly",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "category": "productivity",
   "description": "List Calendly events, invitees, event types and free times, book and cancel, make a link that books once, and check Calendly's webhooks.",
   "keywords": [
@@ -15,6 +15,8 @@
     "calendly/book-event@1",
     "calendly/cancel-event@1",
     "calendly/create-booking-link@1",
+    "calendly/delete-webhook@1",
+    "calendly/ensure-webhook@1",
     "calendly/list-event-types@1",
     "calendly/list-events@1",
     "calendly/list-free-times@1",

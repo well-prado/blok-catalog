@@ -1,0 +1,120 @@
+{
+  "id": "clickup/ensure-webhook@1",
+  "description": "Leaves one ClickUp webhook of a Workspace, or one space, folder, list or task at this address, however many times it runs: changes the one of webhookId, else the one at the url, or makes it, and deletes others at the same url. ClickUp makes the secret: it comes encrypted in secretSealed, on an update too.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "pattern": "^https://",
+        "description": "The whole address of the app's route, https only."
+      },
+      "teamId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The Workspace's id."
+      },
+      "events": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "ClickUp's event names, as taskCreated, or [\"*\"] for all."
+      },
+      "spaceId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Only this space."
+      },
+      "folderId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Only this folder."
+      },
+      "listId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Only this list."
+      },
+      "taskId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Only this task."
+      },
+      "webhookId": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The webhookId this node answered before, kept by the app; null or absent the first time. With it, a new url moves the same webhook."
+      },
+      "aad": {
+        "type": "string",
+        "description": "Context the encrypted secret is bound to: give the same as the step's `sealed` `aad`. Default none."
+      }
+    },
+    "required": [
+      "url",
+      "teamId",
+      "events"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "updated"
+        ]
+      },
+      "webhookId": {
+        "type": "string"
+      },
+      "secretSealed": {
+        "type": "string",
+        "description": "The signing secret as crypto/encrypt@1 encrypts it, under the `key` connection. Keep it beside the id."
+      }
+    },
+    "required": [
+      "status",
+      "webhookId",
+      "secretSealed"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "clickup.webhook"
+  ],
+  "connections": {
+    "clickup": {
+      "provider": "clickup"
+    },
+    "key": {
+      "provider": "secret"
+    }
+  },
+  "uses": {
+    "modules": [
+      "clickup/lib@1"
+    ]
+  }
+}

@@ -147,7 +147,7 @@ async function token(ctx: Ctx, fresh: boolean): Promise<{ token: string; cached:
 }
 
 // A PayPal API call. `requestId` is sent as PayPal-Request-Id; `rawBody` is sent as is (already JSON).
-export async function call(ctx: Ctx, path: string, opts: { method?: "GET"; body?: unknown; rawBody?: string; requestId?: string; what: string }): Promise<any> {
+export async function call(ctx: Ctx, path: string, opts: { method?: "GET" | "PATCH" | "DELETE"; body?: unknown; rawBody?: string; requestId?: string; what: string }): Promise<any> {
   const { base, timeoutMs } = credentials(ctx);
   let cached = false;
   const attempt = async (fresh: boolean) => {
@@ -161,12 +161,13 @@ export async function call(ctx: Ctx, path: string, opts: { method?: "GET"; body?
     };
     if (opts.requestId) headers["paypal-request-id"] = opts.requestId;
     const body = opts.rawBody ?? JSON.stringify(opts.body ?? {});
-    return send(base + path, opts.method === "GET" ? { method: "GET", headers } : { method: "POST", headers, body }, timeoutMs);
+    return send(base + path, opts.method === "GET" || opts.method === "DELETE" ? { method: opts.method, headers } : { method: opts.method ?? "POST", headers, body }, timeoutMs);
   };
   let r = await attempt(false);
   if (r.status === 401 && cached) r = await attempt(true); // the cached token may have expired or been revoked
   if (r.status >= 200 && r.status < 300) {
     if (r.body && typeof r.body === "object") return r.body;
+    if (r.status === 204 && opts.method === "DELETE") return null;
     throw fail("upstream_unavailable", `PayPal answered HTTP ${r.status} to ${opts.what} without a readable body; retry the step (the same PayPal-Request-Id reads its answer)`);
   }
   return raise(r, opts.what);
