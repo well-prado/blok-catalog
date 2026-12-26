@@ -1,0 +1,31 @@
+{
+  "node": "trello/delete-webhook@1",
+  "connections": {
+    "trello": {
+      "key": "fake-key",
+      "token": "fake-token",
+      "apiBase": "http://127.0.0.1:9"
+    }
+  },
+  "cases": [
+    {
+      "name": "neither webhookId nor url: invalid_input",
+      "input": {
+        "modelId": "b1"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "webhookId": "1",
+        "modelId": "b1"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

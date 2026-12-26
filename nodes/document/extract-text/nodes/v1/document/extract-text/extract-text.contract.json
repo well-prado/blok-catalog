@@ -1,0 +1,66 @@
+{
+  "id": "document/extract-text@1",
+  "description": "Extracts the text of a document whose kind the caller does not know: PDF, Word (.docx), OpenDocument (.odt) or RTF, told apart by its bytes, never by its name. Answers kind, text (paragraphs one per line, table cells separated by a tab), chars and pageCount (what the program that saved it wrote down, for Word and OpenDocument; null when nobody did). Headers, footers, comments and deleted text are left out. A scanned PDF answers empty text (no OCR). An old .doc, or a file of another kind, answers invalid_input.",
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "contentBase64"
+    ],
+    "properties": {
+      "contentBase64": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 6990508,
+        "description": "The document, 5 MB at most."
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "kind",
+      "text",
+      "chars",
+      "pageCount"
+    ],
+    "properties": {
+      "kind": {
+        "type": "string",
+        "enum": [
+          "pdf",
+          "docx",
+          "odt",
+          "rtf"
+        ]
+      },
+      "text": {
+        "type": "string",
+        "maxLength": 5000000
+      },
+      "chars": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "pageCount": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 1
+      }
+    }
+  },
+  "errors": [
+    "invalid_input",
+    "encrypted_document",
+    "too_large"
+  ],
+  "effects": [],
+  "uses": {
+    "packages": {
+      "unpdf": "3.1.0"
+    }
+  }
+}

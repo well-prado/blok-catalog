@@ -1,12 +1,12 @@
 {
   "name": "rag",
-  "version": "1.0.0",
-  "description": "Questions answered from your own PDFs (RAG): a signed-in user uploads a PDF, its text is chunked, embedded with OpenAI and stored in Qdrant under its owner; a question is embedded, its closest chunks found among the asker's documents only, and Claude answers from them, with the sources.",
-  "keywords": ["rag", "retrieval", "embeddings", "vector", "semantic-search", "qdrant", "openai", "anthropic", "claude", "llm", "pdf", "documents", "question-answering", "chunk"],
+  "version": "1.1.0",
+  "description": "Questions answered from your own documents (RAG): a signed-in user uploads a PDF, Word, OpenDocument or RTF file, its text is chunked, embedded with OpenAI and stored in Qdrant under its owner; a question is embedded, its closest chunks found among the asker's documents only, and Claude answers from them, with the sources.",
+  "keywords": ["rag", "retrieval", "embeddings", "vector", "semantic-search", "qdrant", "openai", "anthropic", "claude", "llm", "pdf", "docx", "word", "documents", "question-answering", "chunk"],
   "connectors": ["openai", "qdrant", "anthropic"],
   "blocks": [],
   "setup": [
-    "blokctl node add pdf/extract-text@1 (the PDF text extraction this recipe's ingest uses: a single catalog node, not a connector)",
+    "blokctl node add document/extract-text@1 (the text extraction this recipe's ingest uses: a single catalog node, not a connector)",
     "blokctl connection add openai --name openai --field apiKey=<sk-...>",
     "blokctl connection add qdrant --name qdrant --field apiBase=https://<cluster>.cloud.qdrant.io:6333 --field apiKey=<key>",
     "blokctl connection add anthropic --name anthropic --field apiKey=<sk-ant-...>",

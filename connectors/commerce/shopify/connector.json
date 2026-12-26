@@ -1,6 +1,6 @@
 {
   "name": "shopify",
-  "version": "0.1.4",
+  "version": "0.2.0",
   "category": "commerce",
   "description": "Read Shopify orders and products, change anything through the Admin GraphQL API, and check webhooks.",
   "keywords": [
@@ -14,6 +14,8 @@
     "commerce"
   ],
   "nodes": [
+    "shopify/delete-webhook@1",
+    "shopify/ensure-webhook@1",
     "shopify/graphql-mutation@1",
     "shopify/graphql-query@1",
     "shopify/list-orders@1",
@@ -44,6 +46,7 @@
     "tokenParams": { "expiring": "1" },
     "fields": { "accessToken": "access_token", "shop": "callback.shop" },
     "scopes": {
+      "shopify/ensure-webhook@1": [], "shopify/delete-webhook@1": [],
       "shopify/list-orders@1": ["read_orders"],
       "shopify/list-products@1": ["read_products"],
       "shopify/graphql-query@1": [],

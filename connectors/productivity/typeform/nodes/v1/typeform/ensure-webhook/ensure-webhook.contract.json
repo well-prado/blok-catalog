@@ -1,0 +1,82 @@
+{
+  "id": "typeform/ensure-webhook@1",
+  "description": "Leaves one Typeform webhook of a form at this address under its tag, however many times it runs: Typeform keeps one webhook for each tag. The connection's webhookSecret signs what it sends, and goes with every update.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "pattern": "^https://",
+        "description": "The whole address of the app's route, https only."
+      },
+      "formId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The id in the form's address, after /to/."
+      },
+      "tag": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "The webhook's name at the form, one for each environment (production, preview): two that share it take each other's place."
+      },
+      "partial": {
+        "type": "boolean",
+        "description": "Also tell answers left halfway (a paid Typeform feature). Default false."
+      }
+    },
+    "required": [
+      "url",
+      "formId",
+      "tag"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "updated"
+        ]
+      },
+      "webhookId": {
+        "type": "string",
+        "description": "The tag."
+      }
+    },
+    "required": [
+      "status",
+      "webhookId"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "typeform.webhook"
+  ],
+  "connections": {
+    "typeform": {
+      "provider": "typeform"
+    }
+  },
+  "uses": {
+    "modules": [
+      "typeform/lib@1"
+    ]
+  }
+}

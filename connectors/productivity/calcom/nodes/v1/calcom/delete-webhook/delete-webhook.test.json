@@ -1,0 +1,28 @@
+{
+  "node": "calcom/delete-webhook@1",
+  "connections": {
+    "calcom": {
+      "apiKey": "cal_test_fakekey",
+      "apiBase": "http://127.0.0.1:9",
+      "webhookSecret": "fake-webhook-secret-of-32-characters"
+    }
+  },
+  "cases": [
+    {
+      "name": "neither webhookId nor url: invalid_input",
+      "input": {},
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "webhookId": "1"
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

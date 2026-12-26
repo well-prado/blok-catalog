@@ -1,0 +1,132 @@
+{
+  "id": "asana/ensure-webhook@1",
+  "description": "Leaves one Asana webhook of a project, task or other resource at this address, however many times it runs: changes the one of webhookId, else the one at the url, or makes it, and deletes others at the same url. Asana gives its secret once, when the webhook is made: it comes encrypted in secretSealed. The route must be up and answer Asana's first request (see the README).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "pattern": "^https://",
+        "description": "The whole address of the app's route, https only."
+      },
+      "workspace": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The workspace's gid."
+      },
+      "resource": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The gid of what is watched: a project, a task, a portfolio."
+      },
+      "filters": {
+        "type": "array",
+        "description": "Only these changes. Asana asks for filters on a workspace, team or portfolio.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "resource_type": {
+              "type": "string",
+              "minLength": 1
+            },
+            "resource_subtype": {
+              "type": "string"
+            },
+            "action": {
+              "type": "string"
+            },
+            "fields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "resource_type"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "renew": {
+        "type": "boolean",
+        "description": "Make a new webhook, with a new secret, and delete this one."
+      },
+      "webhookId": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The webhookId this node answered before, kept by the app; null or absent the first time. With it, a new url moves the same webhook."
+      },
+      "aad": {
+        "type": "string",
+        "description": "Context the encrypted secret is bound to: give the same as the step's `sealed` `aad`. Default none."
+      }
+    },
+    "required": [
+      "url",
+      "workspace",
+      "resource"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "updated"
+        ]
+      },
+      "webhookId": {
+        "type": "string"
+      },
+      "secretSealed": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The signing secret as crypto/encrypt@1 encrypts it, under the `key` connection: keep it beside the id. null when the webhook was not made in this run: the one kept still holds."
+      }
+    },
+    "required": [
+      "status",
+      "webhookId",
+      "secretSealed"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "asana.webhook"
+  ],
+  "connections": {
+    "asana": {
+      "provider": "asana"
+    },
+    "key": {
+      "provider": "secret"
+    }
+  },
+  "uses": {
+    "modules": [
+      "asana/lib@1"
+    ]
+  }
+}

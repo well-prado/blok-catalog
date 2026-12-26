@@ -1,4 +1,4 @@
-// The recipe ejected into a real app with the openai, qdrant and anthropic connectors and the pdf/extract-text node,
+// The recipe ejected into a real app with the openai, qdrant and anthropic connectors and the document/extract-text node,
 // run under blokctl dev --workers against their fakes (the fake embeddings are 3 numbers, the fake Qdrant's "docs"
 // collection 3-dimensional, and the fake Claude echoes the prompt it got, which shows what the answer was given).
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
@@ -55,7 +55,7 @@ describe.skipIf(!hasBlokctl)("rag", () => {
       workers: true,
       // The setup step the README names: the PDF node is a single catalog node, not part of a connector.
       edit: (dir) => {
-        const run = Bun.spawnSync([Bun.env.BLOKCTL ?? "blokctl", "node", "add", "pdf/extract-text@1", "--from", CATALOG], { cwd: dir, stdout: "pipe", stderr: "pipe" });
+        const run = Bun.spawnSync([Bun.env.BLOKCTL ?? "blokctl", "node", "add", "document/extract-text@1", "--from", CATALOG], { cwd: dir, stdout: "pipe", stderr: "pipe" });
         if (run.exitCode !== 0) throw new Error(`node add failed: ${run.stdout}${run.stderr}`);
       },
     });
@@ -102,6 +102,17 @@ describe.skipIf(!hasBlokctl)("rag", () => {
     ]);
   }, 30_000);
 
+  test("a Word file and an RTF, whose pages nobody counted, are read the same way", async () => {
+    const samples = (await Bun.file(join(CATALOG, "nodes/document/extract-text/nodes/v1/document/extract-text/extract-text.test.json")).json()).cases;
+    const sample = (name: string) => samples.find((c: any) => c.name === name).input.contentBase64;
+    const word = await call("POST", "/rag/documents", "word", { title: "Contract", contentBase64: sample("a Word file") });
+    expect(word).toMatchObject({ status: 201, body: { chunks: 1, status: "ready" } });
+    expect(upsertsOf(word.body.documentId)[0].payload.text).toContain("O prazo é de 12 meses");
+    expect(await call("POST", "/rag/documents", "word", { title: "Note", contentBase64: sample("an RTF") })).toMatchObject({ status: 201, body: { pages: null } });
+    expect((await call("POST", "/rag/documents", "word", { title: "Locked", contentBase64: sample("a Word file with a password") })).status).toBe(422);
+    expect((await call("POST", "/rag/ask", "word", { question: "How long is it?" })).body.answer).toContain("O prazo é de 12 meses");
+  }, 30_000);
+
   test("a long PDF becomes several overlapping chunks, one point each", async () => {
     const long = Array.from({ length: 60 }, (_, i) => `Section ${i} explains the maintenance of part number ${i} in plain words for riders.`);
     const res = await call("POST", "/rag/documents", "long", { title: "Long", contentBase64: pdfOf(long) });
@@ -120,11 +131,11 @@ describe.skipIf(!hasBlokctl)("rag", () => {
     expect(asked.body.answer).not.toContain("4242");
   }, 30_000);
 
-  test("without signing in, or with a file that is not a PDF, nothing is indexed", async () => {
+  test("without signing in, or with a file of another kind, nothing is indexed", async () => {
     expect((await call("POST", "/rag/documents", null, { title: "x", contentBase64: pdfOf(MANUAL) })).status).toBe(401);
     expect((await call("POST", "/rag/ask", null, { question: "anything?" })).status).toBe(401);
     const before = qdrant.requestsTo(`/collections/${COLLECTION}/points`, "PUT").length;
-    expect((await call("POST", "/rag/documents", "ana", { title: "x", contentBase64: Buffer.from("not a pdf").toString("base64") })).status).toBe(422);
+    expect((await call("POST", "/rag/documents", "ana", { title: "x", contentBase64: Buffer.from("just text").toString("base64") })).status).toBe(422);
     expect(qdrant.requestsTo(`/collections/${COLLECTION}/points`, "PUT").length).toBe(before);
   }, 30_000);
 

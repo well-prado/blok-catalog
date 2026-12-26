@@ -15,11 +15,25 @@ Create, update, list and comment on ClickUp tasks through the ClickUp API v2.
 | `clickup/list-spaces@1` | Lists the workspaces the token reaches, with their spaces. `{}` → `{workspaces}` | none |
 | `clickup/list-lists@1` | Lists a space's lists, the ones in folders too. `{spaceId}` → `{lists}` | none |
 | `clickup/verify-webhook@1` | Checks the X-Signature of a webhook and answers its event, parsed. `{signature, body}` → `{type, taskId, event}` | none |
+| `clickup/ensure-webhook@1` | Leaves one webhook of a Workspace, or one space, folder, list or task at an address, however many times it runs. `{url, teamId, events, spaceId?, folderId?, listId?, taskId?, webhookId?, aad?}` → `{status, webhookId, secretSealed}` | `clickup.webhook` |
+| `clickup/delete-webhook@1` | Deletes a webhook by its id, or every one at a url. `{webhookId?, url?, teamId}` → `{deleted}` | `clickup.webhook` |
 
 Errors are the catalog's common codes (STANDARD.md), the message in ClickUp's words: `invalid_input` (400, 422),
 `unauthorized` (401), `forbidden` (403), `not_found` (404), `conflict` (409), `provider_rejected` (any other 4xx),
 `rate_limited` (429) and `upstream_unavailable` (no answer, a dropped connection, a 5xx). A 429 that asks for 5 seconds
 or less is waited for once inside the node.
+
+## The webhook registers itself
+
+`ensure-webhook` leaves one webhook at the address, whether it runs once or a hundred times. ClickUp makes the secret: it comes encrypted in secretSealed, on an update too.
+
+```json
+{"name": "webhook", "node": "clickup/ensure-webhook@1", "inputs": {"url": "${env.BLOK_PUBLIC_URL}/hooks/clickup", "teamId": "108", "events": ["taskCreated"], "webhookId": "${kept.rows.0.webhook_id}"}, "connect": {"clickup": "clickup", "key": "webhook-key"}}
+```
+
+Keep the `webhookId` and `secretSealed` in a table, one row for each environment, and give the id back on the next run: a new domain then moves the same
+webhook, and a preview makes one of its own instead of taking production's. Any other webhook at the same url is deleted: the address
+is this step's alone. The recipe `service-webhooks` has the table, the hourly check and the run at publish.
 
 ## Connection
 

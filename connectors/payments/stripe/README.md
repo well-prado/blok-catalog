@@ -19,6 +19,8 @@ Takes payments with Stripe over its REST API (plain `fetch`, form-encoded bodies
 | `stripe/get-payment@1` | Reads a payment (a PaymentIntent) and where it stands. `{paymentIntentId}` → `{paymentIntentId, status, amount, amountReceived, currency, customer, description, metadata, created}` |  | none |
 | `stripe/list-payments@1` | Lists payments, the newest first, of a customer or in a stretch of time. `{customer?, createdFrom?, createdUntil?, limit?, cursor?}` → `{payments, nextCursor}` |  | none |
 | `stripe/create-portal-session@1` | Makes a link where a customer sees their invoices, changes card or cancels, hosted by Stripe. `{customer, returnUrl}` → `{url}` |  | `stripe.portal` |
+| `stripe/ensure-webhook@1` | Leaves one webhook of an account at an address, however many times it runs. `{url, events, connect?, apiVersion?, renew?, webhookId?, aad?}` → `{status, webhookId, secretSealed}` |  | `stripe.webhook` |
+| `stripe/delete-webhook@1` | Deletes a webhook by its id, or every one at a url. `{webhookId?, url?}` → `{deleted}` |  | `stripe.webhook` |
 
 ```json
 {
@@ -97,6 +99,18 @@ Every write sends `ctx.stepKey` as Stripe's `Idempotency-Key`. A step retried or
 made: one PaymentIntent, one refund, one customer (`tests/stripe.test.ts` loses the first answer after Stripe acted and
 proves the retry gets the same PaymentIntent). The same key with other parameters is Stripe's `idempotency_error`
 (`conflict`). Outside a run (`ctx.stepKey` null) no key is sent. Stripe keeps keys for 24 hours.
+
+## The webhook registers itself
+
+`ensure-webhook` leaves one webhook at the address, whether it runs once or a hundred times. Stripe gives the signing secret once, when the endpoint is made: it comes encrypted in secretSealed. An endpoint of this url whose webhookId is not given is made again, since its secret is lost.
+
+```json
+{"name": "webhook", "node": "stripe/ensure-webhook@1", "inputs": {"url": "${env.BLOK_PUBLIC_URL}/hooks/stripe", "events": ["checkout.session.completed"], "webhookId": "${kept.rows.0.webhook_id}"}, "connect": {"stripe": "stripe", "key": "webhook-key"}}
+```
+
+Keep the `webhookId` and `secretSealed` in a table, one row for each environment, and give the id back on the next run: a new domain then moves the same
+webhook, and a preview makes one of its own instead of taking production's. Any other webhook at the same url is deleted: the address
+is this step's alone. The recipe `service-webhooks` has the table, the hourly check and the run at publish.
 
 ## Connection
 

@@ -299,11 +299,17 @@ test("standard: a timeout told as its number, 23", () => {
 test.each([
   ["a Telegram bot token", `const t = "${"1234567890"}:${"A".repeat(35)}";`],
   ["an AWS access key", `const k = "AKIA${"Q".repeat(16)}";`],
-  ["a long literal for a secret name", `const apiKey = "${"x".repeat(24)}";`],
+  ["a long literal for a secret name", `const apiKey = "${"xy".repeat(12)}";`],
 ])("secret: %s in a handler is red", (_, line) => {
   const dir = fixture();
   edit(dir, HANDLER, (text) => `${text}\n${line}\n`);
   expect(rulesRed(dir)).toEqual(["secret"]);
+});
+
+test("secret: a key made of one character is a test's, not a secret", () => {
+  const dir = fixture();
+  edit(dir, HANDLER, (text) => `${text}\nconst secret = "${"0".repeat(64)}";\n`);
+  expect(rulesRed(dir)).toEqual([]);
 });
 
 test.each([

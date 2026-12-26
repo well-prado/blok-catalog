@@ -1,0 +1,31 @@
+{
+  "connections": {},
+  "dependencies": {},
+  "description": "Makes a calendar file (.ics, iCalendar RFC 5545) from events: an invitation to attach to an e-mail (method REQUEST, or CANCEL to take it back) or a calendar people subscribe to (PUBLISH). Sending the same uid again with a higher sequence updates the event in the person's calendar. An event that repeats takes its rule and its time zone, which goes into the file with its clock changes. Text from outside cannot add lines of its own to the file.",
+  "effects": [],
+  "errors": [
+    "invalid_input"
+  ],
+  "files": [
+    "create.contract.json",
+    "create.test.json",
+    "create.test.ts",
+    "create.ts"
+  ],
+  "id": "ics/create@1",
+  "keywords": [
+    "calendar",
+    "create",
+    "event",
+    "ical",
+    "icalendar",
+    "ics",
+    "invitation",
+    "meeting",
+    "outlook",
+    "schedule",
+    "subscribe"
+  ],
+  "name": "ics/create",
+  "version": "1.0.0"
+}

@@ -1,6 +1,6 @@
 {
   "name": "trello",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "category": "productivity",
   "description": "Create, read, change, list, comment on and delete Trello cards, add checklists and links, list boards and lists, and check Trello's webhooks, through the Trello REST API.",
   "keywords": ["trello", "cards", "board", "kanban", "tasks", "comment", "productivity", "list", "checklist"],
@@ -10,6 +10,8 @@
     "trello/attach-link@1",
     "trello/create-card@1",
     "trello/delete-card@1",
+    "trello/delete-webhook@1",
+    "trello/ensure-webhook@1",
     "trello/get-card@1",
     "trello/list-boards@1",
     "trello/list-cards@1",

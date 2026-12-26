@@ -1,0 +1,103 @@
+{
+  "id": "ssh/run-command@1",
+  "description": "Runs one command on a server over SSH, chosen by name from the list its connection allows (commands). The command is a whole fixed text written by who set the connection: this node takes no arguments for it, so nothing from outside can change what runs; data goes in through stdin. A command that ends with a code other than 0 fails with ssh_command_failed (its output in the error's details) unless allowFailure. It starts once: when the connection is lost midway the answer is ssh_maybe_ran, never a second start, unless repeatable says that running it twice does no harm.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "command": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100,
+        "description": "The name of one of the connection's commands."
+      },
+      "stdin": {
+        "type": "string",
+        "maxLength": 1048576,
+        "description": "Text the command reads from its standard input. The command decides what it does with it: never let it be a shell."
+      },
+      "timeoutSeconds": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 3600,
+        "description": "How long to wait for its end. Default 60."
+      },
+      "allowFailure": {
+        "type": "boolean",
+        "description": "Answer the exit code instead of failing when it is not 0."
+      },
+      "repeatable": {
+        "type": "boolean",
+        "description": "Running it twice does no harm (it reads, or it sets the same state again): BLOK may start it again after a lost connection."
+      }
+    },
+    "required": [
+      "command"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "exitCode": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "null when a signal ended it."
+      },
+      "signal": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "stdout": {
+        "type": "string"
+      },
+      "stderr": {
+        "type": "string"
+      },
+      "truncated": {
+        "type": "boolean",
+        "description": "stdout or stderr was over 1 MB: the first 1 MB is here."
+      }
+    },
+    "required": [
+      "exitCode",
+      "signal",
+      "stdout",
+      "stderr",
+      "truncated"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "ssh_maybe_ran",
+    "upstream_unavailable",
+    "ssh_not_sent",
+    "ssh_command_failed"
+  ],
+  "retryable": [
+    "upstream_unavailable",
+    "ssh_not_sent"
+  ],
+  "nothingDone": [
+    "ssh_not_sent"
+  ],
+  "effects": [
+    "ssh.exec"
+  ],
+  "connections": {
+    "ssh": {
+      "provider": "ssh"
+    }
+  },
+  "uses": {
+    "modules": [
+      "ssh/lib@1"
+    ]
+  }
+}

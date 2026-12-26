@@ -1,0 +1,101 @@
+{
+  "id": "gitlab/ensure-webhook@1",
+  "description": "Leaves one GitLab webhook of a project at this address, however many times it runs: changes the one of webhookId, else the one at the url, or makes it, and deletes others at the same url. The connection's webhookSecret signs what it sends, and goes with every update.",
+  "input": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "pattern": "^https://",
+        "description": "The whole address of the app's route, https only."
+      },
+      "project": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The project's id or its full path (group/app)."
+      },
+      "events": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "enum": [
+            "push",
+            "tag_push",
+            "issues",
+            "confidential_issues",
+            "comments",
+            "confidential_comments",
+            "merge_requests",
+            "jobs",
+            "pipelines",
+            "wiki",
+            "deployments",
+            "releases"
+          ]
+        },
+        "description": "What it tells; the rest is turned off."
+      },
+      "webhookId": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The webhookId this node answered before, kept by the app; null or absent the first time. With it, a new url moves the same webhook."
+      }
+    },
+    "required": [
+      "url",
+      "project",
+      "events"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "updated"
+        ]
+      },
+      "webhookId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status",
+      "webhookId"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "gitlab.webhook"
+  ],
+  "connections": {
+    "gitlab": {
+      "provider": "gitlab"
+    }
+  },
+  "uses": {
+    "modules": [
+      "gitlab/lib@1"
+    ]
+  }
+}

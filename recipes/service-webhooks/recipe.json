@@ -1,0 +1,26 @@
+{
+  "name": "service-webhooks",
+  "version": "1.0.0",
+  "description": "The app registers its own webhook at the services it listens to: at publish and every hour, one for each environment, with the secret the service gives kept encrypted. Comes with Stripe; the same three steps serve GitHub, GitLab, Shopify, WooCommerce, Typeform, Calendly, Cal.com, Asana, ClickUp, Trello, PayPal and Asaas.",
+  "keywords": [
+    "webhook",
+    "webhooks",
+    "register",
+    "publish",
+    "deploy",
+    "preview",
+    "environment",
+    "stripe",
+    "secret"
+  ],
+  "connectors": [
+    "stripe"
+  ],
+  "blocks": [],
+  "setup": [
+    "blokctl connection add stripe --name stripe --field secretKey=<sk_... or a restricted key with Webhook Endpoints write>",
+    "blokctl connection add secret --name webhook-key --field secret=$(openssl rand -hex 32)",
+    "Set BLOK_PUBLIC_URL (https://app.example.com) and BLOK_PUBLIC_ENVIRONMENT (production, preview-12) in each environment, never the same name in two",
+    "After a publish: blokctl run workflows/service-webhooks/ensure@1 --input '{}'; the hourly check needs blokctl serve --workers"
+  ]
+}

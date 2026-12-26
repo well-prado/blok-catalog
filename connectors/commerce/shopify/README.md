@@ -9,11 +9,25 @@ Read Shopify orders and products, change anything through the Admin GraphQL API,
 | `shopify/graphql-query@1` | Runs any read-only Admin GraphQL query, for what the other nodes do not cover. `{query, variables?}` → `{data}` | none |
 | `shopify/graphql-mutation@1` | Runs any Admin GraphQL mutation (create a draft order, set inventory, tag a customer). The mutation's userErrors come back as provider_rejected. `{mutation, variables?}` → `{status, data?}` | `shopify.write` |
 | `shopify/verify-webhook@1` | Checks a Shopify webhook's X-Shopify-Hmac-Sha256 over the raw body and answers the parsed event. `{signature, body}` → `{event}` | none |
+| `shopify/ensure-webhook@1` | Leaves one webhook of one topic of a store at an address, however many times it runs. `{url, topic, filter?, webhookId?}` → `{status, webhookId}` | `shopify.webhook` |
+| `shopify/delete-webhook@1` | Deletes a webhook by its id, or every one at a url. `{webhookId?, url?, topic}` → `{deleted}` | `shopify.webhook` |
 
 Errors are the catalog's common codes (STANDARD.md), the message in Shopify's words: `invalid_input` (400, 422),
 `unauthorized` (401), `forbidden` (403), `not_found` (404), `conflict` (409), `provider_rejected` (any other 4xx),
 `rate_limited` (429) and `upstream_unavailable` (no answer, a dropped connection, a 5xx). A 429 that asks for 5 seconds
 or less is waited for once inside the node. The Admin API answers most refusals with HTTP 200 and an `errors` list, mapped by its code (`THROTTLED` is `rate_limited`).
+
+## The webhook registers itself
+
+`ensure-webhook` leaves one webhook at the address, whether it runs once or a hundred times. Shopify signs with the app's client secret, so there is none to set. Subscriptions of a shopify.app.toml are left alone.
+
+```json
+{"name": "webhook", "node": "shopify/ensure-webhook@1", "inputs": {"url": "${env.BLOK_PUBLIC_URL}/hooks/shopify", "topic": "ORDERS_CREATE", "webhookId": "${kept.rows.0.webhook_id}"}, "connect": {"shopify": "shopify"}}
+```
+
+Keep the `webhookId` in a table, one row for each environment, and give the id back on the next run: a new domain then moves the same
+webhook, and a preview makes one of its own instead of taking production's. Any other webhook at the same url is deleted: the address
+is this step's alone. The recipe `service-webhooks` has the table, the hourly check and the run at publish.
 
 ## Connection
 

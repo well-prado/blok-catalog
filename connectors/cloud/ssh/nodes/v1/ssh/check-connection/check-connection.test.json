@@ -1,0 +1,22 @@
+{
+  "node": "ssh/check-connection@1",
+  "connections": {
+    "ssh": {
+      "host": "127.0.0.1",
+      "port": "9",
+      "user": "blok",
+      "password": "fake-pass",
+      "hostFingerprint": "SHA256:fake",
+      "commands": "{\"restart\": \"systemctl restart shop\"}"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening",
+      "input": {},
+      "expect": {
+        "error": "ssh_not_sent"
+      }
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "name": "stripe",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "category": "payments",
   "description": "Take payments with Stripe: checkout pages, customers, PaymentIntents, subscriptions, invoices, the customer portal, refunds and webhook signature checks, each write keyed by the step so a retry never charges twice.",
   "keywords": ["stripe", "payment", "payments", "checkout", "card", "charge", "refund", "payment intent", "webhook", "billing", "subscription", "invoice", "checkout session", "customer portal"],
@@ -12,6 +12,8 @@
     "stripe/create-payment-intent@1",
     "stripe/create-portal-session@1",
     "stripe/create-subscription@1",
+    "stripe/delete-webhook@1",
+    "stripe/ensure-webhook@1",
     "stripe/find-customers@1",
     "stripe/get-payment@1",
     "stripe/get-subscription@1",
@@ -28,6 +30,13 @@
         "secretKey": "The account's secret key, sk_test_... or sk_live_..., or a restricted rk_... (secret).",
         "webhookSecret": "The webhook endpoint's signing secret, whsec_... (secret). Only verify-webhook reads it.",
         "apiBase": "Optional. Default https://api.stripe.com."
+      }
+    },
+    "key": {
+      "provider": "secret",
+      "fields": {
+        "secret": "Only for ensure-webhook: 32 bytes in hex or base64 (secret), made with openssl rand -hex 32. It encrypts the webhook's secret.",
+        "kid": "Optional. The key's id, default k1, for crypto/decrypt@1 and sealed after the key changes."
       }
     }
   },

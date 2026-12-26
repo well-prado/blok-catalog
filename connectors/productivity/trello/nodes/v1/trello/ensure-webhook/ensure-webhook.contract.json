@@ -1,0 +1,82 @@
+{
+  "id": "trello/ensure-webhook@1",
+  "description": "Leaves one Trello webhook of a board, list, card or member at this address, however many times it runs: changes the one of webhookId, else the one at the url, or makes it, and deletes others at the same url. Trello signs with the Power-Up's secret (the connection's appSecret), so there is none to set. The route must be up and answer HEAD with 200 when this runs (see the README).",
+  "input": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "pattern": "^https://",
+        "description": "The whole address of the app's route, https only."
+      },
+      "modelId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The id of the board, list, card or member that is watched."
+      },
+      "description": {
+        "type": "string",
+        "description": "Shown in Trello's answers."
+      },
+      "webhookId": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The webhookId this node answered before, kept by the app; null or absent the first time. With it, a new url moves the same webhook."
+      }
+    },
+    "required": [
+      "url",
+      "modelId"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "updated"
+        ]
+      },
+      "webhookId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status",
+      "webhookId"
+    ],
+    "additionalProperties": false
+  },
+  "errors": [
+    "invalid_input",
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "provider_rejected",
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "retryable": [
+    "rate_limited",
+    "upstream_unavailable"
+  ],
+  "effects": [
+    "trello.webhook"
+  ],
+  "connections": {
+    "trello": {
+      "provider": "trello"
+    }
+  },
+  "uses": {
+    "modules": [
+      "trello/lib@1"
+    ]
+  }
+}

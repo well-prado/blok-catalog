@@ -1,0 +1,240 @@
+{
+  "id": "ics/read@1",
+  "description": "Reads a calendar file (.ics, iCalendar RFC 5545: an invitation, an export or the calendar at an address) into its events, with every time in UTC, whatever time zone the file uses, including the ones only the file describes (Outlook's). A whole-day event keeps its days (2026-12-25, the end being the day after). An event that repeats comes once, with its rule in recurrence and the times left out in excluded; it is not expanded.",
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [],
+    "properties": {
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 5242880,
+        "description": "The file as text. Or contentBase64."
+      },
+      "contentBase64": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 6990508
+      },
+      "timezone": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "description": "IANA zone (America/Sao_Paulo) for the times the file gives with none. Default UTC."
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "name",
+      "method",
+      "events"
+    ],
+    "properties": {
+      "name": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The calendar's name."
+      },
+      "method": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "REQUEST for an invitation, CANCEL for a cancelled one, REPLY for an answer, PUBLISH or null for the rest."
+      },
+      "events": {
+        "type": "array",
+        "maxItems": 5000,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "uid",
+            "title",
+            "description",
+            "location",
+            "url",
+            "status",
+            "start",
+            "end",
+            "allDay",
+            "timezone",
+            "recurrence",
+            "recurrenceId",
+            "excluded",
+            "organizer",
+            "attendees",
+            "sequence",
+            "updatedAt"
+          ],
+          "properties": {
+            "uid": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The same in every version of the event."
+            },
+            "title": {
+              "type": "string"
+            },
+            "description": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "location": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "url": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "confirmed, tentative or cancelled."
+            },
+            "start": {
+              "type": "string",
+              "description": "UTC time, or a day when allDay."
+            },
+            "end": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "allDay": {
+              "type": "boolean"
+            },
+            "timezone": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The zone the file named, as it wrote it."
+            },
+            "recurrence": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The RRULE, as the file has it: FREQ=WEEKLY;BYDAY=TU."
+            },
+            "recurrenceId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Set on a changed occurrence of an event that repeats: which one it was."
+            },
+            "excluded": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "organizer": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "email",
+                "status"
+              ],
+              "properties": {
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "email": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "status": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Their answer: needs-action, accepted, declined, tentative, delegated."
+                }
+              }
+            },
+            "attendees": {
+              "type": "array",
+              "maxItems": 1000,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "email",
+                  "status"
+                ],
+                "properties": {
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "email": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "status": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "Their answer: needs-action, accepted, declined, tentative, delegated."
+                  }
+                }
+              }
+            },
+            "sequence": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Grows with each change of the event."
+            },
+            "updatedAt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "errors": [
+    "invalid_input",
+    "too_large"
+  ],
+  "effects": []
+}

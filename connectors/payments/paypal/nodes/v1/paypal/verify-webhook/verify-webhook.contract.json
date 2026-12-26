@@ -1,7 +1,7 @@
 {
   "id": "paypal/verify-webhook@1",
   "implements": "payment/verify-webhook@1",
-  "description": "Checks that a webhook came from PayPal: asks PayPal (POST /v1/notifications/verify-webhook-signature) with the PAYPAL-TRANSMISSION-ID, -TIME, -SIG, PAYPAL-CERT-URL and PAYPAL-AUTH-ALGO headers (read from headers in any case), the paypal connection's webhookId and the event exactly as it arrived (rawBody). A transmission time further than toleranceSeconds (300) from now, a missing header or a FAILURE answer is invalid_signature; no webhookId in the connection is unauthorized. Answers valid: true with the event, its id, type and resource id; changes nothing.",
+  "description": "Checks that a webhook came from PayPal: asks PayPal (POST /v1/notifications/verify-webhook-signature) with the PAYPAL-TRANSMISSION-ID, -TIME, -SIG, PAYPAL-CERT-URL and PAYPAL-AUTH-ALGO headers (read from headers in any case), webhookId (else the connection's) and the event exactly as it arrived (rawBody). A transmission time further than toleranceSeconds (300) from now, a missing header or a FAILURE answer is invalid_signature; no webhookId at all is unauthorized. Answers valid: true with the event, its id, type and resource id; changes nothing.",
   "input": {
     "type": "object",
     "properties": {
@@ -14,6 +14,11 @@
         "minLength": 2,
         "maxLength": 1048576,
         "description": "The raw request body, byte for byte as it arrived."
+      },
+      "webhookId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The webhook's id, as ensure-webhook@1 answered it. Default: the connection's webhookId."
       },
       "toleranceSeconds": {
         "type": "integer",

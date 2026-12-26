@@ -1,0 +1,27 @@
+{
+  "node": "clickup/ensure-webhook@1",
+  "connections": {
+    "clickup": {
+      "token": "fake-token",
+      "apiBase": "http://127.0.0.1:9"
+    },
+    "key": {
+      "secret": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  },
+  "cases": [
+    {
+      "name": "nothing listening: upstream_unavailable",
+      "input": {
+        "url": "https://app.example.com/hooks",
+        "teamId": "108",
+        "events": [
+          "taskCreated"
+        ]
+      },
+      "expect": {
+        "error": "upstream_unavailable"
+      }
+    }
+  ]
+}

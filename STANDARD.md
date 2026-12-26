@@ -108,6 +108,10 @@ and fails with a wrong one. Try it with a made-up key: it must fail.
   connector's `lib/`: the first time it starts from now, the cursor and the messages are stored together, a 429 moves the
   next look, and a place the service no longer keeps (`not_found`) is said in the log and left. A message's `id` comes from
   the service. Its tests use `kit/listen.ts`.
+- A service that takes its webhooks through an API gets `ensure-webhook@1` and `delete-webhook@1`, written on
+  `registration.ts`, a copy of `kit/registration.ts` in the connector's `lib/`: run any number of times, one webhook is
+  left at the address. A secret the service makes leaves the node only encrypted, for a step's `sealed`; one the app makes
+  comes from the connection, and the node refuses to go without it. Its tests use `kit/registration-tests.ts`.
 - A `rate_limited` error says how long the service asked to wait, when it tells: `(retry after N s)` in the message for
   people, and the same wait as the error's `retryAfterMs` for BLOK, which then tries again only after it (BLOK newer
   than beta.25; an older one ignores the field and retries on its own backoff). The node's `fail` sets it; the gate is
