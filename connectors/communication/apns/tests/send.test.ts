@@ -35,7 +35,7 @@ function fitsContract(out: any) {
   const { properties, required } = contract.output;
   for (const k of Object.keys(out)) expect(Object.keys(properties)).toContain(k);
   for (const k of required) expect(out).toHaveProperty(k);
-  for (const f of out.failed) expect(Object.keys(f).sort()).toEqual(["reason", "token"]);
+  for (const f of out.failed) expect(Object.keys(f).sort()).toEqual(["detail", "reason", "token"]);
 }
 
 test("sends one request per token with the provider token, topic and payload, and counts them", async () => {
@@ -96,6 +96,11 @@ test("a background push has no alert and no sound, and goes at priority 5", asyn
   expect(fake.requests[0]!.headers).toMatchObject({ "apns-push-type": "background", "apns-priority": "5" });
 });
 
+test("aps.sound null sends an alert with no sound", async () => {
+  await execute({ tokens: [T1], ...msg, aps: { sound: null } }, ctx());
+  expect(fake.requests[0]!.body).toEqual({ aps: { alert: msg } });
+});
+
 test("a badge alone is an alert push with no words", async () => {
   await execute({ tokens: [T1], badge: 0 }, ctx());
   expect(fake.requests[0]!.body).toEqual({ aps: { badge: 0 } });
@@ -133,9 +138,9 @@ test("per-token failures: 410 is expired, BadDeviceToken and a non-hex token are
     status: "sent",
     sent: 1,
     failed: [
-      { token: UNREGISTERED_TOKEN, reason: "expired" },
-      { token: BAD_TOKEN, reason: "invalid_token" },
-      { token: "not/a token", reason: "invalid_token" },
+      { token: UNREGISTERED_TOKEN, reason: "expired", detail: "Unregistered" },
+      { token: BAD_TOKEN, reason: "invalid_token", detail: "BadDeviceToken" },
+      { token: "not/a token", reason: "invalid_token", detail: "not a hex device token" },
     ],
   });
   fitsContract(out);
@@ -146,7 +151,7 @@ test("only token failures (none sent) still answer, so the app can forget them",
   expect(await execute({ tokens: [UNREGISTERED_TOKEN], ...msg }, ctx())).toEqual({
     status: "sent",
     sent: 0,
-    failed: [{ token: UNREGISTERED_TOKEN, reason: "expired" }],
+    failed: [{ token: UNREGISTERED_TOKEN, reason: "expired", detail: "Unregistered" }],
   });
 });
 
@@ -199,11 +204,14 @@ describe("errors", () => {
   test("another 403 (TopicDisallowed): forbidden", async () => {
     fake.script({ status: 403, reason: "TopicDisallowed" });
     expect((await failure(execute({ tokens: [T1], ...msg }, ctx()))).code).toBe("forbidden");
+    fake.script({ status: 403, reason: "TopicDisallowed" });
+    const e: any = await failure(execute({ tokens: [T1], ...msg }, ctx()));
+    expect(e.details).toEqual({ status: 403, reason: "TopicDisallowed" });
   });
 
   test("a wrong bundle id: invalid_token for that device (DeviceTokenNotForTopic)", async () => {
     const out = await execute({ tokens: [T1], ...msg }, ctx({ connections: conn({ bundleId: "com.other.app" }) }));
-    expect(out.failed).toEqual([{ token: T1, reason: "invalid_token" }]);
+    expect(out.failed).toEqual([{ token: T1, reason: "invalid_token", detail: "DeviceTokenNotForTopic" }]);
   });
 
   test("429 TooManyRequests: rate_limited", async () => {

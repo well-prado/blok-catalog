@@ -1,7 +1,7 @@
 {
   "id": "firebase/fcm-send@1",
   "implements": "push/send@1",
-  "description": "Sends a push notification through Firebase Cloud Messaging (HTTP v1 messages:send) to one device token, a topic, or a list of tokens (one request each). FCM takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent. With token, a token FCM no longer knows fails with not_found (UNREGISTERED): delete it; with tokens, each token FCM refuses is in failed with its reason, and any other failure stops the batch. The project and credential come from the firebase connection (projectId with accessToken, or serviceAccountJson; optional apiBase).",
+  "description": "Sends a push notification through Firebase Cloud Messaging (HTTP v1 messages:send) to one device token, a topic, or a list of tokens (one request each). FCM takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent. With token, a token FCM no longer knows fails with not_found (UNREGISTERED): delete it; with tokens, each token FCM refuses is in failed with its reason, and any other failure stops the batch. An error carries FCM's answer in its details: status (HTTP), error (INVALID_ARGUMENT), code (the FcmError errorCode) and message. The project and credential come from the firebase connection (projectId with accessToken, or serviceAccountJson; optional apiBase).",
   "input": {
     "type": "object",
     "properties": {
@@ -35,7 +35,11 @@
         "type": "array",
         "items": {
           "type": "object",
-          "properties": { "token": { "type": "string" }, "reason": { "type": "string", "description": "FCM's errorCode, such as UNREGISTERED." } },
+          "properties": {
+            "token": { "type": "string" },
+            "reason": { "type": "string", "description": "FCM's errorCode, such as UNREGISTERED." },
+            "detail": { "type": "string", "description": "FCM's own message for a token it refused." }
+          },
           "required": ["token", "reason"],
           "additionalProperties": false
         }

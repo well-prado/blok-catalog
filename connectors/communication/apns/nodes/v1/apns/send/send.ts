@@ -23,11 +23,11 @@ type Input = {
 };
 type Conn = { teamId?: string; keyId?: string; privateKey?: string; bundleId?: string; environment?: string; apiBase?: string };
 type Ctx = { stepKey?: string | null; stepStarts?: number | null; connections?: { apns?: Conn } };
-type Failure = { token: string; reason: string };
+type Failure = { token: string; reason: string; detail: string };
 type Output = { status: "sent" | "maybe_sent"; sent: number; failed: Failure[] };
 type Code = "invalid_input" | "unauthorized" | "forbidden" | "rate_limited" | "upstream_unavailable" | "timeout";
 // One token's outcome: sent, a reason that is the token's own, or an error that is not about the token.
-type Result = { ok: true } | { ok: false; reason: string; code?: Code; detail: string };
+type Result = { ok: true } | { ok: false; reason: string; code?: Code; detail: string; status?: number };
 
 const TIMEOUT_MS = 10_000;
 const PROVIDER_TOKEN_TTL_MS = 50 * 60_000;
@@ -35,7 +35,7 @@ const CONCURRENCY = 20;
 const MAX_PAYLOAD_BYTES = 4096;
 const BASES: Record<string, string> = { production: "https://api.push.apple.com", sandbox: "https://api.sandbox.push.apple.com" };
 
-const fail = (code: Code, message: string) => Object.assign(new Error(message), { code });
+const fail = (code: Code, message: string, details?: object) => Object.assign(new Error(message), { code, ...(details ? { details } : {}) });
 const sha256 = (s: string) => createHash("sha256").update(s).digest();
 
 // Shared by every request of this worker (safe: keyed by the credentials, holds only a signed token and when it was made).
@@ -103,7 +103,7 @@ function judge(status: number, text: string): Result {
   try {
     reason = JSON.parse(text).reason ?? reason;
   } catch {}
-  const not = (code: Code) => ({ ok: false as const, reason: code, code, detail: reason });
+  const not = (code: Code) => ({ ok: false as const, reason: code, code, detail: reason, status });
   if (status === 410) return { ok: false, reason: "expired", detail: reason };
   if (status === 400 && (reason === "BadDeviceToken" || reason === "DeviceTokenNotForTopic"))
     return { ok: false, reason: "invalid_token", detail: reason };
@@ -129,19 +129,21 @@ async function pool<T, R>(items: T[], n: number, fn: (item: T) => Promise<R>): P
 
 const isMap = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
-// The aps dictionary: title, body and badge, under what the step's own aps says. With no words
-// to show there is no sound either: Apple takes a background push only without both.
+// The aps dictionary: title, body and badge, under what the step's own aps says; a key it gives as null is
+// left out (sound: null is silent). With no words to show there is no sound either: Apple takes a background push
+// only without both.
 function apsOf(input: Input): Record<string, unknown> {
   const own = input.aps ?? {};
   const words = Object.fromEntries(Object.entries({ title: input.title, body: input.body }).filter(([, v]) => v !== undefined));
   const alert = own.alert === undefined || isMap(own.alert) ? { ...words, ...(own.alert as object) } : own.alert;
   const shown = !isMap(alert) || Object.keys(alert).length > 0;
-  return {
-    ...(shown ? { alert, sound: "default" } : {}),
+  const aps = {
+    ...(shown ? { sound: "default" } : {}),
     ...(input.badge === undefined ? {} : { badge: input.badge }),
     ...own,
     ...(shown ? { alert } : {}),
   };
+  return Object.fromEntries(Object.entries(aps).filter(([, v]) => v !== null));
 }
 
 export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
@@ -201,7 +203,9 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
   const first = failures.find((f) => f.code === "upstream_unavailable" || f.code === "timeout") ?? failures[0];
   if (!sent && first?.code && failures.every((f) => f.code)) {
     const maybe = first.code === "upstream_unavailable" || first.code === "timeout" ? "; a notification may have been sent" : "";
-    throw fail(first.code, `APNs did not take the notification (${first.detail})${maybe}`);
+    // Apple's own words, when it answered: ${error.details.reason} of the step.
+    const said = first.status ? { status: first.status, reason: first.detail } : undefined;
+    throw fail(first.code, `APNs did not take the notification (${first.detail})${maybe}`, said);
   }
-  return { status: "sent", sent, failed: failures.map(({ token, reason }) => ({ token, reason })) };
+  return { status: "sent", sent, failed: failures.map(({ token, reason, detail }) => ({ token, reason, detail })) };
 }
