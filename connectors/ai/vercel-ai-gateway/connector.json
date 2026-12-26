@@ -27,5 +27,12 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": {
+    "node": "vercel-ai-gateway/chat@1",
+    "inputs": { "model": "openai/gpt-6-luna", "messages": [{"role": "user", "content": "ok"}], "maxTokens": 16 },
+    "passes": ["not_found"],
+    "cost": "An answer of at most 16 tokens."
+  }
 }

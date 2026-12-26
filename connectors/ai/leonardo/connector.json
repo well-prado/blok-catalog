@@ -25,5 +25,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "leonardo/list-models@1", "inputs": {} }
 }

@@ -27,5 +27,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "freshdesk/list-tickets@1", "inputs": { "limit": 1 } }
 }

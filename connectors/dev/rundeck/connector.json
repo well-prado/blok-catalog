@@ -25,5 +25,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "rundeck/get-execution@1", "inputs": { "id": 1 }, "passes": ["not_found"] }
 }

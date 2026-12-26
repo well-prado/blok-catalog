@@ -30,5 +30,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "nextcloud/list-folder@1", "inputs": {} }
 }

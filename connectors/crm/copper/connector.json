@@ -26,5 +26,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "copper/search-people@1", "inputs": { "limit": 1 } }
 }

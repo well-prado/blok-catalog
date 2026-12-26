@@ -73,6 +73,11 @@ const NODES: [(input: any, ctx: any) => Promise<unknown>, unknown, { id: string;
 ];
 
 describe.each(NODES)("failures of %p", (run, input, contract, path) => {
+  test("a token without the scope, which comes as a 401: forbidden", async () => {
+    fake.script({ path, status: 401, headers: { "www-authenticate": "insufficient_scope" }, body: { Detail: "AuthorizationUnsuccessful" }, times: 2 });
+    expect((await failure(run(input, ctx()), contract, conn)).code).toBe("forbidden");
+  });
+
   test.each([
     [400, "invalid_input"],
     [401, "unauthorized"],

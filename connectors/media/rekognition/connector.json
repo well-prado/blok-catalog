@@ -31,5 +31,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "none": "Its Nodes read a picture you give, and each one is charged." }
 }

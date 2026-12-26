@@ -126,6 +126,11 @@ const NODES: [(input: any, ctx: any) => Promise<unknown>, unknown, { id: string;
 ];
 
 describe.each(NODES)("failures of %p", (run, input, contract, path) => {
+  test("a token without the permission, which comes as a 401: forbidden", async () => {
+    fake.script({ path, status: 401, body: { error_summary: "missing_scope/", error: { ".tag": "missing_scope", required_scope: "files.content.write" } }, times: 2 });
+    expect((await failure(run(input, ctx()), contract, conn)).code).toBe("forbidden");
+  });
+
   test.each([
     [400, "invalid_input"],
     [401, "unauthorized"],

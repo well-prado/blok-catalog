@@ -1,6 +1,6 @@
 {
   "name": "google-ads",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "marketing",
   "description": "Report sales to Google Ads from the server as offline click conversions (uploadClickConversions by gclid, gbraid or wbraid, with hashed email/phone), so ad blockers cannot drop them; a resend of the same conversion is answered as a duplicate.",
   "keywords": ["google-ads", "google", "adwords", "gclid", "conversions", "conversion", "offline-conversions", "enhanced-conversions", "ads", "attribution", "server-side", "tracking", "marketing", "purchase"],
@@ -23,5 +23,16 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": {
+    "type": "oauth2",
+    "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+    "tokenUrl": "https://oauth2.googleapis.com/token",
+    "pkce": true,
+    "refresh": "keeps",
+    "expiresIn": 3600,
+    "authorizeParams": { "access_type": "offline", "prompt": "consent" },
+    "scopes": { "google-ads/upload-conversion@1": ["https://www.googleapis.com/auth/adwords"] }
+  },
+  "test": { "none": "Every Node sends, writes or spends something: use the connection once to try it." }
 }

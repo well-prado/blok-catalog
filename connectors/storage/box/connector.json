@@ -22,5 +22,6 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "test": { "node": "box/list-folder@1", "inputs": { "folderId": "0", "limit": 1 } }
 }

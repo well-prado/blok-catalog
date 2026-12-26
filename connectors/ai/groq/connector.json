@@ -26,5 +26,12 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": {
+    "node": "groq/chat@1",
+    "inputs": { "model": "openai/gpt-oss-120b", "messages": [{"role": "user", "content": "ok"}], "maxTokens": 16 },
+    "passes": ["not_found"],
+    "cost": "An answer of at most 16 tokens."
+  }
 }

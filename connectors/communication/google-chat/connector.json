@@ -1,6 +1,6 @@
 {
   "name": "google-chat",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "communication",
   "description": "Post messages to Google Chat spaces and threads, and list spaces and messages, through the Chat API v1.",
   "keywords": [
@@ -21,10 +21,25 @@
     "google": {
       "provider": "google",
       "fields": {
-        "accessToken": "A Google OAuth 2.0 access token with chat.messages (or chat.messages.create) and chat.spaces.readonly; a Chat app may use a service account with chat.bot (secret). The app mints and refreshes it.",
+        "accessToken": "A Google OAuth 2.0 access token with chat.messages (or chat.messages.create) and chat.spaces.readonly; a Chat app may use a service account with chat.bot (secret). BLOK renews it for a connected account.",
         "apiBase": "Optional. Default https://chat.googleapis.com; the tests point it at the fake."
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": {
+    "type": "oauth2",
+    "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+    "tokenUrl": "https://oauth2.googleapis.com/token",
+    "pkce": true,
+    "refresh": "keeps",
+    "expiresIn": 3600,
+    "authorizeParams": { "access_type": "offline", "prompt": "consent" },
+    "scopes": {
+      "google-chat/list-messages@1": ["https://www.googleapis.com/auth/chat.messages.readonly"],
+      "google-chat/list-spaces@1": ["https://www.googleapis.com/auth/chat.spaces.readonly"],
+      "google-chat/post-message@1": ["https://www.googleapis.com/auth/chat.messages.create"]
+    }
+  },
+  "test": { "node": "google-chat/list-spaces@1", "inputs": { "limit": 1 }, "passes": ["forbidden"] }
 }

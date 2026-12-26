@@ -1,6 +1,6 @@
 {
   "name": "slack",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "category": "communication",
   "description": "Post, update, delete and read Slack messages, find channels and people, react, share files and check Slack's own webhooks.",
   "keywords": ["slack", "bot", "chat", "message", "notification", "messaging", "alert", "webhook", "channel", "thread", "history", "file", "reaction", "user", "slash command", "events"],
@@ -31,5 +31,30 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": {
+    "type": "oauth2",
+    "authorizeUrl": "https://slack.com/oauth/v2/authorize",
+    "tokenUrl": "https://slack.com/api/oauth.v2.access",
+    "pkce": false,
+    "refresh": "rotates",
+    "scopeSeparator": ",",
+    "fields": { "botToken": "access_token" },
+    "scopes": {
+      "slack/add-reaction@1": ["reactions:write"],
+      "slack/create-channel@1": ["channels:manage"],
+      "slack/delete-message@1": ["chat:write"],
+      "slack/send-message@1": ["chat:write"],
+      "slack/update-message@1": ["chat:write"],
+      "slack/get-user@1": ["users:read", "users:read.email"],
+      "slack/invite-user@1": ["channels:manage", "groups:write"],
+      "slack/list-channels@1": ["channels:read", "groups:read"],
+      "slack/list-messages@1": ["channels:history", "groups:history"],
+      "slack/list-replies@1": ["channels:history", "groups:history"],
+      "slack/list-users@1": ["users:read"],
+      "slack/upload-file@1": ["files:write"],
+      "slack/webhook-send@1": []
+    }
+  },
+  "test": { "node": "slack/list-channels@1", "inputs": { "limit": 1 }, "passes": ["forbidden"] }
 }

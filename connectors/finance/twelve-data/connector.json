@@ -28,5 +28,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "twelve-data/get-quote@1", "inputs": { "symbol": "AAPL" }, "cost": "One credit." }
 }

@@ -25,5 +25,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "mailerlite/list-groups@1", "inputs": { "limit": 1 } }
 }

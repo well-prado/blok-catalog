@@ -17,5 +17,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "aws-kms/encrypt@1", "inputs": { "plaintextBase64": "b2s=" }, "ask": ["keyId"] }
 }

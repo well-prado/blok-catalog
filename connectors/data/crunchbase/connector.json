@@ -26,5 +26,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "crunchbase/find-id@1", "inputs": { "text": "blok", "limit": 1 } }
 }

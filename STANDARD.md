@@ -43,6 +43,49 @@ never repeats a common meaning (`x_refused`, `x_unreachable`, `x_rate_limited`, 
 - A node that calls an HTTP service takes an optional `apiBase` field on its connection (default: the service's real
   base URL), so tests point it at the fake and a self-hosted or regional endpoint works.
 
+## How it signs in, and how to test it
+
+Every `connector.json` says two things about its connection. `bun run gate` refuses a new connector without both.
+
+`"auth"` is how the service signs an app in. `{ "type": "key" }` is a secret somebody pastes, `{ "type": "none" }` a
+service that asks for nothing. With `oauth2`, `blokctl connection connect <name> --connector <connector>` writes the
+account from it, and BLOK gets the token and renews it (BLOK's guide `connected-accounts.md`):
+
+```json
+"auth": {
+  "type": "oauth2",
+  "authorizeUrl": "https://slack.com/oauth/v2/authorize",
+  "tokenUrl": "https://slack.com/api/oauth.v2.access",
+  "pkce": false,
+  "refresh": "rotates",
+  "scopeSeparator": ",",
+  "fields": { "botToken": "access_token" },
+  "scopes": { "slack/send-message@1": ["chat:write"], "slack/list-users@1": ["users:read"] }
+}
+```
+
+- Read each value in the service's own documentation or its discovery document, never in another integration.
+- `scopes`: the least each node needs, by node id; an app asks only for those of the nodes it uses. `"*"` goes with every
+  one. `[]`: the node needs none, or its input decides (`shopify/graphql-query@1`): the README says so.
+- `refresh`: `rotates` when a renewal answers a new refresh token and ends the one before, `keeps` when it stays.
+- `pkce`: `true` only where the documentation has it for an app that also holds a client secret.
+- `expiresIn`: the token's life in seconds. BLOK counts on it when the answer does not say, so leave it out where a token
+  may never end (Slack without token rotation).
+- `clientAuth`: `basic` when the token address takes the client in an `Authorization` header; `body` when unset.
+- `fields`: where each connection field comes from in the token answer (`instance_url`), or in the address the person came
+  back to (`callback.realmId`). Unset, `accessToken` is `access_token`.
+- `{field}` or `{field:default}` in an address reads the connection of the OAuth client (`{tenant:common}`).
+
+`"test"` is the cheapest read that proves a connection works: `{ "node", "inputs" }`, a call that answers with a good key
+and fails with a wrong one. Try it with a made-up key: it must fail.
+
+- `passes`: error codes that only a good key gets. `not_found` for a node that reads one thing by id, asked for an id that
+  is not there; `forbidden` for an `oauth2` account, which may lack that node's scope and still work.
+- `ask`: inputs only the person knows (a spreadsheet's id), when no other read will do.
+- `cost`: what one test spends, for a service that charges reads.
+- `why`: for a node with an effect, what makes this call harmless (`SELECT 1`).
+- `{ "none": "<why>" }`, alone: no node can test without sending, writing or charging.
+
 ## Effects and idempotency
 
 - `"effects"` lists what the node changes outside its output (`email.send`, `payment.charge`); `[]` for a read.

@@ -1,6 +1,6 @@
 {
   "name": "xero",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "category": "finance",
   "description": "Create Xero invoices, upsert contacts, list invoices through the Accounting API, and check Xero's webhooks.",
   "keywords": ["xero", "accounting", "invoice", "contact", "finance", "webhook"],
@@ -15,11 +15,27 @@
       "provider": "xero",
       "fields": {
         "webhookSecret": "Optional. The webhook's signing key (secret), for verify-webhook.",
-        "accessToken": "An OAuth 2.0 access token with accounting.transactions and accounting.contacts (secret). It lasts 30 minutes: the app refreshes it.",
+        "accessToken": "An OAuth 2.0 access token with accounting.transactions and accounting.contacts (secret). BLOK renews it for a connected account.",
         "tenantId": "The organisation's tenant id.",
         "apiBase": "Optional. Default https://api.xero.com; the tests point it at the fake."
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": {
+    "type": "oauth2",
+    "authorizeUrl": "https://login.xero.com/identity/connect/authorize",
+    "tokenUrl": "https://identity.xero.com/connect/token",
+    "clientAuth": "basic",
+    "pkce": false,
+    "refresh": "rotates",
+    "expiresIn": 1800,
+    "scopes": {
+      "*": ["offline_access"],
+      "xero/create-invoice@1": ["accounting.invoices"],
+      "xero/list-invoices@1": ["accounting.invoices.read"],
+      "xero/upsert-contact@1": ["accounting.contacts"]
+    }
+  },
+  "test": { "node": "xero/list-invoices@1", "inputs": {}, "passes": ["forbidden"] }
 }

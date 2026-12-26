@@ -28,5 +28,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "none": "Every Node sends, writes or spends something: use the connection once to try it." }
 }

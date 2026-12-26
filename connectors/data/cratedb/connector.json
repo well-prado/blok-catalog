@@ -26,5 +26,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "cratedb/query@1", "inputs": { "sql": "SELECT 1" } }
 }

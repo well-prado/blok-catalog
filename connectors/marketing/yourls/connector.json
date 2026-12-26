@@ -25,5 +25,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "yourls/expand@1", "inputs": { "shortUrl": "blokconnectiontest" }, "passes": ["not_found"] }
 }

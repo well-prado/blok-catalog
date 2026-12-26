@@ -1,6 +1,6 @@
 {
   "name": "google-translate",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "language",
   "description": "Translate texts and detect their language with Google Cloud Translation (Basic, v2).",
   "keywords": [
@@ -24,5 +24,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "google-translate/detect@1", "inputs": { "texts": ["ok"] }, "cost": "Two characters of the plan." }
 }

@@ -36,5 +36,7 @@
   },
   "dependencies": {
     "@platformatic/kafka": "2.24.0"
-  }
+  },
+  "auth": { "type": "key" },
+  "test": { "node": "kafka/read@1", "inputs": { "maxRecords": 1, "maxWaitMs": 500 }, "ask": ["topic"] }
 }

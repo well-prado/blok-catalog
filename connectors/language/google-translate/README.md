@@ -50,4 +50,5 @@ bun run fake         # the fake alone
 
 ## Changelog
 
+- 0.1.2 (Plane CAT-104): a wrong key is `unauthorized`, not `invalid_input` (the service answers it with a 400).
 - 0.1.0: first release.

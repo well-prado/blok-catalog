@@ -36,5 +36,7 @@
   "dependencies": {
     "imapflow": "2.15.2",
     "mailparser": "3.15.9"
-  }
+  },
+  "auth": { "type": "key" },
+  "test": { "node": "imap/list-messages@1", "inputs": { "limit": 1 } }
 }

@@ -15,5 +15,13 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": {
+    "node": "azure-openai/chat@1",
+    "inputs": { "messages": [{"role": "user", "content": "ok"}], "maxTokens": 16 },
+    "ask": ["model"],
+    "passes": ["not_found"],
+    "cost": "An answer of at most 16 tokens."
+  }
 }

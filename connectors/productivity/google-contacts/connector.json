@@ -1,6 +1,6 @@
 {
   "name": "google-contacts",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "productivity",
   "description": "Create, change, find and list a Google account's contacts through the People API.",
   "keywords": [
@@ -21,10 +21,26 @@
     "google": {
       "provider": "google",
       "fields": {
-        "accessToken": "A Google OAuth 2.0 access token with the contacts scope (secret). The app mints and refreshes it.",
+        "accessToken": "A Google OAuth 2.0 access token with the contacts scope (secret). BLOK renews it for a connected account.",
         "apiBase": "Optional. Default https://people.googleapis.com; the tests point it at the fake."
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": {
+    "type": "oauth2",
+    "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+    "tokenUrl": "https://oauth2.googleapis.com/token",
+    "pkce": true,
+    "refresh": "keeps",
+    "expiresIn": 3600,
+    "authorizeParams": { "access_type": "offline", "prompt": "consent" },
+    "scopes": {
+      "google-contacts/list-contacts@1": ["https://www.googleapis.com/auth/contacts.readonly"],
+      "google-contacts/search-contacts@1": ["https://www.googleapis.com/auth/contacts.readonly"],
+      "google-contacts/create-contact@1": ["https://www.googleapis.com/auth/contacts"],
+      "google-contacts/update-contact@1": ["https://www.googleapis.com/auth/contacts"]
+    }
+  },
+  "test": { "node": "google-contacts/list-contacts@1", "inputs": { "limit": 1 }, "passes": ["forbidden"] }
 }

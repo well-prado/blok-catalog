@@ -16,5 +16,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "correios/track@1", "inputs": { "code": "AA000000000BR" }, "passes": ["not_found"] }
 }

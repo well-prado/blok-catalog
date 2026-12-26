@@ -53,6 +53,7 @@ const parse = (bytes: Uint8Array): any => {
 // An endpoint's own refusals come under HTTP 409; error_summary says which.
 const classify = (status: number, data: any): string | undefined => {
   const said = String(data?.error_summary ?? "");
+  if (status === 401 && /^missing_scope/.test(said)) return "forbidden"; // the token is good, the permission is not there
   if (status === 409 && /not_found/.test(said)) return "not_found";
   if (status === 409 && /insufficient_space/.test(said)) return "quota_exceeded";
   return undefined;

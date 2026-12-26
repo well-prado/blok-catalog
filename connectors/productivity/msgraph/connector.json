@@ -1,6 +1,6 @@
 {
   "name": "msgraph",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "category": "productivity",
   "description": "Outlook email, calendar and contacts, Teams channels, chats and meetings, OneDrive and SharePoint files, Excel rows, SharePoint lists, To Do tasks and Entra ID users and groups through Microsoft Graph, with a delegated access token or the app's client credentials.",
   "keywords": ["microsoft", "graph", "msgraph", "outlook", "office365", "microsoft365", "calendar", "agenda", "event", "teams", "email", "mail", "send", "onedrive", "sharepoint", "excel", "files", "list", "inbox", "to-do", "tasks", "entra", "azure-ad", "users", "groups", "onboarding", "contacts", "channel", "chat", "reply", "events"],
@@ -51,5 +51,49 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": {
+    "type": "oauth2",
+    "authorizeUrl": "https://login.microsoftonline.com/{tenant:common}/oauth2/v2.0/authorize",
+    "tokenUrl": "https://login.microsoftonline.com/{tenant:common}/oauth2/v2.0/token",
+    "pkce": true,
+    "refresh": "rotates",
+    "expiresIn": 3600,
+    "scopes": {
+      "*": ["offline_access"],
+      "msgraph/add-to-group@1": ["GroupMember.ReadWrite.All"],
+      "msgraph/append-table-rows@1": ["Files.ReadWrite"],
+      "msgraph/read-sheet@1": ["Files.ReadWrite"],
+      "msgraph/upload-file@1": ["Files.ReadWrite"],
+      "msgraph/download-file@1": ["Files.Read"],
+      "msgraph/list-files@1": ["Files.Read"],
+      "msgraph/create-contact@1": ["Contacts.ReadWrite"],
+      "msgraph/list-contacts@1": ["Contacts.Read"],
+      "msgraph/create-draft@1": ["Mail.ReadWrite"],
+      "msgraph/update-message@1": ["Mail.ReadWrite"],
+      "msgraph/get-message@1": ["Mail.Read"],
+      "msgraph/list-messages@1": ["Mail.Read"],
+      "msgraph/send-mail@1": ["Mail.Send"],
+      "msgraph/reply-message@1": ["Mail.Send"],
+      "msgraph/create-event@1": ["Calendars.ReadWrite"],
+      "msgraph/update-event@1": ["Calendars.ReadWrite"],
+      "msgraph/delete-event@1": ["Calendars.ReadWrite"],
+      "msgraph/list-events@1": ["Calendars.Read"],
+      "msgraph/create-list-item@1": ["Sites.ReadWrite.All"],
+      "msgraph/list-items@1": ["Sites.Read.All"],
+      "msgraph/create-todo@1": ["Tasks.ReadWrite"],
+      "msgraph/update-todo@1": ["Tasks.ReadWrite"],
+      "msgraph/list-todos@1": ["Tasks.Read"],
+      "msgraph/create-user@1": ["User.ReadWrite.All"],
+      "msgraph/update-user@1": ["User.ReadWrite.All"],
+      "msgraph/list-users@1": ["User.ReadBasic.All"],
+      "msgraph/list-channel-messages@1": ["ChannelMessage.Read.All"],
+      "msgraph/list-channels@1": ["Channel.ReadBasic.All"],
+      "msgraph/list-chats@1": ["Chat.ReadBasic"],
+      "msgraph/list-teams@1": ["Team.ReadBasic.All"],
+      "msgraph/send-channel-message@1": ["ChannelMessage.Send"],
+      "msgraph/send-chat-message@1": ["Chat.Create", "ChatMessage.Send", "User.Read"]
+    }
+  },
+  "test": { "node": "msgraph/list-messages@1", "inputs": { "limit": 1 }, "passes": ["forbidden"] }
 }

@@ -1,6 +1,6 @@
 {
   "name": "google-calendar",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "category": "productivity",
   "description": "Create, read, list, watch, change and delete Google Calendar events (with an optional Google Meet link) and ask when calendars are busy, through the Calendar API v3, with an OAuth access token the app obtains.",
   "keywords": ["google", "calendar", "google-calendar", "agenda", "event", "meeting", "meet", "schedule", "freebusy", "availability", "sync", "changes"],
@@ -18,10 +18,30 @@
     "calendar": {
       "provider": "google",
       "fields": {
-        "accessToken": "A Google OAuth 2.0 access token with a Calendar scope, e.g. calendar.events (secret). The app mints and refreshes it.",
+        "accessToken": "A Google OAuth 2.0 access token with a Calendar scope, e.g. calendar.events (secret). BLOK renews it for a connected account.",
         "apiBase": "Optional. Default https://www.googleapis.com."
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": {
+    "type": "oauth2",
+    "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+    "tokenUrl": "https://oauth2.googleapis.com/token",
+    "pkce": true,
+    "refresh": "keeps",
+    "expiresIn": 3600,
+    "authorizeParams": { "access_type": "offline", "prompt": "consent" },
+    "scopes": {
+      "google-calendar/create-event@1": ["https://www.googleapis.com/auth/calendar.events"],
+      "google-calendar/update-event@1": ["https://www.googleapis.com/auth/calendar.events"],
+      "google-calendar/delete-event@1": ["https://www.googleapis.com/auth/calendar.events"],
+      "google-calendar/get-event@1": ["https://www.googleapis.com/auth/calendar.events.readonly"],
+      "google-calendar/list-events@1": ["https://www.googleapis.com/auth/calendar.events.readonly"],
+      "google-calendar/list-changed-events@1": ["https://www.googleapis.com/auth/calendar.events.readonly"],
+      "google-calendar/freebusy@1": ["https://www.googleapis.com/auth/calendar.freebusy"],
+      "google-calendar/list-calendars@1": ["https://www.googleapis.com/auth/calendar.calendarlist.readonly"]
+    }
+  },
+  "test": { "node": "google-calendar/list-calendars@1", "inputs": {}, "passes": ["forbidden"] }
 }

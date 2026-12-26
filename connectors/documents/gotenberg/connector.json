@@ -15,5 +15,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "gotenberg/html-to-pdf@1", "inputs": { "html": "<p>ok</p>" } }
 }

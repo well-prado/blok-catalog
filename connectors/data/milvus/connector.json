@@ -29,5 +29,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "milvus/query@1", "inputs": { "topK": 1 }, "ask": ["collection", "vector"] }
 }

@@ -1,6 +1,6 @@
 {
   "name": "quickbooks",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "category": "finance",
   "description": "Create QuickBooks Online customers and invoices, e-mail an invoice, query any entity through the Accounting API, and check QuickBooks' webhooks.",
   "keywords": ["quickbooks", "intuit", "accounting", "invoice", "customer", "finance", "webhook"],
@@ -15,11 +15,23 @@
       "provider": "quickbooks",
       "fields": {
         "webhookSecret": "Optional. The app's webhook verifier token (secret), for verify-webhook.",
-        "accessToken": "An OAuth 2.0 access token with com.intuit.quickbooks.accounting (secret). It lasts an hour: the app refreshes it.",
+        "accessToken": "An OAuth 2.0 access token with com.intuit.quickbooks.accounting (secret). BLOK renews it for a connected account.",
         "realmId": "The company's id.",
         "apiBase": "Optional. Default https://quickbooks.api.intuit.com; the sandbox is https://sandbox-quickbooks.api.intuit.com."
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": {
+    "type": "oauth2",
+    "authorizeUrl": "https://appcenter.intuit.com/connect/oauth2",
+    "tokenUrl": "https://oauth.platform.intuit.com/oauth2/v1/tokens/bearer",
+    "clientAuth": "basic",
+    "pkce": false,
+    "refresh": "rotates",
+    "expiresIn": 3600,
+    "fields": { "accessToken": "access_token", "realmId": "callback.realmId" },
+    "scopes": { "*": ["com.intuit.quickbooks.accounting"] }
+  },
+  "test": { "node": "quickbooks/query@1", "inputs": { "query": "select * from CompanyInfo" }, "passes": ["forbidden"] }
 }

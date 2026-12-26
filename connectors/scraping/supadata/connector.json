@@ -28,5 +28,11 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": {
+    "node": "supadata/get-transcript-job@1",
+    "inputs": { "jobId": "00000000-0000-0000-0000-000000000000" },
+    "passes": ["not_found"]
+  }
 }

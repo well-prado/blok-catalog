@@ -29,5 +29,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "woocommerce/list-products@1", "inputs": { "limit": 1 } }
 }

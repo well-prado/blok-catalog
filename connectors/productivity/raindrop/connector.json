@@ -24,5 +24,6 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "test": { "node": "raindrop/list-collections@1", "inputs": {} }
 }

@@ -30,5 +30,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "discord/list-channels@1", "inputs": {}, "ask": ["guildId"] }
 }

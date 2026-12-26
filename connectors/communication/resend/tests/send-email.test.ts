@@ -97,6 +97,11 @@ describe("errors", () => {
     expect(e).toMatchObject({ code: "invalid_input", message: "validation_error: Invalid `from` field." });
   });
 
+  test("a wrong key as Resend answers it today (400 validation_error): unauthorized", async () => {
+    fake.script({ path: "/emails", status: 400, body: { statusCode: 400, message: "API key is invalid", name: "validation_error" } });
+    expect((await failure(execute(email, ctx()))).code).toBe("unauthorized");
+  });
+
   test("a wrong key (403 invalid_api_key): unauthorized, and the message does not carry it", async () => {
     const wrong = { resend: { apiKey: "re_wrong_key_123", apiBase: fake.url } };
     const e = await failure(execute(email, ctx({ connections: wrong })));

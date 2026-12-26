@@ -26,5 +26,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "zammad/get-ticket@1", "inputs": { "ticketId": 1 }, "passes": ["not_found"] }
 }

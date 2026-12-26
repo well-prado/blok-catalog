@@ -28,5 +28,11 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": {
+    "node": "jina/read-page@1",
+    "inputs": { "url": "https://example.com" },
+    "cost": "The tokens of one short page."
+  }
 }

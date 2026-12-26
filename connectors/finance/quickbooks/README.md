@@ -18,7 +18,7 @@ or less is waited for once inside the node.
 
 `quickbooks`, provider `quickbooks`:
 
-- `accessToken`: An OAuth 2.0 access token with com.intuit.quickbooks.accounting (secret). It lasts an hour: the app refreshes it.
+- `accessToken`: An OAuth 2.0 access token with com.intuit.quickbooks.accounting (secret). BLOK renews it for a connected account.
 - `realmId`: The company's id.
 - `apiBase`: Optional. Default https://quickbooks.api.intuit.com; the sandbox is https://sandbox-quickbooks.api.intuit.com.
 
@@ -70,7 +70,20 @@ Connection fields added in this version:
 { "name": "verifyWebhook", "node": "quickbooks/verify-webhook@1", "inputs": { "signature": "${request.headers.intuit-signature}", "body": "${request.rawBody}" }, "connect": { "quickbooks": "quickbooks" } }
 ```
 
+## Signing in
+
+BLOK can sign in and renew the token itself. Make an OAuth client at the service, keep it in a connection, and connect:
+
+```bash
+blokctl connection add quickbooks --name quickbooks-app --field clientId=... --field clientSecret=...
+blokctl connection connect quickbooks --connector quickbooks
+```
+
+The sign-in asks for the scopes of the Nodes your workflows use (`auth` in `connector.json`), and the step names the
+account like any connection. `realmId` is the company the person picked, and comes with the sign-in.
+
 ## Changelog
 
+- 0.2.1: `blokctl connection connect` signs in and renews the token; `auth` and `test` in `connector.json` (Plane CAT-99).
 - 0.2.0: `quickbooks/verify-webhook@1`.
 - 0.1.0: first release.

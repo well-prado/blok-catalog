@@ -1,6 +1,6 @@
 {
   "name": "youtube",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "category": "social",
   "description": "Search, read, upload and change YouTube videos, keep playlists, read channels, and read and answer comments, through the YouTube Data API v3.",
   "keywords": ["youtube", "video", "search", "channel", "comments", "google", "social", "upload", "playlist", "shorts"],
@@ -26,5 +26,27 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": {
+    "type": "oauth2",
+    "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+    "tokenUrl": "https://oauth2.googleapis.com/token",
+    "pkce": true,
+    "refresh": "keeps",
+    "expiresIn": 3600,
+    "authorizeParams": { "access_type": "offline", "prompt": "consent" },
+    "scopes": {
+      "youtube/get-channel@1": ["https://www.googleapis.com/auth/youtube.readonly"],
+      "youtube/get-videos@1": ["https://www.googleapis.com/auth/youtube.readonly"],
+      "youtube/list-playlist-videos@1": ["https://www.googleapis.com/auth/youtube.readonly"],
+      "youtube/search-videos@1": ["https://www.googleapis.com/auth/youtube.readonly"],
+      "youtube/list-comments@1": ["https://www.googleapis.com/auth/youtube.force-ssl"],
+      "youtube/reply-comment@1": ["https://www.googleapis.com/auth/youtube.force-ssl"],
+      "youtube/update-video@1": ["https://www.googleapis.com/auth/youtube.force-ssl"],
+      "youtube/add-to-playlist@1": ["https://www.googleapis.com/auth/youtube.force-ssl"],
+      "youtube/create-playlist@1": ["https://www.googleapis.com/auth/youtube.force-ssl"],
+      "youtube/upload-video@1": ["https://www.googleapis.com/auth/youtube.upload"]
+    }
+  },
+  "test": { "node": "youtube/search-videos@1", "inputs": { "query": "blok", "limit": 1 }, "passes": ["forbidden"] }
 }

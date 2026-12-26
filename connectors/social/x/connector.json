@@ -23,5 +23,6 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "test": { "node": "x/get-user@1", "inputs": {}, "cost": "One user read." }
 }

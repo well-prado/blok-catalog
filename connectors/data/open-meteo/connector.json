@@ -27,5 +27,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "open-meteo/get-forecast@1", "inputs": { "lat": -15.8, "lng": -47.9, "days": 1 } }
 }

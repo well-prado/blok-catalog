@@ -28,7 +28,7 @@ const fail = (code: string, message: string) => Object.assign(new Error(message)
 function refusal(status: number, name: string, said: string) {
   if (name === "daily_quota_exceeded" || name === "monthly_quota_exceeded") return fail("quota_exceeded", said);
   if (status === 429) return fail("rate_limited", said);
-  if (status === 401 || name === "missing_api_key" || name === "invalid_api_key") return fail("unauthorized", said);
+  if (status === 401 || name === "missing_api_key" || name === "invalid_api_key" || /API key is invalid/.test(said)) return fail("unauthorized", said);
   if (status === 403) return fail("forbidden", said);
   if (status === 409) return fail("conflict", said);
   if (status >= 400 && status < 500) return fail("invalid_input", said);

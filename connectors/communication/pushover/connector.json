@@ -25,5 +25,7 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "node": "pushover/get-receipt@1", "inputs": {}, "ask": ["receipt"] }
 }

@@ -1,6 +1,6 @@
 {
   "name": "mercadopago",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "category": "payments",
   "description": "Take payments in Brazil with Mercado Pago: Pix, boleto and tokenized card payments, refunds, Checkout Pro preferences and webhook signature checks, each write keyed by the step so a retry never charges twice.",
   "keywords": ["mercadopago", "mercado pago", "payment", "payments", "pix", "boleto", "card", "checkout", "checkout pro", "refund", "webhook", "brazil", "brl"],
@@ -15,5 +15,16 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "auth": {
+    "type": "oauth2",
+    "authorizeUrl": "https://auth.mercadopago.com/authorization",
+    "tokenUrl": "https://api.mercadopago.com/oauth/token",
+    "pkce": false,
+    "refresh": "rotates",
+    "expiresIn": 15552000,
+    "authorizeParams": { "platform_id": "mp" },
+    "scopes": { "*": ["offline_access", "read", "write"] }
+  },
+  "test": { "node": "mercadopago/get-payment@1", "inputs": { "id": "1" }, "passes": ["forbidden", "not_found"] }
 }

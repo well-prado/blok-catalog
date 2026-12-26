@@ -11,6 +11,7 @@ export const RULES = {
   env: "handlers never read process.env or Bun.env (secrets come only from ctx.connections)",
   secret: "no likely hard-coded secret",
   imports: "a connector imports only its own files (its fake and tests may also import kit/)",
+  auth: "connector.json says how the service signs an app in (auth) and which read proves that a connection works (test)",
   index: "index.json and NODES.md match the folders (bun run index)",
   node: "a single node (nodes/<family>/<name>/): node.json matches it; a closed contract with errors and effects; a handler, its <name>.test.json, README.md and CHANGELOG.md",
   recipe: "recipe.json matches its folder and names catalog connectors and @blok blocks; it holds only app files, a README and tests",
@@ -88,6 +89,87 @@ function checkManifest(root: string, c: Found, add: (r: Rule, at: string, m: str
     }
     if (!ids.some((id) => text.includes(`"${id}"`))) add("manifest", e, "uses none of the connector's nodes");
   }
+}
+
+const AUTH_TYPES = ["oauth2", "key", "none"];
+const AUTH_KEYS = ["type", "authorizeUrl", "tokenUrl", "scopes", "scopeSeparator", "pkce", "refresh", "expiresIn", "clientAuth", "authorizeParams", "tokenParams", "fields"];
+const TEST_KEYS = ["node", "inputs", "passes", "ask", "cost", "why", "none"];
+// Signed in to by OAuth, with no "auth" checked against the service's own documentation yet (Plane CAT-105). A new
+// connector never goes here: it says its auth.
+export const AUTH_PENDING = new Set([
+  "box", "docusign", "facebook-pages", "gotowebinar", "harvest", "highlevel", "instagram", "keap", "raindrop", "rdstation",
+  "reddit", "spotify", "strava", "x", "zoho-crm",
+]);
+const isMap = (v: unknown): v is Record<string, any> => !!v && typeof v === "object" && !Array.isArray(v);
+const words = (v: unknown) => typeof v === "string" && v.trim() !== "";
+
+// STANDARD.md, "How it signs in, and how to test it".
+function checkAuth(c: Found, add: (r: Rule, at: string, m: string) => void) {
+  const m = c.manifest;
+  if (!m) return;
+  const say = (message: string) => add("auth", join(c.dir, "connector.json"), message);
+  if (m.auth !== undefined || !AUTH_PENDING.has(m.name)) authProblems(m, c).forEach((p) => say(`auth: ${p}`));
+  testProblems(m, c).forEach((p) => say(`test: ${p}`));
+}
+
+function authProblems(m: any, c: Found): string[] {
+  const a = m.auth;
+  if (!isMap(a) || !AUTH_TYPES.includes(a.type)) return [`say how the service signs an app in: { "type": ${AUTH_TYPES.map((t) => `"${t}"`).join(" | ")} }`];
+  const out = Object.keys(a).filter((k) => !AUTH_KEYS.includes(k)).map((k) => `unknown key "${k}"`);
+  if (a.type !== "oauth2") return Object.keys(a).length > 1 ? [...out, `"${a.type}" takes no other key`] : out;
+  for (const k of ["authorizeUrl", "tokenUrl"]) if (!/^https:\/\//.test(a[k] ?? "")) out.push(`${k} must be the service's https address`);
+  if (typeof a.pkce !== "boolean") out.push("pkce must say true or false");
+  if (!["rotates", "keeps"].includes(a.refresh)) out.push('refresh must be "rotates" (each renewal gives a new refresh token) or "keeps"');
+  if (a.expiresIn !== undefined && !(Number.isInteger(a.expiresIn) && a.expiresIn > 0)) out.push("expiresIn is a number of seconds");
+  if (a.clientAuth !== undefined && !["body", "basic"].includes(a.clientAuth)) out.push('clientAuth is "body" or "basic"');
+  const fields = Object.values<any>(m.connections ?? {})[0]?.fields ?? {};
+  for (const f of Object.keys(a.fields ?? { accessToken: "access_token" })) if (!(f in fields)) out.push(`the connection has no field "${f}": map its own ones in "fields"`);
+  if (!isMap(a.scopes)) return [...out, 'scopes must name the scopes of each node ("*": of every one)'];
+  for (const [id, scopes] of Object.entries(a.scopes)) {
+    if (!isStrings(scopes)) out.push(`the scopes of ${id} must be a list ([] when it needs none, or its input decides)`);
+    if (id !== "*" && !c.contracts.some((x) => x.contract.id === id)) out.push(`scopes of ${id}, which is not one of its nodes`);
+  }
+  if (!a.scopes["*"])
+    for (const { contract: k } of c.contracts)
+      if (!a.scopes[k.id] && !/\/(verify|confirm)-webhook@/.test(k.id)) out.push(`no scopes for ${k.id}`);
+  return out;
+}
+
+function testProblems(m: any, c: Found): string[] {
+  const t = m.test;
+  if (!isMap(t)) return ['name the cheapest read that proves the connection works: { "node", "inputs" }, or { "none": "<why no node can>" }'];
+  const out = Object.keys(t).filter((k) => !TEST_KEYS.includes(k)).map((k) => `unknown key "${k}"`);
+  if (t.node === undefined) return words(t.none) && Object.keys(t).length === 1 ? out : [...out, '"none" must say why, alone'];
+  const k: any = c.contracts.find((x) => x.contract.id === t.node)?.contract;
+  if (!k) return [...out, `${t.node} is not one of its nodes`];
+  if (!Object.keys(k.connections ?? {}).length) out.push(`${t.node} uses no connection, so it proves nothing about one`);
+  const changes = (k.effects ?? []).filter((e: string) => !e.endsWith(".read"));
+  if (changes.length && !words(t.why)) out.push(`${t.node} has the effect ${changes.join(", ")}: a test only reads (or "why" says what makes this call harmless)`);
+  if (!changes.length && t.why !== undefined) out.push('"why" is for a node with an effect');
+  if (t.cost !== undefined && !words(t.cost)) out.push('"cost" says what one test spends');
+  const ask = t.ask ?? [];
+  if (!isMap(t.inputs) || !isStrings(ask)) return [...out, '"inputs" is an object and "ask" a list of input names'];
+  const known = k.input?.properties ?? {};
+  for (const name of [...Object.keys(t.inputs), ...ask]) if (!(name in known)) out.push(`${t.node} takes no input "${name}"`);
+  for (const name of k.input?.required ?? []) if (!(name in t.inputs) && !ask.includes(name)) out.push(`${t.node} needs "${name}": give it in "inputs", or in "ask" when only the person knows it`);
+  for (const [name, v] of Object.entries(t.inputs)) if (known[name] && !fitsSchema(known[name], v)) out.push(`"${name}" does not fit the input schema of ${t.node}`);
+  for (const code of t.passes ?? []) {
+    if (!k.errors?.includes(code)) out.push(`${t.node} never answers "${code}"`);
+    if (!["not_found", "forbidden"].includes(code)) out.push(`"passes" takes only not_found and forbidden: "${code}" says nothing about the key`);
+  }
+  if (t.passes?.includes("forbidden") && m.auth?.type !== "oauth2") out.push('only an oauth2 account passes on "forbidden" (it lacks this scope); elsewhere it can be a wrong key');
+  return out;
+}
+
+// The few keywords a test's literal inputs meet.
+function fitsSchema(schema: any, v: unknown): boolean {
+  const types = schema.type === undefined ? [] : [schema.type].flat();
+  const is = (t: string) =>
+    t === "array" ? Array.isArray(v) : t === "object" ? isMap(v) : t === "integer" ? Number.isInteger(v) : t === "null" ? v === null : typeof v === t;
+  if (types.length && !types.some(is)) return false;
+  if (schema.enum && !schema.enum.includes(v)) return false;
+  if (typeof v === "string" && ((schema.pattern && !new RegExp(schema.pattern).test(v)) || v.length < (schema.minLength ?? 0) || v.length > (schema.maxLength ?? Infinity))) return false;
+  return typeof v !== "number" || (v >= (schema.minimum ?? -Infinity) && v <= (schema.maximum ?? Infinity));
 }
 
 function checkContract(root: string, c: Found, file: string, k: any, add: (r: Rule, at: string, m: string) => void) {
@@ -384,6 +466,7 @@ export function checkCatalog(root: string): Problem[] {
   }
   for (const c of found) {
     checkManifest(root, c, add);
+    checkAuth(c, add);
     for (const { file, contract } of c.contracts) checkContract(root, c, file, contract, add);
     checkSources(root, c, add);
     checkStandard(root, c, add);
