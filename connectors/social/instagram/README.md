@@ -110,14 +110,28 @@ Connection fields added in this version:
 
 ## Signing in
 
-BLOK does not sign in to Instagram by itself: paste a token. With the Facebook Login setup, use the long-lived token
-of the Page the account is linked to, which has no end date ([how to get
-one](https://developers.facebook.com/docs/facebook-login/guides/access-tokens/get-long-lived)). With Instagram Login
-the token lasts 60 days and must be renewed before that with `GET https://graph.instagram.com/refresh_access_token`,
-which BLOK does not call for you.
+`blokctl connection connect instagram --connector instagram` signs a professional account in with Instagram Login, with no
+Facebook Page. The step names the account like any connection. The token lasts 60 days and BLOK renews it at half of that;
+an account no step uses for 60 days, in an app without `serve --workers`, has to be connected again. It needs a BLOK newer
+than beta.41.
+
+1. In your Meta app, under Instagram > API setup with Instagram login > Business login settings, copy the Instagram app id
+   and secret (not the Meta app's) to `clientId` and `clientSecret` of the connection `instagram-app`.
+2. Register `https://<your app>/.well-known/blok/oauth/callback` there, and connect through the published app: add
+   `--url https://<your app>` and `--db`.
+3. People with no role in the app can sign in only after Meta's App Review of its permissions.
+
+The sign-in asks for the scopes of the Nodes your workflows use (`auth` in `connector.json`) and sets `apiBase` to
+`https://graph.instagram.com/v27.0`. What Meta does not send, `appSecret` and `verifyToken`, stays in an ordinary
+connection with the account's name. The Nodes' `accountId` is the `user_id` that
+`GET https://graph.instagram.com/v27.0/me?fields=user_id,username` answers.
+
+With Facebook Login instead, paste the token of the Page the account is linked to with `blokctl connection add`. It has no
+end date ([how to get one](https://developers.facebook.com/docs/facebook-login/guides/access-tokens/get-long-lived)).
 
 ## Changelog
 
+- 0.3.0: `blokctl connection connect` signs in with Meta, and BLOK keeps the token (Plane CAT-108).
 - 0.2.1: how to get a token that does not end, and `auth` in `connector.json` (Plane CAT-105).
 - 0.2.0: `instagram/list-comments@1`, `instagram/reply-comment@1`, `instagram/send-message@1`, `instagram/confirm-webhook@1` and `instagram/verify-webhook@1`.
 - 0.1.0: first release.

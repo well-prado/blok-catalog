@@ -48,7 +48,7 @@ never repeats a common meaning (`x_refused`, `x_unreachable`, `x_rate_limited`, 
 Every `connector.json` says two things about its connection. `bun run gate` refuses a new connector without both.
 
 `"auth"` is how the service signs an app in. `{ "type": "key" }` is a secret somebody pastes (also a token BLOK cannot
-renew, Meta's: the README says how to get one that lasts), `{ "type": "none" }` a service that asks for nothing. With `oauth2`, `blokctl connection connect <name> --connector <connector>` writes the
+renew: the README says how to get one that lasts), `{ "type": "none" }` a service that asks for nothing. With `oauth2`, `blokctl connection connect <name> --connector <connector>` writes the
 account from it, and BLOK gets the token and renews it (BLOK's guide `connected-accounts.md`):
 
 ```json
@@ -67,7 +67,11 @@ account from it, and BLOK gets the token and renews it (BLOK's guide `connected-
 - Read each value in the service's own documentation or its discovery document, never in another integration.
 - `scopes`: the least each node needs, by node id; an app asks only for those of the nodes it uses. `"*"` goes with every
   one. `[]`: the node needs none, or its input decides (`shopify/graphql-query@1`): the README says so.
-- `refresh`: `rotates` when a renewal answers a new refresh token and ends the one before, `keeps` when it stays.
+- `refresh`: `rotates` when a renewal answers a new refresh token and ends the one before, `keeps` when it stays, `none`
+  when the service has none (Meta).
+- `exchange`, `renew`, `choose`, `values` (BLOK newer than beta.41): a trade of the first token for one that lasts, how a
+  token renews itself, what the person picks after signing in (`chosen.<path>` in `fields`: a Facebook Page), and fields
+  that go with every token (`apiBase`). `facebook-pages` and `instagram` use them; the keys are in `connected-accounts.md`.
 - `pkce`: `true` only where the documentation has it for an app that also holds a client secret.
 - `expiresIn`: the token's life in seconds. BLOK counts on it when the answer does not say, so leave it out where a token
   may never end (Slack without token rotation).

@@ -15684,7 +15684,7 @@ Answers the request Meta makes to a webhook's address before it uses it: checks 
 - Effects: none
 - Connections: `facebook-pages`
 - Add: `blokctl node add facebook-pages/confirm-webhook@1`
-- Version: 0.2.1 (connector facebook-pages)
+- Version: 0.3.0 (connector facebook-pages)
 
 ## facebook-pages/create-photo-post@1
 
@@ -15696,7 +15696,7 @@ Publishes a photo from a public URL on the Page. the Facebook Graph API takes no
 - Effects: `facebook.post`
 - Connections: `facebook-pages`
 - Add: `blokctl node add facebook-pages/create-photo-post@1`
-- Version: 0.2.1 (connector facebook-pages)
+- Version: 0.3.0 (connector facebook-pages)
 
 ## facebook-pages/create-post@1
 
@@ -15708,7 +15708,7 @@ Publishes a text post on the Page, with a link if given, now or at a scheduled t
 - Effects: `facebook.post`
 - Connections: `facebook-pages`
 - Add: `blokctl node add facebook-pages/create-post@1`
-- Version: 0.2.1 (connector facebook-pages)
+- Version: 0.3.0 (connector facebook-pages)
 
 ## facebook-pages/delete-post@1
 
@@ -15720,7 +15720,7 @@ Deletes a post, or a comment.
 - Effects: `facebook.delete`
 - Connections: `facebook-pages`
 - Add: `blokctl node add facebook-pages/delete-post@1`
-- Version: 0.2.1 (connector facebook-pages)
+- Version: 0.3.0 (connector facebook-pages)
 
 ## facebook-pages/list-comments@1
 
@@ -15732,7 +15732,7 @@ Lists a post's comments, the newest first.
 - Effects: none
 - Connections: `facebook-pages`
 - Add: `blokctl node add facebook-pages/list-comments@1`
-- Version: 0.2.1 (connector facebook-pages)
+- Version: 0.3.0 (connector facebook-pages)
 
 ## facebook-pages/list-posts@1
 
@@ -15744,7 +15744,7 @@ Lists the Page's posts, newest first, a page at a time.
 - Effects: none
 - Connections: `facebook-pages`
 - Add: `blokctl node add facebook-pages/list-posts@1`
-- Version: 0.2.1 (connector facebook-pages)
+- Version: 0.3.0 (connector facebook-pages)
 
 ## facebook-pages/reply-comment@1
 
@@ -15756,7 +15756,7 @@ Answers a comment, or comments on a post, as the Page. the Facebook Graph API ta
 - Effects: `facebook.post`
 - Connections: `facebook-pages`
 - Add: `blokctl node add facebook-pages/reply-comment@1`
-- Version: 0.2.1 (connector facebook-pages)
+- Version: 0.3.0 (connector facebook-pages)
 
 ## facebook-pages/send-message@1
 
@@ -15768,7 +15768,7 @@ Answers a person on Messenger, within 24 hours of what they wrote. Facebook take
 - Effects: `facebook.send`
 - Connections: `facebook-pages`
 - Add: `blokctl node add facebook-pages/send-message@1`
-- Version: 0.2.1 (connector facebook-pages)
+- Version: 0.3.0 (connector facebook-pages)
 
 ## facebook-pages/verify-webhook@1
 
@@ -15780,7 +15780,7 @@ Checks the X-Hub-Signature-256 of a webhook and answers its events, one by one: 
 - Effects: none
 - Connections: `facebook-pages`
 - Add: `blokctl node add facebook-pages/verify-webhook@1`
-- Version: 0.2.1 (connector facebook-pages)
+- Version: 0.3.0 (connector facebook-pages)
 
 ## hacker-news/front-page@1
 
@@ -15828,7 +15828,7 @@ Answers the request Meta makes to a webhook's address before it uses it: checks 
 - Effects: none
 - Connections: `instagram`
 - Add: `blokctl node add instagram/confirm-webhook@1`
-- Version: 0.2.1 (connector instagram)
+- Version: 0.3.0 (connector instagram)
 
 ## instagram/create-media@1
 
@@ -15840,7 +15840,7 @@ Prepares an image, a reel, a story or a carousel from public URLs, and answers t
 - Effects: `instagram.media`
 - Connections: `instagram`
 - Add: `blokctl node add instagram/create-media@1`
-- Version: 0.2.1 (connector instagram)
+- Version: 0.3.0 (connector instagram)
 
 ## instagram/get-media-status@1
 
@@ -15852,7 +15852,7 @@ Says whether a container is ready to publish.
 - Effects: none
 - Connections: `instagram`
 - Add: `blokctl node add instagram/get-media-status@1`
-- Version: 0.2.1 (connector instagram)
+- Version: 0.3.0 (connector instagram)
 
 ## instagram/list-comments@1
 
@@ -15864,7 +15864,7 @@ Lists the comments of a post or reel.
 - Effects: none
 - Connections: `instagram`
 - Add: `blokctl node add instagram/list-comments@1`
-- Version: 0.2.1 (connector instagram)
+- Version: 0.3.0 (connector instagram)
 
 ## instagram/list-media@1
 
@@ -15876,7 +15876,7 @@ Lists the account's published media, newest first, a page at a time.
 - Effects: none
 - Connections: `instagram`
 - Add: `blokctl node add instagram/list-media@1`
-- Version: 0.2.1 (connector instagram)
+- Version: 0.3.0 (connector instagram)
 
 ## instagram/publish-media@1
 
@@ -15888,7 +15888,7 @@ Publishes a ready container. the Instagram API takes no idempotency key: a step 
 - Effects: `instagram.post`
 - Connections: `instagram`
 - Add: `blokctl node add instagram/publish-media@1`
-- Version: 0.2.1 (connector instagram)
+- Version: 0.3.0 (connector instagram)
 
 ## instagram/reply-comment@1
 
@@ -15900,7 +15900,7 @@ Answers a comment, under it. Instagram takes no idempotency key: a step that has
 - Effects: `instagram.write`
 - Connections: `instagram`
 - Add: `blokctl node add instagram/reply-comment@1`
-- Version: 0.2.1 (connector instagram)
+- Version: 0.3.0 (connector instagram)
 
 ## instagram/send-message@1
 
@@ -15912,7 +15912,7 @@ Answers a direct message within 24 hours of it, or writes once to who left a com
 - Effects: `instagram.send`
 - Connections: `instagram`
 - Add: `blokctl node add instagram/send-message@1`
-- Version: 0.2.1 (connector instagram)
+- Version: 0.3.0 (connector instagram)
 
 ## instagram/verify-webhook@1
 
@@ -15924,7 +15924,7 @@ Checks the X-Hub-Signature-256 of a webhook and answers its events, one by one: 
 - Effects: none
 - Connections: `instagram`
 - Add: `blokctl node add instagram/verify-webhook@1`
-- Version: 0.2.1 (connector instagram)
+- Version: 0.3.0 (connector instagram)
 
 ## linkedin/create-post@1
 

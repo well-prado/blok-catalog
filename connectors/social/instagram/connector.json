@@ -1,6 +1,6 @@
 {
   "name": "instagram",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "category": "social",
   "description": "Publish images, reels, stories and carousels on an Instagram professional account, read its media, answer comments and direct messages, and take its webhooks, through Meta's Instagram API.",
   "keywords": ["instagram", "social", "post", "reels", "stories", "carousel", "meta", "media", "comments", "direct message", "webhook"],
@@ -27,6 +27,31 @@
     }
   },
   "dependencies": {},
-  "auth": { "type": "key" },
+  "auth": {
+    "type": "oauth2",
+    "authorizeUrl": "https://www.instagram.com/oauth/authorize",
+    "tokenUrl": "https://api.instagram.com/oauth/access_token",
+    "pkce": false,
+    "refresh": "none",
+    "scopeSeparator": ",",
+    "exchange": {
+      "url": "https://graph.instagram.com/access_token",
+      "params": { "grant_type": "ig_exchange_token", "client_secret": "{clientSecret}", "access_token": "{accessToken}" }
+    },
+    "renew": {
+      "url": "https://graph.instagram.com/refresh_access_token",
+      "params": { "grant_type": "ig_refresh_token", "access_token": "{accessToken}" }
+    },
+    "values": { "apiBase": "https://graph.instagram.com/v27.0" },
+    "scopes": {
+      "*": ["instagram_business_basic"],
+      "instagram/create-media@1": ["instagram_business_content_publish"],
+      "instagram/get-media-status@1": ["instagram_business_content_publish"],
+      "instagram/list-comments@1": ["instagram_business_manage_comments"],
+      "instagram/publish-media@1": ["instagram_business_content_publish"],
+      "instagram/reply-comment@1": ["instagram_business_manage_comments"],
+      "instagram/send-message@1": ["instagram_business_manage_messages"]
+    }
+  },
   "test": { "node": "instagram/list-media@1", "inputs": { "limit": 1 }, "ask": ["accountId"] }
 }
