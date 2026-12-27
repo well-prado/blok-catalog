@@ -18,7 +18,6 @@
         "id": "${request.body.actions.0.value}",
         "via": "slack",
         "address": "${request.body.user.id}",
-        "place": "${request.body.channel.id}",
         "decision": "${request.body.actions.0.action_id}"
       }
     },

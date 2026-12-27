@@ -59,7 +59,6 @@
                 "id": "${button.value.id}",
                 "via": "telegram",
                 "address": "${who.text}",
-                "place": "${chat.text}",
                 "decision": "${button.value.decision}"
               }
             },
