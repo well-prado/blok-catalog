@@ -116,7 +116,7 @@ itself after a write that may have acted. `rate_limited` and `upstream_unavailab
 
 ## Charging twice
 
-Asaas takes no idempotency key. So, as the owner's HybridPay gateway does against the same API:
+Asaas takes no idempotency key. So:
 
 - **`create-charge`** sets `externalReference` to `ctx.stepKey` when none is given. A step that has started before
   (`ctx.stepStarts > 1`: a crash or a timeout after it began) first lists the charges carrying that reference, every
@@ -171,7 +171,7 @@ customer, then the Pix charge, and answers its `invoiceUrl`. It passes `blokctl 
 
 `fake/server.ts` stands in for `/v3/customers`, `/v3/payments` (list, read, create), `/v3/payments/{id}/pixQrCode`
 and `/v3/payments/{id}/refund`,
-answering as the sandbox was seen to (HybridPay's notes, 2026-12): the R$ 5,00 minimum, a past due date refused, a
+answering as the sandbox was seen to (2026-12): the R$ 5,00 minimum, a past due date refused, a
 declined card as `invalid_action`, a 404 with no body, a card refund entry without its description. Card token
 `tok_fake_ok` charges, `tok_fake_declined` is refused; `POST /__fake/payments/{id}/pay` stands for the payer paying a
 Pix or boleto. `loseNextAnswer()` lets it act and then drop the connection; a test scripts 429, 5xx or a drop.

@@ -179,3 +179,7 @@ from the environment only: no file and no command line holds them.
 n8n's integration list is a demand signal only: it says which services people connect. Its Sustainable Use License
 forbids copying its node code, so never copy, translate or paraphrase n8n source, and never read it to write a
 connector. Write each connector from the service's own public API documentation.
+
+## License
+
+Apache License 2.0, the same as BLOK: see [LICENSE](LICENSE). The code `blokctl` copies into your app comes under it.
