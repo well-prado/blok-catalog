@@ -1,0 +1,154 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "approvals-telegram/deliver",
+  "description": "Asks one person on Telegram for an answer (a job of the queue approvals-telegram, from workflows/approvals/ask@1): a message with Approve and Refuse, and a link to the question's page, which is where a text or a form is filled. A message Telegram refuses is kept in the trail as send_failed.",
+  "version": "1.0.0",
+  "trigger": {
+    "queue": {
+      "name": "approvals-telegram",
+      "deadLetter": true,
+      "concurrency": 4
+    }
+  },
+  "steps": [
+    {
+      "name": "link",
+      "node": "url/build@1",
+      "inputs": {
+        "base": "${env.BLOK_PUBLIC_APP_URL}/approvals/${request.body.id}",
+        "query": {
+          "token": "${request.body.token}"
+        }
+      }
+    },
+    {
+      "name": "until",
+      "node": "time/format@1",
+      "inputs": {
+        "date": "${request.body.until}",
+        "format": "%Y-%m-%d %H:%M UTC"
+      }
+    },
+    {
+      "name": "written",
+      "node": "render/template@1",
+      "inputs": {
+        "template": "approvals/chat.txt",
+        "data": {
+          "title": "${request.body.title}",
+          "details": "${request.body.details}",
+          "requestedBy": "${request.body.requestedBy}",
+          "until": "${until.text}"
+        }
+      }
+    },
+    {
+      "name": "words",
+      "node": "text/truncate@1",
+      "inputs": {
+        "text": "${written.text}",
+        "max": 3800
+      }
+    },
+    {
+      "conditions": [
+        {
+          "if": "${request.body.question} == null || ${request.body.question} == 'decision'",
+          "steps": [
+            {
+              "name": "sent",
+              "node": "telegram/send-message@1",
+              "inputs": {
+                "chatId": "${request.body.to}",
+                "text": "${words.text}",
+                "buttons": [
+                  [
+                    {
+                      "text": "Approve",
+                      "data": "{\"id\":\"${request.body.id}\",\"decision\":\"approve\"}"
+                    },
+                    {
+                      "text": "Refuse",
+                      "data": "{\"id\":\"${request.body.id}\",\"decision\":\"refuse\"}"
+                    }
+                  ],
+                  [
+                    {
+                      "text": "Open",
+                      "url": "${link.url}"
+                    }
+                  ]
+                ]
+              },
+              "connect": {
+                "telegram": "telegram"
+              },
+              "onError": [
+                {
+                  "name": "failed",
+                  "node": "approvals/record@1",
+                  "inputs": {
+                    "id": "${request.body.id}",
+                    "kind": "send_failed",
+                    "who": "${request.body.approverId}",
+                    "via": "telegram",
+                    "detail": "${error.message}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "else": [
+            {
+              "name": "sent",
+              "node": "telegram/send-message@1",
+              "inputs": {
+                "chatId": "${request.body.to}",
+                "text": "${words.text}",
+                "buttons": [
+                  [
+                    {
+                      "text": "Open and answer",
+                      "url": "${link.url}"
+                    }
+                  ]
+                ]
+              },
+              "connect": {
+                "telegram": "telegram"
+              },
+              "onError": [
+                {
+                  "name": "failed",
+                  "node": "approvals/record@1",
+                  "inputs": {
+                    "id": "${request.body.id}",
+                    "kind": "send_failed",
+                    "who": "${request.body.approverId}",
+                    "via": "telegram",
+                    "detail": "${error.message}"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "recorded",
+      "node": "approvals/record@1",
+      "inputs": {
+        "id": "${request.body.id}",
+        "kind": "${request.body.kind}",
+        "who": "${request.body.approverId}",
+        "via": "telegram"
+      }
+    }
+  ],
+  "result": {
+    "status": "${sent.status}"
+  }
+}

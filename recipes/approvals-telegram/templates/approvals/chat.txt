@@ -1,0 +1,7 @@
+{{#requestedBy}}{{requestedBy}} needs your answer:
+{{/requestedBy}}{{^requestedBy}}Your answer is needed:
+{{/requestedBy}}{{title}}
+
+Open until {{until}}.{{#details}}
+
+{{details}}{{/details}}

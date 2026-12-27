@@ -99,6 +99,9 @@ prints its setup steps. `blokctl catalog search` finds recipes with the connecto
 | `ai-steps` | Four AI steps any workflow calls: classify, extract, summarize, sentiment |
 | `telegram-assistant` | An AI assistant on Telegram: text and voice messages, with memory, a job per message |
 | `whatsapp-assistant` | The same on WhatsApp's Cloud API, behind Meta's signed webhook |
+| `approvals-slack` | A workflow asks people on Slack and waits: Approve and Refuse in a direct message, for `@blok/approvals` |
+| `approvals-telegram` | The same on Telegram, behind the bot's webhook |
+| `approvals-whatsapp` | The same on WhatsApp's Cloud API, with templates Meta approved |
 | `gmail-triage` | New Gmail messages labeled by AI, with a draft for the ones that expect an answer; never sends |
 | `news-digest` | RSS and Atom feeds read every hour, one e-mail a day with what matters in them |
 | `article-writer` | A blog article and its cover written by AI, left in WordPress as a draft |

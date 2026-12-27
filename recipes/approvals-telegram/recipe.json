@@ -1,0 +1,33 @@
+{
+  "name": "approvals-telegram",
+  "version": "1.0.0",
+  "description": "A workflow asks people on Telegram and waits: a message with Approve and Refuse (or a link for a text or a form), for @blok/approvals. The press is checked by the bot's secret, only the people asked can answer, and the outcome takes the place of the buttons.",
+  "keywords": [
+    "approval",
+    "aprovação",
+    "human in the loop",
+    "approve",
+    "refuse",
+    "button",
+    "workflow",
+    "ask",
+    "decision",
+    "interactive",
+    "telegram",
+    "bot"
+  ],
+  "connectors": [
+    "telegram"
+  ],
+  "blocks": [
+    "@blok/mail",
+    "@blok/approvals"
+  ],
+  "setup": [
+    "blokctl connection add telegram --name telegram --field token=<the bot's token> --field webhookSecret=<a long random text>",
+    "Point the bot at https://<your app>/webhooks/approvals/telegram with that secret and allowed_updates [\"callback_query\"] (the README has the call)",
+    "Give each approver their numeric Telegram id, once they pressed Start on the bot: { \"id\": \"ana\", \"telegram\": \"123456789\" }",
+    "Set BLOK_PUBLIC_APP_URL to your app's address, such as https://app.example.com",
+    "Waiting and sending need the workers: run blokctl serve --workers (or blokctl dev --workers)"
+  ]
+}

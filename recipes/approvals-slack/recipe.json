@@ -1,0 +1,32 @@
+{
+  "name": "approvals-slack",
+  "version": "1.0.0",
+  "description": "A workflow asks people on Slack and waits: a direct message with Approve and Refuse (or a link for a text or a form), for @blok/approvals. The press is checked by Slack's signature, only the people asked can answer, and the outcome takes the place of the buttons.",
+  "keywords": [
+    "approval",
+    "aprovação",
+    "human in the loop",
+    "approve",
+    "refuse",
+    "button",
+    "workflow",
+    "ask",
+    "decision",
+    "interactive",
+    "slack"
+  ],
+  "connectors": [
+    "slack"
+  ],
+  "blocks": [
+    "@blok/mail",
+    "@blok/approvals"
+  ],
+  "setup": [
+    "blokctl connection add slack --name slack --field botToken=<xoxb-...> --field signingSecret=<Basic Information, Signing Secret>",
+    "In the Slack app, Interactivity & Shortcuts: turn it on, with the request URL https://<your app>/webhooks/approvals/slack; the bot needs the scope chat:write",
+    "Give each approver their Slack member id: { \"id\": \"ana\", \"slack\": \"U0123ABCD\" }",
+    "Set BLOK_PUBLIC_APP_URL to your app's address, such as https://app.example.com",
+    "Waiting and sending need the workers: run blokctl serve --workers (or blokctl dev --workers)"
+  ]
+}

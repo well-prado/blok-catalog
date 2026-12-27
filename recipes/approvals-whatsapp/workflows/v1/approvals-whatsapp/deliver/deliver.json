@@ -1,0 +1,215 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "approvals-whatsapp/deliver",
+  "description": "Asks one person on WhatsApp for an answer (a job of the queue approvals-whatsapp, from workflows/approvals/ask@1), with a template Meta approved, since the person may not have written in the last 24 hours: approval_buttons (Approve, Refuse and a link) for a decision, approval_link for a text or a form. A message WhatsApp refuses is kept in the trail as send_failed.",
+  "version": "1.0.0",
+  "trigger": {
+    "queue": {
+      "name": "approvals-whatsapp",
+      "deadLetter": true,
+      "concurrency": 4
+    }
+  },
+  "steps": [
+    {
+      "name": "until",
+      "node": "time/format@1",
+      "inputs": {
+        "date": "${request.body.until}",
+        "format": "%Y-%m-%d %H:%M UTC"
+      }
+    },
+    {
+      "name": "nameLine",
+      "node": "text/normalize@1",
+      "inputs": {
+        "text": "${request.body.name}",
+        "lowercase": false,
+        "removeAccents": false
+      }
+    },
+    {
+      "name": "name",
+      "node": "text/truncate@1",
+      "inputs": {
+        "text": "${nameLine.text}",
+        "max": 60
+      }
+    },
+    {
+      "name": "titleLine",
+      "node": "text/normalize@1",
+      "inputs": {
+        "text": "${request.body.title}",
+        "lowercase": false,
+        "removeAccents": false
+      }
+    },
+    {
+      "name": "title",
+      "node": "text/truncate@1",
+      "inputs": {
+        "text": "${titleLine.text}",
+        "max": 300
+      }
+    },
+    {
+      "conditions": [
+        {
+          "if": "${request.body.question} == null || ${request.body.question} == 'decision'",
+          "steps": [
+            {
+              "name": "sent",
+              "node": "whatsapp-cloud/send-template@1",
+              "inputs": {
+                "to": "${request.body.to}",
+                "name": "approval_buttons",
+                "language": "${env.BLOK_PUBLIC_WHATSAPP_LANGUAGE}",
+                "components": [
+                  {
+                    "type": "body",
+                    "parameters": [
+                      {
+                        "type": "text",
+                        "text": "${name.text}"
+                      },
+                      {
+                        "type": "text",
+                        "text": "${title.text}"
+                      },
+                      {
+                        "type": "text",
+                        "text": "${until.text}"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "button",
+                    "sub_type": "quick_reply",
+                    "index": "0",
+                    "parameters": [
+                      {
+                        "type": "payload",
+                        "payload": "{\"id\":\"${request.body.id}\",\"decision\":\"approve\"}"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "button",
+                    "sub_type": "quick_reply",
+                    "index": "1",
+                    "parameters": [
+                      {
+                        "type": "payload",
+                        "payload": "{\"id\":\"${request.body.id}\",\"decision\":\"refuse\"}"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "button",
+                    "sub_type": "url",
+                    "index": "2",
+                    "parameters": [
+                      {
+                        "type": "text",
+                        "text": "${request.body.id}?token=${request.body.token}"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "connect": {
+                "whatsapp": "whatsapp"
+              },
+              "onError": [
+                {
+                  "name": "failed",
+                  "node": "approvals/record@1",
+                  "inputs": {
+                    "id": "${request.body.id}",
+                    "kind": "send_failed",
+                    "who": "${request.body.approverId}",
+                    "via": "whatsapp",
+                    "detail": "${error.message}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "else": [
+            {
+              "name": "sent",
+              "node": "whatsapp-cloud/send-template@1",
+              "inputs": {
+                "to": "${request.body.to}",
+                "name": "approval_link",
+                "language": "${env.BLOK_PUBLIC_WHATSAPP_LANGUAGE}",
+                "components": [
+                  {
+                    "type": "body",
+                    "parameters": [
+                      {
+                        "type": "text",
+                        "text": "${name.text}"
+                      },
+                      {
+                        "type": "text",
+                        "text": "${title.text}"
+                      },
+                      {
+                        "type": "text",
+                        "text": "${until.text}"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "button",
+                    "sub_type": "url",
+                    "index": "0",
+                    "parameters": [
+                      {
+                        "type": "text",
+                        "text": "${request.body.id}?token=${request.body.token}"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "connect": {
+                "whatsapp": "whatsapp"
+              },
+              "onError": [
+                {
+                  "name": "failed",
+                  "node": "approvals/record@1",
+                  "inputs": {
+                    "id": "${request.body.id}",
+                    "kind": "send_failed",
+                    "who": "${request.body.approverId}",
+                    "via": "whatsapp",
+                    "detail": "${error.message}"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "recorded",
+      "node": "approvals/record@1",
+      "inputs": {
+        "id": "${request.body.id}",
+        "kind": "${request.body.kind}",
+        "who": "${request.body.approverId}",
+        "via": "whatsapp"
+      }
+    }
+  ],
+  "result": {
+    "status": "${sent.status}"
+  }
+}

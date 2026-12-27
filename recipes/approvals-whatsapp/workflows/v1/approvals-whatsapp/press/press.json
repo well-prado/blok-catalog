@@ -1,0 +1,84 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "approvals-whatsapp/press",
+  "description": "Takes one press of Approve or Refuse, wakes the run that waits, and answers the person with the outcome. Somebody who was not asked is told so and changes nothing. A message that is not one of these buttons is left alone.",
+  "version": "1.0.0",
+  "trigger": {
+    "queue": {
+      "name": "approvals-whatsapp-pressed",
+      "deadLetter": true,
+      "concurrency": 4
+    }
+  },
+  "steps": [
+    {
+      "conditions": [
+        {
+          "if": "${request.body.buttonId} != null",
+          "steps": [
+            {
+              "name": "button",
+              "node": "json/parse@1",
+              "inputs": {
+                "text": "${request.body.buttonId}"
+              },
+              "catch": {
+                "as": "other",
+                "codes": [
+                  "invalid_json"
+                ]
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "if": "${other} == null && ${button.value.id} != null && ${button.value.decision} != null",
+                  "steps": [
+                    {
+                      "name": "pressed",
+                      "node": "workflows/approvals/press@1",
+                      "inputs": {
+                        "id": "${button.value.id}",
+                        "via": "whatsapp",
+                        "address": "${request.body.from}",
+                        "decision": "${button.value.decision}"
+                      }
+                    },
+                    {
+                      "name": "told",
+                      "node": "whatsapp-cloud/send-text@1",
+                      "inputs": {
+                        "to": "${request.body.from}",
+                        "body": "${pressed.text}"
+                      },
+                      "connect": {
+                        "whatsapp": "whatsapp"
+                      },
+                      "catch": {
+                        "as": "notTold",
+                        "codes": [
+                          "invalid_input",
+                          "unauthorized",
+                          "forbidden",
+                          "not_found",
+                          "conflict",
+                          "provider_rejected",
+                          "rate_limited",
+                          "upstream_unavailable",
+                          "timeout"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "result": {
+    "received": true
+  }
+}

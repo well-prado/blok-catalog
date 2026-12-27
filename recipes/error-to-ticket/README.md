@@ -8,6 +8,7 @@ every time it happens again the work item gets a comment with the count. No node
 |---|---|
 | `POST /errors` | `{id, service, type, message, stack?, route?, release?}` from a signed-in service: queues the occurrence and answers 202 at once; the same `id` sent twice is queued once; 422 without the required fields, 401 without a token |
 | queue `error-ticket` | Fingerprints the error, counts it, opens the work item the first time (`plane/create-issue@1`), comments on it every other time (`plane/comment@1`); with `BLOK_PUBLIC_ERRORS_TO_SENTRY=on` also `sentry/capture@1` |
+| runs that failed | `workflows/errors/failed-runs@1` hears of every run of the app that failed for good or got stuck (`runs` trigger) and hands it to the same steps: nothing to write in your workflows. Needs BLOK 3.0.0-beta.42 |
 | `GET /errors` | The 50 kinds of error seen last: fingerprint, service, type, message, `count`, `issueId`, `issueSequence`, `firstSeen`, `lastSeen` |
 
 How one kind of error gets one work item:
@@ -29,7 +30,17 @@ curl -X POST localhost:3000/errors -H 'authorization: Bearer dev:billing' -H 'co
   -d '{"id":"req-1","service":"billing","type":"TypeError","message":"amount is undefined","route":"/checkout"}'
 ```
 
+## Which failed runs
+
+The kind of error of a run is its workflow, the error code and the step, so ids and amounts in the message open no new
+work items; the message and the run id are in the description. Failures alike within a minute come as one report with
+their count. A route's answer below 500 is an answer to its caller, not a failure, and a ticket that fails starts no
+other. To hear of some workflows only, set `"workflows": ["billing/*"]` in the trigger of `failed-runs.json`; to hear of
+a missed `deadline` too, add `"deadline_missed"` to its `on`.
+
 ## From a workflow's onError
+
+For an error that BLOK does not count as a failed run (one your route answers with a 4xx), or for a kind of your own.
 
 Any step can hand its failure to the same job: `onError` runs once the failure is final (not while a durable run will
 still retry it), and the step still fails as before. With no `id`, `queue/enqueue@1` keys the job by the step, so a
@@ -74,4 +85,5 @@ The title is `[service] type: message`, cut at 250 characters; the description i
 Tested by `tests/error-to-ticket.test.ts` against the plane and sentry fakes: the first occurrence opens one work item
 and one Sentry event, the same error again comments with the count, a resent occurrence counts once, another message
 opens another work item, two first reports at once make one work item, a Plane outage is retried into one work item,
-a workflow's `onError` reports through the same job, and an anonymous report is refused.
+a workflow's `onError` reports through the same job, a run that fails for good
+opens its work item by itself, and an anonymous report is refused.

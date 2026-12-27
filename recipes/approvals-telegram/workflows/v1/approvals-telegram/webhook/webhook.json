@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "approvals-telegram/webhook",
+  "description": "Telegram's updates: checks the secret token (401 otherwise) and queues each pressed button once, whatever the times Telegram sends it. Messages are left alone.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/webhooks/approvals/telegram",
+      "errors": {
+        "invalid_signature": 401,
+        "invalid_input": 400
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "hook",
+      "node": "telegram/verify-webhook@1",
+      "inputs": {
+        "secretToken": "${request.headers.x-telegram-bot-api-secret-token}",
+        "body": "${request.rawBody}"
+      },
+      "connect": {
+        "telegram": "telegram"
+      }
+    },
+    {
+      "name": "queued",
+      "node": "queue/enqueue@1",
+      "inputs": {
+        "queue": "approvals-telegram-pressed",
+        "id": "approvals-telegram:${hook.updateId}",
+        "payload": "${hook.update.callback_query}"
+      },
+      "if": "${hook.type} == 'callback_query' && ${hook.update.callback_query.data} != null"
+    }
+  ],
+  "result": {
+    "received": true
+  }
+}

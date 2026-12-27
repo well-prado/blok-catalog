@@ -30,6 +30,24 @@ const BOOM = {
   result: { due: "${due.iso}" },
 };
 
+// A job of the app that fails for good and reports nothing: BLOK tells the recipe.
+const NIGHTLY = {
+  $schema: "../../../.blok/project-workflow.schema.json",
+  name: "Nightly",
+  version: "1.0.0",
+  trigger: { queue: { name: "nightly" } },
+  steps: [{ name: "due", node: "time/add@1", inputs: { date: "${request.body.when}", days: 1 } }],
+  result: { due: "${due.iso}" },
+};
+const START = {
+  $schema: "../../../.blok/project-workflow.schema.json",
+  name: "Start",
+  version: "1.0.0",
+  trigger: { http: { method: "POST", path: "/start", status: 202 } },
+  steps: [{ name: "queued", node: "queue/enqueue@1", inputs: { queue: "nightly", payload: { when: "${request.body.when}" } } }],
+  result: { queued: "${queued.enqueued}" },
+};
+
 describe.skipIf(!hasBlokctl)("error-to-ticket", () => {
   const plane = startFakePlane();
   const sentry = startFakeSentry();
@@ -43,8 +61,10 @@ describe.skipIf(!hasBlokctl)("error-to-ticket", () => {
       env: { BLOK_PUBLIC_PLANE_WORKSPACE: WORKSPACE, BLOK_PUBLIC_PLANE_PROJECT_ID: PROJECT, BLOK_PUBLIC_ERRORS_TO_SENTRY: "on" },
       workers: true,
       edit: (dir) => {
-        mkdirSync(join(dir, "workflows/v1/boom"), { recursive: true });
-        writeFileSync(join(dir, "workflows/v1/boom/boom.json"), JSON.stringify(BOOM, null, 2));
+        for (const [name, workflow] of Object.entries({ boom: BOOM, nightly: NIGHTLY, start: START })) {
+          mkdirSync(join(dir, `workflows/v1/${name}`), { recursive: true });
+          writeFileSync(join(dir, `workflows/v1/${name}/${name}.json`), JSON.stringify(workflow, null, 2));
+        }
       },
     });
   }, 60_000);
@@ -147,6 +167,19 @@ describe.skipIf(!hasBlokctl)("error-to-ticket", () => {
     expect(new Set(issuePosts(k.message).map((p) => p.body.external_id))).toEqual(new Set([`error:${k.fingerprint}`]));
     await eventually(() => commentsOn(k.issueId).length === 1);
   }, 20_000);
+
+  test("a run that fails for good opens its own work item, with no onError in the workflow", async () => {
+    const start = () => fetch(`${app.url}/start`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ when: "31/12/2026" }) });
+    expect((await start()).status).toBe(202);
+    const failed = async () => (await errors()).filter((e) => e.service === "workflows/nightly@1");
+    const [k] = await eventually(async () => (await failed())[0]?.issueId && failed(), 30_000);
+    expect(k).toMatchObject({ type: "invalid_date", message: "failed at step due", count: 1 });
+    const [post] = issuePosts(k.message);
+    expect(post.body.name).toBe("[workflows/nightly@1] invalid_date: failed at step due");
+    expect(post.body.description_html).toContain("Run ");
+    // The route that answered 400 to its caller is no failed run: only its own onError reported it.
+    expect((await errors()).some((e) => e.service === "workflows/boom@1")).toBe(false);
+  }, 40_000);
 
   test("reporting needs a signed-in caller and the error's fields", async () => {
     const anonymous = await fetch(`${app.url}/errors`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: "x", service: "s", type: "t", message: "m" }) });

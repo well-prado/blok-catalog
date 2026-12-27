@@ -1,0 +1,35 @@
+{
+  "name": "approvals-whatsapp",
+  "version": "1.0.0",
+  "description": "A workflow asks people on WhatsApp and waits: an approved template with Approve and Refuse (or a link for a text or a form), for @blok/approvals. The press is checked by Meta's signature, only the people asked can answer, and the outcome comes back as a message.",
+  "keywords": [
+    "approval",
+    "aprovação",
+    "human in the loop",
+    "approve",
+    "refuse",
+    "button",
+    "workflow",
+    "ask",
+    "decision",
+    "interactive",
+    "whatsapp",
+    "meta"
+  ],
+  "connectors": [
+    "whatsapp-cloud"
+  ],
+  "blocks": [
+    "@blok/mail",
+    "@blok/approvals"
+  ],
+  "setup": [
+    "blokctl connection add whatsapp-cloud --name whatsapp --field accessToken=<system user token> --field phoneNumberId=<id> --field appSecret=<the Meta app's secret> --field verifyToken=<words you choose>",
+    "In WhatsApp Manager, create the templates approval_buttons and approval_link (the README has their texts) and wait for Meta to approve them",
+    "Set BLOK_PUBLIC_WHATSAPP_LANGUAGE to the language they were approved in, such as en_US or pt_BR",
+    "In the Meta app, WhatsApp > Configuration: the callback URL is https://<your app>/webhooks/approvals/whatsapp, with the same verify token; subscribe to the field messages",
+    "Give each approver their number with country code: { \"id\": \"ana\", \"whatsapp\": \"+5511987654321\" }",
+    "Set BLOK_PUBLIC_APP_URL to your app's address, such as https://app.example.com",
+    "Waiting and sending need the workers: run blokctl serve --workers (or blokctl dev --workers)"
+  ]
+}
