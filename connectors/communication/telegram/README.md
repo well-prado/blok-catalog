@@ -5,7 +5,7 @@ and sets the webhook, through the Bot API.
 
 | Node | What it does | Errors | Effects |
 |---|---|---|---|
-| `telegram/send-message@1` | `sendMessage` to a chat id or `@channel`: `{chatId, text, parseMode?, disableNotification?, buttons?, replyToMessageId?}` → `{status: "sent", chatId, messageId, date}` | `invalid_input` (400, blank text), `unauthorized` (401, a wrong token), `forbidden` (403, bot blocked or not in the chat), `not_found` (chat not found), `conflict` (409), `rate_limited` (429, with Telegram's `retry after`), `upstream_unavailable` (a 5xx, a dropped or refused connection), `timeout` (no answer in 10 s: the message may have been sent) | `telegram.send` |
+| `telegram/send-message@1` | `sendMessage` to a chat id or `@channel`: `{chatId, text, parseMode?, disableNotification?, linkPreview?, buttons?, replyToMessageId?}` → `{status: "sent", chatId, messageId, date}` | `invalid_input` (400, blank text), `unauthorized` (401, a wrong token), `forbidden` (403, bot blocked or not in the chat), `not_found` (chat not found), `conflict` (409), `rate_limited` (429, with Telegram's `retry after`), `upstream_unavailable` (a 5xx, a dropped or refused connection), `timeout` (no answer in 10 s: the message may have been sent) | `telegram.send` |
 | `telegram/send-media@1` | Sends a photo, document, audio, video or voice message, by public URL, Telegram file id or its bytes. `{chatId, type, media?, contentBase64?, filename?, caption?, parseMode?, buttons?}` → `{status, messageId?}` | the common codes | `telegram.send` |
 | `telegram/edit-message@1` | Changes the text and buttons of a message the bot sent. Repeating it leaves the message as it is. `{chatId, messageId, text, parseMode?, buttons?}` → `{messageId, changed}` | the common codes | `telegram.send` |
 | `telegram/delete-message@1` | Deletes a message. Telegram lets a bot delete within 48 hours, more in groups it runs. `{chatId, messageId}` → `{deleted}` | the common codes | `telegram.delete` |
@@ -128,6 +128,7 @@ With `set-webhook`, Telegram posts each update to a BLOK workflow with an `http`
 
 ## Changelog
 
+- 0.5.0 (Plane CAT-109): `send-message` takes `linkPreview`; `false` shows no preview of the links.
 - 0.4.0: `telegram/send-chat-action@1`, `telegram/send-location@1`, `telegram/send-poll@1`, `telegram/pin-message@1`, `telegram/get-chat-member@1` and `telegram/verify-webhook@1` (new connection field `webhookSecret`).
 - 0.3.0: `telegram/send-media@1`, `telegram/edit-message@1`, `telegram/delete-message@1`, `telegram/answer-callback@1`, `telegram/get-file@1`, `telegram/set-webhook@1`; `send-message` takes `buttons` and `replyToMessageId`.
 - 0.2.0: catalog standard v1. Errors are the common codes (`telegram_refused` became `invalid_input`/`unauthorized`/

@@ -44,6 +44,13 @@ test("sends the message once, with the token only in the path, and answers its i
   });
 });
 
+test("linkPreview false turns the preview of links off; true leaves Telegram's default", async () => {
+  await execute({ chatId: "42", text: "https://example.com", linkPreview: false }, ctx());
+  expect(fake.requests[0]!.body).toEqual({ chat_id: "42", text: "https://example.com", link_preview_options: { is_disabled: true } });
+  await execute({ chatId: "42", text: "https://example.com", linkPreview: true }, ctx());
+  expect(fake.requests[1]!.body).toEqual({ chat_id: "42", text: "https://example.com" });
+});
+
 test("an @channel answers the numeric chat id Telegram resolved", async () => {
   const out = await execute({ chatId: "@news", text: "hi" }, ctx());
   expect(out).toMatchObject({ status: "sent", chatId: "-1001" });

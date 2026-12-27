@@ -24,6 +24,10 @@
       "disableNotification": {
         "type": "boolean"
       },
+      "linkPreview": {
+        "type": "boolean",
+        "description": "false: no preview of the links in the text. Telegram shows one of the first link by default."
+      },
       "buttons": {
         "type": "array",
         "items": {

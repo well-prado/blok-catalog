@@ -1,6 +1,6 @@
 {
   "name": "xero",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "category": "finance",
   "description": "Create Xero invoices, upsert contacts, list invoices through the Accounting API, and check Xero's webhooks.",
   "keywords": ["xero", "accounting", "invoice", "contact", "finance", "webhook"],
@@ -16,7 +16,7 @@
       "fields": {
         "webhookSecret": "Optional. The webhook's signing key (secret), for verify-webhook.",
         "accessToken": "An OAuth 2.0 access token with accounting.transactions and accounting.contacts (secret). BLOK renews it for a connected account.",
-        "tenantId": "The organisation's tenant id.",
+        "tenantId": "The organisation's tenant id. A connected account has it from the organisation the person picks.",
         "apiBase": "Optional. Default https://api.xero.com; the tests point it at the fake."
       }
     }
@@ -30,6 +30,8 @@
     "pkce": false,
     "refresh": "rotates",
     "expiresIn": 1800,
+    "choose": { "url": "https://api.xero.com/connections", "label": "tenantName", "only": { "tenantType": "ORGANISATION" } },
+    "fields": { "accessToken": "access_token", "tenantId": "chosen.tenantId" },
     "scopes": {
       "*": ["offline_access"],
       "xero/create-invoice@1": ["accounting.invoices"],

@@ -130,7 +130,7 @@ function authProblems(m: any, c: Found): string[] {
   if (a.renew && a.refresh !== "none") out.push('"renew" is for a service with no refresh token: "refresh": "none"');
   const chosen = Object.values<any>(a.fields ?? {}).some((path) => String(path).startsWith("chosen."));
   if (a.choose === undefined ? chosen : !chosen || !/^https:\/\//.test(a.choose?.url ?? "") || !words(a.choose?.label))
-    out.push('"choose" is { "url": "https://..", "items"?, "label" }, with a field that reads "chosen.<path>"');
+    out.push('"choose" is { "url": "https://..", "items"?, "label", "only"? }, with a field that reads "chosen.<path>"');
   if (a.expiresIn !== undefined && !(Number.isInteger(a.expiresIn) && a.expiresIn > 0)) out.push("expiresIn is a number of seconds");
   if (a.clientAuth !== undefined && !["body", "basic"].includes(a.clientAuth)) out.push('clientAuth is "body" or "basic"');
   const fields = Object.values<any>(m.connections ?? {})[0]?.fields ?? {};

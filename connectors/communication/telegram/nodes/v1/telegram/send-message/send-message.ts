@@ -8,6 +8,7 @@ type Input = {
   text: string;
   parseMode?: "HTML" | "MarkdownV2" | "Markdown";
   disableNotification?: boolean;
+  linkPreview?: boolean;
   buttons?: Buttons;
   replyToMessageId?: number;
 };
@@ -49,6 +50,7 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
         text: input.text,
         parse_mode: input.parseMode,
         disable_notification: input.disableNotification,
+        link_preview_options: input.linkPreview === false ? { is_disabled: true } : undefined,
         reply_markup,
         reply_parameters: input.replyToMessageId && { message_id: input.replyToMessageId },
       }),

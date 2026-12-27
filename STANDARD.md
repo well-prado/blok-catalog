@@ -71,7 +71,8 @@ account from it, and BLOK gets the token and renews it (BLOK's guide `connected-
   when the service has none (Meta).
 - `exchange`, `renew`, `choose`, `values` (BLOK newer than beta.41): a trade of the first token for one that lasts, how a
   token renews itself, what the person picks after signing in (`chosen.<path>` in `fields`: a Facebook Page), and fields
-  that go with every token (`apiBase`). `facebook-pages` and `instagram` use them; the keys are in `connected-accounts.md`.
+  that go with every token (`apiBase`). `choose.only` (BLOK newer than beta.42) leaves out the items of another kind:
+  `{ "product": "harvest" }`. `facebook-pages` and `instagram` use them; the keys are in `connected-accounts.md`.
 - `pkce`: `true` only where the documentation has it for an app that also holds a client secret.
 - `expiresIn`: the token's life in seconds. BLOK counts on it when the answer does not say, so leave it out where a token
   may never end (Slack without token rotation).
