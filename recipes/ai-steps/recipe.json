@@ -1,7 +1,7 @@
 {
   "name": "ai-steps",
-  "version": "1.0.0",
-  "description": "Ready AI steps for any workflow: classify a text, extract fields from it, summarize it, and tell the sentiment. Each is a small workflow you call as a step, with its answer held to a schema; POST /ai/triage shows the four reading a support message at once.",
+  "version": "1.1.0",
+  "description": "Ready AI steps for any workflow: classify a text, extract fields from it, summarize it, and tell the sentiment. Each is a small workflow you call as a step, with its answer held to a schema; POST /ai/triage shows the four reading a support message at once. With example cases and a judge, so blokctl eval says how good the answers are.",
   "keywords": [
     "ai",
     "ia",
@@ -18,6 +18,8 @@
     "sentiment",
     "sentimento",
     "triage",
+    "eval",
+    "judge",
     "structured-output",
     "openai",
     "text"

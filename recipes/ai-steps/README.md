@@ -1,6 +1,7 @@
 # ai-steps
 
-Four AI steps any workflow can call, each a small workflow with its answer held to a schema.
+Four AI steps any workflow can call, each a small workflow with its answer held to a schema, and cases that say how good
+their answers are. Needs BLOK 3.0.0-beta.43 or later.
 
 | Step | Input | Answer |
 |---|---|---|
@@ -34,6 +35,24 @@ A text from outside may try to give the model orders. Each step tells it not to 
 room, but do not let an answer alone move money or delete something. To keep personal data from the provider, run
 `text/redact@1` on the text first (`blokctl node add text/redact@1`).
 
+## How good are the answers?
+
+```bash
+blokctl eval ai/classify       # asks the model 6 example cases, says the cost first
+blokctl eval ai/summarize      # 3 cases, scored by a judge
+```
+
+`classify.eval.json` compares the label with the right one. A summary has many right answers, so `summarize.eval.json`
+asks `workflows/ai/judge@1` for a score. The judge takes `{input, output, expected, about}`, where `about` is your scale in
+plain words, and answers `{score, why}`. Use it in a metric of your own workflows:
+
+```json
+{ "metrics": { "polite": { "node": "workflows/ai/judge@1", "with": { "about": "1: polite and answers the question. 0.5: only one of the two. 0: none." } } } }
+```
+
+The cases are examples: put your own texts and labels in their place, fifty rather than six. Read some of the judge's answers
+before you trust it, and give its step `reply` a stronger model than the one it scores.
+
 Any chat node of the catalog that takes `schema` serves: change the node and the connection of the step `reply`.
 
-Tested by `tests/ai-steps.test.ts` against the OpenAI fake.
+Tested by `tests/ai-steps.test.ts` against the OpenAI fake, never on a real model.

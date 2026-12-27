@@ -145917,11 +145917,14 @@
       "connectors": [
         "openai"
       ],
-      "description": "Ready AI steps for any workflow: classify a text, extract fields from it, summarize it, and tell the sentiment. Each is a small workflow you call as a step, with its answer held to a schema; POST /ai/triage shows the four reading a support message at once.",
+      "description": "Ready AI steps for any workflow: classify a text, extract fields from it, summarize it, and tell the sentiment. Each is a small workflow you call as a step, with its answer held to a schema; POST /ai/triage shows the four reading a support message at once. With example cases and a judge, so blokctl eval says how good the answers are.",
       "files": [
+        "workflows/v1/ai/classify/classify.eval.json",
         "workflows/v1/ai/classify/classify.json",
         "workflows/v1/ai/extract/extract.json",
+        "workflows/v1/ai/judge/judge.json",
         "workflows/v1/ai/sentiment/sentiment.json",
+        "workflows/v1/ai/summarize/summarize.eval.json",
         "workflows/v1/ai/summarize/summarize.json",
         "workflows/v1/ai/triage/triage.json"
       ],
@@ -145941,6 +145944,8 @@
         "sentiment",
         "sentimento",
         "triage",
+        "eval",
+        "judge",
         "structured-output",
         "openai",
         "text"
@@ -145951,7 +145956,7 @@
         "blokctl connection add openai --name openai --field apiKey=<sk-...>",
         "Set BLOK_PUBLIC_AI_MODEL to the model that reads the texts (a small one is enough for most)"
       ],
-      "version": "1.0.0"
+      "version": "1.1.0"
     },
     {
       "blocks": [],

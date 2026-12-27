@@ -1,0 +1,15 @@
+{
+  "metrics": {
+    "faithful": {
+      "node": "workflows/ai/judge@1",
+      "with": {
+        "about": "1: every main point is there, nothing is invented, and it is in the text's language. 0.5: one main point is missing. 0: something is invented, or it is in another language."
+      }
+    }
+  },
+  "cases": [
+    {"name": "a late order", "input": {"text": "Hi! I ordered a lamp on the 3rd, order A-1234. It should have come on Friday and it is Tuesday now. I leave on a trip on Thursday, so please send it before then or cancel it.", "words": 20, "about": "For the support agent who answers next."}},
+    {"name": "a complaint, in Portuguese", "input": {"text": "Comprei duas cadeiras e só chegou uma, com um pé quebrado. Já mandei fotos ontem e ninguém respondeu. Quero as duas cadeiras boas, não quero o dinheiro.", "words": 20, "about": "For the support agent who answers next."}},
+    {"name": "nothing asked", "input": {"text": "Just to say that the new version is much faster. Thank you to the whole team!", "words": 20, "about": "For the support agent who answers next."}}
+  ]
+}
