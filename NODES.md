@@ -96,7 +96,7 @@ Builds a simple PDF from blocks laid out top to bottom: title, paragraph (wrappe
 - Effects: none
 - Connections: none
 - Add: `blokctl node add pdf/create@1`
-- Version: 1.0.0 (published alone)
+- Version: 1.0.1 (published alone)
 
 ## pdf/extract-text@1
 
