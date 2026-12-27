@@ -1,7 +1,7 @@
 {
   "id": "qdrant/query@1",
   "implements": "vector/query@1",
-  "description": "Finds the topK points nearest a vector in a Qdrant collection (REST POST /collections/{collection}/points/query), optionally only those whose metadata equals a filter (a list value matches any of its values). Answers each match's string id (as qdrant/upsert@1 wrote it; else Qdrant's id as a string), score and metadata (payload values that are strings, finite numbers, booleans or lists of strings). Reads only. The URL and optional API key come from the qdrant connection (apiBase, apiKey).",
+  "description": "Finds the topK points nearest a vector in a Qdrant collection (REST POST /collections/{collection}/points/query), optionally only those whose metadata equals a filter (a list value matches any of its values). Answers each match's string id (as qdrant/upsert@1 wrote it; else Qdrant's id as a string), score and metadata (the point's payload). Reads only. The URL and optional API key come from the qdrant connection (apiBase, apiKey).",
   "input": {
     "type": "object",
     "properties": {
@@ -22,7 +22,7 @@
         "maximum": 1000
       },
       "filter": {
-        "description": "Every key must equal its value in the point's metadata; a list value matches when any of its values is there.",
+        "description": "Every key must equal its value in the point's metadata (`a.b` is the field b inside a); a list value matches when any of its values is there.",
         "type": "object",
         "additionalProperties": {
           "type": [
@@ -70,7 +70,7 @@
               "type": "number"
             },
             "metadata": {
-              "description": "The point's payload: values that are strings, finite numbers, booleans or lists of strings (others are left out)."
+              "description": "The point's payload, as it was written (any JSON object), without _blokId."
             }
           },
           "required": [

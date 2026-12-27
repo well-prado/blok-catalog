@@ -8,8 +8,8 @@
       "expect": { "error": "invalid_input" }
     },
     {
-      "name": "a nested metadata value: invalid_input",
-      "input": { "collection": "docs", "items": [{ "id": "a", "vector": [1, 0, 0], "metadata": { "a": { "b": 1 } } }] },
+      "name": "the reserved key in the metadata: invalid_input",
+      "input": { "collection": "docs", "items": [{ "id": "a", "vector": [1, 0, 0], "metadata": { "a": { "b": 1 }, "_blokId": "x" } }] },
       "expect": { "error": "invalid_input" }
     },
     {

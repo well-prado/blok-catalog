@@ -6280,7 +6280,7 @@ Writes items (id, vector, metadata) into a Pinecone index (POST {indexHost}/vect
 
 ## qdrant/query@1
 
-Finds the topK points nearest a vector in a Qdrant collection (REST POST /collections/{collection}/points/query), optionally only those whose metadata equals a filter (a list value matches any of its values). Answers each match's string id (as qdrant/upsert@1 wrote it; else Qdrant's id as a string), score and metadata (payload values that are strings, finite numbers, booleans or lists of strings). Reads only. The URL and optional API key come from the qdrant connection (apiBase, apiKey).
+Finds the topK points nearest a vector in a Qdrant collection (REST POST /collections/{collection}/points/query), optionally only those whose metadata equals a filter (a list value matches any of its values). Answers each match's string id (as qdrant/upsert@1 wrote it; else Qdrant's id as a string), score and metadata (the point's payload). Reads only. The URL and optional API key come from the qdrant connection (apiBase, apiKey).
 
 - Input: `collection` string (required), `filter` object, `scoreThreshold` number, `topK` integer (required), `using` string, `vector` array (required)
 - Output: `matches` array (required)
@@ -6288,11 +6288,11 @@ Finds the topK points nearest a vector in a Qdrant collection (REST POST /collec
 - Effects: none
 - Connections: `qdrant`
 - Add: `blokctl node add qdrant/query@1`
-- Version: 0.1.2 (connector qdrant)
+- Version: 0.2.0 (connector qdrant)
 
 ## qdrant/upsert@1
 
-Writes items (string id, vector, metadata) as points into a Qdrant collection (REST PUT /collections/{collection}/points?wait=true, answered once the write is applied). Idempotent by id: the same id overwrites its point. A string id that is not a UUID maps to a fixed version 5 UUID (Qdrant takes only integers and UUIDs) and is kept in the payload as _blokId, which qdrant/query@1 answers as the id. Metadata values are strings, finite numbers, booleans or lists of strings. The URL and optional API key come from the qdrant connection (apiBase, apiKey).
+Writes items (string id, vector, metadata) as points into a Qdrant collection (REST PUT /collections/{collection}/points?wait=true, answered once the write is applied). Idempotent by id: the same id overwrites its point. A string id that is not a UUID maps to a fixed version 5 UUID (Qdrant takes only integers and UUIDs) and is kept in the payload as _blokId, which qdrant/query@1 answers as the id. Metadata is any JSON object, with fields inside fields. The URL and optional API key come from the qdrant connection (apiBase, apiKey).
 
 - Input: `collection` string (required), `items` array (required), `using` string
 - Output: `upserted` integer (required)
@@ -6300,7 +6300,7 @@ Writes items (string id, vector, metadata) as points into a Qdrant collection (R
 - Effects: `qdrant.write`
 - Connections: `qdrant`
 - Add: `blokctl node add qdrant/upsert@1`
-- Version: 0.1.2 (connector qdrant)
+- Version: 0.2.0 (connector qdrant)
 
 ## redis/delete@1
 

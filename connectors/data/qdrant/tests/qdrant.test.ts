@@ -107,8 +107,7 @@ describe("qdrant/upsert@1", () => {
       ["an empty id", { collection: COLLECTION, items: [{ id: "", vector: [1, 0, 0], metadata: {} }] }],
       ["an empty vector", { collection: COLLECTION, items: [{ id: "a", vector: [], metadata: {} }] }],
       ["a non-finite number", { collection: COLLECTION, items: [{ id: "a", vector: [1, Number.NaN, 0], metadata: {} }] }],
-      ["a nested metadata object", { collection: COLLECTION, items: [{ id: "a", vector: [1, 0, 0], metadata: { a: { b: 1 } } }] }],
-      ["a list of numbers in metadata", { collection: COLLECTION, items: [{ id: "a", vector: [1, 0, 0], metadata: { a: [1] } }] }],
+      ["a number inside the metadata that JSON cannot say", { collection: COLLECTION, items: [{ id: "a", vector: [1, 0, 0], metadata: { a: { b: [Number.NaN] } } }] }],
       ["the reserved _blokId key", { collection: COLLECTION, items: [{ id: "a", vector: [1, 0, 0], metadata: { _blokId: "x" } }] }],
       ["an id twice", { collection: COLLECTION, items: [items[0], items[0]] }],
     ];
@@ -193,10 +192,17 @@ describe("qdrant/query@1", () => {
     expect(frac.matches.map((m) => m.id)).toEqual([UUID]);
   });
 
-  test("a point written by someone else: its numeric id as a string, values outside the metadata shape left out", async () => {
+  test("a point written by someone else: its numeric id as a string, its whole payload", async () => {
     fake.points.set("7", { id: 7, vector: [0, 0, 1], payload: { title: "x", nested: { a: 1 }, nums: [1, 2], none: null } });
     const out = await query({ collection: COLLECTION, vector: [0, 0, 1], topK: 1 }, ctx());
-    expect(out.matches).toEqual([{ id: "7", score: 1, metadata: { title: "x" } }]);
+    expect(out.matches).toEqual([{ id: "7", score: 1, metadata: { title: "x", nested: { a: 1 }, nums: [1, 2], none: null } }]);
+  });
+
+  test("metadata inside metadata comes back as it was, and `a.b` filters on the field inside", async () => {
+    const metadata = { content: "text", metadata: { source: "blob", loc: { lines: { from: 1, to: 2 } }, nums: [1, 2], none: null } };
+    await upsert({ collection: COLLECTION, items: [{ id: "deep", vector: [0, 0, 1], metadata }] }, ctx());
+    const out = await query({ collection: COLLECTION, vector: [0, 0, 1], topK: 5, filter: { "metadata.source": "blob", "metadata.loc.lines.to": 2 } }, ctx());
+    expect(out.matches).toEqual([{ id: "deep", score: 1, metadata }]);
   });
 
   test("a named vector and a score threshold pass through", async () => {

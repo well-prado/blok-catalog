@@ -51814,7 +51814,7 @@
               "provider": "qdrant"
             }
           },
-          "description": "Finds the topK points nearest a vector in a Qdrant collection (REST POST /collections/{collection}/points/query), optionally only those whose metadata equals a filter (a list value matches any of its values). Answers each match's string id (as qdrant/upsert@1 wrote it; else Qdrant's id as a string), score and metadata (payload values that are strings, finite numbers, booleans or lists of strings). Reads only. The URL and optional API key come from the qdrant connection (apiBase, apiKey).",
+          "description": "Finds the topK points nearest a vector in a Qdrant collection (REST POST /collections/{collection}/points/query), optionally only those whose metadata equals a filter (a list value matches any of its values). Answers each match's string id (as qdrant/upsert@1 wrote it; else Qdrant's id as a string), score and metadata (the point's payload). Reads only. The URL and optional API key come from the qdrant connection (apiBase, apiKey).",
           "effects": [],
           "errors": [
             "invalid_input",
@@ -51846,7 +51846,7 @@
                     "array"
                   ]
                 },
-                "description": "Every key must equal its value in the point's metadata; a list value matches when any of its values is there.",
+                "description": "Every key must equal its value in the point's metadata (`a.b` is the field b inside a); a list value matches when any of its values is there.",
                 "type": "object"
               },
               "scoreThreshold": {
@@ -51890,7 +51890,7 @@
                       "type": "string"
                     },
                     "metadata": {
-                      "description": "The point's payload: values that are strings, finite numbers, booleans or lists of strings (others are left out)."
+                      "description": "The point's payload, as it was written (any JSON object), without _blokId."
                     },
                     "score": {
                       "type": "number"
@@ -51918,7 +51918,7 @@
               "provider": "qdrant"
             }
           },
-          "description": "Writes items (string id, vector, metadata) as points into a Qdrant collection (REST PUT /collections/{collection}/points?wait=true, answered once the write is applied). Idempotent by id: the same id overwrites its point. A string id that is not a UUID maps to a fixed version 5 UUID (Qdrant takes only integers and UUIDs) and is kept in the payload as _blokId, which qdrant/query@1 answers as the id. Metadata values are strings, finite numbers, booleans or lists of strings. The URL and optional API key come from the qdrant connection (apiBase, apiKey).",
+          "description": "Writes items (string id, vector, metadata) as points into a Qdrant collection (REST PUT /collections/{collection}/points?wait=true, answered once the write is applied). Idempotent by id: the same id overwrites its point. A string id that is not a UUID maps to a fixed version 5 UUID (Qdrant takes only integers and UUIDs) and is kept in the payload as _blokId, which qdrant/query@1 answers as the id. Metadata is any JSON object, with fields inside fields. The URL and optional API key come from the qdrant connection (apiBase, apiKey).",
           "effects": [
             "qdrant.write"
           ],
@@ -51950,18 +51950,8 @@
                       "type": "string"
                     },
                     "metadata": {
-                      "additionalProperties": {
-                        "items": {
-                          "type": "string"
-                        },
-                        "type": [
-                          "string",
-                          "number",
-                          "boolean",
-                          "array"
-                        ]
-                      },
-                      "description": "Stored as the point's payload. Each value is a string, a finite number, a boolean or a list of strings; the key _blokId is reserved.",
+                      "additionalProperties": true,
+                      "description": "Stored as the point's payload, as it is; the key _blokId is reserved.",
                       "type": "object"
                     },
                     "vector": {
@@ -52010,7 +52000,7 @@
         }
       ],
       "path": "connectors/data/qdrant",
-      "version": "0.1.2"
+      "version": "0.2.0"
     },
     {
       "category": "data",

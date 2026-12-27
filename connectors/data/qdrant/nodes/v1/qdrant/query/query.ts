@@ -1,13 +1,13 @@
 // qdrant/query@1: the topK points nearest a vector in a Qdrant collection (POST /collections/{collection}/points/query),
 // optionally only those whose payload equals a filter. Answers each point's own string id (the _blokId qdrant/upsert@1
 // kept, else Qdrant's id as a string), its score and its metadata. A read: it changes nothing.
-import { checkVector, fail, ID_KEY, qdrant, toFilter, toMetadata, type Ctx, type Metadata, type Scalar } from "../lib/client.ts";
+import { checkVector, fail, ID_KEY, qdrant, toFilter, toMetadata, type Ctx, type Filter, type Metadata } from "../lib/client.ts";
 
 type Input = {
   collection: string;
   vector: number[];
   topK: number;
-  filter?: Record<string, Scalar | string[]>;
+  filter?: Filter;
   using?: string;
   scoreThreshold?: number;
 };
