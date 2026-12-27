@@ -3,7 +3,8 @@
 import { createHash } from "node:crypto";
 
 export type Scalar = string | number | boolean;
-export type Metadata = Record<string, Scalar | string[]>;
+export type Filter = Record<string, Scalar | string[]>;
+export type Metadata = Record<string, unknown>; // any JSON value, as Qdrant keeps it
 export type Conn = { apiBase?: string; apiKey?: string };
 export type Ctx = { connections?: { qdrant?: Conn } };
 
@@ -42,21 +43,24 @@ export function checkVector(v: unknown, what: string): number[] {
   return v;
 }
 
+// What JSON can say, down to the last field: anything else would reach Qdrant as something it was not.
+const isJson = (v: unknown): boolean => v === null || isScalar(v) || (Array.isArray(v) ? v.every(isJson) : isObject(v) && Object.values(v).every(isJson));
+
 export function checkMetadata(m: unknown, what: string): Metadata {
   if (m === undefined) return {};
   if (!isObject(m)) throw fail("invalid_input", `${what} must be an object`);
   for (const [k, v] of Object.entries(m)) {
     if (!k) throw fail("invalid_input", `${what} has an empty key`);
-    if (!isValue(v)) throw fail("invalid_input", `${what}.${k} must be a string, a finite number, a boolean or a list of strings`);
+    if (!isJson(v)) throw fail("invalid_input", `${what}.${k} must be a JSON value`);
   }
-  return m as Metadata;
+  return m;
 }
 
-// A payload read back: only the values the metadata shape allows, without the id key.
+// A payload read back, without the id key.
 export function toMetadata(payload: unknown): Metadata {
   const out: Metadata = {};
   if (!isObject(payload)) return out;
-  for (const [k, v] of Object.entries(payload)) if (k && k !== ID_KEY && isValue(v)) out[k] = v;
+  for (const [k, v] of Object.entries(payload)) if (k !== ID_KEY) out[k] = v;
   return out;
 }
 
@@ -99,12 +103,14 @@ export function qdrant(ctx: Ctx) {
   };
 }
 
-// The connector's equality filter as Qdrant's: every key must match; a list matches any of its values; a fraction
+// The connector's equality filter as Qdrant's: every key must match (`a.b` is the field b inside a); a list matches any of its values; a fraction
 // (Qdrant's match takes only integers, strings and booleans) is a closed range on that one number.
 export function toFilter(filter: unknown): unknown {
   if (filter === undefined) return undefined;
-  const f = checkMetadata(filter, "filter");
-  const must = Object.entries(f).map(([key, v]) => {
+  if (!isObject(filter)) throw fail("invalid_input", "filter must be an object");
+  const must = Object.entries(filter as Filter).map(([key, v]) => {
+    if (!key) throw fail("invalid_input", "filter has an empty key");
+    if (!isValue(v)) throw fail("invalid_input", `filter.${key} must be a string, a finite number, a boolean or a list of strings`);
     if (Array.isArray(v)) {
       if (!v.length) throw fail("invalid_input", `filter.${key} must list at least one value`);
       return { key, match: { any: v } };

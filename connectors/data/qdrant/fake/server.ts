@@ -26,7 +26,7 @@ const cosine = (a: number[], b: number[]) => {
 // The subset of Qdrant's filter the connector sends: must[] of {key, match: {value} | {any}} or {key, range}.
 function passes(filter: any, payload: Record<string, unknown>): boolean {
   return (filter?.must ?? []).every((c: any) => {
-    const v = payload[c.key];
+    const v = c.key.split(".").reduce((o: any, k: string) => o?.[k], payload); // `a.b` is the field b inside a
     const vals = Array.isArray(v) ? v : [v];
     if (c.match && "value" in c.match) return vals.includes(c.match.value);
     if (c.match && "any" in c.match) return vals.some((x) => c.match.any.includes(x));

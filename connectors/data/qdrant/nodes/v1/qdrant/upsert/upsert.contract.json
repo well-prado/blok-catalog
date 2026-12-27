@@ -1,7 +1,7 @@
 {
   "id": "qdrant/upsert@1",
   "implements": "vector/upsert@1",
-  "description": "Writes items (string id, vector, metadata) as points into a Qdrant collection (REST PUT /collections/{collection}/points?wait=true, answered once the write is applied). Idempotent by id: the same id overwrites its point. A string id that is not a UUID maps to a fixed version 5 UUID (Qdrant takes only integers and UUIDs) and is kept in the payload as _blokId, which qdrant/query@1 answers as the id. Metadata values are strings, finite numbers, booleans or lists of strings. The URL and optional API key come from the qdrant connection (apiBase, apiKey).",
+  "description": "Writes items (string id, vector, metadata) as points into a Qdrant collection (REST PUT /collections/{collection}/points?wait=true, answered once the write is applied). Idempotent by id: the same id overwrites its point. A string id that is not a UUID maps to a fixed version 5 UUID (Qdrant takes only integers and UUIDs) and is kept in the payload as _blokId, which qdrant/query@1 answers as the id. Metadata is any JSON object, with fields inside fields. The URL and optional API key come from the qdrant connection (apiBase, apiKey).",
   "input": {
     "type": "object",
     "properties": {
@@ -30,19 +30,9 @@
               }
             },
             "metadata": {
-              "description": "Stored as the point's payload. Each value is a string, a finite number, a boolean or a list of strings; the key _blokId is reserved.",
+              "description": "Stored as the point's payload, as it is; the key _blokId is reserved.",
               "type": "object",
-              "additionalProperties": {
-                "type": [
-                  "string",
-                  "number",
-                  "boolean",
-                  "array"
-                ],
-                "items": {
-                  "type": "string"
-                }
-              }
+              "additionalProperties": true
             }
           },
           "required": [
