@@ -39,17 +39,15 @@ as a string (`"7"`).
 
 ## Metadata and filter shape
 
-The catalog's gate wants every output object closed (`"additionalProperties": false`), and metadata is the app's own
-keys. On input, `metadata` (and `filter`) is an object whose **keys are free and values are typed**:
-`"additionalProperties"` is a schema that allows a string, a finite number, a boolean or a list of strings (BLOK's
-validator reads `additionalProperties`, not `patternProperties`). On output, `metadata` is declared with no type, the
-way search hits are: the node itself only ever answers values of those types. Those are the types Pinecone allows too, so the same item moves between both stores, and a value never needs
-a second `JSON.parse`. On read, a payload value outside that shape (a nested object, null, a list of numbers that
-something else wrote) is left out of `metadata`.
+`metadata` is any JSON object, kept as the point's payload and answered as it was written: Qdrant keeps fields inside
+fields, lists and null, and what another tool wrote (LangChain and n8n put the text in `content` and the rest in
+`metadata`) reads back whole. The other `vector/*` stores keep only strings, numbers, booleans and lists of strings:
+metadata of that shape moves between all of them. On output it is declared with no type, the way search hits are,
+because the catalog's gate wants every output object closed and these keys are the app's own.
 
-`filter` is an equality filter in the same shape: every key must equal its value; a list matches when any of its
-values is there (`match.any`); a fractional number is a closed `range` (Qdrant's `match` takes only integers,
-strings and booleans). A richer Qdrant filter (ranges, `should`, geo) needs `http/request@1`.
+`filter` is an equality filter: every key must equal its value, a string, a finite number or a boolean, and `a.b` is
+the field `b` inside `a`; a list matches when any of its values is there (`match.any`); a fractional number is a closed
+`range` (Qdrant's `match` takes only integers, strings and booleans). A richer Qdrant filter (ranges, `should`, geo) needs `http/request@1`.
 
 ## Use it
 
