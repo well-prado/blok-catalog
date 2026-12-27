@@ -1,0 +1,108 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "slack-assistant/receive",
+  "description": "Slack's events: checks the signature (401 otherwise), answers Slack's check of the address, and queues once each message that mentions the bot in a channel or is written to it in private. What a bot wrote is left alone.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/webhooks/slack",
+      "errors": {
+        "invalid_signature": 401,
+        "invalid_input": 400
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "hook",
+      "node": "slack/verify-webhook@1",
+      "inputs": {
+        "signature": "${request.headers.x-slack-signature}",
+        "timestamp": "${request.headers.x-slack-request-timestamp}",
+        "body": "${request.rawBody}"
+      },
+      "connect": {
+        "slack": "slack"
+      }
+    },
+    {
+      "conditions": [
+        {
+          "if": "${hook.event.type} == event_callback && ${hook.event.event.user} != null && ${hook.event.event.bot_id} == null && ${hook.event.event.subtype} == null",
+          "steps": [
+            {
+              "conditions": [
+                {
+                  "if": "${hook.type} == app_mention && ${hook.event.event.thread_ts} != null",
+                  "steps": [
+                    {
+                      "name": "mentionedInThread",
+                      "node": "queue/enqueue@1",
+                      "inputs": {
+                        "queue": "slack-assistant",
+                        "id": "slack:${hook.event.event_id}",
+                        "payload": {
+                          "conversation": "slack:${hook.event.event.channel}:${hook.event.event.thread_ts}",
+                          "owner": "slack:${hook.event.event.channel}",
+                          "person": "${hook.event.event.user}",
+                          "channel": "${hook.event.event.channel}",
+                          "text": "${hook.event.event.text}",
+                          "thread": "${hook.event.event.thread_ts}"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "if": "${hook.type} == app_mention",
+                  "steps": [
+                    {
+                      "name": "mentioned",
+                      "node": "queue/enqueue@1",
+                      "inputs": {
+                        "queue": "slack-assistant",
+                        "id": "slack:${hook.event.event_id}",
+                        "payload": {
+                          "conversation": "slack:${hook.event.event.channel}:${hook.event.event.ts}",
+                          "owner": "slack:${hook.event.event.channel}",
+                          "person": "${hook.event.event.user}",
+                          "channel": "${hook.event.event.channel}",
+                          "text": "${hook.event.event.text}",
+                          "thread": "${hook.event.event.ts}"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "if": "${hook.type} == message && ${hook.event.event.channel_type} == im",
+                  "steps": [
+                    {
+                      "name": "written",
+                      "node": "queue/enqueue@1",
+                      "inputs": {
+                        "queue": "slack-assistant",
+                        "id": "slack:${hook.event.event_id}",
+                        "payload": {
+                          "conversation": "slack:${hook.event.event.channel}",
+                          "owner": "slack:${hook.event.event.channel}",
+                          "person": "${hook.event.event.user}",
+                          "channel": "${hook.event.event.channel}",
+                          "text": "${hook.event.event.text}"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "result": {
+    "challenge": "${hook.challenge}"
+  }
+}

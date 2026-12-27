@@ -1,0 +1,27 @@
+{
+  "name": "mcp-tools",
+  "version": "1.0.0",
+  "title": "Tools from an MCP server",
+  "titles": { "pt-BR": "Ferramentas de um servidor MCP" },
+  "description": "The tools of an MCP server, given to an agent of @blok/agent: one workflow lists them, the other runs one. A person can be asked before each, and only the tools you name are offered.",
+  "keywords": [
+    "mcp",
+    "model context protocol",
+    "tools",
+    "agent",
+    "agente",
+    "ai",
+    "ia",
+    "llm",
+    "function-calling"
+  ],
+  "connectors": [
+    "mcp"
+  ],
+  "blocks": [],
+  "setup": [
+    "blokctl connection add mcp --name mcp --field url=<https://.../mcp> --field token=<its token>",
+    "It is for an agent you have: the recipe ai-agent, an assistant recipe, or blokctl add block @blok/agent",
+    "Add to the \"tools\" of your agent's step workflows/agents/answer@1: { \"from\": \"workflows/mcp-tools/list@1\", \"call\": \"workflows/mcp-tools/call@1\", \"use\": \"ask\", \"only\": [\"<tool>\"] }"
+  ]
+}

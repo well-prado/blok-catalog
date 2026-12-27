@@ -1,0 +1,71 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "agent/answer",
+  "description": "The agent: who it is, its model, its tools and its limits. Call it as a step from any route or webhook that knows who is writing; owner is that person, never something the text says.",
+  "version": "1.0.0",
+  "input": {
+    "type": "object",
+    "required": [
+      "conversation",
+      "owner",
+      "text"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "conversation": {
+        "type": "string"
+      },
+      "owner": {
+        "type": "string"
+      },
+      "text": {
+        "type": "string"
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "now",
+      "node": "time/now@1",
+      "inputs": {}
+    },
+    {
+      "name": "prompt",
+      "node": "render/template@1",
+      "inputs": {
+        "template": "agent-prompt.txt",
+        "data": {
+          "now": "${now.iso}"
+        }
+      }
+    },
+    {
+      "name": "reply",
+      "node": "workflows/agents/answer@1",
+      "inputs": {
+        "agent": "agent",
+        "conversation": "${request.body.conversation}",
+        "owner": "${request.body.owner}",
+        "text": "${request.body.text}",
+        "model": "${env.BLOK_PUBLIC_AGENT_MODEL}",
+        "instructions": "${prompt.text}",
+        "tools": [
+          {
+            "workflow": "workflows/agent/save-note@1",
+            "with": {
+              "owner": "${request.body.owner}"
+            }
+          },
+          {
+            "workflow": "workflows/agent/list-notes@1",
+            "with": {
+              "owner": "${request.body.owner}"
+            }
+          }
+        ],
+        "maxTurns": 8
+      }
+    }
+  ],
+  "result": "${reply}"
+}

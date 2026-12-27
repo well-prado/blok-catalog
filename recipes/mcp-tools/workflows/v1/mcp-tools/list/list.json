@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "mcp-tools/list",
+  "description": "The tools of an MCP server, for an agent of @blok/agent: the \"from\" of a tool.",
+  "version": "1.0.0",
+  "steps": [
+    {
+      "name": "listed",
+      "node": "mcp/list-tools@1",
+      "inputs": {},
+      "connect": {
+        "mcp": "mcp"
+      }
+    }
+  ],
+  "result": {
+    "tools": "${listed.tools}"
+  }
+}

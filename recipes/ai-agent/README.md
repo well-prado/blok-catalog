@@ -1,48 +1,52 @@
 # ai-agent
 
-An AI agent that remembers the conversation and uses tools. A signed-in user writes; the model answers, or asks for
-tools, gets their answers and goes on. Each turn is a durable job, so a crash or a busy provider loses nothing.
+An AI agent for the signed-in people of an app, on the block `@blok/agent`: it remembers the conversation, uses your
+workflows as tools, asks a person before the ones you choose, and stops at the limits you set. A crash repeats no tool
+that ended. Needs BLOK 3.0.0-beta.43 or later.
 
 | Workflow | What it does |
 |---|---|
-| `POST /agent/conversations/:id/messages` `{text}` | Keeps the message and queues the turn, in one transaction; `202`. The client picks the id. `409` while the agent is still answering, or when the id is another user's |
-| `GET /agent/conversations/:id?after=<seq>` | `{status, error, messages}`: `thinking`, `idle` or `failed`; the messages are what both said, without the tool calls. `404` when it is not theirs |
-| queue `agent-turns` | One turn: the last 10 things the person said and all that followed go to the model with the tools; its calls run, and the next turn is queued |
+| `POST /agent/conversations/:id/messages` `{text}` | Says something to the agent; the client picks the id. `202`: the run sleeps while the agent works. `409` while it is still answering in that conversation, `404` when the id is another user's |
+| `GET /agents/conversations/:id?after=<seq>` | The block's: `{status, outcome, reason, waiting, messages}`. It waits for the answer when there is nothing new. `404` when it is not theirs |
+| `DELETE /agents/conversations/:id` | The block's: forgets a conversation |
+| `agent/answer` | **The agent**: who it is, its model, its tools and its limits. A step for any route or webhook |
 | `agent/save-note`, `agent/list-notes` | The two example tools, on the table `agent_notes` |
 
 ```bash
-blokctl add recipe ai-agent              # also adds the openai connector
+blokctl add recipe ai-agent              # also adds the block @blok/agent and the openai connector
 blokctl connection add openai --name openai --field apiKey=<sk-...>
 BLOK_PUBLIC_AGENT_MODEL=<a model that takes tools> blokctl dev --workers
 ```
 
 ## A tool of yours
 
-1. Write a workflow like `agent/save-note`: it gets `{owner, call: {id, name, input}}` and answers `{message}`, the text
-   of a `{role: "tool", toolCallId, content}` message.
-2. In `agent/turn`, describe it in the `tools` of the step `reply`, and copy a pair of steps (`saveNoteCalls`,
-   `saveNote`) and a `kept...` step for it. Add its name to the list in `otherCalls`.
+1. Write a workflow with no trigger, a `description` and an `input`, like `agent/save-note`. The model reads both.
+2. Name it in the `tools` of the step `reply`, in `agent/answer`:
 
-`owner` comes from who signed in, never from the model: read and write by it, so a text that talks the model into
-something reaches only that person's data. A tool that spends money or writes to somebody should ask the person first.
+```json
+{ "workflow": "workflows/orders/refund@1", "with": { "owner": "${request.body.owner}" }, "use": "ask" }
+```
 
-## What it does when things go wrong
+`with` fills what the model must not choose, and the model never sees it. `"use": "ask"` waits for a person, and needs the
+block `@blok/approvals` and an `approval` in the same step; the recipes `approvals-slack`, `approvals-telegram` and
+`approvals-whatsapp` put the question in a chat. Give `ask` to what spends, deletes or writes to somebody. The tools of an MCP
+server come with the recipe `mcp-tools`. The other limits and the guards are in BLOK's guide "An AI agent".
 
-- "Too many calls" or an outage of the model: the turn waits and tries again.
-- A refusal for good (a wrong key, no credit): the conversation is `failed`, with the code in `error`, and the person may
-  write again.
-- A model that calls tools without end is stopped after 8 turns (`too_many_turns`).
-- A call to a tool that does not exist gets an error the model reads.
-- A conversation left in `thinking` for ten minutes may be taken again by a new message.
+## The same agent elsewhere
+
+`telegram-assistant`, `whatsapp-assistant` and `slack-assistant` bring the webhook and an agent of their own; `chat-widget` puts
+one on a website. To have one agent in all of them, change the step `answer` of the recipe's own `answer` workflow to
+`workflows/agent/answer@1`, with `conversation`, `owner` and `text`.
 
 ## Another model
 
-Every chat node of the catalog takes the same `messages` and `tools` (`anthropic/message@2`, `gemini/generate@1`,
-`groq/chat@1`, `mistral/chat@1`, `openrouter/chat@1`, `ollama/chat@1`, ...): add its connector and change the node, the
-connection and the model of the step `reply`. Keep `${reply.message}` as it is: some models want their own words back.
+Before this recipe, `blokctl add block @blok/agent --db anthropic` (or `gemini`, `groq`, `mistral`, `openrouter`, `ollama`, ...)
+and that connector.
 
-To answer in WhatsApp, Telegram or Slack, start the turn from that connector's webhook and add its send node after
-`keptReply`.
+## Coming from version 1
 
-Tested by `tests/ai-agent.test.ts` against the OpenAI fake: memory, several calls at once, another user's conversation,
-too many calls, a refusal and a model that never stops.
+Version 1 kept the conversations in tables of its own, `agent_conversations` and `agent_messages`. An app that has it goes on
+working as it is: nothing changes by itself, and this version does not bring the old conversations over.
+
+Tested by `tests/ai-agent.test.ts` against the OpenAI fake: memory, another user's conversation, too many calls, a refusal and a
+model that never stops. Not tried with a real model.

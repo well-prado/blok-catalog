@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "mcp-tools/call",
+  "description": "Runs one tool of the MCP server, for an agent of @blok/agent: the \"call\" of a tool. A tool that fails, fails here with its own words, which the model reads.",
+  "version": "1.0.0",
+  "input": {
+    "type": "object",
+    "required": [
+      "name"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "name": {
+        "type": "string"
+      },
+      "arguments": {
+        "type": "object"
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "called",
+      "node": "mcp/call-tool@1",
+      "inputs": {
+        "name": "${request.body.name}",
+        "arguments": "${request.body.arguments}"
+      },
+      "connect": {
+        "mcp": "mcp"
+      }
+    },
+    {
+      "fail": "tool_failed",
+      "message": "${called.text}",
+      "if": "${called.isError} == true"
+    }
+  ],
+  "result": {
+    "status": "${called.status}",
+    "text": "${called.text}"
+  }
+}

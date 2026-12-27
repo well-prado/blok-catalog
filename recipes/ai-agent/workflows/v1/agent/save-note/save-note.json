@@ -1,9 +1,33 @@
 {
   "$schema": "../../../../.blok/project-workflow.schema.json",
-  "name": "AgentSaveNote",
-  "description": "The agent's tool save_note, called by its turn and never by a route: keeps a note for the conversation's owner, once per call, and answers the message the model reads (saved 0: no text came). The owner comes from the job, never from the model.",
+  "name": "agent/save-note",
+  "description": "Keeps a note for the person.",
   "version": "1.0.0",
+  "input": {
+    "type": "object",
+    "required": [
+      "text",
+      "owner"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4000,
+        "description": "The note, in the person's own words."
+      },
+      "owner": {
+        "type": "string"
+      }
+    }
+  },
   "steps": [
+    {
+      "name": "id",
+      "node": "id/uuid@1",
+      "inputs": {}
+    },
     {
       "name": "now",
       "node": "time/now@1",
@@ -15,28 +39,15 @@
       "inputs": {
         "query": "agent/note-add",
         "params": {
-          "id": "${request.body.owner}:${request.body.call.id}",
+          "id": "${id.id}",
           "owner": "${request.body.owner}",
-          "body": "${request.body.call.input.text}",
+          "body": "${request.body.text}",
           "now": "${now.iso}"
-        }
-      }
-    },
-    {
-      "name": "answer",
-      "node": "json/stringify@1",
-      "inputs": {
-        "value": {
-          "role": "tool",
-          "toolCallId": "${request.body.call.id}",
-          "content": {
-            "saved": "${saved.rowsAffected}"
-          }
         }
       }
     }
   ],
   "result": {
-    "message": "${answer.text}"
+    "saved": "${saved.rowsAffected}"
   }
 }

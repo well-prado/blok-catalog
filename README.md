@@ -95,10 +95,12 @@ prints its setup steps. `blokctl catalog search` finds recipes with the connecto
 | `ad-conversions` | Sales sent server-side to Meta CAPI, Google Ads, GA4 and TikTok, hashed, once per sale and platform |
 | `booking` | Book a 30-minute Google Calendar slot once, with optional Meet and a confirmation e-mail |
 | `contact-form` | Public contact form with captcha and rate limit, e-mailed to the team from a queue |
-| `ai-agent` | An AI agent with memory and tools: each turn a durable job, a tool is a workflow |
+| `ai-agent` | An AI agent with memory, your workflows as tools and a person asked first (`@blok/agent`), behind a route |
+| `mcp-tools` | The tools of an MCP server, for an agent of `@blok/agent` |
 | `ai-steps` | Four AI steps any workflow calls: classify, extract, summarize, sentiment |
-| `telegram-assistant` | An AI assistant on Telegram: text and voice messages, with memory, a job per message |
+| `telegram-assistant` | An AI assistant on Telegram: text and voice messages, with memory and your workflows as tools |
 | `whatsapp-assistant` | The same on WhatsApp's Cloud API, behind Meta's signed webhook |
+| `slack-assistant` | The same on Slack: a mention answered in its thread, or a private chat |
 | `approvals-slack` | A workflow asks people on Slack and waits: Approve and Refuse in a direct message, for `@blok/approvals` |
 | `approvals-telegram` | The same on Telegram, behind the bot's webhook |
 | `approvals-whatsapp` | The same on WhatsApp's Cloud API, with templates Meta approved |

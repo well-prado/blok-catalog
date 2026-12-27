@@ -1,104 +1,26 @@
 {
   "$schema": "../../../../.blok/project-workflow.schema.json",
-  "name": "TelegramAssistantTurn",
-  "description": "One message, a durable job: a voice message is downloaded and transcribed first; /start and /reset forget the conversation; anything else gets the assistant's answer.",
+  "name": "telegram-assistant/turn",
+  "description": "One message of the queue, in the order they came: starts its reply behind the chat's open one, so a chat is answered one message at a time and no chat waits for another.",
   "version": "1.0.0",
   "trigger": {
     "queue": {
-      "name": "telegram-assistant",
-      "concurrency": 4
+      "name": "telegram-assistant"
     }
   },
   "steps": [
     {
-      "conditions": [
-        {
-          "if": "${request.body.text} == \"/start\" || ${request.body.text} == \"/reset\"",
-          "steps": [
-            {
-              "name": "forgotten",
-              "node": "db/write@1",
-              "inputs": {
-                "query": "telegram-assistant/forget",
-                "params": {
-                  "chat": "${request.body.chat}"
-                }
-              }
-            },
-            {
-              "name": "hello",
-              "node": "telegram/send-message@1",
-              "inputs": {
-                "chatId": "${request.body.chat}",
-                "text": "${env.BLOK_PUBLIC_ASSISTANT_HELLO}"
-              },
-              "connect": {
-                "telegram": "telegram"
-              }
-            }
-          ]
-        },
-        {
-          "else": [
-            {
-              "conditions": [
-                {
-                  "if": "${request.body.message.voice.file_id} != null",
-                  "steps": [
-                    {
-                      "name": "file",
-                      "node": "telegram/get-file@1",
-                      "inputs": {
-                        "fileId": "${request.body.message.voice.file_id}"
-                      },
-                      "connect": {
-                        "telegram": "telegram"
-                      }
-                    },
-                    {
-                      "name": "heard",
-                      "node": "openai/transcribe@1",
-                      "inputs": {
-                        "contentBase64": "${file.contentBase64}",
-                        "contentType": "audio/ogg"
-                      },
-                      "connect": {
-                        "openai": "openai"
-                      }
-                    },
-                    {
-                      "name": "answeredVoice",
-                      "node": "workflows/telegram-assistant/answer@1",
-                      "inputs": {
-                        "id": "${request.body.id}",
-                        "chat": "${request.body.chat}",
-                        "text": "${heard.text}"
-                      }
-                    }
-                  ]
-                },
-                {
-                  "else": [
-                    {
-                      "name": "answered",
-                      "node": "workflows/telegram-assistant/answer@1",
-                      "inputs": {
-                        "id": "${request.body.id}",
-                        "chat": "${request.body.chat}",
-                        "text": "${request.body.text}"
-                      },
-                      "if": "${request.body.text} != null"
-                    }
-                  ]
-                }
-              ]
-            }
-          ]
-        }
-      ]
+      "name": "started",
+      "node": "run/start@1",
+      "inputs": {
+        "workflow": "workflows/telegram-assistant/reply@1",
+        "key": "telegram-assistant:${request.body.chat}",
+        "wait": false,
+        "input": "${request.body}"
+      }
     }
   ],
   "result": {
-    "id": "${request.body.id}"
+    "run": "${started.runId}"
   }
 }

@@ -1,0 +1,209 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "telegram-assistant/reply",
+  "description": "Answers one message: a voice message is downloaded and transcribed first; /start and /reset forget the conversation; anything else gets the assistant's answer. The run sleeps while a tool works or a person decides.",
+  "version": "1.0.0",
+  "steps": [
+    {
+      "conditions": [
+        {
+          "if": "${request.body.text} == \"/start\" || ${request.body.text} == \"/reset\"",
+          "steps": [
+            {
+              "transaction": "forget",
+              "steps": [
+                {
+                  "name": "own",
+                  "node": "db/write@1",
+                  "inputs": {
+                    "query": "agents/forget",
+                    "params": {
+                      "id": "telegram:${request.body.chat}",
+                      "owner": "telegram:${request.body.chat}"
+                    }
+                  }
+                },
+                {
+                  "name": "calls",
+                  "node": "db/write@1",
+                  "inputs": {
+                    "query": "agents/forget-calls",
+                    "params": {
+                      "id": "telegram:${request.body.chat}"
+                    }
+                  }
+                },
+                {
+                  "name": "messages",
+                  "node": "db/write@1",
+                  "inputs": {
+                    "query": "agents/forget-messages",
+                    "params": {
+                      "id": "telegram:${request.body.chat}"
+                    }
+                  }
+                },
+                {
+                  "name": "answers",
+                  "node": "db/write@1",
+                  "inputs": {
+                    "query": "agents/forget-answers",
+                    "params": {
+                      "id": "telegram:${request.body.chat}"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "name": "hello",
+              "node": "telegram/send-message@1",
+              "inputs": {
+                "chatId": "${request.body.chat}",
+                "text": "${env.BLOK_PUBLIC_ASSISTANT_HELLO}"
+              },
+              "connect": {
+                "telegram": "telegram"
+              }
+            }
+          ]
+        },
+        {
+          "else": [
+            {
+              "conditions": [
+                {
+                  "if": "${request.body.message.voice.file_id} != null",
+                  "steps": [
+                    {
+                      "name": "file",
+                      "node": "telegram/get-file@1",
+                      "inputs": {
+                        "fileId": "${request.body.message.voice.file_id}"
+                      },
+                      "connect": {
+                        "telegram": "telegram"
+                      }
+                    },
+                    {
+                      "name": "heard",
+                      "node": "openai/transcribe@1",
+                      "inputs": {
+                        "contentBase64": "${file.contentBase64}",
+                        "contentType": "audio/ogg"
+                      },
+                      "connect": {
+                        "openai": "openai"
+                      }
+                    },
+                    {
+                      "name": "said",
+                      "node": "data/map@1",
+                      "inputs": {
+                        "text": "${heard.text}"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "else": [
+                    {
+                      "name": "said",
+                      "node": "data/map@1",
+                      "inputs": {
+                        "text": "${request.body.text}"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "conditions": [
+                {
+                  "if": "${said.text} != null",
+                  "steps": [
+                    {
+                      "name": "answered",
+                      "node": "workflows/telegram-assistant/answer@1",
+                      "inputs": {
+                        "conversation": "telegram:${request.body.chat}",
+                        "owner": "telegram:${request.body.chat}",
+                        "person": "${request.body.chat}",
+                        "text": "${said.text}"
+                      },
+                      "onError": [
+                        {
+                          "name": "apology",
+                          "node": "render/template@1",
+                          "inputs": {
+                            "template": "telegram-assistant-sorry.txt",
+                            "data": {}
+                          }
+                        },
+                        {
+                          "name": "apologized",
+                          "node": "telegram/send-message@1",
+                          "inputs": {
+                            "chatId": "${request.body.chat}",
+                            "text": "${apology.text}"
+                          },
+                          "connect": {
+                            "telegram": "telegram"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "conditions": [
+                        {
+                          "if": "${answered.outcome} == \"answered\"",
+                          "steps": [
+                            {
+                              "name": "short",
+                              "node": "text/truncate@1",
+                              "inputs": {
+                                "text": "${answered.text}",
+                                "max": 4000
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "else": [
+                            {
+                              "name": "short",
+                              "node": "render/template@1",
+                              "inputs": {
+                                "template": "telegram-assistant-sorry.txt",
+                                "data": {}
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "sent",
+                      "node": "telegram/send-message@1",
+                      "inputs": {
+                        "chatId": "${request.body.chat}",
+                        "text": "${short.text}"
+                      },
+                      "connect": {
+                        "telegram": "telegram"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "result": {
+    "id": "${request.body.id}"
+  }
+}

@@ -1,0 +1,149 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "whatsapp-assistant/reply",
+  "description": "Answers one message: marks it read, transcribes a voice message, and has the assistant answer. A message with neither text nor audio (a sticker, a reaction) gets no answer. The run sleeps while a tool works or a person decides.",
+  "version": "1.0.0",
+  "steps": [
+    {
+      "name": "read",
+      "node": "whatsapp-cloud/mark-read@1",
+      "inputs": {
+        "messageId": "${request.body.id}"
+      },
+      "connect": {
+        "whatsapp": "whatsapp"
+      }
+    },
+    {
+      "conditions": [
+        {
+          "if": "${request.body.type} == audio && ${request.body.mediaId} != null",
+          "steps": [
+            {
+              "name": "file",
+              "node": "whatsapp-cloud/get-media@1",
+              "inputs": {
+                "mediaId": "${request.body.mediaId}"
+              },
+              "connect": {
+                "whatsapp": "whatsapp"
+              }
+            },
+            {
+              "name": "heard",
+              "node": "openai/transcribe@1",
+              "inputs": {
+                "contentBase64": "${file.contentBase64}",
+                "contentType": "${file.mimeType}"
+              },
+              "connect": {
+                "openai": "openai"
+              }
+            },
+            {
+              "name": "said",
+              "node": "data/map@1",
+              "inputs": {
+                "text": "${heard.text}"
+              }
+            }
+          ]
+        },
+        {
+          "else": [
+            {
+              "name": "said",
+              "node": "data/map@1",
+              "inputs": {
+                "text": "${request.body.text}"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conditions": [
+        {
+          "if": "${said.text} != null",
+          "steps": [
+            {
+              "name": "answered",
+              "node": "workflows/whatsapp-assistant/answer@1",
+              "inputs": {
+                "conversation": "whatsapp:${request.body.from}",
+                "owner": "whatsapp:${request.body.from}",
+                "person": "${request.body.from}",
+                "text": "${said.text}"
+              },
+              "onError": [
+                {
+                  "name": "apology",
+                  "node": "render/template@1",
+                  "inputs": {
+                    "template": "whatsapp-assistant-sorry.txt",
+                    "data": {}
+                  }
+                },
+                {
+                  "name": "apologized",
+                  "node": "whatsapp-cloud/send-text@1",
+                  "inputs": {
+                    "to": "${request.body.from}",
+                    "body": "${apology.text}"
+                  },
+                  "connect": {
+                    "whatsapp": "whatsapp"
+                  }
+                }
+              ]
+            },
+            {
+              "conditions": [
+                {
+                  "if": "${answered.outcome} == \"answered\"",
+                  "steps": [
+                    {
+                      "name": "short",
+                      "node": "text/truncate@1",
+                      "inputs": {
+                        "text": "${answered.text}",
+                        "max": 4000
+                      }
+                    }
+                  ]
+                },
+                {
+                  "else": [
+                    {
+                      "name": "short",
+                      "node": "render/template@1",
+                      "inputs": {
+                        "template": "whatsapp-assistant-sorry.txt",
+                        "data": {}
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "sent",
+              "node": "whatsapp-cloud/send-text@1",
+              "inputs": {
+                "to": "${request.body.from}",
+                "body": "${short.text}"
+              },
+              "connect": {
+                "whatsapp": "whatsapp"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "result": {
+    "id": "${request.body.id}"
+  }
+}

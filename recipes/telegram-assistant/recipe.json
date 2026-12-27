@@ -1,9 +1,9 @@
 {
   "name": "telegram-assistant",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "title": "Telegram assistant",
   "titles": { "pt-BR": "Assistente no Telegram" },
-  "description": "An AI assistant on Telegram: people write or send a voice message, it is transcribed, and the model answers with the conversation in mind, from what you wrote about your business. Each message is a durable job, answered once.",
+  "description": "An AI assistant on Telegram: people write or send a voice message, it is transcribed, and the model answers with the conversation in mind, from what you wrote about your business and with your workflows as tools (@blok/agent). Each message is answered once.",
   "keywords": [
     "ai",
     "assistant",
@@ -19,18 +19,22 @@
     "openai",
     "customer support",
     "ia",
-    "telegram"
+    "telegram",
+    "tools"
   ],
   "connectors": [
     "telegram",
     "openai"
   ],
-  "blocks": [],
+  "blocks": [
+    "@blok/agent"
+  ],
   "setup": [
     "Make a bot with @BotFather, then: blokctl connection add telegram --name telegram --field token=<the bot's token> --field webhookSecret=<a long random text>",
     "blokctl connection add openai --name openai --field apiKey=<sk-...>",
     "Set BLOK_PUBLIC_ASSISTANT_MODEL to the model that answers and BLOK_PUBLIC_ASSISTANT_HELLO to what the bot says on /start",
     "Say who the assistant is and what it knows in templates/telegram-assistant.txt",
+    "Give it tools of yours in workflows/v1/telegram-assistant/answer: any workflow with a description and an \"input\"",
     "It answers from a queue: run blokctl serve --workers (or blokctl dev --workers), then point the bot at the app once, with the curl in the README"
   ]
 }

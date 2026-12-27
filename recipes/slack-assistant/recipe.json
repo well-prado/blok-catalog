@@ -1,0 +1,40 @@
+{
+  "name": "slack-assistant",
+  "version": "1.0.0",
+  "title": "Slack assistant",
+  "titles": { "pt-BR": "Assistente no Slack" },
+  "description": "An AI assistant on Slack: people mention it in a channel or write to it in private, and the model answers in the thread with the conversation in mind, from what you wrote about your team and with your workflows as tools (@blok/agent). Each message is answered once.",
+  "keywords": [
+    "ai",
+    "assistant",
+    "assistente",
+    "chatbot",
+    "bot",
+    "agent",
+    "agente",
+    "ia",
+    "slack",
+    "tools",
+    "memory",
+    "openai",
+    "mention",
+    "thread",
+    "internal"
+  ],
+  "connectors": [
+    "slack",
+    "openai"
+  ],
+  "blocks": [
+    "@blok/agent"
+  ],
+  "setup": [
+    "blokctl connection add slack --name slack --field botToken=<xoxb-...> --field signingSecret=<Basic Information, Signing Secret>",
+    "blokctl connection add openai --name openai --field apiKey=<sk-...>",
+    "Set BLOK_PUBLIC_ASSISTANT_MODEL to the model that answers",
+    "Say who the assistant is and what it knows in templates/slack-assistant.txt",
+    "Give it tools of yours in workflows/v1/slack-assistant/answer: any workflow with a description and an \"input\"",
+    "It answers from a queue: run blokctl serve --workers (or blokctl dev --workers)",
+    "In the Slack app: the bot scopes chat:write, app_mentions:read and im:history; then Event Subscriptions on, with the request URL https://<your app>/webhooks/slack and the bot events app_mention and message.im; in App Home, let people send messages to the bot"
+  ]
+}

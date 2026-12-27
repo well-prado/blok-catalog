@@ -1,2 +1,2 @@
-INSERT INTO agent_notes (id, owner, body, created_at) SELECT :id, :owner, :body, :now WHERE :body IS NOT NULL
+INSERT INTO agent_notes (id, owner, body, created_at) VALUES (:id, :owner, :body, :now)
 ON CONFLICT (id) DO NOTHING

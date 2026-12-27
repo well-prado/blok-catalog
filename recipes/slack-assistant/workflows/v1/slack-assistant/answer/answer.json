@@ -1,0 +1,66 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "slack-assistant/answer",
+  "description": "The assistant: who it is, its model, its tools and its limits. Called by the reply, never by a route. Give it tools in the step answer.",
+  "version": "1.0.0",
+  "input": {
+    "type": "object",
+    "required": [
+      "conversation",
+      "owner",
+      "person",
+      "text"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "conversation": {
+        "type": "string"
+      },
+      "owner": {
+        "type": "string"
+      },
+      "person": {
+        "type": "string",
+        "description": "Who wrote, as Slack knows them: fill a tool's \"with\" from it."
+      },
+      "text": {
+        "type": "string"
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "now",
+      "node": "time/now@1",
+      "inputs": {}
+    },
+    {
+      "name": "prompt",
+      "node": "render/template@1",
+      "inputs": {
+        "template": "slack-assistant.txt",
+        "data": {
+          "now": "${now.iso}"
+        }
+      }
+    },
+    {
+      "name": "answer",
+      "node": "workflows/agents/answer@1",
+      "inputs": {
+        "agent": "slack-assistant",
+        "conversation": "${request.body.conversation}",
+        "owner": "${request.body.owner}",
+        "text": "${request.body.text}",
+        "model": "${env.BLOK_PUBLIC_ASSISTANT_MODEL}",
+        "instructions": "${prompt.text}",
+        "tools": [],
+        "maxTokens": 2000
+      }
+    }
+  ],
+  "result": {
+    "outcome": "${answer.outcome}",
+    "text": "${answer.text}"
+  }
+}

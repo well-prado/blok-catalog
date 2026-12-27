@@ -1,8 +1,33 @@
 {
   "$schema": "../../../../.blok/project-workflow.schema.json",
-  "name": "TelegramAssistantAnswer",
-  "description": "Called by the turn, never by a route: keeps what the person said, gives the model the chat's last 20 messages and the business's text, keeps the answer and sends it.",
+  "name": "telegram-assistant/answer",
+  "description": "The assistant: who it is, its model, its tools and its limits. Called by the reply, never by a route. Give it tools in the step answer.",
   "version": "1.0.0",
+  "input": {
+    "type": "object",
+    "required": [
+      "conversation",
+      "owner",
+      "person",
+      "text"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "conversation": {
+        "type": "string"
+      },
+      "owner": {
+        "type": "string"
+      },
+      "person": {
+        "type": "string",
+        "description": "Who wrote, as Telegram knows them: fill a tool's \"with\" from it."
+      },
+      "text": {
+        "type": "string"
+      }
+    }
+  },
   "steps": [
     {
       "name": "now",
@@ -20,109 +45,22 @@
       }
     },
     {
-      "name": "said",
-      "node": "json/stringify@1",
-      "inputs": {
-        "value": {
-          "role": "user",
-          "content": "${request.body.text}"
-        }
-      }
-    },
-    {
-      "name": "kept",
-      "node": "db/write@1",
-      "inputs": {
-        "query": "telegram-assistant/remember",
-        "params": {
-          "id": "${request.body.id}",
-          "chat": "${request.body.chat}",
-          "message": "${said.text}",
-          "now": "${now.iso}"
-        }
-      }
-    },
-    {
-      "name": "memory",
-      "node": "db/query@1",
-      "inputs": {
-        "query": "telegram-assistant/memory",
-        "params": {
-          "id": "${request.body.id}",
-          "chat": "${request.body.chat}"
-        },
-        "expect": 1
-      }
-    },
-    {
-      "name": "history",
-      "node": "json/parse@1",
-      "inputs": {
-        "text": "${memory.rows.0.messages}"
-      }
-    },
-    {
-      "name": "reply",
-      "node": "openai/chat@1",
-      "inputs": {
-        "model": "${env.BLOK_PUBLIC_ASSISTANT_MODEL}",
-        "system": "${prompt.text}",
-        "messages": "${history.value}",
-        "maxTokens": 2000
-      },
-      "connect": {
-        "openai": "openai"
-      }
-    },
-    {
-      "fail": "no_answer",
-      "message": "The model gave no text.",
-      "if": "${reply.text} == \"\""
-    },
-    {
-      "name": "short",
-      "node": "text/truncate@1",
-      "inputs": {
-        "text": "${reply.text}",
-        "max": 4000
-      }
-    },
-    {
       "name": "answer",
-      "node": "json/stringify@1",
+      "node": "workflows/agents/answer@1",
       "inputs": {
-        "value": {
-          "role": "assistant",
-          "content": "${short.text}"
-        }
-      }
-    },
-    {
-      "name": "keptAnswer",
-      "node": "db/write@1",
-      "inputs": {
-        "query": "telegram-assistant/remember",
-        "params": {
-          "id": "${request.body.id}:answer",
-          "chat": "${request.body.chat}",
-          "message": "${answer.text}",
-          "now": "${now.iso}"
-        }
-      }
-    },
-    {
-      "name": "sent",
-      "node": "telegram/send-message@1",
-      "inputs": {
-        "chatId": "${request.body.chat}",
-        "text": "${short.text}"
-      },
-      "connect": {
-        "telegram": "telegram"
+        "agent": "telegram-assistant",
+        "conversation": "${request.body.conversation}",
+        "owner": "${request.body.owner}",
+        "text": "${request.body.text}",
+        "model": "${env.BLOK_PUBLIC_ASSISTANT_MODEL}",
+        "instructions": "${prompt.text}",
+        "tools": [],
+        "maxTokens": 2000
       }
     }
   ],
   "result": {
-    "text": "${short.text}"
+    "outcome": "${answer.outcome}",
+    "text": "${answer.text}"
   }
 }

@@ -92,6 +92,23 @@ describe.skipIf(!hasBlokctl)("whatsapp-assistant", () => {
     expect(sent()).toEqual([["50", "echo: Oi"]]);
   }, 60_000);
 
+  test("two messages at once are answered one after the other; when the model refuses, the person is told", async () => {
+    openai.script({ path: CHAT, status: 429, headers: { "retry-after": "1" }, body: { error: { message: "slow down", type: "requests" } } });
+    await post(text("70", "um"));
+    await post(text("70", "dois"));
+    await post(text("71", "três")); // does not wait for them
+    await eventually(() => sent().length === 3, 40_000);
+    expect(sent()).toEqual([["71", "echo: três"], ["70", "echo: um"], ["70", "echo: dois"]]);
+    service.reset();
+    openai.script({ path: CHAT, status: 401, body: { error: { message: "bad key" } } });
+    await post(text("72", "Oi"));
+    await eventually(() => sent().length === 1, 20_000);
+    expect(sent()[0]).toEqual(["72", expect.stringContaining("Sorry, I could not answer")]);
+    await post(text("72", "E agora?"));
+    await eventually(() => sent().length === 2, 20_000);
+    expect(sent()[1]).toEqual(["72", "echo: E agora?"]);
+  }, 90_000);
+
   test("someone who writes without end is answered 30 times", async () => {
     for (let i = 0; i < 33; i++) expect(await post(text("60", `n${i}`))).toBe(200);
     await eventually(() => sent().length === 30, 60_000);
