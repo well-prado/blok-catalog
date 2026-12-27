@@ -65,11 +65,14 @@ function wrap(font: PDFFont, size: number, text: string, width: number): string[
 class Layout {
   page!: PDFPage;
   y = 0;
-  constructor(
-    readonly doc: PDFDocument,
-    readonly size: [number, number],
-    readonly margin: number,
-  ) {
+  // Written out, not as parameter properties: Node.js only strips types.
+  readonly doc: PDFDocument;
+  readonly size: [number, number];
+  readonly margin: number;
+  constructor(doc: PDFDocument, size: [number, number], margin: number) {
+    this.doc = doc;
+    this.size = size;
+    this.margin = margin;
     this.newPage();
   }
   get width() {
