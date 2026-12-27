@@ -744,7 +744,7 @@ Calls one tool on an MCP server over Streamable HTTP (initialize, notifications/
 - Effects: `mcp.call`
 - Connections: `mcp`
 - Add: `blokctl node add mcp/call-tool@1`
-- Version: 0.1.2 (connector mcp)
+- Version: 0.1.3 (connector mcp)
 
 ## mcp/list-tools@1
 
@@ -756,7 +756,7 @@ Lists the tools an MCP server offers, over Streamable HTTP (JSON-RPC 2.0 by POST
 - Effects: none
 - Connections: `mcp`
 - Add: `blokctl node add mcp/list-tools@1`
-- Version: 0.1.2 (connector mcp)
+- Version: 0.1.3 (connector mcp)
 
 ## minimax/chat@1
 
