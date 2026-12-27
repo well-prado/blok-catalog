@@ -29,11 +29,12 @@ Then ask from any workflow, as one step:
 `${said.approved}` is true or false, and `${said.outcome}` says why (`approved`, `refused`, `expired`). The run sleeps in the
 database while it waits. A question that wants a text or a form (`"kind": "text"`) has only the link.
 
-`slack` is the person's member id (their profile, Copy member ID), not a channel.
+`slack` is the person's member id (their profile, Copy member ID), or the id of a channel (`C...`) to ask everybody in it:
+then anybody there may press, and the trail keeps who did (from BLOK beta.43; before it only the link of such a message works).
 
 Only the people asked can answer: a press by anybody else changes nothing and is kept in the trail. The first answer
 decides, and a second press gets told who answered. The link in the message answers as that person, so send it to them
-and not to a group. A message that could not be sent is in the trail as `send_failed`.
+and not to a group, unless the group is who you ask. A message that could not be sent is in the trail as `send_failed`.
 
 Tested by `tests/approvals-slack.test.ts` against a fake Slack, not a real workspace: an approval, a refusal, a second
 press, somebody who was not asked, a wrong signature, another app's button and a person Slack does not know.
