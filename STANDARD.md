@@ -118,7 +118,8 @@ contract or once in `connector.json` for all its nodes, is the name of an icon: 
   or `listen-<things>@1` when the service has several. It is written on `poll.ts`, a copy of `kit/poll.ts` in the
   connector's `lib/`: the first time it starts from now, the cursor and the messages are stored together, a 429 moves the
   next look, and a place the service no longer keeps (`not_found`) is said in the log and left. A message's `id` comes from
-  the service. Its tests use `kit/listen.ts`.
+  the service. It returns `nextAt` (an integer of its `output`, unix ms), when to call it again: from BLOK 3.0.0-beta.43 the
+  app may sleep until then. Its tests use `kit/listen.ts`.
 - A service that takes its webhooks through an API gets `ensure-webhook@1` and `delete-webhook@1`, written on
   `registration.ts`, a copy of `kit/registration.ts` in the connector's `lib/`: run any number of times, one webhook is
   left at the address. A secret the service makes leaves the node only encrypted, for a step's `sealed`; one the app makes

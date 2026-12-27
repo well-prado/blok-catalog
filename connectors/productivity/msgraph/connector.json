@@ -1,6 +1,6 @@
 {
   "name": "msgraph",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "category": "productivity",
   "description": "Outlook email, calendar and contacts, Teams channels, chats and meetings, OneDrive and SharePoint files, Excel rows, SharePoint lists, To Do tasks and Entra ID users and groups through Microsoft Graph, with a delegated access token or the app's client credentials.",
   "keywords": ["microsoft", "graph", "msgraph", "outlook", "office365", "microsoft365", "calendar", "agenda", "event", "teams", "email", "mail", "send", "onedrive", "sharepoint", "excel", "files", "list", "inbox", "to-do", "tasks", "entra", "azure-ad", "users", "groups", "onboarding", "contacts", "channel", "chat", "reply", "events", "trigger", "listen"],

@@ -1,6 +1,6 @@
 {
   "name": "google-sheets",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "category": "productivity",
   "description": "Read, find, append, update, upsert and delete rows in Google Sheets, make spreadsheets and their tabs, through the Sheets API v4, with an OAuth access token the app obtains.",
   "keywords": ["google", "sheets", "spreadsheet", "google-sheets", "rows", "table", "csv", "append", "gsheets", "upsert", "lookup", "find", "delete", "tab", "worksheet", "trigger", "listen"],

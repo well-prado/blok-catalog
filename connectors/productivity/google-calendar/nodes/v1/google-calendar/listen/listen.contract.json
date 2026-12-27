@@ -28,7 +28,15 @@
   },
   "output": {
     "type": "object",
-    "properties": {},
+    "properties": {
+      "nextAt": {
+        "type": "integer",
+        "description": "When it is called again (unix ms). From BLOK 3.0.0-beta.43 the app may sleep until then."
+      }
+    },
+    "required": [
+      "nextAt"
+    ],
     "additionalProperties": false
   },
   "errors": [

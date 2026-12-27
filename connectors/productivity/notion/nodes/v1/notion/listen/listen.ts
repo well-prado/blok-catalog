@@ -8,7 +8,7 @@ type Input = { databaseId: string; on?: "created" | "changed"; filter?: object; 
 const MINUTE = 60_000;
 const LATE_MS = 10 * MINUTE; // how late a page may show up in a query
 
-export default async function execute(input: Input, ctx: Ctx & PollCtx): Promise<{}> {
+export default async function execute(input: Input, ctx: Ctx & PollCtx): Promise<{ nextAt: number }> {
   const on = input.on ?? "created";
   const stamp = on === "created" ? "created_time" : "last_edited_time";
   const idOf = (p: any) => (on === "created" ? String(p.id) : `${p.id}:${p.last_edited_time}`);

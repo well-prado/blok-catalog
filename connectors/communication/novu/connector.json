@@ -1,0 +1,20 @@
+{
+  "name": "novu",
+  "version": "0.1.0",
+  "category": "communication",
+  "description": "Hand an e-mail to Novu (its cloud or your own server) and learn what became of it, once per key.",
+  "keywords": ["novu", "notification", "notifications", "email", "transactional", "alert", "digest"],
+  "nodes": ["novu/send-email@1"],
+  "connections": {
+    "novu": {
+      "provider": "novu",
+      "fields": {
+        "apiKey": "The secret key of one environment (Developers, API Keys). Sent as Authorization: ApiKey ..",
+        "apiBase": "Optional. Default https://api.novu.co; the address of your own Novu otherwise."
+      }
+    }
+  },
+  "dependencies": {},
+  "auth": { "type": "key" },
+  "test": { "none": "Its one Node sends: use the connection once to try it." }
+}

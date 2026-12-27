@@ -14,7 +14,7 @@ const TIMEOUT_MS = 20_000;
 const ACCEPT = "application/rss+xml, application/atom+xml, application/xml;q=0.9, text/xml;q=0.9, */*;q=0.5";
 
 // `check` is feed.ts's SSRF guard; only a test passes another, to reach a local server.
-export default async function execute(input: Input, ctx: PollCtx, check?: (raw: string) => Promise<URL>): Promise<{}> {
+export default async function execute(input: Input, ctx: PollCtx, check?: (raw: string) => Promise<URL>): Promise<{ nextAt: number }> {
   const read = async () => {
     const page = await fetchPage(input.url, MAX_BYTES, TIMEOUT_MS, ACCEPT, typeof check === "function" ? check : undefined);
     if (page.truncated) throw Object.assign(new Error(`the feed is over ${MAX_BYTES} bytes`), { code: "invalid_input" });

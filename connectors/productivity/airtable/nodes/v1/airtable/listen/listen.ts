@@ -7,7 +7,7 @@ type Input = { baseId: string; table: string; view?: string; modifiedField?: str
 
 const LATE_MS = 10 * 60_000; // how late a record may show up in a list
 
-export default async function execute(input: Input, ctx: Ctx & PollCtx): Promise<{}> {
+export default async function execute(input: Input, ctx: Ctx & PollCtx): Promise<{ nextAt: number }> {
   const field = input.modifiedField;
   if (field && /[{}]/.test(field)) throw fail("invalid_input", "modifiedField may not have { or } in its name");
   const atOf = (r: any) => {
