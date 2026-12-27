@@ -3362,6 +3362,18 @@ Posts a message into a Microsoft Teams channel through its webhook URL: a Teams 
 - Add: `blokctl node add msteams/webhook-send@1`
 - Version: 0.1.2 (connector msteams)
 
+## novu/send-email@1
+
+Hands one e-mail to Novu (POST /v1/events/trigger) and waits up to waitMs to say what became of it. workflow is the Novu workflow of this kind of e-mail; the first time, the node makes it (one e-mail step with payload.subject and payload.html), and from then on its text and steps are changed in Novu. The key goes as transactionId: the node asks Novu for it first, so the same key is handed over once, across runs too. Every error but timeout means that nothing was sent, so the app may send the e-mail another way. The novu connection holds apiKey and an optional apiBase (your own Novu).
+
+- Input: `html` string, `key` string, `name` string, `replyTo` string, `subject` string (required), `subscriberId` string, `text` string, `to` string (required), `waitMs` integer, `workflow` string (required)
+- Output: `key` string (required), `messageId` string, `status` string (required), `why` string
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `email.send`
+- Connections: `novu`
+- Add: `blokctl node add novu/send-email@1`
+- Version: 0.1.0 (connector novu)
+
 ## ntfy/delete-message@1
 
 Removes a notification from the phones that got it, or cancels one that is scheduled.

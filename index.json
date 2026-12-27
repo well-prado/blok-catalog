@@ -28702,6 +28702,154 @@
     {
       "category": "communication",
       "connections": {
+        "novu": {
+          "fields": {
+            "apiBase": "Optional. Default https://api.novu.co; the address of your own Novu otherwise.",
+            "apiKey": "The secret key of one environment (Developers, API Keys). Sent as Authorization: ApiKey .."
+          },
+          "provider": "novu"
+        }
+      },
+      "dependencies": {},
+      "description": "Hand an e-mail to Novu (its cloud or your own server) and learn what became of it, once per key.",
+      "keywords": [
+        "novu",
+        "notification",
+        "notifications",
+        "email",
+        "transactional",
+        "alert",
+        "digest"
+      ],
+      "name": "novu",
+      "nodes": [
+        {
+          "connections": {
+            "novu": {
+              "optional": true,
+              "provider": "novu"
+            }
+          },
+          "description": "Hands one e-mail to Novu (POST /v1/events/trigger) and waits up to waitMs to say what became of it. workflow is the Novu workflow of this kind of e-mail; the first time, the node makes it (one e-mail step with payload.subject and payload.html), and from then on its text and steps are changed in Novu. The key goes as transactionId: the node asks Novu for it first, so the same key is handed over once, across runs too. Every error but timeout means that nothing was sent, so the app may send the e-mail another way. The novu connection holds apiKey and an optional apiBase (your own Novu).",
+          "effects": [
+            "email.send"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "novu/send-email@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "html": {
+                "description": "The body. Escape what people wrote in it: Novu puts it in as it is.",
+                "maxLength": 1000000,
+                "type": "string"
+              },
+              "key": {
+                "description": "The same key is one e-mail. The step's own key when absent.",
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              "name": {
+                "description": "What the workflow is called when the node makes it. Its id when absent.",
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              "replyTo": {
+                "format": "email",
+                "type": "string"
+              },
+              "subject": {
+                "maxLength": 998,
+                "minLength": 1,
+                "type": "string"
+              },
+              "subscriberId": {
+                "description": "The person in Novu, your own id for them. The address when absent.",
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              "text": {
+                "description": "The body as plain text, when there is no html: the node writes it as HTML, escaped, with its links.",
+                "maxLength": 200000,
+                "type": "string"
+              },
+              "to": {
+                "format": "email",
+                "type": "string"
+              },
+              "waitMs": {
+                "description": "How long to wait for what became of it. 15 seconds when absent.",
+                "maximum": 60000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "workflow": {
+                "description": "The id of the workflow in Novu: one for each kind of e-mail (invoice-due).",
+                "maxLength": 100,
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "workflow",
+              "to",
+              "subject"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "key": {
+                "description": "The transactionId in Novu.",
+                "type": "string"
+              },
+              "messageId": {
+                "description": "The provider's id of the e-mail, when it gave one.",
+                "type": "string"
+              },
+              "status": {
+                "description": "sent: the provider took it. accepted: Novu has it and is not done (a delay, a digest, a slow provider). skipped: a rule of the workflow in Novu left it out. maybe_sent: the provider did not answer, so nobody knows.",
+                "enum": [
+                  "sent",
+                  "accepted",
+                  "skipped",
+                  "maybe_sent"
+                ],
+                "type": "string"
+              },
+              "why": {
+                "description": "Of maybe_sent: what Novu says.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "key"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/communication/novu",
+      "version": "0.1.0"
+    },
+    {
+      "category": "communication",
+      "connections": {
         "ntfy": {
           "fields": {
             "accessToken": "An access token (tk_...), for a protected topic (secret). Give it, or username and password.",
