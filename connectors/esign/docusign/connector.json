@@ -1,6 +1,6 @@
 {
   "name": "docusign",
-  "version": "0.1.3",
+  "version": "0.2.0",
   "category": "esign",
   "description": "Send documents for electronic signature with DocuSign (eSignature REST API v2.1) and read an envelope's status. Implements esign/send@1 and esign/status@1.",
   "keywords": ["docusign", "esign", "e-signature", "signature", "sign", "contract", "envelope", "document", "assinatura"],
@@ -10,8 +10,8 @@
       "provider": "docusign",
       "fields": {
         "accessToken": "A DocuSign OAuth access token with the signature scope (secret). BLOK renews it for a connected account.",
-        "accountId": "The API account id (a GUID), from the userinfo endpoint or Apps and Keys.",
-        "apiBase": "The account's base URI from userinfo, e.g. https://na3.docusign.net. Default https://demo.docusign.net, the developer sandbox: set it for production."
+        "accountId": "The API account id (a GUID), from the userinfo endpoint or Apps and Keys. A connected account has it from the account the person picks.",
+        "apiBase": "The account's base URI from userinfo, e.g. https://na3.docusign.net. Default https://demo.docusign.net, the developer sandbox: set it for production. A connected account has it already."
       }
     }
   },
@@ -23,6 +23,8 @@
     "pkce": true,
     "refresh": "rotates",
     "clientAuth": "basic",
+    "choose": { "url": "https://{host:account.docusign.com}/oauth/userinfo", "items": "accounts", "label": "account_name" },
+    "fields": { "accessToken": "access_token", "accountId": "chosen.account_id", "apiBase": "chosen.base_uri" },
     "scopes": {
       "*": ["signature", "extended"]
     }

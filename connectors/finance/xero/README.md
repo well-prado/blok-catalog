@@ -19,7 +19,7 @@ or less is waited for once inside the node.
 `xero`, provider `xero`:
 
 - `accessToken`: An OAuth 2.0 access token with accounting.transactions and accounting.contacts (secret). BLOK renews it for a connected account.
-- `tenantId`: The organisation's tenant id.
+- `tenantId`: The organisation's tenant id. A connected account has it from the organisation the person picks.
 - `apiBase`: Optional. Default https://api.xero.com; the tests point it at the fake.
 
 ```bash
@@ -82,12 +82,13 @@ blokctl connection connect xero --connector xero
 ```
 
 The sign-in asks for the scopes of the Nodes your workflows use (`auth` in `connector.json`), and the step names the
-account like any connection. Xero does not send the organisation back: put its `tenantId` (`GET
-https://api.xero.com/connections`) in an ordinary connection with the account's name. An app created before 2 March
+account like any connection. With more than one organisation, BLOK shows a page to pick one, and its
+`tenantId` goes with the token (BLOK 3.0.0-beta.43 on). An app created before 2 March
 2026 may still use the old `accounting.transactions`.
 
 ## Changelog
 
+- 0.3.0 (Plane CAT-112): the person picks the organisation when they sign in, and nobody types its `tenantId`.
 - 0.2.1 (Plane CAT-104): a token without the scope a Node needs is `forbidden`, not `unauthorized`.
   `blokctl connection connect` signs in and renews the token; `auth` and `test` in `connector.json` (Plane CAT-99).
 - 0.2.0: `xero/verify-webhook@1`.

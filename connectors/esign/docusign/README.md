@@ -123,12 +123,13 @@ blokctl connection connect docusign --connector docusign
 ```
 
 The sign-in asks for the scopes of the Nodes your workflows use (`auth` in `connector.json`), and the step names the
-account like any connection. DocuSign does not send the account back: put `accountId` and `apiBase` (both in `GET
-https://account.docusign.com/oauth/userinfo`) in an ordinary connection with the account's name. For the developer
+account like any connection. With more than one DocuSign account, BLOK shows a page to pick one, and its
+`accountId` and `apiBase` go with the token (BLOK 3.0.0-beta.42 on). For the developer
 sandbox give the client connection a `host` field, `account-d.docusign.com`.
 
 ## Changelog
 
+- 0.2.0 (Plane CAT-112): the person picks the account when they sign in, and nobody types its `accountId` or `apiBase`.
 - 0.1.3: `blokctl connection connect` signs in and renews the token (Plane CAT-105).
 ### 0.1.0 - 2026-12-20
 

@@ -1,6 +1,6 @@
 {
   "name": "spotify",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "category": "media",
   "description": "Search Spotify, create playlists, fill them and read what an account played, through the Spotify Web API.",
   "keywords": [
@@ -35,6 +35,7 @@
     "refresh": "rotates",
     "expiresIn": 3600,
     "clientAuth": "basic",
+    "callbackHost": "127.0.0.1",
     "scopes": {
       "spotify/search-tracks@1": [],
       "spotify/recently-played@1": ["user-read-recently-played"],

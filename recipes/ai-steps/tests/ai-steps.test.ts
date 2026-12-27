@@ -49,4 +49,37 @@ describe.skipIf(!hasBlokctl)("ai-steps", () => {
     expect((await triage("x", null)).status).toBe(401);
     expect(openai.requests).toHaveLength(0);
   }, 30_000);
+
+  // Not spawnSync: the fake answers from this process.
+  const evaluate = async (workflow: string) => {
+    const run = Bun.spawn([Bun.env.BLOKCTL ?? "blokctl", "eval", workflow, "--yes", "--json", "--no-save"], {
+      cwd: app.dir, env: { ...Bun.env, BLOK_PUBLIC_AI_MODEL: "fake-model" }, stdout: "pipe", stderr: "pipe",
+    });
+    const [out, err, code] = await Promise.all([new Response(run.stdout).text(), new Response(run.stderr).text(), run.exited]);
+    if (code !== 0) throw new Error(`${out}${err}`);
+    return JSON.parse(out).round.cases as { name: string; output: any; scores: Record<string, number>; why?: Record<string, string> }[];
+  };
+
+  test("blokctl eval scores the example cases of classify", async () => {
+    const cases = await evaluate("ai/classify");
+    // The fake always answers the first label, billing: right for the two cases about money.
+    expect(cases.map((c) => c.scores.label)).toEqual([1, 1, 0, 0, 0, 0]);
+  }, 30_000);
+
+  test("the judge gets what was asked and answered as data, and says why", async () => {
+    openai.script({ path: CHAT, body: { choices: [{ message: { role: "assistant", content: "A lamp is late." }, finish_reason: "stop" }], usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 } } });
+    const cases = await evaluate("ai/summarize");
+    expect(cases).toHaveLength(3);
+    for (const c of cases) expect(c).toMatchObject({ scores: { faithful: 0 }, why: { faithful: "text" } });
+    const judged = openai.requestsTo(CHAT, "POST").map((r: any) => r.body).filter((b: any) => b.response_format);
+    expect(judged).toHaveLength(3);
+    for (const { messages, response_format } of judged) {
+      expect(messages[0].content).toContain("0: something is invented");
+      const said = JSON.parse(messages[1].content);
+      expect(Object.keys(said).sort()).toEqual(["answered", "asked", "expected"]);
+      expect(said.asked.words).toBe(20);
+      expect(response_format.json_schema.schema.properties.score.enum).toEqual([0, 0.25, 0.5, 0.75, 1]);
+    }
+    expect(judged.some((b: any) => b.messages[1].content.includes("A lamp is late."))).toBe(true);
+  }, 30_000);
 });

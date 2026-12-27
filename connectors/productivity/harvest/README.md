@@ -18,7 +18,7 @@ or less is waited for once inside the node.
 `harvest`, provider `harvest`:
 
 - `accessToken`: A personal access token (secret).
-- `accountId`: The account id shown with it.
+- `accountId`: The account id shown with it. A connected account has it from the account the person picks.
 - `userAgent`: What your app calls itself, with an address: MyApp (me@example.com). Harvest refuses calls without one.
 - `apiBase`: Optional. Default https://api.harvestapp.com/v2; the tests point it at the fake.
 
@@ -71,11 +71,13 @@ blokctl connection connect harvest --connector harvest
 ```
 
 The sign-in asks for the scopes of the Nodes your workflows use (`auth` in `connector.json`), and the step names the
-account like any connection. Harvest does not send the account back in the token: put `accountId` (`GET
-https://id.getharvest.com/api/v2/accounts`) and `userAgent` in an ordinary connection with the account's name. Harvest
+account like any connection. With more than one Harvest account, BLOK shows a page to pick one, and its
+`accountId` goes with the token (BLOK 3.0.0-beta.43 on). Put `userAgent`, the name of your app, in an ordinary connection
+with the account's name: `blokctl connection add harvest --name harvest --field userAgent="MyApp (me@example.com)"`. Harvest
 has no scopes to ask for: the app's own settings say what it may see.
 
 ## Changelog
 
+- 0.2.0 (Plane CAT-112): the person picks the account when they sign in, and nobody types its `accountId`.
 - 0.1.2: `blokctl connection connect` signs in and renews the token (Plane CAT-105).
 - 0.1.0: first release.

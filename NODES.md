@@ -3900,7 +3900,7 @@ Answers a tap on a button, so the app stops its spinner; with text, as a notice 
 - Effects: `telegram.send`
 - Connections: `telegram`
 - Add: `blokctl node add telegram/answer-callback@1`
-- Version: 0.4.0 (connector telegram)
+- Version: 0.5.0 (connector telegram)
 
 ## telegram/delete-message@1
 
@@ -3912,7 +3912,7 @@ Deletes a message. Telegram lets a bot delete within 48 hours, more in groups it
 - Effects: `telegram.delete`
 - Connections: `telegram`
 - Add: `blokctl node add telegram/delete-message@1`
-- Version: 0.4.0 (connector telegram)
+- Version: 0.5.0 (connector telegram)
 
 ## telegram/edit-message@1
 
@@ -3924,7 +3924,7 @@ Changes the text and buttons of a message the bot sent. Repeating it leaves the 
 - Effects: `telegram.send`
 - Connections: `telegram`
 - Add: `blokctl node add telegram/edit-message@1`
-- Version: 0.4.0 (connector telegram)
+- Version: 0.5.0 (connector telegram)
 
 ## telegram/get-chat-member@1
 
@@ -3936,7 +3936,7 @@ Says whether a person is in a group or channel, and as what. The bot must run it
 - Effects: none
 - Connections: `telegram`
 - Add: `blokctl node add telegram/get-chat-member@1`
-- Version: 0.4.0 (connector telegram)
+- Version: 0.5.0 (connector telegram)
 
 ## telegram/get-file@1
 
@@ -3948,7 +3948,7 @@ Downloads a file someone sent the bot, up to 5 MB.
 - Effects: none
 - Connections: `telegram`
 - Add: `blokctl node add telegram/get-file@1`
-- Version: 0.4.0 (connector telegram)
+- Version: 0.5.0 (connector telegram)
 
 ## telegram/pin-message@1
 
@@ -3960,7 +3960,7 @@ Pins a message at the top of a chat, or takes the pin off.
 - Effects: `telegram.send`
 - Connections: `telegram`
 - Add: `blokctl node add telegram/pin-message@1`
-- Version: 0.4.0 (connector telegram)
+- Version: 0.5.0 (connector telegram)
 
 ## telegram/send-chat-action@1
 
@@ -3972,7 +3972,7 @@ Shows "typing..." or the like in a chat for 5 seconds, or until the bot's next m
 - Effects: `telegram.send`
 - Connections: `telegram`
 - Add: `blokctl node add telegram/send-chat-action@1`
-- Version: 0.4.0 (connector telegram)
+- Version: 0.5.0 (connector telegram)
 
 ## telegram/send-location@1
 
@@ -3984,7 +3984,7 @@ Sends a point on the map. Telegram takes no idempotency key: a step that has sta
 - Effects: `telegram.send`
 - Connections: `telegram`
 - Add: `blokctl node add telegram/send-location@1`
-- Version: 0.4.0 (connector telegram)
+- Version: 0.5.0 (connector telegram)
 
 ## telegram/send-media@1
 
@@ -3996,19 +3996,19 @@ Sends a photo, document, audio, video or voice message, by public URL, Telegram 
 - Effects: `telegram.send`
 - Connections: `telegram`
 - Add: `blokctl node add telegram/send-media@1`
-- Version: 0.4.0 (connector telegram)
+- Version: 0.5.0 (connector telegram)
 
 ## telegram/send-message@1
 
 Sends a text message with a Telegram bot (Bot API sendMessage). The bot token comes from the telegram connection (field token; optional apiBase for a self-hosted Bot API server). Telegram takes no idempotency key: a step that has started before (a crash or timeout after it began) sends nothing and answers status maybe_sent. Errors: invalid_input (400), unauthorized (401, a wrong token), forbidden (403, the bot was blocked or is not in the chat), not_found (chat not found), conflict (409), rate_limited (429, with Telegram's retry_after), upstream_unavailable (5xx, connection refused), timeout (no answer in time: the message may have been sent). Not chat/post@1: it requires chatId, which that interface does not have.
 
-- Input: `buttons` array, `chatId` string (required), `disableNotification` boolean, `parseMode` string, `replyToMessageId` integer, `text` string (required)
+- Input: `buttons` array, `chatId` string (required), `disableNotification` boolean, `linkPreview` boolean, `parseMode` string, `replyToMessageId` integer, `text` string (required)
 - Output: `chatId` string (required), `date` integer, `messageId` integer, `status` string (required)
 - Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `rate_limited`, `upstream_unavailable`, `timeout`
 - Effects: `telegram.send`
 - Connections: `telegram`
 - Add: `blokctl node add telegram/send-message@1`
-- Version: 0.4.0 (connector telegram)
+- Version: 0.5.0 (connector telegram)
 
 ## telegram/send-poll@1
 
@@ -4020,7 +4020,7 @@ Sends a poll, or a quiz with one right answer. The votes come by webhook. Telegr
 - Effects: `telegram.send`
 - Connections: `telegram`
 - Add: `blokctl node add telegram/send-poll@1`
-- Version: 0.4.0 (connector telegram)
+- Version: 0.5.0 (connector telegram)
 
 ## telegram/set-webhook@1
 
@@ -4032,7 +4032,7 @@ Points the bot's updates at an https address, or stops them with an empty url.
 - Effects: `telegram.webhook`
 - Connections: `telegram`
 - Add: `blokctl node add telegram/set-webhook@1`
-- Version: 0.4.0 (connector telegram)
+- Version: 0.5.0 (connector telegram)
 
 ## telegram/verify-webhook@1
 
@@ -4044,7 +4044,7 @@ Checks that an update comes from Telegram (the secret set-webhook gave it, compa
 - Effects: none
 - Connections: `telegram`
 - Add: `blokctl node add telegram/verify-webhook@1`
-- Version: 0.4.0 (connector telegram)
+- Version: 0.5.0 (connector telegram)
 
 ## twilio/check-code@1
 
@@ -7956,7 +7956,7 @@ Sends a document for signature with DocuSign (eSignature REST API v2.1, POST /re
 - Effects: `docusign.send`
 - Connections: `docusign`
 - Add: `blokctl node add docusign/send@1`
-- Version: 0.1.3 (connector docusign)
+- Version: 0.2.0 (connector docusign)
 
 ## docusign/status@1
 
@@ -7968,7 +7968,7 @@ Reads a DocuSign envelope's status (GET /restapi/v2.1/accounts/{accountId}/envel
 - Effects: `docusign.read`
 - Connections: `docusign`
 - Add: `blokctl node add docusign/status@1`
-- Version: 0.1.3 (connector docusign)
+- Version: 0.2.0 (connector docusign)
 
 ## zapsign/send@1
 
@@ -8256,7 +8256,7 @@ Creates a sales invoice (or a bill to pay), as a draft unless authorise is true.
 - Effects: `xero.write`
 - Connections: `xero`
 - Add: `blokctl node add xero/create-invoice@1`
-- Version: 0.2.1 (connector xero)
+- Version: 0.3.0 (connector xero)
 
 ## xero/list-invoices@1
 
@@ -8268,7 +8268,7 @@ Lists invoices, 100 a page.
 - Effects: none
 - Connections: `xero`
 - Add: `blokctl node add xero/list-invoices@1`
-- Version: 0.2.1 (connector xero)
+- Version: 0.3.0 (connector xero)
 
 ## xero/upsert-contact@1
 
@@ -8280,7 +8280,7 @@ Creates a contact, or updates the one with the same name, number or id.
 - Effects: `xero.write`
 - Connections: `xero`
 - Add: `blokctl node add xero/upsert-contact@1`
-- Version: 0.2.1 (connector xero)
+- Version: 0.3.0 (connector xero)
 
 ## xero/verify-webhook@1
 
@@ -8292,7 +8292,7 @@ Checks the x-xero-signature of a webhook and answers its events.
 - Effects: none
 - Connections: `xero`
 - Add: `blokctl node add xero/verify-webhook@1`
-- Version: 0.2.1 (connector xero)
+- Version: 0.3.0 (connector xero)
 
 ## focusnfe/cancel@1
 
@@ -10488,7 +10488,7 @@ Adds tracks or episodes to a playlist. Spotify takes no idempotency key: a step 
 - Effects: `spotify.write`
 - Connections: `spotify`
 - Add: `blokctl node add spotify/add-to-playlist@1`
-- Version: 0.1.2 (connector spotify)
+- Version: 0.1.3 (connector spotify)
 
 ## spotify/create-playlist@1
 
@@ -10500,7 +10500,7 @@ Creates a playlist in the token's account. Spotify takes no idempotency key: a s
 - Effects: `spotify.write`
 - Connections: `spotify`
 - Add: `blokctl node add spotify/create-playlist@1`
-- Version: 0.1.2 (connector spotify)
+- Version: 0.1.3 (connector spotify)
 
 ## spotify/recently-played@1
 
@@ -10512,7 +10512,7 @@ Lists the tracks the account played last.
 - Effects: none
 - Connections: `spotify`
 - Add: `blokctl node add spotify/recently-played@1`
-- Version: 0.1.2 (connector spotify)
+- Version: 0.1.3 (connector spotify)
 
 ## spotify/search-tracks@1
 
@@ -10524,7 +10524,7 @@ Searches tracks.
 - Effects: none
 - Connections: `spotify`
 - Add: `blokctl node add spotify/search-tracks@1`
-- Version: 0.1.2 (connector spotify)
+- Version: 0.1.3 (connector spotify)
 
 ## kafka/listen@1
 
@@ -13140,7 +13140,7 @@ Writes down hours spent on a project's task. Harvest takes no idempotency key: a
 - Effects: `harvest.write`
 - Connections: `harvest`
 - Add: `blokctl node add harvest/create-time-entry@1`
-- Version: 0.1.2 (connector harvest)
+- Version: 0.2.0 (connector harvest)
 
 ## harvest/list-projects@1
 
@@ -13152,7 +13152,7 @@ Lists the projects, a page at a time.
 - Effects: none
 - Connections: `harvest`
 - Add: `blokctl node add harvest/list-projects@1`
-- Version: 0.1.2 (connector harvest)
+- Version: 0.2.0 (connector harvest)
 
 ## harvest/list-time-entries@1
 
@@ -13164,7 +13164,7 @@ Lists time entries, the newest first, a page at a time.
 - Effects: none
 - Connections: `harvest`
 - Add: `blokctl node add harvest/list-time-entries@1`
-- Version: 0.1.2 (connector harvest)
+- Version: 0.2.0 (connector harvest)
 
 ## monday/create-item@1
 
@@ -16056,7 +16056,7 @@ Comments on a post, or replies to a comment. Reddit takes no idempotency key: a 
 - Effects: `reddit.post`
 - Connections: `reddit`
 - Add: `blokctl node add reddit/comment@1`
-- Version: 0.1.1 (connector reddit)
+- Version: 0.1.2 (connector reddit)
 
 ## reddit/get-comments@1
 
@@ -16068,7 +16068,7 @@ Reads a post's comments, replies included, flattened in reading order.
 - Effects: none
 - Connections: `reddit`
 - Add: `blokctl node add reddit/get-comments@1`
-- Version: 0.1.1 (connector reddit)
+- Version: 0.1.2 (connector reddit)
 
 ## reddit/list-posts@1
 
@@ -16080,7 +16080,7 @@ Lists a subreddit's posts, a page at a time.
 - Effects: none
 - Connections: `reddit`
 - Add: `blokctl node add reddit/list-posts@1`
-- Version: 0.1.1 (connector reddit)
+- Version: 0.1.2 (connector reddit)
 
 ## reddit/search-posts@1
 
@@ -16092,7 +16092,7 @@ Searches posts on all of Reddit or in one subreddit.
 - Effects: none
 - Connections: `reddit`
 - Add: `blokctl node add reddit/search-posts@1`
-- Version: 0.1.1 (connector reddit)
+- Version: 0.1.2 (connector reddit)
 
 ## reddit/submit-post@1
 
@@ -16104,7 +16104,7 @@ Publishes a post in a subreddit: a text or a link. Reddit takes no idempotency k
 - Effects: `reddit.post`
 - Connections: `reddit`
 - Add: `blokctl node add reddit/submit-post@1`
-- Version: 0.1.1 (connector reddit)
+- Version: 0.1.2 (connector reddit)
 
 ## strava/create-activity@1
 

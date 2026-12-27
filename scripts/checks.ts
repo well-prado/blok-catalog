@@ -96,11 +96,8 @@ function checkManifest(root: string, c: Found, add: (r: Rule, at: string, m: str
 }
 
 const AUTH_TYPES = ["oauth2", "key", "none"];
-const AUTH_KEYS = ["type", "authorizeUrl", "tokenUrl", "scopes", "scopeSeparator", "pkce", "refresh", "expiresIn", "clientAuth", "authorizeParams", "tokenParams", "fields", "values", "exchange", "renew", "choose"];
+const AUTH_KEYS = ["type", "authorizeUrl", "tokenUrl", "scopes", "scopeSeparator", "pkce", "refresh", "expiresIn", "clientAuth", "authorizeParams", "tokenParams", "fields", "values", "exchange", "renew", "choose", "callbackHost"];
 const TEST_KEYS = ["node", "inputs", "passes", "ask", "cost", "why", "none"];
-// Signed in to by OAuth, with no "auth" checked against the service's own documentation: Reddit's could not be read from here
-// (Plane CAT-105). A new connector never goes here: it says its auth.
-export const AUTH_PENDING = new Set(["reddit"]);
 const isMap = (v: unknown): v is Record<string, any> => !!v && typeof v === "object" && !Array.isArray(v);
 const words = (v: unknown) => typeof v === "string" && v.trim() !== "";
 
@@ -109,7 +106,7 @@ function checkAuth(c: Found, add: (r: Rule, at: string, m: string) => void) {
   const m = c.manifest;
   if (!m) return;
   const say = (message: string) => add("auth", join(c.dir, "connector.json"), message);
-  if (m.auth !== undefined || !AUTH_PENDING.has(m.name)) authProblems(m, c).forEach((p) => say(`auth: ${p}`));
+  authProblems(m, c).forEach((p) => say(`auth: ${p}`));
   testProblems(m, c).forEach((p) => say(`test: ${p}`));
 }
 
@@ -130,11 +127,12 @@ function authProblems(m: any, c: Found): string[] {
   if (a.renew && a.refresh !== "none") out.push('"renew" is for a service with no refresh token: "refresh": "none"');
   const chosen = Object.values<any>(a.fields ?? {}).some((path) => String(path).startsWith("chosen."));
   if (a.choose === undefined ? chosen : !chosen || !/^https:\/\//.test(a.choose?.url ?? "") || !words(a.choose?.label))
-    out.push('"choose" is { "url": "https://..", "items"?, "label" }, with a field that reads "chosen.<path>"');
+    out.push('"choose" is { "url": "https://..", "items"?, "label", "only"? }, with a field that reads "chosen.<path>"');
   if (a.expiresIn !== undefined && !(Number.isInteger(a.expiresIn) && a.expiresIn > 0)) out.push("expiresIn is a number of seconds");
   if (a.clientAuth !== undefined && !["body", "basic"].includes(a.clientAuth)) out.push('clientAuth is "body" or "basic"');
   const fields = Object.values<any>(m.connections ?? {})[0]?.fields ?? {};
   for (const f of Object.keys({ ...(a.fields ?? { accessToken: "access_token" }), ...a.values })) if (!(f in fields)) out.push(`the connection has no field "${f}": map its own ones in "fields"`);
+  if (a.callbackHost !== undefined && a.callbackHost !== "127.0.0.1") out.push('callbackHost is "127.0.0.1", for a service that refuses localhost');
   if (!isMap(a.scopes)) return [...out, 'scopes must name the scopes of each node ("*": of every one)'];
   for (const [id, scopes] of Object.entries(a.scopes)) {
     if (!isStrings(scopes)) out.push(`the scopes of ${id} must be a list ([] when it needs none, or its input decides)`);
@@ -320,6 +318,7 @@ function checkRecipe(root: string, r: Recipe, connectors: Set<string>, add: (r: 
     if (!allowed.has(entry)) add("recipe", join(r.dir, entry), "a recipe holds only recipe.json, README.md, tests/ and app files");
   for (const need of ["README.md", "tests"]) if (!existsSync(join(root, r.dir, need))) add("recipe", r.dir, `no ${need}`);
   for (const file of files(root, r.dir, "workflows/**/*.json")) {
+    if (file.endsWith(".eval.json")) continue; // the cases of blokctl eval, not a workflow
     const depth = file.split("/").length - r.dir.split("/").length - 1;
     const want = `${"../".repeat(depth)}.blok/project-workflow.schema.json`;
     if (readJson(join(root, file)).$schema !== want) add("recipe", file, `$schema must be "${want}"`);
