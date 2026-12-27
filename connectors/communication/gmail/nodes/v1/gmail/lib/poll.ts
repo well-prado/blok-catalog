@@ -1,6 +1,7 @@
 // Asks a service what is new every so often, for a `listen` node whose service does not push (STANDARD.md, "Effects and
 // idempotency"). The cursor holds where it is and when to ask next, and is stored in one transaction with the messages:
-// a crash in between asks again from the same place. Each node carries this file; change kit/poll.ts and run `bun run index`.
+// a crash in between asks again from the same place. It returns when to be called again, so that the app may sleep until
+// then (BLOK 3.0.0-beta.43); an older host calls again at once, and the wait is here. Each node carries this file; change kit/poll.ts and run `bun run index`.
 export type Message = { id: string; key?: string; value: unknown };
 export type PollCtx = {
   cursor?: unknown;
@@ -18,12 +19,12 @@ export type Source<S> = {
 };
 type Kept<S> = { of: string; state: S; next: number; limited?: true };
 
-const LISTEN_MS = 5 * 60_000; // then it returns and the host calls it again
+const LISTEN_MS = 5 * 60_000; // the longest call
 const LIMITED_MS = 60_000; // a refusal that does not say how long to wait
 const BATCH = 500;
 const BATCH_BYTES = 4 * 1024 * 1024; // the worker's line holds 16 MB
 
-export async function poll<S>(ctx: PollCtx, source: Source<S>): Promise<{}> {
+export async function poll<S>(ctx: PollCtx, source: Source<S>): Promise<{ nextAt: number }> {
   const until = Date.now() + (ctx.listenMs ?? LISTEN_MS);
   const every = source.everySeconds * 1000;
   const of = JSON.stringify(source.of);
@@ -34,18 +35,24 @@ export async function poll<S>(ctx: PollCtx, source: Source<S>): Promise<{}> {
     await ctx.deliver!(parts.at(-1) ?? [], next);
     kept = next;
   };
-  if (kept?.of !== of) await keep([], { of, state: await source.start(), next: Date.now() + every });
+  const started = kept?.of !== of;
+  if (started) await keep([], { of, state: await source.start(), next: Date.now() + every });
+  let looked = started; // called before the time it gave: by an older host, or with another everySeconds
   let restarted = false;
   for (;;) {
     const { state, next, limited } = kept!;
-    const wait = Math.min(next - Date.now(), limited ? Infinity : every);
-    if (wait > 0) await new Promise((r) => setTimeout(r, Math.min(wait, Math.max(until - Date.now(), 0))));
-    if (Date.now() < next && Date.now() >= until) return {};
+    if (looked && next > Date.now()) return { nextAt: next };
+    const due = limited ? next : Math.min(next, Date.now() + every); // everySeconds may be shorter now
+    if (due > Date.now()) await new Promise((r) => setTimeout(r, Math.max(Math.min(due, until) - Date.now(), 0)));
+    if (Date.now() < due) return { nextAt: due };
     let got: Look<S>;
     try {
       got = await source.look(state);
     } catch (e: any) {
-      if (e?.code === "rate_limited") await keep([], { of, state, next: Date.now() + Math.max(e.retryAfterMs ?? LIMITED_MS, every), limited: true });
+      if (e?.code === "rate_limited") {
+        e.retryAfterMs = Math.ceil(Math.max(e.retryAfterMs ?? LIMITED_MS, every));
+        await keep([], { of, state, next: Date.now() + e.retryAfterMs, limited: true });
+      }
       if (e?.code !== "not_found" || restarted) throw e;
       const again = await (source.restart ? source.restart(state) : source.start()); // fails too when the thing itself is gone
       ctx.log?.warn("the service no longer keeps the place this listener was at: it starts again", { said: String(e.message) });
@@ -54,8 +61,9 @@ export async function poll<S>(ctx: PollCtx, source: Source<S>): Promise<{}> {
       continue;
     }
     restarted = false;
+    looked = true;
     await keep(got.messages, { of, state: got.state, next: Date.now() + (got.more ? 0 : every) });
-    if (Date.now() >= until) return {};
+    if (Date.now() >= until) return { nextAt: kept!.next };
   }
 }
 

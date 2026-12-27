@@ -9,7 +9,7 @@ type State = Window & { page: string };
 const FOLDER = "application/vnd.google-apps.folder";
 const LATE_MS = 60 * 60_000; // how late the change of a new file may come after its creation
 
-export default async function execute(input: Input, ctx: DriveCtx & PollCtx): Promise<{}> {
+export default async function execute(input: Input, ctx: DriveCtx & PollCtx): Promise<{ nextAt: number }> {
   const on = input.on ?? "created";
   const changes = (path: string, query: Record<string, string>) => fileCall(ctx, "GET", path, query, undefined, "", "/drive/v3/changes");
   return poll<State>(ctx, {

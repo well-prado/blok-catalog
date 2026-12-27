@@ -9,7 +9,7 @@ type State = Window & { syncToken: string; page?: string; since?: number }; // s
 
 const LATE_MS = 60 * 60_000; // how late a new event may show up
 
-export default async function execute(input: Input, ctx: CalendarCtx & PollCtx): Promise<{}> {
+export default async function execute(input: Input, ctx: CalendarCtx & PollCtx): Promise<{ nextAt: number }> {
   const on = input.on ?? "created";
   const id = input.calendarId ?? "primary";
   const list = async (q: Record<string, string | undefined>) => {
