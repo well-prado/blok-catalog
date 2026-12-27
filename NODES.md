@@ -139,12 +139,12 @@ Joins PDFs (contentBase64 each), in the order given, into one PDF; pages picks a
 Runs a workflow for each new item of an RSS or Atom feed: the source of a stream trigger. request.body is an item as rss/read@1 answers it, {title, link, published, summary, id}, with the feed's {title, link} in feed. An item that changes is not new again. Refuses private and cloud metadata addresses. The first time it starts from now, and a crash loses and repeats none. Needs BLOK 3.0.0-beta.27.
 
 - Input: `everySeconds` integer, `url` string (required)
-- Output: none
+- Output: `nextAt` integer (required)
 - Errors: `invalid_input`, `forbidden`, `not_found`, `provider_rejected`, `rate_limited`, `upstream_unavailable`, `timeout`
 - Effects: `stream.source`
 - Connections: none
 - Add: `blokctl node add rss/listen@1`
-- Version: 1.0.0 (published alone)
+- Version: 1.1.0 (published alone)
 
 ## rss/read@1
 
@@ -2640,7 +2640,7 @@ Writes a draft for a person to check and send: a new message, or with replyToMes
 - Effects: `gmail.draft`
 - Connections: `gmail`
 - Add: `blokctl node add gmail/create-draft@1`
-- Version: 0.6.0 (connector gmail)
+- Version: 0.7.0 (connector gmail)
 
 ## gmail/create-label@1
 
@@ -2652,7 +2652,7 @@ Creates a label. One that is there already is answered, not repeated.
 - Effects: `gmail.write`
 - Connections: `gmail`
 - Add: `blokctl node add gmail/create-label@1`
-- Version: 0.6.0 (connector gmail)
+- Version: 0.7.0 (connector gmail)
 
 ## gmail/get-attachment@1
 
@@ -2664,7 +2664,7 @@ Downloads an attachment of up to 5 MB.
 - Effects: none
 - Connections: `gmail`
 - Add: `blokctl node add gmail/get-attachment@1`
-- Version: 0.6.0 (connector gmail)
+- Version: 0.7.0 (connector gmail)
 
 ## gmail/get-message@1
 
@@ -2676,7 +2676,7 @@ Reads a message: its addresses, subject, text, HTML and what is attached.
 - Effects: none
 - Connections: `gmail`
 - Add: `blokctl node add gmail/get-message@1`
-- Version: 0.6.0 (connector gmail)
+- Version: 0.7.0 (connector gmail)
 
 ## gmail/get-thread@1
 
@@ -2688,7 +2688,7 @@ Reads a whole conversation, each message as plain text, oldest first.
 - Effects: none
 - Connections: `gmail`
 - Add: `blokctl node add gmail/get-thread@1`
-- Version: 0.6.0 (connector gmail)
+- Version: 0.7.0 (connector gmail)
 
 ## gmail/list-labels@1
 
@@ -2700,7 +2700,7 @@ Lists the account's labels and their ids.
 - Effects: none
 - Connections: `gmail`
 - Add: `blokctl node add gmail/list-labels@1`
-- Version: 0.6.0 (connector gmail)
+- Version: 0.7.0 (connector gmail)
 
 ## gmail/list-messages@1
 
@@ -2712,7 +2712,7 @@ Lists the ids of the messages in the connected Gmail account that a Gmail search
 - Effects: none
 - Connections: `gmail`
 - Add: `blokctl node add gmail/list-messages@1`
-- Version: 0.6.0 (connector gmail)
+- Version: 0.7.0 (connector gmail)
 
 ## gmail/list-new-messages@1
 
@@ -2724,7 +2724,7 @@ Lists the messages that arrived since a point in the mailbox's history, for a wo
 - Effects: none
 - Connections: `gmail`
 - Add: `blokctl node add gmail/list-new-messages@1`
-- Version: 0.6.0 (connector gmail)
+- Version: 0.7.0 (connector gmail)
 
 ## gmail/list-threads@1
 
@@ -2736,19 +2736,19 @@ Lists conversations a Gmail search finds, newest first.
 - Effects: none
 - Connections: `gmail`
 - Add: `blokctl node add gmail/list-threads@1`
-- Version: 0.6.0 (connector gmail)
+- Version: 0.7.0 (connector gmail)
 
 ## gmail/listen@1
 
 Runs a workflow for each new message of a Gmail mailbox: the source of a stream trigger. request.body is {id, threadId, from, to, subject, receivedAt, snippet, labelIds}; gmail/get-message@1 reads the rest. The first time it starts from now, and a crash loses and repeats none. Needs BLOK 3.0.0-beta.27.
 
 - Input: `everySeconds` integer, `labelId` string
-- Output: none
+- Output: `nextAt` integer (required)
 - Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `timeout`, `rate_limited`, `upstream_unavailable`
 - Effects: `stream.source`
 - Connections: `gmail`
 - Add: `blokctl node add gmail/listen@1`
-- Version: 0.6.0 (connector gmail)
+- Version: 0.7.0 (connector gmail)
 
 ## gmail/modify-labels@1
 
@@ -2760,7 +2760,7 @@ Adds and removes a message's labels. Removing UNREAD marks it read, removing INB
 - Effects: `gmail.modify`
 - Connections: `gmail`
 - Add: `blokctl node add gmail/modify-labels@1`
-- Version: 0.6.0 (connector gmail)
+- Version: 0.7.0 (connector gmail)
 
 ## gmail/reply@1
 
@@ -2772,7 +2772,7 @@ Answers a message in its thread, to whoever it says to answer. Gmail takes no id
 - Effects: `gmail.send`
 - Connections: `gmail`
 - Add: `blokctl node add gmail/reply@1`
-- Version: 0.6.0 (connector gmail)
+- Version: 0.7.0 (connector gmail)
 
 ## gmail/send-draft@1
 
@@ -2784,7 +2784,7 @@ Sends a draft, for example one a person has read and approved. Gmail takes no id
 - Effects: `gmail.send`
 - Connections: `gmail`
 - Add: `blokctl node add gmail/send-draft@1`
-- Version: 0.6.0 (connector gmail)
+- Version: 0.7.0 (connector gmail)
 
 ## gmail/send@1
 
@@ -2796,7 +2796,7 @@ Sends an email from the connected Gmail account (Gmail API users.messages.send):
 - Effects: `gmail.send`
 - Connections: `gmail`
 - Add: `blokctl node add gmail/send@1`
-- Version: 0.6.0 (connector gmail)
+- Version: 0.7.0 (connector gmail)
 
 ## gmail/trash-message@1
 
@@ -2808,7 +2808,7 @@ Moves a message or a whole conversation to the trash, or back. Gmail empties the
 - Effects: `gmail.write`
 - Connections: `gmail`
 - Add: `blokctl node add gmail/trash-message@1`
-- Version: 0.6.0 (connector gmail)
+- Version: 0.7.0 (connector gmail)
 
 ## google-chat/list-messages@1
 
@@ -11760,7 +11760,7 @@ Creates up to 10 records in one call (POST /v0/{baseId}/{table}). Airtable takes
 - Effects: `airtable.write`
 - Connections: `airtable`
 - Add: `blokctl node add airtable/create-records@1`
-- Version: 0.4.0 (connector airtable)
+- Version: 0.5.0 (connector airtable)
 
 ## airtable/delete-records@1
 
@@ -11772,7 +11772,7 @@ Deletes up to 10 records. When one is not there, Airtable deletes none and says 
 - Effects: `airtable.delete`
 - Connections: `airtable`
 - Add: `blokctl node add airtable/delete-records@1`
-- Version: 0.4.0 (connector airtable)
+- Version: 0.5.0 (connector airtable)
 
 ## airtable/get-record@1
 
@@ -11784,7 +11784,7 @@ Reads one record.
 - Effects: none
 - Connections: `airtable`
 - Add: `blokctl node add airtable/get-record@1`
-- Version: 0.4.0 (connector airtable)
+- Version: 0.5.0 (connector airtable)
 
 ## airtable/get-schema@1
 
@@ -11796,7 +11796,7 @@ Lists a base's tables, with their fields and views.
 - Effects: none
 - Connections: `airtable`
 - Add: `blokctl node add airtable/get-schema@1`
-- Version: 0.4.0 (connector airtable)
+- Version: 0.5.0 (connector airtable)
 
 ## airtable/list-bases@1
 
@@ -11808,7 +11808,7 @@ Lists the bases the token can see.
 - Effects: none
 - Connections: `airtable`
 - Add: `blokctl node add airtable/list-bases@1`
-- Version: 0.4.0 (connector airtable)
+- Version: 0.5.0 (connector airtable)
 
 ## airtable/list-records@1
 
@@ -11820,19 +11820,19 @@ Lists one page of a table's records (GET /v0/{baseId}/{table}), optionally throu
 - Effects: none
 - Connections: `airtable`
 - Add: `blokctl node add airtable/list-records@1`
-- Version: 0.4.0 (connector airtable)
+- Version: 0.5.0 (connector airtable)
 
 ## airtable/listen@1
 
 Runs a workflow for each new record of an Airtable table, or each change of one: the source of a stream trigger. request.body is {id, createdTime, fields}. The first time it starts from now, and a crash loses and repeats none. Needs BLOK 3.0.0-beta.27.
 
 - Input: `baseId` string (required), `everySeconds` integer, `modifiedField` string, `table` string (required), `view` string
-- Output: none
+- Output: `nextAt` integer (required)
 - Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
 - Effects: `stream.source`
 - Connections: `airtable`
 - Add: `blokctl node add airtable/listen@1`
-- Version: 0.4.0 (connector airtable)
+- Version: 0.5.0 (connector airtable)
 
 ## airtable/update-records@1
 
@@ -11844,7 +11844,7 @@ Updates up to 10 records in one call (PATCH /v0/{baseId}/{table}): by record id,
 - Effects: `airtable.write`
 - Connections: `airtable`
 - Add: `blokctl node add airtable/update-records@1`
-- Version: 0.4.0 (connector airtable)
+- Version: 0.5.0 (connector airtable)
 
 ## asana/add-comment@1
 
@@ -12552,7 +12552,7 @@ Creates a Google Calendar event (Calendar API v3 events.insert), optionally with
 - Effects: `google-calendar.write`
 - Connections: `calendar`
 - Add: `blokctl node add google-calendar/create-event@1`
-- Version: 0.4.0 (connector google-calendar)
+- Version: 0.5.0 (connector google-calendar)
 
 ## google-calendar/delete-event@1
 
@@ -12564,7 +12564,7 @@ Deletes an event.
 - Effects: `google-calendar.write`
 - Connections: `calendar`
 - Add: `blokctl node add google-calendar/delete-event@1`
-- Version: 0.4.0 (connector google-calendar)
+- Version: 0.5.0 (connector google-calendar)
 
 ## google-calendar/freebusy@1
 
@@ -12576,7 +12576,7 @@ Asks Google Calendar when calendars are busy between timeMin and timeMax (Calend
 - Effects: `google-calendar.read`
 - Connections: `calendar`
 - Add: `blokctl node add google-calendar/freebusy@1`
-- Version: 0.4.0 (connector google-calendar)
+- Version: 0.5.0 (connector google-calendar)
 
 ## google-calendar/get-event@1
 
@@ -12588,7 +12588,7 @@ Reads one event, with who said they are coming.
 - Effects: none
 - Connections: `calendar`
 - Add: `blokctl node add google-calendar/get-event@1`
-- Version: 0.4.0 (connector google-calendar)
+- Version: 0.5.0 (connector google-calendar)
 
 ## google-calendar/list-calendars@1
 
@@ -12600,7 +12600,7 @@ Lists the calendars the account sees.
 - Effects: none
 - Connections: `calendar`
 - Add: `blokctl node add google-calendar/list-calendars@1`
-- Version: 0.4.0 (connector google-calendar)
+- Version: 0.5.0 (connector google-calendar)
 
 ## google-calendar/list-changed-events@1
 
@@ -12612,7 +12612,7 @@ Lists the events made, changed or cancelled since a point in time, for a workflo
 - Effects: none
 - Connections: `calendar`
 - Add: `blokctl node add google-calendar/list-changed-events@1`
-- Version: 0.4.0 (connector google-calendar)
+- Version: 0.5.0 (connector google-calendar)
 
 ## google-calendar/list-events@1
 
@@ -12624,19 +12624,19 @@ Lists a calendar's events in a period, by start, repeated ones one by one.
 - Effects: none
 - Connections: `calendar`
 - Add: `blokctl node add google-calendar/list-events@1`
-- Version: 0.4.0 (connector google-calendar)
+- Version: 0.5.0 (connector google-calendar)
 
 ## google-calendar/listen@1
 
 Runs a workflow for each new event of a Google calendar, or each change of one: the source of a stream trigger. request.body is an event as google-calendar/list-changed-events@1 answers it. A series of events is one event. The first time it starts from now, and a crash loses and repeats none. Needs BLOK 3.0.0-beta.27.
 
 - Input: `calendarId` string, `everySeconds` integer, `on` string
-- Output: none
+- Output: `nextAt` integer (required)
 - Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `timeout`, `rate_limited`, `upstream_unavailable`
 - Effects: `stream.source`
 - Connections: `calendar`
 - Add: `blokctl node add google-calendar/listen@1`
-- Version: 0.4.0 (connector google-calendar)
+- Version: 0.5.0 (connector google-calendar)
 
 ## google-calendar/update-event@1
 
@@ -12648,7 +12648,7 @@ Changes the fields given of an event; the others stay.
 - Effects: `google-calendar.write`
 - Connections: `calendar`
 - Add: `blokctl node add google-calendar/update-event@1`
-- Version: 0.4.0 (connector google-calendar)
+- Version: 0.5.0 (connector google-calendar)
 
 ## google-contacts/create-contact@1
 
@@ -12780,7 +12780,7 @@ Copies a file, for example a Docs template, with a new name and folder. Google D
 - Effects: `google-drive.write`
 - Connections: `drive`
 - Add: `blokctl node add google-drive/copy-file@1`
-- Version: 0.4.0 (connector google-drive)
+- Version: 0.5.0 (connector google-drive)
 
 ## google-drive/create-folder@1
 
@@ -12792,7 +12792,7 @@ Creates a folder. With reuse, one of that name already in the same place is answ
 - Effects: `google-drive.write`
 - Connections: `drive`
 - Add: `blokctl node add google-drive/create-folder@1`
-- Version: 0.4.0 (connector google-drive)
+- Version: 0.5.0 (connector google-drive)
 
 ## google-drive/download-file@1
 
@@ -12804,7 +12804,7 @@ Downloads a Google Drive file's content (Drive API v3 files.get with alt=media) 
 - Effects: none
 - Connections: `drive`
 - Add: `blokctl node add google-drive/download-file@1`
-- Version: 0.4.0 (connector google-drive)
+- Version: 0.5.0 (connector google-drive)
 
 ## google-drive/get-file@1
 
@@ -12816,7 +12816,7 @@ Reads a file's or folder's name, type, size, folder and link.
 - Effects: none
 - Connections: `drive`
 - Add: `blokctl node add google-drive/get-file@1`
-- Version: 0.4.0 (connector google-drive)
+- Version: 0.5.0 (connector google-drive)
 
 ## google-drive/list-changes@1
 
@@ -12828,7 +12828,7 @@ Lists the files added or changed since a point in time, for a workflow that runs
 - Effects: none
 - Connections: `drive`
 - Add: `blokctl node add google-drive/list-changes@1`
-- Version: 0.4.0 (connector google-drive)
+- Version: 0.5.0 (connector google-drive)
 
 ## google-drive/list-files@1
 
@@ -12840,19 +12840,19 @@ Lists Google Drive files that match a Drive search query (Drive API v3 files.lis
 - Effects: none
 - Connections: `drive`
 - Add: `blokctl node add google-drive/list-files@1`
-- Version: 0.4.0 (connector google-drive)
+- Version: 0.5.0 (connector google-drive)
 
 ## google-drive/listen@1
 
 Runs a workflow for each new file in Google Drive, or each change of one: the source of a stream trigger. request.body is {id, name, mimeType, size, modifiedTime, parents, url, trashed, createdTime}. Folders, deleted and trashed files are left out. The first time it starts from now, and a crash loses and repeats none. Needs BLOK 3.0.0-beta.27.
 
 - Input: `everySeconds` integer, `folderId` string, `on` string
-- Output: none
+- Output: `nextAt` integer (required)
 - Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `rate_limited`, `upstream_unavailable`
 - Effects: `stream.source`
 - Connections: `drive`
 - Add: `blokctl node add google-drive/listen@1`
-- Version: 0.4.0 (connector google-drive)
+- Version: 0.5.0 (connector google-drive)
 
 ## google-drive/share-file@1
 
@@ -12864,7 +12864,7 @@ Shares a file or folder with a person, a group, a company or anyone with the lin
 - Effects: `google-drive.write`
 - Connections: `drive`
 - Add: `blokctl node add google-drive/share-file@1`
-- Version: 0.4.0 (connector google-drive)
+- Version: 0.5.0 (connector google-drive)
 
 ## google-drive/trash-file@1
 
@@ -12876,7 +12876,7 @@ Moves a file or folder to the trash, or back. Drive empties the trash after 30 d
 - Effects: `google-drive.write`
 - Connections: `drive`
 - Add: `blokctl node add google-drive/trash-file@1`
-- Version: 0.4.0 (connector google-drive)
+- Version: 0.5.0 (connector google-drive)
 
 ## google-drive/update-file@1
 
@@ -12888,7 +12888,7 @@ Renames a file or folder, moves it to another folder, or changes its description
 - Effects: `google-drive.write`
 - Connections: `drive`
 - Add: `blokctl node add google-drive/update-file@1`
-- Version: 0.4.0 (connector google-drive)
+- Version: 0.5.0 (connector google-drive)
 
 ## google-drive/upload-file@1
 
@@ -12900,7 +12900,7 @@ Uploads a file to Google Drive (Drive API v3 files.create, multipart upload, up 
 - Effects: `drive.upload`
 - Connections: `drive`
 - Add: `blokctl node add google-drive/upload-file@1`
-- Version: 0.4.0 (connector google-drive)
+- Version: 0.5.0 (connector google-drive)
 
 ## google-sheets/add-tab@1
 
@@ -12912,7 +12912,7 @@ Adds a tab, with a header row when given. A name already there is conflict.
 - Effects: `google-sheets.write`
 - Connections: `sheets`
 - Add: `blokctl node add google-sheets/add-tab@1`
-- Version: 0.5.0 (connector google-sheets)
+- Version: 0.6.0 (connector google-sheets)
 
 ## google-sheets/append-rows@1
 
@@ -12924,7 +12924,7 @@ Appends rows after the table in a Google Sheet range (Sheets API spreadsheets.va
 - Effects: `sheets.append`
 - Connections: `sheets`
 - Add: `blokctl node add google-sheets/append-rows@1`
-- Version: 0.5.0 (connector google-sheets)
+- Version: 0.6.0 (connector google-sheets)
 
 ## google-sheets/clear-range@1
 
@@ -12936,7 +12936,7 @@ Empties a range's values; formats stay.
 - Effects: `sheets.update`
 - Connections: `sheets`
 - Add: `blokctl node add google-sheets/clear-range@1`
-- Version: 0.5.0 (connector google-sheets)
+- Version: 0.6.0 (connector google-sheets)
 
 ## google-sheets/copy-tab@1
 
@@ -12948,7 +12948,7 @@ Copies a tab inside the same spreadsheet, for example a month's template. Google
 - Effects: `google-sheets.write`
 - Connections: `sheets`
 - Add: `blokctl node add google-sheets/copy-tab@1`
-- Version: 0.5.0 (connector google-sheets)
+- Version: 0.6.0 (connector google-sheets)
 
 ## google-sheets/create-spreadsheet@1
 
@@ -12960,7 +12960,7 @@ Creates a spreadsheet, with one tab per name given and its header row. Google Sh
 - Effects: `sheets.create`
 - Connections: `sheets`
 - Add: `blokctl node add google-sheets/create-spreadsheet@1`
-- Version: 0.5.0 (connector google-sheets)
+- Version: 0.6.0 (connector google-sheets)
 
 ## google-sheets/delete-rows@1
 
@@ -12972,7 +12972,7 @@ Deletes rows of a tab; those below move up. Repeating it would delete the rows t
 - Effects: `google-sheets.write`
 - Connections: `sheets`
 - Add: `blokctl node add google-sheets/delete-rows@1`
-- Version: 0.5.0 (connector google-sheets)
+- Version: 0.6.0 (connector google-sheets)
 
 ## google-sheets/delete-tab@1
 
@@ -12984,7 +12984,7 @@ Deletes a tab with all it holds.
 - Effects: `google-sheets.delete`
 - Connections: `sheets`
 - Add: `blokctl node add google-sheets/delete-tab@1`
-- Version: 0.5.0 (connector google-sheets)
+- Version: 0.6.0 (connector google-sheets)
 
 ## google-sheets/find-rows@1
 
@@ -12996,7 +12996,7 @@ Finds the rows of a tab whose columns hold the given values. Row 1 names the col
 - Effects: none
 - Connections: `sheets`
 - Add: `blokctl node add google-sheets/find-rows@1`
-- Version: 0.5.0 (connector google-sheets)
+- Version: 0.6.0 (connector google-sheets)
 
 ## google-sheets/list-new-rows@1
 
@@ -13008,7 +13008,7 @@ Lists the rows added below the last one seen, by the names in row 1, for a workf
 - Effects: none
 - Connections: `sheets`
 - Add: `blokctl node add google-sheets/list-new-rows@1`
-- Version: 0.5.0 (connector google-sheets)
+- Version: 0.6.0 (connector google-sheets)
 
 ## google-sheets/list-tabs@1
 
@@ -13020,19 +13020,19 @@ Lists a spreadsheet's tabs and their size.
 - Effects: none
 - Connections: `sheets`
 - Add: `blokctl node add google-sheets/list-tabs@1`
-- Version: 0.5.0 (connector google-sheets)
+- Version: 0.6.0 (connector google-sheets)
 
 ## google-sheets/listen@1
 
 Runs a workflow for each row added below the last one of a Google Sheets tab: the source of a stream trigger. request.body is {row, values}, values by the column names in row 1. The first time it starts from now, and a crash loses and repeats none. Needs BLOK 3.0.0-beta.27.
 
 - Input: `everySeconds` integer, `sheet` string (required), `spreadsheetId` string (required)
-- Output: none
+- Output: `nextAt` integer (required)
 - Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
 - Effects: `stream.source`
 - Connections: `sheets`
 - Add: `blokctl node add google-sheets/listen@1`
-- Version: 0.5.0 (connector google-sheets)
+- Version: 0.6.0 (connector google-sheets)
 
 ## google-sheets/read-rows@1
 
@@ -13044,7 +13044,7 @@ Reads a range of a Google Sheet (Sheets API spreadsheets.values.get) as rows of 
 - Effects: none
 - Connections: `sheets`
 - Add: `blokctl node add google-sheets/read-rows@1`
-- Version: 0.5.0 (connector google-sheets)
+- Version: 0.6.0 (connector google-sheets)
 
 ## google-sheets/update-range@1
 
@@ -13056,7 +13056,7 @@ Writes values into a range of a Google Sheet (Sheets API spreadsheets.values.upd
 - Effects: `sheets.update`
 - Connections: `sheets`
 - Add: `blokctl node add google-sheets/update-range@1`
-- Version: 0.5.0 (connector google-sheets)
+- Version: 0.6.0 (connector google-sheets)
 
 ## google-sheets/upsert-row@1
 
@@ -13068,7 +13068,7 @@ Updates the row whose key column holds the value given, or adds one. Row 1 names
 - Effects: `sheets.update`
 - Connections: `sheets`
 - Add: `blokctl node add google-sheets/upsert-row@1`
-- Version: 0.5.0 (connector google-sheets)
+- Version: 0.6.0 (connector google-sheets)
 
 ## google-slides/fill-template@1
 
@@ -13224,7 +13224,7 @@ Puts somebody in an Entra ID group; who is already there is invalid_input.
 - Effects: `msgraph.directory`
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/add-to-group@1`
-- Version: 0.5.0 (connector msgraph)
+- Version: 0.6.0 (connector msgraph)
 
 ## msgraph/append-table-rows@1
 
@@ -13236,7 +13236,7 @@ Adds rows at the end of a table in an Excel file. Microsoft Graph takes no idemp
 - Effects: `msgraph.files`
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/append-table-rows@1`
-- Version: 0.5.0 (connector msgraph)
+- Version: 0.6.0 (connector msgraph)
 
 ## msgraph/create-contact@1
 
@@ -13248,7 +13248,7 @@ Adds a person to an Outlook address book. Microsoft Graph takes no idempotency k
 - Effects: `msgraph.write`
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/create-contact@1`
-- Version: 0.5.0 (connector msgraph)
+- Version: 0.6.0 (connector msgraph)
 
 ## msgraph/create-draft@1
 
@@ -13260,7 +13260,7 @@ Writes an email in the Drafts folder, new or as an answer, for a person to look 
 - Effects: `msgraph.write`
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/create-draft@1`
-- Version: 0.5.0 (connector msgraph)
+- Version: 0.6.0 (connector msgraph)
 
 ## msgraph/create-event@1
 
@@ -13272,7 +13272,7 @@ Creates an Outlook calendar event through Microsoft Graph (POST /v1.0/users/{use
 - Effects: `msgraph.write`
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/create-event@1`
-- Version: 0.5.0 (connector msgraph)
+- Version: 0.6.0 (connector msgraph)
 
 ## msgraph/create-list-item@1
 
@@ -13284,7 +13284,7 @@ Adds an item to a SharePoint list. Microsoft Graph takes no idempotency key: a s
 - Effects: `msgraph.write`
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/create-list-item@1`
-- Version: 0.5.0 (connector msgraph)
+- Version: 0.6.0 (connector msgraph)
 
 ## msgraph/create-todo@1
 
@@ -13296,7 +13296,7 @@ Adds a task to a To Do list. Microsoft Graph takes no idempotency key: a step th
 - Effects: `msgraph.write`
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/create-todo@1`
-- Version: 0.5.0 (connector msgraph)
+- Version: 0.6.0 (connector msgraph)
 
 ## msgraph/create-user@1
 
@@ -13308,7 +13308,7 @@ Creates somebody in Entra ID, with a first password to change; a name that is ta
 - Effects: `msgraph.directory`
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/create-user@1`
-- Version: 0.5.0 (connector msgraph)
+- Version: 0.6.0 (connector msgraph)
 
 ## msgraph/delete-event@1
 
@@ -13320,7 +13320,7 @@ Takes an event off a calendar. When it is the organizer's, the people invited ge
 - Effects: `msgraph.delete`
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/delete-event@1`
-- Version: 0.5.0 (connector msgraph)
+- Version: 0.6.0 (connector msgraph)
 
 ## msgraph/download-file@1
 
@@ -13332,7 +13332,7 @@ Downloads a file of up to 5 MB from OneDrive or SharePoint.
 - Effects: none
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/download-file@1`
-- Version: 0.5.0 (connector msgraph)
+- Version: 0.6.0 (connector msgraph)
 
 ## msgraph/get-message@1
 
@@ -13344,7 +13344,7 @@ Reads a message with its body and, up to 5 MB in all, its attached files.
 - Effects: none
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/get-message@1`
-- Version: 0.5.0 (connector msgraph)
+- Version: 0.6.0 (connector msgraph)
 
 ## msgraph/list-channel-messages@1
 
@@ -13356,7 +13356,7 @@ Lists a Teams channel's posts, the last active first.
 - Effects: none
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/list-channel-messages@1`
-- Version: 0.5.0 (connector msgraph)
+- Version: 0.6.0 (connector msgraph)
 
 ## msgraph/list-channels@1
 
@@ -13368,7 +13368,7 @@ Lists a team's channels.
 - Effects: none
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/list-channels@1`
-- Version: 0.5.0 (connector msgraph)
+- Version: 0.6.0 (connector msgraph)
 
 ## msgraph/list-chats@1
 
@@ -13380,7 +13380,7 @@ Lists a person's Teams chats, with who is in them.
 - Effects: none
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/list-chats@1`
-- Version: 0.5.0 (connector msgraph)
+- Version: 0.6.0 (connector msgraph)
 
 ## msgraph/list-contacts@1
 
@@ -13392,7 +13392,7 @@ Lists the contacts of an Outlook address book, by name.
 - Effects: none
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/list-contacts@1`
-- Version: 0.5.0 (connector msgraph)
+- Version: 0.6.0 (connector msgraph)
 
 ## msgraph/list-events@1
 
@@ -13404,7 +13404,7 @@ Lists what is in a calendar between two moments, each repeat of a series on its 
 - Effects: none
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/list-events@1`
-- Version: 0.5.0 (connector msgraph)
+- Version: 0.6.0 (connector msgraph)
 
 ## msgraph/list-files@1
 
@@ -13416,7 +13416,7 @@ Lists a folder's files and folders in OneDrive or SharePoint, a page at a time.
 - Effects: none
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/list-files@1`
-- Version: 0.5.0 (connector msgraph)
+- Version: 0.6.0 (connector msgraph)
 
 ## msgraph/list-items@1
 
@@ -13428,7 +13428,7 @@ Lists a SharePoint list's items with their columns, a page at a time.
 - Effects: none
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/list-items@1`
-- Version: 0.5.0 (connector msgraph)
+- Version: 0.6.0 (connector msgraph)
 
 ## msgraph/list-messages@1
 
@@ -13440,7 +13440,7 @@ Lists a mailbox folder's messages, newest first, a page at a time.
 - Effects: none
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/list-messages@1`
-- Version: 0.5.0 (connector msgraph)
+- Version: 0.6.0 (connector msgraph)
 
 ## msgraph/list-teams@1
 
@@ -13452,7 +13452,7 @@ Lists the teams a person is in.
 - Effects: none
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/list-teams@1`
-- Version: 0.5.0 (connector msgraph)
+- Version: 0.6.0 (connector msgraph)
 
 ## msgraph/list-todos@1
 
@@ -13464,7 +13464,7 @@ Lists the tasks of a To Do list, a page at a time.
 - Effects: none
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/list-todos@1`
-- Version: 0.5.0 (connector msgraph)
+- Version: 0.6.0 (connector msgraph)
 
 ## msgraph/list-users@1
 
@@ -13476,31 +13476,31 @@ Lists the people of the Entra ID directory, a page at a time.
 - Effects: none
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/list-users@1`
-- Version: 0.5.0 (connector msgraph)
+- Version: 0.6.0 (connector msgraph)
 
 ## msgraph/listen-files@1
 
 Runs a workflow for each new file in OneDrive or SharePoint, or each change of one: the source of a stream trigger. request.body is {id, driveId, name, size, mimeType, url, createdAt, modifiedAt}. Folders and deleted files are left out. The first time it starts from now, and a crash loses and repeats none. Needs BLOK 3.0.0-beta.27.
 
 - Input: `driveId` string, `everySeconds` integer, `folder` string, `on` string, `siteId` string, `user` string
-- Output: none
+- Output: `nextAt` integer (required)
 - Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `timeout`, `rate_limited`, `upstream_unavailable`
 - Effects: `stream.source`
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/listen-files@1`
-- Version: 0.5.0 (connector msgraph)
+- Version: 0.6.0 (connector msgraph)
 
 ## msgraph/listen-mail@1
 
 Runs a workflow for each message that arrives in an Outlook folder: the source of a stream trigger. request.body is {id, conversationId, subject, from, to, receivedAt, preview, hasAttachments}; msgraph/get-message@1 reads the rest. The first time it starts from now, and a crash loses and repeats none. Needs BLOK 3.0.0-beta.27.
 
 - Input: `everySeconds` integer, `folder` string, `user` string
-- Output: none
+- Output: `nextAt` integer (required)
 - Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `quota_exceeded`, `timeout`, `rate_limited`, `upstream_unavailable`
 - Effects: `stream.source`
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/listen-mail@1`
-- Version: 0.5.0 (connector msgraph)
+- Version: 0.6.0 (connector msgraph)
 
 ## msgraph/read-sheet@1
 
@@ -13512,7 +13512,7 @@ Reads the cells of an Excel worksheet in OneDrive or SharePoint; with headers, e
 - Effects: none
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/read-sheet@1`
-- Version: 0.5.0 (connector msgraph)
+- Version: 0.6.0 (connector msgraph)
 
 ## msgraph/reply-message@1
 
@@ -13524,7 +13524,7 @@ Answers an email, to its sender or to all, in the same conversation. Microsoft G
 - Effects: `msgraph.send`
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/reply-message@1`
-- Version: 0.5.0 (connector msgraph)
+- Version: 0.6.0 (connector msgraph)
 
 ## msgraph/send-channel-message@1
 
@@ -13536,7 +13536,7 @@ Posts in a Teams channel, or answers a post, as the signed-in person. Microsoft 
 - Effects: `msgraph.send`
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/send-channel-message@1`
-- Version: 0.5.0 (connector msgraph)
+- Version: 0.6.0 (connector msgraph)
 
 ## msgraph/send-chat-message@1
 
@@ -13548,7 +13548,7 @@ Writes in a Teams chat, or to a person by email, as the signed-in person. Micros
 - Effects: `msgraph.send`
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/send-chat-message@1`
-- Version: 0.5.0 (connector msgraph)
+- Version: 0.6.0 (connector msgraph)
 
 ## msgraph/send-mail@1
 
@@ -13560,7 +13560,7 @@ Sends an email from a Microsoft 365 / Outlook mailbox through Microsoft Graph (P
 - Effects: `msgraph.send`
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/send-mail@1`
-- Version: 0.5.0 (connector msgraph)
+- Version: 0.6.0 (connector msgraph)
 
 ## msgraph/update-event@1
 
@@ -13572,7 +13572,7 @@ Changes an event. Only what is given changes; the people invited get the update.
 - Effects: `msgraph.write`
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/update-event@1`
-- Version: 0.5.0 (connector msgraph)
+- Version: 0.6.0 (connector msgraph)
 
 ## msgraph/update-message@1
 
@@ -13584,7 +13584,7 @@ Marks an email read, flags it, sets its categories, or moves it to another folde
 - Effects: `msgraph.write`
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/update-message@1`
-- Version: 0.5.0 (connector msgraph)
+- Version: 0.6.0 (connector msgraph)
 
 ## msgraph/update-todo@1
 
@@ -13596,7 +13596,7 @@ Finishes a task, or changes its title or notes.
 - Effects: `msgraph.write`
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/update-todo@1`
-- Version: 0.5.0 (connector msgraph)
+- Version: 0.6.0 (connector msgraph)
 
 ## msgraph/update-user@1
 
@@ -13608,7 +13608,7 @@ Blocks or lets in somebody's sign-in, or changes their data.
 - Effects: `msgraph.directory`
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/update-user@1`
-- Version: 0.5.0 (connector msgraph)
+- Version: 0.6.0 (connector msgraph)
 
 ## msgraph/upload-file@1
 
@@ -13620,7 +13620,7 @@ Uploads a file of up to 5 MB to OneDrive or SharePoint, over the one at that pat
 - Effects: `msgraph.files`
 - Connections: `msgraph`
 - Add: `blokctl node add msgraph/upload-file@1`
-- Version: 0.5.0 (connector msgraph)
+- Version: 0.6.0 (connector msgraph)
 
 ## nocodb/create-records@1
 
@@ -13680,7 +13680,7 @@ Comments on a page, or answers a comment thread. Notion takes no idempotency key
 - Effects: `notion.write`
 - Connections: `notion`
 - Add: `blokctl node add notion/add-comment@1`
-- Version: 0.4.0 (connector notion)
+- Version: 0.5.0 (connector notion)
 
 ## notion/append-blocks@1
 
@@ -13692,7 +13692,7 @@ Adds content to the end of a page or block. Notion takes no idempotency key: a s
 - Effects: `notion.write`
 - Connections: `notion`
 - Add: `blokctl node add notion/append-blocks@1`
-- Version: 0.4.0 (connector notion)
+- Version: 0.5.0 (connector notion)
 
 ## notion/create-child-page@1
 
@@ -13704,7 +13704,7 @@ Creates a page inside another page. For a row of a database, use create-page. No
 - Effects: `notion.write`
 - Connections: `notion`
 - Add: `blokctl node add notion/create-child-page@1`
-- Version: 0.4.0 (connector notion)
+- Version: 0.5.0 (connector notion)
 
 ## notion/create-database@1
 
@@ -13716,7 +13716,7 @@ Creates a database inside a page. Notion takes no idempotency key: a step that h
 - Effects: `notion.write`
 - Connections: `notion`
 - Add: `blokctl node add notion/create-database@1`
-- Version: 0.4.0 (connector notion)
+- Version: 0.5.0 (connector notion)
 
 ## notion/create-page@1
 
@@ -13728,7 +13728,7 @@ Creates a page in a Notion database (POST /v1/pages, Notion-Version 2022-06-28).
 - Effects: `notion.write`
 - Connections: `notion`
 - Add: `blokctl node add notion/create-page@1`
-- Version: 0.4.0 (connector notion)
+- Version: 0.5.0 (connector notion)
 
 ## notion/get-blocks@1
 
@@ -13740,7 +13740,7 @@ Reads the content of a page or block, one level deep, as plain text and as Notio
 - Effects: none
 - Connections: `notion`
 - Add: `blokctl node add notion/get-blocks@1`
-- Version: 0.4.0 (connector notion)
+- Version: 0.5.0 (connector notion)
 
 ## notion/get-database@1
 
@@ -13752,7 +13752,7 @@ Reads a database's title and columns.
 - Effects: none
 - Connections: `notion`
 - Add: `blokctl node add notion/get-database@1`
-- Version: 0.4.0 (connector notion)
+- Version: 0.5.0 (connector notion)
 
 ## notion/get-page@1
 
@@ -13764,7 +13764,7 @@ Reads a page's title and properties. Its text comes from get-blocks.
 - Effects: none
 - Connections: `notion`
 - Add: `blokctl node add notion/get-page@1`
-- Version: 0.4.0 (connector notion)
+- Version: 0.5.0 (connector notion)
 
 ## notion/list-users@1
 
@@ -13776,19 +13776,19 @@ Lists the workspace's people and bots.
 - Effects: none
 - Connections: `notion`
 - Add: `blokctl node add notion/list-users@1`
-- Version: 0.4.0 (connector notion)
+- Version: 0.5.0 (connector notion)
 
 ## notion/listen@1
 
 Runs a workflow for each new page of a Notion database, or each change of one: the source of a stream trigger. request.body is {id, title, url, parent, properties, createdAt, updatedAt, archived}, properties as Notion gives them. The first time it starts from now, and a crash loses and repeats none. Needs BLOK 3.0.0-beta.27.
 
 - Input: `databaseId` string (required), `everySeconds` integer, `filter` object, `on` string
-- Output: none
+- Output: `nextAt` integer (required)
 - Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `provider_rejected`, `rate_limited`, `upstream_unavailable`
 - Effects: `stream.source`
 - Connections: `notion`
 - Add: `blokctl node add notion/listen@1`
-- Version: 0.4.0 (connector notion)
+- Version: 0.5.0 (connector notion)
 
 ## notion/query-database@1
 
@@ -13800,7 +13800,7 @@ Lists the pages of a Notion database, one page of results at a time (POST /v1/da
 - Effects: none
 - Connections: `notion`
 - Add: `blokctl node add notion/query-database@1`
-- Version: 0.4.0 (connector notion)
+- Version: 0.5.0 (connector notion)
 
 ## notion/search@1
 
@@ -13812,7 +13812,7 @@ Finds pages and databases by title, among those shared with the integration.
 - Effects: none
 - Connections: `notion`
 - Add: `blokctl node add notion/search@1`
-- Version: 0.4.0 (connector notion)
+- Version: 0.5.0 (connector notion)
 
 ## notion/update-page@1
 
@@ -13824,7 +13824,7 @@ Sets property values of a Notion page, or archives and restores it (PATCH /v1/pa
 - Effects: `notion.write`
 - Connections: `notion`
 - Add: `blokctl node add notion/update-page@1`
-- Version: 0.4.0 (connector notion)
+- Version: 0.5.0 (connector notion)
 
 ## notion/verify-webhook@1
 
@@ -13836,7 +13836,7 @@ Checks the X-Notion-Signature of a webhook (HMAC-SHA256 of the raw body under th
 - Effects: none
 - Connections: `notion`
 - Add: `blokctl node add notion/verify-webhook@1`
-- Version: 0.4.0 (connector notion)
+- Version: 0.5.0 (connector notion)
 
 ## raindrop/list-collections@1
 

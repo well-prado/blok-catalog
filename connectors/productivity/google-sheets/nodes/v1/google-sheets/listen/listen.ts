@@ -9,7 +9,7 @@ type State = { row: number; print: string; from: string; count: number }; // the
 
 const print = (cells: unknown[] = []) => createHash("sha256").update(JSON.stringify(cells.map(String))).digest("hex").slice(0, 16);
 
-export default async function execute(input: Input, ctx: SheetsCtx & PollCtx): Promise<{}> {
+export default async function execute(input: Input, ctx: SheetsCtx & PollCtx): Promise<{ nextAt: number }> {
   const read = async (range: string): Promise<string[][]> =>
     (await sheets(ctx, "GET", valuesPath(input.spreadsheetId, `${tab(input.sheet)}${range}`))).values ?? [];
   const below = (row: number) =>

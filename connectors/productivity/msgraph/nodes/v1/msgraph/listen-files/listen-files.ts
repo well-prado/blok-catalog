@@ -14,7 +14,7 @@ const pathOf = (link: string) => {
   return url.pathname + url.search;
 };
 
-export default async function execute(input: Input, ctx: GraphCtx & PollCtx): Promise<{}> {
+export default async function execute(input: Input, ctx: GraphCtx & PollCtx): Promise<{ nextAt: number }> {
   const on = input.on ?? "created";
   const root = `${drive(ctx, input)}/root/delta`;
   const get = async (path: string) => (await graph(ctx, "GET", path)).body;
