@@ -1,6 +1,6 @@
 {
   "name": "facebook-pages",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "category": "social",
   "description": "Publish posts and photos on a Facebook Page, list and delete posts, read and answer comments, answer Messenger, and take the Page's webhooks, through the Graph API.",
   "keywords": ["facebook", "page", "social", "post", "photo", "comments", "meta", "graph-api", "messenger", "webhook"],
@@ -27,6 +27,29 @@
     }
   },
   "dependencies": {},
-  "auth": { "type": "key" },
+  "auth": {
+    "type": "oauth2",
+    "authorizeUrl": "https://www.facebook.com/v27.0/dialog/oauth",
+    "tokenUrl": "https://graph.facebook.com/v27.0/oauth/access_token",
+    "pkce": false,
+    "refresh": "none",
+    "scopeSeparator": ",",
+    "exchange": {
+      "url": "https://graph.facebook.com/v27.0/oauth/access_token",
+      "params": { "grant_type": "fb_exchange_token", "client_id": "{clientId}", "client_secret": "{clientSecret}", "fb_exchange_token": "{accessToken}" }
+    },
+    "choose": { "url": "https://graph.facebook.com/v27.0/me/accounts?fields=id,name,access_token&limit=100", "items": "data", "label": "name" },
+    "fields": { "accessToken": "chosen.access_token" },
+    "scopes": {
+      "*": ["pages_show_list"],
+      "facebook-pages/create-photo-post@1": ["pages_manage_posts", "pages_read_engagement"],
+      "facebook-pages/create-post@1": ["pages_manage_posts", "pages_read_engagement"],
+      "facebook-pages/delete-post@1": ["pages_manage_engagement", "pages_manage_posts", "pages_read_engagement", "pages_read_user_content"],
+      "facebook-pages/list-comments@1": ["pages_read_engagement", "pages_read_user_content"],
+      "facebook-pages/list-posts@1": ["pages_read_engagement"],
+      "facebook-pages/reply-comment@1": ["pages_manage_engagement", "pages_read_engagement", "pages_read_user_content"],
+      "facebook-pages/send-message@1": ["pages_manage_metadata", "pages_messaging"]
+    }
+  },
   "test": { "node": "facebook-pages/list-posts@1", "inputs": { "limit": 1 }, "ask": ["pageId"] }
 }

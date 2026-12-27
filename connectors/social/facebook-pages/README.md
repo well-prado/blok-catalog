@@ -102,15 +102,27 @@ Connection fields added in this version:
 
 ## Signing in
 
-A Page access token made from a long-lived user token has no end date, so it is a key to paste once: BLOK does not
-sign in to Facebook by itself. Ask for a user token with the permissions above in the Graph API Explorer or by
-Facebook Login, exchange it for a long-lived one (`GET /oauth/access_token?grant_type=fb_exchange_token`), then read
-the Page's token with it (`GET /{user-id}/accounts`). See [Meta's page on long-lived
-tokens](https://developers.facebook.com/docs/facebook-login/guides/access-tokens/get-long-lived). It stops working
-when the person changes the password or leaves the Page: the Node then answers `unauthorized`.
+`blokctl connection connect facebook-pages --connector facebook-pages` signs you in to Facebook and, when you manage more
+than one Page, asks which one. The step names the account like any connection. BLOK keeps that Page's token, which has no
+end date; it stops when you change your password, leave the Page or remove the app, and the account then says `reconnect`.
+It needs a BLOK newer than beta.41.
+
+1. Make an app at developers.facebook.com with Facebook Login, and keep its id and secret as `clientId` and `clientSecret`
+   in the connection `facebook-pages-app`.
+2. Meta sends people back to `https` addresses. Register `https://<your app>/.well-known/blok/oauth/callback` under Valid
+   OAuth Redirect URIs, and connect through the published app: add `--url https://<your app>` and `--db`.
+3. People with no role in the app can sign in only after Meta's App Review of its permissions.
+
+The sign-in asks for the scopes of the Nodes your workflows use (`auth` in `connector.json`). An app on Facebook Login for
+Business also names its configuration: `"authorizeParams": { "config_id": ".." }` in the account of blok.json. What Meta
+does not send, `appSecret` and `verifyToken`, stays in an ordinary connection with the account's name.
+
+A token pasted with `blokctl connection add` works as before. See [Meta's page on long-lived
+tokens](https://developers.facebook.com/docs/facebook-login/guides/access-tokens/get-long-lived).
 
 ## Changelog
 
+- 0.3.0: `blokctl connection connect` signs in with Meta, and BLOK keeps the token (Plane CAT-108).
 - 0.2.1: how to get a token that does not end, and `auth` in `connector.json` (Plane CAT-105).
 - 0.2.0: `facebook-pages/list-comments@1`, `facebook-pages/delete-post@1`, `facebook-pages/send-message@1`, `facebook-pages/confirm-webhook@1` and `facebook-pages/verify-webhook@1`.
 - 0.1.0: first release.

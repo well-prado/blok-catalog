@@ -131031,7 +131031,7 @@
         }
       ],
       "path": "connectors/social/facebook-pages",
-      "version": "0.2.1"
+      "version": "0.3.0"
     },
     {
       "category": "social",
@@ -132042,7 +132042,7 @@
         }
       ],
       "path": "connectors/social/instagram",
-      "version": "0.2.1"
+      "version": "0.3.0"
     },
     {
       "category": "social",

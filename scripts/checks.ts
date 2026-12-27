@@ -96,7 +96,7 @@ function checkManifest(root: string, c: Found, add: (r: Rule, at: string, m: str
 }
 
 const AUTH_TYPES = ["oauth2", "key", "none"];
-const AUTH_KEYS = ["type", "authorizeUrl", "tokenUrl", "scopes", "scopeSeparator", "pkce", "refresh", "expiresIn", "clientAuth", "authorizeParams", "tokenParams", "fields"];
+const AUTH_KEYS = ["type", "authorizeUrl", "tokenUrl", "scopes", "scopeSeparator", "pkce", "refresh", "expiresIn", "clientAuth", "authorizeParams", "tokenParams", "fields", "values", "exchange", "renew", "choose"];
 const TEST_KEYS = ["node", "inputs", "passes", "ask", "cost", "why", "none"];
 // Signed in to by OAuth, with no "auth" checked against the service's own documentation: Reddit's could not be read from here
 // (Plane CAT-105). A new connector never goes here: it says its auth.
@@ -120,11 +120,21 @@ function authProblems(m: any, c: Found): string[] {
   if (a.type !== "oauth2") return Object.keys(a).length > 1 ? [...out, `"${a.type}" takes no other key`] : out;
   for (const k of ["authorizeUrl", "tokenUrl"]) if (!/^https:\/\//.test(a[k] ?? "")) out.push(`${k} must be the service's https address`);
   if (typeof a.pkce !== "boolean") out.push("pkce must say true or false");
-  if (!["rotates", "keeps"].includes(a.refresh)) out.push('refresh must be "rotates" (each renewal gives a new refresh token) or "keeps"');
+  if (!["rotates", "keeps", "none"].includes(a.refresh)) out.push('refresh must be "rotates" (each renewal gives a new refresh token), "keeps" or "none" (the service has none)');
+  for (const k of ["exchange", "renew"]) {
+    if (a[k] === undefined) continue;
+    const { url, params, ...rest } = isMap(a[k]) ? a[k] : ({} as any);
+    if (!/^https:\/\//.test(url ?? "") || !isMap(params) || !Object.values(params).includes("{accessToken}") || Object.keys(rest).length)
+      out.push(`${k} is { "url": "https://..", "params": {..} }, one of its params "{accessToken}"`);
+  }
+  if (a.renew && a.refresh !== "none") out.push('"renew" is for a service with no refresh token: "refresh": "none"');
+  const chosen = Object.values<any>(a.fields ?? {}).some((path) => String(path).startsWith("chosen."));
+  if (a.choose === undefined ? chosen : !chosen || !/^https:\/\//.test(a.choose?.url ?? "") || !words(a.choose?.label))
+    out.push('"choose" is { "url": "https://..", "items"?, "label" }, with a field that reads "chosen.<path>"');
   if (a.expiresIn !== undefined && !(Number.isInteger(a.expiresIn) && a.expiresIn > 0)) out.push("expiresIn is a number of seconds");
   if (a.clientAuth !== undefined && !["body", "basic"].includes(a.clientAuth)) out.push('clientAuth is "body" or "basic"');
   const fields = Object.values<any>(m.connections ?? {})[0]?.fields ?? {};
-  for (const f of Object.keys(a.fields ?? { accessToken: "access_token" })) if (!(f in fields)) out.push(`the connection has no field "${f}": map its own ones in "fields"`);
+  for (const f of Object.keys({ ...(a.fields ?? { accessToken: "access_token" }), ...a.values })) if (!(f in fields)) out.push(`the connection has no field "${f}": map its own ones in "fields"`);
   if (!isMap(a.scopes)) return [...out, 'scopes must name the scopes of each node ("*": of every one)'];
   for (const [id, scopes] of Object.entries(a.scopes)) {
     if (!isStrings(scopes)) out.push(`the scopes of ${id} must be a list ([] when it needs none, or its input decides)`);
