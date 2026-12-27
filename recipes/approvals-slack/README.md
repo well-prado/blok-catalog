@@ -30,7 +30,7 @@ Then ask from any workflow, as one step:
 database while it waits. A question that wants a text or a form (`"kind": "text"`) has only the link.
 
 `slack` is the person's member id (their profile, Copy member ID), or the id of a channel (`C...`) to ask everybody in it:
-then anybody there may press, and the trail keeps who did (from BLOK beta.43; before it only the link of such a message works).
+then anybody there may press, and the trail keeps who did (from BLOK beta.44; before it only the link of such a message works).
 
 Only the people asked can answer: a press by anybody else changes nothing and is kept in the trail. The first answer
 decides, and a second press gets told who answered. The link in the message answers as that person, so send it to them

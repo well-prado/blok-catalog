@@ -63,7 +63,7 @@ describe.skipIf(!hasBlokctl)("approvals-slack", () => {
     expect(await ended()).toMatchObject({ outcome: "refused", approved: false, by: "ana" });
   }, 60_000);
 
-  // A block older than BLOK beta.43 knows only people: nobody is refused there, the question stays open.
+  // A block older than BLOK beta.44 knows only people: nobody is refused there, the question stays open.
   test("a question to a channel is answered by whoever is in it", async () => {
     const { ended } = it.ask({ title: "Channel?", approvers: [{ id: "refunds", name: "#refunds", slack: "C7" }] });
     const message = await asked("C7");

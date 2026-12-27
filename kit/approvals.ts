@@ -53,7 +53,7 @@ export async function approvalsApp(recipe: string, connections: Record<string, C
     };
     return { ended };
   };
-  // Whether the @blok/approvals of this blokctl takes a question to a channel (BLOK beta.43).
+  // Whether the @blok/approvals of this blokctl takes a question to a channel (BLOK beta.44).
   const takesPlace = readFileSync(join(app.dir, "nodes/v1/approvals/decide/decide.contract.json"), "utf8").includes('"place"');
   return { app, rows, ask, takesPlace, stop: app.stop };
 }
