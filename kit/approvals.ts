@@ -1,7 +1,7 @@
 // What the tests of the approvals-* recipes share: the recipe's app with one route of its own that asks a person and
 // answers what they said, as an app would.
 import { Database } from "bun:sqlite";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { eventually, recipeApp, type Connection } from "./blok-app";
 
@@ -53,5 +53,7 @@ export async function approvalsApp(recipe: string, connections: Record<string, C
     };
     return { ended };
   };
-  return { app, rows, ask, stop: app.stop };
+  // Whether the @blok/approvals of this blokctl takes a question to a channel (BLOK beta.44).
+  const takesPlace = readFileSync(join(app.dir, "nodes/v1/approvals/decide/decide.contract.json"), "utf8").includes('"place"');
+  return { app, rows, ask, takesPlace, stop: app.stop };
 }

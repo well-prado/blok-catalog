@@ -146276,7 +146276,7 @@
       "titles": {
         "pt-BR": "Aprovar pelo Slack"
       },
-      "version": "1.0.0"
+      "version": "1.1.0"
     },
     {
       "blocks": [
@@ -146320,7 +146320,7 @@
       "titles": {
         "pt-BR": "Aprovar pelo Telegram"
       },
-      "version": "1.0.0"
+      "version": "1.1.0"
     },
     {
       "blocks": [

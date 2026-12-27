@@ -42,7 +42,7 @@ database while it waits. A question that wants a text or a form (`"kind": "text"
 
 Only the people asked can answer: a press by anybody else changes nothing and is kept in the trail. The first answer
 decides, and a second press gets told who answered. The link in the message answers as that person, so send it to them
-and not to a group. A message that could not be sent is in the trail as `send_failed`.
+and not to a group, unless you give the group's chat id on purpose: then anybody in it may press (from BLOK beta.44). A message that could not be sent is in the trail as `send_failed`.
 
 Tested by `tests/approvals-telegram.test.ts` against a fake Telegram, not a real bot: an approval, a refusal, an update
 sent twice, somebody who was not asked, a wrong secret, a button of another message and a person who blocked the bot.
