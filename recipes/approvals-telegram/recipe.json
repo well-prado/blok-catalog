@@ -1,6 +1,8 @@
 {
   "name": "approvals-telegram",
   "version": "1.0.0",
+  "title": "Approve in Telegram",
+  "titles": { "pt-BR": "Aprovar pelo Telegram" },
   "description": "A workflow asks people on Telegram and waits: a message with Approve and Refuse (or a link for a text or a form), for @blok/approvals. The press is checked by the bot's secret, only the people asked can answer, and the outcome takes the place of the buttons.",
   "keywords": [
     "approval",

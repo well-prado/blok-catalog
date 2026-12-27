@@ -1,6 +1,8 @@
 {
   "name": "csv-report",
   "version": "1.0.0",
+  "title": "Export to CSV",
+  "titles": { "pt-BR": "Exportar em CSV" },
   "description": "A CSV export of the signed-in user's rows, built in a queue: csv/write@1 writes it (formulas escaped, a BOM for Excel), s3/put-object@1 stores it, the report's status can be polled, and once it is ready a presigned download link that expires in 10 minutes.",
   "keywords": ["csv", "report", "relatorio", "export", "exportar", "download", "spreadsheet", "planilha", "excel", "queue", "s3", "presigned url", "storage"],
   "connectors": ["s3"],

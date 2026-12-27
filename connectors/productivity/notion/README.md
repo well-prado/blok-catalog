@@ -130,7 +130,7 @@ in the run's log, paste it in Notion's form, and save it as `webhookToken`.
 
 ## A workflow for each new item
 
-The app has to stay running to listen, so on BLOK Cloud it does not sleep; an app that must sleep looks on a `cron` instead.
+Each look says when the next one is (`nextAt`), and from BLOK 3.0.0-beta.43 the app may sleep until then. An older BLOK keeps it running.
 When the service says it was asked too often, the next look waits as long as it asked. A changed input starts from now again.
 
 ### `notion/listen@1`
@@ -145,6 +145,7 @@ Runs a workflow for each new page of a Notion database, or each change of one. I
 
 ## Changelog
 
+- 0.5.0: a source says when it looks next (`nextAt`), so that an app on BLOK 3.0.0-beta.43 may sleep until then (Plane CAT-115).
 - 0.4.0: `notion/listen@1`: a workflow for each new item (Plane CAT-100).
 - 0.3.0: `notion/get-page@1`, `notion/get-blocks@1`, `notion/append-blocks@1`, `notion/create-child-page@1`, `notion/search@1`, `notion/get-database@1`, `notion/create-database@1`, `notion/add-comment@1`, `notion/list-users@1` and `notion/verify-webhook@1` (new connection field `webhookToken`).
 - 0.2.0: catalog standard v1. Common error codes: `notion_refused` is now `invalid_input`, `forbidden`, `conflict`

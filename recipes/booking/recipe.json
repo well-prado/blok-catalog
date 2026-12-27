@@ -1,6 +1,8 @@
 {
   "name": "booking",
   "version": "1.0.0",
+  "title": "Book a time",
+  "titles": { "pt-BR": "Agendar horário" },
   "description": "Book a 30-minute slot on a Google Calendar: shows the calendar's busy times, books a free slot once (a unique row per slot, so two people never get the same time), creates the event with an optional Google Meet link and e-mails a confirmation through Resend from a queue.",
   "keywords": ["booking", "agendamento", "schedule", "appointment", "calendar", "google-calendar", "meet", "freebusy", "availability", "reservation", "email", "resend"],
   "connectors": ["google-calendar", "resend"],

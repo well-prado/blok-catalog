@@ -1,0 +1,30 @@
+{
+  "$schema": "../../../.blok/project-workflow.schema.json",
+  "name": "NovuSendEmail",
+  "description": "Sends an email through Novu for the signed-in caller. Ejected as workflows/v1/novu-send-email/novu-send-email.json.",
+  "version": "1.0.0",
+  "trigger": {
+    "http": {
+      "method": "POST",
+      "path": "/novu/send",
+      "status": 200,
+      "auth": { "mode": "required" },
+      "rateLimit": { "limit": 10, "per": "1m", "by": "subject" },
+      "errors": { "invalid_input": 422, "unauthorized": 502, "forbidden": 502, "not_found": 502, "provider_rejected": 502, "quota_exceeded": 503, "rate_limited": 429, "upstream_unavailable": 502, "timeout": 504 }
+    }
+  },
+  "steps": [
+    {
+      "name": "send",
+      "node": "novu/send-email@1",
+      "inputs": {
+        "workflow": "message",
+        "name": "Message",
+        "to": "${request.body.to}",
+        "subject": "${request.body.subject}",
+        "text": "${request.body.text}"
+      },
+      "connect": { "novu": "novu" }
+    }
+  ]
+}

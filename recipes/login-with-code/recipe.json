@@ -1,6 +1,8 @@
 {
   "name": "login-with-code",
   "version": "1.1.0",
+  "title": "Sign in with a code",
+  "titles": { "pt-BR": "Entrar com código" },
   "description": "Passwordless sign-in by a 6-digit code sent by e-mail: otp/code@1 makes the code and its keyed hash, crypto/hmac-verify@1 checks it, limit/check@1 caps sends and attempts, once/claim@1 spends it once, and @blok/auth 3's auth/issue-session@1 opens the session (the same access token, a refresh token POST /auth/refresh renews; totpCode for a user with two-factor sign-in on) for the user in @blok/auth's user table.",
   "keywords": ["login", "signin", "passwordless", "magic code", "otp", "one-time code", "codigo", "email", "auth", "session", "jwt", "resend", "totp", "2fa"],
   "connectors": ["resend"],

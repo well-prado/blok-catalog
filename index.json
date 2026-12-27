@@ -5695,7 +5695,7 @@
         }
       ],
       "path": "connectors/ai/mcp",
-      "version": "0.1.2"
+      "version": "0.1.3"
     },
     {
       "category": "ai",
@@ -23981,7 +23981,15 @@
           },
           "output": {
             "additionalProperties": false,
-            "properties": {},
+            "properties": {
+              "nextAt": {
+                "description": "When it is called again (unix ms). From BLOK 3.0.0-beta.43 the app may sleep until then.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "nextAt"
+            ],
             "type": "object"
           }
         },
@@ -24424,7 +24432,7 @@
         }
       ],
       "path": "connectors/communication/gmail",
-      "version": "0.6.0"
+      "version": "0.7.0"
     },
     {
       "category": "communication",
@@ -28690,6 +28698,154 @@
       ],
       "path": "connectors/communication/msteams",
       "version": "0.1.2"
+    },
+    {
+      "category": "communication",
+      "connections": {
+        "novu": {
+          "fields": {
+            "apiBase": "Optional. Default https://api.novu.co; the address of your own Novu otherwise.",
+            "apiKey": "The secret key of one environment (Developers, API Keys). Sent as Authorization: ApiKey .."
+          },
+          "provider": "novu"
+        }
+      },
+      "dependencies": {},
+      "description": "Hand an e-mail to Novu (its cloud or your own server) and learn what became of it, once per key.",
+      "keywords": [
+        "novu",
+        "notification",
+        "notifications",
+        "email",
+        "transactional",
+        "alert",
+        "digest"
+      ],
+      "name": "novu",
+      "nodes": [
+        {
+          "connections": {
+            "novu": {
+              "optional": true,
+              "provider": "novu"
+            }
+          },
+          "description": "Hands one e-mail to Novu (POST /v1/events/trigger) and waits up to waitMs to say what became of it. workflow is the Novu workflow of this kind of e-mail; the first time, the node makes it (one e-mail step with payload.subject and payload.html), and from then on its text and steps are changed in Novu. The key goes as transactionId: the node asks Novu for it first, so the same key is handed over once, across runs too. Every error but timeout means that nothing was sent, so the app may send the e-mail another way. The novu connection holds apiKey and an optional apiBase (your own Novu).",
+          "effects": [
+            "email.send"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "provider_rejected",
+            "quota_exceeded",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "novu/send-email@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "html": {
+                "description": "The body. Escape what people wrote in it: Novu puts it in as it is.",
+                "maxLength": 1000000,
+                "type": "string"
+              },
+              "key": {
+                "description": "The same key is one e-mail. The step's own key when absent.",
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              "name": {
+                "description": "What the workflow is called when the node makes it. Its id when absent.",
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              "replyTo": {
+                "format": "email",
+                "type": "string"
+              },
+              "subject": {
+                "maxLength": 998,
+                "minLength": 1,
+                "type": "string"
+              },
+              "subscriberId": {
+                "description": "The person in Novu, your own id for them. The address when absent.",
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              "text": {
+                "description": "The body as plain text, when there is no html: the node writes it as HTML, escaped, with its links.",
+                "maxLength": 200000,
+                "type": "string"
+              },
+              "to": {
+                "format": "email",
+                "type": "string"
+              },
+              "waitMs": {
+                "description": "How long to wait for what became of it. 15 seconds when absent.",
+                "maximum": 60000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "workflow": {
+                "description": "The id of the workflow in Novu: one for each kind of e-mail (invoice-due).",
+                "maxLength": 100,
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "workflow",
+              "to",
+              "subject"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "key": {
+                "description": "The transactionId in Novu.",
+                "type": "string"
+              },
+              "messageId": {
+                "description": "The provider's id of the e-mail, when it gave one.",
+                "type": "string"
+              },
+              "status": {
+                "description": "sent: the provider took it. accepted: Novu has it and is not done (a delay, a digest, a slow provider). skipped: a rule of the workflow in Novu left it out. maybe_sent: the provider did not answer, so nobody knows.",
+                "enum": [
+                  "sent",
+                  "accepted",
+                  "skipped",
+                  "maybe_sent"
+                ],
+                "type": "string"
+              },
+              "why": {
+                "description": "Of maybe_sent: what Novu says.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "key"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": "connectors/communication/novu",
+      "version": "0.1.0"
     },
     {
       "category": "communication",
@@ -99793,7 +99949,15 @@
           },
           "output": {
             "additionalProperties": false,
-            "properties": {},
+            "properties": {
+              "nextAt": {
+                "description": "When it is called again (unix ms). From BLOK 3.0.0-beta.43 the app may sleep until then.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "nextAt"
+            ],
             "type": "object"
           }
         },
@@ -99923,7 +100087,7 @@
         }
       ],
       "path": "connectors/productivity/airtable",
-      "version": "0.4.0"
+      "version": "0.5.0"
     },
     {
       "category": "productivity",
@@ -105805,7 +105969,15 @@
           },
           "output": {
             "additionalProperties": false,
-            "properties": {},
+            "properties": {
+              "nextAt": {
+                "description": "When it is called again (unix ms). From BLOK 3.0.0-beta.43 the app may sleep until then.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "nextAt"
+            ],
             "type": "object"
           }
         },
@@ -106000,7 +106172,7 @@
         }
       ],
       "path": "connectors/productivity/google-calendar",
-      "version": "0.4.0"
+      "version": "0.5.0"
     },
     {
       "category": "productivity",
@@ -107430,7 +107602,15 @@
           },
           "output": {
             "additionalProperties": false,
-            "properties": {},
+            "properties": {
+              "nextAt": {
+                "description": "When it is called again (unix ms). From BLOK 3.0.0-beta.43 the app may sleep until then.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "nextAt"
+            ],
             "type": "object"
           }
         },
@@ -107765,7 +107945,7 @@
         }
       ],
       "path": "connectors/productivity/google-drive",
-      "version": "0.4.0"
+      "version": "0.5.0"
     },
     {
       "category": "productivity",
@@ -108563,7 +108743,15 @@
           },
           "output": {
             "additionalProperties": false,
-            "properties": {},
+            "properties": {
+              "nextAt": {
+                "description": "When it is called again (unix ms). From BLOK 3.0.0-beta.43 the app may sleep until then.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "nextAt"
+            ],
             "type": "object"
           }
         },
@@ -108810,7 +108998,7 @@
         }
       ],
       "path": "connectors/productivity/google-sheets",
-      "version": "0.5.0"
+      "version": "0.6.0"
     },
     {
       "category": "productivity",
@@ -112153,7 +112341,15 @@
           },
           "output": {
             "additionalProperties": false,
-            "properties": {},
+            "properties": {
+              "nextAt": {
+                "description": "When it is called again (unix ms). From BLOK 3.0.0-beta.43 the app may sleep until then.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "nextAt"
+            ],
             "type": "object"
           }
         },
@@ -112203,7 +112399,15 @@
           },
           "output": {
             "additionalProperties": false,
-            "properties": {},
+            "properties": {
+              "nextAt": {
+                "description": "When it is called again (unix ms). From BLOK 3.0.0-beta.43 the app may sleep until then.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "nextAt"
+            ],
             "type": "object"
           }
         },
@@ -113087,7 +113291,7 @@
         }
       ],
       "path": "connectors/productivity/msgraph",
-      "version": "0.5.0"
+      "version": "0.6.0"
     },
     {
       "category": "productivity",
@@ -114279,7 +114483,15 @@
           },
           "output": {
             "additionalProperties": false,
-            "properties": {},
+            "properties": {
+              "nextAt": {
+                "description": "When it is called again (unix ms). From BLOK 3.0.0-beta.43 the app may sleep until then.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "nextAt"
+            ],
             "type": "object"
           }
         },
@@ -114611,7 +114823,7 @@
         }
       ],
       "path": "connectors/productivity/notion",
-      "version": "0.4.0"
+      "version": "0.5.0"
     },
     {
       "category": "productivity",
@@ -144586,7 +144798,7 @@
       ],
       "name": "pdf/create",
       "path": "nodes/pdf/create",
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "connections": {},
@@ -144992,7 +145204,15 @@
         },
         "output": {
           "additionalProperties": false,
-          "properties": {},
+          "properties": {
+            "nextAt": {
+              "description": "When it is called again (unix ms). From BLOK 3.0.0-beta.43 the app may sleep until then.",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "nextAt"
+          ],
           "type": "object"
         },
         "retryable": [
@@ -145044,7 +145264,7 @@
       ],
       "name": "rss/listen",
       "path": "nodes/rss/listen",
-      "version": "1.0.0"
+      "version": "1.1.0"
     },
     {
       "connections": {},
@@ -145860,6 +146080,10 @@
         "blokctl connection add tiktok --name tiktok --field pixelCode=<pixel code> --field accessToken=<token> and BLOK_PUBLIC_ADS_TIKTOK=on",
         "The sends run from queues: blokctl serve --workers (or blokctl dev --workers)"
       ],
+      "title": "Report sales to ads",
+      "titles": {
+        "pt-BR": "Avisar vendas aos anúncios"
+      },
       "version": "1.0.0"
     },
     {
@@ -145906,6 +146130,10 @@
         "Say who the agent is in templates/agent-prompt.txt, and give it your own tools in workflows/v1/agent/answer: any workflow with a description and an \"input\", like workflows/v1/agent/save-note",
         "It works in durable runs: run blokctl serve --workers (or blokctl dev --workers)"
       ],
+      "title": "Agent with memory",
+      "titles": {
+        "pt-BR": "Agente com memória"
+      },
       "version": "2.0.0"
     },
     {
@@ -145947,6 +146175,10 @@
         "blokctl connection add openai --name openai --field apiKey=<sk-...>",
         "Set BLOK_PUBLIC_AI_MODEL to the model that reads the texts (a small one is enough for most)"
       ],
+      "title": "Ready-made AI steps",
+      "titles": {
+        "pt-BR": "Passos prontos de IA"
+      },
       "version": "1.0.0"
     },
     {
@@ -145998,6 +146230,10 @@
         "The ids of your accounts come from Blotato: Settings, or a step with blotato/list-accounts@1",
         "It works from queues: run blokctl serve --workers (or blokctl dev --workers)"
       ],
+      "title": "AI video on social media",
+      "titles": {
+        "pt-BR": "Vídeo com IA nas redes"
+      },
       "version": "1.0.0"
     },
     {
@@ -146037,6 +146273,10 @@
         "Set BLOK_PUBLIC_APP_URL to your app's address, such as https://app.example.com",
         "Waiting and sending need the workers: run blokctl serve --workers (or blokctl dev --workers)"
       ],
+      "title": "Approve in Slack",
+      "titles": {
+        "pt-BR": "Aprovar pelo Slack"
+      },
       "version": "1.0.0"
     },
     {
@@ -146077,6 +146317,10 @@
         "Set BLOK_PUBLIC_APP_URL to your app's address, such as https://app.example.com",
         "Waiting and sending need the workers: run blokctl serve --workers (or blokctl dev --workers)"
       ],
+      "title": "Approve in Telegram",
+      "titles": {
+        "pt-BR": "Aprovar pelo Telegram"
+      },
       "version": "1.0.0"
     },
     {
@@ -146119,6 +146363,10 @@
         "Set BLOK_PUBLIC_APP_URL to your app's address, such as https://app.example.com",
         "Waiting and sending need the workers: run blokctl serve --workers (or blokctl dev --workers)"
       ],
+      "title": "Approve in WhatsApp",
+      "titles": {
+        "pt-BR": "Aprovar pelo WhatsApp"
+      },
       "version": "1.0.0"
     },
     {
@@ -146169,6 +146417,10 @@
         "Say how your blog writes in templates/article-writer.txt",
         "It writes from a queue: run blokctl serve --workers (or blokctl dev --workers)"
       ],
+      "title": "Blog articles",
+      "titles": {
+        "pt-BR": "Artigos para o blog"
+      },
       "version": "1.0.0"
     },
     {
@@ -146213,6 +146465,10 @@
         "Set BLOK_PUBLIC_BOOKING_CALENDAR (the calendar id, e.g. agenda@example.com) and BLOK_PUBLIC_BOOKING_FROM (e.g. Agenda <agenda@example.com>, a domain verified in Resend)",
         "The confirmation e-mails go out from a queue: run blokctl serve --workers (or blokctl dev --workers)"
       ],
+      "title": "Book a time",
+      "titles": {
+        "pt-BR": "Agendar horário"
+      },
       "version": "1.0.0"
     },
     {
@@ -146276,6 +146532,10 @@
         "Name the sites that may use it in blok.json: \"defaults\": { \"cors\": [{ \"prefix\": \"/chat/\", \"origins\": [\"https://www.example.com\"] }] }",
         "Put <script src=\"https://<your app>/chat/widget.js\" data-title=\"Help\" defer></script> in the site's pages, or link to https://<your app>/chat"
       ],
+      "title": "Chat on your site",
+      "titles": {
+        "pt-BR": "Chat no site"
+      },
       "version": "1.1.0"
     },
     {
@@ -146318,6 +146578,10 @@
         "Set BLOK_PUBLIC_CONTACT_TO (the team's address, e.g. contato@example.com) and BLOK_PUBLIC_CONTACT_FROM (e.g. Site <site@example.com>, a domain verified in Resend)",
         "The e-mails go out from a queue: run blokctl serve --workers (or blokctl dev --workers)"
       ],
+      "title": "Contact form",
+      "titles": {
+        "pt-BR": "Formulário de contato"
+      },
       "version": "1.0.0"
     },
     {
@@ -146346,6 +146610,10 @@
       "name": "crud-api",
       "path": "recipes/crud-api",
       "setup": [],
+      "title": "API for a table",
+      "titles": {
+        "pt-BR": "API de uma tabela"
+      },
       "version": "1.0.0"
     },
     {
@@ -146389,6 +146657,10 @@
         "Point queries/reports/rows.sql at your own table (it reads the example table entries)",
         "The reports are built from a queue: run blokctl serve --workers (or blokctl dev --workers)"
       ],
+      "title": "Export to CSV",
+      "titles": {
+        "pt-BR": "Exportar em CSV"
+      },
       "version": "1.0.0"
     },
     {
@@ -146433,6 +146705,10 @@
         "Optional: blokctl connection add sentry --name sentry --field dsn=<DSN> and BLOK_PUBLIC_ERRORS_TO_SENTRY=on to report each error to Sentry too",
         "The tickets are made from a queue: run blokctl serve --workers (or blokctl dev --workers)"
       ],
+      "title": "Errors become tickets",
+      "titles": {
+        "pt-BR": "Erro vira tarefa"
+      },
       "version": "1.1.0"
     },
     {
@@ -146472,6 +146748,10 @@
         "Allow the browser's origin to PUT in the bucket's CORS rules (AllowedMethods PUT, AllowedHeaders Content-Type)",
         "Optional: blokctl node add image/info@1 to check images (format, width, height) when they are confirmed; see the README"
       ],
+      "title": "File uploads",
+      "titles": {
+        "pt-BR": "Enviar arquivos"
+      },
       "version": "1.0.0"
     },
     {
@@ -146515,6 +146795,10 @@
         "Say who you are and how you write in templates/gmail-triage.txt; the labels are the enum in workflows/v1/gmail-triage/sort",
         "It runs on a schedule: run blokctl serve --workers (or blokctl dev --workers)"
       ],
+      "title": "Sort Gmail",
+      "titles": {
+        "pt-BR": "Separar o Gmail"
+      },
       "version": "1.0.0"
     },
     {
@@ -146552,6 +146836,10 @@
         "In the Meta app, point the Instagram webhook at https://<your host>/webhooks/instagram with the same verify token, and subscribe to comments",
         "The messages go out from a queue: run blokctl serve --workers (or blokctl dev --workers)"
       ],
+      "title": "Comments become messages",
+      "titles": {
+        "pt-BR": "Comentário vira mensagem"
+      },
       "version": "1.0.0"
     },
     {
@@ -146600,6 +146888,10 @@
         "Set INVOICE_EVENTS_SECRET (whsec_<base64>) for POST /invoices/payments, or queue invoice-issue from your own payment webhook (see the README)",
         "The issue, check and e-mail jobs run under blokctl serve --workers (or blokctl dev --workers)"
       ],
+      "title": "Invoice when paid",
+      "titles": {
+        "pt-BR": "Nota fiscal ao pagar"
+      },
       "version": "1.0.0"
     },
     {
@@ -146645,6 +146937,10 @@
         "blokctl serve binds auth/issue-session@1's jwt connection to BLOK_JWT_SECRET; under blokctl dev set BLOK_JWT_SECRET and blokctl connection add jwt --name jwt --field secret=<the same value> (without it dev answers dev: tokens)",
         "Add \"code\" to blok.json \"redact\" so the codes never show in logs or the Studio"
       ],
+      "title": "Sign in with a code",
+      "titles": {
+        "pt-BR": "Entrar com código"
+      },
       "version": "1.1.0"
     },
     {
@@ -146689,6 +146985,10 @@
         "In Google Cloud, add https://<your host>/auth/google/callback to the OAuth client's authorized redirect URIs, and set BLOK_PUBLIC_URL=https://<your host>",
         "blokctl serve binds auth/issue-session@1's jwt connection to BLOK_JWT_SECRET; under blokctl dev set BLOK_JWT_SECRET and blokctl connection add jwt --name jwt --field secret=<the same value> (without it dev answers dev: tokens)"
       ],
+      "title": "Sign in with Google",
+      "titles": {
+        "pt-BR": "Entrar com Google"
+      },
       "version": "1.1.0"
     },
     {
@@ -146719,6 +147019,10 @@
         "It is for an agent you have: the recipe ai-agent, an assistant recipe, or blokctl add block @blok/agent",
         "Add to the \"tools\" of your agent's step workflows/agents/answer@1: { \"from\": \"workflows/mcp-tools/list@1\", \"call\": \"workflows/mcp-tools/call@1\", \"use\": \"ask\", \"only\": [\"<tool>\"] }"
       ],
+      "title": "Tools from an MCP server",
+      "titles": {
+        "pt-BR": "Ferramentas de um servidor MCP"
+      },
       "version": "1.0.0"
     },
     {
@@ -146770,6 +147074,10 @@
         "Say what interests you in templates/news-digest.txt; the time of the e-mail is the cron of workflows/v1/news-digest/send (UTC)",
         "It runs on a schedule: run blokctl serve --workers (or blokctl dev --workers), then add a feed: POST /digest/feeds {\"url\": \"https://...\"}"
       ],
+      "title": "News of the day",
+      "titles": {
+        "pt-BR": "Notícias do dia"
+      },
       "version": "1.0.0"
     },
     {
@@ -146815,6 +147123,10 @@
         "The deliveries go out from a queue: run blokctl serve --workers (or blokctl dev --workers)",
         "blokctl serve refuses deliveries to loopback, private and metadata addresses (a user's URL could point inside your network); BLOK_HTTP_ALLOW_PRIVATE=1 only for local receivers in development"
       ],
+      "title": "Webhooks for customers",
+      "titles": {
+        "pt-BR": "Webhooks para clientes"
+      },
       "version": "1.0.0"
     },
     {
@@ -146860,6 +147172,10 @@
         "In Asaas's webhook settings, point the payment webhook at https://<your host>/webhooks/asaas with the same webhookToken as its access token",
         "A checkout that hit an Asaas outage is retried under blokctl serve --workers (or blokctl dev --workers)"
       ],
+      "title": "Charge with Pix",
+      "titles": {
+        "pt-BR": "Cobrar com Pix"
+      },
       "version": "1.0.0"
     },
     {
@@ -146916,6 +147232,10 @@
         "Run blokctl serve --workers (or blokctl dev --workers): the account deletion is a queued job that runs when its grace period ends",
         "Add a row to blok_privacy_map, in a migration of your own, for every table of yours that holds a user's data (the recipe maps @blok/auth's and its own)"
       ],
+      "title": "Privacy center",
+      "titles": {
+        "pt-BR": "Central de privacidade"
+      },
       "version": "1.0.0"
     },
     {
@@ -146964,6 +147284,10 @@
         "blokctl connection add anthropic --name anthropic --field apiKey=<sk-ant-...>",
         "Create a Qdrant collection with 1536-dimension cosine vectors (text-embedding-3-small) and a keyword index on owner, and set BLOK_PUBLIC_RAG_COLLECTION to its name"
       ],
+      "title": "Ask your documents",
+      "titles": {
+        "pt-BR": "Perguntar aos documentos"
+      },
       "version": "1.1.0"
     },
     {
@@ -147009,6 +147333,10 @@
         "The columns are: date, merchant, tax id, category, total, currency, who sent it",
         "Lines go to the sheet from a queue: run blokctl serve --workers (or blokctl dev --workers)"
       ],
+      "title": "Read receipts",
+      "titles": {
+        "pt-BR": "Ler recibos"
+      },
       "version": "1.0.0"
     },
     {
@@ -147056,6 +147384,10 @@
         "In Asaas, point the payment webhook at https://<your host>/webhooks/asaas with the same webhookToken",
         "The sweep and the charge jobs run under blokctl serve --workers (or blokctl dev --workers)"
       ],
+      "title": "Recurring billing",
+      "titles": {
+        "pt-BR": "Cobrança que repete"
+      },
       "version": "1.0.0"
     },
     {
@@ -147099,6 +147431,10 @@
         "The sweep and the fires run under blokctl serve --workers (or blokctl dev --workers)",
         "Put what a fire does in workflows/v1/schedules/fired (it only records the time)"
       ],
+      "title": "Users' schedules",
+      "titles": {
+        "pt-BR": "Agendas dos usuários"
+      },
       "version": "1.0.0"
     },
     {
@@ -147133,6 +147469,10 @@
         "Set BLOK_PUBLIC_URL (https://app.example.com) and BLOK_PUBLIC_ENVIRONMENT (production, preview-12) in each environment, never the same name in two",
         "After a publish: blokctl run workflows/service-webhooks/ensure@1 --input '{}'; the hourly check needs blokctl serve --workers"
       ],
+      "title": "Register webhooks",
+      "titles": {
+        "pt-BR": "Registrar webhooks"
+      },
       "version": "1.0.0"
     },
     {
@@ -147177,6 +147517,10 @@
         "In Clicksign, point a webhook at https://<your host>/webhooks/clicksign and set its HMAC SHA256 secret as CLICKSIGN_WEBHOOK_SECRET in the app's environment",
         "Retries of a send that hit a Clicksign outage run under blokctl serve --workers (or blokctl dev --workers)"
       ],
+      "title": "Signed contract",
+      "titles": {
+        "pt-BR": "Contrato assinado"
+      },
       "version": "1.0.0"
     },
     {
@@ -147208,6 +147552,10 @@
       "setup": [
         "In production `blokctl serve` signs tokens with BLOK_JWT_SECRET; `blokctl dev` answers dev: tokens."
       ],
+      "title": "Sign up with a team",
+      "titles": {
+        "pt-BR": "Cadastro com time"
+      },
       "version": "1.1.0"
     },
     {
@@ -147255,6 +147603,10 @@
         "It answers from a queue: run blokctl serve --workers (or blokctl dev --workers)",
         "In the Slack app: the bot scopes chat:write, app_mentions:read and im:history; then Event Subscriptions on, with the request URL https://<your app>/webhooks/slack and the bot events app_mention and message.im; in App Home, let people send messages to the bot"
       ],
+      "title": "Slack assistant",
+      "titles": {
+        "pt-BR": "Assistente no Slack"
+      },
       "version": "1.0.0"
     },
     {
@@ -147302,6 +147654,10 @@
         "Give it tools of yours in workflows/v1/telegram-assistant/answer: any workflow with a description and an \"input\"",
         "It answers from a queue: run blokctl serve --workers (or blokctl dev --workers), then point the bot at the app once, with the curl in the README"
       ],
+      "title": "Telegram assistant",
+      "titles": {
+        "pt-BR": "Assistente no Telegram"
+      },
       "version": "2.0.0"
     },
     {
@@ -147340,6 +147696,10 @@
         "Set BLOK_PUBLIC_TYPEFORM_FORM (the id in the form's address) and BLOK_PUBLIC_SLACK_CHANNEL (C0123456)",
         "It runs on a schedule: run blokctl serve --workers (or blokctl dev --workers)"
       ],
+      "title": "Typeform to Slack",
+      "titles": {
+        "pt-BR": "Typeform no Slack"
+      },
       "version": "1.0.0"
     },
     {
@@ -147365,6 +147725,10 @@
       "name": "webhook-to-slack",
       "path": "recipes/webhook-to-slack",
       "setup": [],
+      "title": "Webhook to Slack",
+      "titles": {
+        "pt-BR": "Webhook no Slack"
+      },
       "version": "1.0.0"
     },
     {
@@ -147415,6 +147779,10 @@
         "In the Meta app, WhatsApp > Configuration: the callback URL is https://<your app>/webhooks/whatsapp, with the same verify token; subscribe to the field messages",
         "It answers from a queue: run blokctl serve --workers (or blokctl dev --workers)"
       ],
+      "title": "WhatsApp assistant",
+      "titles": {
+        "pt-BR": "Assistente no WhatsApp"
+      },
       "version": "2.0.0"
     }
   ]

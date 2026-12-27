@@ -1,6 +1,8 @@
 {
   "name": "crud-api",
   "version": "1.0.0",
+  "title": "API for a table",
+  "titles": { "pt-BR": "API de uma tabela" },
   "description": "A JSON API over one table, owned per user: list, read, create-or-replace and delete notes with db/query@1 and db/write@1, no node code.",
   "keywords": ["crud", "rest", "api", "table", "sql", "owner"],
   "connectors": [],

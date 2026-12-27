@@ -1,6 +1,8 @@
 {
   "name": "approvals-slack",
   "version": "1.0.0",
+  "title": "Approve in Slack",
+  "titles": { "pt-BR": "Aprovar pelo Slack" },
   "description": "A workflow asks people on Slack and waits: a direct message with Approve and Refuse (or a link for a text or a form), for @blok/approvals. The press is checked by Slack's signature, only the people asked can answer, and the outcome takes the place of the buttons.",
   "keywords": [
     "approval",

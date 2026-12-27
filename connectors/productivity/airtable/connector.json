@@ -1,6 +1,6 @@
 {
   "name": "airtable",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "category": "productivity",
   "description": "Find, read, create, upsert and delete records in Airtable tables, and read which bases, tables and fields there are, through the Airtable Web API.",
   "keywords": ["airtable", "spreadsheet", "table", "records", "base", "database", "no-code", "productivity", "delete", "schema", "fields", "trigger", "listen"],

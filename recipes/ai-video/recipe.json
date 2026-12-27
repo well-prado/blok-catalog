@@ -1,6 +1,8 @@
 {
   "name": "ai-video",
   "version": "1.0.0",
+  "title": "AI video on social media",
+  "titles": { "pt-BR": "Vídeo com IA nas redes" },
   "description": "Makes a video with AI and posts it to your networks: a prompt goes to a model on fal (Veo, Seedance, Kling, any other), and when the video is ready it is published on each TikTok, Instagram, YouTube or other account you named, through Blotato.",
   "keywords": [
     "video",

@@ -8,7 +8,7 @@ const LATE_MS = 10 * 60_000; // how late a message may show up in the folder aft
 const FIELDS = "id,conversationId,subject,from,toRecipients,receivedDateTime,bodyPreview,hasAttachments";
 const received = (m: any) => ({ id: String(m.id), at: Date.parse(m.receivedDateTime) });
 
-export default async function execute(input: Input, ctx: GraphCtx & PollCtx): Promise<{}> {
+export default async function execute(input: Input, ctx: GraphCtx & PollCtx): Promise<{ nextAt: number }> {
   const folder = input.folder ?? "inbox";
   const look = async (w: Window) => {
     const now = Date.now();

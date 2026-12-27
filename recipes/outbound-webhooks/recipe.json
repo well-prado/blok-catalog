@@ -1,6 +1,8 @@
 {
   "name": "outbound-webhooks",
   "version": "1.0.0",
+  "title": "Webhooks for customers",
+  "titles": { "pt-BR": "Webhooks para clientes" },
   "description": "Webhooks for your users: each user subscribes URLs to event types; an event makes one delivery per endpoint, each sent from a queue, signed as Standard Webhooks, leased with db/claim@1 so it never goes out twice at once, retried with backoff up to 6 attempts, with a delivery history per user.",
   "keywords": ["webhooks", "outbound", "standard-webhooks", "svix", "subscriptions", "events", "delivery", "retry", "backoff", "signature", "hmac", "queue"],
   "connectors": [],

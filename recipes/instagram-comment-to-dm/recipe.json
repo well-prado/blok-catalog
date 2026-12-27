@@ -1,6 +1,8 @@
 {
   "name": "instagram-comment-to-dm",
   "version": "1.0.0",
+  "title": "Comments become messages",
+  "titles": { "pt-BR": "Comentário vira mensagem" },
   "description": "Someone comments the keyword on an Instagram post and gets the link in a direct message, plus an answer under the comment. Takes Meta's webhook (the confirmation and the signed events), answers it at once and works from a queue, one message per comment.",
   "keywords": [
     "instagram",

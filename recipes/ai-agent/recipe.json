@@ -1,6 +1,8 @@
 {
   "name": "ai-agent",
   "version": "2.0.0",
+  "title": "Agent with memory",
+  "titles": { "pt-BR": "Agente com memória" },
   "description": "An AI agent for the signed-in users of an app, on the block @blok/agent: it remembers the conversation, uses your workflows as tools, and asks a person before the ones you choose. Comes with a route and two example tools; any model of the catalog.",
   "keywords": [
     "ai",

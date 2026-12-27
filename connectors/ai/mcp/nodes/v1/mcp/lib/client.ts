@@ -53,10 +53,14 @@ export class McpSession {
   private nextId = 1;
   serverInfo: { name: string; version: string } = { name: "", version: "" };
 
-  constructor(
-    private conn: { url: string; token?: string },
-    private deadline: number, // epoch ms: one budget for the whole exchange
-  ) {}
+  // Written out, not as parameter properties: Node.js only strips types.
+  private conn: { url: string; token?: string };
+  private deadline: number; // epoch ms: one budget for the whole exchange
+
+  constructor(conn: { url: string; token?: string }, deadline: number) {
+    this.conn = conn;
+    this.deadline = deadline;
+  }
 
   private headers(): Record<string, string> {
     const h: Record<string, string> = { "content-type": "application/json", accept: "application/json, text/event-stream" };

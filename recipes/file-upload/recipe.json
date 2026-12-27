@@ -1,6 +1,8 @@
 {
   "name": "file-upload",
   "version": "1.0.0",
+  "title": "File uploads",
+  "titles": { "pt-BR": "Enviar arquivos" },
   "description": "Direct-to-storage uploads for signed-in users: a presigned PUT URL from the s3 connector (any storage/presign@1 node: Azure Blob, GCS), a pending row per file and user, and a confirm route that checks the object is in the bucket before marking it ready and handing out a short download link.",
   "keywords": ["upload", "file", "files", "arquivo", "presigned url", "s3", "r2", "minio", "storage", "attachment", "anexo", "image", "direct upload"],
   "connectors": ["s3"],
