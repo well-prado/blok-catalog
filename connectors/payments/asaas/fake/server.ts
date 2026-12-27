@@ -2,7 +2,7 @@
 // Run alone: bun fake/server.ts   (prints its URL and key: bind them as the asaas connection's apiBase and apiKey)
 // Answers follow Asaas's shapes: the key in the access_token header, values in reais (decimal), lists as
 // {object: "list", hasMore, totalCount, limit, offset, data}, errors as {errors: [{code, description}]}, a 404 with an
-// empty body. Where the sandbox was seen to differ from the docs (2026-12, the owner's HybridPay notes) it answers as seen.
+// empty body. Where the sandbox was seen to differ from the docs (2026-12) it answers as seen.
 // A test scripts what the fake cannot do by itself: 429, a 5xx, a dropped connection; loseNextAnswer() acts, then drops.
 import { startFakeHttp, type Recorded } from "../../../../kit/fake-http";
 
