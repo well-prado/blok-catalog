@@ -74,6 +74,184 @@ start a run of its own (`run/start@1`) and answer `later: true`: the window says
 run calls `workflows/chat-widget/tell@1` with `{visitor, message, text}`, and it shows up in the open window. If the page was
 closed, it is there at the next visit. The same `message` may be asked again: start the run with it as the `key`.
 
+### An agent with tools
+
+`blokctl add block @blok/agent --db openai` gives an agent that uses your workflows as tools and may wait for a person before
+one of them. It answers later, whole and not word by word. Two files, and run the app with `--workers`. This one takes the place
+of what the recipe brought:
+
+```json file=workflows/v1/chat-widget/answer/answer.json
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "chat-widget/answer",
+  "description": "What answers in the chat window: starts the agent and says the answer comes later.",
+  "version": "1.0.0",
+  "input": {
+    "type": "object",
+    "required": [
+      "visitor",
+      "message",
+      "messages"
+    ],
+    "properties": {
+      "visitor": {
+        "type": "string"
+      },
+      "message": {
+        "type": "string"
+      },
+      "messages": {
+        "type": "array"
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "started",
+      "node": "run/start@1",
+      "inputs": {
+        "workflow": "workflows/chat-widget/agent@1",
+        "key": "chat-widget:${request.body.visitor}",
+        "wait": false,
+        "input": {
+          "visitor": "${request.body.visitor}",
+          "message": "${request.body.message}"
+        }
+      }
+    },
+    {
+      "name": "later",
+      "node": "answer/write@1",
+      "inputs": {
+        "data": {
+          "text": ""
+        }
+      },
+      "stream": {}
+    }
+  ],
+  "result": {
+    "text": "",
+    "later": true
+  }
+}
+```
+
+And this one is the agent. Give it tools in the step `reply` (BLOK's guide "An AI agent" says how):
+
+```json file=workflows/v1/chat-widget/agent/agent.json
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "chat-widget/agent",
+  "description": "The agent answers a visitor's question and puts the answer in their window.",
+  "version": "1.0.0",
+  "steps": [
+    {
+      "name": "asked",
+      "node": "db/query@1",
+      "inputs": {
+        "query": "chat-widget/question",
+        "params": {
+          "visitor": "${request.body.visitor}",
+          "id": "${request.body.message}"
+        }
+      }
+    },
+    {
+      "conditions": [
+        {
+          "if": "${asked.rows.0.answer} == null && ${asked.rows.0.text} != null",
+          "steps": [
+            {
+              "name": "now",
+              "node": "time/now@1",
+              "inputs": {}
+            },
+            {
+              "name": "prompt",
+              "node": "render/template@1",
+              "inputs": {
+                "template": "chat-widget.txt",
+                "data": {
+                  "now": "${now.iso}"
+                }
+              }
+            },
+            {
+              "name": "reply",
+              "node": "workflows/agents/answer@1",
+              "inputs": {
+                "agent": "chat-widget",
+                "conversation": "chat-widget:${request.body.visitor}",
+                "owner": "chat-widget:${request.body.visitor}",
+                "text": "${asked.rows.0.text}",
+                "model": "${env.BLOK_PUBLIC_CHAT_MODEL}",
+                "instructions": "${prompt.text}",
+                "tools": []
+              },
+              "onError": [
+                {
+                  "name": "sorry",
+                  "node": "workflows/chat-widget/tell@1",
+                  "inputs": {
+                    "visitor": "${request.body.visitor}",
+                    "message": "${request.body.message}",
+                    "text": "Sorry, I could not answer that. Please ask me again."
+                  }
+                }
+              ]
+            },
+            {
+              "conditions": [
+                {
+                  "if": "${reply.outcome} == \"answered\"",
+                  "steps": [
+                    {
+                      "name": "said",
+                      "node": "data/map@1",
+                      "inputs": {
+                        "text": "${reply.text}"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "else": [
+                    {
+                      "name": "said",
+                      "node": "data/map@1",
+                      "inputs": {
+                        "text": "Sorry, I could not answer that. Please ask me again."
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "told",
+              "node": "workflows/chat-widget/tell@1",
+              "inputs": {
+                "visitor": "${request.body.visitor}",
+                "message": "${request.body.message}",
+                "text": "${said.text}"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "result": {
+    "message": "${request.body.message}"
+  }
+}
+```
+
+The `key` makes a visitor's questions wait for each other, and a question asked twice is answered once. While it works, the window
+says a person is looking; change those words with `data-waiting`. The agent keeps its own memory in the block's tables: "Start again"
+begins a new one, and to delete the old one too, add to `chat-widget/forget` the steps of the block's `agents/forget`.
+
 ## When something goes wrong
 
 - The model is down, or the visitor's connection drops midway: the question is kept, and the window says the answer did not

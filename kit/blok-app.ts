@@ -43,6 +43,7 @@ type Setup = {
   env?: Record<string, string>;
   workers?: boolean;
   db?: string; // a Postgres URL, instead of the app's .blok/dev.sqlite
+  also?: [string, string][]; // more of this catalog in the same app, added first
   edit?: (dir: string) => void;
 };
 
@@ -51,7 +52,7 @@ export async function catalogApp(add: [string, string], setup: Setup = {}): Prom
   const base = mkdtempSync(join(tmpdir(), `blok-${add.join("-")}-`));
   const dir = join(base, "app");
   blokctl(base, ["init", "app"]);
-  blokctl(dir, ["add", ...add, "--from", ROOT]);
+  for (const one of [...(setup.also ?? []), add]) blokctl(dir, ["add", ...one, "--from", ROOT]);
   for (const [name, c] of Object.entries(setup.connections ?? {}))
     blokctl(dir, ["connection", "add", c.provider, "--name", name, ...Object.entries(c.fields).flatMap(([k, v]) => ["--field", `${k}=${v}`])]);
   setup.edit?.(dir);

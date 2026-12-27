@@ -1,6 +1,6 @@
 {
   "$schema": "../../../../.blok/project-workflow.schema.json",
-  "name": "WhatsappAssistantConfirm",
+  "name": "whatsapp-assistant/confirm",
   "description": "Meta's GET on the webhook's address before it sends anything there: gives the challenge back when the verify token is the connection's.",
   "version": "1.0.0",
   "trigger": {

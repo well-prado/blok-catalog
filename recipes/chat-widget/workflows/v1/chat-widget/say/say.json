@@ -42,7 +42,9 @@
         "timeout": 504,
         "invalid_input": 422,
         "conflict": 502,
-        "not_found": 502
+        "not_found": 502,
+        "child_failed": 502,
+        "run_key_busy": 503
       }
     }
   },

@@ -1,7 +1,7 @@
 {
   "name": "ai-agent",
-  "version": "1.0.0",
-  "description": "An AI agent that remembers the conversation and uses tools: a signed-in user writes, the model answers, asks for tools and gets their answers, each turn in a durable job of its own. The memory is in the app's own database, and a tool is a workflow step; OpenAI, or any llm/chat@1 node with tools.",
+  "version": "2.0.0",
+  "description": "An AI agent for the signed-in users of an app, on the block @blok/agent: it remembers the conversation, uses your workflows as tools, and asks a person before the ones you choose. Comes with a route and two example tools; any model of the catalog.",
   "keywords": [
     "ai",
     "agent",
@@ -23,11 +23,13 @@
   "connectors": [
     "openai"
   ],
-  "blocks": [],
+  "blocks": [
+    "@blok/agent"
+  ],
   "setup": [
     "blokctl connection add openai --name openai --field apiKey=<sk-...>",
     "Set BLOK_PUBLIC_AGENT_MODEL to the model that answers (one that takes tools)",
-    "Say who the agent is in templates/agent-prompt.txt, and give it your own tools in workflows/v1/agent/turn, one workflow each like workflows/v1/agent/save-note",
-    "The agent works from a queue: run blokctl serve --workers (or blokctl dev --workers)"
+    "Say who the agent is in templates/agent-prompt.txt, and give it your own tools in workflows/v1/agent/answer: any workflow with a description and an \"input\", like workflows/v1/agent/save-note",
+    "It works in durable runs: run blokctl serve --workers (or blokctl dev --workers)"
   ]
 }

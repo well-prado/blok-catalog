@@ -1,6 +1,6 @@
 {
   "name": "chat-widget",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A chat window for any website: one <script>, or a page with only the chat. Visitors need no account, the answer comes word by word, the conversation is still there after a reload, and only the sites you choose may use it. A model answers from what you wrote about your business, or an agent of yours.",
   "keywords": ["chat", "chatbot", "widget", "website", "site", "atendimento", "assistant", "assistente", "agent", "ai", "ia", "openai", "live chat", "customer support", "embed"],
   "connectors": ["openai"],

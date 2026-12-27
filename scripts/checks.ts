@@ -299,7 +299,7 @@ function checkNodeSources(root: string, p: NodePack, add: (r: Rule, at: string, 
   }
 }
 
-const BLOCKS = new Set(["@blok/auth", "@blok/billing", "@blok/notifications", "@blok/storage", "@blok/queue", "@blok/mail", "@blok/webhooks", "@blok/teams", "@blok/ledger", "@blok/audit", "@blok/flags", "@blok/privacy", "@blok/approvals"]);
+const BLOCKS = new Set(["@blok/auth", "@blok/billing", "@blok/notifications", "@blok/storage", "@blok/queue", "@blok/mail", "@blok/webhooks", "@blok/teams", "@blok/ledger", "@blok/audit", "@blok/flags", "@blok/privacy", "@blok/approvals", "@blok/agent"]);
 
 function checkRecipe(root: string, r: Recipe, connectors: Set<string>, add: (r: Rule, at: string, m: string) => void) {
   const at = join(r.dir, "recipe.json");

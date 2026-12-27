@@ -1,0 +1,139 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "slack-assistant/reply",
+  "description": "Answers one message, in its thread when it came from a channel. The run sleeps while a tool works or a person decides.",
+  "version": "1.0.0",
+  "steps": [
+    {
+      "name": "said",
+      "node": "data/map@1",
+      "inputs": {
+        "text": "${request.body.text}"
+      }
+    },
+    {
+      "name": "answered",
+      "node": "workflows/slack-assistant/answer@1",
+      "inputs": {
+        "conversation": "${request.body.conversation}",
+        "owner": "${request.body.owner}",
+        "person": "${request.body.person}",
+        "text": "${said.text}"
+      },
+      "onError": [
+        {
+          "name": "apology",
+          "node": "render/template@1",
+          "inputs": {
+            "template": "slack-assistant-sorry.txt",
+            "data": {}
+          }
+        },
+        {
+          "conditions": [
+            {
+              "if": "${request.body.thread} != null",
+              "steps": [
+                {
+                  "name": "apologized",
+                  "node": "slack/send-message@1",
+                  "inputs": {
+                    "channel": "${request.body.channel}",
+                    "text": "${apology.text}",
+                    "threadTs": "${request.body.thread}"
+                  },
+                  "connect": {
+                    "slack": "slack"
+                  }
+                }
+              ]
+            },
+            {
+              "else": [
+                {
+                  "name": "apologized",
+                  "node": "slack/send-message@1",
+                  "inputs": {
+                    "channel": "${request.body.channel}",
+                    "text": "${apology.text}"
+                  },
+                  "connect": {
+                    "slack": "slack"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conditions": [
+        {
+          "if": "${answered.outcome} == \"answered\"",
+          "steps": [
+            {
+              "name": "short",
+              "node": "text/truncate@1",
+              "inputs": {
+                "text": "${answered.text}",
+                "max": 4000
+              }
+            }
+          ]
+        },
+        {
+          "else": [
+            {
+              "name": "short",
+              "node": "render/template@1",
+              "inputs": {
+                "template": "slack-assistant-sorry.txt",
+                "data": {}
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conditions": [
+        {
+          "if": "${request.body.thread} != null",
+          "steps": [
+            {
+              "name": "sent",
+              "node": "slack/send-message@1",
+              "inputs": {
+                "channel": "${request.body.channel}",
+                "text": "${short.text}",
+                "threadTs": "${request.body.thread}"
+              },
+              "connect": {
+                "slack": "slack"
+              }
+            }
+          ]
+        },
+        {
+          "else": [
+            {
+              "name": "sent",
+              "node": "slack/send-message@1",
+              "inputs": {
+                "channel": "${request.body.channel}",
+                "text": "${short.text}"
+              },
+              "connect": {
+                "slack": "slack"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "result": {
+    "conversation": "${request.body.conversation}"
+  }
+}

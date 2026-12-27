@@ -1,0 +1,36 @@
+{
+  "$schema": "../../../../.blok/project-workflow.schema.json",
+  "name": "slack-assistant/turn",
+  "description": "One message of the queue, in the order they came: starts its reply behind the conversation's open one. Past 30 messages in 10 minutes a person gets no answer.",
+  "version": "1.0.0",
+  "trigger": {
+    "queue": {
+      "name": "slack-assistant"
+    }
+  },
+  "steps": [
+    {
+      "name": "limit",
+      "node": "limit/check@1",
+      "inputs": {
+        "key": "slack-assistant:${request.body.person}",
+        "limit": 30,
+        "windowMs": 600000
+      }
+    },
+    {
+      "name": "started",
+      "node": "run/start@1",
+      "inputs": {
+        "workflow": "workflows/slack-assistant/reply@1",
+        "key": "slack-assistant:${request.body.conversation}",
+        "wait": false,
+        "input": "${request.body}"
+      },
+      "if": "${limit.allowed} == true"
+    }
+  ],
+  "result": {
+    "conversation": "${request.body.conversation}"
+  }
+}

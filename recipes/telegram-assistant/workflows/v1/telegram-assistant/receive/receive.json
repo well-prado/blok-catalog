@@ -1,6 +1,6 @@
 {
   "$schema": "../../../../.blok/project-workflow.schema.json",
-  "name": "TelegramAssistantReceive",
+  "name": "telegram-assistant/receive",
   "description": "Telegram's webhook: checks the secret token (401 otherwise) and queues each message with text or voice once. A chat that sends more than 30 messages in 10 minutes is not answered until the window passes.",
   "version": "1.0.0",
   "trigger": {

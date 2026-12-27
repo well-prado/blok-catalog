@@ -1,6 +1,6 @@
 {
   "$schema": "../../../../.blok/project-workflow.schema.json",
-  "name": "WhatsappAssistantReceive",
+  "name": "whatsapp-assistant/receive",
   "description": "Meta's signed events: checks the signature (401 otherwise) and queues each message once, whatever the times Meta sends it. Delivery statuses are left alone.",
   "version": "1.0.0",
   "trigger": {

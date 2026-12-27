@@ -27,7 +27,7 @@ beforeAll(async () => {
   other = Bun.serve({ port: 0, hostname: "127.0.0.1", fetch: page });
   app = await ejected();
 }, 60_000);
-const ejected = (more: (dir: string) => void = () => {}) =>
+const ejected = (more: (dir: string) => void = () => {}, setup: object = {}) =>
   recipeApp("chat-widget", {
     connections: { openai: { provider: "openai", fields: { apiKey: FAKE_KEY, apiBase: `${openai.url}/v1` } } },
     env: { BLOK_PUBLIC_CHAT_MODEL: "gpt-test" },
@@ -37,6 +37,7 @@ const ejected = (more: (dir: string) => void = () => {}) =>
       writeFileSync(file, JSON.stringify({ ...blok, defaults: { ...blok.defaults, cors: [{ prefix: "/chat/", origins: [origin(site)] }] } }));
       more(dir);
     },
+    ...setup,
   });
 afterAll(() => {
   app?.stop();
@@ -156,6 +157,36 @@ describe.skipIf(!hasBlokctl)("the routes", () => {
     expect(left(bia.visitor)).toBe(0);
     expect((await call("GET", "/messages", cara.token)).status).toBe(200);
   }, 20_000);
+});
+
+describe.skipIf(!hasBlokctl)("an agent with tools, as the README says", () => {
+  test("its two files, written in the app, answer later, in order, with the conversation in mind", async () => {
+    const readme = readFileSync(join(import.meta.dir, "../README.md"), "utf8");
+    const files = [...readme.matchAll(/```json file=(\S+)\n([\s\S]*?)```/g)];
+    expect(files.map((f) => f[1])).toEqual(["answer", "agent"].map((n) => `workflows/v1/chat-widget/${n}/${n}.json`));
+    const agent = await ejected((dir) => {
+      for (const [, path, text] of files) {
+        mkdirSync(join(dir, path!, ".."), { recursive: true });
+        writeFileSync(join(dir, path!), text!);
+      }
+    }, { also: [["recipe", "ai-agent"]], workers: true, env: { BLOK_PUBLIC_CHAT_MODEL: "gpt-test", BLOK_PUBLIC_AGENT_MODEL: "gpt-test" } });
+    try {
+      const at = async (method: string, path: string, token?: string, body?: object) =>
+        fetch(`${agent.url}/chat${path}`, { method, headers: { ...(token && { "x-chat-token": token }), ...(body && { "content-type": "application/json" }) }, body: body && JSON.stringify(body) });
+      const { token } = (await (await at("POST", "/session")).json()) as any;
+      openai.reset();
+      const first = events(await (await at("POST", "/messages", token, { id: "message-1", text: "open on Sunday" })).text());
+      expect(first.at(-1)).toEqual({ event: "done", data: { id: "message-1", text: null } });
+      await (await at("POST", "/messages", token, { id: "message-1", text: "open on Sunday" })).text(); // the same one again
+      await (await at("POST", "/messages", token, { id: "message-2", text: "and Monday" })).text();
+      const said = async () => ((await (await at("GET", "/messages", token)).json()) as any).messages.map((m: any) => [m.role, m.text]);
+      for (let i = 0; i < 100 && (await said()).length < 4; i++) await Bun.sleep(100);
+      expect((await said()).filter((m: any) => m[0] === "assistant")).toEqual([["assistant", "echo: open on Sunday"], ["assistant", "echo: and Monday"]]);
+      expect(openai.requestsTo(COMPLETIONS).map((r: any) => r.body.messages.length)).toEqual([2, 4]);
+    } finally {
+      agent.stop();
+    }
+  }, 60_000);
 });
 
 describe.skipIf(!hasBlokctl || !chromium)("the window, on a page of another site", () => {
