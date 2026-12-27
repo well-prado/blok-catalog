@@ -5695,7 +5695,7 @@
         }
       ],
       "path": "connectors/ai/mcp",
-      "version": "0.1.2"
+      "version": "0.1.3"
     },
     {
       "category": "ai",
@@ -144798,7 +144798,7 @@
       ],
       "name": "pdf/create",
       "path": "nodes/pdf/create",
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "connections": {},
