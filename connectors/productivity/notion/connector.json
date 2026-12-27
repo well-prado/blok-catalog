@@ -1,6 +1,6 @@
 {
   "name": "notion",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "category": "productivity",
   "description": "Create, find, read, query and update pages and databases in Notion, read and add their content, comment, list people and check webhooks.",
   "keywords": ["notion", "database", "page", "notes", "wiki", "crm", "tasks", "docs", "productivity", "blocks", "search", "comment", "content", "webhook", "trigger", "listen"],

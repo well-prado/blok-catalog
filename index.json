@@ -23981,7 +23981,15 @@
           },
           "output": {
             "additionalProperties": false,
-            "properties": {},
+            "properties": {
+              "nextAt": {
+                "description": "When it is called again (unix ms). From BLOK 3.0.0-beta.43 the app may sleep until then.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "nextAt"
+            ],
             "type": "object"
           }
         },
@@ -24424,7 +24432,7 @@
         }
       ],
       "path": "connectors/communication/gmail",
-      "version": "0.6.0"
+      "version": "0.7.0"
     },
     {
       "category": "communication",
@@ -99793,7 +99801,15 @@
           },
           "output": {
             "additionalProperties": false,
-            "properties": {},
+            "properties": {
+              "nextAt": {
+                "description": "When it is called again (unix ms). From BLOK 3.0.0-beta.43 the app may sleep until then.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "nextAt"
+            ],
             "type": "object"
           }
         },
@@ -99923,7 +99939,7 @@
         }
       ],
       "path": "connectors/productivity/airtable",
-      "version": "0.4.0"
+      "version": "0.5.0"
     },
     {
       "category": "productivity",
@@ -105805,7 +105821,15 @@
           },
           "output": {
             "additionalProperties": false,
-            "properties": {},
+            "properties": {
+              "nextAt": {
+                "description": "When it is called again (unix ms). From BLOK 3.0.0-beta.43 the app may sleep until then.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "nextAt"
+            ],
             "type": "object"
           }
         },
@@ -106000,7 +106024,7 @@
         }
       ],
       "path": "connectors/productivity/google-calendar",
-      "version": "0.4.0"
+      "version": "0.5.0"
     },
     {
       "category": "productivity",
@@ -107430,7 +107454,15 @@
           },
           "output": {
             "additionalProperties": false,
-            "properties": {},
+            "properties": {
+              "nextAt": {
+                "description": "When it is called again (unix ms). From BLOK 3.0.0-beta.43 the app may sleep until then.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "nextAt"
+            ],
             "type": "object"
           }
         },
@@ -107765,7 +107797,7 @@
         }
       ],
       "path": "connectors/productivity/google-drive",
-      "version": "0.4.0"
+      "version": "0.5.0"
     },
     {
       "category": "productivity",
@@ -108563,7 +108595,15 @@
           },
           "output": {
             "additionalProperties": false,
-            "properties": {},
+            "properties": {
+              "nextAt": {
+                "description": "When it is called again (unix ms). From BLOK 3.0.0-beta.43 the app may sleep until then.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "nextAt"
+            ],
             "type": "object"
           }
         },
@@ -108810,7 +108850,7 @@
         }
       ],
       "path": "connectors/productivity/google-sheets",
-      "version": "0.5.0"
+      "version": "0.6.0"
     },
     {
       "category": "productivity",
@@ -112153,7 +112193,15 @@
           },
           "output": {
             "additionalProperties": false,
-            "properties": {},
+            "properties": {
+              "nextAt": {
+                "description": "When it is called again (unix ms). From BLOK 3.0.0-beta.43 the app may sleep until then.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "nextAt"
+            ],
             "type": "object"
           }
         },
@@ -112203,7 +112251,15 @@
           },
           "output": {
             "additionalProperties": false,
-            "properties": {},
+            "properties": {
+              "nextAt": {
+                "description": "When it is called again (unix ms). From BLOK 3.0.0-beta.43 the app may sleep until then.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "nextAt"
+            ],
             "type": "object"
           }
         },
@@ -113087,7 +113143,7 @@
         }
       ],
       "path": "connectors/productivity/msgraph",
-      "version": "0.5.0"
+      "version": "0.6.0"
     },
     {
       "category": "productivity",
@@ -114279,7 +114335,15 @@
           },
           "output": {
             "additionalProperties": false,
-            "properties": {},
+            "properties": {
+              "nextAt": {
+                "description": "When it is called again (unix ms). From BLOK 3.0.0-beta.43 the app may sleep until then.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "nextAt"
+            ],
             "type": "object"
           }
         },
@@ -114611,7 +114675,7 @@
         }
       ],
       "path": "connectors/productivity/notion",
-      "version": "0.4.0"
+      "version": "0.5.0"
     },
     {
       "category": "productivity",
@@ -144992,7 +145056,15 @@
         },
         "output": {
           "additionalProperties": false,
-          "properties": {},
+          "properties": {
+            "nextAt": {
+              "description": "When it is called again (unix ms). From BLOK 3.0.0-beta.43 the app may sleep until then.",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "nextAt"
+          ],
           "type": "object"
         },
         "retryable": [
@@ -145044,7 +145116,7 @@
       ],
       "name": "rss/listen",
       "path": "nodes/rss/listen",
-      "version": "1.0.0"
+      "version": "1.1.0"
     },
     {
       "connections": {},

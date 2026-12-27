@@ -9,7 +9,7 @@ type State = { historyId: string; at: number; since?: number; page?: string }; /
 const PAGE = 100; // one message costs 20 of the 6,000 units a user has a minute
 const AT_ONCE = 10;
 
-export default async function execute(input: Input, ctx: GmailCtx & PollCtx): Promise<{}> {
+export default async function execute(input: Input, ctx: GmailCtx & PollCtx): Promise<{ nextAt: number }> {
   const label = input.labelId ?? "INBOX";
   const get = (path: string, q: Record<string, string | undefined>) =>
     gmail(ctx, "GET", `/gmail/v1/users/me${path}?${new URLSearchParams(Object.entries(q).filter((x): x is [string, string] => x[1] !== undefined))}`);

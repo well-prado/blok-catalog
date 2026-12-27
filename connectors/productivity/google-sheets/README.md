@@ -152,7 +152,7 @@ screen is in Testing, Google ends the sign-in after seven days: publish it, or k
 
 ## A workflow for each new item
 
-The app has to stay running to listen, so on BLOK Cloud it does not sleep; an app that must sleep looks on a `cron` instead.
+Each look says when the next one is (`nextAt`), and from BLOK 3.0.0-beta.43 the app may sleep until then. An older BLOK keeps it running.
 When the service says it was asked too often, the next look waits as long as it asked. A changed input starts from now again.
 
 ### `google-sheets/listen@1`
@@ -167,6 +167,7 @@ Runs a workflow for each row added below the last one of a Google Sheets tab. It
 
 ## Changelog
 
+- 0.6.0: a source says when it looks next (`nextAt`), so that an app on BLOK 3.0.0-beta.43 may sleep until then (Plane CAT-115).
 - 0.5.0: `google-sheets/listen@1`: a workflow for each new item (Plane CAT-100). `google-sheets/list-new-rows@1` no longer fails when the last row is the last one the tab has room for.
 - 0.4.1: `blokctl connection connect` signs in and renews the token; `auth` and `test` in `connector.json` (Plane CAT-99).
 - 0.4.0: `google-sheets/delete-rows@1`, `google-sheets/add-tab@1`, `google-sheets/delete-tab@1`, `google-sheets/copy-tab@1` and `google-sheets/list-new-rows@1`.

@@ -1,6 +1,6 @@
 {
   "name": "google-drive",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "category": "productivity",
   "description": "List, read, upload, download, copy, move, share and trash Google Drive files and folders through the Drive API v3, with an OAuth access token the app obtains.",
   "keywords": ["google", "drive", "google-drive", "files", "upload", "download", "storage", "folder", "documents", "share", "move", "copy", "trash", "changes", "trigger", "listen"],

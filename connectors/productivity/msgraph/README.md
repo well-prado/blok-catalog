@@ -324,7 +324,7 @@ administrator's consent.
 
 ## A workflow for each new item
 
-The app has to stay running to listen, so on BLOK Cloud it does not sleep; an app that must sleep looks on a `cron` instead.
+Each look says when the next one is (`nextAt`), and from BLOK 3.0.0-beta.43 the app may sleep until then. An older BLOK keeps it running.
 When the service says it was asked too often, the next look waits as long as it asked. A changed input starts from now again.
 
 ### `msgraph/listen-mail@1`
@@ -349,6 +349,7 @@ Runs a workflow for each new file in OneDrive or SharePoint, or each change of o
 
 ## Changelog
 
+- 0.6.0: a source says when it looks next (`nextAt`), so that an app on BLOK 3.0.0-beta.43 may sleep until then (Plane CAT-115).
 - 0.5.0: `msgraph/listen-files@1`, `msgraph/listen-mail@1`: a workflow for each new item (Plane CAT-100).
 - 0.4.1: `blokctl connection connect` signs in and renews the token; `auth` and `test` in `connector.json` (Plane CAT-99).
 ### 0.4.0 - 2026-12-24
