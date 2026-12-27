@@ -76,6 +76,8 @@ account from it, and BLOK gets the token and renews it (BLOK's guide `connected-
 - `pkce`: `true` only where the documentation has it for an app that also holds a client secret.
 - `expiresIn`: the token's life in seconds. BLOK counts on it when the answer does not say, so leave it out where a token
   may never end (Slack without token rotation).
+- `callbackHost` (BLOK 3.0.0-beta.43 on): `127.0.0.1` for a service that refuses `localhost` in the address a person comes
+  back to on their own computer (Spotify).
 - `clientAuth`: `basic` when the token address takes the client in an `Authorization` header; `body` when unset.
 - `fields`: where each connection field comes from in the token answer (`instance_url`), or in the address the person came
   back to (`callback.realmId`). Unset, `accessToken` is `access_token`.

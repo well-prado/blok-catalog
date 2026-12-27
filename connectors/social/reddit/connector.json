@@ -1,6 +1,6 @@
 {
   "name": "reddit",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "category": "social",
   "description": "Read and search Reddit posts and comments, publish posts and reply, through the Reddit Data API.",
   "keywords": [
@@ -23,12 +23,29 @@
     "reddit": {
       "provider": "reddit",
       "fields": {
-        "accessToken": "An OAuth 2.0 access token (secret) with the read scope, and submit to post or comment. It lasts an hour: the app mints it.",
+        "accessToken": "An OAuth 2.0 access token (secret) with the read scope, and submit to post or comment. It lasts an hour; BLOK renews it for a connected account.",
         "userAgent": "What your app calls itself, unique and with its version, e.g. web:com.example.app:v1.2 (by /u/name). Reddit limits generic ones.",
         "apiBase": "Optional. Default https://oauth.reddit.com; the tests point it at the fake."
       }
     }
   },
   "dependencies": {},
-  "test": { "node": "reddit/list-posts@1", "inputs": { "subreddit": "test", "limit": 1 } }
+  "auth": {
+    "type": "oauth2",
+    "authorizeUrl": "https://www.reddit.com/api/v1/authorize",
+    "tokenUrl": "https://www.reddit.com/api/v1/access_token",
+    "pkce": false,
+    "refresh": "keeps",
+    "expiresIn": 3600,
+    "clientAuth": "basic",
+    "authorizeParams": { "duration": "permanent" },
+    "scopes": {
+      "reddit/list-posts@1": ["read"],
+      "reddit/search-posts@1": ["read"],
+      "reddit/get-comments@1": ["read"],
+      "reddit/submit-post@1": ["submit"],
+      "reddit/comment@1": ["submit"]
+    }
+  },
+  "test": { "node": "reddit/list-posts@1", "inputs": { "subreddit": "test", "limit": 1 }, "passes": ["forbidden"] }
 }

@@ -87358,7 +87358,7 @@
         }
       ],
       "path": "connectors/media/spotify",
-      "version": "0.1.2"
+      "version": "0.1.3"
     },
     {
       "category": "messaging",
@@ -132980,7 +132980,7 @@
       "connections": {
         "reddit": {
           "fields": {
-            "accessToken": "An OAuth 2.0 access token (secret) with the read scope, and submit to post or comment. It lasts an hour: the app mints it.",
+            "accessToken": "An OAuth 2.0 access token (secret) with the read scope, and submit to post or comment. It lasts an hour; BLOK renews it for a connected account.",
             "apiBase": "Optional. Default https://oauth.reddit.com; the tests point it at the fake.",
             "userAgent": "What your app calls itself, unique and with its version, e.g. web:com.example.app:v1.2 (by /u/name). Reddit limits generic ones."
           },
@@ -133554,7 +133554,7 @@
         }
       ],
       "path": "connectors/social/reddit",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "category": "social",

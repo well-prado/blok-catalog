@@ -75,11 +75,12 @@ blokctl connection connect spotify --connector spotify
 
 The sign-in asks for the scopes of the Nodes your workflows use (`auth` in `connector.json`), and the step names the
 account like any connection. Spotify ends every sign-in after six months, renewed or not: the account then turns to
-`reconnect`, and the person signs in again. Spotify refuses `localhost` as the address to come back to: with `blokctl
-dev` running, add `--url http://127.0.0.1:3000` to `connect`, and register
-`http://127.0.0.1:3000/.well-known/blok/oauth/callback` in the app (Plane BLOK-474).
+`reconnect`, and the person signs in again. Spotify refuses `localhost` as the address to come back to,
+so on your computer BLOK uses `127.0.0.1` (BLOK 3.0.0-beta.43 on): register
+`http://127.0.0.1:3000/.well-known/blok/oauth/callback` in the app, with the port of your `blokctl dev`.
 
 ## Changelog
 
+- 0.1.3: the sign-in on your computer comes back to `127.0.0.1` by itself (Plane CAT-114).
 - 0.1.2: `blokctl connection connect` signs in and renews the token (Plane CAT-105).
 - 0.1.0: first release.

@@ -19,7 +19,7 @@ or less is waited for once inside the node. Reddit's own refusals, sent with HTT
 
 `reddit`, provider `reddit`:
 
-- `accessToken`: An OAuth 2.0 access token (secret) with the read scope, and submit to post or comment. It lasts an hour: the app mints it.
+- `accessToken`: An OAuth 2.0 access token (secret) with the read scope, and submit to post or comment. It lasts an hour; BLOK renews it for a connected account.
 - `userAgent`: What your app calls itself, unique and with its version, e.g. web:com.example.app:v1.2 (by /u/name). Reddit limits generic ones.
 - `apiBase`: Optional. Default https://oauth.reddit.com; the tests point it at the fake.
 
@@ -30,9 +30,9 @@ blokctl connection add reddit --name reddit --field accessToken=<accessToken> --
 ## Access
 
 Reddit approves each app before it may use the Data API, and its terms ask for an agreement when the use is commercial:
-see the [Data API terms](https://redditinc.com/policies/data-api-terms). Then mint the token with a `POST` to
-`https://www.reddit.com/api/v1/access_token`, HTTP Basic with the app's id and secret: `grant_type=client_credentials`
-to read, `grant_type=refresh_token` to act as the account that authorized the app.
+see the [Data API terms](https://redditinc.com/policies/data-api-terms). Then let BLOK sign in, or mint the token yourself
+with a `POST` to `https://www.reddit.com/api/v1/access_token`, HTTP Basic with the app's id and secret:
+`grant_type=client_credentials` to read, with no account behind it.
 
 ## Writing twice
 
@@ -77,6 +77,22 @@ bun test             # from this folder, against the fake
 bun run fake         # the fake alone
 ```
 
+## Signing in
+
+BLOK can sign in and renew the token itself. Make a "web app" at [reddit.com/prefs/apps](https://www.reddit.com/prefs/apps),
+keep its id and secret in a connection, and connect:
+
+```bash
+blokctl connection add reddit --name reddit-app --field clientId=... --field clientSecret=...
+blokctl connection add reddit --name reddit --field userAgent="web:com.example.app:v1.2 (by /u/name)"
+blokctl connection connect reddit --connector reddit
+```
+
+The sign-in asks for the scopes of the Nodes your workflows use (`auth` in `connector.json`), and the step names the
+account like any connection. `userAgent` stays in an ordinary connection with the account's name. Reddit lets a comment
+through with any scope; BLOK asks for `submit`, so the person is told that the app writes in their name.
+
 ## Changelog
 
+- 0.1.2: `blokctl connection connect` signs in and renews the token (Plane CAT-107).
 - 0.1.0: first release.

@@ -10488,7 +10488,7 @@ Adds tracks or episodes to a playlist. Spotify takes no idempotency key: a step 
 - Effects: `spotify.write`
 - Connections: `spotify`
 - Add: `blokctl node add spotify/add-to-playlist@1`
-- Version: 0.1.2 (connector spotify)
+- Version: 0.1.3 (connector spotify)
 
 ## spotify/create-playlist@1
 
@@ -10500,7 +10500,7 @@ Creates a playlist in the token's account. Spotify takes no idempotency key: a s
 - Effects: `spotify.write`
 - Connections: `spotify`
 - Add: `blokctl node add spotify/create-playlist@1`
-- Version: 0.1.2 (connector spotify)
+- Version: 0.1.3 (connector spotify)
 
 ## spotify/recently-played@1
 
@@ -10512,7 +10512,7 @@ Lists the tracks the account played last.
 - Effects: none
 - Connections: `spotify`
 - Add: `blokctl node add spotify/recently-played@1`
-- Version: 0.1.2 (connector spotify)
+- Version: 0.1.3 (connector spotify)
 
 ## spotify/search-tracks@1
 
@@ -10524,7 +10524,7 @@ Searches tracks.
 - Effects: none
 - Connections: `spotify`
 - Add: `blokctl node add spotify/search-tracks@1`
-- Version: 0.1.2 (connector spotify)
+- Version: 0.1.3 (connector spotify)
 
 ## kafka/listen@1
 
@@ -16056,7 +16056,7 @@ Comments on a post, or replies to a comment. Reddit takes no idempotency key: a 
 - Effects: `reddit.post`
 - Connections: `reddit`
 - Add: `blokctl node add reddit/comment@1`
-- Version: 0.1.1 (connector reddit)
+- Version: 0.1.2 (connector reddit)
 
 ## reddit/get-comments@1
 
@@ -16068,7 +16068,7 @@ Reads a post's comments, replies included, flattened in reading order.
 - Effects: none
 - Connections: `reddit`
 - Add: `blokctl node add reddit/get-comments@1`
-- Version: 0.1.1 (connector reddit)
+- Version: 0.1.2 (connector reddit)
 
 ## reddit/list-posts@1
 
@@ -16080,7 +16080,7 @@ Lists a subreddit's posts, a page at a time.
 - Effects: none
 - Connections: `reddit`
 - Add: `blokctl node add reddit/list-posts@1`
-- Version: 0.1.1 (connector reddit)
+- Version: 0.1.2 (connector reddit)
 
 ## reddit/search-posts@1
 
@@ -16092,7 +16092,7 @@ Searches posts on all of Reddit or in one subreddit.
 - Effects: none
 - Connections: `reddit`
 - Add: `blokctl node add reddit/search-posts@1`
-- Version: 0.1.1 (connector reddit)
+- Version: 0.1.2 (connector reddit)
 
 ## reddit/submit-post@1
 
@@ -16104,7 +16104,7 @@ Publishes a post in a subreddit: a text or a link. Reddit takes no idempotency k
 - Effects: `reddit.post`
 - Connections: `reddit`
 - Add: `blokctl node add reddit/submit-post@1`
-- Version: 0.1.1 (connector reddit)
+- Version: 0.1.2 (connector reddit)
 
 ## strava/create-activity@1
 
