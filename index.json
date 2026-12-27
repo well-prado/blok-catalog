@@ -146042,7 +146042,7 @@
         "Set BLOK_PUBLIC_APP_URL to your app's address, such as https://app.example.com",
         "Waiting and sending need the workers: run blokctl serve --workers (or blokctl dev --workers)"
       ],
-      "version": "1.0.0"
+      "version": "1.1.0"
     },
     {
       "blocks": [
@@ -146082,7 +146082,7 @@
         "Set BLOK_PUBLIC_APP_URL to your app's address, such as https://app.example.com",
         "Waiting and sending need the workers: run blokctl serve --workers (or blokctl dev --workers)"
       ],
-      "version": "1.0.0"
+      "version": "1.1.0"
     },
     {
       "blocks": [
