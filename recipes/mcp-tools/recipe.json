@@ -1,6 +1,8 @@
 {
   "name": "mcp-tools",
   "version": "1.0.0",
+  "title": "Tools from an MCP server",
+  "titles": { "pt-BR": "Ferramentas de um servidor MCP" },
   "description": "The tools of an MCP server, given to an agent of @blok/agent: one workflow lists them, the other runs one. A person can be asked before each, and only the tools you name are offered.",
   "keywords": [
     "mcp",

@@ -1,6 +1,8 @@
 {
   "name": "ad-conversions",
   "version": "1.0.0",
+  "title": "Report sales to ads",
+  "titles": { "pt-BR": "Avisar vendas aos anúncios" },
   "description": "Server-side ad conversions: each sale is sent to every ad platform turned on (Meta Conversions API, Google Ads, GA4, TikTok), each from its own queue, with the pixel's event id for dedupe and the buyer's e-mail and phone hashed with SHA-256 before anything is stored or sent, once per sale and platform.",
   "keywords": ["conversions", "conversion-api", "capi", "meta", "facebook", "google-ads", "ga4", "tiktok", "pixel", "dedupe", "ads", "marketing", "attribution", "purchase", "sha256"],
   "connectors": ["meta-capi", "google-ads", "ga4", "tiktok"],

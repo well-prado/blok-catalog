@@ -1,6 +1,8 @@
 {
   "name": "rag",
   "version": "1.1.0",
+  "title": "Ask your documents",
+  "titles": { "pt-BR": "Perguntar aos documentos" },
   "description": "Questions answered from your own documents (RAG): a signed-in user uploads a PDF, Word, OpenDocument or RTF file, its text is chunked, embedded with OpenAI and stored in Qdrant under its owner; a question is embedded, its closest chunks found among the asker's documents only, and Claude answers from them, with the sources.",
   "keywords": ["rag", "retrieval", "embeddings", "vector", "semantic-search", "qdrant", "openai", "anthropic", "claude", "llm", "pdf", "docx", "word", "documents", "question-answering", "chunk"],
   "connectors": ["openai", "qdrant", "anthropic"],

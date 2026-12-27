@@ -305,6 +305,10 @@ function checkRecipe(root: string, r: Recipe, connectors: Set<string>, add: (r: 
   if (!m) return add("recipe", r.dir, "no recipe.json: the folder is not a recipe");
   if (m.name !== r.name) add("recipe", at, `name must be its folder: "${r.name}"`);
   for (const k of ["version", "description"]) if (typeof m[k] !== "string" || !m[k]) add("recipe", at, `no ${k}`);
+  const short = (t: unknown) => typeof t === "string" && t.trim() === t && t.length > 0 && t.length <= 30;
+  if (!short(m.title)) add("recipe", at, "title must be a short name of at most 30 characters, in English: Studio shows it on the recipe's card");
+  for (const [lang, t] of Object.entries(m.titles ?? {}))
+    if (!/^[a-z]{2}(-[A-Z]{2})?$/.test(lang) || !short(t)) add("recipe", at, `titles.${lang} must be the title in that language (such as pt-BR), of at most 30 characters`);
   if (!isStrings(m.keywords) || !m.keywords.length) add("recipe", at, "keywords must be a non-empty list of words");
   for (const k of ["connectors", "blocks", "setup"]) if (m[k] !== undefined && !isStrings(m[k])) add("recipe", at, `${k} must be a list of strings`);
   for (const c of m.connectors ?? []) if (!connectors.has(c)) add("recipe", at, `needs connector "${c}", which the catalog does not have`);

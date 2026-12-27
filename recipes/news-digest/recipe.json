@@ -1,6 +1,8 @@
 {
   "name": "news-digest",
   "version": "1.0.0",
+  "title": "News of the day",
+  "titles": { "pt-BR": "Notícias do dia" },
   "description": "A daily e-mail with the news that matters to you, written by AI: it reads the RSS feeds you follow every hour, keeps each item once, and every morning the model picks and sums up what is new, with links. Feeds are added and taken off by routes.",
   "keywords": [
     "news",
