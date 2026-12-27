@@ -1,6 +1,8 @@
 {
   "name": "typeform-to-slack",
   "version": "1.0.0",
+  "title": "Typeform to Slack",
+  "titles": { "pt-BR": "Typeform no Slack" },
   "description": "Every five minutes reads the answers a Typeform form got since the last look and posts each one to a Slack channel, once. No webhook and no public address: it shows how to keep a polling node's cursor.",
   "keywords": [
     "typeform",

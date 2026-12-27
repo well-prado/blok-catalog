@@ -140,6 +140,8 @@ export function buildIndex(root: string): string {
     .filter((r) => r.manifest)
     .map(({ dir, manifest: m }) => ({
       name: m.name,
+      title: m.title,
+      titles: m.titles ?? {},
       version: m.version,
       description: m.description,
       keywords: m.keywords,

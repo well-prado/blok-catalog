@@ -1,6 +1,8 @@
 {
   "name": "gmail-triage",
   "version": "1.0.0",
+  "title": "Sort Gmail",
+  "titles": { "pt-BR": "Separar o Gmail" },
   "description": "Sorts your Gmail with AI: every five minutes each new message in the inbox is read, gets a label (to reply, to read, bills, newsletters) and, when somebody expects an answer, a draft of it in the same thread. Nothing is sent: a person checks the draft and sends it.",
   "keywords": [
     "gmail",

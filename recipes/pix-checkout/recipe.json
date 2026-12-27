@@ -1,6 +1,8 @@
 {
   "name": "pix-checkout",
   "version": "1.0.0",
+  "title": "Charge with Pix",
+  "titles": { "pt-BR": "Cobrar com Pix" },
   "description": "Pix checkout on Asaas: a signed-in buyer's order is charged once (Idempotency-Key required, one charge per order id), the route answers the Pix copia e cola and QR code, and Asaas's webhook, checked by its access token, marks the order paid once however often it is delivered.",
   "keywords": ["pix", "checkout", "payment", "pagamento", "cobranca", "qrcode", "qr", "copia-e-cola", "asaas", "webhook", "order", "idempotency", "brazil"],
   "connectors": ["asaas"],

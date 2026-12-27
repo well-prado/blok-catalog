@@ -1,6 +1,8 @@
 {
   "name": "ai-agent",
   "version": "1.0.0",
+  "title": "Agent with memory",
+  "titles": { "pt-BR": "Agente com memória" },
   "description": "An AI agent that remembers the conversation and uses tools: a signed-in user writes, the model answers, asks for tools and gets their answers, each turn in a durable job of its own. The memory is in the app's own database, and a tool is a workflow step; OpenAI, or any llm/chat@1 node with tools.",
   "keywords": [
     "ai",

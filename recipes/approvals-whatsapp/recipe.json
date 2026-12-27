@@ -1,6 +1,8 @@
 {
   "name": "approvals-whatsapp",
   "version": "1.0.0",
+  "title": "Approve in WhatsApp",
+  "titles": { "pt-BR": "Aprovar pelo WhatsApp" },
   "description": "A workflow asks people on WhatsApp and waits: an approved template with Approve and Refuse (or a link for a text or a form), for @blok/approvals. The press is checked by Meta's signature, only the people asked can answer, and the outcome comes back as a message.",
   "keywords": [
     "approval",

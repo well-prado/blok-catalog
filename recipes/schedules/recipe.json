@@ -1,6 +1,8 @@
 {
   "name": "schedules",
   "version": "1.0.0",
+  "title": "Users' schedules",
+  "titles": { "pt-BR": "Agendas dos usuários" },
   "description": "Schedules your users create at run time, each with its own cron and time zone: kept in a table, swept every minute, and each time of each schedule queued as one job, never twice and never skipped, also when a server dies in the middle.",
   "keywords": ["schedule", "schedules", "cron", "timezone", "recurring", "reminder", "scheduler", "queue", "jobs", "dynamic"],
   "connectors": [],

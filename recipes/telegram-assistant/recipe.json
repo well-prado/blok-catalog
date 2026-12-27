@@ -1,6 +1,8 @@
 {
   "name": "telegram-assistant",
   "version": "1.0.0",
+  "title": "Telegram assistant",
+  "titles": { "pt-BR": "Assistente no Telegram" },
   "description": "An AI assistant on Telegram: people write or send a voice message, it is transcribed, and the model answers with the conversation in mind, from what you wrote about your business. Each message is a durable job, answered once.",
   "keywords": [
     "ai",

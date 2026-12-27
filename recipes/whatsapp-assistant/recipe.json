@@ -1,6 +1,8 @@
 {
   "name": "whatsapp-assistant",
   "version": "1.0.0",
+  "title": "WhatsApp assistant",
+  "titles": { "pt-BR": "Assistente no WhatsApp" },
   "description": "An AI assistant on WhatsApp: people write or send a voice message, it is transcribed, and the model answers with the conversation in mind, from what you wrote about your business. Each message is a durable job, answered once.",
   "keywords": [
     "ai",

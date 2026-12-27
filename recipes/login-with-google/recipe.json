@@ -1,6 +1,8 @@
 {
   "name": "login-with-google",
   "version": "1.1.0",
+  "title": "Sign in with Google",
+  "titles": { "pt-BR": "Entrar com Google" },
   "description": "Sign in with Google (or any OpenID Connect provider) by the authorization code flow with PKCE: oidc/authorize-url@1 and oidc/exchange-code@1, state, nonce and verifier kept in the database and spent once with once/claim@1, the user found or made by the provider account or its verified e-mail, and the session opened by @blok/auth 3's auth/issue-session@1 (access token and refresh token) set as cookies.",
   "keywords": ["login", "signin", "sso", "google", "oidc", "openid", "oauth", "pkce", "social login", "microsoft", "apple", "keycloak", "auth", "session"],
   "connectors": ["oidc"],
