@@ -1,6 +1,8 @@
 {
   "name": "invoice-on-paid",
   "version": "1.0.0",
+  "title": "Invoice when paid",
+  "titles": { "pt-BR": "Nota fiscal ao pagar" },
   "description": "Issues the NFS-e of each confirmed payment with Focus NFe and e-mails it: a signed event (or the app's payment webhook) queues the issue once per payment, a job polls Focus until the city hall authorizes the note, keeps its status, number and links, and Resend sends the customer the PDF link once.",
   "keywords": ["nfse", "nfs-e", "nota-fiscal", "invoice", "fiscal", "focusnfe", "nfeio", "payment", "paid", "email", "resend", "queue", "brazil"],
   "connectors": ["focusnfe", "resend"],

@@ -1,6 +1,8 @@
 {
   "name": "contact-form",
   "version": "1.0.0",
+  "title": "Contact form",
+  "titles": { "pt-BR": "Formulário de contato" },
   "description": "A public contact form: checks a captcha token (Cloudflare Turnstile; reCAPTCHA or hCaptcha by the same captcha/verify@1 interface), rate limits each IP with limit/check@1, keeps the message in a table and e-mails it to the team through Resend from a queue.",
   "keywords": ["contact", "contato", "form", "formulario", "fale-conosco", "captcha", "turnstile", "recaptcha", "hcaptcha", "spam", "rate-limit", "email", "resend", "queue"],
   "connectors": ["turnstile", "resend"],

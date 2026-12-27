@@ -52,7 +52,7 @@ const ECHO_FILES: Record<string, unknown> = {
 
 const PING = "recipes/ping";
 const PING_FILES: Record<string, unknown> = {
-  "recipe.json": { name: "ping", version: "1.0.0", description: "Echoes a ping (a fixture).", keywords: ["ping"], connectors: ["echo"], blocks: ["@blok/auth"] },
+  "recipe.json": { name: "ping", version: "1.0.0", title: "Ping", titles: { "pt-BR": "Pingar" }, description: "Echoes a ping (a fixture).", keywords: ["ping"], connectors: ["echo"], blocks: ["@blok/auth"] },
   "README.md": "# ping\n",
   "tests/ping.test.ts": "// a fixture\n",
   "workflows/v1/ping/ping.json": { $schema: "../../../.blok/project-workflow.schema.json", name: "Ping", steps: [] },
@@ -354,6 +354,9 @@ describe("recipe", () => {
     ["a name that is not its folder", (d: string) => editJson(d, RECIPE, (m) => (m.name = "pong"))],
     ["a connector the catalog does not have", (d: string) => editJson(d, RECIPE, (m) => (m.connectors = ["nope"]))],
     ["a block that is not an official @blok block", (d: string) => editJson(d, RECIPE, (m) => (m.blocks = ["@blok/nope"]))],
+    ["no title", (d: string) => editJson(d, RECIPE, (m) => delete m.title)],
+    ["a title too long for a card", (d: string) => editJson(d, RECIPE, (m) => (m.title = "A title that says far more than a card holds"))],
+    ["a title in no language", (d: string) => editJson(d, RECIPE, (m) => (m.titles = { portuguese: "Pingar" }))],
     ["node code in the recipe", (d: string) => writeFileSync(join(d, PING, "handler.ts"), "export default 1;\n")],
     ["a workflow $schema at the wrong depth", (d: string) => editJson(d, `${PING}/workflows/v1/ping/ping.json`, (w) => (w.$schema = "../../.blok/project-workflow.schema.json"))],
     ["no README", (d: string) => rmSync(join(d, PING, "README.md"))],

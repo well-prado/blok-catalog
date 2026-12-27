@@ -28,7 +28,7 @@ connectors/<category>/<connector>/       one folder per connector; it owns every
   examples/                              a workflow JSON that uses the node
   README.md
 recipes/<recipe>/                        one folder per recipe; it owns every file in it
-  recipe.json                            name, version, description, keywords, connectors, blocks, setup
+  recipe.json                            name, title (and titles by language), version, description, keywords, connectors, blocks, setup
   workflows/ queries/ migrations/ templates/   what is ejected into an app (a migration gets the app's next number)
   tests/                                 bun test of the recipe ejected into a fresh app, under blokctl dev
   README.md

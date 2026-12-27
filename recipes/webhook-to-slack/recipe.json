@@ -1,6 +1,8 @@
 {
   "name": "webhook-to-slack",
   "version": "1.0.0",
+  "title": "Webhook to Slack",
+  "titles": { "pt-BR": "Webhook no Slack" },
   "description": "Takes a signed webhook, answers 202 at once and queues it; a queue worker posts it to a Slack channel, retrying while Slack is down and never posting one event twice.",
   "keywords": ["webhook", "queue", "slack", "notification", "alert", "hmac", "signature", "async"],
   "connectors": ["slack"],

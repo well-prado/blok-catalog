@@ -1,6 +1,8 @@
 {
   "name": "service-webhooks",
   "version": "1.0.0",
+  "title": "Register webhooks",
+  "titles": { "pt-BR": "Registrar webhooks" },
   "description": "The app registers its own webhook at the services it listens to: at publish and every hour, one for each environment, with the secret the service gives kept encrypted. Comes with Stripe; the same three steps serve GitHub, GitLab, Shopify, WooCommerce, Typeform, Calendly, Cal.com, Asana, ClickUp, Trello, PayPal and Asaas.",
   "keywords": [
     "webhook",
