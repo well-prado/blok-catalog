@@ -201,7 +201,8 @@
         "query": "article-writer/cover",
         "params": {
           "id": "${request.body.id}"
-        }
+        },
+        "expect": 1
       }
     },
     {
