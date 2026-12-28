@@ -7572,7 +7572,7 @@ Comments on a Plane work item through the public API v1 (POST /api/v1/workspaces
 - Effects: `plane.write`
 - Connections: `plane`
 - Add: `blokctl node add plane/comment@1`
-- Version: 0.1.2 (connector plane)
+- Version: 0.2.0 (connector plane)
 
 ## plane/create-issue@1
 
@@ -7584,7 +7584,19 @@ Creates a work item (issue) in a Plane project through the public API v1 (POST /
 - Effects: `plane.write`
 - Connections: `plane`
 - Add: `blokctl node add plane/create-issue@1`
-- Version: 0.1.2 (connector plane)
+- Version: 0.2.0 (connector plane)
+
+## plane/set-state@1
+
+Moves a Plane work item (issue) to another state through the public API v1 (GET /api/v1/workspaces/{slug}/projects/{project_id}/states/, GET .../issues/{issue_id}/, PATCH .../issues/{issue_id}/). Accepts the state by name (case-insensitive) or UUID; an unknown state fails with not_found listing the project's states. Authenticates with the plane connection (apiKey, X-API-Key; apiBase for a self-hosted Plane). When the issue is already in that state, no PATCH is sent and the node answers status unchanged, so repeating or retrying the step never causes a double effect.
+
+- Input: `issueId` string (required), `projectId` string (required), `state` string (required), `workspaceSlug` string (required)
+- Output: `id` string (required), `state` string (required), `stateId` string (required), `status` string (required)
+- Errors: `invalid_input`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `rate_limited`, `upstream_unavailable`, `timeout`
+- Effects: `plane.write`
+- Connections: `plane`
+- Add: `blokctl node add plane/set-state@1`
+- Version: 0.2.0 (connector plane)
 
 ## rundeck/get-execution@1
 
