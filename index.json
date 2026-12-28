@@ -146556,7 +146556,7 @@
       "titles": {
         "pt-BR": "Artigos para o blog"
       },
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "blocks": [],
@@ -147414,6 +147414,7 @@
       "path": "recipes/rag",
       "setup": [
         "blokctl node add document/extract-text@1 (the text extraction this recipe's ingest uses: a single catalog node, not a connector)",
+        "bun install (the node adds the unpdf package to package.json)",
         "blokctl connection add openai --name openai --field apiKey=<sk-...>",
         "blokctl connection add qdrant --name qdrant --field apiBase=https://<cluster>.cloud.qdrant.io:6333 --field apiKey=<key>",
         "blokctl connection add anthropic --name anthropic --field apiKey=<sk-ant-...>",
@@ -147423,7 +147424,7 @@
       "titles": {
         "pt-BR": "Perguntar aos documentos"
       },
-      "version": "1.1.0"
+      "version": "1.1.1"
     },
     {
       "blocks": [],

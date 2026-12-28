@@ -53,10 +53,13 @@ describe.skipIf(!hasBlokctl)("rag", () => {
       },
       env: { BLOK_PUBLIC_RAG_COLLECTION: COLLECTION },
       workers: true,
-      // The setup step the README names: the PDF node is a single catalog node, not part of a connector.
+      // The two setup steps the README names: add the extraction node (a single catalog node, not part of a connector),
+      // then install the package it brings (unpdf).
       edit: (dir) => {
         const run = Bun.spawnSync([Bun.env.BLOKCTL ?? "blokctl", "node", "add", "document/extract-text@1", "--from", CATALOG], { cwd: dir, stdout: "pipe", stderr: "pipe" });
         if (run.exitCode !== 0) throw new Error(`node add failed: ${run.stdout}${run.stderr}`);
+        const install = Bun.spawnSync(["bun", "install"], { cwd: dir, stdout: "pipe", stderr: "pipe" });
+        if (install.exitCode !== 0) throw new Error(`bun install failed: ${install.stdout}${install.stderr}`);
       },
     });
   }, 120_000);

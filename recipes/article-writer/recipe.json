@@ -1,6 +1,6 @@
 {
   "name": "article-writer",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "title": "Blog articles",
   "titles": { "pt-BR": "Artigos para o blog" },
   "description": "Articles for your WordPress blog, written with AI and published by a person: you give a subject, a job writes the article and draws its cover, leaves it in WordPress as a draft and e-mails you the link to read, change and publish it.",
