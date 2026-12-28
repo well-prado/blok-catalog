@@ -1,6 +1,6 @@
 {
   "name": "rag",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "title": "Ask your documents",
   "titles": { "pt-BR": "Perguntar aos documentos" },
   "description": "Questions answered from your own documents (RAG): a signed-in user uploads a PDF, Word, OpenDocument or RTF file, its text is chunked, embedded with OpenAI and stored in Qdrant under its owner; a question is embedded, its closest chunks found among the asker's documents only, and Claude answers from them, with the sources.",
@@ -9,6 +9,7 @@
   "blocks": [],
   "setup": [
     "blokctl node add document/extract-text@1 (the text extraction this recipe's ingest uses: a single catalog node, not a connector)",
+    "bun install (the node adds the unpdf package to package.json)",
     "blokctl connection add openai --name openai --field apiKey=<sk-...>",
     "blokctl connection add qdrant --name qdrant --field apiBase=https://<cluster>.cloud.qdrant.io:6333 --field apiKey=<key>",
     "blokctl connection add anthropic --name anthropic --field apiKey=<sk-ant-...>",

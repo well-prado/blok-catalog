@@ -20,6 +20,7 @@ query step, not in the prompt.
 ```bash
 blokctl add recipe rag                  # adds the openai, qdrant and anthropic connectors
 blokctl node add document/extract-text@1  # the extraction node is a single catalog node: the recipe needs it, add it too
+bun install                             # the node adds the unpdf package to package.json
 blokctl connection add openai --name openai --field apiKey=sk-...
 blokctl connection add qdrant --name qdrant --field apiBase=https://<cluster>.cloud.qdrant.io:6333 --field apiKey=<key>
 blokctl connection add anthropic --name anthropic --field apiKey=sk-ant-...
@@ -71,5 +72,5 @@ retried until the document is ready.
 
 ## Upgrading from 1.0.0
 
-1.0.0 read PDFs only. Add the node (`blokctl node add document/extract-text@1`) and take the new `ingest.json` and
-`queries/rag/add.sql`; the table does not change. `pdf/extract-text@1` can go if nothing else in your app uses it.
+1.0.0 read PDFs only. Add the node (`blokctl node add document/extract-text@1`, then `bun install`) and take the new
+`ingest.json` and `queries/rag/add.sql`; the table does not change. `pdf/extract-text@1` can go if nothing else in your app uses it.
